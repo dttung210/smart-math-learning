@@ -1,9 +1,63 @@
 {
   "version": "1.0",
-  "updatedAt": "2026-12-03T00:00:00.000Z",
-  "courses": [],
-  "chapters": [],
-  "lessons": [],
-  "topics": [],
+  "updatedAt": "2026-12-03T03:10:18.090Z",
+  "courses": [
+    {
+      "id": "CRS_SBRRR01W",
+      "title": "TOÁN 6",
+      "sort_order": 1
+    },
+    {
+      "id": "CRS_5MVNAQ6H",
+      "title": "TOÁN 7",
+      "sort_order": 2
+    },
+    {
+      "id": "CRS_HXQEM8NP",
+      "title": "TOÁN 8",
+      "sort_order": 3
+    },
+    {
+      "id": "CRS_I8XMFCZ6",
+      "title": "TOÁN 9",
+      "sort_order": 4
+    }
+  ],
+  "chapters": [
+    {
+      "id": "CHP_E7YFKDE4",
+      "course_id": "CRS_SBRRR01W",
+      "title": "CHƯƠNG 1",
+      "sort_order": 1
+    },
+    {
+      "id": "CHP_EVQIYB5O",
+      "course_id": "CRS_SBRRR01W",
+      "title": "CHUONG 2",
+      "sort_order": 2
+    },
+    {
+      "id": "CHP_6VHUI195",
+      "course_id": "CRS_SBRRR01W",
+      "title": "CHUONG 3",
+      "sort_order": 3
+    }
+  ],
+  "lessons": [
+    {
+      "id": "LSN_0Q6I28M0",
+      "chapter_id": "CHP_E7YFKDE4",
+      "title": "BÀI 1",
+      "sort_order": 1
+    }
+  ],
+  "topics": [
+    {
+      "id": "TPC_0OT1VOAA",
+      "lesson_id": "LSN_0Q6I28M0",
+      "title": "TẬP HỢP",
+      "sort_order": 1
+    }
+  ],
   "videos": []
 }
