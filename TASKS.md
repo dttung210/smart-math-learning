@@ -8,4 +8,5 @@ Cập nhật lần cuối: 2026-12-03
 - [x] Cập nhật Giao diện Học sinh tĩnh (`StudentPublicView.tsx`) và Quản trị cục bộ (`AdminDashboard.tsx`) hỗ trợ 5 cấp, upload nhiều MP4 trực tiếp Drive, sao lưu/khôi phục JSON, và nút đồng bộ GitHub Pages.
 - [x] Kiểm thử `npm run build` (`3.10s`) và Playwright E2E (`e2e-github-only.mjs`) đạt **PASS 100%**.
 - [x] Cập nhật đầy đủ `ARCHITECTURE.md`, `TEST_REPORT.md`, `SECURITY_REPORT.md`, `USER_GUIDE.md`, `CHANGELOG.md`.
-- [ ] **Đang chờ giáo viên**: kết nối kho GitHub (tạo repo & bật GitHub Pages) và nhập Google OAuth Client ID (chỉ cần Origin `http://127.0.0.1:8787`) để xuất bản website thật và bàn giao URL.
+- [x] Kết nối GitHub `https://github.com/dttung210/smart-math-learning` và bật GitHub Pages (`GitHub Actions`).
+- [ ] Xác minh URL thật `https://dttung210.github.io/smart-math-learning/` sau khi GitHub Actions build xong và bàn giao.
