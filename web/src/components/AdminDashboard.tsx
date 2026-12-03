@@ -5,6 +5,7 @@ import {
   ArrowUp,
   BookOpen,
   Check,
+  ChevronRight,
   Clock,
   Copy,
   DatabaseBackup,
@@ -36,7 +37,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Dialog,
   DialogContent,
@@ -77,6 +77,7 @@ export function AdminDashboard() {
   const [selChapter, setSelChapter] = useState('');
   const [selLesson, setSelLesson] = useState('');
   const [selTopic, setSelTopic] = useState('');
+  const [activeSection, setActiveSection] = useState<'content' | 'students' | 'backups' | 'system'>('content');
 
   const [toast, setToast] = useState('');
   const notify = (msg: string) => {
@@ -134,6 +135,9 @@ export function AdminDashboard() {
     const res = await apiRequest<AdminDashboardData>('/api/admin/dashboard', 'GET');
     setData(res);
     setAdminEmail(res.ownerEmail);
+    if (res.catalog.courses.length > 0) {
+      setSelCourse((prev) => (prev && res.catalog.courses.some((c) => c.id === prev) ? prev : res.catalog.courses[0].id));
+    }
   }
 
   useEffect(() => {
@@ -484,6 +488,9 @@ export function AdminDashboard() {
   const lessons = data.catalog.lessons.filter((l) => l.chapter_id === selChapter);
   const topics = data.catalog.topics.filter((t) => t.lesson_id === selLesson);
   const videos = data.catalog.videos.filter((v) => v.topic_id === selTopic);
+  const selectedCourseObj = data.catalog.courses.find((c) => c.id === selCourse);
+  const selectedChapterObj = chapters.find((c) => c.id === selChapter);
+  const selectedLessonObj = lessons.find((l) => l.id === selLesson);
   const selectedTopicObj = topics.find((t) => t.id === selTopic);
 
   const courseNameMap = Object.fromEntries(data.catalog.courses.map((c) => [c.id, c.title]));
@@ -582,96 +589,254 @@ export function AdminDashboard() {
         </Card>
       </div>
 
-      <Tabs defaultValue="content" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
-          <TabsTrigger value="content"><Library className="mr-1.5 h-4 w-4" /> Học liệu</TabsTrigger>
-          <TabsTrigger value="students"><Users className="mr-1.5 h-4 w-4" /> Học sinh</TabsTrigger>
-          <TabsTrigger value="backups"><DatabaseBackup className="mr-1.5 h-4 w-4" /> Sao lưu</TabsTrigger>
-          <TabsTrigger value="system"><ShieldCheck className="mr-1.5 h-4 w-4" /> Hệ thống</TabsTrigger>
-        </TabsList>
-
-        {/* TAB 1: HỌC LIỆU */}
-        <TabsContent value="content" className="space-y-4">
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid items-start gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
+        {/* LEFT SIDEBAR NAVIGATION */}
+        <aside className="rounded-2xl border border-[#DCE7E5] bg-white p-2.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223] lg:sticky lg:top-20">
+          <div className="mb-2 hidden px-2.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 lg:block">
+            Bảng điều khiển
+          </div>
+          <nav className="grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-1" aria-label="Menu quản trị">
             {(
               [
-                { level: 'course', label: '1. Khối lớp', items: data.catalog.courses, sel: selCourse, setSel: (id: string) => { setSelCourse(id); setSelChapter(''); setSelLesson(''); setSelTopic(''); }, canAdd: true },
-                { level: 'chapter', label: '2. Chương', items: chapters, sel: selChapter, setSel: (id: string) => { setSelChapter(id); setSelLesson(''); setSelTopic(''); }, canAdd: !!selCourse },
-                { level: 'lesson', label: '3. Bài học', items: lessons, sel: selLesson, setSel: (id: string) => { setSelLesson(id); setSelTopic(''); }, canAdd: !!selChapter },
-                { level: 'topic', label: '4. Chủ đề tự đặt', items: topics, sel: selTopic, setSel: setSelTopic, canAdd: !!selLesson },
+                { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length },
+                { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length },
+                { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup },
+                { id: 'system', label: 'Hệ thống', icon: ShieldCheck },
               ] as const
-            ).map((col) => {
-              const ids = col.items.map((x: AdminNode) => x.id);
+            ).map((item) => {
+              const Icon = item.icon;
+              const isAct = activeSection === item.id;
               return (
-                <Card key={col.level} className="flex flex-col">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-bold">{col.label}</CardTitle>
-                    <Button
-                      size="sm"
-                      disabled={!col.canAdd}
-                      onClick={() => setNodeModal({ open: true, level: col.level, id: '', title: '', status: 'published', sort_order: '' })}
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveSection(item.id)}
+                  className={cn(
+                    'flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-all sm:text-sm',
+                    isAct
+                      ? 'bg-teal-600 text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-[#F4F7F6] hover:text-teal-700 dark:text-slate-300 dark:hover:bg-[#071314] dark:hover:text-teal-300'
+                  )}
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {'count' in item && (
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[11px] tabular-nums',
+                        isAct
+                          ? 'bg-white/20 text-white'
+                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                      )}
                     >
-                      <Plus className="mr-1 h-3.5 w-3.5" /> Thêm
-                    </Button>
-                  </CardHeader>
-                  <CardContent className="max-h-72 flex-1 space-y-2 overflow-y-auto pt-1">
-                    {col.items.length === 0 ? (
-                      <p className="py-4 text-center text-xs text-slate-400">Chưa có mục nào.</p>
-                    ) : (
-                      <SortableList
-                        items={col.items as AdminNode[]}
-                        onReorder={(orderedIds) => reorderDirect(col.level, orderedIds)}
-                        renderItem={(item, idx, dragHandle) => (
-                          <div
-                            onClick={() => col.setSel(item.id)}
-                            className={cn(
-                              'cursor-pointer rounded-lg border p-2.5 text-sm transition-colors dark:border-slate-800',
-                              col.sel === item.id
-                                ? 'border-teal-500 bg-teal-50/70 ring-1 ring-teal-200 dark:bg-teal-950/60 dark:ring-teal-800'
-                                : 'bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800'
-                            )}
-                          >
-                            <div className="flex items-start justify-between gap-1">
-                              <div className="flex items-start gap-1">
-                                {dragHandle}
-                                <span className="font-semibold text-slate-900 dark:text-slate-100">{item.title}</span>
-                              </div>
-                              {renderBadge(item.status)}
-                            </div>
-                            <div className="mt-2 flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
-                              <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === 0} onClick={() => moveOrder(col.level, ids, idx, -1)}>
-                                <ArrowUp className="h-3 w-3" />
-                              </Button>
-                              <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === ids.length - 1} onClick={() => moveOrder(col.level, ids, idx, 1)}>
-                                <ArrowDown className="h-3 w-3" />
-                              </Button>
-                              <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => setNodeModal({ open: true, level: col.level, id: item.id, title: item.title, status: item.status, sort_order: String(item.sort_order) })}>
-                                Sửa
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="h-7 px-2 text-xs text-red-700"
-                                onClick={() => {
-                                  if (confirm('Ẩn mục này khỏi học sinh?')) {
-                                    apiRequest('/api/admin/node/delete', 'POST', { level: col.level, id: item.id, permanent: false }).then(() => loadDashboard());
-                                  }
-                                }}
-                              >
-                                <Trash2 className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          </div>
-                        )}
-                      />
-                    )}
-                  </CardContent>
-                </Card>
+                      {item.count}
+                    </span>
+                  )}
+                </button>
               );
             })}
-          </div>
+          </nav>
+        </aside>
 
-          <Card>
+        {/* MAIN WORKSPACE */}
+        <div className="min-w-0 space-y-5">
+          {/* SECTION 1: HỌC LIỆU (2-REGION TREE + VIDEO MANAGER) */}
+          {activeSection === 'content' && (
+            <div className="space-y-4">
+              {/* Breadcrumb & Quick Add Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DCE7E5] bg-white px-4 py-3 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
+                  <span className="font-semibold text-teal-700 dark:text-teal-300">Lộ trình:</span>
+                  <span className="rounded-md bg-[#F4F7F6] px-2 py-0.5 font-medium dark:bg-[#071314]">
+                    {selectedCourseObj ? selectedCourseObj.title : 'Chưa chọn Khối lớp'}
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                  <span className="rounded-md bg-[#F4F7F6] px-2 py-0.5 font-medium dark:bg-[#071314]">
+                    {selectedChapterObj ? selectedChapterObj.title : 'Chưa chọn Chương'}
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                  <span className="rounded-md bg-[#F4F7F6] px-2 py-0.5 font-medium dark:bg-[#071314]">
+                    {selectedLessonObj ? selectedLessonObj.title : 'Chưa chọn Bài'}
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                  <span className="rounded-md bg-teal-50 px-2 py-0.5 font-semibold text-teal-800 dark:bg-teal-950 dark:text-teal-200">
+                    {selectedTopicObj ? selectedTopicObj.title : 'Chưa chọn Chủ đề'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid items-start gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
+                {/* LEFT REGION: 4-LEVEL HIERARCHICAL TREE */}
+                <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                      Cây mục lục học liệu
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4 pt-0">
+                    {(
+                      [
+                        {
+                          level: 'course',
+                          label: '1. Khối lớp',
+                          items: data.catalog.courses,
+                          sel: selCourse,
+                          setSel: (id: string) => {
+                            setSelCourse(id);
+                            setSelChapter('');
+                            setSelLesson('');
+                            setSelTopic('');
+                          },
+                          canAdd: true,
+                        },
+                        {
+                          level: 'chapter',
+                          label: '2. Chương',
+                          items: chapters,
+                          sel: selChapter,
+                          setSel: (id: string) => {
+                            setSelChapter(id);
+                            setSelLesson('');
+                            setSelTopic('');
+                          },
+                          canAdd: !!selCourse,
+                        },
+                        {
+                          level: 'lesson',
+                          label: '3. Bài học',
+                          items: lessons,
+                          sel: selLesson,
+                          setSel: (id: string) => {
+                            setSelLesson(id);
+                            setSelTopic('');
+                          },
+                          canAdd: !!selChapter,
+                        },
+                        {
+                          level: 'topic',
+                          label: '4. Chủ đề kiến thức',
+                          items: topics,
+                          sel: selTopic,
+                          setSel: setSelTopic,
+                          canAdd: !!selLesson,
+                        },
+                      ] as const
+                    ).map((col) => {
+                      const ids = col.items.map((x: AdminNode) => x.id);
+                      return (
+                        <div key={col.level} className="rounded-xl border border-[#DCE7E5] bg-[#F4F7F6]/60 p-2.5 dark:border-[#163838] dark:bg-[#071314]/60">
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                              {col.label} ({col.items.length})
+                            </span>
+                            <Button
+                              size="sm"
+                              className="h-7 bg-teal-600 px-2.5 text-xs text-white hover:bg-teal-700"
+                              disabled={!col.canAdd}
+                              onClick={() =>
+                                setNodeModal({ open: true, level: col.level, id: '', title: '', status: 'published', sort_order: '' })
+                              }
+                            >
+                              <Plus className="mr-1 h-3 w-3" /> Thêm
+                            </Button>
+                          </div>
+
+                          <div className="max-h-48 space-y-1.5 overflow-y-auto pr-0.5">
+                            {col.items.length === 0 ? (
+                              <p className="py-2 text-center text-xs text-slate-400">
+                                {col.canAdd ? 'Chưa có mục nào.' : 'Chọn mục ở cấp trên trước.'}
+                              </p>
+                            ) : (
+                              <SortableList
+                                items={col.items as AdminNode[]}
+                                onReorder={(orderedIds) => reorderDirect(col.level, orderedIds)}
+                                renderItem={(item, idx, dragHandle) => (
+                                  <div
+                                    onClick={() => col.setSel(item.id)}
+                                    className={cn(
+                                      'cursor-pointer rounded-lg border p-2 text-xs transition-colors dark:border-[#163838]',
+                                      col.sel === item.id
+                                        ? 'border-l-4 border-l-teal-600 border-teal-400 bg-teal-50/90 dark:bg-teal-950/70'
+                                        : 'bg-white hover:bg-slate-50 dark:bg-[#0B2223] dark:hover:bg-slate-800/70'
+                                    )}
+                                  >
+                                    <div className="flex items-center justify-between gap-1">
+                                      <div className="flex min-w-0 items-center gap-1">
+                                        {dragHandle}
+                                        <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                                          {item.title}
+                                        </span>
+                                      </div>
+                                      <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                        {renderBadge(item.status)}
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          className="h-6 px-1.5"
+                                          disabled={idx === 0}
+                                          onClick={() => moveOrder(col.level, ids, idx, -1)}
+                                        >
+                                          <ArrowUp className="h-3 w-3" />
+                                        </Button>
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          className="h-6 px-1.5"
+                                          disabled={idx === ids.length - 1}
+                                          onClick={() => moveOrder(col.level, ids, idx, 1)}
+                                        >
+                                          <ArrowDown className="h-3 w-3" />
+                                        </Button>
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          className="h-6 px-1.5"
+                                          onClick={() =>
+                                            setNodeModal({
+                                              open: true,
+                                              level: col.level,
+                                              id: item.id,
+                                              title: item.title,
+                                              status: item.status,
+                                              sort_order: String(item.sort_order),
+                                            })
+                                          }
+                                        >
+                                          Sửa
+                                        </Button>
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          className="h-6 px-1.5 text-rose-600"
+                                          onClick={() => {
+                                            if (confirm('Ẩn mục này khỏi học sinh?')) {
+                                              apiRequest('/api/admin/node/delete', 'POST', {
+                                                level: col.level,
+                                                id: item.id,
+                                                permanent: false,
+                                              }).then(() => loadDashboard());
+                                            }
+                                          }}
+                                        >
+                                          <Trash2 className="h-3 w-3" />
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </CardContent>
+                </Card>
+
+                {/* RIGHT REGION: VIDEO UPLOAD & LIST */}
+                <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
             <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2">
               <CardTitle className="text-base">
                 5. Video {selectedTopicObj ? `(${selectedTopicObj.title})` : '(chọn 1 Chủ đề ở trên)'}
@@ -815,10 +980,13 @@ export function AdminDashboard() {
               )}
             </CardContent>
           </Card>
-        </TabsContent>
+              </div>
+            </div>
+          )}
 
-        {/* TAB 2: HỌC SINH */}
-        <TabsContent value="students" className="space-y-4">
+        {/* SECTION 2: HỌC SINH */}
+        {activeSection === 'students' && (
+          <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader><CardTitle className="text-base">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>
@@ -990,10 +1158,12 @@ export function AdminDashboard() {
               </Table>
             </CardContent>
           </Card>
-        </TabsContent>
+          </div>
+        )}
 
-        {/* TAB 3: SAO LƯU */}
-        <TabsContent value="backups" className="space-y-4">
+        {/* SECTION 3: SAO LƯU */}
+        {activeSection === 'backups' && (
+          <div className="space-y-4">
           <Card>
             <CardHeader><CardTitle className="text-base">Sao lưu & Khôi phục dữ liệu (D1)</CardTitle></CardHeader>
             <CardContent className="flex flex-wrap gap-3">
@@ -1021,10 +1191,12 @@ export function AdminDashboard() {
               </label>
             </CardContent>
           </Card>
-        </TabsContent>
+          </div>
+        )}
 
-        {/* TAB 4: HỆ THỐNG */}
-        <TabsContent value="system" className="space-y-4">
+        {/* SECTION 4: HỆ THỐNG */}
+        {activeSection === 'system' && (
+          <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader><CardTitle className="text-base">Tình trạng Cloudflare D1 & Google Drive</CardTitle></CardHeader>
@@ -1063,8 +1235,10 @@ export function AdminDashboard() {
               </Table>
             </CardContent>
           </Card>
-        </TabsContent>
-      </Tabs>
+          </div>
+        )}
+        </div>
+      </div>
 
       {/* MODALS */}
       <Dialog open={nodeModal.open} onOpenChange={(o) => setNodeModal((s) => ({ ...s, open: o }))}>

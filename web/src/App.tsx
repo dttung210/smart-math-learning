@@ -61,8 +61,8 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-teal-100/80 bg-white/85 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85">
+    <div className="flex min-h-screen flex-col bg-[#F4F7F6] text-slate-900 transition-colors dark:bg-[#071314] dark:text-slate-100">
+      <header className="sticky top-0 z-40 border-b border-[#DCE7E5] bg-white/90 backdrop-blur-md dark:border-[#163838] dark:bg-[#0B2223]/90">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <button
             type="button"
@@ -150,7 +150,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-teal-100/80 bg-white py-5 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+      <footer className="border-t border-[#DCE7E5] bg-white py-5 text-center text-xs text-slate-500 dark:border-[#163838] dark:bg-[#0B2223] dark:text-slate-400">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-2 px-4">
           <span className="inline-block h-2 w-2 rounded-full bg-teal-500" />
           <span className="font-semibold text-slate-700 dark:text-slate-200">SMART MATH LEARNING</span>
