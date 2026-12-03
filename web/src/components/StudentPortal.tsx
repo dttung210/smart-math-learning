@@ -1,15 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Circle,
   ExternalLink,
+  Eye,
+  EyeOff,
   FolderOpen,
+  GraduationCap,
   KeyRound,
   Loader2,
   LogOut,
+  Maximize2,
+  Minimize2,
   PlayCircle,
   Search,
+  X,
 } from 'lucide-react';
 import { apiRequest, PublicCatalogRow } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -17,12 +25,31 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { MathFormula } from '@/components/MathText';
 import { cn } from '@/lib/utils';
 
 interface StudentInfo {
   code: string;
   full_name: string;
   expires_at: string | null;
+}
+
+function readWatchedIds(studentCode: string): string[] {
+  try {
+    const raw = window.localStorage.getItem(`sml_watched_${studentCode}`);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function readLastVideoId(studentCode: string): string {
+  try {
+    return window.localStorage.getItem(`sml_last_video_${studentCode}`) || '';
+  } catch {
+    return '';
+  }
 }
 
 export function StudentPortal() {
@@ -33,13 +60,17 @@ export function StudentPortal() {
   // Login form
   const [code, setCode] = useState('');
   const [secret, setSecret] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState('');
 
   // Learning view
   const [selectedCourseId, setSelectedCourseId] = useState('');
+  const [selectedChapterId, setSelectedChapterId] = useState('');
   const [query, setQuery] = useState('');
   const [currentVideo, setCurrentVideo] = useState<PublicCatalogRow | null>(null);
+  const [theaterMode, setTheaterMode] = useState(false);
+  const [watchedIds, setWatchedIds] = useState<string[]>([]);
 
   async function loadStudentCatalog() {
     const res = await apiRequest<{ ok: true; student: StudentInfo; items: PublicCatalogRow[] }>(
@@ -48,12 +79,18 @@ export function StudentPortal() {
     );
     setStudent(res.student);
     setRows(res.items);
+    const savedWatched = readWatchedIds(res.student.code);
+    setWatchedIds(savedWatched);
+
     if (res.items.length > 0) {
+      const lastId = readLastVideoId(res.student.code);
+      const lastRow = lastId ? res.items.find((r) => r.video_id === lastId) : null;
+      const initialRow = lastRow || res.items[0];
       setSelectedCourseId((prev) =>
-        res.items.some((r) => r.course_id === prev) ? prev : res.items[0].course_id
+        res.items.some((r) => r.course_id === prev) ? prev : initialRow.course_id
       );
       setCurrentVideo((prev) =>
-        prev && res.items.some((r) => r.video_id === prev.video_id) ? prev : res.items[0]
+        prev && res.items.some((r) => r.video_id === prev.video_id) ? prev : initialRow
       );
     }
   }
@@ -63,6 +100,26 @@ export function StudentPortal() {
       .catch(() => setStudent(null))
       .finally(() => setChecking(false));
   }, []);
+
+  function selectVideo(v: PublicCatalogRow) {
+    setCurrentVideo(v);
+    if (student) {
+      try {
+        window.localStorage.setItem(`sml_last_video_${student.code}`, v.video_id);
+      } catch {}
+    }
+  }
+
+  function toggleWatched(videoId: string) {
+    if (!student) return;
+    setWatchedIds((prev) => {
+      const next = prev.includes(videoId) ? prev.filter((id) => id !== videoId) : [...prev, videoId];
+      try {
+        window.localStorage.setItem(`sml_watched_${student.code}`, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -74,6 +131,7 @@ export function StudentPortal() {
         secret: secret.trim(),
       });
       setSecret('');
+      setShowPassword(false);
       await loadStudentCatalog();
     } catch (err: any) {
       setSecret('');
@@ -88,6 +146,8 @@ export function StudentPortal() {
     setStudent(null);
     setRows([]);
     setCurrentVideo(null);
+    setSelectedChapterId('');
+    setTheaterMode(false);
   }
 
   const courses = useMemo(() => {
@@ -98,10 +158,20 @@ export function StudentPortal() {
     return Array.from(m.entries()).map(([id, title]) => ({ id, title }));
   }, [rows]);
 
+  const chaptersInCourse = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const r of rows) {
+      if (selectedCourseId && r.course_id !== selectedCourseId) continue;
+      if (!m.has(r.chapter_id)) m.set(r.chapter_id, r.chapter_title);
+    }
+    return Array.from(m.entries()).map(([id, title]) => ({ id, title }));
+  }, [rows, selectedCourseId]);
+
   const { chaptersTree, flatVideos } = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('vi');
     const filtered = rows.filter((r) => {
       if (selectedCourseId && r.course_id !== selectedCourseId) return false;
+      if (selectedChapterId && r.chapter_id !== selectedChapterId) return false;
       if (!q) return true;
       return `${r.chapter_title} ${r.lesson_title} ${r.topic_title} ${r.video_title}`
         .toLocaleLowerCase('vi')
@@ -129,17 +199,22 @@ export function StudentPortal() {
     }));
 
     return { chaptersTree: tree, flatVideos: filtered };
-  }, [rows, selectedCourseId, query]);
+  }, [rows, selectedCourseId, selectedChapterId, query]);
 
   const currentIdx = currentVideo ? flatVideos.findIndex((v) => v.video_id === currentVideo.video_id) : -1;
   const previewUrl = currentVideo
     ? `https://drive.google.com/file/d/${encodeURIComponent(currentVideo.drive_file_id)}/preview`
     : '';
+  const watchedCount = useMemo(
+    () => rows.filter((r) => watchedIds.includes(r.video_id)).length,
+    [rows, watchedIds]
+  );
+  const isCurrentWatched = currentVideo ? watchedIds.includes(currentVideo.video_id) : false;
 
   if (checking) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-blue-600" />
+        <Loader2 className="h-7 w-7 animate-spin text-teal-600" />
         <span className="ml-2 text-sm text-slate-600">Đang kiểm tra phiên đăng nhập...</span>
       </div>
     );
@@ -147,50 +222,94 @@ export function StudentPortal() {
 
   if (!student) {
     return (
-      <div className="mx-auto max-w-md py-6">
-        <Card className="shadow-sm">
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <KeyRound className="h-6 w-6" />
-            </div>
-            <CardTitle className="text-xl">Đăng nhập Học sinh</CardTitle>
-            <p className="text-sm text-slate-500">
-              Nhập Mã học sinh (VD: HS001) và Mã truy cập bí mật do giáo viên cấp. Không cần Gmail.
-            </p>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleLogin} className="space-y-4" autoComplete="off">
-              <div className="space-y-1.5">
-                <Label htmlFor="stCode">Mã học sinh</Label>
-                <Input
-                  id="stCode"
-                  placeholder="VD: HS001"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="stSecret">Mã truy cập bí mật</Label>
-                <Input
-                  id="stSecret"
-                  type="password"
-                  placeholder="Nhập mã truy cập được cấp"
-                  value={secret}
-                  onChange={(e) => setSecret(e.target.value)}
-                  required
-                />
-              </div>
-              {loginError && (
-                <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-                  {loginError}
+      <div className="mx-auto max-w-3xl py-4 sm:py-8">
+        <Card className="overflow-hidden border-teal-100 shadow-lg shadow-teal-950/5">
+          <div className="grid md:grid-cols-[1fr_1.15fr]">
+            <div className="math-grid-bg hidden flex-col justify-between bg-gradient-to-br from-teal-950 via-teal-900 to-teal-800 p-8 text-white md:flex">
+              <div>
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-teal-200 backdrop-blur-sm">
+                  <GraduationCap className="h-6 w-6" />
                 </div>
-              )}
-              <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={loginLoading}>
-                {loginLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Đang xác thực...</> : 'Vào lớp học'}
-              </Button>
-            </form>
-          </CardContent>
+                <h2 className="mt-5 text-2xl font-bold leading-snug">
+                  Chào mừng em đến với lớp Toán trực tuyến
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-teal-100/90">
+                  Xem lại toàn bộ bài giảng lý thuyết theo từng chủ đề mọi lúc, không cần đăng nhập Gmail.
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/15 bg-white/10 p-4 text-center backdrop-blur-sm">
+                <div className="text-lg font-semibold text-white">
+                  <MathFormula tex="\Delta = b^2 - 4ac" />
+                </div>
+                <div className="mt-1 text-xs text-teal-200">Học chắc lý thuyết — Vững vàng làm bài</div>
+              </div>
+            </div>
+
+            <div className="p-6 sm:p-8">
+              <div className="mb-6 text-center md:text-left">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-100 md:mx-0">
+                  <KeyRound className="h-6 w-6" />
+                </div>
+                <h1 className="text-xl font-bold text-slate-900">Đăng nhập Học sinh</h1>
+                <p className="mt-1 text-sm text-slate-500">
+                  Nhập Mã học sinh (VD: HS001) và Mật khẩu do giáo viên cấp.
+                </p>
+              </div>
+
+              <form onSubmit={handleLogin} className="space-y-4" autoComplete="off">
+                <div className="space-y-1.5">
+                  <Label htmlFor="stCode">Mã học sinh</Label>
+                  <Input
+                    id="stCode"
+                    placeholder="VD: HS001"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="stSecret">Mật khẩu</Label>
+                  <div className="relative">
+                    <Input
+                      id="stSecret"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Nhập mật khẩu được cấp"
+                      className="pr-10"
+                      value={secret}
+                      onChange={(e) => setSecret(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-2.5 top-2.5 rounded p-0.5 text-slate-400 hover:text-teal-700"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+                {loginError && (
+                  <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    {loginError}
+                  </div>
+                )}
+                <Button
+                  type="submit"
+                  className="w-full bg-teal-600 font-semibold text-white hover:bg-teal-700"
+                  disabled={loginLoading}
+                >
+                  {loginLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Đang xác thực...
+                    </>
+                  ) : (
+                    'Vào lớp học'
+                  )}
+                </Button>
+              </form>
+            </div>
+          </div>
         </Card>
       </div>
     );
@@ -198,26 +317,39 @@ export function StudentPortal() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-100 bg-white p-4 shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="rounded-lg bg-blue-50 p-2 text-blue-600"><BookOpen className="h-5 w-5" /></div>
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-sm">
+            <BookOpen className="h-5 w-5" />
+          </div>
           <div>
-            <div className="font-semibold text-slate-900">
-              {student.full_name} <Badge variant="secondary" className="ml-1">{student.code}</Badge>
+            <div className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
+              <span>{student.full_name}</span>
+              <Badge className="bg-teal-50 text-teal-800 hover:bg-teal-100">{student.code}</Badge>
+              {rows.length > 0 && (
+                <Badge variant="outline" className="border-teal-200 text-xs text-teal-700">
+                  Đã xem {watchedCount}/{rows.length} video
+                </Badge>
+              )}
             </div>
             <div className="text-xs text-slate-500">
               Hạn sử dụng: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
             </div>
           </div>
         </div>
-        <Button variant="outline" size="sm" onClick={handleLogout}>
+        <Button variant="outline" size="sm" className="border-slate-200 hover:border-teal-300 hover:text-teal-700" onClick={handleLogout}>
           <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
         </Button>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <Card className="overflow-hidden shadow-sm">
-          <div className="relative aspect-video w-full bg-slate-900">
+      <div
+        className={cn(
+          'grid items-start gap-5',
+          theaterMode ? 'grid-cols-1' : 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
+        )}
+      >
+        <Card className="overflow-hidden border-teal-100/80 shadow-sm">
+          <div className="relative aspect-video w-full bg-slate-950">
             {currentVideo ? (
               <iframe
                 src={previewUrl}
@@ -228,7 +360,7 @@ export function StudentPortal() {
               />
             ) : (
               <div className="flex h-full flex-col items-center justify-center p-6 text-center text-slate-300">
-                <PlayCircle className="mb-2 h-12 w-12 text-blue-300" />
+                <PlayCircle className="mb-2 h-12 w-12 text-teal-300" />
                 <p className="text-sm">Chọn một video ở danh mục bên cạnh để bắt đầu học.</p>
               </div>
             )}
@@ -236,34 +368,87 @@ export function StudentPortal() {
           <CardContent className="p-4 sm:p-5">
             {currentVideo && (
               <>
-                <div className="text-xs text-slate-500">
-                  {currentVideo.course_title} / {currentVideo.chapter_title} / {currentVideo.lesson_title} /{' '}
-                  <span className="font-medium text-blue-700">{currentVideo.topic_title}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs text-slate-500">
+                    {currentVideo.course_title} <span className="mx-1 text-slate-300">&rsaquo;</span>{' '}
+                    {currentVideo.chapter_title} <span className="mx-1 text-slate-300">&rsaquo;</span>{' '}
+                    {currentVideo.lesson_title} <span className="mx-1 text-slate-300">&rsaquo;</span>{' '}
+                    <span className="font-semibold text-teal-700">{currentVideo.topic_title}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className={cn(
+                        'h-7 text-xs',
+                        isCurrentWatched
+                          ? 'border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100'
+                          : 'border-slate-200 text-slate-600 hover:border-teal-300 hover:text-teal-700'
+                      )}
+                      onClick={() => toggleWatched(currentVideo.video_id)}
+                    >
+                      {isCurrentWatched ? (
+                        <>
+                          <CheckCircle2 className="mr-1 h-3.5 w-3.5 text-teal-600" /> Đã xem
+                        </>
+                      ) : (
+                        <>
+                          <Circle className="mr-1 h-3.5 w-3.5" /> Đánh dấu đã xem
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="hidden h-7 text-xs lg:inline-flex"
+                      onClick={() => setTheaterMode((v) => !v)}
+                    >
+                      {theaterMode ? (
+                        <>
+                          <Minimize2 className="mr-1 h-3.5 w-3.5" /> Thu gọn
+                        </>
+                      ) : (
+                        <>
+                          <Maximize2 className="mr-1 h-3.5 w-3.5" /> Chế độ rạp chiếu
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
-                <h1 className="mt-1 text-lg font-bold text-slate-900">{currentVideo.video_title}</h1>
-                <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+
+                <h1 className="mt-2 text-lg font-bold text-slate-900 sm:text-xl">{currentVideo.video_title}</h1>
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-teal-50/70 px-3 py-2 text-xs text-slate-600">
                   <span>Nếu khung video chưa phát được, mở trực tiếp trên Google Drive:</span>
                   <a
                     href={`https://drive.google.com/file/d/${encodeURIComponent(currentVideo.drive_file_id)}/view`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
                   >
                     Mở Drive <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
               </>
             )}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-              <Button variant="outline" size="sm" disabled={currentIdx <= 0} onClick={() => currentIdx > 0 && setCurrentVideo(flatVideos[currentIdx - 1])}>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentIdx <= 0}
+                onClick={() => currentIdx > 0 && selectVideo(flatVideos[currentIdx - 1])}
+              >
                 <ChevronLeft className="mr-1 h-4 w-4" /> Video trước
               </Button>
-              <span className="text-xs text-slate-500">{currentIdx >= 0 ? `Video ${currentIdx + 1} / ${flatVideos.length}` : ''}</span>
+              <span className="text-xs font-medium text-slate-500">
+                {currentIdx >= 0 ? `Video ${currentIdx + 1} / ${flatVideos.length}` : ''}
+              </span>
               <Button
                 size="sm"
-                className="bg-blue-600 hover:bg-blue-700"
+                className="bg-teal-600 text-white hover:bg-teal-700"
                 disabled={currentIdx === -1 || currentIdx >= flatVideos.length - 1}
-                onClick={() => currentIdx >= 0 && currentIdx < flatVideos.length - 1 && setCurrentVideo(flatVideos[currentIdx + 1])}
+                onClick={() =>
+                  currentIdx >= 0 && currentIdx < flatVideos.length - 1 && selectVideo(flatVideos[currentIdx + 1])
+                }
               >
                 Video tiếp theo <ChevronRight className="ml-1 h-4 w-4" />
               </Button>
@@ -271,41 +456,83 @@ export function StudentPortal() {
           </CardContent>
         </Card>
 
-        <Card className="shadow-sm">
+        <Card className="border-teal-100/80 shadow-sm">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Danh mục bài giảng</CardTitle>
+            <CardTitle className="text-base text-slate-900">Danh mục bài giảng</CardTitle>
             <div className="mt-2 space-y-2.5">
               <div>
                 <Label htmlFor="courseSel" className="text-xs text-slate-500">Khóa học được cấp</Label>
                 <select
                   id="courseSel"
-                  className="mt-1 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:border-teal-500"
                   value={selectedCourseId}
                   onChange={(e) => {
                     const cid = e.target.value;
                     setSelectedCourseId(cid);
-                    setCurrentVideo(rows.find((r) => r.course_id === cid) || null);
+                    setSelectedChapterId('');
+                    const first = rows.find((r) => r.course_id === cid) || null;
+                    if (first) selectVideo(first);
+                    else setCurrentVideo(null);
                   }}
                 >
                   {courses.length === 0 && <option value="">Chưa có khóa học được cấp</option>}
-                  {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                  {courses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title}
+                    </option>
+                  ))}
                 </select>
               </div>
+
+              {chaptersInCourse.length > 1 && (
+                <div>
+                  <Label htmlFor="chapterSel" className="text-xs text-slate-500">Lọc theo chương</Label>
+                  <select
+                    id="chapterSel"
+                    className="mt-1 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:border-teal-500"
+                    value={selectedChapterId}
+                    onChange={(e) => setSelectedChapterId(e.target.value)}
+                  >
+                    <option value="">Tất cả các chương ({chaptersInCourse.length})</option>
+                    {chaptersInCourse.map((ch) => (
+                      <option key={ch.id} value={ch.id}>
+                        {ch.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="relative">
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                <Input className="pl-9" placeholder="Tìm chương, bài, chủ đề, video..." value={query} onChange={(e) => setQuery(e.target.value)} />
+                <Input
+                  className="pl-9 pr-8"
+                  placeholder="Tìm chương, bài, chủ đề, video..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Xóa tìm kiếm"
+                    onClick={() => setQuery('')}
+                    className="absolute right-2.5 top-2.5 rounded p-0.5 text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             </div>
           </CardHeader>
           <CardContent className="max-h-[62vh] space-y-2 overflow-y-auto pt-0">
             {chaptersTree.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 text-center text-sm text-slate-500">
-                <FolderOpen className="mb-2 h-8 w-8 text-slate-300" />
+                <FolderOpen className="mb-2 h-8 w-8 text-teal-200" />
                 {courses.length === 0 ? 'Bạn chưa được cấp quyền khóa học nào.' : 'Không tìm thấy video phù hợp.'}
               </div>
             ) : (
               chaptersTree.map((ch) => (
-                <details key={ch.id} open className="rounded-lg border bg-slate-50/50 p-2.5">
+                <details key={ch.id} open className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-2.5">
                   <summary className="cursor-pointer font-semibold text-slate-900">{ch.title}</summary>
                   <div className="mt-2 space-y-2 pl-2">
                     {ch.lessons.map((l: any) => (
@@ -313,23 +540,33 @@ export function StudentPortal() {
                         <summary className="cursor-pointer text-sm font-semibold text-slate-800">{l.title}</summary>
                         <div className="mt-1.5 space-y-1.5 pl-2">
                           {l.topics.map((t: any) => (
-                            <details key={t.id} open className="border-l-2 border-blue-200 pl-2.5">
-                              <summary className="cursor-pointer text-sm font-medium text-blue-700">{t.title}</summary>
+                            <details key={t.id} open className="border-l-2 border-teal-200 pl-2.5">
+                              <summary className="cursor-pointer text-sm font-semibold text-teal-700">{t.title}</summary>
                               <div className="mt-1 space-y-1">
-                                {t.videos.map((v: PublicCatalogRow) => (
-                                  <button
-                                    key={v.video_id}
-                                    type="button"
-                                    onClick={() => setCurrentVideo(v)}
-                                    className={cn(
-                                      'flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors',
-                                      currentVideo?.video_id === v.video_id ? 'bg-blue-100 font-semibold text-blue-900' : 'bg-white text-slate-700 hover:bg-slate-100'
-                                    )}
-                                  >
-                                    <PlayCircle className="h-4 w-4 shrink-0 text-blue-600" />
-                                    <span className="flex-1 break-words">{v.video_title}</span>
-                                  </button>
-                                ))}
+                                {t.videos.map((v: PublicCatalogRow) => {
+                                  const isActive = currentVideo?.video_id === v.video_id;
+                                  const isDone = watchedIds.includes(v.video_id);
+                                  return (
+                                    <button
+                                      key={v.video_id}
+                                      type="button"
+                                      onClick={() => selectVideo(v)}
+                                      className={cn(
+                                        'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-all',
+                                        isActive
+                                          ? 'bg-teal-50 font-semibold text-teal-900 ring-1 ring-teal-300'
+                                          : 'bg-white text-slate-700 hover:bg-teal-50/50'
+                                      )}
+                                    >
+                                      {isDone ? (
+                                        <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-600" />
+                                      ) : (
+                                        <PlayCircle className={cn('h-4 w-4 shrink-0', isActive ? 'text-teal-600' : 'text-slate-400')} />
+                                      )}
+                                      <span className="flex-1 break-words">{v.video_title}</span>
+                                    </button>
+                                  );
+                                })}
                               </div>
                             </details>
                           ))}

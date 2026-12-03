@@ -2,9 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  BookOpen,
+  Check,
+  Copy,
   DatabaseBackup,
   Download,
+  FileVideo,
   FolderOpen,
+  Layers,
   Library,
   Loader2,
   LogOut,
@@ -14,6 +19,7 @@ import {
   Trash2,
   Upload,
   Users,
+  Video,
 } from 'lucide-react';
 import {
   AdminDashboardData,
@@ -99,12 +105,15 @@ export function AdminDashboard() {
 
   // Upload state
   const [uploadFiles, setUploadFiles] = useState<File[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState('');
   const [uploadPct, setUploadPct] = useState(0);
+  const [copiedCode, setCopiedCode] = useState('');
 
   // Student form & modals
   const [stName, setStName] = useState('');
+  const [stPw, setStPw] = useState('');
   const [stExpires, setStExpires] = useState('');
   const [stNote, setStNote] = useState('');
   const [stSingle, setStSingle] = useState(true);
@@ -148,7 +157,7 @@ export function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    if (adminEmail || !googleClientId || !googleBtnRef.current) return;
+    if (checking || adminEmail || !googleClientId || !googleBtnRef.current) return;
     const timer = setInterval(() => {
       if (window.google?.accounts?.id && googleBtnRef.current) {
         clearInterval(timer);
@@ -177,7 +186,7 @@ export function AdminDashboard() {
       }
     }, 250);
     return () => clearInterval(timer);
-  }, [adminEmail, googleClientId]);
+  }, [checking, adminEmail, googleClientId]);
 
   async function handleLogout() {
     driveTokenRef.current = { token: '', expiresAt: 0 };
@@ -404,7 +413,7 @@ export function AdminDashboard() {
   if (checking) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-blue-600" />
+        <Loader2 className="h-7 w-7 animate-spin text-teal-600" />
         <span className="ml-2 text-sm text-slate-600">Đang kiểm tra phiên Quản trị...</span>
       </div>
     );
@@ -412,31 +421,51 @@ export function AdminDashboard() {
 
   if (!adminEmail || !data) {
     return (
-      <div className="mx-auto max-w-md py-8">
-        <Card className="shadow-sm">
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white">
-              <ShieldCheck className="h-6 w-6" />
+      <div className="mx-auto max-w-3xl py-4 sm:py-8">
+        <Card className="overflow-hidden border-teal-100 shadow-lg shadow-teal-950/5">
+          <div className="grid md:grid-cols-[1fr_1.15fr]">
+            <div className="math-grid-bg hidden flex-col justify-between bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 p-8 text-white md:flex">
+              <div>
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-teal-200 backdrop-blur-sm">
+                  <ShieldCheck className="h-6 w-6" />
+                </div>
+                <h2 className="mt-5 text-2xl font-bold leading-snug">
+                  Không gian quản trị của Giáo viên
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-teal-100/90">
+                  Quản lý Khối lớp, Chương, Bài học, tải video trực tiếp lên Google Drive và cấp tài khoản cho học sinh.
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/15 bg-white/10 p-4 text-xs leading-relaxed text-teal-100 backdrop-blur-sm">
+                Xác thực bảo mật 2 lớp qua Google Identity Services và phiên cookie HttpOnly phía máy chủ.
+              </div>
             </div>
-            <CardTitle className="text-xl">Đăng nhập Giáo viên (Quản trị)</CardTitle>
-            <p className="text-sm text-slate-500">
-              Chỉ tài khoản Google chủ sở hữu mới có quyền quản lý học liệu, học sinh và xuất bản video.
-            </p>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center space-y-4">
-            {googleClientId ? (
-              <div ref={googleBtnRef} className="min-h-[44px]" />
-            ) : (
-              <div className="rounded-lg bg-amber-50 p-3 text-center text-sm text-amber-900">
-                Hệ thống chưa cấu hình <code>GOOGLE_CLIENT_ID</code> trên Cloudflare Worker.
+
+            <div className="flex flex-col justify-center p-6 text-center sm:p-8">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-900 text-white shadow-sm">
+                <ShieldCheck className="h-6 w-6" />
               </div>
-            )}
-            {authError && (
-              <div role="alert" className="w-full rounded-lg bg-red-50 p-3 text-sm text-red-700">
-                {authError}
+              <h1 className="text-xl font-bold text-slate-900">Đăng nhập Giáo viên (Quản trị)</h1>
+              <p className="mt-1.5 text-sm text-slate-500">
+                Chỉ tài khoản Google chủ sở hữu mới có quyền quản lý học liệu, học sinh và xuất bản video.
+              </p>
+
+              <div className="mt-6 flex flex-col items-center space-y-4">
+                {googleClientId ? (
+                  <div ref={googleBtnRef} className="min-h-[44px]" />
+                ) : (
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900">
+                    Hệ thống chưa cấu hình <code>GOOGLE_CLIENT_ID</code> trên Cloudflare Worker.
+                  </div>
+                )}
+                {authError && (
+                  <div role="alert" className="w-full rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    {authError}
+                  </div>
+                )}
               </div>
-            )}
-          </CardContent>
+            </div>
+          </div>
         </Card>
       </div>
     );
@@ -460,27 +489,88 @@ export function AdminDashboard() {
     return <Badge variant="secondary">Đang ẩn</Badge>;
   };
 
+  const publishedVideosCount = data.catalog.videos.filter((v) => v.status === 'published').length;
+  const activeStudentsCount = data.students.filter((s) => s.status !== 'locked').length;
+
   return (
     <div className="space-y-5">
       {toast && (
-        <div role="status" className="fixed bottom-4 right-4 z-50 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-lg">
+        <div role="status" className="fixed bottom-4 right-4 z-50 rounded-xl bg-teal-950 px-4 py-3 text-sm font-medium text-white shadow-lg ring-1 ring-teal-700/50">
           {toast}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4 shadow-sm">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">Quản trị SMART MATH LEARNING</h1>
-          <div className="text-xs text-slate-500">Giáo viên: {adminEmail}</div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-100 bg-white p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-sm">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-slate-900">Quản trị SMART MATH LEARNING</h1>
+            <div className="text-xs text-slate-500">Giáo viên: <span className="font-medium text-teal-700">{adminEmail}</span></div>
+          </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => loadDashboard()}>
+          <Button variant="outline" size="sm" className="border-slate-200 hover:border-teal-300 hover:text-teal-700" onClick={() => loadDashboard()}>
             <RefreshCw className="mr-1.5 h-4 w-4" /> Làm mới
           </Button>
-          <Button variant="outline" size="sm" onClick={handleLogout}>
+          <Button variant="outline" size="sm" className="border-slate-200 hover:border-teal-300 hover:text-teal-700" onClick={handleLogout}>
             <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
           </Button>
         </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Card className="border-teal-100/80 shadow-sm">
+          <CardContent className="flex items-center gap-3 p-4">
+            <div className="rounded-xl bg-teal-50 p-2.5 text-teal-600 ring-1 ring-teal-100">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-xs font-medium text-slate-500">Khối lớp</div>
+              <div className="text-xl font-bold text-slate-900">{data.catalog.courses.length}</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-teal-100/80 shadow-sm">
+          <CardContent className="flex items-center gap-3 p-4">
+            <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700 ring-1 ring-cyan-100">
+              <Layers className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-xs font-medium text-slate-500">Chủ đề kiến thức</div>
+              <div className="text-xl font-bold text-slate-900">{data.catalog.topics.length}</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-teal-100/80 shadow-sm">
+          <CardContent className="flex items-center gap-3 p-4">
+            <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 ring-1 ring-emerald-100">
+              <Video className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-xs font-medium text-slate-500">Video xuất bản</div>
+              <div className="text-xl font-bold text-slate-900">
+                {publishedVideosCount}
+                <span className="text-xs font-normal text-slate-400"> / {data.catalog.videos.length}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-teal-100/80 shadow-sm">
+          <CardContent className="flex items-center gap-3 p-4">
+            <div className="rounded-xl bg-amber-50 p-2.5 text-amber-600 ring-1 ring-amber-100">
+              <Users className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-xs font-medium text-slate-500">Học sinh hoạt động</div>
+              <div className="text-xl font-bold text-slate-900">
+                {activeStudentsCount}
+                <span className="text-xs font-normal text-slate-400"> / {data.students.length}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <Tabs defaultValue="content" className="space-y-4">
@@ -525,7 +615,7 @@ export function AdminDashboard() {
                           onClick={() => col.setSel(item.id)}
                           className={cn(
                             'cursor-pointer rounded-lg border p-2.5 text-sm transition-colors',
-                            col.sel === item.id ? 'border-blue-500 bg-blue-50/70' : 'bg-white hover:bg-slate-50'
+                            col.sel === item.id ? 'border-teal-500 bg-teal-50/70 ring-1 ring-teal-200' : 'bg-white hover:bg-slate-50'
                           )}
                         >
                           <div className="flex items-start justify-between gap-1">
@@ -588,21 +678,66 @@ export function AdminDashboard() {
             </CardHeader>
             <CardContent className="space-y-4">
               {selectedTopicObj && (
-                <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center">
-                  <Upload className="mx-auto mb-2 h-7 w-7 text-blue-600" />
-                  <p className="text-sm font-medium">Chọn nhiều video MP4 để tải thẳng lên Google Drive</p>
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    const dropped = Array.from(e.dataTransfer.files || []).filter(
+                      (f) => f.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(f.name)
+                    );
+                    if (dropped.length > 0) setUploadFiles(dropped);
+                  }}
+                  className={cn(
+                    'rounded-xl border-2 border-dashed p-5 text-center transition-colors',
+                    isDragging ? 'border-teal-500 bg-teal-50/80' : 'border-teal-200 bg-teal-50/30'
+                  )}
+                >
+                  <Upload className="mx-auto mb-2 h-8 w-8 text-teal-600" />
+                  <p className="text-sm font-semibold text-slate-800">
+                    Kéo thả hoặc chọn nhiều video MP4 để tải thẳng lên Google Drive
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">Hỗ trợ tải tiếp khi rớt mạng (Resumable Upload)</p>
                   <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                    <input type="file" multiple accept="video/mp4,video/webm,video/quicktime" onChange={(e) => setUploadFiles(Array.from(e.target.files || []))} className="text-sm" />
-                    <Button disabled={uploading || uploadFiles.length === 0} onClick={handleUploadVideos}>
+                    <input
+                      type="file"
+                      multiple
+                      accept="video/mp4,video/webm,video/quicktime"
+                      onChange={(e) => setUploadFiles(Array.from(e.target.files || []))}
+                      className="text-sm"
+                    />
+                    <Button
+                      className="bg-teal-600 text-white hover:bg-teal-700"
+                      disabled={uploading || uploadFiles.length === 0}
+                      onClick={handleUploadVideos}
+                    >
                       {uploading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Upload className="mr-1.5 h-4 w-4" />}
                       Tải {uploadFiles.length || ''} video lên Drive
                     </Button>
                   </div>
+                  {uploadFiles.length > 0 && (
+                    <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                      {uploadFiles.map((f, idx) => (
+                        <span
+                          key={`${f.name}-${idx}`}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-2.5 py-1 text-xs text-slate-700"
+                        >
+                          <FileVideo className="h-3.5 w-3.5 text-teal-600" />
+                          <span className="max-w-[180px] truncate">{f.name}</span>
+                          <span className="text-slate-400">({(f.size / (1024 * 1024)).toFixed(1)} MB)</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   {(uploading || uploadStatus) && (
                     <div className="mt-3 text-left">
-                      <div className="text-xs text-slate-600">{uploadStatus}</div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                        <div className="h-full bg-blue-600 transition-all" style={{ width: `${uploadPct}%` }} />
+                      <div className="text-xs font-medium text-teal-800">{uploadStatus}</div>
+                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-teal-100">
+                        <div className="h-full bg-teal-600 transition-all" style={{ width: `${uploadPct}%` }} />
                       </div>
                     </div>
                   )}
@@ -669,6 +804,7 @@ export function AdminDashboard() {
               <CardHeader><CardTitle className="text-base">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 <div><Label>Họ và tên *</Label><Input value={stName} onChange={(e) => setStName(e.target.value)} placeholder="VD: Nguyễn Văn An" /></div>
+                <div><Label>Mật khẩu (để trống sẽ tự tạo ngẫu nhiên 10 ký tự)</Label><Input value={stPw} onChange={(e) => setStPw(e.target.value)} placeholder="Tối thiểu 6 ký tự" /></div>
                 <div className="grid grid-cols-2 gap-2">
                   <div><Label>Hết hạn</Label><Input type="date" value={stExpires} onChange={(e) => setStExpires(e.target.value)} /></div>
                   <div><Label>Ghi chú</Label><Input value={stNote} onChange={(e) => setStNote(e.target.value)} placeholder="Lớp 12A1" /></div>
@@ -695,13 +831,13 @@ export function AdminDashboard() {
                 <Button onClick={async () => {
                   try {
                     const res = await apiRequest<{ ok: true; student: IssuedCredential }>('/api/admin/students/create', 'POST', {
-                      fullName: stName, expiresAt: stExpires, note: stNote, singleSession: stSingle, courseIds: stCourses,
+                      fullName: stName, password: stPw, expiresAt: stExpires, note: stNote, singleSession: stSingle, courseIds: stCourses,
                     });
-                    setStName(''); setStNote('');
+                    setStName(''); setStPw(''); setStNote('');
                     setIssuedModal([res.student]);
                     await loadDashboard();
                   } catch (err: any) { notify(`Lỗi: ${err.message}`); }
-                }}>Tạo tài khoản & Sinh mã bí mật (128-bit)</Button>
+                }}>Tạo tài khoản &amp; Cấp mật khẩu</Button>
               </CardContent>
             </Card>
 
@@ -752,11 +888,11 @@ export function AdminDashboard() {
                         <div className="flex flex-wrap gap-1.5">
                           <Button variant="outline" size="sm" onClick={() => setEditStudent({ ...s })}>Sửa</Button>
                           <Button variant="outline" size="sm" onClick={async () => {
-                            if (!confirm(`Đặt lại mã truy cập mới cho ${s.code}?`)) return;
+                            if (!confirm(`Đặt lại mật khẩu mới cho ${s.code}?`)) return;
                             const res = await apiRequest<{ ok: true; student: IssuedCredential }>('/api/admin/students/reset-secret', 'POST', { userId: s.id });
                             setIssuedModal([res.student]);
                             await loadDashboard();
-                          }}>Đặt lại mã</Button>
+                          }}>Đặt lại mật khẩu</Button>
                           <Button variant="outline" size="sm" onClick={() => apiRequest('/api/admin/students/update', 'POST', { userId: s.id, status: s.status === 'locked' ? 'active' : 'locked' }).then(() => loadDashboard())}>
                             {s.status === 'locked' ? 'Mở khóa' : 'Khóa'}
                           </Button>
@@ -918,31 +1054,69 @@ export function AdminDashboard() {
         <DialogContent className="max-w-xl">
           <DialogHeader><DialogTitle>Thông tin cấp tài khoản (CHỈ HIỆN 1 LẦN)</DialogTitle></DialogHeader>
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
-            Hệ thống chỉ lưu bản băm một chiều, <b>không lưu mã truy cập gốc</b>. Vui lòng xuất hoặc gửi riêng cho từng học sinh ngay bây giờ.
+            Hệ thống chỉ lưu bản băm một chiều (PBKDF2), <b>không lưu mật khẩu gốc</b>. Vui lòng sao chép hoặc tải CSV để gửi riêng cho từng học sinh ngay bây giờ.
           </div>
           <div className="max-h-64 overflow-y-auto">
             <Table>
-              <TableHeader><TableRow><TableHead>Mã HS</TableHead><TableHead>Họ tên</TableHead><TableHead>Mã truy cập bí mật</TableHead></TableRow></TableHeader>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Mã HS</TableHead>
+                  <TableHead>Họ tên</TableHead>
+                  <TableHead>Mật khẩu</TableHead>
+                  <TableHead className="text-right">Sao chép</TableHead>
+                </TableRow>
+              </TableHeader>
               <TableBody>
-                {issuedModal.map((item) => (
-                  <TableRow key={item.code}>
-                    <TableCell className="font-mono font-bold">{item.code}</TableCell>
-                    <TableCell>{item.full_name}</TableCell>
-                    <TableCell className="font-mono text-xs font-bold text-blue-700">{item.oneTimeSecret}</TableCell>
-                  </TableRow>
-                ))}
+                {issuedModal.map((item) => {
+                  const isCopied = copiedCode === item.code;
+                  return (
+                    <TableRow key={item.code}>
+                      <TableCell className="font-mono font-bold">{item.code}</TableCell>
+                      <TableCell>{item.full_name}</TableCell>
+                      <TableCell className="font-mono text-xs font-bold text-teal-700">{item.oneTimeSecret}</TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-2 text-xs"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(
+                                `Mã HS: ${item.code} | Mật khẩu: ${item.oneTimeSecret}`
+                              );
+                              setCopiedCode(item.code);
+                              setTimeout(() => setCopiedCode((cur) => (cur === item.code ? '' : cur)), 2000);
+                            } catch {
+                              notify('Trình duyệt không cho phép sao chép tự động.');
+                            }
+                          }}
+                        >
+                          {isCopied ? (
+                            <>
+                              <Check className="mr-1 h-3 w-3 text-teal-600" /> Đã chép
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="mr-1 h-3 w-3" /> Chép
+                            </>
+                          )}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => {
-              const csv = ['Ma_HS,Ho_Ten,Ma_Truy_Cap,Han_Su_Dung', ...issuedModal.map((i) => `${i.code},"${i.full_name}",${i.oneTimeSecret},${i.expires_at}`)].join('\n');
+              const csv = ['Ma_HS,Ho_Ten,Mat_Khau,Han_Su_Dung', ...issuedModal.map((i) => `${i.code},"${i.full_name}",${i.oneTimeSecret},${i.expires_at}`)].join('\n');
               const a = document.createElement('a');
               a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
               a.download = 'cap_tai_khoan_hoc_sinh.csv';
               a.click();
             }}>Tải CSV tạm</Button>
-            <Button onClick={() => setIssuedModal([])}>Tôi đã lưu, đóng lại</Button>
+            <Button className="bg-teal-600 text-white hover:bg-teal-700" onClick={() => setIssuedModal([])}>Tôi đã lưu, đóng lại</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

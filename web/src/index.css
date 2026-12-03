@@ -1,7 +1,58 @@
 @import "tailwindcss";
-@theme inline { --color-background: #f5f7fb; --color-foreground: #15233d; --color-primary: #2458d5; --color-primary-foreground: #ffffff; --color-muted: #eef2f8; --color-muted-foreground: #58677e; --color-border: #dce4f1; --color-card: #ffffff; --color-card-foreground: #15233d; --color-input: #dce4f1; --color-ring: #2458d5; --color-secondary: #eaf0fd; --color-secondary-foreground: #17366f; --color-accent: #eaf0fd; --color-accent-foreground: #17366f; --color-popover: #ffffff; --color-popover-foreground: #15233d; --color-destructive: #b42318; --radius-lg: .85rem; }
-:root { font-family: system-ui, 'Segoe UI', sans-serif; color: #15233d; background: #f5f7fb; font-synthesis:none; }
-body { margin:0; min-width:320px; }
-button { cursor:pointer; }
-button:disabled { cursor:not-allowed; opacity:.5; }
-button:focus-visible,input:focus-visible { outline:3px solid #78a1ff; outline-offset:3px; }
+@theme inline {
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-primary: #0d9488;
+  --color-primary-foreground: #ffffff;
+  --color-muted: #f0fdfa;
+  --color-muted-foreground: #475569;
+  --color-border: #e2e8f0;
+  --color-card: #ffffff;
+  --color-card-foreground: #0f172a;
+  --color-input: #cbd5e1;
+  --color-ring: #0d9488;
+  --color-secondary: #ccfbf1;
+  --color-secondary-foreground: #115e59;
+  --color-accent: #f0fdfa;
+  --color-accent-foreground: #0f766e;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0f172a;
+  --color-destructive: #dc2626;
+  --radius-lg: 0.85rem;
+}
+
+:root {
+  font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  color: #0f172a;
+  background: #f8fafc;
+  font-synthesis: none;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2.5px solid #14b8a6;
+  outline-offset: 2px;
+}
+
+.math-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(204, 251, 241, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(204, 251, 241, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}

@@ -92,28 +92,49 @@ function randomTokenHex(bytes = 32) {
 }
 
 /**
- * Sinh mã truy cập bí mật ngẫu nhiên >= 128 bit entropy (16 bytes -> 26 ký tự Base32 không nhầm 0/O/1/I).
+ * Sinh mật khẩu ngẫu nhiên mạnh 10 ký tự dễ đọc (tránh 0/O/1/I/l).
  */
-function generate128BitAccessSecret() {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 chars = 5 bits/char
-  const bytes = new Uint8Array(26); // 26 * 5 = 130 bits >= 128 bits
+function generateRandomPassword(length = 10) {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#%';
+  const bytes = new Uint8Array(length);
   crypto.getRandomValues(bytes);
-  let raw = '';
-  for (let i = 0; i < bytes.length; i++) {
-    raw += alphabet[bytes[i] % alphabet.length];
+  let out = '';
+  for (let i = 0; i < length; i++) {
+    out += alphabet[bytes[i] % alphabet.length];
   }
-  // Format XXXX-XXXX-XXXX-XXXX-XXXX-XXXXXX
-  return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}-${raw.slice(16, 20)}-${raw.slice(20)}`;
+  return out;
 }
 
-function normalizeSecret(s) {
-  return String(s || '').replace(/[\s-]/g, '').toUpperCase().trim();
-}
-
-async function hashAccessSecret(plainSecret, existingSalt = null) {
+async function pbkdf2Hash(plainPassword, existingSalt = null) {
   const salt = existingSalt || randomTokenHex(16);
-  const hash = await sha256Hex(`${salt}:${normalizeSecret(plainSecret)}`);
-  return { salt, hash };
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(String(plainPassword)),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: new TextEncoder().encode(salt),
+      iterations: 10000,
+      hash: 'SHA-256',
+    },
+    keyMaterial,
+    256
+  );
+  return { salt, hash: `pbkdf2$${toHex(bits)}` };
+}
+
+async function verifyStudentPassword(plainPassword, storedHash, storedSalt) {
+  if (String(storedHash).startsWith('pbkdf2$')) {
+    const { hash } = await pbkdf2Hash(plainPassword, storedSalt);
+    return timingSafeEqual(hash, storedHash);
+  }
+  const norm = String(plainPassword || '').replace(/[\s-]/g, '').toUpperCase().trim();
+  const legacyHash = await sha256Hex(`${storedSalt}:${norm}`);
+  return timingSafeEqual(legacyHash, storedHash);
 }
 
 function makeId(prefix) {
@@ -324,21 +345,21 @@ app.post('/api/student/login', async (c) => {
     .first();
 
   if (!user) {
-    await hashAccessSecret(secret, 'dummy_salt_for_timing');
+    await pbkdf2Hash(secret, 'dummy_salt_for_timing');
     await audit(db, code, 'student', 'LOGIN', null, 'FAIL', 'Unknown code');
-    return jsonRes(c, { ok: false, error: 'Mã học sinh hoặc mã truy cập không đúng.' }, 401);
+    return jsonRes(c, { ok: false, error: 'Mã học sinh hoặc mật khẩu không đúng.' }, 401);
   }
 
-  const { hash } = await hashAccessSecret(secret, user.secret_salt);
-  if (!timingSafeEqual(hash, user.secret_hash)) {
+  const validPw = await verifyStudentPassword(secret, user.secret_hash, user.secret_salt);
+  if (!validPw) {
     const nextFails = (Number(att?.attempts) || 0) + 1;
     const lockedUntil = nextFails >= MAX_LOGIN_ATTEMPTS ? nowSec + LOCKOUT_SEC : null;
     await db
       .prepare('INSERT OR REPLACE INTO login_attempts (key, attempts, locked_until, updated_at) VALUES (?, ?, ?, ?)')
       .bind(attemptKey, nextFails, lockedUntil, nowSec)
       .run();
-    await audit(db, user.id, 'student', 'LOGIN', user.id, 'FAIL', `Wrong secret #${nextFails}`);
-    return jsonRes(c, { ok: false, error: 'Mã học sinh hoặc mã truy cập không đúng.' }, 401);
+    await audit(db, user.id, 'student', 'LOGIN', user.id, 'FAIL', `Wrong password #${nextFails}`);
+    return jsonRes(c, { ok: false, error: 'Mã học sinh hoặc mật khẩu không đúng.' }, 401);
   }
 
   if (user.status !== 'active') {
@@ -692,13 +713,16 @@ app.post('/api/admin/video/update', async (c) => {
   return jsonRes(c, { ok: true });
 });
 
-// --- Student Accounts CRUD (HS001 + 128-bit secret) ---
+// --- Student Accounts CRUD (HS001 + Password) ---
 app.post('/api/admin/students/create', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
-  const { fullName, expiresAt, note, singleSession, courseIds } = await c.req.json();
+  const { fullName, password, expiresAt, note, singleSession, courseIds } = await c.req.json();
   const cleanName = String(fullName || '').trim().slice(0, 120);
   if (!cleanName) return jsonRes(c, { ok: false, error: 'Vui lòng nhập họ tên học sinh.' }, 400);
+
+  const customPw = String(password || '').trim();
+  if (customPw && customPw.length < 6) return jsonRes(c, { ok: false, error: 'Mật khẩu tối thiểu 6 ký tự.' }, 400);
 
   const rows = await db.prepare("SELECT code FROM users WHERE role = 'student'").all();
   let maxNum = 0;
@@ -708,8 +732,8 @@ app.post('/api/admin/students/create', async (c) => {
   }
   const code = `HS${String(maxNum + 1).padStart(3, '0')}`;
   const userId = makeId('STU');
-  const accessSecret = generate128BitAccessSecret();
-  const { salt, hash } = await hashAccessSecret(accessSecret);
+  const plainPassword = customPw || generateRandomPassword(10);
+  const { salt, hash } = await pbkdf2Hash(plainPassword);
 
   const stmts = [
     db
@@ -721,7 +745,7 @@ app.post('/api/admin/students/create', async (c) => {
   }
   await db.batch(stmts);
   await audit(db, sub, 'admin', 'CREATE_STUDENT', userId, 'OK', code);
-  return jsonRes(c, { ok: true, student: { id: userId, code, full_name: cleanName, expires_at: expiresAt || '', oneTimeSecret: accessSecret } });
+  return jsonRes(c, { ok: true, student: { id: userId, code, full_name: cleanName, expires_at: expiresAt || '', oneTimeSecret: plainPassword } });
 });
 
 app.post('/api/admin/students/bulk', async (c) => {
@@ -746,8 +770,8 @@ app.post('/api/admin/students/bulk', async (c) => {
     maxNum++;
     const code = `HS${String(maxNum).padStart(3, '0')}`;
     const userId = makeId('STU');
-    const accessSecret = generate128BitAccessSecret();
-    const { salt, hash } = await hashAccessSecret(accessSecret);
+    const plainPassword = generateRandomPassword(10);
+    const { salt, hash } = await pbkdf2Hash(plainPassword);
     const exp = String(item.expiresAt || defaultExpiresAt || '').trim() || null;
 
     stmts.push(
@@ -758,7 +782,7 @@ app.post('/api/admin/students/bulk', async (c) => {
     for (const cid of Array.isArray(courseIds) ? courseIds : []) {
       stmts.push(db.prepare("INSERT OR IGNORE INTO enrollments (id, user_id, course_id, status) VALUES (?, ?, ?, 'active')").bind(makeId('ENR'), userId, String(cid)));
     }
-    created.push({ id: userId, code, full_name: cleanName, expires_at: exp || '', oneTimeSecret: accessSecret });
+    created.push({ id: userId, code, full_name: cleanName, expires_at: exp || '', oneTimeSecret: plainPassword });
   }
   if (stmts.length > 0) await db.batch(stmts);
   await audit(db, sub, 'admin', 'BULK_CREATE_STUDENTS', null, 'OK', `Count=${created.length}`);
@@ -808,15 +832,15 @@ app.post('/api/admin/students/reset-secret', async (c) => {
   const cur = await db.prepare('SELECT id, code, full_name, expires_at FROM users WHERE id = ?').bind(String(userId)).first();
   if (!cur) return jsonRes(c, { ok: false, error: 'Không tìm thấy học sinh.' }, 404);
 
-  const accessSecret = generate128BitAccessSecret();
-  const { salt, hash } = await hashAccessSecret(accessSecret);
+  const plainPassword = generateRandomPassword(10);
+  const { salt, hash } = await pbkdf2Hash(plainPassword);
   const nowSec = Math.floor(Date.now() / 1000);
   await db.batch([
     db.prepare('UPDATE users SET secret_hash = ?, secret_salt = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').bind(hash, salt, cur.id),
     db.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND role = 'student' AND revoked_at IS NULL").bind(nowSec, cur.id),
   ]);
   await audit(db, sub, 'admin', 'RESET_STUDENT_SECRET', cur.id);
-  return jsonRes(c, { ok: true, student: { id: cur.id, code: cur.code, full_name: cur.full_name, expires_at: cur.expires_at || '', oneTimeSecret: accessSecret } });
+  return jsonRes(c, { ok: true, student: { id: cur.id, code: cur.code, full_name: cur.full_name, expires_at: cur.expires_at || '', oneTimeSecret: plainPassword } });
 });
 
 app.post('/api/admin/students/revoke-sessions', async (c) => {
