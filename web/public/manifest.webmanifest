@@ -1,0 +1,19 @@
+{
+  "name": "SMART MATH LEARNING — Thư viện video Toán học",
+  "short_name": "Smart Math",
+  "description": "Thư viện video lý thuyết Toán học theo Khối lớp, Chương, Bài học và Chủ đề kiến thức.",
+  "start_url": "/student",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#042f2e",
+  "theme_color": "#0d9488",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

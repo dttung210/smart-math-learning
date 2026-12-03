@@ -121,42 +121,42 @@ export function HomeLanding({
       </motion.section>
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <Card className="border-slate-200/90 transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
+        <Card className="border-slate-200/90 transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-800">
           <CardContent className="flex items-start gap-3.5 p-5">
-            <div className="rounded-xl bg-teal-50 p-2.5 text-teal-600 ring-1 ring-teal-100">
+            <div className="rounded-xl bg-teal-50 p-2.5 text-teal-600 ring-1 ring-teal-100 dark:bg-teal-950 dark:text-teal-300 dark:ring-teal-800">
               <BookOpen className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-bold text-slate-900">Theo đúng lộ trình lớp</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <h2 className="font-bold text-slate-900 dark:text-slate-100">Theo đúng lộ trình lớp</h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Học sinh chỉ xem các khóa học được giáo viên phân quyền, sắp xếp mạch lạc từng chương, từng bài.
               </p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200/90 transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
+        <Card className="border-slate-200/90 transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-800">
           <CardContent className="flex items-start gap-3.5 p-5">
-            <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 ring-1 ring-emerald-100">
+            <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 ring-1 ring-emerald-100 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-800">
               <Video className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-bold text-slate-900">Video 16:9 mượt mà</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <h2 className="font-bold text-slate-900 dark:text-slate-100">Video 16:9 mượt mà</h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Lưu trữ an toàn trên Google Drive, hỗ trợ chế độ rạp chiếu và xem tốt trên mọi thiết bị di động.
               </p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200/90 transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
+        <Card className="border-slate-200/90 transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-800">
           <CardContent className="flex items-start gap-3.5 p-5">
-            <div className="rounded-xl bg-amber-50 p-2.5 text-amber-600 ring-1 ring-amber-100">
+            <div className="rounded-xl bg-amber-50 p-2.5 text-amber-600 ring-1 ring-amber-100 dark:bg-amber-950 dark:text-amber-300 dark:ring-amber-800">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-bold text-slate-900">Không cần Gmail học sinh</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <h2 className="font-bold text-slate-900 dark:text-slate-100">Không cần Gmail học sinh</h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Đăng nhập nhanh bằng Mã học sinh (HS001...) và mật khẩu do giáo viên trực tiếp cấp phát.
               </p>
             </div>
@@ -164,13 +164,13 @@ export function HomeLanding({
         </Card>
       </section>
 
-      <section className="rounded-2xl border border-teal-100 bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-2xl border border-teal-100 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-teal-600">Hướng dẫn sử dụng</span>
-            <h2 className="mt-1 text-xl font-bold text-slate-900">Lộ trình tự học hiệu quả trong 4 bước</h2>
+            <span className="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">Hướng dẫn sử dụng</span>
+            <h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-slate-100">Lộ trình tự học hiệu quả trong 4 bước</h2>
           </div>
-          <Button variant="outline" size="sm" className="border-teal-200 text-teal-700 hover:bg-teal-50" onClick={onGoStudent}>
+          <Button variant="outline" size="sm" className="border-teal-200 text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950" onClick={onGoStudent}>
             Bắt đầu học ngay <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
           </Button>
         </div>
@@ -181,16 +181,16 @@ export function HomeLanding({
             return (
               <div
                 key={item.step}
-                className="relative rounded-xl border border-slate-100 bg-slate-50/70 p-4 transition-colors hover:border-teal-200 hover:bg-teal-50/40"
+                className="relative rounded-xl border border-slate-100 bg-slate-50/70 p-4 transition-colors hover:border-teal-200 hover:bg-teal-50/40 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-teal-800"
               >
                 <div className="mb-3 flex items-center justify-between">
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600 text-white shadow-sm">
                     <Icon className="h-4 w-4" />
                   </span>
-                  <span className="font-mono text-xs font-bold text-teal-700/60">BƯỚC {item.step}</span>
+                  <span className="font-mono text-xs font-bold text-teal-700/60 dark:text-teal-400/70">BƯỚC {item.step}</span>
                 </div>
-                <h3 className="font-bold text-slate-900">{item.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">{item.desc}</p>
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">{item.title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{item.desc}</p>
               </div>
             );
           })}

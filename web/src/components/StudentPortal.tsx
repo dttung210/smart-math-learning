@@ -10,6 +10,7 @@ import {
   EyeOff,
   FolderOpen,
   GraduationCap,
+  History,
   KeyRound,
   Loader2,
   LogOut,
@@ -34,24 +35,6 @@ interface StudentInfo {
   expires_at: string | null;
 }
 
-function readWatchedIds(studentCode: string): string[] {
-  try {
-    const raw = window.localStorage.getItem(`sml_watched_${studentCode}`);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-function readLastVideoId(studentCode: string): string {
-  try {
-    return window.localStorage.getItem(`sml_last_video_${studentCode}`) || '';
-  } catch {
-    return '';
-  }
-}
-
 export function StudentPortal() {
   const [checking, setChecking] = useState(true);
   const [student, setStudent] = useState<StudentInfo | null>(null);
@@ -64,27 +47,31 @@ export function StudentPortal() {
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState('');
 
-  // Learning view
+  // Learning view (synced with Cloudflare D1)
   const [selectedCourseId, setSelectedCourseId] = useState('');
   const [selectedChapterId, setSelectedChapterId] = useState('');
   const [query, setQuery] = useState('');
   const [currentVideo, setCurrentVideo] = useState<PublicCatalogRow | null>(null);
+  const [lastVideoId, setLastVideoId] = useState<string | null>(null);
   const [theaterMode, setTheaterMode] = useState(false);
   const [watchedIds, setWatchedIds] = useState<string[]>([]);
+  const [syncingProgress, setSyncingProgress] = useState(false);
 
   async function loadStudentCatalog() {
-    const res = await apiRequest<{ ok: true; student: StudentInfo; items: PublicCatalogRow[] }>(
-      '/api/student/catalog',
-      'GET'
-    );
+    const res = await apiRequest<{
+      ok: true;
+      student: StudentInfo;
+      items: PublicCatalogRow[];
+      watchedVideoIds?: string[];
+      lastVideoId?: string | null;
+    }>('/api/student/catalog', 'GET');
     setStudent(res.student);
     setRows(res.items);
-    const savedWatched = readWatchedIds(res.student.code);
-    setWatchedIds(savedWatched);
+    setWatchedIds(Array.isArray(res.watchedVideoIds) ? res.watchedVideoIds : []);
+    setLastVideoId(res.lastVideoId || null);
 
     if (res.items.length > 0) {
-      const lastId = readLastVideoId(res.student.code);
-      const lastRow = lastId ? res.items.find((r) => r.video_id === lastId) : null;
+      const lastRow = res.lastVideoId ? res.items.find((r) => r.video_id === res.lastVideoId) : null;
       const initialRow = lastRow || res.items[0];
       setSelectedCourseId((prev) =>
         res.items.some((r) => r.course_id === prev) ? prev : initialRow.course_id
@@ -103,22 +90,25 @@ export function StudentPortal() {
 
   function selectVideo(v: PublicCatalogRow) {
     setCurrentVideo(v);
+    setLastVideoId(v.video_id);
     if (student) {
-      try {
-        window.localStorage.setItem(`sml_last_video_${student.code}`, v.video_id);
-      } catch {}
+      apiRequest('/api/student/progress', 'POST', { videoId: v.video_id }).catch(() => {});
     }
   }
 
-  function toggleWatched(videoId: string) {
-    if (!student) return;
-    setWatchedIds((prev) => {
-      const next = prev.includes(videoId) ? prev.filter((id) => id !== videoId) : [...prev, videoId];
-      try {
-        window.localStorage.setItem(`sml_watched_${student.code}`, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+  async function toggleWatched(videoId: string) {
+    if (!student || syncingProgress) return;
+    const nextWatched = !watchedIds.includes(videoId);
+    setWatchedIds((prev) => (nextWatched ? [...prev, videoId] : prev.filter((id) => id !== videoId)));
+    setSyncingProgress(true);
+    try {
+      await apiRequest('/api/student/progress', 'POST', { videoId, watched: nextWatched });
+    } catch {
+      // Revert optimistic update on failure
+      setWatchedIds((prev) => (nextWatched ? prev.filter((id) => id !== videoId) : [...prev, videoId]));
+    } finally {
+      setSyncingProgress(false);
+    }
   }
 
   async function handleLogin(e: React.FormEvent) {
@@ -146,6 +136,8 @@ export function StudentPortal() {
     setStudent(null);
     setRows([]);
     setCurrentVideo(null);
+    setWatchedIds([]);
+    setLastVideoId(null);
     setSelectedChapterId('');
     setTheaterMode(false);
   }
@@ -178,10 +170,14 @@ export function StudentPortal() {
         .includes(q);
     });
 
-    const chMap = new Map<string, { id: string; title: string; lessons: Map<string, any> }>();
+    const chMap = new Map<string, { id: string; title: string; total: number; watched: number; lessons: Map<string, any> }>();
     for (const r of filtered) {
-      if (!chMap.has(r.chapter_id)) chMap.set(r.chapter_id, { id: r.chapter_id, title: r.chapter_title, lessons: new Map() });
+      if (!chMap.has(r.chapter_id)) {
+        chMap.set(r.chapter_id, { id: r.chapter_id, title: r.chapter_title, total: 0, watched: 0, lessons: new Map() });
+      }
       const ch = chMap.get(r.chapter_id)!;
+      ch.total += 1;
+      if (watchedIds.includes(r.video_id)) ch.watched += 1;
       if (!ch.lessons.has(r.lesson_id)) ch.lessons.set(r.lesson_id, { id: r.lesson_id, title: r.lesson_title, topics: new Map() });
       const ls = ch.lessons.get(r.lesson_id)!;
       if (!ls.topics.has(r.topic_id)) ls.topics.set(r.topic_id, { id: r.topic_id, title: r.topic_title, videos: [] });
@@ -191,6 +187,9 @@ export function StudentPortal() {
     const tree = Array.from(chMap.values()).map((ch) => ({
       id: ch.id,
       title: ch.title,
+      total: ch.total,
+      watched: ch.watched,
+      pct: ch.total > 0 ? Math.round((ch.watched / ch.total) * 100) : 0,
       lessons: Array.from(ch.lessons.values()).map((ls: any) => ({
         id: ls.id,
         title: ls.title,
@@ -199,23 +198,33 @@ export function StudentPortal() {
     }));
 
     return { chaptersTree: tree, flatVideos: filtered };
-  }, [rows, selectedCourseId, selectedChapterId, query]);
+  }, [rows, selectedCourseId, selectedChapterId, query, watchedIds]);
 
   const currentIdx = currentVideo ? flatVideos.findIndex((v) => v.video_id === currentVideo.video_id) : -1;
   const previewUrl = currentVideo
     ? `https://drive.google.com/file/d/${encodeURIComponent(currentVideo.drive_file_id)}/preview`
     : '';
-  const watchedCount = useMemo(
-    () => rows.filter((r) => watchedIds.includes(r.video_id)).length,
-    [rows, watchedIds]
+
+  const courseRows = useMemo(
+    () => (selectedCourseId ? rows.filter((r) => r.course_id === selectedCourseId) : rows),
+    [rows, selectedCourseId]
   );
+  const courseWatchedCount = useMemo(
+    () => courseRows.filter((r) => watchedIds.includes(r.video_id)).length,
+    [courseRows, watchedIds]
+  );
+  const coursePct = courseRows.length > 0 ? Math.round((courseWatchedCount / courseRows.length) * 100) : 0;
   const isCurrentWatched = currentVideo ? watchedIds.includes(currentVideo.video_id) : false;
+  const resumeRow = lastVideoId ? rows.find((r) => r.video_id === lastVideoId) : null;
 
   if (checking) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-teal-600" />
-        <span className="ml-2 text-sm text-slate-600">Đang kiểm tra phiên đăng nhập...</span>
+      <div className="space-y-5 animate-pulse">
+        <div className="h-20 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70" />
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+          <div className="aspect-video rounded-2xl bg-slate-200/70 dark:bg-slate-800/70" />
+          <div className="h-96 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70" />
+        </div>
       </div>
     );
   }
@@ -223,7 +232,7 @@ export function StudentPortal() {
   if (!student) {
     return (
       <div className="mx-auto max-w-3xl py-4 sm:py-8">
-        <Card className="overflow-hidden border-teal-100 shadow-lg shadow-teal-950/5">
+        <Card className="overflow-hidden border-teal-100 shadow-lg shadow-teal-950/5 dark:border-slate-800 dark:bg-slate-900">
           <div className="grid md:grid-cols-[1fr_1.15fr]">
             <div className="relative hidden flex-col justify-between overflow-hidden bg-teal-950 bg-gradient-to-br from-teal-950 via-teal-900 to-teal-800 p-8 text-white md:flex">
               <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
@@ -235,7 +244,7 @@ export function StudentPortal() {
                   Chào mừng em đến với lớp Toán trực tuyến
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-teal-100/90">
-                  Xem lại toàn bộ bài giảng lý thuyết theo từng chủ đề mọi lúc, không cần đăng nhập Gmail.
+                  Xem lại toàn bộ bài giảng lý thuyết theo từng chủ đề mọi lúc, tự động đồng bộ tiến độ giữa máy tính và điện thoại.
                 </p>
               </div>
               <div className="relative rounded-xl border border-white/15 bg-white/10 p-4 text-center backdrop-blur-sm">
@@ -248,11 +257,11 @@ export function StudentPortal() {
 
             <div className="p-6 sm:p-8">
               <div className="mb-6 text-center md:text-left">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-100 md:mx-0">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-100 dark:bg-teal-950 dark:text-teal-300 dark:ring-teal-800 md:mx-0">
                   <KeyRound className="h-6 w-6" />
                 </div>
-                <h1 className="text-xl font-bold text-slate-900">Đăng nhập Học sinh</h1>
-                <p className="mt-1 text-sm text-slate-500">
+                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Đăng nhập Học sinh</h1>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   Nhập Mã học sinh (VD: HS001) và Mật khẩu do giáo viên cấp.
                 </p>
               </div>
@@ -284,14 +293,14 @@ export function StudentPortal() {
                       type="button"
                       aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-2.5 top-2.5 rounded p-0.5 text-slate-400 hover:text-teal-700"
+                      className="absolute right-2.5 top-2.5 rounded p-0.5 text-slate-400 hover:text-teal-700 dark:hover:text-teal-300"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>
                 {loginError && (
-                  <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-300">
                     {loginError}
                   </div>
                 )}
@@ -318,29 +327,69 @@ export function StudentPortal() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-100 bg-white p-4 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-sm">
-            <BookOpen className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
-              <span>{student.full_name}</span>
-              <Badge className="bg-teal-50 text-teal-800 hover:bg-teal-100">{student.code}</Badge>
-              {rows.length > 0 && (
-                <Badge variant="outline" className="border-teal-200 text-xs text-teal-700">
-                  Đã xem {watchedCount}/{rows.length} video
+      <div className="rounded-2xl border border-teal-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-sm">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+                <span>{student.full_name}</span>
+                <Badge className="bg-teal-50 text-teal-800 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-200">
+                  {student.code}
                 </Badge>
-              )}
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">
+                Hạn sử dụng: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
+              </div>
             </div>
-            <div className="text-xs text-slate-500">
-              Hạn sử dụng: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
-            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {resumeRow && currentVideo?.video_id !== resumeRow.video_id && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-teal-200 text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950"
+                onClick={() => {
+                  setSelectedCourseId(resumeRow.course_id);
+                  setSelectedChapterId('');
+                  selectVideo(resumeRow);
+                }}
+              >
+                <History className="mr-1.5 h-4 w-4" /> Tiếp tục bài đang dở
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-slate-200 hover:border-teal-300 hover:text-teal-700 dark:border-slate-700 dark:hover:border-teal-700 dark:hover:text-teal-300"
+              onClick={handleLogout}
+            >
+              <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
+            </Button>
           </div>
         </div>
-        <Button variant="outline" size="sm" className="border-slate-200 hover:border-teal-300 hover:text-teal-700" onClick={handleLogout}>
-          <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
-        </Button>
+
+        {courseRows.length > 0 && (
+          <div className="mt-3.5 border-t border-slate-100 pt-3 dark:border-slate-800">
+            <div className="mb-1.5 flex items-center justify-between text-xs">
+              <span className="font-medium text-slate-600 dark:text-slate-300">
+                Tiến độ khóa học đang xem (đồng bộ tự động)
+              </span>
+              <span className="font-semibold text-teal-700 dark:text-teal-300">
+                {courseWatchedCount}/{courseRows.length} video ({coursePct}%)
+              </span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-teal-50 dark:bg-slate-800">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-300"
+                style={{ width: `${coursePct}%` }}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       <div
@@ -349,7 +398,7 @@ export function StudentPortal() {
           theaterMode ? 'grid-cols-1' : 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
         )}
       >
-        <Card className="overflow-hidden border-teal-100/80 shadow-sm">
+        <Card className="overflow-hidden border-teal-100/80 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="relative aspect-video w-full bg-slate-950">
             {currentVideo ? (
               <iframe
@@ -370,27 +419,28 @@ export function StudentPortal() {
             {currentVideo && (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs text-slate-500">
-                    {currentVideo.course_title} <span className="mx-1 text-slate-300">&rsaquo;</span>{' '}
-                    {currentVideo.chapter_title} <span className="mx-1 text-slate-300">&rsaquo;</span>{' '}
-                    {currentVideo.lesson_title} <span className="mx-1 text-slate-300">&rsaquo;</span>{' '}
-                    <span className="font-semibold text-teal-700">{currentVideo.topic_title}</span>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    {currentVideo.course_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
+                    {currentVideo.chapter_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
+                    {currentVideo.lesson_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
+                    <span className="font-semibold text-teal-700 dark:text-teal-300">{currentVideo.topic_title}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
                       variant="outline"
                       size="sm"
+                      disabled={syncingProgress}
                       className={cn(
                         'h-7 text-xs',
                         isCurrentWatched
-                          ? 'border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100'
-                          : 'border-slate-200 text-slate-600 hover:border-teal-300 hover:text-teal-700'
+                          ? 'border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100 dark:border-teal-700 dark:bg-teal-950 dark:text-teal-200'
+                          : 'border-slate-200 text-slate-600 hover:border-teal-300 hover:text-teal-700 dark:border-slate-700 dark:text-slate-300'
                       )}
                       onClick={() => toggleWatched(currentVideo.video_id)}
                     >
                       {isCurrentWatched ? (
                         <>
-                          <CheckCircle2 className="mr-1 h-3.5 w-3.5 text-teal-600" /> Đã xem
+                          <CheckCircle2 className="mr-1 h-3.5 w-3.5 text-teal-600 dark:text-teal-400" /> Đã xem
                         </>
                       ) : (
                         <>
@@ -417,21 +467,23 @@ export function StudentPortal() {
                   </div>
                 </div>
 
-                <h1 className="mt-2 text-lg font-bold text-slate-900 sm:text-xl">{currentVideo.video_title}</h1>
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-teal-50/70 px-3 py-2 text-xs text-slate-600">
+                <h1 className="mt-2 text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">
+                  {currentVideo.video_title}
+                </h1>
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-teal-50/70 px-3 py-2 text-xs text-slate-600 dark:bg-teal-950/50 dark:text-slate-300">
                   <span>Nếu khung video chưa phát được, mở trực tiếp trên Google Drive:</span>
                   <a
                     href={`https://drive.google.com/file/d/${encodeURIComponent(currentVideo.drive_file_id)}/view`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline dark:text-teal-300"
                   >
                     Mở Drive <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
               </>
             )}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
               <Button
                 variant="outline"
                 size="sm"
@@ -440,7 +492,7 @@ export function StudentPortal() {
               >
                 <ChevronLeft className="mr-1 h-4 w-4" /> Video trước
               </Button>
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {currentIdx >= 0 ? `Video ${currentIdx + 1} / ${flatVideos.length}` : ''}
               </span>
               <Button
@@ -457,15 +509,15 @@ export function StudentPortal() {
           </CardContent>
         </Card>
 
-        <Card className="border-teal-100/80 shadow-sm">
+        <Card className="border-teal-100/80 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base text-slate-900">Danh mục bài giảng</CardTitle>
+            <CardTitle className="text-base text-slate-900 dark:text-slate-100">Danh mục bài giảng</CardTitle>
             <div className="mt-2 space-y-2.5">
               <div>
-                <Label htmlFor="courseSel" className="text-xs text-slate-500">Khóa học được cấp</Label>
+                <Label htmlFor="courseSel" className="text-xs text-slate-500 dark:text-slate-400">Khóa học được cấp</Label>
                 <select
                   id="courseSel"
-                  className="mt-1 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:border-teal-500"
+                  className="mt-1 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:border-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   value={selectedCourseId}
                   onChange={(e) => {
                     const cid = e.target.value;
@@ -487,10 +539,10 @@ export function StudentPortal() {
 
               {chaptersInCourse.length > 1 && (
                 <div>
-                  <Label htmlFor="chapterSel" className="text-xs text-slate-500">Lọc theo chương</Label>
+                  <Label htmlFor="chapterSel" className="text-xs text-slate-500 dark:text-slate-400">Lọc theo chương</Label>
                   <select
                     id="chapterSel"
-                    className="mt-1 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:border-teal-500"
+                    className="mt-1 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm focus:border-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                     value={selectedChapterId}
                     onChange={(e) => setSelectedChapterId(e.target.value)}
                   >
@@ -517,7 +569,7 @@ export function StudentPortal() {
                     type="button"
                     aria-label="Xóa tìm kiếm"
                     onClick={() => setQuery('')}
-                    className="absolute right-2.5 top-2.5 rounded p-0.5 text-slate-400 hover:text-slate-700"
+                    className="absolute right-2.5 top-2.5 rounded p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -527,22 +579,38 @@ export function StudentPortal() {
           </CardHeader>
           <CardContent className="max-h-[62vh] space-y-2 overflow-y-auto pt-0">
             {chaptersTree.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-8 text-center text-sm text-slate-500">
-                <FolderOpen className="mb-2 h-8 w-8 text-teal-200" />
+              <div className="flex flex-col items-center justify-center py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                <FolderOpen className="mb-2 h-8 w-8 text-teal-200 dark:text-teal-800" />
                 {courses.length === 0 ? 'Bạn chưa được cấp quyền khóa học nào.' : 'Không tìm thấy video phù hợp.'}
               </div>
             ) : (
               chaptersTree.map((ch) => (
-                <details key={ch.id} open className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-2.5">
-                  <summary className="cursor-pointer font-semibold text-slate-900">{ch.title}</summary>
-                  <div className="mt-2 space-y-2 pl-2">
+                <details
+                  key={ch.id}
+                  open
+                  className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-2.5 dark:border-slate-800 dark:bg-slate-950/60"
+                >
+                  <summary className="flex cursor-pointer items-center justify-between gap-2 font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="truncate">{ch.title}</span>
+                    <span className="shrink-0 rounded-full bg-teal-100/80 px-2 py-0.5 text-[11px] font-semibold text-teal-800 dark:bg-teal-950 dark:text-teal-300">
+                      {ch.watched}/{ch.total} ({ch.pct}%)
+                    </span>
+                  </summary>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-slate-800">
+                    <div className="h-full bg-teal-500 transition-all" style={{ width: `${ch.pct}%` }} />
+                  </div>
+                  <div className="mt-2.5 space-y-2 pl-2">
                     {ch.lessons.map((l: any) => (
-                      <details key={l.id} open className="border-l-2 border-slate-200 pl-2.5">
-                        <summary className="cursor-pointer text-sm font-semibold text-slate-800">{l.title}</summary>
+                      <details key={l.id} open className="border-l-2 border-slate-200 pl-2.5 dark:border-slate-700">
+                        <summary className="cursor-pointer text-sm font-semibold text-slate-800 dark:text-slate-200">
+                          {l.title}
+                        </summary>
                         <div className="mt-1.5 space-y-1.5 pl-2">
                           {l.topics.map((t: any) => (
-                            <details key={t.id} open className="border-l-2 border-teal-200 pl-2.5">
-                              <summary className="cursor-pointer text-sm font-semibold text-teal-700">{t.title}</summary>
+                            <details key={t.id} open className="border-l-2 border-teal-200 pl-2.5 dark:border-teal-800">
+                              <summary className="cursor-pointer text-sm font-semibold text-teal-700 dark:text-teal-300">
+                                {t.title}
+                              </summary>
                               <div className="mt-1 space-y-1">
                                 {t.videos.map((v: PublicCatalogRow) => {
                                   const isActive = currentVideo?.video_id === v.video_id;
@@ -555,14 +623,14 @@ export function StudentPortal() {
                                       className={cn(
                                         'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-all',
                                         isActive
-                                          ? 'bg-teal-50 font-semibold text-teal-900 ring-1 ring-teal-300'
-                                          : 'bg-white text-slate-700 hover:bg-teal-50/50'
+                                          ? 'bg-teal-50 font-semibold text-teal-900 ring-1 ring-teal-300 dark:bg-teal-950/80 dark:text-teal-100 dark:ring-teal-700'
+                                          : 'bg-white text-slate-700 hover:bg-teal-50/50 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                       )}
                                     >
                                       {isDone ? (
-                                        <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-600" />
+                                        <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
                                       ) : (
-                                        <PlayCircle className={cn('h-4 w-4 shrink-0', isActive ? 'text-teal-600' : 'text-slate-400')} />
+                                        <PlayCircle className={cn('h-4 w-4 shrink-0', isActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400')} />
                                       )}
                                       <span className="flex-1 break-words">{v.video_title}</span>
                                     </button>

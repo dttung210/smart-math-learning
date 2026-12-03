@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --color-background: #f8fafc;
   --color-foreground: #0f172a;
@@ -21,10 +23,31 @@
   --radius-lg: 0.85rem;
 }
 
+.dark {
+  --color-background: #020617;
+  --color-foreground: #f1f5f9;
+  --color-primary: #14b8a6;
+  --color-primary-foreground: #042f2e;
+  --color-muted: #0f172a;
+  --color-muted-foreground: #94a3b8;
+  --color-border: #1e293b;
+  --color-card: #0f172a;
+  --color-card-foreground: #f1f5f9;
+  --color-input: #334155;
+  --color-ring: #14b8a6;
+  --color-secondary: #134e4a;
+  --color-secondary-foreground: #ccfbf1;
+  --color-accent: #134e4a;
+  --color-accent-foreground: #99f6e4;
+  --color-popover: #0f172a;
+  --color-popover-foreground: #f1f5f9;
+  --color-destructive: #ef4444;
+}
+
 :root {
   font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
-  color: #0f172a;
-  background: #f8fafc;
+  color: var(--color-foreground);
+  background: var(--color-background);
   font-synthesis: none;
 }
 

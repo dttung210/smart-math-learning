@@ -47,6 +47,9 @@ export interface StudentRecord {
   note: string | null;
   courseIds: string[];
   activeSessions: number;
+  last_login_at: string | null;
+  watchedCount: number;
+  totalVideosCount: number;
   created_at: string;
 }
 

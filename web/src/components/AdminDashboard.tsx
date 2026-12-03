@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowUp,
   BookOpen,
   Check,
+  Clock,
   Copy,
   DatabaseBackup,
   Download,
@@ -21,6 +23,7 @@ import {
   Users,
   Video,
 } from 'lucide-react';
+import { SortableList } from '@/components/SortableList';
 import {
   AdminDashboardData,
   AdminNode,
@@ -381,13 +384,18 @@ export function AdminDashboard() {
     }
   }
 
+  async function reorderDirect(level: NodeLevel | 'video', orderedIds: string[]) {
+    await apiRequest('/api/admin/node/reorder', 'POST', { level, orderedIds });
+    notify('Đã cập nhật thứ tự sắp xếp.');
+    await loadDashboard();
+  }
+
   async function moveOrder(level: NodeLevel | 'video', ids: string[], idx: number, dir: -1 | 1) {
     const nextIdx = idx + dir;
     if (nextIdx < 0 || nextIdx >= ids.length) return;
     const next = [...ids];
     [next[idx], next[nextIdx]] = [next[nextIdx], next[idx]];
-    await apiRequest('/api/admin/node/reorder', 'POST', { level, orderedIds: next });
-    await loadDashboard();
+    await reorderDirect(level, next);
   }
 
   async function checkDriveQuota() {
@@ -610,44 +618,52 @@ export function AdminDashboard() {
                     {col.items.length === 0 ? (
                       <p className="py-4 text-center text-xs text-slate-400">Chưa có mục nào.</p>
                     ) : (
-                      col.items.map((item, idx) => (
-                        <div
-                          key={item.id}
-                          onClick={() => col.setSel(item.id)}
-                          className={cn(
-                            'cursor-pointer rounded-lg border p-2.5 text-sm transition-colors',
-                            col.sel === item.id ? 'border-teal-500 bg-teal-50/70 ring-1 ring-teal-200' : 'bg-white hover:bg-slate-50'
-                          )}
-                        >
-                          <div className="flex items-start justify-between gap-1">
-                            <span className="font-semibold text-slate-900">{item.title}</span>
-                            {renderBadge(item.status)}
+                      <SortableList
+                        items={col.items as AdminNode[]}
+                        onReorder={(orderedIds) => reorderDirect(col.level, orderedIds)}
+                        renderItem={(item, idx, dragHandle) => (
+                          <div
+                            onClick={() => col.setSel(item.id)}
+                            className={cn(
+                              'cursor-pointer rounded-lg border p-2.5 text-sm transition-colors dark:border-slate-800',
+                              col.sel === item.id
+                                ? 'border-teal-500 bg-teal-50/70 ring-1 ring-teal-200 dark:bg-teal-950/60 dark:ring-teal-800'
+                                : 'bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800'
+                            )}
+                          >
+                            <div className="flex items-start justify-between gap-1">
+                              <div className="flex items-start gap-1">
+                                {dragHandle}
+                                <span className="font-semibold text-slate-900 dark:text-slate-100">{item.title}</span>
+                              </div>
+                              {renderBadge(item.status)}
+                            </div>
+                            <div className="mt-2 flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
+                              <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === 0} onClick={() => moveOrder(col.level, ids, idx, -1)}>
+                                <ArrowUp className="h-3 w-3" />
+                              </Button>
+                              <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === ids.length - 1} onClick={() => moveOrder(col.level, ids, idx, 1)}>
+                                <ArrowDown className="h-3 w-3" />
+                              </Button>
+                              <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => setNodeModal({ open: true, level: col.level, id: item.id, title: item.title, status: item.status, sort_order: String(item.sort_order) })}>
+                                Sửa
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-2 text-xs text-red-700"
+                                onClick={() => {
+                                  if (confirm('Ẩn mục này khỏi học sinh?')) {
+                                    apiRequest('/api/admin/node/delete', 'POST', { level: col.level, id: item.id, permanent: false }).then(() => loadDashboard());
+                                  }
+                                }}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
                           </div>
-                          <div className="mt-2 flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
-                            <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === 0} onClick={() => moveOrder(col.level, ids, idx, -1)}>
-                              <ArrowUp className="h-3 w-3" />
-                            </Button>
-                            <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === ids.length - 1} onClick={() => moveOrder(col.level, ids, idx, 1)}>
-                              <ArrowDown className="h-3 w-3" />
-                            </Button>
-                            <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => setNodeModal({ open: true, level: col.level, id: item.id, title: item.title, status: item.status, sort_order: String(item.sort_order) })}>
-                              Sửa
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-7 px-2 text-xs text-red-700"
-                              onClick={() => {
-                                if (confirm('Ẩn mục này khỏi học sinh?')) {
-                                  apiRequest('/api/admin/node/delete', 'POST', { level: col.level, id: item.id, permanent: false }).then(() => loadDashboard());
-                                }
-                              }}
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))
+                        )}
+                      />
                     )}
                   </CardContent>
                 </Card>
@@ -745,55 +761,58 @@ export function AdminDashboard() {
                 </div>
               )}
 
-              <Table>
-                <TableHeader><TableRow><TableHead>Thứ tự</TableHead><TableHead>Tiêu đề</TableHead><TableHead>Trạng thái</TableHead><TableHead>Thao tác</TableHead></TableRow></TableHeader>
-                <TableBody>
-                  {videos.length === 0 ? (
-                    <TableRow><TableCell colSpan={4} className="text-center text-slate-500">{selTopic ? 'Chủ đề chưa có video.' : 'Hãy chọn 1 Chủ đề.'}</TableCell></TableRow>
-                  ) : (
-                    videos.map((v, idx) => {
-                      const vIds = videos.map((x) => x.id);
-                      const isPub = v.status === 'published';
-                      return (
-                        <TableRow key={v.id}>
-                          <TableCell className="whitespace-nowrap">
-                            <div className="flex gap-1">
-                              <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === 0} onClick={() => moveOrder('video', vIds, idx, -1)}><ArrowUp className="h-3 w-3" /></Button>
-                              <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === vIds.length - 1} onClick={() => moveOrder('video', vIds, idx, 1)}><ArrowDown className="h-3 w-3" /></Button>
+              {videos.length === 0 ? (
+                <div className="rounded-lg border border-dashed py-8 text-center text-sm text-slate-500">
+                  {selTopic ? 'Chủ đề chưa có video.' : 'Hãy chọn 1 Chủ đề.'}
+                </div>
+              ) : (
+                <SortableList
+                  items={videos}
+                  onReorder={(orderedIds) => reorderDirect('video', orderedIds)}
+                  renderItem={(v, idx, dragHandle) => {
+                    const vIds = videos.map((x) => x.id);
+                    const isPub = v.status === 'published';
+                    return (
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-3 transition-colors hover:border-teal-200 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="flex items-center gap-2.5">
+                          {dragHandle}
+                          <div className="flex flex-col gap-1 sm:flex-row">
+                            <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === 0} onClick={() => moveOrder('video', vIds, idx, -1)}><ArrowUp className="h-3 w-3" /></Button>
+                            <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === vIds.length - 1} onClick={() => moveOrder('video', vIds, idx, 1)}><ArrowDown className="h-3 w-3" /></Button>
+                          </div>
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-semibold text-slate-900 dark:text-slate-100">{v.title}</span>
+                              {renderBadge(v.status)}
                             </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-semibold">{v.title}</div>
                             <div className="font-mono text-xs text-slate-500">{v.drive_file_id}</div>
-                          </TableCell>
-                          <TableCell>{renderBadge(v.status)}</TableCell>
-                          <TableCell>
-                            <div className="flex flex-wrap gap-1.5">
-                              {!isPub ? (
-                                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setPublishModal({ open: true, videoId: v.id, title: v.title })}>Xuất bản</Button>
-                              ) : (
-                                <Button variant="outline" size="sm" onClick={async () => {
-                                  let tok = '';
-                                  try { tok = await getDriveAccessToken(); } catch {}
-                                  await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'hidden', driveToken: tok });
-                                  await loadDashboard();
-                                }}>Ẩn</Button>
-                              )}
-                              <Button variant="outline" size="sm" onClick={() => {
-                                const t = prompt('Nhập tiêu đề mới:', v.title);
-                                if (t && t.trim()) apiRequest('/api/admin/video/update', 'POST', { videoId: v.id, title: t.trim() }).then(() => loadDashboard());
-                              }}>Đổi tên</Button>
-                              <Button variant="destructive" size="sm" onClick={() => {
-                                if (confirm('Xóa video này khỏi danh mục?')) apiRequest('/api/admin/node/delete', 'POST', { level: 'video', id: v.id, permanent: true, confirmed: true }).then(() => loadDashboard());
-                              }}>Xóa</Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {!isPub ? (
+                            <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setPublishModal({ open: true, videoId: v.id, title: v.title })}>Xuất bản</Button>
+                          ) : (
+                            <Button variant="outline" size="sm" onClick={async () => {
+                              let tok = '';
+                              try { tok = await getDriveAccessToken(); } catch {}
+                              await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'hidden', driveToken: tok });
+                              await loadDashboard();
+                            }}>Ẩn</Button>
+                          )}
+                          <Button variant="outline" size="sm" onClick={() => {
+                            const t = prompt('Nhập tiêu đề mới:', v.title);
+                            if (t && t.trim()) apiRequest('/api/admin/video/update', 'POST', { videoId: v.id, title: t.trim() }).then(() => loadDashboard());
+                          }}>Đổi tên</Button>
+                          <Button variant="destructive" size="sm" onClick={() => {
+                            if (confirm('Xóa video này khỏi danh mục?')) apiRequest('/api/admin/node/delete', 'POST', { level: 'video', id: v.id, permanent: true, confirmed: true }).then(() => loadDashboard());
+                          }}>Xóa</Button>
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -866,21 +885,85 @@ export function AdminDashboard() {
             </Card>
           </div>
 
+          {(() => {
+            const nowMs = Date.now();
+            const expiringSoon = data.students.filter((s) => {
+              if (!s.expires_at || s.status === 'locked') return false;
+              const expMs = Date.parse(`${s.expires_at.slice(0, 10)}T23:59:59+07:00`);
+              const days = Math.ceil((expMs - nowMs) / 86400000);
+              return Number.isFinite(days) && days >= 0 && days <= 7;
+            });
+            if (expiringSoon.length === 0) return null;
+            return (
+              <div className="flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+                <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <span>
+                  Có <b>{expiringSoon.length} học sinh</b> sắp hết hạn tài khoản trong 7 ngày tới:{' '}
+                  {expiringSoon.map((s) => `${s.code} (${s.full_name})`).join(', ')}.
+                </span>
+              </div>
+            );
+          })()}
+
           <Card>
             <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2">
-              <CardTitle className="text-base">Danh sách học sinh ({filteredStudents.length})</CardTitle>
+              <CardTitle className="text-base">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
               <Input placeholder="Tìm mã HS hoặc họ tên..." className="max-w-xs" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <Table>
-                <TableHeader><TableRow><TableHead>Mã HS</TableHead><TableHead>Họ tên</TableHead><TableHead>Khóa học</TableHead><TableHead>Hết hạn</TableHead><TableHead>Trạng thái</TableHead><TableHead>Thao tác</TableHead></TableRow></TableHeader>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã HS</TableHead>
+                    <TableHead>Họ tên</TableHead>
+                    <TableHead>Tiến độ &amp; Chuyên cần</TableHead>
+                    <TableHead>Khóa học</TableHead>
+                    <TableHead>Hết hạn</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead>Thao tác</TableHead>
+                  </TableRow>
+                </TableHeader>
                 <TableBody>
-                  {filteredStudents.map((s) => (
+                  {filteredStudents.map((s) => {
+                    const totalV = s.totalVideosCount || 0;
+                    const watchedV = s.watchedCount || 0;
+                    const pct = totalV > 0 ? Math.min(100, Math.round((watchedV / totalV) * 100)) : 0;
+                    let expiryBadge: React.ReactNode = null;
+                    if (s.expires_at) {
+                      const expMs = Date.parse(`${s.expires_at.slice(0, 10)}T23:59:59+07:00`);
+                      const days = Math.ceil((expMs - Date.now()) / 86400000);
+                      if (Number.isFinite(days) && days < 0) {
+                        expiryBadge = <Badge variant="destructive" className="mt-1 text-[10px]">Đã hết hạn</Badge>;
+                      } else if (Number.isFinite(days) && days <= 7) {
+                        expiryBadge = (
+                          <Badge className="mt-1 bg-amber-100 text-[10px] text-amber-800 hover:bg-amber-100">
+                            Còn {days} ngày
+                          </Badge>
+                        );
+                      }
+                    }
+                    return (
                     <TableRow key={s.id}>
                       <TableCell className="font-mono font-bold">{s.code}</TableCell>
                       <TableCell><div className="font-semibold">{s.full_name}</div><div className="text-xs text-slate-500">{s.note}</div></TableCell>
+                      <TableCell className="min-w-[155px]">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-teal-700 dark:text-teal-300">{watchedV}/{totalV} video</span>
+                          <span className="text-slate-500">{pct}%</span>
+                        </div>
+                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                          <div className="h-full bg-teal-600" style={{ width: `${pct}%` }} />
+                        </div>
+                        <div className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
+                          <Clock className="h-3 w-3" />
+                          {s.last_login_at ? s.last_login_at.slice(0, 16).replace('T', ' ') : 'Chưa đăng nhập'}
+                        </div>
+                      </TableCell>
                       <TableCell className="text-xs">{s.courseIds.map((cid) => courseNameMap[cid] || cid).join(', ') || 'Chưa cấp'}</TableCell>
-                      <TableCell className="text-xs">{s.expires_at || 'Không giới hạn'}</TableCell>
+                      <TableCell className="text-xs">
+                        <div>{s.expires_at ? s.expires_at.slice(0, 10) : 'Không giới hạn'}</div>
+                        {expiryBadge}
+                      </TableCell>
                       <TableCell>
                         {s.status === 'locked' ? <Badge variant="destructive">Đã khóa</Badge> : <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">Hoạt động</Badge>}
                         <div className="mt-1 text-xs text-slate-500">Phiên: {s.activeSessions}</div>
@@ -901,7 +984,8 @@ export function AdminDashboard() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))}
+                    );
+                  })}
                 </TableBody>
               </Table>
             </CardContent>

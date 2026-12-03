@@ -386,7 +386,8 @@ app.post('/api/student/login', async (c) => {
   stmts.push(
     db
       .prepare("INSERT INTO sessions (token_hash, user_id, role, expires_at, ua_hint) VALUES (?, ?, 'student', ?, ?)")
-      .bind(tokenHash, user.id, expiresAt, ua)
+      .bind(tokenHash, user.id, expiresAt, ua),
+    db.prepare('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?').bind(user.id)
   );
   await db.batch(stmts);
   await audit(db, user.id, 'student', 'LOGIN', user.id, 'OK', user.code);
@@ -423,12 +424,60 @@ app.get('/api/student/catalog', async (c) => {
   );
 
   if (allowedIds.size === 0) {
-    return jsonRes(c, { ok: true, student: auth.user, items: [] });
+    return jsonRes(c, { ok: true, student: auth.user, items: [], watchedVideoIds: [], lastVideoId: null });
   }
 
-  const allRes = await db.prepare(PUBLIC_CATALOG_SQL).bind(500, 0).all();
+  const [allRes, progRes] = await db.batch([
+    db.prepare(PUBLIC_CATALOG_SQL).bind(500, 0),
+    db
+      .prepare('SELECT video_id, watched, last_opened_at FROM video_progress WHERE user_id = ? ORDER BY last_opened_at DESC')
+      .bind(auth.user.id),
+  ]);
   const items = (allRes.results || []).filter((r) => allowedIds.has(r.course_id));
-  return jsonRes(c, { ok: true, student: auth.user, items });
+  const allowedVideoIds = new Set(items.map((r) => r.video_id));
+  const progRows = (progRes.results || []).filter((p) => allowedVideoIds.has(p.video_id));
+  const watchedVideoIds = progRows.filter((p) => Number(p.watched) === 1).map((p) => p.video_id);
+  const lastVideoId = progRows.length > 0 ? progRows[0].video_id : null;
+  return jsonRes(c, { ok: true, student: auth.user, items, watchedVideoIds, lastVideoId });
+});
+
+app.post('/api/student/progress', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const body = await c.req.json();
+  const videoId = String(body.videoId || '').trim();
+  if (!videoId || videoId.length > 64) {
+    return jsonRes(c, { ok: false, error: 'Video không hợp lệ.' }, 400);
+  }
+  const hasWatchedFlag = typeof body.watched === 'boolean';
+  const watchedInt = body.watched ? 1 : 0;
+
+  if (hasWatchedFlag) {
+    await db
+      .prepare(
+        `INSERT INTO video_progress (user_id, video_id, watched, last_opened_at, updated_at)
+         VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+         ON CONFLICT(user_id, video_id) DO UPDATE SET
+           watched = excluded.watched,
+           last_opened_at = CURRENT_TIMESTAMP,
+           updated_at = CURRENT_TIMESTAMP`
+      )
+      .bind(auth.user.id, videoId, watchedInt)
+      .run();
+  } else {
+    await db
+      .prepare(
+        `INSERT INTO video_progress (user_id, video_id, watched, last_opened_at, updated_at)
+         VALUES (?, ?, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+         ON CONFLICT(user_id, video_id) DO UPDATE SET
+           last_opened_at = CURRENT_TIMESTAMP,
+           updated_at = CURRENT_TIMESTAMP`
+      )
+      .bind(auth.user.id, videoId)
+      .run();
+  }
+  return jsonRes(c, { ok: true, videoId, watched: hasWatchedFlag ? body.watched : undefined });
 });
 
 // ================= ADMIN AUTH =================
@@ -485,15 +534,16 @@ app.use('/api/admin/*', async (c, next) => {
 app.get('/api/admin/dashboard', async (c) => {
   const db = c.env.DB;
   const nowSec = Math.floor(Date.now() / 1000);
-  const [courses, chapters, lessons, topics, videos, users, enrollments, activeSessions, settings, audits] = await db.batch([
+  const [courses, chapters, lessons, topics, videos, users, enrollments, activeSessions, progressCounts, settings, audits] = await db.batch([
     db.prepare('SELECT * FROM courses ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM chapters ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM lessons ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM topics ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM videos ORDER BY sort_order, updated_at'),
-    db.prepare("SELECT id, code, full_name, status, expires_at, single_session, note, created_at FROM users WHERE role = 'student' AND status <> 'deleted' ORDER BY code"),
+    db.prepare("SELECT id, code, full_name, status, expires_at, single_session, note, last_login_at, created_at FROM users WHERE role = 'student' AND status <> 'deleted' ORDER BY code"),
     db.prepare("SELECT user_id, course_id FROM enrollments WHERE status = 'active'"),
     db.prepare("SELECT user_id, COUNT(*) AS cnt FROM sessions WHERE role = 'student' AND revoked_at IS NULL AND expires_at > ? GROUP BY user_id").bind(nowSec),
+    db.prepare('SELECT user_id, COUNT(*) AS cnt FROM video_progress WHERE watched = 1 GROUP BY user_id'),
     db.prepare('SELECT key, value FROM settings'),
     db.prepare('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 25'),
   ]);
@@ -504,12 +554,32 @@ app.get('/api/admin/dashboard', async (c) => {
     enrollMap[e.user_id].push(e.course_id);
   }
   const sesMap = Object.fromEntries((activeSessions.results || []).map((s) => [s.user_id, s.cnt]));
-  const students = (users.results || []).map((u) => ({
-    ...u,
-    single_session: Number(u.single_session) === 1,
-    courseIds: enrollMap[u.id] || [],
-    activeSessions: sesMap[u.id] || 0,
-  }));
+  const watchedMap = Object.fromEntries((progressCounts.results || []).map((p) => [p.user_id, p.cnt]));
+
+  // Count published videos per course for attendance % calculation
+  const chToCourse = Object.fromEntries((chapters.results || []).map((ch) => [ch.id, ch.course_id]));
+  const lsToCourse = Object.fromEntries((lessons.results || []).map((l) => [l.id, chToCourse[l.chapter_id]]));
+  const tpToCourse = Object.fromEntries((topics.results || []).map((t) => [t.id, lsToCourse[t.lesson_id]]));
+  const pubVideosPerCourse = {};
+  for (const v of videos.results || []) {
+    if (v.status === 'published') {
+      const cid = tpToCourse[v.topic_id];
+      if (cid) pubVideosPerCourse[cid] = (pubVideosPerCourse[cid] || 0) + 1;
+    }
+  }
+
+  const students = (users.results || []).map((u) => {
+    const cIds = enrollMap[u.id] || [];
+    const totalVideosCount = cIds.reduce((sum, cid) => sum + (pubVideosPerCourse[cid] || 0), 0);
+    return {
+      ...u,
+      single_session: Number(u.single_session) === 1,
+      courseIds: cIds,
+      activeSessions: sesMap[u.id] || 0,
+      watchedCount: watchedMap[u.id] || 0,
+      totalVideosCount,
+    };
+  });
 
   return jsonRes(c, {
     ok: true,
