@@ -225,8 +225,9 @@ export function StudentPortal() {
       <div className="mx-auto max-w-3xl py-4 sm:py-8">
         <Card className="overflow-hidden border-teal-100 shadow-lg shadow-teal-950/5">
           <div className="grid md:grid-cols-[1fr_1.15fr]">
-            <div className="math-grid-bg hidden flex-col justify-between bg-gradient-to-br from-teal-950 via-teal-900 to-teal-800 p-8 text-white md:flex">
-              <div>
+            <div className="relative hidden flex-col justify-between overflow-hidden bg-teal-950 bg-gradient-to-br from-teal-950 via-teal-900 to-teal-800 p-8 text-white md:flex">
+              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
+              <div className="relative">
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-teal-200 backdrop-blur-sm">
                   <GraduationCap className="h-6 w-6" />
                 </div>
@@ -237,7 +238,7 @@ export function StudentPortal() {
                   Xem lại toàn bộ bài giảng lý thuyết theo từng chủ đề mọi lúc, không cần đăng nhập Gmail.
                 </p>
               </div>
-              <div className="rounded-xl border border-white/15 bg-white/10 p-4 text-center backdrop-blur-sm">
+              <div className="relative rounded-xl border border-white/15 bg-white/10 p-4 text-center backdrop-blur-sm">
                 <div className="text-lg font-semibold text-white">
                   <MathFormula tex="\Delta = b^2 - 4ac" />
                 </div>

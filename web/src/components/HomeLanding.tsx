@@ -55,8 +55,9 @@ export function HomeLanding({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="math-grid-bg relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 p-7 text-white shadow-xl shadow-teal-950/15 sm:p-12"
+        className="relative overflow-hidden rounded-2xl bg-teal-950 bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 p-7 text-white shadow-xl shadow-teal-950/15 sm:p-12"
       >
+        <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal-400/20 blur-3xl"
