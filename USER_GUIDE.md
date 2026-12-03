@@ -1,8 +1,9 @@
 # Hướng dẫn sử dụng — SMART MATH LEARNING
 
 ## 1. Mở trang Quản trị (dành cho Giáo viên)
-1. Bấm đúp vào file **`MO_QUAN_TRI.bat`** trong thư mục dự án.
-2. Trình duyệt sẽ tự động mở địa chỉ `http://127.0.0.1:8787/admin`. *(Giữ cửa sổ màu đen đang chạy trong suốt quá trình quản trị; khi xong có thể đóng cửa sổ đó.)*
+1. Bấm đúp vào ứng dụng **`SmartMathLearning_QuanTri.exe`** trong thư mục dự án (thầy/cô có thể bấm chuột phải vào file này → *Send to → Desktop* để tạo biểu tượng ngoài màn hình chính).
+2. Ứng dụng sẽ hiện một cửa sổ nhỏ gọn (không có cửa sổ dòng lệnh đen) và tự động mở trình duyệt tại `http://127.0.0.1:8787/admin`. Khi làm việc xong, chỉ cần bấm **Tắt máy chủ & Thoát** trên cửa sổ đó.
+*(Ngoài ra vẫn giữ `MO_QUAN_TRI.bat` làm phương án dự phòng.)*
 
 ## 2. Quản lý học liệu & Tải video lên Drive
 1. Vào tab **Học liệu**, chọn hoặc bấm **+ Thêm** để tạo **Khối lớp → Chương → Bài học → Chủ đề tự đặt**.

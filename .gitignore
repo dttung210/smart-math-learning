@@ -23,6 +23,7 @@ backup/
 *.mov
 *.webm
 *.zip
+*.exe
 SmartMathLearning_BoCai_Antigravity_3.0/
 workspace/
 *.local.json
