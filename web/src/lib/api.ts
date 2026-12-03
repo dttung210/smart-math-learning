@@ -37,6 +37,27 @@ export interface AdminVideo {
   updated_at?: string;
 }
 
+export interface StudentRecord {
+  id: string;
+  code: string;
+  full_name: string;
+  status: 'active' | 'locked';
+  expires_at: string | null;
+  single_session: boolean;
+  note: string | null;
+  courseIds: string[];
+  activeSessions: number;
+  created_at: string;
+}
+
+export interface IssuedCredential {
+  id: string;
+  code: string;
+  full_name: string;
+  expires_at: string;
+  oneTimeSecret: string;
+}
+
 export interface AdminDashboardData {
   ok: true;
   ownerEmail: string;
@@ -48,11 +69,15 @@ export interface AdminDashboardData {
     topics: AdminNode[];
     videos: AdminVideo[];
   };
+  students: StudentRecord[];
   audits: Array<{
     id: string;
-    actor_sub: string;
+    actor_id: string;
+    actor_role: string;
     action: string;
     entity_id: string | null;
+    result: string;
+    detail: string | null;
     created_at: string;
   }>;
 }

@@ -1,31 +1,14 @@
-# Kiến trúc hệ thống — SMART MATH LEARNING (GitHub Only)
+# Kiến trúc hệ thống — SMART MATH LEARNING (Cloudflare Full-Stack)
 
 Cập nhật: 2026-12-03
 
-## 1. Sơ đồ tổng thể
+## 1. Tổng quan
+- **Frontend & Backend cùng origin**: **Cloudflare Workers Free** (`web/dist/` static assets + Hono API `/api/*`).
+- **Cơ sở dữ liệu**: **Cloudflare D1 Free** (`smart-math-learning-dev`, ID `6b210c81-0c35-4554-b471-427fbde0c4a8`) với 11 bảng (`users`, `enrollments`, `courses`, `chapters`, `lessons`, `topics`, `videos`, `sessions`, `login_attempts`, `settings`, `audit_logs`).
+- **Lưu trữ video**: **Google Drive** hiện có (`dttung210@gmail.com`, 20.00 TB). Video truyền **trực tiếp từ trình duyệt giáo viên → Google Drive** (Resumable Upload + token ngắn hạn `drive.file` trong RAM), không qua Worker.
+- **Mã nguồn**: **GitHub** (`https://github.com/dttung210/smart-math-learning`), tuyệt đối không chứa bí mật hay dữ liệu học sinh.
 
-```
-[Máy tính Giáo viên]
-  MO_QUAN_TRI.bat -> scripts/admin-server.mjs (http://127.0.0.1:8787/admin)
-    ├── Lưu dữ liệu đầy đủ (gồm bản nháp, cấu hình) -> .local/admin-data.json (KHÔNG đẩy lên GitHub)
-    ├── Tự động sao lưu JSON -> .local/backups/
-    ├── Google Identity Services (OAuth drive.file trong RAM) -> Upload trực tiếp MP4 lên Google Drive
-    └── Xuất bản -> lọc chỉ các mục 'published' ra web/public/catalog.json -> git push lên GitHub
-
-[GitHub & Học sinh]
-  GitHub Repository -> GitHub Actions (.github/workflows/deploy-pages.yml) -> GitHub Pages
-    └── Website Học sinh tĩnh (React + Vite + Tailwind + shadcn/ui):
-          - Truy cập công khai, KHÔNG yêu cầu đăng nhập
-          - Đọc web/public/catalog.json
-          - Phát video MP4 qua Google Drive /preview (16:9)
-```
-
-## 2. Nguyên tắc bảo mật & tách biệt dữ liệu
-- **Không dùng Cloudflare, Firebase, Apps Script, Google Sheets hay dịch vụ trả phí**.
-- **Trang Quản trị chỉ chạy cục bộ** tại `http://127.0.0.1:8787/admin`. Trên GitHub Pages, thành phần quản trị không được kích hoạt.
-- **Không lộ bí mật lên GitHub**:
-  - `.local/admin-data.json` (chứa `googleClientId`, `ownerEmail`, `rootFolderId`, các bài nháp `draft`/`hidden`) nằm trong `.gitignore` và bị `admin-server.mjs` chặn tuyệt đối khi `git commit`.
-  - `web/public/catalog.json` chỉ chứa các Khối lớp → Chương → Bài học → Chủ đề → Video đều đang ở trạng thái `published`.
-- **Google Drive (20.00 TB)**:
-  - Thư mục gốc `SMART_MATH_LEARNING` giữ nguyên **PRIVATE**.
-  - Video mới tải lên mặc định là `draft` (riêng tư). Chỉ khi giáo viên bấm **Xuất bản** và xác nhận cảnh báo chia sẻ liên kết, hệ thống mới cấp quyền `anyone` (chỉ đọc) cho **riêng file video đó**.
+## 2. Bảo mật & Phân quyền
+- **Giáo viên (`/admin`)**: Đăng nhập bằng Google Identity Services (OIDC ID Token), Worker xác minh chữ ký RS256 JWKS, `iss`, `aud`, `exp`, `email_verified`, allowlist `OWNER_EMAIL`, và ghim `sub` vào `settings`. Phiên quản trị lưu hash SHA-256 trong D1, cookie `HttpOnly; Secure; SameSite=Lax`.
+- **Học sinh (`/student`)**: Không cần Gmail. Giáo viên cấp mã `HS001`, `HS002`... kèm **mã truy cập bí mật ngẫu nhiên >= 128-bit entropy** (chỉ hiển thị 1 lần, lưu `SHA-256(salt + ':' + secret)` trong D1). Chống brute-force (`login_attempts`, khóa tạm 15 phút sau 5 lần sai), tùy chọn 1 phiên đồng thời, kiểm tra trạng thái/hạn dùng/khóa học ở server.
+- **Giới hạn bảo vệ video**: Tài khoản website kiểm soát danh mục học liệu và quyền hiển thị. Vì học sinh xem không cần Gmail, từng video khi xuất bản được bật `anyone` (chỉ đọc) trên Drive; người có link trực tiếp có thể xem bên ngoài website. Thư mục gốc `SMART_MATH_LEARNING` luôn giữ **PRIVATE**.

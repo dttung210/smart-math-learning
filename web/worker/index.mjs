@@ -2,7 +2,10 @@ import { Hono } from 'hono';
 import { PUBLIC_CATALOG_SQL } from './catalog.mjs';
 
 const ADMIN_COOKIE = 'sml_admin_sid';
+const STUDENT_COOKIE = 'sml_student_sid';
 const SESSION_TTL_SEC = 8 * 3600;
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_SEC = 15 * 60;
 let jwksCache = { keys: [], fetchedAt: 0 };
 
 const app = new Hono();
@@ -75,14 +78,54 @@ async function sha256Hex(text) {
   return toHex(digest);
 }
 
+function timingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 function randomTokenHex(bytes = 32) {
   const buf = new Uint8Array(bytes);
   crypto.getRandomValues(buf);
   return toHex(buf);
 }
 
+/**
+ * Sinh mã truy cập bí mật ngẫu nhiên >= 128 bit entropy (16 bytes -> 26 ký tự Base32 không nhầm 0/O/1/I).
+ */
+function generate128BitAccessSecret() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 chars = 5 bits/char
+  const bytes = new Uint8Array(26); // 26 * 5 = 130 bits >= 128 bits
+  crypto.getRandomValues(bytes);
+  let raw = '';
+  for (let i = 0; i < bytes.length; i++) {
+    raw += alphabet[bytes[i] % alphabet.length];
+  }
+  // Format XXXX-XXXX-XXXX-XXXX-XXXX-XXXXXX
+  return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}-${raw.slice(16, 20)}-${raw.slice(20)}`;
+}
+
+function normalizeSecret(s) {
+  return String(s || '').replace(/[\s-]/g, '').toUpperCase().trim();
+}
+
+async function hashAccessSecret(plainSecret, existingSalt = null) {
+  const salt = existingSalt || randomTokenHex(16);
+  const hash = await sha256Hex(`${salt}:${normalizeSecret(plainSecret)}`);
+  return { salt, hash };
+}
+
 function makeId(prefix) {
   return `${prefix}_${crypto.randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}`;
+}
+
+function isExpiredDate(dateStr) {
+  if (!dateStr) return false;
+  const s = String(dateStr).trim();
+  if (!s) return false;
+  const ms = /^\d{4}-\d{2}-\d{2}$/.test(s) ? Date.parse(`${s}T23:59:59+07:00`) : Date.parse(s);
+  return Number.isFinite(ms) && Date.now() > ms;
 }
 
 function base64UrlToUint8(b64u) {
@@ -95,9 +138,7 @@ function base64UrlToUint8(b64u) {
 
 async function fetchGoogleJwks() {
   const now = Date.now();
-  if (jwksCache.keys.length > 0 && now - jwksCache.fetchedAt < 3600 * 1000) {
-    return jwksCache.keys;
-  }
+  if (jwksCache.keys.length > 0 && now - jwksCache.fetchedAt < 3600 * 1000) return jwksCache.keys;
   const res = await fetch('https://www.googleapis.com/oauth2/v3/certs');
   if (!res.ok) throw new Error('Không tải được khóa xác thực Google.');
   const data = await res.json();
@@ -115,78 +156,48 @@ async function verifyGoogleIdToken(idToken, expectedClientId, expectedOwnerEmail
   const sigBytes = base64UrlToUint8(parts[2]);
 
   if (header.alg !== 'RS256' || !header.kid) throw new Error('Thuật toán chữ ký không hợp lệ.');
-
   const keys = await fetchGoogleJwks();
   const jwk = keys.find((k) => k.kid === header.kid);
   if (!jwk) throw new Error('Không tìm thấy khóa xác thực Google phù hợp.');
 
-  const cryptoKey = await crypto.subtle.importKey(
-    'jwk',
-    jwk,
-    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-    false,
-    ['verify']
-  );
-
-  const signedData = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
-  const validSig = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', cryptoKey, sigBytes, signedData);
+  const cryptoKey = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const validSig = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', cryptoKey, sigBytes, new TextEncoder().encode(`${parts[0]}.${parts[1]}`));
   if (!validSig) throw new Error('Chữ ký Google ID token không hợp lệ.');
 
   const nowSec = Math.floor(Date.now() / 1000);
-  if (claims.iss !== 'https://accounts.google.com' && claims.iss !== 'accounts.google.com') {
-    throw new Error('Issuer không hợp lệ.');
-  }
-  if (claims.aud !== expectedClientId) {
-    throw new Error('Client ID không khớp.');
-  }
-  if (!claims.exp || Number(claims.exp) <= nowSec) {
-    throw new Error('Phiên đăng nhập Google đã hết hạn.');
-  }
-  if (claims.email_verified !== true) {
-    throw new Error('Email Google chưa được xác minh.');
-  }
+  if (claims.iss !== 'https://accounts.google.com' && claims.iss !== 'accounts.google.com') throw new Error('Issuer không hợp lệ.');
+  if (claims.aud !== expectedClientId) throw new Error('Client ID không khớp.');
+  if (!claims.exp || Number(claims.exp) <= nowSec) throw new Error('Phiên đăng nhập Google đã hết hạn.');
+  if (claims.email_verified !== true) throw new Error('Email Google chưa được xác minh.');
 
   const email = String(claims.email || '').toLowerCase().trim();
   const allowEmail = String(expectedOwnerEmail || '').toLowerCase().trim();
-  if (!allowEmail || email !== allowEmail) {
-    throw new Error('Tài khoản Google này không phải chủ sở hữu hệ thống.');
-  }
+  if (!allowEmail || email !== allowEmail) throw new Error('Tài khoản Google này không phải chủ sở hữu hệ thống.');
 
   const sub = String(claims.sub || '').trim();
   if (!sub) throw new Error('Thiếu định danh Google sub.');
 
-  // Pin owner sub in settings on first verified login
   if (db) {
     const row = await db.prepare('SELECT value FROM settings WHERE key = ?').bind('pinned_owner_sub').first();
-    if (row && row.value && row.value !== sub) {
-      throw new Error('Định danh Google sub không khớp với chủ sở hữu đã ghim.');
-    }
-    if (!row) {
-      await db
-        .prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)')
-        .bind('pinned_owner_sub', sub)
-        .run();
-    }
+    if (row && row.value && row.value !== sub) throw new Error('Định danh Google sub không khớp.');
+    if (!row) await db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind('pinned_owner_sub', sub).run();
   }
-
   return { email, sub };
 }
 
-async function audit(db, actorSub, action, entityId = null) {
+async function audit(db, actorId, actorRole, action, entityId = null, result = 'OK', detail = null) {
   if (!db) return;
   try {
     await db
-      .prepare('INSERT INTO audit_events (id, actor_sub, action, entity_id) VALUES (?, ?, ?, ?)')
-      .bind(makeId('AUD'), actorSub, action, entityId)
+      .prepare('INSERT INTO audit_logs (id, actor_id, actor_role, action, entity_id, result, detail) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(makeId('LOG'), actorId, actorRole, action, entityId, result, detail)
       .run();
-  } catch {
-    // Ignore non-critical audit errors
-  }
+  } catch {}
 }
 
 async function requireAdminSession(c) {
-  const env = c.env;
-  if (!env?.DB || !env?.GOOGLE_CLIENT_ID || !env?.OWNER_EMAIL) {
+  const env = c.env || {};
+  if (!env.DB || !env.GOOGLE_CLIENT_ID || !env.OWNER_EMAIL) {
     return { errorRes: jsonRes(c, { ok: false, code: 'NOT_CONFIGURED' }, 503) };
   }
   const cookies = parseCookies(c.req.raw);
@@ -196,16 +207,45 @@ async function requireAdminSession(c) {
   }
   const tokenHash = await sha256Hex(rawToken);
   const nowSec = Math.floor(Date.now() / 1000);
-  const session = await env.DB.prepare(
-    'SELECT token_hash, google_sub, expires_at, revoked_at FROM admin_sessions WHERE token_hash = ?'
+  const ses = await env.DB.prepare(
+    "SELECT token_hash, google_sub, expires_at, revoked_at FROM sessions WHERE token_hash = ? AND role = 'admin'"
   )
     .bind(tokenHash)
     .first();
-
-  if (!session || session.revoked_at || Number(session.expires_at) <= nowSec) {
+  if (!ses || ses.revoked_at || Number(ses.expires_at) <= nowSec) {
     return { errorRes: jsonRes(c, { ok: false, code: 'SESSION_EXPIRED', error: 'Phiên quản trị đã hết hạn.' }, 401) };
   }
-  return { sub: session.google_sub, tokenHash };
+  return { sub: ses.google_sub, tokenHash };
+}
+
+async function requireStudentSession(c) {
+  const env = c.env || {};
+  if (!env.DB) return { errorRes: jsonRes(c, { ok: false, code: 'D1_NOT_CONFIGURED' }, 503) };
+  const cookies = parseCookies(c.req.raw);
+  const rawToken = cookies[STUDENT_COOKIE];
+  if (!rawToken || rawToken.length < 32) {
+    return { errorRes: jsonRes(c, { ok: false, code: 'UNAUTHORIZED', error: 'Vui lòng đăng nhập để xem bài giảng.' }, 401) };
+  }
+  const tokenHash = await sha256Hex(rawToken);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const ses = await env.DB.prepare(
+    "SELECT token_hash, user_id, expires_at, revoked_at FROM sessions WHERE token_hash = ? AND role = 'student'"
+  )
+    .bind(tokenHash)
+    .first();
+  if (!ses || ses.revoked_at || Number(ses.expires_at) <= nowSec) {
+    return { errorRes: jsonRes(c, { ok: false, code: 'SESSION_EXPIRED', error: 'Phiên đăng nhập đã hết hạn hoặc bị thu hồi.' }, 401) };
+  }
+  const user = await env.DB.prepare('SELECT id, code, full_name, status, expires_at FROM users WHERE id = ?')
+    .bind(ses.user_id)
+    .first();
+  if (!user || user.status !== 'active') {
+    return { errorRes: jsonRes(c, { ok: false, code: 'ACCOUNT_LOCKED', error: 'Tài khoản đã bị khóa.' }, 403) };
+  }
+  if (isExpiredDate(user.expires_at)) {
+    return { errorRes: jsonRes(c, { ok: false, code: 'ACCOUNT_EXPIRED', error: 'Tài khoản đã hết hạn truy cập.' }, 403) };
+  }
+  return { user, tokenHash };
 }
 
 // ================= PUBLIC ENDPOINTS =================
@@ -226,9 +266,7 @@ app.get('/api/catalog', async (c) => {
   const env = c.env || {};
   if (!env.DB) return jsonRes(c, { ok: false, code: 'D1_NOT_CONFIGURED' }, 503);
   const raw = c.req.query('offset') ?? '0';
-  if (!/^\d{1,7}$/.test(raw) || Number(raw) > 1000000) {
-    return jsonRes(c, { ok: false, code: 'INVALID_OFFSET' }, 400);
-  }
+  if (!/^\d{1,7}$/.test(raw) || Number(raw) > 1000000) return jsonRes(c, { ok: false, code: 'INVALID_OFFSET' }, 400);
   try {
     const result = await env.DB.prepare(PUBLIC_CATALOG_SQL).bind(101, Number(raw)).all();
     if (!Array.isArray(result.results)) throw new Error('D1 returned no rows');
@@ -246,7 +284,11 @@ app.get('/api/catalog', async (c) => {
 
 app.use('/api/*', async (c, next) => {
   if (!['GET', 'HEAD'].includes(c.req.method.toUpperCase())) {
-    if (!c.env?.GOOGLE_CLIENT_ID || !c.env?.OWNER_EMAIL) {
+    const isAdminRoute = c.req.path.startsWith('/api/admin');
+    if (isAdminRoute && (!c.env?.GOOGLE_CLIENT_ID || !c.env?.OWNER_EMAIL)) {
+      return jsonRes(c, { ok: false, code: 'NOT_CONFIGURED' }, 503);
+    }
+    if (!c.env?.DB) {
       return jsonRes(c, { ok: false, code: 'NOT_CONFIGURED' }, 503);
     }
     if (!checkSameOrigin(c.req.raw)) {
@@ -254,6 +296,118 @@ app.use('/api/*', async (c, next) => {
     }
   }
   await next();
+});
+
+// ================= STUDENT AUTH & PORTAL =================
+
+app.post('/api/student/login', async (c) => {
+  const db = c.env.DB;
+  const body = await c.req.json();
+  const code = String(body.code || '').trim().toUpperCase();
+  const secret = String(body.secret || '');
+  if (!code || !secret || secret.length > 128) {
+    return jsonRes(c, { ok: false, error: 'Mã học sinh hoặc mã truy cập không đúng.' }, 401);
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const attemptKey = `STU:${code}`;
+  const att = await db.prepare('SELECT attempts, locked_until FROM login_attempts WHERE key = ?').bind(attemptKey).first();
+  if (att && att.locked_until && Number(att.locked_until) > nowSec) {
+    const mins = Math.ceil((Number(att.locked_until) - nowSec) / 60);
+    await audit(db, code, 'student', 'LOGIN', null, 'DENIED', 'Rate limited');
+    return jsonRes(c, { ok: false, error: `Tài khoản tạm khóa do nhập sai nhiều lần. Thử lại sau ${mins} phút.` }, 429);
+  }
+
+  const user = await db
+    .prepare("SELECT id, code, full_name, secret_hash, secret_salt, status, expires_at, single_session FROM users WHERE code = ? AND role = 'student' AND status <> 'deleted'")
+    .bind(code)
+    .first();
+
+  if (!user) {
+    await hashAccessSecret(secret, 'dummy_salt_for_timing');
+    await audit(db, code, 'student', 'LOGIN', null, 'FAIL', 'Unknown code');
+    return jsonRes(c, { ok: false, error: 'Mã học sinh hoặc mã truy cập không đúng.' }, 401);
+  }
+
+  const { hash } = await hashAccessSecret(secret, user.secret_salt);
+  if (!timingSafeEqual(hash, user.secret_hash)) {
+    const nextFails = (Number(att?.attempts) || 0) + 1;
+    const lockedUntil = nextFails >= MAX_LOGIN_ATTEMPTS ? nowSec + LOCKOUT_SEC : null;
+    await db
+      .prepare('INSERT OR REPLACE INTO login_attempts (key, attempts, locked_until, updated_at) VALUES (?, ?, ?, ?)')
+      .bind(attemptKey, nextFails, lockedUntil, nowSec)
+      .run();
+    await audit(db, user.id, 'student', 'LOGIN', user.id, 'FAIL', `Wrong secret #${nextFails}`);
+    return jsonRes(c, { ok: false, error: 'Mã học sinh hoặc mã truy cập không đúng.' }, 401);
+  }
+
+  if (user.status !== 'active') {
+    await audit(db, user.id, 'student', 'LOGIN', user.id, 'DENIED', 'Locked');
+    return jsonRes(c, { ok: false, error: 'Tài khoản hiện đang bị khóa. Vui lòng liên hệ giáo viên.' }, 403);
+  }
+  if (isExpiredDate(user.expires_at)) {
+    await audit(db, user.id, 'student', 'LOGIN', user.id, 'DENIED', 'Expired');
+    return jsonRes(c, { ok: false, error: 'Tài khoản đã hết hạn truy cập. Vui lòng liên hệ giáo viên.' }, 403);
+  }
+
+  const rawToken = randomTokenHex(32);
+  const tokenHash = await sha256Hex(rawToken);
+  const expiresAt = nowSec + SESSION_TTL_SEC;
+  const ua = (c.req.header('User-Agent') || '').slice(0, 60);
+
+  const stmts = [
+    db.prepare('DELETE FROM login_attempts WHERE key = ?').bind(attemptKey),
+    db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(nowSec),
+  ];
+  if (Number(user.single_session) === 1) {
+    stmts.push(db.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND role = 'student' AND revoked_at IS NULL").bind(nowSec, user.id));
+  }
+  stmts.push(
+    db
+      .prepare("INSERT INTO sessions (token_hash, user_id, role, expires_at, ua_hint) VALUES (?, ?, 'student', ?, ?)")
+      .bind(tokenHash, user.id, expiresAt, ua)
+  );
+  await db.batch(stmts);
+  await audit(db, user.id, 'student', 'LOGIN', user.id, 'OK', user.code);
+
+  return jsonRes(
+    c,
+    { ok: true, student: { code: user.code, full_name: user.full_name, expires_at: user.expires_at } },
+    200,
+    { 'Set-Cookie': buildCookie(STUDENT_COOKIE, rawToken, SESSION_TTL_SEC, c.req.url) }
+  );
+});
+
+app.post('/api/student/logout', async (c) => {
+  const cookies = parseCookies(c.req.raw);
+  const rawToken = cookies[STUDENT_COOKIE];
+  if (rawToken && c.env.DB) {
+    const tokenHash = await sha256Hex(rawToken);
+    await c.env.DB.prepare('UPDATE sessions SET revoked_at = ? WHERE token_hash = ?').bind(Math.floor(Date.now() / 1000), tokenHash).run();
+  }
+  return jsonRes(c, { ok: true }, 200, { 'Set-Cookie': buildCookie(STUDENT_COOKIE, '', 0, c.req.url) });
+});
+
+app.get('/api/student/catalog', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+
+  const enrollRows = await db
+    .prepare("SELECT course_id, expires_at FROM enrollments WHERE user_id = ? AND status = 'active'")
+    .bind(auth.user.id)
+    .all();
+  const allowedIds = new Set(
+    (enrollRows.results || []).filter((e) => !isExpiredDate(e.expires_at)).map((e) => e.course_id)
+  );
+
+  if (allowedIds.size === 0) {
+    return jsonRes(c, { ok: true, student: auth.user, items: [] });
+  }
+
+  const allRes = await db.prepare(PUBLIC_CATALOG_SQL).bind(500, 0).all();
+  const items = (allRes.results || []).filter((r) => allowedIds.has(r.course_id));
+  return jsonRes(c, { ok: true, student: auth.user, items });
 });
 
 // ================= ADMIN AUTH =================
@@ -265,47 +419,29 @@ app.post('/api/admin/login', async (c) => {
   }
   try {
     const body = await c.req.json();
-    const { email, sub } = await verifyGoogleIdToken(
-      body.idToken,
-      env.GOOGLE_CLIENT_ID,
-      env.OWNER_EMAIL,
-      env.DB
-    );
+    const { email, sub } = await verifyGoogleIdToken(body.idToken, env.GOOGLE_CLIENT_ID, env.OWNER_EMAIL, env.DB);
     const rawToken = randomTokenHex(32);
     const tokenHash = await sha256Hex(rawToken);
-    const expiresAt = Math.floor(Date.now() / 1000) + SESSION_TTL_SEC;
+    const nowSec = Math.floor(Date.now() / 1000);
+    const expiresAt = nowSec + SESSION_TTL_SEC;
 
-    // Clean up expired sessions and insert new one
     await env.DB.batch([
-      env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at < ?').bind(Math.floor(Date.now() / 1000)),
-      env.DB.prepare('INSERT INTO admin_sessions (token_hash, google_sub, expires_at) VALUES (?, ?, ?)').bind(
-        tokenHash,
-        sub,
-        expiresAt
-      ),
+      env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(nowSec),
+      env.DB.prepare("INSERT INTO sessions (token_hash, role, google_sub, expires_at) VALUES (?, 'admin', ?, ?)").bind(tokenHash, sub, expiresAt),
     ]);
-    await audit(env.DB, sub, 'ADMIN_LOGIN', email);
-
-    return jsonRes(
-      c,
-      { ok: true, email },
-      200,
-      { 'Set-Cookie': buildCookie(ADMIN_COOKIE, rawToken, SESSION_TTL_SEC, c.req.url) }
-    );
+    await audit(env.DB, sub, 'admin', 'ADMIN_LOGIN', email);
+    return jsonRes(c, { ok: true, email }, 200, { 'Set-Cookie': buildCookie(ADMIN_COOKIE, rawToken, SESSION_TTL_SEC, c.req.url) });
   } catch (err) {
     return jsonRes(c, { ok: false, code: 'AUTH_FAILED', error: err.message || 'Xác thực thất bại.' }, 401);
   }
 });
 
 app.post('/api/admin/logout', async (c) => {
-  const env = c.env || {};
   const cookies = parseCookies(c.req.raw);
   const rawToken = cookies[ADMIN_COOKIE];
-  if (rawToken && env.DB) {
+  if (rawToken && c.env.DB) {
     const tokenHash = await sha256Hex(rawToken);
-    await env.DB.prepare('UPDATE admin_sessions SET revoked_at = ? WHERE token_hash = ?')
-      .bind(Math.floor(Date.now() / 1000), tokenHash)
-      .run();
+    await c.env.DB.prepare('UPDATE sessions SET revoked_at = ? WHERE token_hash = ?').bind(Math.floor(Date.now() / 1000), tokenHash).run();
   }
   return jsonRes(c, { ok: true }, 200, { 'Set-Cookie': buildCookie(ADMIN_COOKIE, '', 0, c.req.url) });
 });
@@ -327,20 +463,37 @@ app.use('/api/admin/*', async (c, next) => {
 
 app.get('/api/admin/dashboard', async (c) => {
   const db = c.env.DB;
-  const [courses, chapters, lessons, topics, videos, settings, audits] = await db.batch([
+  const nowSec = Math.floor(Date.now() / 1000);
+  const [courses, chapters, lessons, topics, videos, users, enrollments, activeSessions, settings, audits] = await db.batch([
     db.prepare('SELECT * FROM courses ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM chapters ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM lessons ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM topics ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM videos ORDER BY sort_order, updated_at'),
+    db.prepare("SELECT id, code, full_name, status, expires_at, single_session, note, created_at FROM users WHERE role = 'student' AND status <> 'deleted' ORDER BY code"),
+    db.prepare("SELECT user_id, course_id FROM enrollments WHERE status = 'active'"),
+    db.prepare("SELECT user_id, COUNT(*) AS cnt FROM sessions WHERE role = 'student' AND revoked_at IS NULL AND expires_at > ? GROUP BY user_id").bind(nowSec),
     db.prepare('SELECT key, value FROM settings'),
-    db.prepare('SELECT * FROM audit_events ORDER BY created_at DESC LIMIT 25'),
+    db.prepare('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 25'),
   ]);
-  const settingsMap = Object.fromEntries((settings.results || []).map((r) => [r.key, r.value]));
+
+  const enrollMap = {};
+  for (const e of enrollments.results || []) {
+    if (!enrollMap[e.user_id]) enrollMap[e.user_id] = [];
+    enrollMap[e.user_id].push(e.course_id);
+  }
+  const sesMap = Object.fromEntries((activeSessions.results || []).map((s) => [s.user_id, s.cnt]));
+  const students = (users.results || []).map((u) => ({
+    ...u,
+    single_session: Number(u.single_session) === 1,
+    courseIds: enrollMap[u.id] || [],
+    activeSessions: sesMap[u.id] || 0,
+  }));
+
   return jsonRes(c, {
     ok: true,
     ownerEmail: c.env.OWNER_EMAIL,
-    settings: settingsMap,
+    settings: Object.fromEntries((settings.results || []).map((r) => [r.key, r.value])),
     catalog: {
       courses: courses.results || [],
       chapters: chapters.results || [],
@@ -348,49 +501,36 @@ app.get('/api/admin/dashboard', async (c) => {
       topics: topics.results || [],
       videos: videos.results || [],
     },
+    students,
     audits: audits.results || [],
   });
 });
 
+// --- Content CRUD ---
 app.post('/api/admin/settings/root-folder', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
-  const { driveToken, rootFolderId } = await c.req.json();
-  if (!driveToken) return jsonRes(c, { ok: false, error: 'Thiếu quyền truy cập Drive tạm thời.' }, 400);
+  const { driveToken } = await c.req.json();
+  if (!driveToken) return jsonRes(c, { ok: false, error: 'Thiếu token Drive.' }, 400);
 
-  let folderId = String(rootFolderId || '').trim();
+  const q = encodeURIComponent("name='SMART_MATH_LEARNING' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+  const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+    headers: { Authorization: `Bearer ${driveToken}` },
+  });
+  if (!listRes.ok) return jsonRes(c, { ok: false, error: 'Không đọc được Drive API.' }, 400);
+  const lj = await listRes.json();
+  let folderId = lj.files?.[0]?.id || '';
   if (!folderId) {
-    // Search existing app-created SMART_MATH_LEARNING folder or create new private folder
-    const q = encodeURIComponent("name='SMART_MATH_LEARNING' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-    const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
-      headers: { Authorization: `Bearer ${driveToken}` },
+    const cr = await fetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'SMART_MATH_LEARNING', mimeType: 'application/vnd.google-apps.folder' }),
     });
-    if (!listRes.ok) return jsonRes(c, { ok: false, error: 'Không đọc được Drive API.' }, 400);
-    const listJson = await listRes.json();
-    if (listJson.files && listJson.files.length > 0) {
-      folderId = listJson.files[0].id;
-    } else {
-      const createRes = await fetch('https://www.googleapis.com/drive/v3/files?fields=id,name', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'SMART_MATH_LEARNING', mimeType: 'application/vnd.google-apps.folder' }),
-      });
-      if (!createRes.ok) return jsonRes(c, { ok: false, error: 'Không tạo được thư mục gốc Drive.' }, 400);
-      const created = await createRes.json();
-      folderId = created.id;
-    }
-  } else {
-    // Verify folder exists
-    const chk = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,name,trashed`, {
-      headers: { Authorization: `Bearer ${driveToken}` },
-    });
-    if (!chk.ok) return jsonRes(c, { ok: false, error: 'Không xác minh được thư mục Drive.' }, 400);
-    const info = await chk.json();
-    if (info.trashed) return jsonRes(c, { ok: false, error: 'Thư mục Drive đang ở thùng rác.' }, 400);
+    if (!cr.ok) return jsonRes(c, { ok: false, error: 'Không tạo được thư mục gốc Drive.' }, 400);
+    folderId = (await cr.json()).id;
   }
-
   await db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').bind('root_folder_id', folderId).run();
-  await audit(db, sub, 'SET_ROOT_FOLDER', folderId);
+  await audit(db, sub, 'admin', 'SET_ROOT_FOLDER', folderId);
   return jsonRes(c, { ok: true, rootFolderId: folderId });
 });
 
@@ -414,11 +554,8 @@ app.post('/api/admin/node/save', async (c) => {
 
   const id = String(body.id || '').trim();
   if (id) {
-    await db
-      .prepare(`UPDATE ${meta.table} SET title = ?, status = ?, sort_order = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`)
-      .bind(title, status, sortOrder, id)
-      .run();
-    await audit(db, sub, `UPDATE_${level.toUpperCase()}`, id);
+    await db.prepare(`UPDATE ${meta.table} SET title = ?, status = ?, sort_order = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).bind(title, status, sortOrder, id).run();
+    await audit(db, sub, 'admin', `UPDATE_${level.toUpperCase()}`, id);
     return jsonRes(c, { ok: true, id });
   }
 
@@ -427,7 +564,6 @@ app.post('/api/admin/node/save', async (c) => {
   if (meta.parentCol && !parentId) return jsonRes(c, { ok: false, error: 'Thiếu ID cấp cha.' }, 400);
 
   let driveFolderId = body.driveFolderId ? String(body.driveFolderId).trim() : null;
-  // Optionally create subfolder in Drive if driveToken is provided
   if (!driveFolderId && body.driveToken) {
     let parentFolderId = null;
     if (meta.parentCol) {
@@ -443,32 +579,18 @@ app.post('/api/admin/node/save', async (c) => {
       const fRes = await fetch('https://www.googleapis.com/drive/v3/files?fields=id', {
         method: 'POST',
         headers: { Authorization: `Bearer ${body.driveToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: `${newId} - ${title}`.slice(0, 120),
-          mimeType: 'application/vnd.google-apps.folder',
-          parents: [parentFolderId],
-        }),
+        body: JSON.stringify({ name: `${newId} - ${title}`.slice(0, 120), mimeType: 'application/vnd.google-apps.folder', parents: [parentFolderId] }),
       });
-      if (fRes.ok) {
-        const fj = await fRes.json();
-        driveFolderId = fj.id || null;
-      }
+      if (fRes.ok) driveFolderId = (await fRes.json()).id || null;
     }
   }
 
   if (meta.parentCol) {
-    await db
-      .prepare(`INSERT INTO ${meta.table} (id, ${meta.parentCol}, title, sort_order, status, drive_folder_id) VALUES (?, ?, ?, ?, ?, ?)`)
-      .bind(newId, parentId, title, sortOrder, status, driveFolderId)
-      .run();
+    await db.prepare(`INSERT INTO ${meta.table} (id, ${meta.parentCol}, title, sort_order, status, drive_folder_id) VALUES (?, ?, ?, ?, ?, ?)`).bind(newId, parentId, title, sortOrder, status, driveFolderId).run();
   } else {
-    await db
-      .prepare(`INSERT INTO ${meta.table} (id, title, sort_order, status, drive_folder_id) VALUES (?, ?, ?, ?, ?)`)
-      .bind(newId, title, sortOrder, status, driveFolderId)
-      .run();
+    await db.prepare(`INSERT INTO ${meta.table} (id, title, sort_order, status, drive_folder_id) VALUES (?, ?, ?, ?, ?)`).bind(newId, title, sortOrder, status, driveFolderId).run();
   }
-
-  await audit(db, sub, `CREATE_${level.toUpperCase()}`, newId);
+  await audit(db, sub, 'admin', `CREATE_${level.toUpperCase()}`, newId);
   return jsonRes(c, { ok: true, id: newId, driveFolderId });
 });
 
@@ -478,14 +600,9 @@ app.post('/api/admin/node/reorder', async (c) => {
   const { level, orderedIds } = await c.req.json();
   const tables = { course: 'courses', chapter: 'chapters', lesson: 'lessons', topic: 'topics', video: 'videos' };
   const table = tables[level];
-  if (!table || !Array.isArray(orderedIds) || orderedIds.length === 0) {
-    return jsonRes(c, { ok: false, error: 'Danh sách sắp xếp không hợp lệ.' }, 400);
-  }
-  const stmts = orderedIds.map((id, idx) =>
-    db.prepare(`UPDATE ${table} SET sort_order = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).bind(idx + 1, String(id))
-  );
-  await db.batch(stmts);
-  await audit(db, sub, `REORDER_${level.toUpperCase()}`, String(orderedIds.length));
+  if (!table || !Array.isArray(orderedIds) || orderedIds.length === 0) return jsonRes(c, { ok: false, error: 'Danh sách sắp xếp không hợp lệ.' }, 400);
+  await db.batch(orderedIds.map((id, idx) => db.prepare(`UPDATE ${table} SET sort_order = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).bind(idx + 1, String(id))));
+  await audit(db, sub, 'admin', `REORDER_${level.toUpperCase()}`, String(orderedIds.length));
   return jsonRes(c, { ok: true });
 });
 
@@ -496,15 +613,14 @@ app.post('/api/admin/node/delete', async (c) => {
   const tables = { course: 'courses', chapter: 'chapters', lesson: 'lessons', topic: 'topics', video: 'videos' };
   const table = tables[level];
   if (!table || !id) return jsonRes(c, { ok: false, error: 'Thiếu thông tin mục cần xóa.' }, 400);
-
   if (permanent) {
     if (confirmed !== true) return jsonRes(c, { ok: false, error: 'Cần xác nhận trước khi xóa vĩnh viễn.' }, 400);
     await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(String(id)).run();
-    await audit(db, sub, `DELETE_${level.toUpperCase()}`, String(id));
+    await audit(db, sub, 'admin', `DELETE_${level.toUpperCase()}`, String(id));
     return jsonRes(c, { ok: true });
   }
   await db.prepare(`UPDATE ${table} SET status = 'hidden', updated_at = CURRENT_TIMESTAMP WHERE id = ?`).bind(String(id)).run();
-  await audit(db, sub, `HIDE_${level.toUpperCase()}`, String(id));
+  await audit(db, sub, 'admin', `HIDE_${level.toUpperCase()}`, String(id));
   return jsonRes(c, { ok: true });
 });
 
@@ -512,35 +628,24 @@ app.post('/api/admin/video/finalize', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
   const { topicId, driveFileId, title, driveToken, replaceVideoId } = await c.req.json();
-  if (!topicId || !driveFileId || !driveToken) {
-    return jsonRes(c, { ok: false, error: 'Thiếu topicId, driveFileId hoặc token Drive.' }, 400);
-  }
+  if (!topicId || !driveFileId || !driveToken) return jsonRes(c, { ok: false, error: 'Thiếu thông tin file Drive.' }, 400);
 
-  // Verify real metadata from Google Drive API server-side
-  const dRes = await fetch(
-    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?fields=id,name,mimeType,parents,trashed`,
-    { headers: { Authorization: `Bearer ${driveToken}` } }
-  );
+  const dRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?fields=id,name,mimeType,trashed`, {
+    headers: { Authorization: `Bearer ${driveToken}` },
+  });
   if (!dRes.ok) return jsonRes(c, { ok: false, error: 'Không xác minh được file trên Google Drive.' }, 400);
   const meta = await dRes.json();
-  if (meta.trashed) return jsonRes(c, { ok: false, error: 'File đang nằm trong thùng rác Drive.' }, 400);
+  if (meta.trashed) return jsonRes(c, { ok: false, error: 'File đang ở thùng rác Drive.' }, 400);
 
   const cleanTitle = String(title || meta.name || 'Video').replace(/\.[^.]+$/, '').slice(0, 200);
   if (replaceVideoId) {
-    await db
-      .prepare("UPDATE videos SET drive_file_id = ?, status = 'draft', share_verified_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-      .bind(meta.id, String(replaceVideoId))
-      .run();
-    await audit(db, sub, 'REPLACE_VIDEO', String(replaceVideoId));
+    await db.prepare("UPDATE videos SET drive_file_id = ?, status = 'draft', share_verified_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(meta.id, String(replaceVideoId)).run();
+    await audit(db, sub, 'admin', 'REPLACE_VIDEO', String(replaceVideoId));
     return jsonRes(c, { ok: true, id: replaceVideoId });
   }
-
   const videoId = makeId('VID');
-  await db
-    .prepare("INSERT INTO videos (id, topic_id, title, drive_file_id, status) VALUES (?, ?, ?, ?, 'draft')")
-    .bind(videoId, String(topicId), cleanTitle, meta.id)
-    .run();
-  await audit(db, sub, 'CREATE_VIDEO', videoId);
+  await db.prepare("INSERT INTO videos (id, topic_id, title, drive_file_id, status) VALUES (?, ?, ?, ?, 'draft')").bind(videoId, String(topicId), cleanTitle, meta.id).run();
+  await audit(db, sub, 'admin', 'CREATE_VIDEO', videoId);
   return jsonRes(c, { ok: true, id: videoId });
 });
 
@@ -548,53 +653,32 @@ app.post('/api/admin/video/publish', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
   const { videoId, status, confirmedShareWarning, driveToken } = await c.req.json();
-  if (!videoId || !['draft', 'published', 'hidden'].includes(status)) {
-    return jsonRes(c, { ok: false, error: 'Trạng thái video không hợp lệ.' }, 400);
-  }
-
+  if (!videoId || !['draft', 'published', 'hidden'].includes(status)) return jsonRes(c, { ok: false, error: 'Trạng thái không hợp lệ.' }, 400);
   const vid = await db.prepare('SELECT id, drive_file_id FROM videos WHERE id = ?').bind(String(videoId)).first();
   if (!vid) return jsonRes(c, { ok: false, error: 'Không tìm thấy video.' }, 404);
 
   if (status === 'published') {
-    if (confirmedShareWarning !== true) {
-      return jsonRes(c, { ok: false, error: 'Cần xác nhận cảnh báo chia sẻ link Drive trước khi xuất bản.' }, 400);
-    }
-    if (!driveToken) {
-      return jsonRes(c, { ok: false, error: 'Cần quyền Drive tạm thời để bật chia sẻ liên kết cho video này.' }, 400);
-    }
-    // Grant anyone-with-link reader permission on THIS file only
-    const permRes = await fetch(
-      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(vid.drive_file_id)}/permissions`,
-      {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: 'reader', type: 'anyone' }),
-      }
-    );
-    if (!permRes.ok) {
-      return jsonRes(c, { ok: false, error: `Drive từ chối chia sẻ liên kết (HTTP ${permRes.status}).` }, 400);
-    }
-    const nowIso = new Date().toISOString();
-    await db
-      .prepare("UPDATE videos SET status = 'published', share_verified_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-      .bind(nowIso, vid.id)
-      .run();
-    await audit(db, sub, 'PUBLISH_VIDEO', vid.id);
+    if (confirmedShareWarning !== true) return jsonRes(c, { ok: false, error: 'Cần xác nhận cảnh báo chia sẻ link.' }, 400);
+    if (!driveToken) return jsonRes(c, { ok: false, error: 'Cần quyền Drive tạm thời để bật chia sẻ video.' }, 400);
+    const permRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(vid.drive_file_id)}/permissions`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: 'reader', type: 'anyone' }),
+    });
+    if (!permRes.ok) return jsonRes(c, { ok: false, error: `Drive từ chối chia sẻ (HTTP ${permRes.status}).` }, 400);
+    await db.prepare("UPDATE videos SET status = 'published', share_verified_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(new Date().toISOString(), vid.id).run();
+    await audit(db, sub, 'admin', 'PUBLISH_VIDEO', vid.id);
     return jsonRes(c, { ok: true, status: 'published' });
   }
 
-  // Hide or set back to draft (optionally remove 'anyone' permission if driveToken provided)
   if (driveToken) {
-    await fetch(
-      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(vid.drive_file_id)}/permissions/anyoneWithLink`,
-      { method: 'DELETE', headers: { Authorization: `Bearer ${driveToken}` } }
-    ).catch(() => {});
+    await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(vid.drive_file_id)}/permissions/anyoneWithLink`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${driveToken}` },
+    }).catch(() => {});
   }
-  await db
-    .prepare('UPDATE videos SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-    .bind(status, vid.id)
-    .run();
-  await audit(db, sub, `UNPUBLISH_VIDEO_${status.toUpperCase()}`, vid.id);
+  await db.prepare('UPDATE videos SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').bind(status, vid.id).run();
+  await audit(db, sub, 'admin', `UNPUBLISH_VIDEO_${status.toUpperCase()}`, vid.id);
   return jsonRes(c, { ok: true, status });
 });
 
@@ -602,27 +686,162 @@ app.post('/api/admin/video/update', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
   const { videoId, title } = await c.req.json();
-  if (!videoId || !title) return jsonRes(c, { ok: false, error: 'Thiếu thông tin video.' }, 400);
-  await db
-    .prepare('UPDATE videos SET title = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-    .bind(String(title).trim().slice(0, 200), String(videoId))
-    .run();
-  await audit(db, sub, 'UPDATE_VIDEO', String(videoId));
+  if (!videoId || !title) return jsonRes(c, { ok: false, error: 'Thiếu thông tin.' }, 400);
+  await db.prepare('UPDATE videos SET title = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').bind(String(title).trim().slice(0, 200), String(videoId)).run();
+  await audit(db, sub, 'admin', 'UPDATE_VIDEO', String(videoId));
   return jsonRes(c, { ok: true });
 });
 
+// --- Student Accounts CRUD (HS001 + 128-bit secret) ---
+app.post('/api/admin/students/create', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { fullName, expiresAt, note, singleSession, courseIds } = await c.req.json();
+  const cleanName = String(fullName || '').trim().slice(0, 120);
+  if (!cleanName) return jsonRes(c, { ok: false, error: 'Vui lòng nhập họ tên học sinh.' }, 400);
+
+  const rows = await db.prepare("SELECT code FROM users WHERE role = 'student'").all();
+  let maxNum = 0;
+  for (const r of rows.results || []) {
+    const m = String(r.code || '').match(/^HS(\d+)$/i);
+    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+  }
+  const code = `HS${String(maxNum + 1).padStart(3, '0')}`;
+  const userId = makeId('STU');
+  const accessSecret = generate128BitAccessSecret();
+  const { salt, hash } = await hashAccessSecret(accessSecret);
+
+  const stmts = [
+    db
+      .prepare("INSERT INTO users (id, code, full_name, role, secret_hash, secret_salt, status, expires_at, single_session, note) VALUES (?, ?, ?, 'student', ?, ?, 'active', ?, ?, ?)")
+      .bind(userId, code, cleanName, hash, salt, expiresAt || null, singleSession === false ? 0 : 1, note || ''),
+  ];
+  for (const cid of Array.isArray(courseIds) ? courseIds : []) {
+    stmts.push(db.prepare("INSERT OR IGNORE INTO enrollments (id, user_id, course_id, status) VALUES (?, ?, ?, 'active')").bind(makeId('ENR'), userId, String(cid)));
+  }
+  await db.batch(stmts);
+  await audit(db, sub, 'admin', 'CREATE_STUDENT', userId, 'OK', code);
+  return jsonRes(c, { ok: true, student: { id: userId, code, full_name: cleanName, expires_at: expiresAt || '', oneTimeSecret: accessSecret } });
+});
+
+app.post('/api/admin/students/bulk', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { items, defaultExpiresAt, singleSession, courseIds } = await c.req.json();
+  if (!Array.isArray(items) || items.length === 0) return jsonRes(c, { ok: false, error: 'Danh sách trống.' }, 400);
+  if (items.length > 50) return jsonRes(c, { ok: false, error: 'Tối đa 50 học sinh mỗi đợt.' }, 400);
+
+  const rows = await db.prepare("SELECT code FROM users WHERE role = 'student'").all();
+  let maxNum = 0;
+  for (const r of rows.results || []) {
+    const m = String(r.code || '').match(/^HS(\d+)$/i);
+    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+  }
+
+  const stmts = [];
+  const created = [];
+  for (const item of items) {
+    const cleanName = String(item.fullName || '').trim().slice(0, 120);
+    if (!cleanName) continue;
+    maxNum++;
+    const code = `HS${String(maxNum).padStart(3, '0')}`;
+    const userId = makeId('STU');
+    const accessSecret = generate128BitAccessSecret();
+    const { salt, hash } = await hashAccessSecret(accessSecret);
+    const exp = String(item.expiresAt || defaultExpiresAt || '').trim() || null;
+
+    stmts.push(
+      db
+        .prepare("INSERT INTO users (id, code, full_name, role, secret_hash, secret_salt, status, expires_at, single_session, note) VALUES (?, ?, ?, 'student', ?, ?, 'active', ?, ?, ?)")
+        .bind(userId, code, cleanName, hash, salt, exp, singleSession === false ? 0 : 1, String(item.note || '').slice(0, 200))
+    );
+    for (const cid of Array.isArray(courseIds) ? courseIds : []) {
+      stmts.push(db.prepare("INSERT OR IGNORE INTO enrollments (id, user_id, course_id, status) VALUES (?, ?, ?, 'active')").bind(makeId('ENR'), userId, String(cid)));
+    }
+    created.push({ id: userId, code, full_name: cleanName, expires_at: exp || '', oneTimeSecret: accessSecret });
+  }
+  if (stmts.length > 0) await db.batch(stmts);
+  await audit(db, sub, 'admin', 'BULK_CREATE_STUDENTS', null, 'OK', `Count=${created.length}`);
+  return jsonRes(c, { ok: true, created });
+});
+
+app.post('/api/admin/students/update', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { userId, fullName, expiresAt, note, status, singleSession, courseIds } = await c.req.json();
+  if (!userId) return jsonRes(c, { ok: false, error: 'Thiếu userId.' }, 400);
+
+  const cur = await db.prepare('SELECT * FROM users WHERE id = ?').bind(String(userId)).first();
+  if (!cur) return jsonRes(c, { ok: false, error: 'Không tìm thấy học sinh.' }, 404);
+
+  const nextStatus = ['active', 'locked', 'deleted'].includes(status) ? status : cur.status;
+  const stmts = [
+    db
+      .prepare('UPDATE users SET full_name = ?, expires_at = ?, note = ?, status = ?, single_session = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+      .bind(
+        fullName !== undefined ? String(fullName).trim().slice(0, 120) : cur.full_name,
+        expiresAt !== undefined ? (expiresAt || null) : cur.expires_at,
+        note !== undefined ? String(note).slice(0, 200) : cur.note,
+        nextStatus,
+        singleSession !== undefined ? (singleSession ? 1 : 0) : cur.single_session,
+        cur.id
+      ),
+  ];
+  if (nextStatus === 'locked' || nextStatus === 'deleted') {
+    stmts.push(db.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND role = 'student' AND revoked_at IS NULL").bind(Math.floor(Date.now() / 1000), cur.id));
+  }
+  if (Array.isArray(courseIds)) {
+    stmts.push(db.prepare('DELETE FROM enrollments WHERE user_id = ?').bind(cur.id));
+    for (const cid of courseIds) {
+      stmts.push(db.prepare("INSERT OR IGNORE INTO enrollments (id, user_id, course_id, status) VALUES (?, ?, ?, 'active')").bind(makeId('ENR'), cur.id, String(cid)));
+    }
+  }
+  await db.batch(stmts);
+  await audit(db, sub, 'admin', 'UPDATE_STUDENT', cur.id, 'OK', nextStatus);
+  return jsonRes(c, { ok: true });
+});
+
+app.post('/api/admin/students/reset-secret', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { userId } = await c.req.json();
+  const cur = await db.prepare('SELECT id, code, full_name, expires_at FROM users WHERE id = ?').bind(String(userId)).first();
+  if (!cur) return jsonRes(c, { ok: false, error: 'Không tìm thấy học sinh.' }, 404);
+
+  const accessSecret = generate128BitAccessSecret();
+  const { salt, hash } = await hashAccessSecret(accessSecret);
+  const nowSec = Math.floor(Date.now() / 1000);
+  await db.batch([
+    db.prepare('UPDATE users SET secret_hash = ?, secret_salt = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').bind(hash, salt, cur.id),
+    db.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND role = 'student' AND revoked_at IS NULL").bind(nowSec, cur.id),
+  ]);
+  await audit(db, sub, 'admin', 'RESET_STUDENT_SECRET', cur.id);
+  return jsonRes(c, { ok: true, student: { id: cur.id, code: cur.code, full_name: cur.full_name, expires_at: cur.expires_at || '', oneTimeSecret: accessSecret } });
+});
+
+app.post('/api/admin/students/revoke-sessions', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { userId } = await c.req.json();
+  await db.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND role = 'student' AND revoked_at IS NULL").bind(Math.floor(Date.now() / 1000), String(userId)).run();
+  await audit(db, sub, 'admin', 'REVOKE_STUDENT_SESSIONS', String(userId));
+  return jsonRes(c, { ok: true });
+});
+
+// --- Backup & Restore ---
 app.get('/api/admin/backup/export', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
-  const [courses, chapters, lessons, topics, videos, settings] = await db.batch([
+  const [courses, chapters, lessons, topics, videos, users, enrollments] = await db.batch([
     db.prepare('SELECT * FROM courses'),
     db.prepare('SELECT * FROM chapters'),
     db.prepare('SELECT * FROM lessons'),
     db.prepare('SELECT * FROM topics'),
     db.prepare('SELECT * FROM videos'),
-    db.prepare("SELECT key, value FROM settings WHERE key <> 'pinned_owner_sub'"),
+    db.prepare("SELECT id, code, full_name, role, secret_hash, secret_salt, status, expires_at, single_session, note, created_at FROM users WHERE role = 'student'"),
+    db.prepare('SELECT * FROM enrollments'),
   ]);
-  await audit(db, sub, 'EXPORT_BACKUP', null);
+  await audit(db, sub, 'admin', 'EXPORT_BACKUP', null);
   return jsonRes(c, {
     ok: true,
     exportedAt: new Date().toISOString(),
@@ -632,7 +851,8 @@ app.get('/api/admin/backup/export', async (c) => {
       lessons: lessons.results || [],
       topics: topics.results || [],
       videos: videos.results || [],
-      settings: settings.results || [],
+      users: users.results || [],
+      enrollments: enrollments.results || [],
     },
   });
 });
@@ -641,33 +861,27 @@ app.post('/api/admin/backup/restore', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
   const { data, confirmed } = await c.req.json();
-  if (confirmed !== true || !data) {
-    return jsonRes(c, { ok: false, error: 'Cần xác nhận và dữ liệu sao lưu hợp lệ.' }, 400);
-  }
+  if (confirmed !== true || !data) return jsonRes(c, { ok: false, error: 'Cần xác nhận trước khi khôi phục.' }, 400);
+
   const stmts = [
+    db.prepare('DELETE FROM enrollments'),
+    db.prepare("DELETE FROM users WHERE role = 'student'"),
     db.prepare('DELETE FROM videos'),
     db.prepare('DELETE FROM topics'),
     db.prepare('DELETE FROM lessons'),
     db.prepare('DELETE FROM chapters'),
     db.prepare('DELETE FROM courses'),
   ];
-  for (const r of data.courses || []) {
-    stmts.push(db.prepare('INSERT INTO courses (id, title, sort_order, status, drive_folder_id, updated_at) VALUES (?, ?, ?, ?, ?, ?)').bind(r.id, r.title, r.sort_order ?? 0, r.status, r.drive_folder_id ?? null, r.updated_at || new Date().toISOString()));
-  }
-  for (const r of data.chapters || []) {
-    stmts.push(db.prepare('INSERT INTO chapters (id, course_id, title, sort_order, status, drive_folder_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(r.id, r.course_id, r.title, r.sort_order ?? 0, r.status, r.drive_folder_id ?? null, r.updated_at || new Date().toISOString()));
-  }
-  for (const r of data.lessons || []) {
-    stmts.push(db.prepare('INSERT INTO lessons (id, chapter_id, title, sort_order, status, drive_folder_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(r.id, r.chapter_id, r.title, r.sort_order ?? 0, r.status, r.drive_folder_id ?? null, r.updated_at || new Date().toISOString()));
-  }
-  for (const r of data.topics || []) {
-    stmts.push(db.prepare('INSERT INTO topics (id, lesson_id, title, sort_order, status, drive_folder_id, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(r.id, r.lesson_id, r.title, r.sort_order ?? 0, r.status, r.drive_folder_id ?? null, r.updated_at || new Date().toISOString()));
-  }
-  for (const r of data.videos || []) {
-    stmts.push(db.prepare('INSERT INTO videos (id, topic_id, title, drive_file_id, resource_key, duration_seconds, sort_order, status, share_verified_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(r.id, r.topic_id, r.title, r.drive_file_id, r.resource_key ?? null, r.duration_seconds ?? null, r.sort_order ?? 0, r.status, r.share_verified_at ?? null, r.updated_at || new Date().toISOString()));
-  }
+  for (const r of data.courses || []) stmts.push(db.prepare('INSERT INTO courses (id, title, sort_order, status, drive_folder_id) VALUES (?, ?, ?, ?, ?)').bind(r.id, r.title, r.sort_order ?? 0, r.status, r.drive_folder_id ?? null));
+  for (const r of data.chapters || []) stmts.push(db.prepare('INSERT INTO chapters (id, course_id, title, sort_order, status, drive_folder_id) VALUES (?, ?, ?, ?, ?, ?)').bind(r.id, r.course_id, r.title, r.sort_order ?? 0, r.status, r.drive_folder_id ?? null));
+  for (const r of data.lessons || []) stmts.push(db.prepare('INSERT INTO lessons (id, chapter_id, title, sort_order, status, drive_folder_id) VALUES (?, ?, ?, ?, ?, ?)').bind(r.id, r.chapter_id, r.title, r.sort_order ?? 0, r.status, r.drive_folder_id ?? null));
+  for (const r of data.topics || []) stmts.push(db.prepare('INSERT INTO topics (id, lesson_id, title, sort_order, status, drive_folder_id) VALUES (?, ?, ?, ?, ?, ?)').bind(r.id, r.lesson_id, r.title, r.sort_order ?? 0, r.status, r.drive_folder_id ?? null));
+  for (const r of data.videos || []) stmts.push(db.prepare('INSERT INTO videos (id, topic_id, title, drive_file_id, resource_key, duration_seconds, sort_order, status, share_verified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(r.id, r.topic_id, r.title, r.drive_file_id, r.resource_key ?? null, r.duration_seconds ?? null, r.sort_order ?? 0, r.status, r.share_verified_at ?? null));
+  for (const r of data.users || []) stmts.push(db.prepare("INSERT INTO users (id, code, full_name, role, secret_hash, secret_salt, status, expires_at, single_session, note) VALUES (?, ?, ?, 'student', ?, ?, ?, ?, ?, ?)").bind(r.id, r.code, r.full_name, r.secret_hash, r.secret_salt, r.status, r.expires_at ?? null, r.single_session ?? 1, r.note ?? ''));
+  for (const r of data.enrollments || []) stmts.push(db.prepare('INSERT INTO enrollments (id, user_id, course_id, status, expires_at) VALUES (?, ?, ?, ?, ?)').bind(r.id, r.user_id, r.course_id, r.status ?? 'active', r.expires_at ?? null));
+
   await db.batch(stmts);
-  await audit(db, sub, 'RESTORE_BACKUP', null);
+  await audit(db, sub, 'admin', 'RESTORE_BACKUP', null);
   return jsonRes(c, { ok: true });
 });
 

@@ -1,18 +1,16 @@
-# Hướng dẫn sử dụng — SMART MATH LEARNING
+# Hướng dẫn sử dụng — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-## 1. Mở trang Quản trị (dành cho Giáo viên)
-1. Bấm đúp vào ứng dụng **`SmartMathLearning_QuanTri.exe`** trong thư mục dự án (thầy/cô có thể bấm chuột phải vào file này → *Send to → Desktop* để tạo biểu tượng ngoài màn hình chính).
-2. Ứng dụng sẽ hiện một cửa sổ nhỏ gọn (không có cửa sổ dòng lệnh đen) và tự động mở trình duyệt tại `http://127.0.0.1:8787/admin`. Khi làm việc xong, chỉ cần bấm **Tắt máy chủ & Thoát** trên cửa sổ đó.
-*(Ngoài ra vẫn giữ `MO_QUAN_TRI.bat` làm phương án dự phòng.)*
+## 1. Địa chỉ truy cập
+- **Trang chủ & Học sinh**: `https://smart-math-learning-dev.smart-math-learning-web.workers.dev`
+- **Trang Quản trị Giáo viên**: `https://smart-math-learning-dev.smart-math-learning-web.workers.dev/admin`
 
-## 2. Quản lý học liệu & Tải video lên Drive
-1. Vào tab **Học liệu**, chọn hoặc bấm **+ Thêm** để tạo **Khối lớp → Chương → Bài học → Chủ đề tự đặt**.
-2. Chọn 1 **Chủ đề**, sau đó:
-   - Chọn nhiều file video MP4 từ máy tính rồi bấm **Tải video lên Drive** (tự động lưu vào đúng thư mục trên Drive ở trạng thái **Nháp**).
-   - Hoặc bấm **Gắn video đã có trên Drive** nếu thầy/cô đã tải sẵn lên Drive.
-3. Khi muốn cho học sinh xem video nào, bấm nút **Xuất bản** ở dòng video đó và xác nhận.
-4. Bấm nút màu xanh **Đồng bộ & Xuất bản lên GitHub Pages** ở góc trên bên phải. Chờ khoảng 30–60 giây là trang web học sinh sẽ tự động cập nhật!
+## 2. Dành cho Giáo viên
+1. Mở trang Quản trị (`/admin`) và bấm nút **Đăng nhập bằng Google** (chọn đúng tài khoản `dttung210@gmail.com`).
+2. Vào tab **Học liệu** để tạo Khối lớp → Chương → Bài học → Chủ đề tự đặt tên, kéo thả/chọn nhiều video MP4 tải thẳng lên Drive, sau đó bấm **Xuất bản** cho các video muốn chia sẻ.
+3. Vào tab **Học sinh** để tạo tài khoản (`HS001`, `HS002`...) lẻ hoặc nhập hàng loạt từ CSV/Excel, phân quyền khóa học và tải danh sách mã truy cập 1 lần gửi riêng cho từng em.
+4. Vào tab **Sao lưu** để tải file JSON sao lưu dữ liệu D1 về máy hoặc khôi phục khi cần.
 
-## 3. Sao lưu & Khôi phục
-- Hệ thống tự động sao lưu vào `.local/backups/` trước mỗi lần thầy/cô lưu thay đổi.
-- Trong tab **Sao lưu**, thầy/cô có thể bấm **Tạo bản sao lưu ngay**, **Tải JSON về máy**, hoặc **Khôi phục** lại bất kỳ bản sao lưu nào trước đó.
+## 3. Dành cho Học sinh
+1. Mở đường dẫn website, bấm **Đăng nhập Học sinh**.
+2. Nhập **Mã học sinh** (`HS001`...) và **Mã truy cập bí mật** do giáo viên cấp (không cần Gmail).
+3. Chọn khóa học, tìm bài giảng và xem video 16:9.

@@ -1,12 +1,12 @@
-# Báo cáo Kiểm thử — SMART MATH LEARNING (GitHub Only)
+# Báo cáo Kiểm thử — SMART MATH LEARNING (Cloudflare Full-Stack)
 
 Cập nhật: 2026-12-03
 
 | # | Hạng mục kiểm thử | Môi trường | Kết quả | Bằng chứng thực tế |
 |---|---|---|---|---|
-| 1 | Build production (`tsc --noEmit && vite build`) | Windows Node `v22.23.4` | **PASS** | Biên dịch sạch `web/dist/` (`index.html`, CSS, JS) trong `3.10s`, không lỗi TypeScript. |
-| 2 | Quản trị cục bộ 5 cấp & tạo 3 chủ đề (`e2e-github-only.mjs`) | `127.0.0.1:8799` + Playwright Chromium | **PASS** | Tạo Khối lớp → Chương → Bài học → 3 Chủ đề (`Chủ đề A/B/C`) → gắn video → xuất bản 1 video, giữ 1 video nháp. |
-| 3 | Lọc dữ liệu công khai & chống rò rỉ nháp/cấu hình | `web/public/catalog.json` | **PASS** | `catalog.json` chỉ chứa đúng 1 video đã xuất bản; `Video Nháp Bí Mật` và `googleClientId` không xuất hiện. |
-| 4 | Giao diện Học sinh (ẩn danh, mobile `390x844`) | Playwright Chromium | **PASS** | Hiển thị đúng video đã xuất bản, không tràn ngang (`mobileNoOverflow: true`), `0` lỗi console. |
-| 5 | Sao lưu & Khôi phục JSON cục bộ | `.local/backups/` | **PASS** | Tự động tạo bản sao lưu trước mỗi lần lưu và tạo bản sao lưu thủ công `backup_*.json` thành công. |
-| 6 | Kết nối GitHub & xuất bản GitHub Pages thật | GitHub | **CHỜ XÁC NHẬN** | Đã sẵn sàng `.github/workflows/deploy-pages.yml`; đang chờ thầy/cô đăng nhập/tạo repo GitHub. |
+| 1 | Unit test Worker (`node --test tests/*.test.mjs`) | Windows Node `v22.23.4` | **PASS** | **5/5 PASS**: health, admin fail-closed, D1 unavailable, SQL pagination & ancestor filtering, không rò rỉ lỗi DB. |
+| 2 | TypeScript & Vite build (`npm run build`) | Windows Node `v22.23.4` | **PASS** | Biên dịch sạch `web/dist/` (kèm KaTeX, Motion, shadcn/ui) trong `4.04s`. |
+| 3 | Migration D1 (`0001_catalog.sql`, `0002_full_schema.sql`) | Local & Remote D1 (`smart-math-learning-dev`) | **PASS** | Áp dụng thành công 11 bảng lên cả `--local` và `--remote` (`1.22ms`). |
+| 4 | Bảo mật API trực tiếp (`e2e-cloudflare-fullstack.mjs`) | Wrangler dev + D1 local | **PASS** | `/api/admin/dashboard` chưa đăng nhập trả `401`; CSRF origin lạ trả `403`; tài khoản `HS002` bị khóa trả `403`. |
+| 5 | Luồng Học sinh & Mobile UI (`390x844`) | Playwright Chromium | **PASS** | `HS001` (128-bit secret) đăng nhập thành công, chỉ thấy khóa được cấp (`Toán 9`), ẩn khóa chưa cấp (`Toán 12`) & video `draft`, không lưu token trong WebStorage, không tràn ngang mobile, đăng xuất thu hồi phiên ngay (`401`). |
+| 6 | Triển khai Cloudflare Workers thật | `https://smart-math-learning-dev.smart-math-learning-web.workers.dev` | **PASS** | Đã triển khai Worker + D1 remote; chờ cấu hình Worker Secrets (`GOOGLE_CLIENT_ID`, `OWNER_EMAIL`) để mở khóa Google Login Admin. |

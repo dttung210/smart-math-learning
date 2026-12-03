@@ -1,12 +1,13 @@
-# Tiến độ dự án — SMART MATH LEARNING (GitHub Only)
+# Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
 Cập nhật lần cuối: 2026-12-03
 
-- [x] Kiểm tra môi trường Windows, Node `v22.23.4`, Git `2.56.0`, Playwright `1.65.2`, `web/` dependencies & 13 repo tham khảo.
-- [x] Cấu hình Vite (`base: './'`), `web/public/catalog.json`, và GitHub Actions (`.github/workflows/deploy-pages.yml`).
-- [x] Xây dựng Local Admin Server (`scripts/admin-server.mjs`) và file khởi động 1 lần bấm (`MO_QUAN_TRI.bat`).
-- [x] Cập nhật Giao diện Học sinh tĩnh (`StudentPublicView.tsx`) và Quản trị cục bộ (`AdminDashboard.tsx`) hỗ trợ 5 cấp, upload nhiều MP4 trực tiếp Drive, sao lưu/khôi phục JSON, và nút đồng bộ GitHub Pages.
-- [x] Kiểm thử `npm run build` (`3.10s`) và Playwright E2E (`e2e-github-only.mjs`) đạt **PASS 100%**.
-- [x] Cập nhật đầy đủ `ARCHITECTURE.md`, `TEST_REPORT.md`, `SECURITY_REPORT.md`, `USER_GUIDE.md`, `CHANGELOG.md`.
-- [x] Kết nối GitHub `https://github.com/dttung210/smart-math-learning` và bật GitHub Pages (`GitHub Actions`).
-- [ ] Xác minh URL thật `https://dttung210.github.io/smart-math-learning/` sau khi GitHub Actions build xong và bàn giao.
+- [x] Sao lưu dự án cũ vào `.local/backup_v4_github_only/` và cài đặt `katex`, `@types/katex`, `motion`.
+- [x] Kiểm tra Cloudflare Free (`wrangler whoami`, `wrangler d1 list`) và tái sử dụng D1 `smart-math-learning-dev` (`6b210c81-0c35-4554-b471-427fbde0c4a8`).
+- [x] Tạo & áp dụng migration `0002_full_schema.sql` (đủ 11 bảng) lên cả D1 `--local` và `--remote`.
+- [x] Xây dựng Backend Hono (`web/worker/index.mjs`): Google OIDC verification, HS001 + 128-bit secret auth, chống brute-force, cookie `HttpOnly`, CSRF, CRUD 5 cấp, quản lý HS, Backup/Restore JSON.
+- [x] Xây dựng Frontend React + shadcn/ui + KaTeX + Motion (`HomeLanding.tsx`, `StudentPortal.tsx`, `AdminDashboard.tsx`).
+- [x] Kiểm thử `npm run check` (`5/5` unit test + `vite build` `4.04s`) và Playwright E2E + bảo mật (`e2e-cloudflare-fullstack.mjs`) đạt **PASS**.
+- [x] Triển khai lên Cloudflare Workers Free (`https://smart-math-learning-dev.smart-math-learning-web.workers.dev`).
+- [x] Cài đặt Worker Secrets (`GOOGLE_CLIENT_ID`, `OWNER_EMAIL`) và xác minh `/api/health` trả `mode: "production-ready"`, `adminReady: true`, `d1Bound: true`.
+- [x] Đồng bộ mã nguồn sạch lên GitHub (`https://github.com/dttung210/smart-math-learning`).
