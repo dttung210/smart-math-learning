@@ -1,0 +1,15 @@
+# Nguồn chính thức kiểm tra khi tạo bộ cài (03/12/2026)
+- Cloudflare full-stack React/Hono/shadcn: https://github.com/cloudflare/templates/tree/main/react-router-hono-fullstack-template
+- Workers static assets: https://developers.cloudflare.com/workers/static-assets/
+- Static assets billing: https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/
+- Workers limits: https://developers.cloudflare.com/workers/platform/limits/
+- D1 pricing: https://developers.cloudflare.com/d1/platform/pricing/
+- Wrangler CLI: https://developers.cloudflare.com/workers/wrangler/commands/
+- D1 CLI/migrations: https://developers.cloudflare.com/d1/wrangler-commands/
+- Google server ID token verification: https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+- Google browser token model: https://developers.google.com/identity/oauth2/web/guides/use-token-model
+- Google Drive scope: https://developers.google.com/workspace/drive/api/guides/api-specific-auth
+- Drive resumable upload: https://developers.google.com/workspace/drive/api/guides/manage-uploads
+- OAuth server flow: https://developers.google.com/identity/protocols/oauth2/web-server
+- Antigravity workspace rules: https://antigravity.google/docs/rules-workflows
+- Danh mục 13 repo: repos.json. Tải source khi chạy installer; không phải bản sao repo offline. Kiểm tra license/commit trước khi tái sử dụng.

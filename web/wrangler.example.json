@@ -1,0 +1,22 @@
+{
+  "name": "smart-math-learning-dev",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api",
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "smart-math-learning-dev",
+      "database_id": "REPLACE_WITH_REAL_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

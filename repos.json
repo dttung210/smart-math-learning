@@ -1,0 +1,80 @@
+[
+  {
+    "name": "browser-samples",
+    "url": "https://github.com/googleworkspace/browser-samples.git",
+    "group": "google",
+    "purpose": "Google OAuth va Drive API"
+  },
+  {
+    "name": "vite",
+    "url": "https://github.com/vitejs/vite.git",
+    "group": "ui",
+    "purpose": "Frontend build"
+  },
+  {
+    "name": "tailwindcss",
+    "url": "https://github.com/tailwindlabs/tailwindcss.git",
+    "group": "ui",
+    "purpose": "CSS responsive"
+  },
+  {
+    "name": "shadcn-ui",
+    "url": "https://github.com/shadcn-ui/ui.git",
+    "group": "ui",
+    "purpose": "UI component registry"
+  },
+  {
+    "name": "shadcn-admin",
+    "url": "https://github.com/satnaing/shadcn-admin.git",
+    "group": "ui",
+    "purpose": "Mau admin React Vite"
+  },
+  {
+    "name": "learnhouse-headless",
+    "url": "https://github.com/learnhouse/headless-examples.git",
+    "group": "ui",
+    "purpose": "Mau giao dien hoc sinh"
+  },
+  {
+    "name": "lucide",
+    "url": "https://github.com/lucide-icons/lucide.git",
+    "group": "ui",
+    "purpose": "Icons"
+  },
+  {
+    "name": "dnd-kit",
+    "url": "https://github.com/clauderic/dnd-kit.git",
+    "group": "ui",
+    "purpose": "Keo tha"
+  },
+  {
+    "name": "tanstack-table",
+    "url": "https://github.com/TanStack/table.git",
+    "group": "ui",
+    "purpose": "Bang quan ly"
+  },
+  {
+    "name": "workers-sdk",
+    "url": "https://github.com/cloudflare/workers-sdk.git",
+    "group": "hosting",
+    "purpose": "Wrangler va Worker"
+  },
+  {
+    "name": "playwright",
+    "url": "https://github.com/microsoft/playwright.git",
+    "group": "test",
+    "purpose": "Kiem thu trinh duyet"
+  },
+  {
+    "name": "cloudflare-templates",
+    "url": "https://github.com/cloudflare/templates.git",
+    "group": "hosting",
+    "purpose": "Mau full-stack React, Hono, Vite, Shadcn, Workers chinh thuc"
+  },
+  {
+    "name": "hono",
+    "url": "https://github.com/honojs/hono.git",
+    "group": "backend",
+    "purpose": "API cung origin va middleware"
+  }
+]

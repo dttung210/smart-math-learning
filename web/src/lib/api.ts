@@ -1,0 +1,76 @@
+export interface PublicCatalogRow {
+  video_id: string;
+  video_title: string;
+  drive_file_id: string;
+  resource_key: string | null;
+  duration_seconds: number | null;
+  topic_id: string;
+  topic_title: string;
+  lesson_id: string;
+  lesson_title: string;
+  chapter_id: string;
+  chapter_title: string;
+  course_id: string;
+  course_title: string;
+}
+
+export interface AdminNode {
+  id: string;
+  title: string;
+  sort_order: number;
+  status: 'draft' | 'published' | 'hidden';
+  drive_folder_id: string | null;
+  course_id?: string;
+  chapter_id?: string;
+  lesson_id?: string;
+  updated_at?: string;
+}
+
+export interface AdminVideo {
+  id: string;
+  topic_id: string;
+  title: string;
+  drive_file_id: string;
+  sort_order: number;
+  status: 'draft' | 'published' | 'hidden';
+  share_verified_at: string | null;
+  updated_at?: string;
+}
+
+export interface AdminDashboardData {
+  ok: true;
+  ownerEmail: string;
+  settings: Record<string, string>;
+  catalog: {
+    courses: AdminNode[];
+    chapters: AdminNode[];
+    lessons: AdminNode[];
+    topics: AdminNode[];
+    videos: AdminVideo[];
+  };
+  audits: Array<{
+    id: string;
+    actor_sub: string;
+    action: string;
+    entity_id: string | null;
+    created_at: string;
+  }>;
+}
+
+export async function apiRequest<T = any>(
+  path: string,
+  method: 'GET' | 'POST' = 'GET',
+  body?: unknown
+): Promise<T> {
+  const res = await fetch(path, {
+    method,
+    credentials: 'same-origin',
+    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({ ok: false, error: `Lỗi HTTP ${res.status}` }));
+  if (!res.ok || data.ok === false) {
+    throw new Error(data.error || data.message || data.code || `Yêu cầu thất bại (${res.status})`);
+  }
+  return data as T;
+}
