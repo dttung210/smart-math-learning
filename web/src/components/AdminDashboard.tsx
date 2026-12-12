@@ -77,6 +77,8 @@ export function AdminDashboard() {
   const [selChapter, setSelChapter] = useState('');
   const [selLesson, setSelLesson] = useState('');
   const [selTopic, setSelTopic] = useState('');
+  const [videoQuery, setVideoQuery] = useState('');
+  const [showTreeManager, setShowTreeManager] = useState(false);
   const [activeSection, setActiveSection] = useState<'content' | 'students' | 'backups' | 'system'>('content');
 
   const [toast, setToast] = useState('');
@@ -136,9 +138,7 @@ export function AdminDashboard() {
     const res = await apiRequest<AdminDashboardData>('/api/admin/dashboard', 'GET');
     setData(res);
     setAdminEmail(res.ownerEmail);
-    if (res.catalog.courses.length > 0) {
-      setSelCourse((prev) => (prev && res.catalog.courses.some((c) => c.id === prev) ? prev : res.catalog.courses[0].id));
-    }
+    setSelCourse((prev) => (prev && res.catalog.courses.some((c) => c.id === prev) ? prev : ''));
   }
 
   useEffect(() => {
@@ -548,14 +548,49 @@ export function AdminDashboard() {
     );
   }
 
-  const chapters = data.catalog.chapters.filter((c) => c.course_id === selCourse);
-  const lessons = data.catalog.lessons.filter((l) => l.chapter_id === selChapter);
-  const topics = data.catalog.topics.filter((t) => t.lesson_id === selLesson);
-  const videos = data.catalog.videos.filter((v) => v.topic_id === selTopic);
-  const selectedCourseObj = data.catalog.courses.find((c) => c.id === selCourse);
-  const selectedChapterObj = chapters.find((c) => c.id === selChapter);
-  const selectedLessonObj = lessons.find((l) => l.id === selLesson);
-  const selectedTopicObj = topics.find((t) => t.id === selTopic);
+  const chapters = data.catalog.chapters.filter((c) => !selCourse || c.course_id === selCourse);
+  const lessons = data.catalog.lessons.filter((l) => (selChapter ? l.chapter_id === selChapter : false));
+  const topics = data.catalog.topics.filter((t) => (selLesson ? t.lesson_id === selLesson : false));
+  const selectedTopicObj = data.catalog.topics.find((t) => t.id === selTopic);
+
+  const courseMap = Object.fromEntries(data.catalog.courses.map((c) => [c.id, c]));
+  const chapterMap = Object.fromEntries(data.catalog.chapters.map((ch) => [ch.id, ch]));
+  const lessonMap = Object.fromEntries(data.catalog.lessons.map((l) => [l.id, l]));
+  const topicMap = Object.fromEntries(data.catalog.topics.map((t) => [t.id, t]));
+
+  const videosEnriched = data.catalog.videos.map((v) => {
+    const tp = topicMap[v.topic_id];
+    const ls = tp?.lesson_id ? lessonMap[tp.lesson_id] : undefined;
+    const ch = ls?.chapter_id ? chapterMap[ls.chapter_id] : undefined;
+    const cr = ch?.course_id ? courseMap[ch.course_id] : undefined;
+    return {
+      ...v,
+      topicTitle: tp?.title || '',
+      lessonId: ls?.id || '',
+      lessonTitle: ls?.title || '',
+      chapterId: ch?.id || '',
+      chapterTitle: ch?.title || '',
+      courseId: cr?.id || '',
+      courseTitle: cr?.title || '',
+    };
+  });
+
+  const videoCountsByCourse: Record<string, number> = {};
+  for (const v of videosEnriched) {
+    if (v.courseId) videoCountsByCourse[v.courseId] = (videoCountsByCourse[v.courseId] || 0) + 1;
+  }
+
+  const vq = videoQuery.trim().toLocaleLowerCase('vi');
+  const filteredVideos = videosEnriched.filter((v) => {
+    if (selCourse && v.courseId !== selCourse) return false;
+    if (selChapter && v.chapterId !== selChapter) return false;
+    if (selLesson && v.lessonId !== selLesson) return false;
+    if (selTopic && v.topic_id !== selTopic) return false;
+    if (!vq) return true;
+    return `${v.title} ${v.topicTitle} ${v.lessonTitle} ${v.chapterTitle} ${v.courseTitle}`
+      .toLocaleLowerCase('vi')
+      .includes(vq);
+  });
 
   const courseNameMap = Object.fromEntries(data.catalog.courses.map((c) => [c.id, c.title]));
   const filteredStudents = data.students.filter((s) => {
@@ -706,37 +741,76 @@ export function AdminDashboard() {
 
         {/* MAIN WORKSPACE */}
         <div className="min-w-0 space-y-5">
-          {/* SECTION 1: HỌC LIỆU (2-REGION TREE + VIDEO MANAGER) */}
+          {/* SECTION 1: HỌC LIỆU (CLEAN GRADE PILLS + FILTER + FULL-WIDTH VIDEO LIST) */}
           {activeSection === 'content' && (
             <div className="space-y-4">
-              {/* Interactive Breadcrumb Quick Selectors */}
-              <div className="grid gap-2.5 rounded-2xl border border-[#DCE7E5] bg-white p-3.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223] sm:grid-cols-2 xl:grid-cols-4">
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-teal-700 dark:text-teal-300">
-                    1. Chọn Khối lớp
-                  </label>
-                  <select
-                    className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-semibold text-slate-900 focus:border-teal-500 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
-                    value={selCourse}
-                    onChange={(e) => {
-                      setSelCourse(e.target.value);
+              {/* 1. GRADE PILL TABS: TẤT CẢ | TOÁN 6 | TOÁN 7 | TOÁN 8 | TOÁN 9 */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE7E5] bg-white p-3 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+                <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lọc theo khối lớp">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelCourse('');
                       setSelChapter('');
                       setSelLesson('');
                       setSelTopic('');
                     }}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+                      selCourse === ''
+                        ? 'bg-teal-600 text-white shadow-sm'
+                        : 'bg-[#F4F7F6] text-slate-700 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071314] dark:text-slate-300'
+                    )}
                   >
-                    <option value="">— Chọn Khối lớp —</option>
-                    {data.catalog.courses.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.title} {c.status === 'hidden' ? '(Đang ẩn)' : ''}
-                      </option>
-                    ))}
-                  </select>
+                    Tất cả
+                    <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] tabular-nums', selCourse === '' ? 'bg-white/20 text-white' : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300')}>
+                      {videosEnriched.length}
+                    </span>
+                  </button>
+                  {data.catalog.courses.map((c) => {
+                    const isAct = selCourse === c.id;
+                    const cnt = videoCountsByCourse[c.id] || 0;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => {
+                          setSelCourse(c.id);
+                          setSelChapter('');
+                          setSelLesson('');
+                          setSelTopic('');
+                        }}
+                        className={cn(
+                          'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+                          isAct
+                            ? 'bg-teal-600 text-white shadow-sm'
+                            : 'bg-[#F4F7F6] text-slate-700 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071314] dark:text-slate-300'
+                        )}
+                      >
+                        {c.title}
+                        <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] tabular-nums', isAct ? 'bg-white/20 text-white' : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300')}>
+                          {cnt}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
 
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs"
+                  onClick={() => setShowTreeManager((v) => !v)}
+                >
+                  {showTreeManager ? 'Ẩn quản lý danh mục' : 'Quản lý lớp / chương / bài'}
+                </Button>
+              </div>
+
+              {/* 2. COMPACT FILTER BAR: CHƯƠNG -> BÀI -> CHỦ ĐỀ -> TÌM VIDEO */}
+              <div className="grid gap-2.5 rounded-2xl border border-[#DCE7E5] bg-white p-3.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223] sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    2. Chọn Chương ({chapters.length})
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                    Chương ({chapters.length})
                   </label>
                   <select
                     className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
@@ -748,18 +822,16 @@ export function AdminDashboard() {
                       setSelTopic('');
                     }}
                   >
-                    <option value="">— Chọn Chương —</option>
+                    <option value="">{selCourse ? 'Tất cả chương' : 'Chọn 1 lớp trước'}</option>
                     {chapters.map((ch) => (
-                      <option key={ch.id} value={ch.id}>
-                        {ch.title}
-                      </option>
+                      <option key={ch.id} value={ch.id}>{ch.title}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    3. Chọn Bài học ({lessons.length})
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                    Bài học ({lessons.length})
                   </label>
                   <select
                     className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
@@ -770,18 +842,16 @@ export function AdminDashboard() {
                       setSelTopic('');
                     }}
                   >
-                    <option value="">— Chọn Bài học —</option>
+                    <option value="">{selChapter ? 'Tất cả bài học' : 'Chọn 1 chương trước'}</option>
                     {lessons.map((ls) => (
-                      <option key={ls.id} value={ls.id}>
-                        {ls.title}
-                      </option>
+                      <option key={ls.id} value={ls.id}>{ls.title}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    4. Chọn Chủ đề ({topics.length})
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                    Chủ đề ({topics.length})
                   </label>
                   <select
                     className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
@@ -789,301 +859,82 @@ export function AdminDashboard() {
                     value={selTopic}
                     onChange={(e) => setSelTopic(e.target.value)}
                   >
-                    <option value="">— Chọn Chủ đề —</option>
+                    <option value="">{selLesson ? 'Tất cả chủ đề' : 'Chọn 1 bài học trước'}</option>
                     {topics.map((tp) => (
-                      <option key={tp.id} value={tp.id}>
-                        {tp.title}
-                      </option>
+                      <option key={tp.id} value={tp.id}>{tp.title}</option>
                     ))}
                   </select>
                 </div>
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                    Tìm nhanh video
+                  </label>
+                  <Input
+                    className="h-[34px] bg-[#F4F7F6] text-sm dark:bg-[#071314]"
+                    placeholder="Gõ tên video, bài, chủ đề..."
+                    value={videoQuery}
+                    onChange={(e) => setVideoQuery(e.target.value)}
+                  />
+                </div>
               </div>
 
-              <div className="grid items-start gap-4 xl:grid-cols-[400px_minmax(0,1fr)]">
-                {/* LEFT REGION: 4-LEVEL HIERARCHICAL TREE */}
-                <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                      Cây mục lục học liệu
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4 pt-0">
-                    {(
-                      [
-                        {
-                          level: 'course',
-                          label: '1. Khối lớp',
-                          items: data.catalog.courses,
-                          sel: selCourse,
-                          setSel: (id: string) => {
-                            setSelCourse(id);
-                            setSelChapter('');
-                            setSelLesson('');
-                            setSelTopic('');
-                          },
-                          canAdd: true,
-                        },
-                        {
-                          level: 'chapter',
-                          label: '2. Chương',
-                          items: chapters,
-                          sel: selChapter,
-                          setSel: (id: string) => {
-                            setSelChapter(id);
-                            setSelLesson('');
-                            setSelTopic('');
-                          },
-                          canAdd: !!selCourse,
-                        },
-                        {
-                          level: 'lesson',
-                          label: '3. Bài học',
-                          items: lessons,
-                          sel: selLesson,
-                          setSel: (id: string) => {
-                            setSelLesson(id);
-                            setSelTopic('');
-                          },
-                          canAdd: !!selChapter,
-                        },
-                        {
-                          level: 'topic',
-                          label: '4. Chủ đề kiến thức',
-                          items: topics,
-                          sel: selTopic,
-                          setSel: setSelTopic,
-                          canAdd: !!selLesson,
-                        },
-                      ] as const
-                    ).map((col) => {
-                      const ids = col.items.map((x: AdminNode) => x.id);
-                      return (
-                        <div key={col.level} className="rounded-xl border border-[#DCE7E5] bg-[#F4F7F6]/60 p-2.5 dark:border-[#163838] dark:bg-[#071314]/60">
-                          <div className="mb-2 flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
-                              {col.label} ({col.items.length})
-                            </span>
-                            <Button
-                              size="sm"
-                              className="h-7 bg-teal-600 px-2.5 text-xs text-white hover:bg-teal-700"
-                              disabled={!col.canAdd}
-                              onClick={() =>
-                                setNodeModal({ open: true, level: col.level, id: '', title: '', status: 'published', sort_order: '' })
-                              }
-                            >
-                              <Plus className="mr-1 h-3 w-3" /> Thêm
-                            </Button>
-                          </div>
-
-                          <div className="max-h-48 space-y-1.5 overflow-y-auto pr-0.5">
-                            {col.items.length === 0 ? (
-                              <p className="py-2 text-center text-xs text-slate-400">
-                                {col.canAdd ? 'Chưa có mục nào.' : 'Chọn mục ở cấp trên trước.'}
-                              </p>
-                            ) : (
-                              <SortableList
-                                items={col.items as AdminNode[]}
-                                onReorder={(orderedIds) => reorderDirect(col.level, orderedIds)}
-                                renderItem={(item, idx, dragHandle) => (
-                                  <div
-                                    onClick={() => col.setSel(item.id)}
-                                    className={cn(
-                                      'cursor-pointer rounded-lg border p-2 text-xs transition-colors dark:border-[#163838]',
-                                      col.sel === item.id
-                                        ? 'border-l-4 border-l-teal-600 border-teal-400 bg-teal-50/90 dark:bg-teal-950/70'
-                                        : 'bg-white hover:bg-slate-50 dark:bg-[#0B2223] dark:hover:bg-slate-800/70'
-                                    )}
-                                  >
-                                    <div className="space-y-1.5">
-                                      <div className="flex items-start gap-1.5">
-                                        {dragHandle}
-                                        <span className="flex-1 break-words text-[13px] font-semibold leading-snug text-slate-900 dark:text-slate-100">
-                                          {item.title}
-                                        </span>
-                                      </div>
-                                      <div className="flex flex-wrap items-center justify-between gap-1 pl-6" onClick={(e) => e.stopPropagation()}>
-                                        {renderBadge(item.status)}
-                                        <div className="flex items-center gap-1">
-                                          <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-6 px-1.5"
-                                            disabled={idx === 0}
-                                            onClick={() => moveOrder(col.level, ids, idx, -1)}
-                                          >
-                                            <ArrowUp className="h-3 w-3" />
-                                          </Button>
-                                          <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-6 px-1.5"
-                                            disabled={idx === ids.length - 1}
-                                            onClick={() => moveOrder(col.level, ids, idx, 1)}
-                                          >
-                                            <ArrowDown className="h-3 w-3" />
-                                          </Button>
-                                          <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-6 px-1.5"
-                                            onClick={() =>
-                                              setNodeModal({
-                                                open: true,
-                                                level: col.level,
-                                                id: item.id,
-                                                title: item.title,
-                                                status: item.status,
-                                                sort_order: String(item.sort_order),
-                                              })
-                                            }
-                                          >
-                                            Sửa
-                                          </Button>
-                                          <Button
-                                            variant="outline"
-                                            size="sm"
-                                            title={item.status === 'hidden' ? 'Xóa vĩnh viễn' : 'Ẩn khỏi học sinh'}
-                                            className={cn(
-                                              'h-6 px-1.5',
-                                              item.status === 'hidden'
-                                                ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                                                : 'text-rose-600'
-                                            )}
-                                            onClick={async () => {
-                                              const isHidden = item.status === 'hidden';
-                                              const msg = isHidden
-                                                ? `XÓA VĨNH VIỄN "${item.title}" và toàn bộ mục con trên web?\n(Video gốc trên Google Drive KHÔNG bị xóa.)`
-                                                : `Ẩn "${item.title}" khỏi học sinh? (Bấm thùng rác thêm 1 lần nữa để xóa vĩnh viễn.)`;
-                                              if (!confirm(msg)) return;
-                                              try {
-                                                await apiRequest('/api/admin/node/delete', 'POST', {
-                                                  level: col.level,
-                                                  id: item.id,
-                                                  permanent: isHidden,
-                                                  confirmed: isHidden,
-                                                });
-                                                if (isHidden) {
-                                                  if (col.level === 'course' && selCourse === item.id) {
-                                                    setSelCourse('');
-                                                    setSelChapter('');
-                                                    setSelLesson('');
-                                                    setSelTopic('');
-                                                  } else if (col.level === 'chapter' && selChapter === item.id) {
-                                                    setSelChapter('');
-                                                    setSelLesson('');
-                                                    setSelTopic('');
-                                                  } else if (col.level === 'lesson' && selLesson === item.id) {
-                                                    setSelLesson('');
-                                                    setSelTopic('');
-                                                  } else if (col.level === 'topic' && selTopic === item.id) {
-                                                    setSelTopic('');
-                                                  }
-                                                  notify(`Đã xóa vĩnh viễn "${item.title}".`);
-                                                } else {
-                                                  notify(`Đã chuyển "${item.title}" sang Đang ẩn.`);
-                                                }
-                                                await loadDashboard();
-                                              } catch (err: any) {
-                                                notify(`Lỗi: ${err.message}`);
-                                              }
-                                            }}
-                                          >
-                                            <Trash2 className="h-3 w-3" />
-                                          </Button>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                )}
-                              />
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </CardContent>
-                </Card>
-
-                {/* RIGHT REGION: VIDEO UPLOAD & LIST */}
-                <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
-            <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2">
-              <CardTitle className="text-base">
-                5. Video {selectedTopicObj ? `(${selectedTopicObj.title})` : '(chọn 1 Chủ đề ở trên)'}
-              </CardTitle>
-              {selectedTopicObj && (
-                <div className="flex flex-wrap gap-2">
-                  {(selectedTopicObj.drive_folder_id || data.settings.root_folder_id) && (
-                    <a
-                      href={`https://drive.google.com/drive/folders/${encodeURIComponent(selectedTopicObj.drive_folder_id || data.settings.root_folder_id)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+              {/* 3. QUICK UPLOAD BOX (shows automatically when a Lesson or Topic is selected) */}
+              {selLesson && !selectedTopicObj && (
+                <div className="space-y-3 rounded-2xl border-2 border-dashed border-teal-300 bg-teal-50/40 p-4 dark:border-teal-800 dark:bg-teal-950/30">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm font-bold text-teal-900 dark:text-teal-200">
+                      <Plus className="h-4 w-4 text-teal-600" />
+                      Thêm nhanh Chủ đề &amp; Tải video vào bài đang chọn
+                    </div>
+                    <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => setNodeModal({ open: true, level: 'topic', id: '', title: '', status: 'published', sort_order: '' })}>
+                      Chỉ tạo Chủ đề
+                    </Button>
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-[1.2fr_1fr_auto] md:items-end">
+                    <div>
+                      <Label htmlFor="quickTopicInput" className="text-xs font-semibold">Tên chủ đề mới *</Label>
+                      <Input
+                        id="quickTopicInput"
+                        placeholder="VD: Dạng 1. Khái niệm tập hợp"
+                        value={quickTopicTitle}
+                        onChange={(e) => setQuickTopicTitle(e.target.value)}
+                        className="mt-1 bg-white dark:bg-[#071314]"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="quickVideoFiles" className="text-xs font-semibold">Chọn file video MP4</Label>
+                      <input
+                        id="quickVideoFiles"
+                        type="file"
+                        multiple
+                        accept="video/mp4,video/webm,video/quicktime"
+                        onChange={(e) => setUploadFiles(Array.from(e.target.files || []))}
+                        className="mt-1 block w-full text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-teal-700"
+                      />
+                    </div>
+                    <Button
+                      className="bg-teal-600 font-semibold text-white hover:bg-teal-700"
+                      disabled={uploading || !quickTopicTitle.trim()}
+                      onClick={handleQuickCreateAndUpload}
                     >
-                      <Button variant="outline" size="sm"><FolderOpen className="mr-1.5 h-4 w-4" /> Mở thư mục Drive</Button>
-                    </a>
+                      {uploading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Upload className="mr-1.5 h-4 w-4" />}
+                      {uploadFiles.length > 0 ? `Tạo & Tải ${uploadFiles.length} video` : 'Tạo chủ đề'}
+                    </Button>
+                  </div>
+                  {uploadFiles.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {uploadFiles.map((f, idx) => (
+                        <span key={`${f.name}-${idx}`} className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-2.5 py-1 text-xs text-slate-700">
+                          <FileVideo className="h-3.5 w-3.5 text-teal-600" />
+                          <span className="max-w-[200px] truncate">{f.name}</span>
+                          <span className="text-slate-400">({(f.size / (1024 * 1024)).toFixed(1)} MB)</span>
+                        </span>
+                      ))}
+                    </div>
                   )}
-                  <Button variant="outline" size="sm" onClick={() => setManualModal({ open: true, fileIdOrUrl: '', title: '' })}>
-                    Gắn video đã có trên Drive
-                  </Button>
-                </div>
-              )}
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {!selectedTopicObj && selLesson && (
-                <div className="space-y-3 rounded-xl border-2 border-dashed border-teal-300 bg-teal-50/40 p-4 dark:border-teal-800 dark:bg-teal-950/30">
-                  <div className="flex items-center gap-2 text-sm font-bold text-teal-900 dark:text-teal-200">
-                    <Plus className="h-4 w-4 text-teal-600" />
-                    Tạo nhanh Chủ đề &amp; Tải video lên Google Drive
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
-                    Thầy chỉ cần nhập <b>Tên chủ đề</b> và chọn <b>file video MP4</b> từ máy tính rồi bấm 1 nút là xong.
-                  </p>
-                  <div className="space-y-2">
-                    <Label htmlFor="quickTopicInput" className="text-xs font-semibold">Tên chủ đề mới *</Label>
-                    <Input
-                      id="quickTopicInput"
-                      placeholder="VD: Dạng 1. Khái niệm tập hợp"
-                      value={quickTopicTitle}
-                      onChange={(e) => setQuickTopicTitle(e.target.value)}
-                      className="bg-white dark:bg-[#071314]"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="quickVideoFiles" className="text-xs font-semibold">Chọn video MP4 từ máy tính (có thể chọn nhiều file)</Label>
-                    <input
-                      id="quickVideoFiles"
-                      type="file"
-                      multiple
-                      accept="video/mp4,video/webm,video/quicktime"
-                      onChange={(e) => setUploadFiles(Array.from(e.target.files || []))}
-                      className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-teal-700"
-                    />
-                    {uploadFiles.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {uploadFiles.map((f, idx) => (
-                          <span
-                            key={`${f.name}-${idx}`}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-2.5 py-1 text-xs text-slate-700"
-                          >
-                            <FileVideo className="h-3.5 w-3.5 text-teal-600" />
-                            <span className="max-w-[180px] truncate">{f.name}</span>
-                            <span className="text-slate-400">({(f.size / (1024 * 1024)).toFixed(1)} MB)</span>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <Button
-                    className="w-full bg-teal-600 font-semibold text-white hover:bg-teal-700 sm:w-auto"
-                    disabled={uploading || !quickTopicTitle.trim()}
-                    onClick={handleQuickCreateAndUpload}
-                  >
-                    {uploading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Upload className="mr-1.5 h-4 w-4" />}
-                    {uploadFiles.length > 0
-                      ? `Tạo chủ đề & Tải ${uploadFiles.length} video lên Drive`
-                      : 'Tạo chủ đề mới'}
-                  </Button>
                   {(uploading || uploadStatus) && (
-                    <div className="text-left">
+                    <div>
                       <div className="text-xs font-medium text-teal-800 dark:text-teal-200">{uploadStatus}</div>
                       <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-teal-100">
                         <div className="h-full bg-teal-600 transition-all" style={{ width: `${uploadPct}%` }} />
@@ -1095,10 +946,7 @@ export function AdminDashboard() {
 
               {selectedTopicObj && (
                 <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
+                  onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={(e) => {
                     e.preventDefault();
@@ -1109,24 +957,23 @@ export function AdminDashboard() {
                     if (dropped.length > 0) setUploadFiles(dropped);
                   }}
                   className={cn(
-                    'rounded-xl border-2 border-dashed p-5 text-center transition-colors',
-                    isDragging ? 'border-teal-500 bg-teal-50/80' : 'border-teal-200 bg-teal-50/30'
+                    'rounded-2xl border-2 border-dashed p-4 text-center transition-colors',
+                    isDragging ? 'border-teal-500 bg-teal-50/80' : 'border-teal-200 bg-teal-50/30 dark:border-teal-800 dark:bg-teal-950/20'
                   )}
                 >
-                  <Upload className="mx-auto mb-2 h-8 w-8 text-teal-600" />
-                  <p className="text-sm font-semibold text-slate-800">
-                    Kéo thả hoặc chọn nhiều video MP4 để tải thẳng lên Google Drive
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">Hỗ trợ tải tiếp khi rớt mạng (Resumable Upload)</p>
-                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                      Tải thêm video vào <b>{selectedTopicObj.title}</b>:
+                    </span>
                     <input
                       type="file"
                       multiple
                       accept="video/mp4,video/webm,video/quicktime"
                       onChange={(e) => setUploadFiles(Array.from(e.target.files || []))}
-                      className="text-sm"
+                      className="text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-teal-700"
                     />
                     <Button
+                      size="sm"
                       className="bg-teal-600 text-white hover:bg-teal-700"
                       disabled={uploading || uploadFiles.length === 0}
                       onClick={handleUploadVideos}
@@ -1134,24 +981,13 @@ export function AdminDashboard() {
                       {uploading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Upload className="mr-1.5 h-4 w-4" />}
                       Tải {uploadFiles.length || ''} video lên Drive
                     </Button>
+                    <Button variant="outline" size="sm" onClick={() => setManualModal({ open: true, fileIdOrUrl: '', title: '' })}>
+                      Gắn link Drive
+                    </Button>
                   </div>
-                  {uploadFiles.length > 0 && (
-                    <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                      {uploadFiles.map((f, idx) => (
-                        <span
-                          key={`${f.name}-${idx}`}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-2.5 py-1 text-xs text-slate-700"
-                        >
-                          <FileVideo className="h-3.5 w-3.5 text-teal-600" />
-                          <span className="max-w-[180px] truncate">{f.name}</span>
-                          <span className="text-slate-400">({(f.size / (1024 * 1024)).toFixed(1)} MB)</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
                   {(uploading || uploadStatus) && (
                     <div className="mt-3 text-left">
-                      <div className="text-xs font-medium text-teal-800">{uploadStatus}</div>
+                      <div className="text-xs font-medium text-teal-800 dark:text-teal-200">{uploadStatus}</div>
                       <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-teal-100">
                         <div className="h-full bg-teal-600 transition-all" style={{ width: `${uploadPct}%` }} />
                       </div>
@@ -1160,69 +996,189 @@ export function AdminDashboard() {
                 </div>
               )}
 
-              {videos.length === 0 ? (
-                selectedTopicObj ? (
-                  <div className="rounded-lg border border-dashed py-8 text-center text-sm text-slate-500">
-                    Chủ đề chưa có video. Chọn file MP4 ở khung phía trên để tải lên ngay.
-                  </div>
-                ) : !selLesson ? (
-                  <div className="rounded-lg border border-dashed py-8 text-center text-sm text-slate-500">
-                    Hãy chọn <b>Khối lớp → Chương → Bài học</b> (ở 4 ô phía trên) để tạo nhanh Chủ đề và tải video.
-                  </div>
-                ) : null
-              ) : (
-                <SortableList
-                  items={videos}
-                  onReorder={(orderedIds) => reorderDirect('video', orderedIds)}
-                  renderItem={(v, idx, dragHandle) => {
-                    const vIds = videos.map((x) => x.id);
-                    const isPub = v.status === 'published';
-                    return (
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-3 transition-colors hover:border-teal-200 dark:border-slate-800 dark:bg-slate-900">
-                        <div className="flex items-center gap-2.5">
-                          {dragHandle}
-                          <div className="flex flex-col gap-1 sm:flex-row">
-                            <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === 0} onClick={() => moveOrder('video', vIds, idx, -1)}><ArrowUp className="h-3 w-3" /></Button>
-                            <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === vIds.length - 1} onClick={() => moveOrder('video', vIds, idx, 1)}><ArrowDown className="h-3 w-3" /></Button>
-                          </div>
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-semibold text-slate-900 dark:text-slate-100">{v.title}</span>
-                              {renderBadge(v.status)}
+              {/* 4. FULL-WIDTH FILTERED VIDEO LIST */}
+              <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
+                  <CardTitle className="text-base">
+                    Danh sách Video ({filteredVideos.length})
+                  </CardTitle>
+                  {selectedTopicObj && (selectedTopicObj.drive_folder_id || data.settings.root_folder_id) && (
+                    <a
+                      href={`https://drive.google.com/drive/folders/${encodeURIComponent(selectedTopicObj.drive_folder_id || data.settings.root_folder_id)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Button variant="outline" size="sm"><FolderOpen className="mr-1.5 h-4 w-4" /> Mở thư mục Drive</Button>
+                    </a>
+                  )}
+                </CardHeader>
+                <CardContent>
+                  {filteredVideos.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-[#DCE7E5] py-10 text-center text-sm text-slate-500 dark:border-[#163838]">
+                      {videosEnriched.length === 0
+                        ? 'Chưa có video nào trong hệ thống. Chọn 1 Khối lớp → Chương → Bài học ở trên để thêm Chủ đề & tải video đầu tiên.'
+                        : 'Không có video nào khớp với bộ lọc hiện tại.'}
+                    </div>
+                  ) : selTopic ? (
+                    <SortableList
+                      items={filteredVideos}
+                      onReorder={(orderedIds) => reorderDirect('video', orderedIds)}
+                      renderItem={(v, idx, dragHandle) => {
+                        const vIds = filteredVideos.map((x) => x.id);
+                        const isPub = v.status === 'published';
+                        return (
+                          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE7E5] bg-white p-3 transition-colors hover:border-teal-300 dark:border-[#163838] dark:bg-[#071314]">
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              {dragHandle}
+                              <div className="flex gap-1">
+                                <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === 0} onClick={() => moveOrder('video', vIds, idx, -1)}><ArrowUp className="h-3 w-3" /></Button>
+                                <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === vIds.length - 1} onClick={() => moveOrder('video', vIds, idx, 1)}><ArrowDown className="h-3 w-3" /></Button>
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-semibold text-slate-900 dark:text-slate-100">{v.title}</span>
+                                  {renderBadge(v.status)}
+                                </div>
+                                <div className="truncate text-xs text-slate-500">{v.courseTitle} › {v.chapterTitle} › {v.lessonTitle} › {v.topicTitle}</div>
+                              </div>
                             </div>
-                            <div className="font-mono text-xs text-slate-500">{v.drive_file_id}</div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {!isPub ? (
+                                <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setPublishModal({ open: true, videoId: v.id, title: v.title })}>Xuất bản</Button>
+                              ) : (
+                                <Button variant="outline" size="sm" onClick={async () => {
+                                  let tok = '';
+                                  try { tok = await getDriveAccessToken(); } catch {}
+                                  await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'hidden', driveToken: tok });
+                                  await loadDashboard();
+                                }}>Ẩn</Button>
+                              )}
+                              <Button variant="outline" size="sm" onClick={() => {
+                                const t = prompt('Nhập tiêu đề mới:', v.title);
+                                if (t && t.trim()) apiRequest('/api/admin/video/update', 'POST', { videoId: v.id, title: t.trim() }).then(() => loadDashboard());
+                              }}>Đổi tên</Button>
+                              <Button variant="destructive" size="sm" onClick={() => {
+                                if (confirm('Xóa video này khỏi danh mục?')) apiRequest('/api/admin/node/delete', 'POST', { level: 'video', id: v.id, permanent: true, confirmed: true }).then(() => loadDashboard());
+                              }}>Xóa</Button>
+                            </div>
                           </div>
-                        </div>
+                        );
+                      }}
+                    />
+                  ) : (
+                    <div className="space-y-2">
+                      {filteredVideos.map((v) => {
+                        const isPub = v.status === 'published';
+                        return (
+                          <div key={v.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE7E5] bg-white p-3 transition-colors hover:border-teal-300 dark:border-[#163838] dark:bg-[#071314]">
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-semibold text-slate-900 dark:text-slate-100">{v.title}</span>
+                                {renderBadge(v.status)}
+                              </div>
+                              <div className="mt-0.5 text-xs text-slate-500">
+                                <span className="font-semibold text-teal-700 dark:text-teal-300">{v.courseTitle}</span> › {v.chapterTitle} › {v.lessonTitle} › {v.topicTitle}
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {!isPub ? (
+                                <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setPublishModal({ open: true, videoId: v.id, title: v.title })}>Xuất bản</Button>
+                              ) : (
+                                <Button variant="outline" size="sm" onClick={async () => {
+                                  let tok = '';
+                                  try { tok = await getDriveAccessToken(); } catch {}
+                                  await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'hidden', driveToken: tok });
+                                  await loadDashboard();
+                                }}>Ẩn</Button>
+                              )}
+                              <Button variant="outline" size="sm" onClick={() => {
+                                const t = prompt('Nhập tiêu đề mới:', v.title);
+                                if (t && t.trim()) apiRequest('/api/admin/video/update', 'POST', { videoId: v.id, title: t.trim() }).then(() => loadDashboard());
+                              }}>Đổi tên</Button>
+                              <Button variant="destructive" size="sm" onClick={() => {
+                                if (confirm('Xóa video này khỏi danh mục?')) apiRequest('/api/admin/node/delete', 'POST', { level: 'video', id: v.id, permanent: true, confirmed: true }).then(() => loadDashboard());
+                              }}>Xóa</Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
 
-                        <div className="flex flex-wrap gap-1.5">
-                          {!isPub ? (
-                            <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setPublishModal({ open: true, videoId: v.id, title: v.title })}>Xuất bản</Button>
-                          ) : (
-                            <Button variant="outline" size="sm" onClick={async () => {
-                              let tok = '';
-                              try { tok = await getDriveAccessToken(); } catch {}
-                              await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'hidden', driveToken: tok });
-                              await loadDashboard();
-                            }}>Ẩn</Button>
-                          )}
-                          <Button variant="outline" size="sm" onClick={() => {
-                            const t = prompt('Nhập tiêu đề mới:', v.title);
-                            if (t && t.trim()) apiRequest('/api/admin/video/update', 'POST', { videoId: v.id, title: t.trim() }).then(() => loadDashboard());
-                          }}>Đổi tên</Button>
-                          <Button variant="destructive" size="sm" onClick={() => {
-                            if (confirm('Xóa video này khỏi danh mục?')) apiRequest('/api/admin/node/delete', 'POST', { level: 'video', id: v.id, permanent: true, confirmed: true }).then(() => loadDashboard());
-                          }}>Xóa</Button>
+              {/* 5. COLLAPSIBLE CATEGORY MANAGER (only visible when teacher clicks "Quản lý lớp / chương / bài") */}
+              {showTreeManager && (
+                <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-bold">Thêm / Sửa / Ẩn / Xóa Khối lớp, Chương, Bài học, Chủ đề</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid gap-3 md:grid-cols-2">
+                    {(
+                      [
+                        { level: 'course', label: '1. Khối lớp', items: data.catalog.courses, sel: selCourse, setSel: (id: string) => { setSelCourse(id); setSelChapter(''); setSelLesson(''); setSelTopic(''); }, canAdd: true },
+                        { level: 'chapter', label: '2. Chương', items: chapters, sel: selChapter, setSel: (id: string) => { setSelChapter(id); setSelLesson(''); setSelTopic(''); }, canAdd: !!selCourse },
+                        { level: 'lesson', label: '3. Bài học', items: lessons, sel: selLesson, setSel: (id: string) => { setSelLesson(id); setSelTopic(''); }, canAdd: !!selChapter },
+                        { level: 'topic', label: '4. Chủ đề', items: topics, sel: selTopic, setSel: setSelTopic, canAdd: !!selLesson },
+                      ] as const
+                    ).map((col) => (
+                      <div key={col.level} className="rounded-xl border border-[#DCE7E5] bg-[#F4F7F6]/60 p-3 dark:border-[#163838] dark:bg-[#071314]/60">
+                        <div className="mb-2 flex items-center justify-between">
+                          <span className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">{col.label} ({col.items.length})</span>
+                          <Button size="sm" className="h-7 bg-teal-600 px-2.5 text-xs text-white hover:bg-teal-700" disabled={!col.canAdd} onClick={() => setNodeModal({ open: true, level: col.level, id: '', title: '', status: 'published', sort_order: '' })}>
+                            <Plus className="mr-1 h-3 w-3" /> Thêm
+                          </Button>
+                        </div>
+                        <div className="max-h-52 space-y-1.5 overflow-y-auto">
+                          {col.items.map((item) => (
+                            <div
+                              key={item.id}
+                              onClick={() => col.setSel(item.id)}
+                              className={cn(
+                                'cursor-pointer rounded-lg border bg-white p-2 text-xs dark:border-[#163838] dark:bg-[#0B2223]',
+                                col.sel === item.id ? 'border-teal-500 bg-teal-50/70' : ''
+                              )}
+                            >
+                              <div className="font-semibold text-slate-900 dark:text-slate-100">{item.title}</div>
+                              <div className="mt-1 flex items-center justify-between" onClick={(e) => e.stopPropagation()}>
+                                {renderBadge(item.status)}
+                                <div className="flex gap-1">
+                                  <Button variant="outline" size="sm" className="h-6 px-1.5" onClick={() => setNodeModal({ open: true, level: col.level, id: item.id, title: item.title, status: item.status, sort_order: String(item.sort_order) })}>Sửa</Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className={cn('h-6 px-1.5', item.status === 'hidden' ? 'border-rose-300 bg-rose-50 text-rose-700' : 'text-rose-600')}
+                                    onClick={async () => {
+                                      const isHidden = item.status === 'hidden';
+                                      const msg = isHidden
+                                        ? `XÓA VĨNH VIỄN "${item.title}" và toàn bộ mục con trên web?\n(Video gốc trên Google Drive KHÔNG bị xóa.)`
+                                        : `Ẩn "${item.title}" khỏi học sinh? (Bấm lần 2 để xóa vĩnh viễn.)`;
+                                      if (!confirm(msg)) return;
+                                      await apiRequest('/api/admin/node/delete', 'POST', { level: col.level, id: item.id, permanent: isHidden, confirmed: isHidden });
+                                      if (isHidden) {
+                                        if (col.level === 'course' && selCourse === item.id) { setSelCourse(''); setSelChapter(''); setSelLesson(''); setSelTopic(''); }
+                                        if (col.level === 'chapter' && selChapter === item.id) { setSelChapter(''); setSelLesson(''); setSelTopic(''); }
+                                        if (col.level === 'lesson' && selLesson === item.id) { setSelLesson(''); setSelTopic(''); }
+                                        if (col.level === 'topic' && selTopic === item.id) { setSelTopic(''); }
+                                      }
+                                      await loadDashboard();
+                                    }}
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
-                    );
-                  }}
-                />
+                    ))}
+                  </CardContent>
+                </Card>
               )}
-            </CardContent>
-          </Card>
-              </div>
             </div>
           )}
+
 
         {/* SECTION 2: HỌC SINH */}
         {activeSection === 'students' && (
