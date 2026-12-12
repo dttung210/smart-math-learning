@@ -878,14 +878,49 @@ export function AdminDashboard() {
                                           <Button
                                             variant="outline"
                                             size="sm"
-                                            className="h-6 px-1.5 text-rose-600"
-                                            onClick={() => {
-                                              if (confirm('Ẩn mục này khỏi học sinh?')) {
-                                                apiRequest('/api/admin/node/delete', 'POST', {
+                                            title={item.status === 'hidden' ? 'Xóa vĩnh viễn' : 'Ẩn khỏi học sinh'}
+                                            className={cn(
+                                              'h-6 px-1.5',
+                                              item.status === 'hidden'
+                                                ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                                : 'text-rose-600'
+                                            )}
+                                            onClick={async () => {
+                                              const isHidden = item.status === 'hidden';
+                                              const msg = isHidden
+                                                ? `XÓA VĨNH VIỄN "${item.title}" và toàn bộ mục con trên web?\n(Video gốc trên Google Drive KHÔNG bị xóa.)`
+                                                : `Ẩn "${item.title}" khỏi học sinh? (Bấm thùng rác thêm 1 lần nữa để xóa vĩnh viễn.)`;
+                                              if (!confirm(msg)) return;
+                                              try {
+                                                await apiRequest('/api/admin/node/delete', 'POST', {
                                                   level: col.level,
                                                   id: item.id,
-                                                  permanent: false,
-                                                }).then(() => loadDashboard());
+                                                  permanent: isHidden,
+                                                  confirmed: isHidden,
+                                                });
+                                                if (isHidden) {
+                                                  if (col.level === 'course' && selCourse === item.id) {
+                                                    setSelCourse('');
+                                                    setSelChapter('');
+                                                    setSelLesson('');
+                                                    setSelTopic('');
+                                                  } else if (col.level === 'chapter' && selChapter === item.id) {
+                                                    setSelChapter('');
+                                                    setSelLesson('');
+                                                    setSelTopic('');
+                                                  } else if (col.level === 'lesson' && selLesson === item.id) {
+                                                    setSelLesson('');
+                                                    setSelTopic('');
+                                                  } else if (col.level === 'topic' && selTopic === item.id) {
+                                                    setSelTopic('');
+                                                  }
+                                                  notify(`Đã xóa vĩnh viễn "${item.title}".`);
+                                                } else {
+                                                  notify(`Đã chuyển "${item.title}" sang Đang ẩn.`);
+                                                }
+                                                await loadDashboard();
+                                              } catch (err: any) {
+                                                notify(`Lỗi: ${err.message}`);
                                               }
                                             }}
                                           >

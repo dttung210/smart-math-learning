@@ -706,8 +706,40 @@ app.post('/api/admin/node/delete', async (c) => {
   if (!table || !id) return jsonRes(c, { ok: false, error: 'Thiếu thông tin mục cần xóa.' }, 400);
   if (permanent) {
     if (confirmed !== true) return jsonRes(c, { ok: false, error: 'Cần xác nhận trước khi xóa vĩnh viễn.' }, 400);
-    await db.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(String(id)).run();
-    await audit(db, sub, 'admin', `DELETE_${level.toUpperCase()}`, String(id));
+    const sid = String(id);
+    const stmts = [];
+    if (level === 'course') {
+      stmts.push(
+        db.prepare('DELETE FROM videos WHERE topic_id IN (SELECT t.id FROM topics t JOIN lessons l ON t.lesson_id = l.id JOIN chapters ch ON l.chapter_id = ch.id WHERE ch.course_id = ?)').bind(sid),
+        db.prepare('DELETE FROM topics WHERE lesson_id IN (SELECT l.id FROM lessons l JOIN chapters ch ON l.chapter_id = ch.id WHERE ch.course_id = ?)').bind(sid),
+        db.prepare('DELETE FROM lessons WHERE chapter_id IN (SELECT id FROM chapters WHERE course_id = ?)').bind(sid),
+        db.prepare('DELETE FROM chapters WHERE course_id = ?').bind(sid),
+        db.prepare('DELETE FROM enrollments WHERE course_id = ?').bind(sid),
+        db.prepare('DELETE FROM courses WHERE id = ?').bind(sid)
+      );
+    } else if (level === 'chapter') {
+      stmts.push(
+        db.prepare('DELETE FROM videos WHERE topic_id IN (SELECT t.id FROM topics t JOIN lessons l ON t.lesson_id = l.id WHERE l.chapter_id = ?)').bind(sid),
+        db.prepare('DELETE FROM topics WHERE lesson_id IN (SELECT id FROM lessons WHERE chapter_id = ?)').bind(sid),
+        db.prepare('DELETE FROM lessons WHERE chapter_id = ?').bind(sid),
+        db.prepare('DELETE FROM chapters WHERE id = ?').bind(sid)
+      );
+    } else if (level === 'lesson') {
+      stmts.push(
+        db.prepare('DELETE FROM videos WHERE topic_id IN (SELECT id FROM topics WHERE lesson_id = ?)').bind(sid),
+        db.prepare('DELETE FROM topics WHERE lesson_id = ?').bind(sid),
+        db.prepare('DELETE FROM lessons WHERE id = ?').bind(sid)
+      );
+    } else if (level === 'topic') {
+      stmts.push(
+        db.prepare('DELETE FROM videos WHERE topic_id = ?').bind(sid),
+        db.prepare('DELETE FROM topics WHERE id = ?').bind(sid)
+      );
+    } else {
+      stmts.push(db.prepare('DELETE FROM videos WHERE id = ?').bind(sid));
+    }
+    await db.batch(stmts);
+    await audit(db, sub, 'admin', `DELETE_${level.toUpperCase()}`, sid);
     return jsonRes(c, { ok: true });
   }
   await db.prepare(`UPDATE ${table} SET status = 'hidden', updated_at = CURRENT_TIMESTAMP WHERE id = ?`).bind(String(id)).run();
