@@ -108,6 +108,7 @@ export function AdminDashboard() {
   });
 
   // Upload state
+  const [quickTopicTitle, setQuickTopicTitle] = useState('');
   const [uploadFiles, setUploadFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -317,6 +318,69 @@ export function AdminDashboard() {
 
     if (!created?.id) throw new Error('Không nhận được File ID từ Drive.');
     return created.id;
+  }
+
+  async function handleQuickCreateAndUpload() {
+    if (!selLesson) {
+      notify('Vui lòng chọn Bài học trước.');
+      return;
+    }
+    const title = quickTopicTitle.trim();
+    if (!title) {
+      notify('Vui lòng nhập tên Chủ đề.');
+      return;
+    }
+    setUploading(true);
+    setUploadPct(5);
+    setUploadStatus('Đang xin quyền Google Drive...');
+    try {
+      const token = await getDriveAccessToken();
+      const rootId = await ensureRootFolderReady(token);
+      setUploadStatus(`Đang tạo chủ đề "${title}"...`);
+      const nodeRes = await apiRequest<{ ok: true; id: string; driveFolderId?: string | null }>('/api/admin/node/save', 'POST', {
+        level: 'topic',
+        id: '',
+        parentId: selLesson,
+        title,
+        status: 'published',
+        sort_order: topics.length + 1,
+        driveToken: token,
+      });
+      const newTopicId = nodeRes.id;
+      const targetFolderId = nodeRes.driveFolderId || rootId;
+
+      if (uploadFiles.length > 0) {
+        for (let i = 0; i < uploadFiles.length; i++) {
+          const f = uploadFiles[i];
+          setUploadStatus(`(${i + 1}/${uploadFiles.length}) Đang tải ${f.name}...`);
+          const driveFileId = await uploadDirectToDrive(f, targetFolderId, token, (pct, text) => {
+            setUploadPct(pct);
+            setUploadStatus(`(${i + 1}/${uploadFiles.length}) ${text}`);
+          });
+          await apiRequest('/api/admin/video/finalize', 'POST', {
+            topicId: newTopicId,
+            driveFileId,
+            title: f.name.replace(/\.[^.]+$/, ''),
+            driveToken: token,
+          });
+        }
+        setUploadStatus('Hoàn tất! Đã tạo chủ đề và tải video (trạng thái Nháp — bấm Xuất bản để học sinh xem).');
+        notify('Đã tạo chủ đề và tải video lên Drive!');
+      } else {
+        setUploadStatus('Đã tạo chủ đề mới! Thầy có thể chọn video MP4 để tải lên ngay.');
+        notify('Đã tạo chủ đề mới!');
+      }
+
+      setQuickTopicTitle('');
+      setUploadFiles([]);
+      setSelTopic(newTopicId);
+      await loadDashboard();
+    } catch (err: any) {
+      setUploadStatus(`Lỗi: ${err.message}`);
+      notify(`Lỗi: ${err.message}`);
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function handleUploadVideos() {
@@ -964,6 +1028,71 @@ export function AdminDashboard() {
               )}
             </CardHeader>
             <CardContent className="space-y-4">
+              {!selectedTopicObj && selLesson && (
+                <div className="space-y-3 rounded-xl border-2 border-dashed border-teal-300 bg-teal-50/40 p-4 dark:border-teal-800 dark:bg-teal-950/30">
+                  <div className="flex items-center gap-2 text-sm font-bold text-teal-900 dark:text-teal-200">
+                    <Plus className="h-4 w-4 text-teal-600" />
+                    Tạo nhanh Chủ đề &amp; Tải video lên Google Drive
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    Thầy chỉ cần nhập <b>Tên chủ đề</b> và chọn <b>file video MP4</b> từ máy tính rồi bấm 1 nút là xong.
+                  </p>
+                  <div className="space-y-2">
+                    <Label htmlFor="quickTopicInput" className="text-xs font-semibold">Tên chủ đề mới *</Label>
+                    <Input
+                      id="quickTopicInput"
+                      placeholder="VD: Dạng 1. Khái niệm tập hợp"
+                      value={quickTopicTitle}
+                      onChange={(e) => setQuickTopicTitle(e.target.value)}
+                      className="bg-white dark:bg-[#071314]"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="quickVideoFiles" className="text-xs font-semibold">Chọn video MP4 từ máy tính (có thể chọn nhiều file)</Label>
+                    <input
+                      id="quickVideoFiles"
+                      type="file"
+                      multiple
+                      accept="video/mp4,video/webm,video/quicktime"
+                      onChange={(e) => setUploadFiles(Array.from(e.target.files || []))}
+                      className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-teal-700"
+                    />
+                    {uploadFiles.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {uploadFiles.map((f, idx) => (
+                          <span
+                            key={`${f.name}-${idx}`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-2.5 py-1 text-xs text-slate-700"
+                          >
+                            <FileVideo className="h-3.5 w-3.5 text-teal-600" />
+                            <span className="max-w-[180px] truncate">{f.name}</span>
+                            <span className="text-slate-400">({(f.size / (1024 * 1024)).toFixed(1)} MB)</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <Button
+                    className="w-full bg-teal-600 font-semibold text-white hover:bg-teal-700 sm:w-auto"
+                    disabled={uploading || !quickTopicTitle.trim()}
+                    onClick={handleQuickCreateAndUpload}
+                  >
+                    {uploading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Upload className="mr-1.5 h-4 w-4" />}
+                    {uploadFiles.length > 0
+                      ? `Tạo chủ đề & Tải ${uploadFiles.length} video lên Drive`
+                      : 'Tạo chủ đề mới'}
+                  </Button>
+                  {(uploading || uploadStatus) && (
+                    <div className="text-left">
+                      <div className="text-xs font-medium text-teal-800 dark:text-teal-200">{uploadStatus}</div>
+                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-teal-100">
+                        <div className="h-full bg-teal-600 transition-all" style={{ width: `${uploadPct}%` }} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {selectedTopicObj && (
                 <div
                   onDragOver={(e) => {
@@ -1032,9 +1161,15 @@ export function AdminDashboard() {
               )}
 
               {videos.length === 0 ? (
-                <div className="rounded-lg border border-dashed py-8 text-center text-sm text-slate-500">
-                  {selTopic ? 'Chủ đề chưa có video.' : 'Hãy chọn 1 Chủ đề.'}
-                </div>
+                selectedTopicObj ? (
+                  <div className="rounded-lg border border-dashed py-8 text-center text-sm text-slate-500">
+                    Chủ đề chưa có video. Chọn file MP4 ở khung phía trên để tải lên ngay.
+                  </div>
+                ) : !selLesson ? (
+                  <div className="rounded-lg border border-dashed py-8 text-center text-sm text-slate-500">
+                    Hãy chọn <b>Khối lớp → Chương → Bài học</b> (ở 4 ô phía trên) để tạo nhanh Chủ đề và tải video.
+                  </div>
+                ) : null
               ) : (
                 <SortableList
                   items={videos}
