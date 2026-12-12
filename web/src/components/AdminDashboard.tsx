@@ -645,29 +645,97 @@ export function AdminDashboard() {
           {/* SECTION 1: HỌC LIỆU (2-REGION TREE + VIDEO MANAGER) */}
           {activeSection === 'content' && (
             <div className="space-y-4">
-              {/* Breadcrumb & Quick Add Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DCE7E5] bg-white px-4 py-3 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
-                <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
-                  <span className="font-semibold text-teal-700 dark:text-teal-300">Lộ trình:</span>
-                  <span className="rounded-md bg-[#F4F7F6] px-2 py-0.5 font-medium dark:bg-[#071314]">
-                    {selectedCourseObj ? selectedCourseObj.title : 'Chưa chọn Khối lớp'}
-                  </span>
-                  <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="rounded-md bg-[#F4F7F6] px-2 py-0.5 font-medium dark:bg-[#071314]">
-                    {selectedChapterObj ? selectedChapterObj.title : 'Chưa chọn Chương'}
-                  </span>
-                  <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="rounded-md bg-[#F4F7F6] px-2 py-0.5 font-medium dark:bg-[#071314]">
-                    {selectedLessonObj ? selectedLessonObj.title : 'Chưa chọn Bài'}
-                  </span>
-                  <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="rounded-md bg-teal-50 px-2 py-0.5 font-semibold text-teal-800 dark:bg-teal-950 dark:text-teal-200">
-                    {selectedTopicObj ? selectedTopicObj.title : 'Chưa chọn Chủ đề'}
-                  </span>
+              {/* Interactive Breadcrumb Quick Selectors */}
+              <div className="grid gap-2.5 rounded-2xl border border-[#DCE7E5] bg-white p-3.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223] sm:grid-cols-2 xl:grid-cols-4">
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-teal-700 dark:text-teal-300">
+                    1. Chọn Khối lớp
+                  </label>
+                  <select
+                    className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-semibold text-slate-900 focus:border-teal-500 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
+                    value={selCourse}
+                    onChange={(e) => {
+                      setSelCourse(e.target.value);
+                      setSelChapter('');
+                      setSelLesson('');
+                      setSelTopic('');
+                    }}
+                  >
+                    <option value="">— Chọn Khối lớp —</option>
+                    {data.catalog.courses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title} {c.status === 'hidden' ? '(Đang ẩn)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    2. Chọn Chương ({chapters.length})
+                  </label>
+                  <select
+                    className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
+                    disabled={!selCourse}
+                    value={selChapter}
+                    onChange={(e) => {
+                      setSelChapter(e.target.value);
+                      setSelLesson('');
+                      setSelTopic('');
+                    }}
+                  >
+                    <option value="">— Chọn Chương —</option>
+                    {chapters.map((ch) => (
+                      <option key={ch.id} value={ch.id}>
+                        {ch.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    3. Chọn Bài học ({lessons.length})
+                  </label>
+                  <select
+                    className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
+                    disabled={!selChapter}
+                    value={selLesson}
+                    onChange={(e) => {
+                      setSelLesson(e.target.value);
+                      setSelTopic('');
+                    }}
+                  >
+                    <option value="">— Chọn Bài học —</option>
+                    {lessons.map((ls) => (
+                      <option key={ls.id} value={ls.id}>
+                        {ls.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    4. Chọn Chủ đề ({topics.length})
+                  </label>
+                  <select
+                    className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
+                    disabled={!selLesson}
+                    value={selTopic}
+                    onChange={(e) => setSelTopic(e.target.value)}
+                  >
+                    <option value="">— Chọn Chủ đề —</option>
+                    {topics.map((tp) => (
+                      <option key={tp.id} value={tp.id}>
+                        {tp.title}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
-              <div className="grid items-start gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
+              <div className="grid items-start gap-4 xl:grid-cols-[400px_minmax(0,1fr)]">
                 {/* LEFT REGION: 4-LEVEL HIERARCHICAL TREE */}
                 <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
                   <CardHeader className="pb-3">
@@ -762,66 +830,68 @@ export function AdminDashboard() {
                                         : 'bg-white hover:bg-slate-50 dark:bg-[#0B2223] dark:hover:bg-slate-800/70'
                                     )}
                                   >
-                                    <div className="flex items-center justify-between gap-1">
-                                      <div className="flex min-w-0 items-center gap-1">
+                                    <div className="space-y-1.5">
+                                      <div className="flex items-start gap-1.5">
                                         {dragHandle}
-                                        <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
+                                        <span className="flex-1 break-words text-[13px] font-semibold leading-snug text-slate-900 dark:text-slate-100">
                                           {item.title}
                                         </span>
                                       </div>
-                                      <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                      <div className="flex flex-wrap items-center justify-between gap-1 pl-6" onClick={(e) => e.stopPropagation()}>
                                         {renderBadge(item.status)}
-                                        <Button
-                                          variant="outline"
-                                          size="sm"
-                                          className="h-6 px-1.5"
-                                          disabled={idx === 0}
-                                          onClick={() => moveOrder(col.level, ids, idx, -1)}
-                                        >
-                                          <ArrowUp className="h-3 w-3" />
-                                        </Button>
-                                        <Button
-                                          variant="outline"
-                                          size="sm"
-                                          className="h-6 px-1.5"
-                                          disabled={idx === ids.length - 1}
-                                          onClick={() => moveOrder(col.level, ids, idx, 1)}
-                                        >
-                                          <ArrowDown className="h-3 w-3" />
-                                        </Button>
-                                        <Button
-                                          variant="outline"
-                                          size="sm"
-                                          className="h-6 px-1.5"
-                                          onClick={() =>
-                                            setNodeModal({
-                                              open: true,
-                                              level: col.level,
-                                              id: item.id,
-                                              title: item.title,
-                                              status: item.status,
-                                              sort_order: String(item.sort_order),
-                                            })
-                                          }
-                                        >
-                                          Sửa
-                                        </Button>
-                                        <Button
-                                          variant="outline"
-                                          size="sm"
-                                          className="h-6 px-1.5 text-rose-600"
-                                          onClick={() => {
-                                            if (confirm('Ẩn mục này khỏi học sinh?')) {
-                                              apiRequest('/api/admin/node/delete', 'POST', {
+                                        <div className="flex items-center gap-1">
+                                          <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-6 px-1.5"
+                                            disabled={idx === 0}
+                                            onClick={() => moveOrder(col.level, ids, idx, -1)}
+                                          >
+                                            <ArrowUp className="h-3 w-3" />
+                                          </Button>
+                                          <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-6 px-1.5"
+                                            disabled={idx === ids.length - 1}
+                                            onClick={() => moveOrder(col.level, ids, idx, 1)}
+                                          >
+                                            <ArrowDown className="h-3 w-3" />
+                                          </Button>
+                                          <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-6 px-1.5"
+                                            onClick={() =>
+                                              setNodeModal({
+                                                open: true,
                                                 level: col.level,
                                                 id: item.id,
-                                                permanent: false,
-                                              }).then(() => loadDashboard());
+                                                title: item.title,
+                                                status: item.status,
+                                                sort_order: String(item.sort_order),
+                                              })
                                             }
-                                          }}
-                                        >
-                                          <Trash2 className="h-3 w-3" />
-                                        </Button>
+                                          >
+                                            Sửa
+                                          </Button>
+                                          <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-6 px-1.5 text-rose-600"
+                                            onClick={() => {
+                                              if (confirm('Ẩn mục này khỏi học sinh?')) {
+                                                apiRequest('/api/admin/node/delete', 'POST', {
+                                                  level: col.level,
+                                                  id: item.id,
+                                                  permanent: false,
+                                                }).then(() => loadDashboard());
+                                              }
+                                            }}
+                                          >
+                                            <Trash2 className="h-3 w-3" />
+                                          </Button>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
