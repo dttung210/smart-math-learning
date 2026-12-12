@@ -558,11 +558,17 @@ export function AdminDashboard() {
   const lessonMap = Object.fromEntries(data.catalog.lessons.map((l) => [l.id, l]));
   const topicMap = Object.fromEntries(data.catalog.topics.map((t) => [t.id, t]));
 
+  const isAdvancedCourseObj = (c?: AdminNode) =>
+    !!c && (c.id.startsWith('CRS_NC_') || c.title.toLocaleLowerCase('vi').includes('nâng cao'));
+  const selectedCourseObj = selCourse ? courseMap[selCourse] : undefined;
+  const isAdvancedSelected = isAdvancedCourseObj(selectedCourseObj);
+
   const videosEnriched = data.catalog.videos.map((v) => {
     const tp = topicMap[v.topic_id];
     const ls = tp?.lesson_id ? lessonMap[tp.lesson_id] : undefined;
     const ch = ls?.chapter_id ? chapterMap[ls.chapter_id] : undefined;
     const cr = ch?.course_id ? courseMap[ch.course_id] : undefined;
+    const isAdv = isAdvancedCourseObj(cr);
     return {
       ...v,
       topicTitle: tp?.title || '',
@@ -572,6 +578,7 @@ export function AdminDashboard() {
       chapterTitle: ch?.title || '',
       courseId: cr?.id || '',
       courseTitle: cr?.title || '',
+      isAdvanced: isAdv,
     };
   });
 
@@ -776,14 +783,23 @@ export function AdminDashboard() {
                         type="button"
                         onClick={() => {
                           setSelCourse(c.id);
-                          setSelChapter('');
-                          setSelLesson('');
                           setSelTopic('');
+                          if (isAdvancedCourseObj(c)) {
+                            const rootCh = data.catalog.chapters.find((ch) => ch.course_id === c.id);
+                            const rootLs = rootCh ? data.catalog.lessons.find((l) => l.chapter_id === rootCh.id) : undefined;
+                            setSelChapter(rootCh?.id || '');
+                            setSelLesson(rootLs?.id || '');
+                          } else {
+                            setSelChapter('');
+                            setSelLesson('');
+                          }
                         }}
                         className={cn(
                           'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
                           isAct
                             ? 'bg-teal-600 text-white shadow-sm'
+                            : isAdvancedCourseObj(c)
+                            ? 'border border-amber-200 bg-amber-50/70 text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200'
                             : 'bg-[#F4F7F6] text-slate-700 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071314] dark:text-slate-300'
                         )}
                       >
@@ -806,48 +822,57 @@ export function AdminDashboard() {
                 </Button>
               </div>
 
-              {/* 2. COMPACT FILTER BAR: CHƯƠNG -> BÀI -> CHỦ ĐỀ -> TÌM VIDEO */}
-              <div className="grid gap-2.5 rounded-2xl border border-[#DCE7E5] bg-white p-3.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223] sm:grid-cols-2 lg:grid-cols-4">
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                    Chương ({chapters.length})
-                  </label>
-                  <select
-                    className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
-                    disabled={!selCourse}
-                    value={selChapter}
-                    onChange={(e) => {
-                      setSelChapter(e.target.value);
-                      setSelLesson('');
-                      setSelTopic('');
-                    }}
-                  >
-                    <option value="">{selCourse ? 'Tất cả chương' : 'Chọn 1 lớp trước'}</option>
-                    {chapters.map((ch) => (
-                      <option key={ch.id} value={ch.id}>{ch.title}</option>
-                    ))}
-                  </select>
-                </div>
+              {/* 2. COMPACT FILTER BAR: (hidden Chương/Bài for Advanced courses!) */}
+              <div
+                className={cn(
+                  'grid gap-2.5 rounded-2xl border border-[#DCE7E5] bg-white p-3.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]',
+                  isAdvancedSelected ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-4'
+                )}
+              >
+                {!isAdvancedSelected && (
+                  <>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        Chương ({chapters.length})
+                      </label>
+                      <select
+                        className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
+                        disabled={!selCourse}
+                        value={selChapter}
+                        onChange={(e) => {
+                          setSelChapter(e.target.value);
+                          setSelLesson('');
+                          setSelTopic('');
+                        }}
+                      >
+                        <option value="">{selCourse ? 'Tất cả chương' : 'Chọn 1 lớp trước'}</option>
+                        {chapters.map((ch) => (
+                          <option key={ch.id} value={ch.id}>{ch.title}</option>
+                        ))}
+                      </select>
+                    </div>
 
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                    Bài học ({lessons.length})
-                  </label>
-                  <select
-                    className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
-                    disabled={!selChapter}
-                    value={selLesson}
-                    onChange={(e) => {
-                      setSelLesson(e.target.value);
-                      setSelTopic('');
-                    }}
-                  >
-                    <option value="">{selChapter ? 'Tất cả bài học' : 'Chọn 1 chương trước'}</option>
-                    {lessons.map((ls) => (
-                      <option key={ls.id} value={ls.id}>{ls.title}</option>
-                    ))}
-                  </select>
-                </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        Bài học ({lessons.length})
+                      </label>
+                      <select
+                        className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
+                        disabled={!selChapter}
+                        value={selLesson}
+                        onChange={(e) => {
+                          setSelLesson(e.target.value);
+                          setSelTopic('');
+                        }}
+                      >
+                        <option value="">{selChapter ? 'Tất cả bài học' : 'Chọn 1 chương trước'}</option>
+                        {lessons.map((ls) => (
+                          <option key={ls.id} value={ls.id}>{ls.title}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
+                )}
 
                 <div>
                   <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
@@ -879,13 +904,15 @@ export function AdminDashboard() {
                 </div>
               </div>
 
-              {/* 3. QUICK UPLOAD BOX (shows automatically when a Lesson or Topic is selected) */}
+              {/* 3. QUICK UPLOAD BOX (shows automatically when a Lesson or Advanced course is selected) */}
               {selLesson && !selectedTopicObj && (
                 <div className="space-y-3 rounded-2xl border-2 border-dashed border-teal-300 bg-teal-50/40 p-4 dark:border-teal-800 dark:bg-teal-950/30">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-sm font-bold text-teal-900 dark:text-teal-200">
                       <Plus className="h-4 w-4 text-teal-600" />
-                      Thêm nhanh Chủ đề &amp; Tải video vào bài đang chọn
+                      {isAdvancedSelected
+                        ? `Thêm nhanh Chủ đề & Video vào ${selectedCourseObj?.title}`
+                        : 'Thêm nhanh Chủ đề & Tải video vào bài đang chọn'}
                     </div>
                     <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => setNodeModal({ open: true, level: 'topic', id: '', title: '', status: 'published', sort_order: '' })}>
                       Chỉ tạo Chủ đề
@@ -1039,7 +1066,11 @@ export function AdminDashboard() {
                                   <span className="font-semibold text-slate-900 dark:text-slate-100">{v.title}</span>
                                   {renderBadge(v.status)}
                                 </div>
-                                <div className="truncate text-xs text-slate-500">{v.courseTitle} › {v.chapterTitle} › {v.lessonTitle} › {v.topicTitle}</div>
+                                <div className="truncate text-xs text-slate-500">
+                                  {v.isAdvanced
+                                    ? `${v.courseTitle} › ${v.topicTitle}`
+                                    : `${v.courseTitle} › ${v.chapterTitle} › ${v.lessonTitle} › ${v.topicTitle}`}
+                                </div>
                               </div>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
@@ -1077,7 +1108,10 @@ export function AdminDashboard() {
                                 {renderBadge(v.status)}
                               </div>
                               <div className="mt-0.5 text-xs text-slate-500">
-                                <span className="font-semibold text-teal-700 dark:text-teal-300">{v.courseTitle}</span> › {v.chapterTitle} › {v.lessonTitle} › {v.topicTitle}
+                                <span className="font-semibold text-teal-700 dark:text-teal-300">{v.courseTitle}</span>
+                                {v.isAdvanced
+                                  ? ` › ${v.topicTitle}`
+                                  : ` › ${v.chapterTitle} › ${v.lessonTitle} › ${v.topicTitle}`}
                               </div>
                             </div>
                             <div className="flex flex-wrap gap-1.5">

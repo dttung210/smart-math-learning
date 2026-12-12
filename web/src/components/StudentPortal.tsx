@@ -509,8 +509,13 @@ export function StudentPortal() {
               <>
                 <div className="text-xs text-slate-500 dark:text-slate-400">
                   {currentVideo.course_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
-                  {currentVideo.chapter_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
-                  {currentVideo.lesson_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
+                  {currentVideo.course_id.startsWith('CRS_NC_') ||
+                  currentVideo.course_title.toLocaleLowerCase('vi').includes('nâng cao') ? null : (
+                    <>
+                      {currentVideo.chapter_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
+                      {currentVideo.lesson_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
+                    </>
+                  )}
                   <span className="font-semibold text-teal-700 dark:text-teal-300">{currentVideo.topic_title}</span>
                 </div>
                 <h1 className="mt-1.5 text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">
