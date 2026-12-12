@@ -109,10 +109,12 @@ export function AdminDashboard() {
     title: '',
   });
 
-  // Upload state
+  // Upload / YouTube state
   const [quickTopicTitle, setQuickTopicTitle] = useState('');
+  const [ytUrl, setYtUrl] = useState('');
+  const [ytTitle, setYtTitle] = useState('');
   const [uploadFiles, setUploadFiles] = useState<File[]>([]);
-  const [isDragging, setIsDragging] = useState(false);
+  const [, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState('');
   const [uploadPct, setUploadPct] = useState(0);
@@ -320,6 +322,87 @@ export function AdminDashboard() {
     return created.id;
   }
 
+  async function handleQuickCreateYouTube() {
+    if (!selLesson) {
+      notify('Vui lòng chọn Bài học trước.');
+      return;
+    }
+    const topicTitle = quickTopicTitle.trim();
+    if (!topicTitle) {
+      notify('Vui lòng nhập tên Chủ đề.');
+      return;
+    }
+    const rawUrl = ytUrl.trim();
+    setUploading(true);
+    setUploadStatus('Đang tạo chủ đề...');
+    try {
+      const nodeRes = await apiRequest<{ ok: true; id: string }>('/api/admin/node/save', 'POST', {
+        level: 'topic',
+        id: '',
+        parentId: selLesson,
+        title: topicTitle,
+        status: 'published',
+        sort_order: topics.length + 1,
+      });
+      const newTopicId = nodeRes.id;
+
+      if (rawUrl) {
+        setUploadStatus('Đang lưu link YouTube...');
+        await apiRequest('/api/admin/video/add-youtube', 'POST', {
+          topicId: newTopicId,
+          url: rawUrl,
+          title: ytTitle.trim() || topicTitle,
+          status: 'published',
+        });
+        notify('Đã tạo chủ đề và thêm video YouTube (đã Xuất bản ngay)!');
+      } else {
+        notify('Đã tạo chủ đề mới!');
+      }
+
+      setQuickTopicTitle('');
+      setYtUrl('');
+      setYtTitle('');
+      setUploadStatus('');
+      setSelTopic(newTopicId);
+      await loadDashboard();
+    } catch (err: any) {
+      setUploadStatus(`Lỗi: ${err.message}`);
+      notify(`Lỗi: ${err.message}`);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleAddYouTubeToTopic() {
+    if (!selTopic) return;
+    const rawUrl = ytUrl.trim();
+    if (!rawUrl) {
+      notify('Vui lòng dán link YouTube.');
+      return;
+    }
+    setUploading(true);
+    setUploadStatus('Đang lưu link YouTube...');
+    try {
+      const topicObj = data?.catalog.topics.find((t) => t.id === selTopic);
+      await apiRequest('/api/admin/video/add-youtube', 'POST', {
+        topicId: selTopic,
+        url: rawUrl,
+        title: ytTitle.trim() || topicObj?.title || 'Video bài giảng',
+        status: 'published',
+      });
+      setYtUrl('');
+      setYtTitle('');
+      setUploadStatus('');
+      notify('Đã thêm video YouTube thành công (đã Xuất bản)!');
+      await loadDashboard();
+    } catch (err: any) {
+      setUploadStatus(`Lỗi: ${err.message}`);
+      notify(`Lỗi: ${err.message}`);
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function handleQuickCreateAndUpload() {
     if (!selLesson) {
       notify('Vui lòng chọn Bài học trước.');
@@ -428,13 +511,6 @@ export function AdminDashboard() {
       topic: selLesson,
     };
     try {
-      let driveToken = '';
-      if (!nodeModal.id) {
-        try {
-          driveToken = await getDriveAccessToken();
-          await ensureRootFolderReady(driveToken);
-        } catch {}
-      }
       await apiRequest('/api/admin/node/save', 'POST', {
         level: nodeModal.level,
         id: nodeModal.id,
@@ -442,7 +518,6 @@ export function AdminDashboard() {
         title: nodeModal.title,
         status: nodeModal.status,
         sort_order: nodeModal.sort_order,
-        driveToken,
       });
       setNodeModal((s) => ({ ...s, open: false }));
       notify('Đã lưu học liệu.');
@@ -904,21 +979,21 @@ export function AdminDashboard() {
                 </div>
               </div>
 
-              {/* 3. QUICK UPLOAD BOX (shows automatically when a Lesson or Advanced course is selected) */}
+              {/* 3. YOUTUBE QUICK ADD BOX (shows automatically when a Lesson or Advanced course is selected) */}
               {selLesson && !selectedTopicObj && (
                 <div className="space-y-3 rounded-2xl border-2 border-dashed border-teal-300 bg-teal-50/40 p-4 dark:border-teal-800 dark:bg-teal-950/30">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-sm font-bold text-teal-900 dark:text-teal-200">
                       <Plus className="h-4 w-4 text-teal-600" />
                       {isAdvancedSelected
-                        ? `Thêm nhanh Chủ đề & Video vào ${selectedCourseObj?.title}`
-                        : 'Thêm nhanh Chủ đề & Tải video vào bài đang chọn'}
+                        ? `Thêm nhanh Chủ đề & Link YouTube vào ${selectedCourseObj?.title}`
+                        : 'Thêm nhanh Chủ đề & Link YouTube vào bài đang chọn'}
                     </div>
                     <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => setNodeModal({ open: true, level: 'topic', id: '', title: '', status: 'published', sort_order: '' })}>
                       Chỉ tạo Chủ đề
                     </Button>
                   </div>
-                  <div className="grid gap-3 md:grid-cols-[1.2fr_1fr_auto] md:items-end">
+                  <div className="grid gap-3 md:grid-cols-[1fr_1.2fr_1fr_auto] md:items-end">
                     <div>
                       <Label htmlFor="quickTopicInput" className="text-xs font-semibold">Tên chủ đề mới *</Label>
                       <Input
@@ -930,95 +1005,77 @@ export function AdminDashboard() {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="quickVideoFiles" className="text-xs font-semibold">Chọn file video MP4</Label>
-                      <input
-                        id="quickVideoFiles"
-                        type="file"
-                        multiple
-                        accept="video/mp4,video/webm,video/quicktime"
-                        onChange={(e) => setUploadFiles(Array.from(e.target.files || []))}
-                        className="mt-1 block w-full text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-teal-700"
+                      <Label htmlFor="quickYtUrl" className="text-xs font-semibold">Link YouTube (Không công khai)</Label>
+                      <Input
+                        id="quickYtUrl"
+                        placeholder="https://youtu.be/... hoặc youtube.com/watch?v=..."
+                        value={ytUrl}
+                        onChange={(e) => setYtUrl(e.target.value)}
+                        className="mt-1 bg-white dark:bg-[#071314]"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="quickYtTitle" className="text-xs font-semibold">Tiêu đề video (tùy chọn)</Label>
+                      <Input
+                        id="quickYtTitle"
+                        placeholder="Để trống sẽ lấy tên chủ đề"
+                        value={ytTitle}
+                        onChange={(e) => setYtTitle(e.target.value)}
+                        className="mt-1 bg-white dark:bg-[#071314]"
                       />
                     </div>
                     <Button
                       className="bg-teal-600 font-semibold text-white hover:bg-teal-700"
                       disabled={uploading || !quickTopicTitle.trim()}
-                      onClick={handleQuickCreateAndUpload}
+                      onClick={handleQuickCreateYouTube}
                     >
-                      {uploading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Upload className="mr-1.5 h-4 w-4" />}
-                      {uploadFiles.length > 0 ? `Tạo & Tải ${uploadFiles.length} video` : 'Tạo chủ đề'}
+                      {uploading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Plus className="mr-1.5 h-4 w-4" />}
+                      {ytUrl.trim() ? 'Lưu chủ đề & YouTube' : 'Tạo chủ đề'}
                     </Button>
                   </div>
-                  {uploadFiles.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {uploadFiles.map((f, idx) => (
-                        <span key={`${f.name}-${idx}`} className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-2.5 py-1 text-xs text-slate-700">
-                          <FileVideo className="h-3.5 w-3.5 text-teal-600" />
-                          <span className="max-w-[200px] truncate">{f.name}</span>
-                          <span className="text-slate-400">({(f.size / (1024 * 1024)).toFixed(1)} MB)</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {(uploading || uploadStatus) && (
-                    <div>
-                      <div className="text-xs font-medium text-teal-800 dark:text-teal-200">{uploadStatus}</div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-teal-100">
-                        <div className="h-full bg-teal-600 transition-all" style={{ width: `${uploadPct}%` }} />
-                      </div>
-                    </div>
+                  {uploadStatus && (
+                    <div className="text-xs font-medium text-teal-800 dark:text-teal-200">{uploadStatus}</div>
                   )}
                 </div>
               )}
 
               {selectedTopicObj && (
-                <div
-                  onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    const dropped = Array.from(e.dataTransfer.files || []).filter(
-                      (f) => f.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(f.name)
-                    );
-                    if (dropped.length > 0) setUploadFiles(dropped);
-                  }}
-                  className={cn(
-                    'rounded-2xl border-2 border-dashed p-4 text-center transition-colors',
-                    isDragging ? 'border-teal-500 bg-teal-50/80' : 'border-teal-200 bg-teal-50/30 dark:border-teal-800 dark:bg-teal-950/20'
-                  )}
-                >
-                  <div className="flex flex-wrap items-center justify-center gap-3">
-                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                      Tải thêm video vào <b>{selectedTopicObj.title}</b>:
-                    </span>
-                    <input
-                      type="file"
-                      multiple
-                      accept="video/mp4,video/webm,video/quicktime"
-                      onChange={(e) => setUploadFiles(Array.from(e.target.files || []))}
-                      className="text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-teal-700"
-                    />
+                <div className="space-y-3 rounded-2xl border-2 border-dashed border-teal-200 bg-teal-50/30 p-4 dark:border-teal-800 dark:bg-teal-950/20">
+                  <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                    Thêm video YouTube vào <b>{selectedTopicObj.title}</b> (không cần Google Drive):
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-[1.4fr_1fr_auto] md:items-end">
+                    <div>
+                      <Label htmlFor="topicYtUrl" className="text-xs font-semibold">Link YouTube (Không công khai) *</Label>
+                      <Input
+                        id="topicYtUrl"
+                        placeholder="https://youtu.be/... hoặc youtube.com/watch?v=..."
+                        value={ytUrl}
+                        onChange={(e) => setYtUrl(e.target.value)}
+                        className="mt-1 bg-white dark:bg-[#071314]"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="topicYtTitle" className="text-xs font-semibold">Tiêu đề video</Label>
+                      <Input
+                        id="topicYtTitle"
+                        placeholder="VD: Phần 1 - Lý thuyết trọng tâm"
+                        value={ytTitle}
+                        onChange={(e) => setYtTitle(e.target.value)}
+                        className="mt-1 bg-white dark:bg-[#071314]"
+                      />
+                    </div>
                     <Button
-                      size="sm"
-                      className="bg-teal-600 text-white hover:bg-teal-700"
-                      disabled={uploading || uploadFiles.length === 0}
-                      onClick={handleUploadVideos}
+                      className="bg-teal-600 font-semibold text-white hover:bg-teal-700"
+                      disabled={uploading || !ytUrl.trim()}
+                      onClick={handleAddYouTubeToTopic}
                     >
-                      {uploading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Upload className="mr-1.5 h-4 w-4" />}
-                      Tải {uploadFiles.length || ''} video lên Drive
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => setManualModal({ open: true, fileIdOrUrl: '', title: '' })}>
-                      Gắn link Drive
+                      {uploading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Plus className="mr-1.5 h-4 w-4" />}
+                      Thêm video YouTube
                     </Button>
                   </div>
-                  {(uploading || uploadStatus) && (
-                    <div className="mt-3 text-left">
-                      <div className="text-xs font-medium text-teal-800 dark:text-teal-200">{uploadStatus}</div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-teal-100">
-                        <div className="h-full bg-teal-600 transition-all" style={{ width: `${uploadPct}%` }} />
-                      </div>
-                    </div>
+                  {uploadStatus && (
+                    <div className="text-xs font-medium text-teal-800 dark:text-teal-200">{uploadStatus}</div>
                   )}
                 </div>
               )}
@@ -1064,6 +1121,9 @@ export function AdminDashboard() {
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span className="font-semibold text-slate-900 dark:text-slate-100">{v.title}</span>
+                                  {v.drive_file_id.startsWith('yt:') && (
+                                    <Badge className="bg-rose-100 text-[10px] text-rose-700 hover:bg-rose-100">YouTube</Badge>
+                                  )}
                                   {renderBadge(v.status)}
                                 </div>
                                 <div className="truncate text-xs text-slate-500">
@@ -1075,11 +1135,21 @@ export function AdminDashboard() {
                             </div>
                             <div className="flex flex-wrap gap-1.5">
                               {!isPub ? (
-                                <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setPublishModal({ open: true, videoId: v.id, title: v.title })}>Xuất bản</Button>
+                                <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={async () => {
+                                  if (v.drive_file_id.startsWith('yt:')) {
+                                    await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'published' });
+                                    notify('Đã xuất bản video YouTube!');
+                                    await loadDashboard();
+                                  } else {
+                                    setPublishModal({ open: true, videoId: v.id, title: v.title });
+                                  }
+                                }}>Xuất bản</Button>
                               ) : (
                                 <Button variant="outline" size="sm" onClick={async () => {
                                   let tok = '';
-                                  try { tok = await getDriveAccessToken(); } catch {}
+                                  if (!v.drive_file_id.startsWith('yt:')) {
+                                    try { tok = await getDriveAccessToken(); } catch {}
+                                  }
                                   await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'hidden', driveToken: tok });
                                   await loadDashboard();
                                 }}>Ẩn</Button>
@@ -1105,6 +1175,9 @@ export function AdminDashboard() {
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-semibold text-slate-900 dark:text-slate-100">{v.title}</span>
+                                {v.drive_file_id.startsWith('yt:') && (
+                                  <Badge className="bg-rose-100 text-[10px] text-rose-700 hover:bg-rose-100">YouTube</Badge>
+                                )}
                                 {renderBadge(v.status)}
                               </div>
                               <div className="mt-0.5 text-xs text-slate-500">
@@ -1116,11 +1189,21 @@ export function AdminDashboard() {
                             </div>
                             <div className="flex flex-wrap gap-1.5">
                               {!isPub ? (
-                                <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setPublishModal({ open: true, videoId: v.id, title: v.title })}>Xuất bản</Button>
+                                <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={async () => {
+                                  if (v.drive_file_id.startsWith('yt:')) {
+                                    await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'published' });
+                                    notify('Đã xuất bản video YouTube!');
+                                    await loadDashboard();
+                                  } else {
+                                    setPublishModal({ open: true, videoId: v.id, title: v.title });
+                                  }
+                                }}>Xuất bản</Button>
                               ) : (
                                 <Button variant="outline" size="sm" onClick={async () => {
                                   let tok = '';
-                                  try { tok = await getDriveAccessToken(); } catch {}
+                                  if (!v.drive_file_id.startsWith('yt:')) {
+                                    try { tok = await getDriveAccessToken(); } catch {}
+                                  }
                                   await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'hidden', driveToken: tok });
                                   await loadDashboard();
                                 }}>Ẩn</Button>

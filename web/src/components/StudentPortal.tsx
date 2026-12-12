@@ -208,8 +208,17 @@ export function StudentPortal() {
   }, [rows, selectedCourseId, selectedChapterId, watchFilter, query, watchedIds]);
 
   const currentIdx = currentVideo ? flatVideos.findIndex((v) => v.video_id === currentVideo.video_id) : -1;
+  const isCurrentYouTube = !!currentVideo && currentVideo.drive_file_id.startsWith('yt:');
+  const currentYouTubeId = isCurrentYouTube ? currentVideo!.drive_file_id.slice(3) : '';
   const previewUrl = currentVideo
-    ? `https://drive.google.com/file/d/${encodeURIComponent(currentVideo.drive_file_id)}/preview`
+    ? isCurrentYouTube
+      ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(currentYouTubeId)}?rel=0&modestbranding=1`
+      : `https://drive.google.com/file/d/${encodeURIComponent(currentVideo.drive_file_id)}/preview`
+    : '';
+  const externalVideoUrl = currentVideo
+    ? isCurrentYouTube
+      ? `https://www.youtube.com/watch?v=${encodeURIComponent(currentYouTubeId)}`
+      : `https://drive.google.com/file/d/${encodeURIComponent(currentVideo.drive_file_id)}/view`
     : '';
 
   const courseRows = useMemo(
@@ -492,12 +501,12 @@ export function StudentPortal() {
                   )}
                 </Button>
                 <a
-                  href={`https://drive.google.com/file/d/${encodeURIComponent(currentVideo.drive_file_id)}/view`}
+                  href={externalVideoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   <Button variant="outline" size="sm" className="h-8 text-xs text-teal-700 dark:text-teal-300">
-                    Mở Drive <ExternalLink className="ml-1 h-3 w-3" />
+                    {isCurrentYouTube ? 'Mở YouTube' : 'Mở Drive'} <ExternalLink className="ml-1 h-3 w-3" />
                   </Button>
                 </a>
               </div>

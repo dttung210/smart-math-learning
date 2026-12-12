@@ -747,6 +747,56 @@ app.post('/api/admin/node/delete', async (c) => {
   return jsonRes(c, { ok: true });
 });
 
+function extractYouTubeId(input) {
+  const s = String(input || '').trim();
+  if (!s) return null;
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  const patterns = [
+    /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/,
+    /[?&]v=([A-Za-z0-9_-]{11})/,
+    /\/embed\/([A-Za-z0-9_-]{11})/,
+    /\/shorts\/([A-Za-z0-9_-]{11})/,
+    /\/live\/([A-Za-z0-9_-]{11})/,
+  ];
+  for (const re of patterns) {
+    const m = s.match(re);
+    if (m && m[1]) return m[1];
+  }
+  return null;
+}
+
+app.post('/api/admin/video/add-youtube', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { topicId, url, title, status } = await c.req.json();
+  if (!topicId || !url) return jsonRes(c, { ok: false, error: 'Vui lòng nhập đầy đủ Chủ đề và Link YouTube.' }, 400);
+
+  const ytId = extractYouTubeId(url);
+  if (!ytId) {
+    return jsonRes(c, { ok: false, error: 'Link YouTube không hợp lệ. Vui lòng dán đúng link youtu.be/... hoặc youtube.com/watch?v=...' }, 400);
+  }
+
+  const storedId = `yt:${ytId}`;
+  const cleanTitle = String(title || '').trim().slice(0, 200) || `Video YouTube (${ytId})`;
+  const nextStatus = status === 'draft' || status === 'hidden' ? status : 'published';
+  const verifiedAt = nextStatus === 'published' ? new Date().toISOString() : null;
+
+  const existing = await db.prepare('SELECT id FROM videos WHERE drive_file_id = ?').bind(storedId).first();
+  if (existing) {
+    return jsonRes(c, { ok: false, error: 'Video YouTube này đã có trong hệ thống rồi.' }, 409);
+  }
+
+  const newId = makeId('VID');
+  await db
+    .prepare(
+      'INSERT INTO videos (id, topic_id, title, drive_file_id, sort_order, status, share_verified_at) VALUES (?, ?, ?, ?, 999, ?, ?)'
+    )
+    .bind(newId, String(topicId), cleanTitle, storedId, nextStatus, verifiedAt)
+    .run();
+  await audit(db, sub, 'admin', 'ADD_YOUTUBE_VIDEO', newId, 'OK', ytId);
+  return jsonRes(c, { ok: true, id: newId, youtubeId: ytId, status: nextStatus });
+});
+
 app.post('/api/admin/video/finalize', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
@@ -780,7 +830,14 @@ app.post('/api/admin/video/publish', async (c) => {
   const vid = await db.prepare('SELECT id, drive_file_id FROM videos WHERE id = ?').bind(String(videoId)).first();
   if (!vid) return jsonRes(c, { ok: false, error: 'Không tìm thấy video.' }, 404);
 
+  const isYouTube = String(vid.drive_file_id || '').startsWith('yt:');
+
   if (status === 'published') {
+    if (isYouTube) {
+      await db.prepare("UPDATE videos SET status = 'published', share_verified_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(new Date().toISOString(), vid.id).run();
+      await audit(db, sub, 'admin', 'PUBLISH_VIDEO', vid.id, 'OK', 'youtube');
+      return jsonRes(c, { ok: true, status: 'published' });
+    }
     if (confirmedShareWarning !== true) return jsonRes(c, { ok: false, error: 'Cần xác nhận cảnh báo chia sẻ link.' }, 400);
     if (!driveToken) return jsonRes(c, { ok: false, error: 'Cần quyền Drive tạm thời để bật chia sẻ video.' }, 400);
     const permRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(vid.drive_file_id)}/permissions`, {
@@ -794,7 +851,7 @@ app.post('/api/admin/video/publish', async (c) => {
     return jsonRes(c, { ok: true, status: 'published' });
   }
 
-  if (driveToken) {
+  if (!isYouTube && driveToken) {
     await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(vid.drive_file_id)}/permissions/anyoneWithLink`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${driveToken}` },
