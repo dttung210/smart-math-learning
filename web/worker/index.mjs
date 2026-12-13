@@ -480,6 +480,125 @@ app.post('/api/student/progress', async (c) => {
   return jsonRes(c, { ok: true, videoId, watched: hasWatchedFlag ? body.watched : undefined });
 });
 
+async function isStudentEnrolledForVideo(db, userId, videoId) {
+  const row = await db
+    .prepare(
+      `SELECT v.id, ch.course_id
+       FROM videos v
+       JOIN topics t ON v.topic_id = t.id
+       JOIN lessons l ON t.lesson_id = l.id
+       JOIN chapters ch ON l.chapter_id = ch.id
+       JOIN enrollments e ON e.course_id = ch.course_id
+       WHERE v.id = ? AND v.status = 'published' AND e.user_id = ? AND e.status = 'active'
+       LIMIT 1`
+    )
+    .bind(String(videoId), String(userId))
+    .first();
+  return !!row;
+}
+
+app.get('/api/student/video/:videoId/interactions', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const videoId = String(c.req.param('videoId') || '').trim();
+  if (!videoId || !(await isStudentEnrolledForVideo(db, auth.user.id, videoId))) {
+    return jsonRes(c, { ok: false, error: 'Bạn không có quyền truy cập video này.' }, 403);
+  }
+  const [likeTotal, likedRow, commentsRes] = await db.batch([
+    db.prepare('SELECT COUNT(*) AS cnt FROM video_likes WHERE video_id = ?').bind(videoId),
+    db.prepare('SELECT 1 AS ok FROM video_likes WHERE user_id = ? AND video_id = ?').bind(auth.user.id, videoId),
+    db.prepare('SELECT id, author_role, author_name, author_code, content, created_at FROM video_comments WHERE video_id = ? ORDER BY created_at ASC LIMIT 100').bind(videoId),
+  ]);
+  return jsonRes(c, {
+    ok: true,
+    likeCount: Number(likeTotal.results?.[0]?.cnt || 0),
+    likedByMe: (likedRow.results || []).length > 0,
+    comments: commentsRes.results || [],
+  });
+});
+
+app.post('/api/student/video/:videoId/like', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const videoId = String(c.req.param('videoId') || '').trim();
+  if (!videoId || !(await isStudentEnrolledForVideo(db, auth.user.id, videoId))) {
+    return jsonRes(c, { ok: false, error: 'Bạn không có quyền thao tác trên video này.' }, 403);
+  }
+  const existing = await db.prepare('SELECT 1 AS ok FROM video_likes WHERE user_id = ? AND video_id = ?').bind(auth.user.id, videoId).first();
+  if (existing) {
+    await db.prepare('DELETE FROM video_likes WHERE user_id = ? AND video_id = ?').bind(auth.user.id, videoId).run();
+  } else {
+    await db.prepare('INSERT OR IGNORE INTO video_likes (user_id, video_id) VALUES (?, ?)').bind(auth.user.id, videoId).run();
+  }
+  const total = await db.prepare('SELECT COUNT(*) AS cnt FROM video_likes WHERE video_id = ?').bind(videoId).first();
+  return jsonRes(c, { ok: true, likedByMe: !existing, likeCount: Number(total?.cnt || 0) });
+});
+
+app.post('/api/student/video/:videoId/comments', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const videoId = String(c.req.param('videoId') || '').trim();
+  if (!videoId || !(await isStudentEnrolledForVideo(db, auth.user.id, videoId))) {
+    return jsonRes(c, { ok: false, error: 'Bạn không có quyền bình luận video này.' }, 403);
+  }
+  const body = await c.req.json();
+  const content = String(body.content || '').trim();
+  if (!content) return jsonRes(c, { ok: false, error: 'Vui lòng nhập nội dung bình luận.' }, 400);
+  if (content.length > 500) return jsonRes(c, { ok: false, error: 'Bình luận tối đa 500 ký tự.' }, 400);
+
+  const id = makeId('CMT');
+  await db
+    .prepare("INSERT INTO video_comments (id, video_id, user_id, author_role, author_name, author_code, content) VALUES (?, ?, ?, 'student', ?, ?, ?)")
+    .bind(id, videoId, auth.user.id, auth.user.full_name, auth.user.code, content)
+    .run();
+  return jsonRes(c, {
+    ok: true,
+    comment: {
+      id,
+      author_role: 'student',
+      author_name: auth.user.full_name,
+      author_code: auth.user.code,
+      content,
+      created_at: new Date().toISOString(),
+    },
+  });
+});
+
+app.get('/api/student/questions', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const res = await c.env.DB
+    .prepare('SELECT id, video_id, video_title, question, answer, status, created_at, answered_at FROM student_questions WHERE user_id = ? ORDER BY created_at DESC LIMIT 50')
+    .bind(auth.user.id)
+    .all();
+  return jsonRes(c, { ok: true, questions: res.results || [] });
+});
+
+app.post('/api/student/questions', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const body = await c.req.json();
+  const question = String(body.question || '').trim();
+  if (!question) return jsonRes(c, { ok: false, error: 'Vui lòng nhập câu hỏi của em.' }, 400);
+  if (question.length > 1000) return jsonRes(c, { ok: false, error: 'Câu hỏi tối đa 1000 ký tự.' }, 400);
+
+  const videoId = body.videoId ? String(body.videoId).trim().slice(0, 64) : null;
+  const videoTitle = body.videoTitle ? String(body.videoTitle).trim().slice(0, 200) : null;
+  const id = makeId('QNA');
+  await db
+    .prepare("INSERT INTO student_questions (id, user_id, video_id, video_title, question, status) VALUES (?, ?, ?, ?, ?, 'pending')")
+    .bind(id, auth.user.id, videoId || null, videoTitle || null, question)
+    .run();
+  return jsonRes(c, {
+    ok: true,
+    question: { id, video_id: videoId, video_title: videoTitle, question, answer: null, status: 'pending', created_at: new Date().toISOString(), answered_at: null },
+  });
+});
+
 // ================= ADMIN AUTH =================
 
 app.post('/api/admin/login', async (c) => {
@@ -534,7 +653,7 @@ app.use('/api/admin/*', async (c, next) => {
 app.get('/api/admin/dashboard', async (c) => {
   const db = c.env.DB;
   const nowSec = Math.floor(Date.now() / 1000);
-  const [courses, chapters, lessons, topics, videos, users, enrollments, activeSessions, progressCounts, settings, audits] = await db.batch([
+  const [courses, chapters, lessons, topics, videos, users, enrollments, activeSessions, progressCounts, likeCountsRes, commentCountsRes, questionsRes, settings, audits] = await db.batch([
     db.prepare('SELECT * FROM courses ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM chapters ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM lessons ORDER BY sort_order, updated_at'),
@@ -544,6 +663,13 @@ app.get('/api/admin/dashboard', async (c) => {
     db.prepare("SELECT user_id, course_id FROM enrollments WHERE status = 'active'"),
     db.prepare("SELECT user_id, COUNT(*) AS cnt FROM sessions WHERE role = 'student' AND revoked_at IS NULL AND expires_at > ? GROUP BY user_id").bind(nowSec),
     db.prepare('SELECT user_id, COUNT(*) AS cnt FROM video_progress WHERE watched = 1 GROUP BY user_id'),
+    db.prepare('SELECT video_id, COUNT(*) AS cnt FROM video_likes GROUP BY video_id'),
+    db.prepare('SELECT video_id, COUNT(*) AS cnt FROM video_comments GROUP BY video_id'),
+    db.prepare(`SELECT q.id, q.user_id, u.code AS student_code, u.full_name AS student_name, q.video_id, q.video_title, q.question, q.answer, q.status, q.created_at, q.answered_at
+                FROM student_questions q
+                JOIN users u ON q.user_id = u.id
+                ORDER BY CASE WHEN q.status = 'pending' THEN 0 ELSE 1 END, q.created_at DESC
+                LIMIT 100`),
     db.prepare('SELECT key, value FROM settings'),
     db.prepare('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 25'),
   ]);
@@ -581,6 +707,11 @@ app.get('/api/admin/dashboard', async (c) => {
     };
   });
 
+  const likeCounts = Object.fromEntries((likeCountsRes.results || []).map((r) => [r.video_id, Number(r.cnt || 0)]));
+  const commentCounts = Object.fromEntries((commentCountsRes.results || []).map((r) => [r.video_id, Number(r.cnt || 0)]));
+  const questions = questionsRes.results || [];
+  const pendingQuestionsCount = questions.filter((q) => q.status === 'pending').length;
+
   return jsonRes(c, {
     ok: true,
     ownerEmail: c.env.OWNER_EMAIL,
@@ -592,9 +723,103 @@ app.get('/api/admin/dashboard', async (c) => {
       topics: topics.results || [],
       videos: videos.results || [],
     },
+    likeCounts,
+    commentCounts,
+    questions,
+    pendingQuestionsCount,
     students,
     audits: audits.results || [],
   });
+});
+
+app.post('/api/admin/course/create-custom', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const body = await c.req.json();
+  const title = String(body.title || '').trim().slice(0, 120);
+  const mode = body.mode === 'structured' ? 'structured' : 'flat';
+  if (!title) return jsonRes(c, { ok: false, error: 'Vui lòng nhập tên lớp học mới.' }, 400);
+
+  const rand = crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
+  const courseId = mode === 'flat' ? `CRS_NC_${rand}` : `CRS_${rand}`;
+  const sortRes = await db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS mx FROM courses').first();
+  const nextSort = Number(sortRes?.mx || 0) + 1;
+
+  if (mode === 'flat') {
+    const chId = `CHP_NC_${rand}_ROOT`;
+    const lsId = `LSN_NC_${rand}_ROOT`;
+    await db.batch([
+      db.prepare("INSERT INTO courses (id, title, sort_order, status) VALUES (?, ?, ?, 'published')").bind(courseId, title, nextSort),
+      db.prepare("INSERT INTO chapters (id, course_id, title, sort_order, status) VALUES (?, ?, 'Chuyên đề riêng', 1, 'published')").bind(chId, courseId),
+      db.prepare("INSERT INTO lessons (id, chapter_id, title, sort_order, status) VALUES (?, ?, 'Chuyên đề riêng', 1, 'published')").bind(lsId, chId),
+    ]);
+    await audit(db, sub, 'admin', 'CREATE_CUSTOM_COURSE_FLAT', courseId, 'OK', title);
+    return jsonRes(c, { ok: true, id: courseId, mode, rootChapterId: chId, rootLessonId: lsId });
+  }
+
+  await db.prepare("INSERT INTO courses (id, title, sort_order, status) VALUES (?, ?, ?, 'published')").bind(courseId, title, nextSort).run();
+  await audit(db, sub, 'admin', 'CREATE_CUSTOM_COURSE_STRUCTURED', courseId, 'OK', title);
+  return jsonRes(c, { ok: true, id: courseId, mode });
+});
+
+app.get('/api/admin/video/:videoId/comments', async (c) => {
+  const videoId = String(c.req.param('videoId') || '').trim();
+  const res = await c.env.DB
+    .prepare('SELECT id, author_role, author_name, author_code, content, created_at FROM video_comments WHERE video_id = ? ORDER BY created_at ASC LIMIT 200')
+    .bind(videoId)
+    .all();
+  return jsonRes(c, { ok: true, comments: res.results || [] });
+});
+
+app.post('/api/admin/video/:videoId/comments', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const videoId = String(c.req.param('videoId') || '').trim();
+  const body = await c.req.json();
+  const content = String(body.content || '').trim();
+  if (!content || content.length > 500) return jsonRes(c, { ok: false, error: 'Nội dung bình luận từ 1 đến 500 ký tự.' }, 400);
+  const id = makeId('CMT');
+  await db
+    .prepare("INSERT INTO video_comments (id, video_id, user_id, author_role, author_name, author_code, content) VALUES (?, ?, ?, 'admin', 'Giáo viên', 'GV', ?)")
+    .bind(id, videoId, sub, content)
+    .run();
+  await audit(db, sub, 'admin', 'ADMIN_COMMENT', videoId);
+  return jsonRes(c, { ok: true, comment: { id, author_role: 'admin', author_name: 'Giáo viên', author_code: 'GV', content, created_at: new Date().toISOString() } });
+});
+
+app.post('/api/admin/comments/delete', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { commentId } = await c.req.json();
+  if (!commentId) return jsonRes(c, { ok: false, error: 'Thiếu ID bình luận.' }, 400);
+  await db.prepare('DELETE FROM video_comments WHERE id = ?').bind(String(commentId)).run();
+  await audit(db, sub, 'admin', 'DELETE_COMMENT', String(commentId));
+  return jsonRes(c, { ok: true });
+});
+
+app.post('/api/admin/questions/answer', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { questionId, answer } = await c.req.json();
+  const cleanAns = String(answer || '').trim();
+  if (!questionId || !cleanAns) return jsonRes(c, { ok: false, error: 'Vui lòng nhập nội dung trả lời.' }, 400);
+  if (cleanAns.length > 2000) return jsonRes(c, { ok: false, error: 'Nội dung trả lời tối đa 2000 ký tự.' }, 400);
+  await db
+    .prepare("UPDATE student_questions SET answer = ?, status = 'answered', answered_at = CURRENT_TIMESTAMP WHERE id = ?")
+    .bind(cleanAns, String(questionId))
+    .run();
+  await audit(db, sub, 'admin', 'ANSWER_QUESTION', String(questionId));
+  return jsonRes(c, { ok: true });
+});
+
+app.post('/api/admin/questions/delete', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { questionId } = await c.req.json();
+  if (!questionId) return jsonRes(c, { ok: false, error: 'Thiếu ID câu hỏi.' }, 400);
+  await db.prepare('DELETE FROM student_questions WHERE id = ?').bind(String(questionId)).run();
+  await audit(db, sub, 'admin', 'DELETE_QUESTION', String(questionId));
+  return jsonRes(c, { ok: true });
 });
 
 // --- Content CRUD ---

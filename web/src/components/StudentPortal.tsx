@@ -11,22 +11,27 @@ import {
   EyeOff,
   FolderOpen,
   GraduationCap,
+  Heart,
   History,
   KeyRound,
   Loader2,
   LogOut,
   Maximize2,
+  MessageCircleQuestion,
+  MessageSquare,
   Minimize2,
   PlayCircle,
   Search,
+  Send,
   X,
 } from 'lucide-react';
-import { apiRequest, PublicCatalogRow } from '@/lib/api';
+import { apiRequest, PublicCatalogRow, StudentQuestion, VideoComment } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { MathFormula } from '@/components/MathText';
 import { cn } from '@/lib/utils';
 
@@ -59,6 +64,102 @@ export function StudentPortal() {
   const [watchedIds, setWatchedIds] = useState<string[]>([]);
   const [syncingProgress, setSyncingProgress] = useState(false);
   const [expandedChapters, setExpandedChapters] = useState<Record<string, boolean>>({});
+
+  // Likes & Comments state
+  const [likeCount, setLikeCount] = useState(0);
+  const [likedByMe, setLikedByMe] = useState(false);
+  const [likeBusy, setLikeBusy] = useState(false);
+  const [comments, setComments] = useState<VideoComment[]>([]);
+  const [commentInput, setCommentInput] = useState('');
+  const [commentBusy, setCommentBusy] = useState(false);
+
+  // Private 1-on-1 Q&A state
+  const [qaOpen, setQaOpen] = useState(false);
+  const [questions, setQuestions] = useState<StudentQuestion[]>([]);
+  const [questionInput, setQuestionInput] = useState('');
+  const [questionBusy, setQuestionBusy] = useState(false);
+  const [qaFeedback, setQaFeedback] = useState('');
+
+  useEffect(() => {
+    if (!student || !currentVideo) {
+      setLikeCount(0);
+      setLikedByMe(false);
+      setComments([]);
+      return;
+    }
+    let alive = true;
+    apiRequest<{ ok: true; likeCount: number; likedByMe: boolean; comments: VideoComment[] }>(
+      `/api/student/video/${encodeURIComponent(currentVideo.video_id)}/interactions`,
+      'GET'
+    )
+      .then((res) => {
+        if (!alive) return;
+        setLikeCount(res.likeCount || 0);
+        setLikedByMe(!!res.likedByMe);
+        setComments(Array.isArray(res.comments) ? res.comments : []);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [student, currentVideo?.video_id]);
+
+  async function loadMyQuestions() {
+    const res = await apiRequest<{ ok: true; questions: StudentQuestion[] }>('/api/student/questions', 'GET');
+    setQuestions(Array.isArray(res.questions) ? res.questions : []);
+  }
+
+  async function handleToggleLike() {
+    if (!currentVideo || likeBusy) return;
+    setLikeBusy(true);
+    try {
+      const res = await apiRequest<{ ok: true; likedByMe: boolean; likeCount: number }>(
+        `/api/student/video/${encodeURIComponent(currentVideo.video_id)}/like`,
+        'POST',
+        {}
+      );
+      setLikedByMe(res.likedByMe);
+      setLikeCount(res.likeCount);
+    } catch {}
+    setLikeBusy(false);
+  }
+
+  async function handleSendComment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!currentVideo || !commentInput.trim() || commentBusy) return;
+    setCommentBusy(true);
+    try {
+      const res = await apiRequest<{ ok: true; comment: VideoComment }>(
+        `/api/student/video/${encodeURIComponent(currentVideo.video_id)}/comments`,
+        'POST',
+        { content: commentInput.trim() }
+      );
+      setComments((prev) => [...prev, res.comment]);
+      setCommentInput('');
+    } catch {}
+    setCommentBusy(false);
+  }
+
+  async function handleSendQuestion(e: React.FormEvent) {
+    e.preventDefault();
+    if (!questionInput.trim() || questionBusy) return;
+    setQuestionBusy(true);
+    setQaFeedback('');
+    try {
+      const res = await apiRequest<{ ok: true; question: StudentQuestion }>('/api/student/questions', 'POST', {
+        question: questionInput.trim(),
+        videoId: currentVideo?.video_id || null,
+        videoTitle: currentVideo?.video_title || null,
+      });
+      setQuestions((prev) => [res.question, ...prev]);
+      setQuestionInput('');
+      setQaFeedback('Đã gửi câu hỏi tới thầy! Thầy trả lời sẽ hiện ngay tại đây.');
+    } catch (err: any) {
+      setQaFeedback(err.message || 'Gửi câu hỏi thất bại.');
+    } finally {
+      setQuestionBusy(false);
+    }
+  }
 
   async function loadStudentCatalog() {
     const res = await apiRequest<{
@@ -364,6 +465,17 @@ export function StudentPortal() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              className="bg-amber-500 font-semibold text-white hover:bg-amber-600"
+              onClick={() => {
+                setQaOpen(true);
+                setQaFeedback('');
+                loadMyQuestions().catch(() => {});
+              }}
+            >
+              <MessageCircleQuestion className="mr-1.5 h-4 w-4" /> Hỏi giáo viên
+            </Button>
             {resumeRow && currentVideo?.video_id !== resumeRow.video_id && (
               <Button
                 variant="outline"
@@ -465,6 +577,21 @@ export function StudentPortal() {
                 <Button
                   variant="outline"
                   size="sm"
+                  disabled={likeBusy}
+                  className={cn(
+                    'h-8 text-xs tabular-nums',
+                    likedByMe
+                      ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
+                      : 'border-slate-200 text-slate-600 hover:border-rose-300 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300'
+                  )}
+                  onClick={handleToggleLike}
+                >
+                  <Heart className={cn('mr-1 h-3.5 w-3.5', likedByMe ? 'fill-rose-500 text-rose-500' : '')} />
+                  {likeCount > 0 ? likeCount : 'Thích'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   disabled={syncingProgress}
                   className={cn(
                     'h-8 text-xs',
@@ -535,6 +662,64 @@ export function StudentPortal() {
               <p className="text-sm text-slate-500">Chưa có video được chọn.</p>
             )}
           </CardContent>
+
+          {/* Comments Section directly under the video info */}
+          {currentVideo && (
+            <div className="border-t border-[#DCE7E5] p-4 dark:border-[#163838] sm:p-5">
+              <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+                <MessageSquare className="h-4 w-4 text-teal-600" />
+                Bình luận của lớp ({comments.length})
+              </div>
+              <form onSubmit={handleSendComment} className="mb-4 flex gap-2">
+                <Input
+                  placeholder="Viết bình luận hoặc nhận xét về bài giảng..."
+                  value={commentInput}
+                  onChange={(e) => setCommentInput(e.target.value)}
+                  maxLength={500}
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="shrink-0 bg-teal-600 text-white hover:bg-teal-700"
+                  disabled={commentBusy || !commentInput.trim()}
+                >
+                  <Send className="mr-1 h-3.5 w-3.5" /> Gửi
+                </Button>
+              </form>
+              {comments.length === 0 ? (
+                <p className="text-xs text-slate-400">Chưa có bình luận nào. Hãy là người đầu tiên chia sẻ!</p>
+              ) : (
+                <div className="max-h-60 space-y-2.5 overflow-y-auto pr-1">
+                  {comments.map((cm) => (
+                    <div
+                      key={cm.id}
+                      className={cn(
+                        'rounded-xl border p-3 text-sm',
+                        cm.author_role === 'admin'
+                          ? 'border-teal-200 bg-teal-50/60 dark:border-teal-800 dark:bg-teal-950/40'
+                          : 'border-[#DCE7E5] bg-[#F4F7F6]/60 dark:border-[#163838] dark:bg-[#071314]/60'
+                      )}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
+                          <span>{cm.author_name}</span>
+                          {cm.author_role === 'admin' ? (
+                            <Badge className="bg-teal-600 text-[10px] text-white hover:bg-teal-600">Giáo viên</Badge>
+                          ) : cm.author_code ? (
+                            <span className="font-mono text-[10px] text-slate-400">{cm.author_code}</span>
+                          ) : null}
+                        </div>
+                        <span className="text-[11px] text-slate-400">{(cm.created_at || '').slice(0, 16).replace('T', ' ')}</span>
+                      </div>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-700 dark:text-slate-200">
+                        {cm.content}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </Card>
 
         <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
@@ -747,6 +932,79 @@ export function StudentPortal() {
           </CardContent>
         </Card>
       </div>
+
+      {/* PRIVATE 1-ON-1 Q&A DIALOG */}
+      <Dialog open={qaOpen} onOpenChange={setQaOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MessageCircleQuestion className="h-5 w-5 text-amber-500" />
+              Hỏi đáp riêng với Giáo viên
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-xs text-slate-500">
+            Câu hỏi và câu trả lời hoàn toàn <b>riêng tư 1–1</b> giữa em và giáo viên (bạn khác không thấy).
+          </p>
+          <form onSubmit={handleSendQuestion} className="space-y-2.5">
+            {currentVideo && (
+              <div className="rounded-lg bg-teal-50 px-3 py-1.5 text-xs text-teal-800 dark:bg-teal-950/60 dark:text-teal-200">
+                Đang hỏi về video: <b>{currentVideo.video_title}</b>
+              </div>
+            )}
+            <textarea
+              rows={3}
+              className="w-full rounded-lg border border-[#DCE7E5] bg-white p-2.5 text-sm focus:border-teal-500 dark:border-[#163838] dark:bg-[#071314]"
+              placeholder="Em đang chưa hiểu chỗ nào? Gõ câu hỏi gửi thầy tại đây..."
+              value={questionInput}
+              onChange={(e) => setQuestionInput(e.target.value)}
+              maxLength={1000}
+            />
+            {qaFeedback && <div className="text-xs font-medium text-teal-700 dark:text-teal-300">{qaFeedback}</div>}
+            <Button
+              type="submit"
+              size="sm"
+              className="bg-teal-600 text-white hover:bg-teal-700"
+              disabled={questionBusy || !questionInput.trim()}
+            >
+              {questionBusy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-3.5 w-3.5" />}
+              Gửi câu hỏi cho thầy
+            </Button>
+          </form>
+
+          <div className="max-h-64 space-y-2.5 overflow-y-auto border-t pt-3">
+            <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              Lịch sử hỏi đáp của em ({questions.length})
+            </div>
+            {questions.length === 0 ? (
+              <p className="py-3 text-center text-xs text-slate-400">Em chưa gửi câu hỏi nào.</p>
+            ) : (
+              questions.map((q) => (
+                <div key={q.id} className="space-y-1.5 rounded-xl border border-[#DCE7E5] bg-[#F4F7F6]/60 p-3 text-sm dark:border-[#163838] dark:bg-[#071314]/60">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <span>{(q.created_at || '').slice(0, 16).replace('T', ' ')}</span>
+                    {q.status === 'answered' ? (
+                      <Badge className="bg-emerald-100 text-[10px] text-emerald-800 hover:bg-emerald-100">Thầy đã trả lời</Badge>
+                    ) : (
+                      <Badge className="bg-amber-100 text-[10px] text-amber-800 hover:bg-amber-100">Đang chờ thầy trả lời</Badge>
+                    )}
+                  </div>
+                  {q.video_title && <div className="text-xs font-medium text-teal-700 dark:text-teal-300">Video: {q.video_title}</div>}
+                  <p className="whitespace-pre-wrap break-words text-slate-800 dark:text-slate-100">{q.question}</p>
+                  {q.answer && (
+                    <div className="rounded-lg border border-teal-200 bg-teal-50/80 p-2.5 text-sm text-teal-950 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-100">
+                      <div className="mb-0.5 text-[11px] font-bold text-teal-700 dark:text-teal-300">Trả lời của Giáo viên:</div>
+                      <p className="whitespace-pre-wrap break-words">{q.answer}</p>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setQaOpen(false)}>Đóng</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

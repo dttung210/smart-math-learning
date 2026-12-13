@@ -12,12 +12,16 @@ import {
   Download,
   FileVideo,
   FolderOpen,
+  Heart,
   Layers,
   Library,
   Loader2,
   LogOut,
+  MessageCircleQuestion,
+  MessageSquare,
   Plus,
   RefreshCw,
+  Send,
   ShieldCheck,
   Trash2,
   Upload,
@@ -31,6 +35,7 @@ import {
   apiRequest,
   IssuedCredential,
   StudentRecord,
+  VideoComment,
 } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -79,7 +84,27 @@ export function AdminDashboard() {
   const [selTopic, setSelTopic] = useState('');
   const [videoQuery, setVideoQuery] = useState('');
   const [showTreeManager, setShowTreeManager] = useState(false);
-  const [activeSection, setActiveSection] = useState<'content' | 'students' | 'backups' | 'system'>('content');
+  const [activeSection, setActiveSection] = useState<'content' | 'qa' | 'students' | 'backups' | 'system'>('content');
+
+  // Custom Course modal (+ Thêm lớp)
+  const [customCourseModal, setCustomCourseModal] = useState<{ open: boolean; title: string; mode: 'flat' | 'structured' }>({
+    open: false,
+    title: '',
+    mode: 'flat',
+  });
+  const [creatingCourse, setCreatingCourse] = useState(false);
+
+  // Video Comments moderation modal
+  const [commentModal, setCommentModal] = useState<{ open: boolean; videoId: string; title: string; comments: VideoComment[]; reply: string }>({
+    open: false,
+    videoId: '',
+    title: '',
+    comments: [],
+    reply: '',
+  });
+
+  // Q&A reply drafts
+  const [answerDrafts, setAnswerDrafts] = useState<Record<string, string>>({});
 
   const [toast, setToast] = useState('');
   const notify = (msg: string) => {
@@ -688,6 +713,23 @@ export function AdminDashboard() {
 
   const publishedVideosCount = data.catalog.videos.filter((v) => v.status === 'published').length;
   const activeStudentsCount = data.students.filter((s) => s.status !== 'locked').length;
+  const likeCounts = data.likeCounts || {};
+  const commentCounts = data.commentCounts || {};
+  const questionsList = data.questions || [];
+  const pendingQuestionsCount = data.pendingQuestionsCount ?? questionsList.filter((q) => q.status === 'pending').length;
+
+  async function openCommentsModal(videoId: string, title: string) {
+    setCommentModal({ open: true, videoId, title, comments: [], reply: '' });
+    try {
+      const res = await apiRequest<{ ok: true; comments: VideoComment[] }>(
+        `/api/admin/video/${encodeURIComponent(videoId)}/comments`,
+        'GET'
+      );
+      setCommentModal((s) => (s.videoId === videoId ? { ...s, comments: res.comments || [] } : s));
+    } catch (err: any) {
+      notify(`Lỗi tải bình luận: ${err.message}`);
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -780,6 +822,7 @@ export function AdminDashboard() {
             {(
               [
                 { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length },
+                { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
                 { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length },
                 { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup },
                 { id: 'system', label: 'Hệ thống', icon: ShieldCheck },
@@ -787,6 +830,7 @@ export function AdminDashboard() {
             ).map((item) => {
               const Icon = item.icon;
               const isAct = activeSection === item.id;
+              const isAlert = 'highlight' in item && item.highlight;
               return (
                 <button
                   key={item.id}
@@ -809,6 +853,8 @@ export function AdminDashboard() {
                         'rounded-full px-2 py-0.5 text-[11px] tabular-nums',
                         isAct
                           ? 'bg-white/20 text-white'
+                          : isAlert
+                          ? 'bg-rose-500 font-bold text-white'
                           : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                       )}
                     >
@@ -887,14 +933,23 @@ export function AdminDashboard() {
                   })}
                 </div>
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs"
-                  onClick={() => setShowTreeManager((v) => !v)}
-                >
-                  {showTreeManager ? 'Ẩn quản lý danh mục' : 'Quản lý lớp / chương / bài'}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    size="sm"
+                    className="bg-teal-600 text-xs font-semibold text-white hover:bg-teal-700"
+                    onClick={() => setCustomCourseModal({ open: true, title: '', mode: 'flat' })}
+                  >
+                    <Plus className="mr-1 h-3.5 w-3.5" /> Thêm lớp
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs"
+                    onClick={() => setShowTreeManager((v) => !v)}
+                  >
+                    {showTreeManager ? 'Ẩn quản lý danh mục' : 'Quản lý lớp / chương / bài'}
+                  </Button>
+                </div>
               </div>
 
               {/* 2. COMPACT FILTER BAR: (hidden Chương/Bài for Advanced courses!) */}
@@ -1134,6 +1189,12 @@ export function AdminDashboard() {
                               </div>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
+                              <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs tabular-nums" title="Lượt thích">
+                                <Heart className="h-3.5 w-3.5 text-rose-500" /> {likeCounts[v.id] || 0}
+                              </Button>
+                              <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs tabular-nums" onClick={() => openCommentsModal(v.id, v.title)}>
+                                <MessageSquare className="h-3.5 w-3.5 text-teal-600" /> {commentCounts[v.id] || 0}
+                              </Button>
                               {!isPub ? (
                                 <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={async () => {
                                   if (v.drive_file_id.startsWith('yt:')) {
@@ -1188,6 +1249,12 @@ export function AdminDashboard() {
                               </div>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
+                              <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs tabular-nums" title="Lượt thích">
+                                <Heart className="h-3.5 w-3.5 text-rose-500" /> {likeCounts[v.id] || 0}
+                              </Button>
+                              <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs tabular-nums" onClick={() => openCommentsModal(v.id, v.title)}>
+                                <MessageSquare className="h-3.5 w-3.5 text-teal-600" /> {commentCounts[v.id] || 0}
+                              </Button>
                               {!isPub ? (
                                 <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={async () => {
                                   if (v.drive_file_id.startsWith('yt:')) {
@@ -1296,6 +1363,104 @@ export function AdminDashboard() {
             </div>
           )}
 
+
+        {/* SECTION 1.5: HỎI ĐÁP HỌC SINH (1-1 Q&A INBOX) */}
+        {activeSection === 'qa' && (
+          <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <MessageCircleQuestion className="h-5 w-5 text-amber-500" />
+                Hỏi đáp từ học sinh ({questionsList.length})
+                {pendingQuestionsCount > 0 && (
+                  <Badge className="bg-rose-500 text-white hover:bg-rose-500">{pendingQuestionsCount} chưa trả lời</Badge>
+                )}
+              </CardTitle>
+              <Button variant="outline" size="sm" onClick={() => loadDashboard()}>
+                <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Cập nhật câu hỏi
+              </Button>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {questionsList.length === 0 ? (
+                <div className="rounded-xl border border-dashed py-10 text-center text-sm text-slate-500">
+                  Chưa có học sinh nào gửi câu hỏi.
+                </div>
+              ) : (
+                questionsList.map((q) => (
+                  <div
+                    key={q.id}
+                    className={cn(
+                      'space-y-2.5 rounded-xl border p-4',
+                      q.status === 'pending'
+                        ? 'border-amber-300 bg-amber-50/40 dark:border-amber-800 dark:bg-amber-950/20'
+                        : 'border-[#DCE7E5] bg-white dark:border-[#163838] dark:bg-[#071314]'
+                    )}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                        <span>{q.student_name || 'Học sinh'}</span>
+                        {q.student_code && <Badge variant="secondary" className="font-mono text-xs">{q.student_code}</Badge>}
+                        {q.status === 'pending' ? (
+                          <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">Chờ trả lời</Badge>
+                        ) : (
+                          <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">Đã trả lời</Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-slate-400">
+                        <span>{(q.created_at || '').slice(0, 16).replace('T', ' ')}</span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-2 text-rose-600"
+                          onClick={async () => {
+                            if (!confirm('Xóa câu hỏi này?')) return;
+                            await apiRequest('/api/admin/questions/delete', 'POST', { questionId: q.id });
+                            await loadDashboard();
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+                    {q.video_title && (
+                      <div className="text-xs font-medium text-teal-700 dark:text-teal-300">Video: {q.video_title}</div>
+                    )}
+                    <p className="whitespace-pre-wrap break-words rounded-lg bg-white/80 p-2.5 text-sm text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+                      {q.question}
+                    </p>
+                    {q.answer && (
+                      <div className="rounded-lg border border-teal-200 bg-teal-50/70 p-2.5 text-sm text-teal-950 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-100">
+                        <div className="text-[11px] font-bold text-teal-700 dark:text-teal-300">Câu trả lời của thầy:</div>
+                        <p className="mt-0.5 whitespace-pre-wrap break-words">{q.answer}</p>
+                      </div>
+                    )}
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <Input
+                        placeholder={q.answer ? 'Nhập nội dung để sửa câu trả lời...' : 'Nhập câu trả lời gửi trực tiếp cho học sinh...'}
+                        value={answerDrafts[q.id] ?? ''}
+                        onChange={(e) => setAnswerDrafts((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                      />
+                      <Button
+                        size="sm"
+                        className="shrink-0 bg-teal-600 text-white hover:bg-teal-700"
+                        disabled={!(answerDrafts[q.id] || '').trim()}
+                        onClick={async () => {
+                          const ans = (answerDrafts[q.id] || '').trim();
+                          if (!ans) return;
+                          await apiRequest('/api/admin/questions/answer', 'POST', { questionId: q.id, answer: ans });
+                          setAnswerDrafts((prev) => ({ ...prev, [q.id]: '' }));
+                          notify('Đã gửi câu trả lời cho học sinh!');
+                          await loadDashboard();
+                        }}
+                      >
+                        <Send className="mr-1.5 h-3.5 w-3.5" /> Gửi trả lời
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* SECTION 2: HỌC SINH */}
         {activeSection === 'students' && (
@@ -1554,6 +1719,146 @@ export function AdminDashboard() {
       </div>
 
       {/* MODALS */}
+      <Dialog open={customCourseModal.open} onOpenChange={(o) => setCustomCourseModal((s) => ({ ...s, open: o }))}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Thêm lớp học / nhóm chủ đề riêng</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label htmlFor="customCourseTitle">Tên lớp mới *</Label>
+              <Input
+                id="customCourseTitle"
+                placeholder="VD: Ôn thi vào 10, Bồi dưỡng HSG, Toán 6 Chuyên đề..."
+                value={customCourseModal.title}
+                onChange={(e) => setCustomCourseModal((s) => ({ ...s, title: e.target.value }))}
+                className="mt-1"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Kiểu sắp xếp bài giảng</Label>
+              <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-teal-200 bg-teal-50/40 p-3 text-sm">
+                <input
+                  type="radio"
+                  checked={customCourseModal.mode === 'flat'}
+                  onChange={() => setCustomCourseModal((s) => ({ ...s, mode: 'flat' }))}
+                  className="mt-0.5"
+                />
+                <span>
+                  <b>Chỉ cần Chủ đề &amp; Video (Khuyên dùng)</b>
+                  <span className="block text-xs text-slate-500">Không cần Chương/Bài, bấm vào lớp là nhập tên Chủ đề và dán link YouTube ngay.</span>
+                </span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 p-3 text-sm">
+                <input
+                  type="radio"
+                  checked={customCourseModal.mode === 'structured'}
+                  onChange={() => setCustomCourseModal((s) => ({ ...s, mode: 'structured' }))}
+                  className="mt-0.5"
+                />
+                <span>
+                  <b>Đầy đủ Chương → Bài học → Chủ đề</b>
+                  <span className="block text-xs text-slate-500">Giống cấu trúc sách giáo khoa Toán 6, 7, 8, 9 – KNTT.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCustomCourseModal((s) => ({ ...s, open: false }))}>Hủy</Button>
+            <Button
+              className="bg-teal-600 text-white hover:bg-teal-700"
+              disabled={creatingCourse || !customCourseModal.title.trim()}
+              onClick={async () => {
+                setCreatingCourse(true);
+                try {
+                  const res = await apiRequest<{ ok: true; id: string; mode: 'flat' | 'structured'; rootChapterId?: string; rootLessonId?: string }>(
+                    '/api/admin/course/create-custom',
+                    'POST',
+                    { title: customCourseModal.title.trim(), mode: customCourseModal.mode }
+                  );
+                  setCustomCourseModal({ open: false, title: '', mode: 'flat' });
+                  setSelCourse(res.id);
+                  setSelTopic('');
+                  if (res.mode === 'flat') {
+                    setSelChapter(res.rootChapterId || '');
+                    setSelLesson(res.rootLessonId || '');
+                  } else {
+                    setSelChapter('');
+                    setSelLesson('');
+                  }
+                  notify('Đã tạo lớp học mới!');
+                  await loadDashboard();
+                } catch (err: any) {
+                  notify(`Lỗi: ${err.message}`);
+                } finally {
+                  setCreatingCourse(false);
+                }
+              }}
+            >
+              {creatingCourse ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
+              Tạo lớp học
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={commentModal.open} onOpenChange={(o) => setCommentModal((s) => ({ ...s, open: o }))}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>Bình luận video: {commentModal.title}</DialogTitle></DialogHeader>
+          <div className="max-h-72 space-y-2 overflow-y-auto">
+            {commentModal.comments.length === 0 ? (
+              <p className="py-4 text-center text-xs text-slate-400">Chưa có bình luận nào cho video này.</p>
+            ) : (
+              commentModal.comments.map((cm) => (
+                <div key={cm.id} className="rounded-lg border border-[#DCE7E5] bg-[#F4F7F6]/60 p-2.5 text-sm">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-1.5 font-semibold">
+                      <span>{cm.author_name}</span>
+                      {cm.author_role === 'admin' && <Badge className="bg-teal-600 text-[10px] text-white">Giáo viên</Badge>}
+                      {cm.author_code && cm.author_role !== 'admin' && <span className="font-mono text-slate-400">{cm.author_code}</span>}
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-6 px-1.5 text-rose-600"
+                      onClick={async () => {
+                        await apiRequest('/api/admin/comments/delete', 'POST', { commentId: cm.id });
+                        setCommentModal((s) => ({ ...s, comments: s.comments.filter((x) => x.id !== cm.id) }));
+                        await loadDashboard();
+                      }}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm">{cm.content}</p>
+                </div>
+              ))
+            )}
+          </div>
+          <div className="flex gap-2 border-t pt-3">
+            <Input
+              placeholder="Gửi bình luận dưới tên Giáo viên..."
+              value={commentModal.reply}
+              onChange={(e) => setCommentModal((s) => ({ ...s, reply: e.target.value }))}
+            />
+            <Button
+              size="sm"
+              className="bg-teal-600 text-white hover:bg-teal-700"
+              disabled={!commentModal.reply.trim()}
+              onClick={async () => {
+                const txt = commentModal.reply.trim();
+                const res = await apiRequest<{ ok: true; comment: VideoComment }>(
+                  `/api/admin/video/${encodeURIComponent(commentModal.videoId)}/comments`,
+                  'POST',
+                  { content: txt }
+                );
+                setCommentModal((s) => ({ ...s, reply: '', comments: [...s.comments, res.comment] }));
+                await loadDashboard();
+              }}
+            >
+              <Send className="mr-1 h-3.5 w-3.5" /> Gửi
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog open={nodeModal.open} onOpenChange={(o) => setNodeModal((s) => ({ ...s, open: o }))}>
         <DialogContent>
           <DialogHeader><DialogTitle>{nodeModal.id ? 'Sửa học liệu' : 'Thêm học liệu mới'}</DialogTitle></DialogHeader>

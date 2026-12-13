@@ -61,6 +61,29 @@ export interface IssuedCredential {
   oneTimeSecret: string;
 }
 
+export interface VideoComment {
+  id: string;
+  author_role: 'student' | 'admin';
+  author_name: string;
+  author_code: string | null;
+  content: string;
+  created_at: string;
+}
+
+export interface StudentQuestion {
+  id: string;
+  user_id?: string;
+  student_code?: string;
+  student_name?: string;
+  video_id: string | null;
+  video_title: string | null;
+  question: string;
+  answer: string | null;
+  status: 'pending' | 'answered';
+  created_at: string;
+  answered_at: string | null;
+}
+
 export interface AdminDashboardData {
   ok: true;
   ownerEmail: string;
@@ -72,6 +95,10 @@ export interface AdminDashboardData {
     topics: AdminNode[];
     videos: AdminVideo[];
   };
+  likeCounts?: Record<string, number>;
+  commentCounts?: Record<string, number>;
+  questions?: StudentQuestion[];
+  pendingQuestionsCount?: number;
   students: StudentRecord[];
   audits: Array<{
     id: string;
