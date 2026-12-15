@@ -125,6 +125,7 @@ export function StudentPortal() {
   const [zoomInfographic, setZoomInfographic] = useState<LessonInfographic | null>(null);
   const [zoomPct, setZoomPct] = useState(100);
   const [inlineZoomPct, setInlineZoomPct] = useState(100);
+  const [rightTab, setRightTab] = useState<'catalog' | 'infographic'>('catalog');
   const [studentView, setStudentView] = useState<'library' | 'classroom'>('library');
   const [courseFilter, setCourseFilter] = useState<'all' | 'basic' | 'advanced' | 'in_progress'>('all');
   const [courseQuery, setCourseQuery] = useState('');
@@ -821,7 +822,11 @@ export function StudentPortal() {
       <div
         className={cn(
           'grid items-start gap-5',
-          theaterMode ? 'grid-cols-1' : 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
+          theaterMode
+            ? 'grid-cols-1'
+            : rightTab === 'infographic'
+              ? 'lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.1fr)]'
+              : 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
         )}
       >
         <Card className="overflow-hidden border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
@@ -924,6 +929,24 @@ export function StudentPortal() {
                     </>
                   )}
                 </Button>
+                {infographics.some((inf) => inf.lesson_id === currentVideo.lesson_id) && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className={cn(
+                      'h-8 text-xs',
+                      rightTab === 'infographic' && !theaterMode
+                        ? 'border-amber-400 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200'
+                        : 'border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300'
+                    )}
+                    onClick={() => {
+                      setTheaterMode(false);
+                      setRightTab((t) => (t === 'infographic' ? 'catalog' : 'infographic'));
+                    }}
+                  >
+                    <ImageIcon className="mr-1 h-3.5 w-3.5" /> Infographic
+                  </Button>
+                )}
                 <a
                   href={externalVideoUrl}
                   target="_blank"
@@ -959,105 +982,6 @@ export function StudentPortal() {
               <p className="text-sm text-slate-500">Chưa có video được chọn.</p>
             )}
           </CardContent>
-
-          {/* Dedicated Infographic Section right after the Video */}
-          {(() => {
-            const lessonInfs = currentVideo
-              ? infographics.filter((inf) => inf.lesson_id === currentVideo.lesson_id)
-              : [];
-            if (lessonInfs.length === 0) return null;
-            const activeInf = lessonInfs[Math.min(activeInfographicIdx, lessonInfs.length - 1)];
-            return (
-              <div className="border-t border-[#DCE7E5] bg-gradient-to-b from-amber-50/40 to-white p-4 dark:border-[#163838] dark:from-amber-950/15 dark:to-[#0B2223] sm:p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-                      <ImageIcon className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                        Infographic tóm tắt bài học
-                      </h2>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {activeInf.title} — Bấm vào ảnh để phóng to rõ chữ
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {lessonInfs.length > 1 &&
-                      lessonInfs.map((inf, idx) => (
-                        <button
-                          key={inf.id}
-                          type="button"
-                          onClick={() => setActiveInfographicIdx(idx)}
-                          className={cn(
-                            'rounded-full px-2.5 py-1 text-xs font-semibold transition-colors',
-                            idx === Math.min(activeInfographicIdx, lessonInfs.length - 1)
-                              ? 'bg-amber-500 text-white'
-                              : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-amber-50 dark:bg-slate-900 dark:text-slate-300'
-                          )}
-                        >
-                          Mẫu {idx + 1}
-                        </button>
-                      ))}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 px-2 text-xs"
-                      title="Thu nhỏ"
-                      disabled={inlineZoomPct <= 60}
-                      onClick={() => setInlineZoomPct((z) => Math.max(60, z - 20))}
-                    >
-                      <ZoomOut className="h-3.5 w-3.5" />
-                    </Button>
-                    <span className="px-1 text-[11px] font-semibold tabular-nums text-slate-600 dark:text-slate-300">
-                      {inlineZoomPct}%
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 px-2 text-xs"
-                      title="Phóng to"
-                      disabled={inlineZoomPct >= 220}
-                      onClick={() => setInlineZoomPct((z) => Math.min(220, z + 20))}
-                    >
-                      <ZoomIn className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 text-xs"
-                      onClick={() => {
-                        setZoomPct(100);
-                        setZoomInfographic(activeInf);
-                      }}
-                    >
-                      <Maximize2 className="mr-1 h-3 w-3" /> Toàn màn hình
-                    </Button>
-                    <a href={activeInf.image_url} download target="_blank" rel="noopener noreferrer">
-                      <Button variant="outline" size="sm" className="h-7 text-xs">
-                        <Download className="mr-1 h-3 w-3" /> Tải ảnh
-                      </Button>
-                    </a>
-                  </div>
-                </div>
-
-                <div className="max-h-[620px] overflow-auto rounded-xl border border-amber-200/80 bg-white shadow-sm dark:border-amber-900/50">
-                  <img
-                    src={activeInf.image_url}
-                    alt={activeInf.title}
-                    loading="lazy"
-                    onClick={() => {
-                      setZoomPct(100);
-                      setZoomInfographic(activeInf);
-                    }}
-                    style={{ width: `${inlineZoomPct}%`, maxWidth: 'none' }}
-                    className="mx-auto block cursor-zoom-in object-contain transition-all duration-150"
-                  />
-                </div>
-              </div>
-            );
-          })()}
 
           {/* Comments Section directly under the video info */}
           {currentVideo && (
@@ -1118,39 +1042,168 @@ export function StudentPortal() {
           )}
         </Card>
 
-        <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-base text-slate-900 dark:text-slate-100">Danh mục bài giảng</CardTitle>
-              <div className="inline-flex rounded-lg bg-[#F4F7F6] p-0.5 text-xs ring-1 ring-[#DCE7E5] dark:bg-[#071314] dark:ring-[#163838]">
-                <button
-                  type="button"
-                  onClick={() => setWatchFilter('all')}
-                  className={cn(
-                    'rounded-md px-2.5 py-1 font-medium transition-colors',
-                    watchFilter === 'all'
-                      ? 'bg-white text-teal-700 shadow-xs dark:bg-[#0B2223] dark:text-teal-300'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
-                  )}
-                >
-                  Tất cả
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setWatchFilter('unwatched')}
-                  className={cn(
-                    'rounded-md px-2.5 py-1 font-medium transition-colors',
-                    watchFilter === 'unwatched'
-                      ? 'bg-white text-teal-700 shadow-xs dark:bg-[#0B2223] dark:text-teal-300'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
-                  )}
-                >
-                  Chưa xem
-                </button>
-              </div>
-            </div>
+        <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223] lg:sticky lg:top-20">
+          {(() => {
+            const lessonInfs = currentVideo
+              ? infographics.filter((inf) => inf.lesson_id === currentVideo.lesson_id)
+              : [];
+            const activeInf =
+              lessonInfs.length > 0
+                ? lessonInfs[Math.min(activeInfographicIdx, lessonInfs.length - 1)]
+                : null;
+            return (
+              <>
+                <CardHeader className="pb-3">
+                  <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F4F7F6] p-1 ring-1 ring-[#DCE7E5] dark:bg-[#071314] dark:ring-[#163838]">
+                    <button
+                      type="button"
+                      onClick={() => setRightTab('catalog')}
+                      className={cn(
+                        'rounded-lg px-2.5 py-2 text-xs font-semibold transition-all',
+                        rightTab === 'catalog'
+                          ? 'bg-white text-teal-800 shadow-xs dark:bg-[#0B2223] dark:text-teal-200'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
+                      )}
+                    >
+                      Danh mục bài giảng
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRightTab('infographic')}
+                      className={cn(
+                        'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all',
+                        rightTab === 'infographic'
+                          ? 'bg-white text-amber-700 shadow-xs dark:bg-[#0B2223] dark:text-amber-300'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
+                      )}
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      <span>Infographic</span>
+                      {lessonInfs.length > 0 && (
+                        <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                          {lessonInfs.length}
+                        </span>
+                      )}
+                    </button>
+                  </div>
 
-            <div className="mt-2.5 space-y-2.5">
+                  {rightTab === 'catalog' && (
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        Lọc trạng thái
+                      </span>
+                      <div className="inline-flex rounded-lg bg-[#F4F7F6] p-0.5 text-xs ring-1 ring-[#DCE7E5] dark:bg-[#071314] dark:ring-[#163838]">
+                        <button
+                          type="button"
+                          onClick={() => setWatchFilter('all')}
+                          className={cn(
+                            'rounded-md px-2.5 py-1 font-medium transition-colors',
+                            watchFilter === 'all'
+                              ? 'bg-white text-teal-700 shadow-xs dark:bg-[#0B2223] dark:text-teal-300'
+                              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                          )}
+                        >
+                          Tất cả
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setWatchFilter('unwatched')}
+                          className={cn(
+                            'rounded-md px-2.5 py-1 font-medium transition-colors',
+                            watchFilter === 'unwatched'
+                              ? 'bg-white text-teal-700 shadow-xs dark:bg-[#0B2223] dark:text-teal-300'
+                              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                          )}
+                        >
+                          Chưa xem
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {rightTab === 'infographic' && (
+                    <div className="mt-3 space-y-2">
+                      {activeInf ? (
+                        <>
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <p className="truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
+                              {activeInf.title}
+                            </p>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-2 text-xs"
+                                title="Thu nhỏ"
+                                disabled={inlineZoomPct <= 60}
+                                onClick={() => setInlineZoomPct((z) => Math.max(60, z - 20))}
+                              >
+                                <ZoomOut className="h-3.5 w-3.5" />
+                              </Button>
+                              <span className="min-w-[38px] text-center text-[11px] font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+                                {inlineZoomPct}%
+                              </span>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-2 text-xs"
+                                title="Phóng to"
+                                disabled={inlineZoomPct >= 220}
+                                onClick={() => setInlineZoomPct((z) => Math.min(220, z + 20))}
+                              >
+                                <ZoomIn className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1">
+                              {lessonInfs.length > 1 &&
+                                lessonInfs.map((inf, idx) => (
+                                  <button
+                                    key={inf.id}
+                                    type="button"
+                                    onClick={() => setActiveInfographicIdx(idx)}
+                                    className={cn(
+                                      'rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                                      idx === Math.min(activeInfographicIdx, lessonInfs.length - 1)
+                                        ? 'bg-amber-500 text-white'
+                                        : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-amber-50 dark:bg-slate-900 dark:text-slate-300'
+                                    )}
+                                  >
+                                    Mẫu {idx + 1}
+                                  </button>
+                                ))}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 text-xs"
+                                onClick={() => {
+                                  setZoomPct(100);
+                                  setZoomInfographic(activeInf);
+                                }}
+                              >
+                                <Maximize2 className="mr-1 h-3 w-3" /> Toàn màn hình
+                              </Button>
+                              <a href={activeInf.image_url} download target="_blank" rel="noopener noreferrer">
+                                <Button variant="outline" size="sm" className="h-7 text-xs">
+                                  <Download className="mr-1 h-3 w-3" /> Tải ảnh
+                                </Button>
+                              </a>
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          Bài học đang chọn chưa có Infographic tóm tắt.
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {rightTab === 'catalog' && (
+                    <div className="mt-2.5 space-y-2.5">
               <div>
                 <Label htmlFor="courseSel" className="text-xs text-slate-500 dark:text-slate-400">Khóa học được cấp</Label>
                 <select
@@ -1214,8 +1267,10 @@ export function StudentPortal() {
                 )}
               </div>
             </div>
-          </CardHeader>
-          <CardContent className="max-h-[62vh] space-y-2.5 overflow-y-auto pt-0">
+                  )}
+                </CardHeader>
+                {rightTab === 'catalog' ? (
+                  <CardContent className="max-h-[62vh] space-y-2.5 overflow-y-auto pt-0">
             {chaptersTree.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 <FolderOpen className="mb-2 h-8 w-8 text-teal-200 dark:text-teal-800" />
@@ -1336,7 +1391,42 @@ export function StudentPortal() {
                 );
               })
             )}
-          </CardContent>
+                  </CardContent>
+                ) : (
+                  <CardContent className="pt-0">
+                    {activeInf ? (
+                      <div className="max-h-[68vh] overflow-auto rounded-xl border border-amber-200/80 bg-white shadow-sm dark:border-amber-900/50">
+                        <img
+                          src={activeInf.image_url}
+                          alt={activeInf.title}
+                          loading="lazy"
+                          onClick={() => {
+                            setZoomPct(100);
+                            setZoomInfographic(activeInf);
+                          }}
+                          style={{ width: `${inlineZoomPct}%`, maxWidth: 'none' }}
+                          className="mx-auto block cursor-zoom-in object-contain transition-all duration-150"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                        <ImageIcon className="mb-2 h-8 w-8 text-amber-300 dark:text-amber-800" />
+                        <p>Bài học này chưa có Infographic tóm tắt.</p>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="mt-3 text-xs"
+                          onClick={() => setRightTab('catalog')}
+                        >
+                          Quay lại Danh mục bài giảng
+                        </Button>
+                      </div>
+                    )}
+                  </CardContent>
+                )}
+              </>
+            );
+          })()}
         </Card>
       </div>
       )}
