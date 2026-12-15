@@ -87,9 +87,17 @@ export function AdminDashboard() {
   const [activeSection, setActiveSection] = useState<'content' | 'qa' | 'students' | 'backups' | 'system'>('content');
 
   // Custom Course modal (+ Thêm lớp)
-  const [customCourseModal, setCustomCourseModal] = useState<{ open: boolean; title: string; mode: 'flat' | 'structured' }>({
+  const [customCourseModal, setCustomCourseModal] = useState<{
+    open: boolean;
+    title: string;
+    description: string;
+    cover_theme: string;
+    mode: 'flat' | 'structured';
+  }>({
     open: false,
     title: '',
+    description: '',
+    cover_theme: 'teal',
     mode: 'flat',
   });
   const [creatingCourse, setCreatingCourse] = useState(false);
@@ -120,7 +128,9 @@ export function AdminDashboard() {
     title: string;
     status: 'draft' | 'published' | 'hidden';
     sort_order: string;
-  }>({ open: false, level: 'course', id: '', title: '', status: 'published', sort_order: '' });
+    description: string;
+    cover_theme: string;
+  }>({ open: false, level: 'course', id: '', title: '', status: 'published', sort_order: '', description: '', cover_theme: 'teal' });
 
   const [publishModal, setPublishModal] = useState<{ open: boolean; videoId: string; title: string }>({
     open: false,
@@ -155,6 +165,7 @@ export function AdminDashboard() {
   const [bulkText, setBulkText] = useState('');
   const [bulkExpires, setBulkExpires] = useState('');
   const [studentQuery, setStudentQuery] = useState('');
+  const [studentCourseFilter, setStudentCourseFilter] = useState('');
   const [issuedModal, setIssuedModal] = useState<IssuedCredential[]>([]);
   const [editStudent, setEditStudent] = useState<StudentRecord | null>(null);
 
@@ -543,6 +554,8 @@ export function AdminDashboard() {
         title: nodeModal.title,
         status: nodeModal.status,
         sort_order: nodeModal.sort_order,
+        description: nodeModal.level === 'course' ? nodeModal.description : undefined,
+        cover_theme: nodeModal.level === 'course' ? nodeModal.cover_theme : undefined,
       });
       setNodeModal((s) => ({ ...s, open: false }));
       notify('Đã lưu học liệu.');
@@ -702,6 +715,7 @@ export function AdminDashboard() {
   const courseNameMap = Object.fromEntries(data.catalog.courses.map((c) => [c.id, c.title]));
   const filteredStudents = data.students.filter((s) => {
     const q = studentQuery.trim().toLowerCase();
+    if (studentCourseFilter && !s.courseIds.includes(studentCourseFilter)) return false;
     return !q || s.code.toLowerCase().includes(q) || s.full_name.toLowerCase().includes(q);
   });
 
@@ -937,7 +951,7 @@ export function AdminDashboard() {
                   <Button
                     size="sm"
                     className="bg-teal-600 text-xs font-semibold text-white hover:bg-teal-700"
-                    onClick={() => setCustomCourseModal({ open: true, title: '', mode: 'flat' })}
+                    onClick={() => setCustomCourseModal({ open: true, title: '', description: '', cover_theme: 'teal', mode: 'flat' })}
                   >
                     <Plus className="mr-1 h-3.5 w-3.5" /> Thêm lớp
                   </Button>
@@ -1044,7 +1058,7 @@ export function AdminDashboard() {
                         ? `Thêm nhanh Chủ đề & Link YouTube vào ${selectedCourseObj?.title}`
                         : 'Thêm nhanh Chủ đề & Link YouTube vào bài đang chọn'}
                     </div>
-                    <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => setNodeModal({ open: true, level: 'topic', id: '', title: '', status: 'published', sort_order: '' })}>
+                    <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => setNodeModal({ open: true, level: 'topic', id: '', title: '', status: 'published', sort_order: '', description: '', cover_theme: 'teal' })}>
                       Chỉ tạo Chủ đề
                     </Button>
                   </div>
@@ -1309,7 +1323,7 @@ export function AdminDashboard() {
                       <div key={col.level} className="rounded-xl border border-[#DCE7E5] bg-[#F4F7F6]/60 p-3 dark:border-[#163838] dark:bg-[#071314]/60">
                         <div className="mb-2 flex items-center justify-between">
                           <span className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">{col.label} ({col.items.length})</span>
-                          <Button size="sm" className="h-7 bg-teal-600 px-2.5 text-xs text-white hover:bg-teal-700" disabled={!col.canAdd} onClick={() => setNodeModal({ open: true, level: col.level, id: '', title: '', status: 'published', sort_order: '' })}>
+                          <Button size="sm" className="h-7 bg-teal-600 px-2.5 text-xs text-white hover:bg-teal-700" disabled={!col.canAdd} onClick={() => setNodeModal({ open: true, level: col.level, id: '', title: '', status: 'published', sort_order: '', description: '', cover_theme: 'teal' })}>
                             <Plus className="mr-1 h-3 w-3" /> Thêm
                           </Button>
                         </div>
@@ -1327,7 +1341,7 @@ export function AdminDashboard() {
                               <div className="mt-1 flex items-center justify-between" onClick={(e) => e.stopPropagation()}>
                                 {renderBadge(item.status)}
                                 <div className="flex gap-1">
-                                  <Button variant="outline" size="sm" className="h-6 px-1.5" onClick={() => setNodeModal({ open: true, level: col.level, id: item.id, title: item.title, status: item.status, sort_order: String(item.sort_order) })}>Sửa</Button>
+                                  <Button variant="outline" size="sm" className="h-6 px-1.5" onClick={() => setNodeModal({ open: true, level: col.level, id: item.id, title: item.title, status: item.status, sort_order: String(item.sort_order), description: item.description || '', cover_theme: item.cover_theme || 'teal' })}>Sửa</Button>
                                   <Button
                                     variant="outline"
                                     size="sm"
@@ -1554,7 +1568,19 @@ export function AdminDashboard() {
           <Card>
             <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2">
               <CardTitle className="text-base">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
-              <Input placeholder="Tìm mã HS hoặc họ tên..." className="max-w-xs" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  className="h-9 rounded-md border border-[#DCE7E5] bg-white px-2.5 text-xs font-medium dark:border-[#163838] dark:bg-[#071314]"
+                  value={studentCourseFilter}
+                  onChange={(e) => setStudentCourseFilter(e.target.value)}
+                >
+                  <option value="">Tất cả lớp học</option>
+                  {data.catalog.courses.map((c) => (
+                    <option key={c.id} value={c.id}>{c.title}</option>
+                  ))}
+                </select>
+                <Input placeholder="Tìm mã HS hoặc họ tên..." className="w-52" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
+              </div>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <Table>
@@ -1605,7 +1631,19 @@ export function AdminDashboard() {
                           {s.last_login_at ? s.last_login_at.slice(0, 16).replace('T', ' ') : 'Chưa đăng nhập'}
                         </div>
                       </TableCell>
-                      <TableCell className="text-xs">{s.courseIds.map((cid) => courseNameMap[cid] || cid).join(', ') || 'Chưa cấp'}</TableCell>
+                      <TableCell className="max-w-[200px]">
+                        <div className="flex flex-wrap gap-1">
+                          {s.courseIds.length === 0 ? (
+                            <span className="text-xs text-slate-400">Chưa cấp</span>
+                          ) : (
+                            s.courseIds.map((cid) => (
+                              <Badge key={cid} className="bg-teal-50 text-[10px] font-medium text-teal-800 hover:bg-teal-50 dark:bg-teal-950 dark:text-teal-200">
+                                {courseNameMap[cid] || cid}
+                              </Badge>
+                            ))
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell className="text-xs">
                         <div>{s.expires_at ? s.expires_at.slice(0, 10) : 'Không giới hạn'}</div>
                         {expiryBadge}
@@ -1733,6 +1771,48 @@ export function AdminDashboard() {
                 className="mt-1"
               />
             </div>
+            <div>
+              <Label htmlFor="customCourseDesc">Mô tả ngắn (hiện trên thẻ lớp học)</Label>
+              <Input
+                id="customCourseDesc"
+                placeholder="VD: Chuyên đề bám sát đề thi tuyển sinh vào lớp 10"
+                value={customCourseModal.description}
+                onChange={(e) => setCustomCourseModal((s) => ({ ...s, description: e.target.value }))}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="customCourseCover">Màu bìa / Link ảnh bìa</Label>
+              <div className="mt-1 grid grid-cols-5 gap-1.5">
+                {[
+                  { id: 'teal', label: 'Teal', cls: 'bg-teal-700' },
+                  { id: 'emerald', label: 'Ngọc', cls: 'bg-emerald-700' },
+                  { id: 'amber', label: 'Vàng', cls: 'bg-amber-600' },
+                  { id: 'cyan', label: 'Biển', cls: 'bg-sky-700' },
+                  { id: 'indigo', label: 'Tím', cls: 'bg-indigo-800' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setCustomCourseModal((s) => ({ ...s, cover_theme: opt.id }))}
+                    className={cn(
+                      'rounded-lg py-1.5 text-xs font-semibold text-white transition-all',
+                      opt.cls,
+                      customCourseModal.cover_theme === opt.id ? 'ring-2 ring-teal-500 ring-offset-2' : 'opacity-75 hover:opacity-100'
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <Input
+                id="customCourseCover"
+                placeholder="Hoặc dán link ảnh bìa (https://...)"
+                value={/^https?:\/\//i.test(customCourseModal.cover_theme) ? customCourseModal.cover_theme : ''}
+                onChange={(e) => setCustomCourseModal((s) => ({ ...s, cover_theme: e.target.value || 'teal' }))}
+                className="mt-2 text-xs"
+              />
+            </div>
             <div className="space-y-2">
               <Label>Kiểu sắp xếp bài giảng</Label>
               <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-teal-200 bg-teal-50/40 p-3 text-sm">
@@ -1772,9 +1852,14 @@ export function AdminDashboard() {
                   const res = await apiRequest<{ ok: true; id: string; mode: 'flat' | 'structured'; rootChapterId?: string; rootLessonId?: string }>(
                     '/api/admin/course/create-custom',
                     'POST',
-                    { title: customCourseModal.title.trim(), mode: customCourseModal.mode }
+                    {
+                      title: customCourseModal.title.trim(),
+                      description: customCourseModal.description.trim(),
+                      cover_theme: customCourseModal.cover_theme,
+                      mode: customCourseModal.mode,
+                    }
                   );
-                  setCustomCourseModal({ open: false, title: '', mode: 'flat' });
+                  setCustomCourseModal({ open: false, title: '', description: '', cover_theme: 'teal', mode: 'flat' });
                   setSelCourse(res.id);
                   setSelTopic('');
                   if (res.mode === 'flat') {
@@ -1864,6 +1949,49 @@ export function AdminDashboard() {
           <DialogHeader><DialogTitle>{nodeModal.id ? 'Sửa học liệu' : 'Thêm học liệu mới'}</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div><Label>Tên hiển thị *</Label><Input value={nodeModal.title} onChange={(e) => setNodeModal((s) => ({ ...s, title: e.target.value }))} /></div>
+            {nodeModal.level === 'course' && (
+              <>
+                <div>
+                  <Label>Mô tả ngắn (hiện trên thẻ lớp học)</Label>
+                  <Input
+                    placeholder="VD: Bám sát SGK Kết nối tri thức"
+                    value={nodeModal.description}
+                    onChange={(e) => setNodeModal((s) => ({ ...s, description: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Label>Màu bìa / Link ảnh bìa</Label>
+                  <div className="mt-1 grid grid-cols-5 gap-1.5">
+                    {[
+                      { id: 'teal', label: 'Teal', cls: 'bg-teal-700' },
+                      { id: 'emerald', label: 'Ngọc', cls: 'bg-emerald-700' },
+                      { id: 'amber', label: 'Vàng', cls: 'bg-amber-600' },
+                      { id: 'cyan', label: 'Biển', cls: 'bg-sky-700' },
+                      { id: 'indigo', label: 'Tím', cls: 'bg-indigo-800' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setNodeModal((s) => ({ ...s, cover_theme: opt.id }))}
+                        className={cn(
+                          'rounded-lg py-1.5 text-xs font-semibold text-white transition-all',
+                          opt.cls,
+                          nodeModal.cover_theme === opt.id ? 'ring-2 ring-teal-500 ring-offset-2' : 'opacity-75 hover:opacity-100'
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  <Input
+                    placeholder="Hoặc dán link ảnh bìa (https://...)"
+                    value={/^https?:\/\//i.test(nodeModal.cover_theme) ? nodeModal.cover_theme : ''}
+                    onChange={(e) => setNodeModal((s) => ({ ...s, cover_theme: e.target.value || 'teal' }))}
+                    className="mt-2 text-xs"
+                  />
+                </div>
+              </>
+            )}
             <div className="grid grid-cols-2 gap-2">
               <div><Label>Thứ tự</Label><Input type="number" value={nodeModal.sort_order} onChange={(e) => setNodeModal((s) => ({ ...s, sort_order: e.target.value }))} /></div>
               <div>
@@ -1952,32 +2080,60 @@ export function AdminDashboard() {
                       <TableCell>{item.full_name}</TableCell>
                       <TableCell className="font-mono text-xs font-bold text-teal-700">{item.oneTimeSecret}</TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-7 px-2 text-xs"
-                          onClick={async () => {
-                            try {
-                              await navigator.clipboard.writeText(
-                                `Mã HS: ${item.code} | Mật khẩu: ${item.oneTimeSecret}`
-                              );
-                              setCopiedCode(item.code);
-                              setTimeout(() => setCopiedCode((cur) => (cur === item.code ? '' : cur)), 2000);
-                            } catch {
-                              notify('Trình duyệt không cho phép sao chép tự động.');
-                            }
-                          }}
-                        >
-                          {isCopied ? (
-                            <>
-                              <Check className="mr-1 h-3 w-3 text-teal-600" /> Đã chép
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="mr-1 h-3 w-3" /> Chép
-                            </>
-                          )}
-                        </Button>
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 px-2 text-xs"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(
+                                  `Mã HS: ${item.code} | Mật khẩu: ${item.oneTimeSecret}`
+                                );
+                                setCopiedCode(item.code);
+                                setTimeout(() => setCopiedCode((cur) => (cur === item.code ? '' : cur)), 2000);
+                              } catch {
+                                notify('Trình duyệt không cho phép sao chép tự động.');
+                              }
+                            }}
+                          >
+                            {isCopied ? (
+                              <>
+                                <Check className="mr-1 h-3 w-3 text-teal-600" /> Đã chép
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="mr-1 h-3 w-3" /> Chép
+                              </>
+                            )}
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="h-7 bg-teal-600 px-2 text-xs text-white hover:bg-teal-700"
+                            onClick={async () => {
+                              const studentObj = data.students.find((x) => x.code === item.code);
+                              const courseNames = studentObj?.courseIds.map((cid) => courseNameMap[cid] || cid).join(', ') || 'Theo phân quyền lớp';
+                              const msg = [
+                                `Chào em ${item.full_name} (${item.code}),`,
+                                `Link học Toán: ${window.location.origin}/student`,
+                                `Mã học sinh: ${item.code}`,
+                                `Mật khẩu: ${item.oneTimeSecret}`,
+                                `Lớp được học: ${courseNames}`,
+                                `Hạn sử dụng: ${item.expires_at ? item.expires_at.slice(0, 10) : 'Không giới hạn'}`,
+                              ].join('\n');
+                              try {
+                                await navigator.clipboard.writeText(msg);
+                                setCopiedCode(`zalo_${item.code}`);
+                                notify('Đã chép tin nhắn mẫu gửi Zalo!');
+                                setTimeout(() => setCopiedCode((cur) => (cur === `zalo_${item.code}` ? '' : cur)), 2000);
+                              } catch {
+                                notify('Trình duyệt không cho phép sao chép tự động.');
+                              }
+                            }}
+                          >
+                            {copiedCode === `zalo_${item.code}` ? 'Đã chép Zalo!' : 'Chép tin Zalo'}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );

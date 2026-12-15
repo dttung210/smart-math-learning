@@ -99,6 +99,7 @@ async function main() {
     const page = await ctx.newPage();
     const consoleErrors = [];
     page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+    page.on('pageerror', (err) => { consoleErrors.push('PAGEERROR: ' + err.message); });
 
     await page.goto(BASE_URL, { waitUntil: 'networkidle' });
     await page.click('button:has-text("Đăng nhập Học sinh")');
@@ -109,6 +110,13 @@ async function main() {
 
     await page.fill('#stSecret', secret1);
     await page.click('button[type="submit"]');
+    await page.waitForSelector('text=Tất cả lớp của em');
+
+    const libraryText = await page.textContent('body');
+    assert(libraryText?.includes('Toán 9 (Test)'), 'Missing allowed course card');
+    assert(!libraryText?.includes('Toán 12 (Chưa cấp)'), 'Leaked unenrolled course card');
+
+    await page.click('text=Toán 9 (Test)');
     await page.waitForSelector('text=Danh mục bài giảng');
 
     const bodyText = await page.textContent('body');

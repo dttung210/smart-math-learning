@@ -14,12 +14,24 @@ export interface PublicCatalogRow {
   course_title: string;
 }
 
+export interface StudentCourseCard {
+  id: string;
+  title: string;
+  description: string | null;
+  cover_theme: string;
+  totalVideos: number;
+  watchedVideos: number;
+  chapterCount: number;
+}
+
 export interface AdminNode {
   id: string;
   title: string;
   sort_order: number;
   status: 'draft' | 'published' | 'hidden';
   drive_folder_id: string | null;
+  description?: string | null;
+  cover_theme?: string | null;
   course_id?: string;
   chapter_id?: string;
   lesson_id?: string;

@@ -424,21 +424,46 @@ app.get('/api/student/catalog', async (c) => {
   );
 
   if (allowedIds.size === 0) {
-    return jsonRes(c, { ok: true, student: auth.user, items: [], watchedVideoIds: [], lastVideoId: null });
+    return jsonRes(c, { ok: true, student: auth.user, items: [], enrolledCourses: [], watchedVideoIds: [], lastVideoId: null });
   }
 
-  const [allRes, progRes] = await db.batch([
+  const [allRes, progRes, coursesRes, chaptersRes] = await db.batch([
     db.prepare(PUBLIC_CATALOG_SQL).bind(500, 0),
     db
       .prepare('SELECT video_id, watched, last_opened_at FROM video_progress WHERE user_id = ? ORDER BY last_opened_at DESC')
       .bind(auth.user.id),
+    db.prepare("SELECT id, title, description, cover_theme, sort_order FROM courses WHERE status = 'published' ORDER BY sort_order, updated_at"),
+    db.prepare("SELECT id, course_id FROM chapters WHERE status = 'published'"),
   ]);
   const items = (allRes.results || []).filter((r) => allowedIds.has(r.course_id));
   const allowedVideoIds = new Set(items.map((r) => r.video_id));
   const progRows = (progRes.results || []).filter((p) => allowedVideoIds.has(p.video_id));
   const watchedVideoIds = progRows.filter((p) => Number(p.watched) === 1).map((p) => p.video_id);
+  const watchedSet = new Set(watchedVideoIds);
   const lastVideoId = progRows.length > 0 ? progRows[0].video_id : null;
-  return jsonRes(c, { ok: true, student: auth.user, items, watchedVideoIds, lastVideoId });
+
+  const chCountMap = {};
+  for (const ch of chaptersRes.results || []) {
+    chCountMap[ch.course_id] = (chCountMap[ch.course_id] || 0) + 1;
+  }
+
+  const enrolledCourses = (coursesRes.results || [])
+    .filter((cr) => allowedIds.has(cr.id))
+    .map((cr) => {
+      const courseItems = items.filter((r) => r.course_id === cr.id);
+      const watchedVideos = courseItems.filter((r) => watchedSet.has(r.video_id)).length;
+      return {
+        id: cr.id,
+        title: cr.title,
+        description: cr.description || null,
+        cover_theme: cr.cover_theme || 'teal',
+        totalVideos: courseItems.length,
+        watchedVideos,
+        chapterCount: chCountMap[cr.id] || 0,
+      };
+    });
+
+  return jsonRes(c, { ok: true, student: auth.user, items, enrolledCourses, watchedVideoIds, lastVideoId });
 });
 
 app.post('/api/student/progress', async (c) => {
@@ -737,6 +762,8 @@ app.post('/api/admin/course/create-custom', async (c) => {
   const sub = c.get('adminSub');
   const body = await c.req.json();
   const title = String(body.title || '').trim().slice(0, 120);
+  const description = body.description ? String(body.description).trim().slice(0, 240) : null;
+  const coverTheme = String(body.cover_theme || 'teal').trim().slice(0, 300) || 'teal';
   const mode = body.mode === 'structured' ? 'structured' : 'flat';
   if (!title) return jsonRes(c, { ok: false, error: 'Vui lòng nhập tên lớp học mới.' }, 400);
 
@@ -749,7 +776,7 @@ app.post('/api/admin/course/create-custom', async (c) => {
     const chId = `CHP_NC_${rand}_ROOT`;
     const lsId = `LSN_NC_${rand}_ROOT`;
     await db.batch([
-      db.prepare("INSERT INTO courses (id, title, sort_order, status) VALUES (?, ?, ?, 'published')").bind(courseId, title, nextSort),
+      db.prepare("INSERT INTO courses (id, title, description, cover_theme, sort_order, status) VALUES (?, ?, ?, ?, ?, 'published')").bind(courseId, title, description, coverTheme, nextSort),
       db.prepare("INSERT INTO chapters (id, course_id, title, sort_order, status) VALUES (?, ?, 'Chuyên đề riêng', 1, 'published')").bind(chId, courseId),
       db.prepare("INSERT INTO lessons (id, chapter_id, title, sort_order, status) VALUES (?, ?, 'Chuyên đề riêng', 1, 'published')").bind(lsId, chId),
     ]);
@@ -757,7 +784,7 @@ app.post('/api/admin/course/create-custom', async (c) => {
     return jsonRes(c, { ok: true, id: courseId, mode, rootChapterId: chId, rootLessonId: lsId });
   }
 
-  await db.prepare("INSERT INTO courses (id, title, sort_order, status) VALUES (?, ?, ?, 'published')").bind(courseId, title, nextSort).run();
+  await db.prepare("INSERT INTO courses (id, title, description, cover_theme, sort_order, status) VALUES (?, ?, ?, ?, ?, 'published')").bind(courseId, title, description, coverTheme, nextSort).run();
   await audit(db, sub, 'admin', 'CREATE_CUSTOM_COURSE_STRUCTURED', courseId, 'OK', title);
   return jsonRes(c, { ok: true, id: courseId, mode });
 });
@@ -870,7 +897,20 @@ app.post('/api/admin/node/save', async (c) => {
 
   const id = String(body.id || '').trim();
   if (id) {
-    await db.prepare(`UPDATE ${meta.table} SET title = ?, status = ?, sort_order = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).bind(title, status, sortOrder, id).run();
+    if (level === 'course') {
+      const description = body.description !== undefined ? (String(body.description || '').trim().slice(0, 240) || null) : undefined;
+      const coverTheme = body.cover_theme !== undefined ? (String(body.cover_theme || 'teal').trim().slice(0, 300) || 'teal') : undefined;
+      if (description !== undefined || coverTheme !== undefined) {
+        await db
+          .prepare(`UPDATE courses SET title = ?, status = ?, sort_order = ?, description = COALESCE(?, description), cover_theme = COALESCE(?, cover_theme), updated_at = CURRENT_TIMESTAMP WHERE id = ?`)
+          .bind(title, status, sortOrder, description ?? null, coverTheme ?? null, id)
+          .run();
+      } else {
+        await db.prepare(`UPDATE courses SET title = ?, status = ?, sort_order = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).bind(title, status, sortOrder, id).run();
+      }
+    } else {
+      await db.prepare(`UPDATE ${meta.table} SET title = ?, status = ?, sort_order = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).bind(title, status, sortOrder, id).run();
+    }
     await audit(db, sub, 'admin', `UPDATE_${level.toUpperCase()}`, id);
     return jsonRes(c, { ok: true, id });
   }

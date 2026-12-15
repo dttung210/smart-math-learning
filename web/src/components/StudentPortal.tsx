@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
+  ArrowUpDown,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -14,6 +16,7 @@ import {
   Heart,
   History,
   KeyRound,
+  LayoutGrid,
   Loader2,
   LogOut,
   Maximize2,
@@ -25,7 +28,7 @@ import {
   Send,
   X,
 } from 'lucide-react';
-import { apiRequest, PublicCatalogRow, StudentQuestion, VideoComment } from '@/lib/api';
+import { apiRequest, PublicCatalogRow, StudentCourseCard, StudentQuestion, VideoComment } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -41,10 +44,23 @@ interface StudentInfo {
   expires_at: string | null;
 }
 
+const COVER_STYLES: Record<string, { grad: string; tex: string; tag: string }> = {
+  teal: { grad: 'from-teal-900 via-teal-700 to-emerald-600', tex: '\\sqrt{a^2} = |a|', tag: 'Cơ bản & Trọng tâm' },
+  emerald: { grad: 'from-emerald-950 via-emerald-800 to-teal-600', tex: 'a^m \\cdot a^n = a^{m+n}', tag: 'Đại số & Số học' },
+  amber: { grad: 'from-amber-900 via-amber-700 to-orange-500', tex: '\\Delta = b^2 - 4ac', tag: 'Nâng cao & Chuyên đề' },
+  cyan: { grad: 'from-cyan-950 via-sky-800 to-teal-600', tex: 'S = \\pi R^2', tag: 'Hình học trực quan' },
+  indigo: { grad: 'from-slate-900 via-indigo-900 to-teal-800', tex: 'y = ax^2', tag: 'Ôn thi & Luyện tập' },
+};
+
 export function StudentPortal() {
   const [checking, setChecking] = useState(true);
   const [student, setStudent] = useState<StudentInfo | null>(null);
   const [rows, setRows] = useState<PublicCatalogRow[]>([]);
+  const [enrolledCourses, setEnrolledCourses] = useState<StudentCourseCard[]>([]);
+  const [studentView, setStudentView] = useState<'library' | 'classroom'>('library');
+  const [courseFilter, setCourseFilter] = useState<'all' | 'basic' | 'advanced' | 'in_progress'>('all');
+  const [courseQuery, setCourseQuery] = useState('');
+  const [courseSort, setCourseSort] = useState<'default' | 'progress' | 'title'>('default');
 
   // Login form
   const [code, setCode] = useState('');
@@ -166,11 +182,13 @@ export function StudentPortal() {
       ok: true;
       student: StudentInfo;
       items: PublicCatalogRow[];
+      enrolledCourses?: StudentCourseCard[];
       watchedVideoIds?: string[];
       lastVideoId?: string | null;
     }>('/api/student/catalog', 'GET');
     setStudent(res.student);
     setRows(res.items);
+    setEnrolledCourses(Array.isArray(res.enrolledCourses) ? res.enrolledCourses : []);
     setWatchedIds(Array.isArray(res.watchedVideoIds) ? res.watchedVideoIds : []);
     setLastVideoId(res.lastVideoId || null);
 
@@ -238,10 +256,25 @@ export function StudentPortal() {
     }
   }
 
+  function openCourseClassroom(courseId: string) {
+    setSelectedCourseId(courseId);
+    setSelectedChapterId('');
+    const courseItems = rows.filter((r) => r.course_id === courseId);
+    const resumeInCourse = lastVideoId ? courseItems.find((r) => r.video_id === lastVideoId) : null;
+    const first = resumeInCourse || courseItems[0] || null;
+    setCurrentVideo(first);
+    if (first) {
+      setExpandedChapters((prev) => ({ ...prev, [first.chapter_id]: true }));
+    }
+    setStudentView('classroom');
+  }
+
   async function handleLogout() {
     await apiRequest('/api/student/logout', 'POST', {}).catch(() => {});
     setStudent(null);
     setRows([]);
+    setEnrolledCourses([]);
+    setStudentView('library');
     setCurrentVideo(null);
     setWatchedIds([]);
     setLastVideoId(null);
@@ -334,6 +367,29 @@ export function StudentPortal() {
   const isCurrentWatched = currentVideo ? watchedIds.includes(currentVideo.video_id) : false;
   const resumeRow = lastVideoId ? rows.find((r) => r.video_id === lastVideoId) : null;
   const forceExpandAll = !!query.trim() || watchFilter === 'unwatched' || !!selectedChapterId;
+
+  const filteredCourseCards = useMemo(() => {
+    const cq = courseQuery.trim().toLocaleLowerCase('vi');
+    const list = enrolledCourses.filter((c) => {
+      const isAdv = c.id.startsWith('CRS_NC_') || c.title.toLocaleLowerCase('vi').includes('nâng cao');
+      if (courseFilter === 'basic' && isAdv) return false;
+      if (courseFilter === 'advanced' && !isAdv) return false;
+      if (courseFilter === 'in_progress' && (c.watchedVideos === 0 || c.watchedVideos >= c.totalVideos)) return false;
+      if (!cq) return true;
+      return `${c.title} ${c.description || ''}`.toLocaleLowerCase('vi').includes(cq);
+    });
+    if (courseSort === 'progress') {
+      return [...list].sort((a, b) => {
+        const pa = a.totalVideos > 0 ? a.watchedVideos / a.totalVideos : 0;
+        const pb = b.totalVideos > 0 ? b.watchedVideos / b.totalVideos : 0;
+        return pb - pa;
+      });
+    }
+    if (courseSort === 'title') {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+    }
+    return list;
+  }, [enrolledCourses, courseFilter, courseQuery, courseSort]);
 
   if (checking) {
     return (
@@ -448,6 +504,16 @@ export function StudentPortal() {
       <div className="rounded-2xl border border-[#DCE7E5] bg-white p-4 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
+            {studentView === 'classroom' && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-[#DCE7E5] text-teal-700 hover:bg-teal-50 dark:border-[#163838] dark:text-teal-300"
+                onClick={() => setStudentView('library')}
+              >
+                <LayoutGrid className="mr-1.5 h-4 w-4" /> Tất cả lớp học
+              </Button>
+            )}
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-sm">
               <BookOpen className="h-5 w-5" />
             </div>
@@ -476,7 +542,7 @@ export function StudentPortal() {
             >
               <MessageCircleQuestion className="mr-1.5 h-4 w-4" /> Hỏi giáo viên
             </Button>
-            {resumeRow && currentVideo?.video_id !== resumeRow.video_id && (
+            {resumeRow && (studentView === 'library' || currentVideo?.video_id !== resumeRow.video_id) && (
               <Button
                 variant="outline"
                 size="sm"
@@ -485,6 +551,7 @@ export function StudentPortal() {
                   setSelectedCourseId(resumeRow.course_id);
                   setSelectedChapterId('');
                   selectVideo(resumeRow);
+                  setStudentView('classroom');
                 }}
               >
                 <History className="mr-1.5 h-4 w-4" /> Tiếp tục bài đang dở
@@ -501,7 +568,7 @@ export function StudentPortal() {
           </div>
         </div>
 
-        {courseRows.length > 0 && (
+        {studentView === 'classroom' && courseRows.length > 0 && (
           <div className="mt-3.5 border-t border-slate-100 pt-3 dark:border-[#163838]">
             <div className="mb-1.5 flex items-center justify-between text-xs">
               <span className="font-medium text-slate-600 dark:text-slate-300">
@@ -521,6 +588,155 @@ export function StudentPortal() {
         )}
       </div>
 
+      {/* VIEW 1: COURSE CARD LIBRARY (LIKE REFERENCE IMAGE) */}
+      {studentView === 'library' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE7E5] bg-white p-3.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'all', label: `Tất cả lớp của em (${enrolledCourses.length})` },
+                  { id: 'basic', label: 'Cơ bản (KNTT)' },
+                  { id: 'advanced', label: 'Nâng cao' },
+                  { id: 'in_progress', label: 'Đang học dở' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setCourseFilter(tab.id)}
+                  className={cn(
+                    'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+                    courseFilter === tab.id
+                      ? 'bg-teal-600 text-white shadow-sm'
+                      : 'bg-[#F4F7F6] text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071314] dark:text-slate-300'
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2 h-4 w-4 text-slate-400" />
+                <Input
+                  className="h-8 w-44 bg-[#F4F7F6] pl-8 text-xs dark:bg-[#071314] sm:w-52"
+                  placeholder="Tìm lớp học..."
+                  value={courseQuery}
+                  onChange={(e) => setCourseQuery(e.target.value)}
+                />
+              </div>
+              <div className="flex items-center gap-1 text-xs">
+                <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
+                <select
+                  className="h-8 rounded-md border border-[#DCE7E5] bg-[#F4F7F6] px-2 text-xs font-medium dark:border-[#163838] dark:bg-[#071314]"
+                  value={courseSort}
+                  onChange={(e) => setCourseSort(e.target.value as any)}
+                >
+                  <option value="default">Mặc định</option>
+                  <option value="progress">Tiến độ cao nhất</option>
+                  <option value="title">Tên lớp A–Z</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {filteredCourseCards.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#DCE7E5] bg-white py-12 text-center dark:border-[#163838] dark:bg-[#0B2223]">
+              <FolderOpen className="mx-auto mb-2 h-10 w-10 text-teal-300" />
+              <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                {enrolledCourses.length === 0
+                  ? 'Tài khoản của em chưa được giáo viên cấp lớp học nào. Vui lòng liên hệ thầy nhé!'
+                  : 'Không tìm thấy lớp học phù hợp.'}
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {filteredCourseCards.map((c) => {
+                const isCustomImg = /^https?:\/\//i.test(c.cover_theme || '');
+                const isAdv = c.id.startsWith('CRS_NC_') || c.title.toLocaleLowerCase('vi').includes('nâng cao');
+                const themeKey = isCustomImg
+                  ? 'teal'
+                  : COVER_STYLES[c.cover_theme]
+                  ? c.cover_theme
+                  : isAdv
+                  ? 'amber'
+                  : 'teal';
+                const theme = COVER_STYLES[themeKey];
+                const pct = c.totalVideos > 0 ? Math.round((c.watchedVideos / c.totalVideos) * 100) : 0;
+
+                return (
+                  <Card
+                    key={c.id}
+                    onClick={() => openCourseClassroom(c.id)}
+                    className="group cursor-pointer overflow-hidden border-[#DCE7E5] bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg dark:border-[#163838] dark:bg-[#0B2223]"
+                  >
+                    <div className={cn('relative aspect-video overflow-hidden bg-gradient-to-br p-4 text-white', theme.grad)}>
+                      {isCustomImg ? (
+                        <img
+                          src={c.cover_theme}
+                          alt={c.title}
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <>
+                          <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
+                          <div className="relative flex h-full flex-col justify-between">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-sm">
+                                {isAdv ? 'Nâng cao' : 'Chuẩn SGK'}
+                              </span>
+                              <span className="rounded-full bg-black/20 px-2 py-0.5 text-[10px] font-semibold tabular-nums">
+                                {c.totalVideos} video
+                              </span>
+                            </div>
+                            <div className="text-center text-lg font-bold tracking-tight drop-shadow-sm">
+                              <MathFormula tex={theme.tex} />
+                            </div>
+                            <div className="text-[10px] text-white/80">{theme.tag}</div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    <CardContent className="flex flex-col justify-between p-4">
+                      <div>
+                        <h2 className="line-clamp-2 min-h-[2.75rem] text-base font-bold text-slate-900 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
+                          {c.title}
+                        </h2>
+                        <p className="mt-1 line-clamp-2 min-h-[2rem] text-xs text-slate-500 dark:text-slate-400">
+                          {c.description || (isAdv ? 'Chuyên đề toán học chuyên sâu theo từng dạng bài.' : 'Video lý thuyết bám sát chương trình sách giáo khoa.')}
+                        </p>
+                      </div>
+
+                      <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 dark:border-[#163838]">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-slate-500">Đã học</span>
+                          <span className="font-semibold tabular-nums text-teal-700 dark:text-teal-300">
+                            {c.watchedVideos}/{c.totalVideos} ({pct}%)
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-teal-50 dark:bg-slate-800">
+                          <div className="h-full bg-teal-500 transition-all" style={{ width: `${pct}%` }} />
+                        </div>
+                        <Button
+                          size="sm"
+                          className="mt-1 w-full bg-teal-600 text-xs font-semibold text-white hover:bg-teal-700"
+                        >
+                          Vào học ngay <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {studentView === 'classroom' && (
       <div
         className={cn(
           'grid items-start gap-5',
@@ -932,6 +1148,7 @@ export function StudentPortal() {
           </CardContent>
         </Card>
       </div>
+      )}
 
       {/* PRIVATE 1-ON-1 Q&A DIALOG */}
       <Dialog open={qaOpen} onOpenChange={setQaOpen}>
