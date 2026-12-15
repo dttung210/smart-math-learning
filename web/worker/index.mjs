@@ -603,11 +603,44 @@ app.post('/api/student/video/:videoId/comments', async (c) => {
   });
 });
 
+async function purgeExpiredQuestions(db) {
+  if (!db) return;
+  try {
+    await db
+      .prepare(
+        "DELETE FROM student_questions WHERE (expires_at IS NOT NULL AND expires_at <= datetime('now')) OR (expires_at IS NULL AND COALESCE(answered_at, created_at) <= datetime('now', '-48 hours'))"
+      )
+      .run();
+  } catch {
+    // Ignore if table doesn't exist in minimal test mocks
+  }
+}
+
+function validateQaImage(raw) {
+  if (raw === null || raw === undefined || raw === '') return { value: null, error: null };
+  if (typeof raw !== 'string') return { value: null, error: 'Định dạng ảnh không hợp lệ.' };
+  const trimmed = raw.trim();
+  if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return { value: null, error: 'Chỉ hỗ trợ ảnh PNG, JPG, WEBP hoặc GIF.' };
+  }
+  if (trimmed.length > 520000) {
+    return { value: null, error: 'Ảnh đính kèm quá lớn (tối đa ~380KB sau nén). Vui lòng chọn ảnh khác.' };
+  }
+  return { value: trimmed, error: null };
+}
+
 app.get('/api/student/questions', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
+  await purgeExpiredQuestions(c.env.DB);
   const res = await c.env.DB
-    .prepare('SELECT id, video_id, video_title, question, answer, status, created_at, answered_at FROM student_questions WHERE user_id = ? ORDER BY created_at DESC LIMIT 50')
+    .prepare(
+      `SELECT id, video_id, video_title, question, question_image, answer, answer_image, status, created_at, answered_at, expires_at
+       FROM student_questions
+       WHERE user_id = ? AND (expires_at IS NULL OR expires_at > datetime('now'))
+       ORDER BY created_at ASC
+       LIMIT 50`
+    )
     .bind(auth.user.id)
     .all();
   return jsonRes(c, { ok: true, questions: res.results || [] });
@@ -617,21 +650,44 @@ app.post('/api/student/questions', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
   const db = c.env.DB;
+  await purgeExpiredQuestions(db);
   const body = await c.req.json();
-  const question = String(body.question || '').trim();
-  if (!question) return jsonRes(c, { ok: false, error: 'Vui lòng nhập câu hỏi của em.' }, 400);
+  const rawQuestion = String(body.question || '').trim();
+  const imgCheck = validateQaImage(body.questionImage);
+  if (imgCheck.error) return jsonRes(c, { ok: false, error: imgCheck.error }, 400);
+
+  if (!rawQuestion && !imgCheck.value) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập câu hỏi hoặc đính kèm ảnh bài tập.' }, 400);
+  }
+  const question = rawQuestion || '[Hình ảnh bài tập]';
   if (question.length > 1000) return jsonRes(c, { ok: false, error: 'Câu hỏi tối đa 1000 ký tự.' }, 400);
 
   const videoId = body.videoId ? String(body.videoId).trim().slice(0, 64) : null;
   const videoTitle = body.videoTitle ? String(body.videoTitle).trim().slice(0, 200) : null;
   const id = makeId('QNA');
+  const nowIso = new Date().toISOString();
+  const expiresIso = new Date(Date.now() + 48 * 3600 * 1000).toISOString();
   await db
-    .prepare("INSERT INTO student_questions (id, user_id, video_id, video_title, question, status) VALUES (?, ?, ?, ?, ?, 'pending')")
-    .bind(id, auth.user.id, videoId || null, videoTitle || null, question)
+    .prepare(
+      "INSERT INTO student_questions (id, user_id, video_id, video_title, question, question_image, status, expires_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', datetime('now', '+48 hours'))"
+    )
+    .bind(id, auth.user.id, videoId || null, videoTitle || null, question, imgCheck.value)
     .run();
   return jsonRes(c, {
     ok: true,
-    question: { id, video_id: videoId, video_title: videoTitle, question, answer: null, status: 'pending', created_at: new Date().toISOString(), answered_at: null },
+    question: {
+      id,
+      video_id: videoId,
+      video_title: videoTitle,
+      question,
+      question_image: imgCheck.value,
+      answer: null,
+      answer_image: null,
+      status: 'pending',
+      created_at: nowIso,
+      answered_at: null,
+      expires_at: expiresIso,
+    },
   });
 });
 
@@ -688,6 +744,7 @@ app.use('/api/admin/*', async (c, next) => {
 
 app.get('/api/admin/dashboard', async (c) => {
   const db = c.env.DB;
+  await purgeExpiredQuestions(db);
   const nowSec = Math.floor(Date.now() / 1000);
   const [courses, chapters, lessons, topics, videos, infographicsRes, users, enrollments, activeSessions, progressCounts, likeCountsRes, commentCountsRes, questionsRes, settings, audits] = await db.batch([
     db.prepare('SELECT * FROM courses ORDER BY sort_order, updated_at'),
@@ -702,9 +759,10 @@ app.get('/api/admin/dashboard', async (c) => {
     db.prepare('SELECT user_id, COUNT(*) AS cnt FROM video_progress WHERE watched = 1 GROUP BY user_id'),
     db.prepare('SELECT video_id, COUNT(*) AS cnt FROM video_likes GROUP BY video_id'),
     db.prepare('SELECT video_id, COUNT(*) AS cnt FROM video_comments GROUP BY video_id'),
-    db.prepare(`SELECT q.id, q.user_id, u.code AS student_code, u.full_name AS student_name, q.video_id, q.video_title, q.question, q.answer, q.status, q.created_at, q.answered_at
+    db.prepare(`SELECT q.id, q.user_id, u.code AS student_code, u.full_name AS student_name, q.video_id, q.video_title, q.question, q.question_image, q.answer, q.answer_image, q.status, q.created_at, q.answered_at, q.expires_at
                 FROM student_questions q
                 JOIN users u ON q.user_id = u.id
+                WHERE q.expires_at IS NULL OR q.expires_at > datetime('now')
                 ORDER BY CASE WHEN q.status = 'pending' THEN 0 ELSE 1 END, q.created_at DESC
                 LIMIT 100`),
     db.prepare('SELECT key, value FROM settings'),
@@ -840,13 +898,21 @@ app.post('/api/admin/comments/delete', async (c) => {
 app.post('/api/admin/questions/answer', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
-  const { questionId, answer } = await c.req.json();
-  const cleanAns = String(answer || '').trim();
-  if (!questionId || !cleanAns) return jsonRes(c, { ok: false, error: 'Vui lòng nhập nội dung trả lời.' }, 400);
+  await purgeExpiredQuestions(db);
+  const { questionId, answer, answerImage } = await c.req.json();
+  const rawAns = String(answer || '').trim();
+  const imgCheck = validateQaImage(answerImage);
+  if (imgCheck.error) return jsonRes(c, { ok: false, error: imgCheck.error }, 400);
+  if (!questionId || (!rawAns && !imgCheck.value)) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập nội dung trả lời hoặc đính kèm ảnh lời giải.' }, 400);
+  }
+  const cleanAns = rawAns || '[Hình ảnh lời giải]';
   if (cleanAns.length > 2000) return jsonRes(c, { ok: false, error: 'Nội dung trả lời tối đa 2000 ký tự.' }, 400);
   await db
-    .prepare("UPDATE student_questions SET answer = ?, status = 'answered', answered_at = CURRENT_TIMESTAMP WHERE id = ?")
-    .bind(cleanAns, String(questionId))
+    .prepare(
+      "UPDATE student_questions SET answer = ?, answer_image = COALESCE(?, answer_image), status = 'answered', answered_at = CURRENT_TIMESTAMP, expires_at = datetime('now', '+48 hours') WHERE id = ?"
+    )
+    .bind(cleanAns, imgCheck.value, String(questionId))
     .run();
   await audit(db, sub, 'admin', 'ANSWER_QUESTION', String(questionId));
   return jsonRes(c, { ok: true });
@@ -1397,4 +1463,11 @@ app.all('*', async (c) => {
   return c.env.ASSETS.fetch(c.req.raw);
 });
 
-export default app;
+export default {
+  fetch: app.fetch.bind(app),
+  async scheduled(_event, env) {
+    if (env?.DB) {
+      await purgeExpiredQuestions(env.DB);
+    }
+  },
+};

@@ -14,6 +14,7 @@ import {
   FolderOpen,
   Heart,
   Image as ImageIcon,
+  ImagePlus,
   Layers,
   Library,
   Loader2,
@@ -28,12 +29,15 @@ import {
   Upload,
   Users,
   Video,
+  X,
 } from 'lucide-react';
 import { SortableList } from '@/components/SortableList';
 import {
   AdminDashboardData,
   AdminNode,
   apiRequest,
+  compressImageToDataUrl,
+  formatRemaining48h,
   IssuedCredential,
   StudentRecord,
   VideoComment,
@@ -173,6 +177,8 @@ export function AdminDashboard() {
 
   // Q&A reply drafts
   const [answerDrafts, setAnswerDrafts] = useState<Record<string, string>>({});
+  const [answerImageDrafts, setAnswerImageDrafts] = useState<Record<string, string | null>>({});
+  const [qaPreviewImg, setQaPreviewImg] = useState<string | null>(null);
 
   const [toast, setToast] = useState('');
   const notify = (msg: string) => {
@@ -1622,6 +1628,9 @@ export function AdminDashboard() {
                         )}
                       </div>
                       <div className="flex items-center gap-2 text-xs text-slate-400">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          <Clock className="h-3 w-3" /> {formatRemaining48h(q.expires_at, q.created_at)}
+                        </span>
                         <span>{(q.created_at || '').slice(0, 16).replace('T', ' ')}</span>
                         <Button
                           variant="outline"
@@ -1640,16 +1649,78 @@ export function AdminDashboard() {
                     {q.video_title && (
                       <div className="text-xs font-medium text-teal-700 dark:text-teal-300">Video: {q.video_title}</div>
                     )}
-                    <p className="whitespace-pre-wrap break-words rounded-lg bg-white/80 p-2.5 text-sm text-slate-800 dark:bg-slate-900 dark:text-slate-100">
-                      {q.question}
-                    </p>
-                    {q.answer && (
+                    {q.question_image && (
+                      <div>
+                        <img
+                          src={q.question_image}
+                          alt="Ảnh học sinh gửi"
+                          onClick={() => setQaPreviewImg(q.question_image || null)}
+                          className="max-h-56 cursor-zoom-in rounded-lg border border-slate-200 bg-white object-contain shadow-xs dark:border-slate-700"
+                        />
+                      </div>
+                    )}
+                    {q.question && q.question !== '[Hình ảnh bài tập]' && (
+                      <p className="whitespace-pre-wrap break-words rounded-lg bg-white/80 p-2.5 text-sm text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+                        {q.question}
+                      </p>
+                    )}
+                    {(q.answer || q.answer_image) && (
                       <div className="rounded-lg border border-teal-200 bg-teal-50/70 p-2.5 text-sm text-teal-950 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-100">
                         <div className="text-[11px] font-bold text-teal-700 dark:text-teal-300">Câu trả lời của thầy:</div>
-                        <p className="mt-0.5 whitespace-pre-wrap break-words">{q.answer}</p>
+                        {q.answer_image && (
+                          <img
+                            src={q.answer_image}
+                            alt="Ảnh lời giải của thầy"
+                            onClick={() => setQaPreviewImg(q.answer_image || null)}
+                            className="mt-1.5 max-h-52 cursor-zoom-in rounded-lg border border-teal-200 bg-white object-contain"
+                          />
+                        )}
+                        {q.answer && q.answer !== '[Hình ảnh lời giải]' && (
+                          <p className="mt-1 whitespace-pre-wrap break-words">{q.answer}</p>
+                        )}
+                      </div>
+                    )}
+                    {answerImageDrafts[q.id] && (
+                      <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/70 p-2 dark:border-amber-900 dark:bg-amber-950/30">
+                        <div className="flex items-center gap-2">
+                          <img
+                            src={answerImageDrafts[q.id] || ''}
+                            alt="Xem trước ảnh lời giải"
+                            className="h-12 w-12 rounded object-cover ring-1 ring-amber-300"
+                          />
+                          <span className="text-xs font-medium text-amber-900 dark:text-amber-200">Đã đính kèm ảnh lời giải</span>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-rose-600"
+                          onClick={() => setAnswerImageDrafts((prev) => ({ ...prev, [q.id]: null }))}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
                       </div>
                     )}
                     <div className="flex flex-col gap-2 sm:flex-row">
+                      <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-teal-700 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900 dark:text-teal-300">
+                        <ImagePlus className="h-4 w-4" /> Ảnh lời giải
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file) return;
+                            try {
+                              const dataUrl = await compressImageToDataUrl(file, 1000, 0.75);
+                              setAnswerImageDrafts((prev) => ({ ...prev, [q.id]: dataUrl }));
+                            } catch (err: any) {
+                              notify(err.message || 'Không thể xử lý ảnh.');
+                            }
+                          }}
+                        />
+                      </label>
                       <Input
                         placeholder={q.answer ? 'Nhập nội dung để sửa câu trả lời...' : 'Nhập câu trả lời gửi trực tiếp cho học sinh...'}
                         value={answerDrafts[q.id] ?? ''}
@@ -1658,13 +1729,19 @@ export function AdminDashboard() {
                       <Button
                         size="sm"
                         className="shrink-0 bg-teal-600 text-white hover:bg-teal-700"
-                        disabled={!(answerDrafts[q.id] || '').trim()}
+                        disabled={!(answerDrafts[q.id] || '').trim() && !answerImageDrafts[q.id]}
                         onClick={async () => {
                           const ans = (answerDrafts[q.id] || '').trim();
-                          if (!ans) return;
-                          await apiRequest('/api/admin/questions/answer', 'POST', { questionId: q.id, answer: ans });
+                          const ansImg = answerImageDrafts[q.id] || null;
+                          if (!ans && !ansImg) return;
+                          await apiRequest('/api/admin/questions/answer', 'POST', {
+                            questionId: q.id,
+                            answer: ans,
+                            answerImage: ansImg,
+                          });
                           setAnswerDrafts((prev) => ({ ...prev, [q.id]: '' }));
-                          notify('Đã gửi câu trả lời cho học sinh!');
+                          setAnswerImageDrafts((prev) => ({ ...prev, [q.id]: null }));
+                          notify('Đã gửi câu trả lời cho học sinh (tự xóa sau 48h)!');
                           await loadDashboard();
                         }}
                       >
@@ -1677,6 +1754,19 @@ export function AdminDashboard() {
             </CardContent>
           </Card>
         )}
+
+        <Dialog open={!!qaPreviewImg} onOpenChange={(o) => !o && setQaPreviewImg(null)}>
+          <DialogContent className="max-w-3xl p-3 sm:p-4">
+            <DialogHeader>
+              <DialogTitle className="text-sm">Ảnh hỏi đáp học sinh</DialogTitle>
+            </DialogHeader>
+            {qaPreviewImg && (
+              <div className="max-h-[78vh] overflow-auto rounded-lg bg-slate-100 p-2 dark:bg-slate-900">
+                <img src={qaPreviewImg} alt="Ảnh hỏi đáp" className="mx-auto max-h-[74vh] w-auto object-contain" />
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
 
         {/* SECTION 2: HỌC SINH */}
         {activeSection === 'students' && (

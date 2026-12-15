@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpDown,
@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
+  Clock,
   Download,
   ExternalLink,
   Eye,
@@ -17,6 +18,7 @@ import {
   Heart,
   History,
   Image as ImageIcon,
+  ImagePlus,
   KeyRound,
   LayoutGrid,
   Loader2,
@@ -26,6 +28,7 @@ import {
   MessageSquare,
   Minimize2,
   PlayCircle,
+  RefreshCw,
   RotateCcw,
   Search,
   Send,
@@ -33,7 +36,16 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { apiRequest, LessonInfographic, PublicCatalogRow, StudentCourseCard, StudentQuestion, VideoComment } from '@/lib/api';
+import {
+  apiRequest,
+  compressImageToDataUrl,
+  formatRemaining48h,
+  LessonInfographic,
+  PublicCatalogRow,
+  StudentCourseCard,
+  StudentQuestion,
+  VideoComment,
+} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -158,12 +170,18 @@ export function StudentPortal() {
   const [commentInput, setCommentInput] = useState('');
   const [commentBusy, setCommentBusy] = useState(false);
 
-  // Private 1-on-1 Q&A state
+  // Private 1-on-1 Q&A state (Floating Chat Bubble)
   const [qaOpen, setQaOpen] = useState(false);
   const [questions, setQuestions] = useState<StudentQuestion[]>([]);
   const [questionInput, setQuestionInput] = useState('');
+  const [qaImage, setQaImage] = useState<string | null>(null);
+  const [qaImageBusy, setQaImageBusy] = useState(false);
+  const [qaAttachVideo, setQaAttachVideo] = useState(true);
+  const [qaZoomImage, setQaZoomImage] = useState<string | null>(null);
   const [questionBusy, setQuestionBusy] = useState(false);
   const [qaFeedback, setQaFeedback] = useState('');
+  const qaFileInputRef = useRef<HTMLInputElement | null>(null);
+  const qaScrollEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!student || !currentVideo) {
@@ -192,6 +210,45 @@ export function StudentPortal() {
   async function loadMyQuestions() {
     const res = await apiRequest<{ ok: true; questions: StudentQuestion[] }>('/api/student/questions', 'GET');
     setQuestions(Array.isArray(res.questions) ? res.questions : []);
+  }
+
+  useEffect(() => {
+    if (!student) {
+      setQuestions([]);
+      return;
+    }
+    loadMyQuestions().catch(() => {});
+  }, [student?.code]);
+
+  useEffect(() => {
+    if (!student || !qaOpen) return;
+    const timer = window.setInterval(() => {
+      loadMyQuestions().catch(() => {});
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, [student?.code, qaOpen]);
+
+  useEffect(() => {
+    if (qaOpen) {
+      window.setTimeout(() => {
+        qaScrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+  }, [qaOpen, questions.length]);
+
+  async function handlePickQaImage(file?: File | null) {
+    if (!file) return;
+    setQaImageBusy(true);
+    setQaFeedback('');
+    try {
+      const compressed = await compressImageToDataUrl(file, 1000, 0.75);
+      setQaImage(compressed);
+    } catch (err: any) {
+      setQaFeedback(err.message || 'Không thể xử lý ảnh đính kèm.');
+    } finally {
+      setQaImageBusy(false);
+      if (qaFileInputRef.current) qaFileInputRef.current.value = '';
+    }
   }
 
   async function handleToggleLike() {
@@ -225,20 +282,22 @@ export function StudentPortal() {
     setCommentBusy(false);
   }
 
-  async function handleSendQuestion(e: React.FormEvent) {
-    e.preventDefault();
-    if (!questionInput.trim() || questionBusy) return;
+  async function handleSendQuestion(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    if ((!questionInput.trim() && !qaImage) || questionBusy || qaImageBusy) return;
     setQuestionBusy(true);
     setQaFeedback('');
     try {
       const res = await apiRequest<{ ok: true; question: StudentQuestion }>('/api/student/questions', 'POST', {
         question: questionInput.trim(),
-        videoId: currentVideo?.video_id || null,
-        videoTitle: currentVideo?.video_title || null,
+        questionImage: qaImage,
+        videoId: qaAttachVideo && currentVideo ? currentVideo.video_id : null,
+        videoTitle: qaAttachVideo && currentVideo ? currentVideo.video_title : null,
       });
-      setQuestions((prev) => [res.question, ...prev]);
+      setQuestions((prev) => [...prev, res.question]);
       setQuestionInput('');
-      setQaFeedback('Đã gửi câu hỏi tới thầy! Thầy trả lời sẽ hiện ngay tại đây.');
+      setQaImage(null);
+      setQaFeedback('');
     } catch (err: any) {
       setQaFeedback(err.message || 'Gửi câu hỏi thất bại.');
     } finally {
@@ -1491,76 +1550,269 @@ export function StudentPortal() {
         </DialogContent>
       </Dialog>
 
-      {/* PRIVATE 1-ON-1 Q&A DIALOG */}
-      <Dialog open={qaOpen} onOpenChange={setQaOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <MessageCircleQuestion className="h-5 w-5 text-amber-500" />
-              Hỏi đáp riêng với Giáo viên
-            </DialogTitle>
-          </DialogHeader>
-          <p className="text-xs text-slate-500">
-            Câu hỏi và câu trả lời hoàn toàn <b>riêng tư 1–1</b> giữa em và giáo viên (bạn khác không thấy).
-          </p>
-          <form onSubmit={handleSendQuestion} className="space-y-2.5">
-            {currentVideo && (
-              <div className="rounded-lg bg-teal-50 px-3 py-1.5 text-xs text-teal-800 dark:bg-teal-950/60 dark:text-teal-200">
-                Đang hỏi về video: <b>{currentVideo.video_title}</b>
+      {/* FLOATING 1-ON-1 Q&A CHAT BUBBLE */}
+      <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end sm:bottom-5 sm:right-5">
+        {qaOpen && (
+          <div className="mb-3 flex h-[520px] max-h-[76vh] w-[370px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#DCE7E5] bg-white shadow-2xl dark:border-[#163838] dark:bg-[#0B2223]">
+            {/* Chat Header */}
+            <div className="flex shrink-0 items-center justify-between gap-2 bg-gradient-to-r from-teal-600 to-emerald-600 px-3.5 py-3 text-white">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20">
+                  <MessageCircleQuestion className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold">Hỏi đáp riêng với Giáo viên</div>
+                  <div className="flex items-center gap-1 text-[11px] text-teal-50">
+                    <Clock className="h-3 w-3 shrink-0" />
+                    <span className="truncate">Riêng tư 1–1 • Tự xóa sau 48h</span>
+                  </div>
+                </div>
               </div>
-            )}
-            <textarea
-              rows={3}
-              className="w-full rounded-lg border border-[#DCE7E5] bg-white p-2.5 text-sm focus:border-teal-500 dark:border-[#163838] dark:bg-[#071314]"
-              placeholder="Em đang chưa hiểu chỗ nào? Gõ câu hỏi gửi thầy tại đây..."
-              value={questionInput}
-              onChange={(e) => setQuestionInput(e.target.value)}
-              maxLength={1000}
-            />
-            {qaFeedback && <div className="text-xs font-medium text-teal-700 dark:text-teal-300">{qaFeedback}</div>}
-            <Button
-              type="submit"
-              size="sm"
-              className="bg-teal-600 text-white hover:bg-teal-700"
-              disabled={questionBusy || !questionInput.trim()}
-            >
-              {questionBusy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-3.5 w-3.5" />}
-              Gửi câu hỏi cho thầy
-            </Button>
-          </form>
-
-          <div className="max-h-64 space-y-2.5 overflow-y-auto border-t pt-3">
-            <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
-              Lịch sử hỏi đáp của em ({questions.length})
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title="Làm mới tin nhắn"
+                  onClick={() => loadMyQuestions().catch(() => {})}
+                  className="rounded-lg p-1.5 text-white/90 transition-colors hover:bg-white/20"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Thu gọn"
+                  onClick={() => setQaOpen(false)}
+                  className="rounded-lg p-1.5 text-white/90 transition-colors hover:bg-white/20"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
-            {questions.length === 0 ? (
-              <p className="py-3 text-center text-xs text-slate-400">Em chưa gửi câu hỏi nào.</p>
-            ) : (
-              questions.map((q) => (
-                <div key={q.id} className="space-y-1.5 rounded-xl border border-[#DCE7E5] bg-[#F4F7F6]/60 p-3 text-sm dark:border-[#163838] dark:bg-[#071314]/60">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-                    <span>{(q.created_at || '').slice(0, 16).replace('T', ' ')}</span>
-                    {q.status === 'answered' ? (
-                      <Badge className="bg-emerald-100 text-[10px] text-emerald-800 hover:bg-emerald-100">Thầy đã trả lời</Badge>
+
+            {/* Chat Thread */}
+            <div className="flex-1 space-y-3 overflow-y-auto bg-[#F4F7F6] p-3 dark:bg-[#071314]">
+              {questions.length === 0 ? (
+                <div className="flex h-full flex-col items-center justify-center px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                  <MessageCircleQuestion className="mb-2 h-10 w-10 text-teal-400/70" />
+                  <p className="font-semibold text-slate-700 dark:text-slate-200">
+                    Em có bài tập hay chỗ nào chưa hiểu?
+                  </p>
+                  <p className="mt-1">
+                    Gõ câu hỏi hoặc chụp/gửi ảnh đề bài bên dưới. Thầy sẽ trả lời riêng tại đây. Tin nhắn & ảnh tự động xóa sau 48 giờ.
+                  </p>
+                </div>
+              ) : (
+                questions.map((q) => (
+                  <div key={q.id} className="space-y-2">
+                    {/* Student Message Bubble (Right) */}
+                    <div className="flex justify-end">
+                      <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-teal-600 px-3 py-2 text-sm text-white shadow-xs">
+                        {q.video_title && (
+                          <div className="mb-1 rounded bg-white/15 px-2 py-0.5 text-[11px] font-medium text-teal-50">
+                            Video: {q.video_title}
+                          </div>
+                        )}
+                        {q.question_image && (
+                          <img
+                            src={q.question_image}
+                            alt="Ảnh câu hỏi"
+                            onClick={() => setQaZoomImage(q.question_image || null)}
+                            className="mb-1.5 max-h-48 w-full cursor-zoom-in rounded-lg border border-white/25 bg-white object-contain"
+                          />
+                        )}
+                        {q.question && q.question !== '[Hình ảnh bài tập]' && (
+                          <p className="whitespace-pre-wrap break-words leading-relaxed">{q.question}</p>
+                        )}
+                        <div className="mt-1 flex items-center justify-end gap-2 text-[10px] text-teal-100/90">
+                          <span>{(q.created_at || '').slice(11, 16) || (q.created_at || '').slice(0, 16)}</span>
+                          <span>•</span>
+                          <span>{formatRemaining48h(q.expires_at, q.created_at)}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Teacher Reply Bubble (Left) */}
+                    {q.answer || q.answer_image ? (
+                      <div className="flex justify-start">
+                        <div className="max-w-[88%] rounded-2xl rounded-bl-sm border border-[#DCE7E5] bg-white px-3 py-2 text-sm text-slate-800 shadow-xs dark:border-[#163838] dark:bg-[#0B2223] dark:text-slate-100">
+                          <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-teal-700 dark:text-teal-300">
+                            <span>Giáo viên</span>
+                            <Badge className="bg-emerald-100 px-1.5 py-0 text-[10px] text-emerald-800 hover:bg-emerald-100">
+                              Đã trả lời
+                            </Badge>
+                          </div>
+                          {q.answer_image && (
+                            <img
+                              src={q.answer_image}
+                              alt="Ảnh lời giải"
+                              onClick={() => setQaZoomImage(q.answer_image || null)}
+                              className="mb-1.5 max-h-48 w-full cursor-zoom-in rounded-lg border border-slate-200 bg-white object-contain dark:border-slate-700"
+                            />
+                          )}
+                          {q.answer && q.answer !== '[Hình ảnh lời giải]' && (
+                            <p className="whitespace-pre-wrap break-words leading-relaxed">{q.answer}</p>
+                          )}
+                        </div>
+                      </div>
                     ) : (
-                      <Badge className="bg-amber-100 text-[10px] text-amber-800 hover:bg-amber-100">Đang chờ thầy trả lời</Badge>
+                      <div className="flex justify-start">
+                        <span className="rounded-full bg-amber-100/90 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/70 dark:text-amber-200">
+                          Đang chờ thầy trả lời...
+                        </span>
+                      </div>
                     )}
                   </div>
-                  {q.video_title && <div className="text-xs font-medium text-teal-700 dark:text-teal-300">Video: {q.video_title}</div>}
-                  <p className="whitespace-pre-wrap break-words text-slate-800 dark:text-slate-100">{q.question}</p>
-                  {q.answer && (
-                    <div className="rounded-lg border border-teal-200 bg-teal-50/80 p-2.5 text-sm text-teal-950 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-100">
-                      <div className="mb-0.5 text-[11px] font-bold text-teal-700 dark:text-teal-300">Trả lời của Giáo viên:</div>
-                      <p className="whitespace-pre-wrap break-words">{q.answer}</p>
-                    </div>
-                  )}
+                ))
+              )}
+              <div ref={qaScrollEndRef} />
+            </div>
+
+            {/* Composer */}
+            <form
+              onSubmit={handleSendQuestion}
+              className="shrink-0 space-y-2 border-t border-[#DCE7E5] bg-white p-2.5 dark:border-[#163838] dark:bg-[#0B2223]"
+            >
+              {currentVideo && qaAttachVideo && (
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-teal-50 px-2.5 py-1 text-[11px] text-teal-800 dark:bg-teal-950/60 dark:text-teal-200">
+                  <span className="truncate">
+                    Đang hỏi về: <b>{currentVideo.video_title}</b>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQaAttachVideo(false)}
+                    className="shrink-0 rounded p-0.5 hover:bg-teal-100 dark:hover:bg-teal-900"
+                    title="Bỏ gắn tên video"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
                 </div>
-              ))
-            )}
+              )}
+
+              {qaImage && (
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/70 p-1.5 dark:border-amber-900 dark:bg-amber-950/30">
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={qaImage}
+                      alt="Xem trước ảnh"
+                      className="h-11 w-11 rounded object-cover ring-1 ring-amber-300"
+                    />
+                    <span className="text-xs font-medium text-amber-900 dark:text-amber-200">
+                      Đã đính kèm ảnh bài tập
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setQaImage(null)}
+                    className="rounded p-1 text-slate-500 hover:bg-amber-100 hover:text-rose-600"
+                    title="Gỡ ảnh"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              {qaFeedback && (
+                <div className="text-[11px] font-medium text-rose-600 dark:text-rose-400">{qaFeedback}</div>
+              )}
+
+              <div className="flex items-end gap-1.5">
+                <input
+                  ref={qaFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handlePickQaImage(e.target.files?.[0] || null)}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 shrink-0 px-2.5 text-teal-700 hover:bg-teal-50 dark:text-teal-300"
+                  title="Đính kèm ảnh bài tập"
+                  disabled={qaImageBusy || questionBusy}
+                  onClick={() => qaFileInputRef.current?.click()}
+                >
+                  {qaImageBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+                </Button>
+                <textarea
+                  rows={1}
+                  className="max-h-24 min-h-[36px] flex-1 resize-none rounded-xl border border-[#DCE7E5] bg-[#F4F7F6]/60 px-3 py-2 text-sm focus:border-teal-500 focus:bg-white focus:outline-none dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
+                  placeholder="Nhập câu hỏi hoặc dán ảnh (Ctrl+V)..."
+                  value={questionInput}
+                  onChange={(e) => setQuestionInput(e.target.value)}
+                  onPaste={(e) => {
+                    const item = Array.from(e.clipboardData?.items || []).find((it) =>
+                      it.type.startsWith('image/')
+                    );
+                    if (item) {
+                      const file = item.getAsFile();
+                      if (file) {
+                        e.preventDefault();
+                        handlePickQaImage(file);
+                      }
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendQuestion();
+                    }
+                  }}
+                  maxLength={1000}
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="h-9 shrink-0 rounded-xl bg-teal-600 px-3 text-white hover:bg-teal-700"
+                  disabled={questionBusy || qaImageBusy || (!questionInput.trim() && !qaImage)}
+                  title="Gửi câu hỏi"
+                >
+                  {questionBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                </Button>
+              </div>
+            </form>
           </div>
-          <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setQaOpen(false)}>Đóng</Button>
-          </DialogFooter>
+        )}
+
+        {/* Floating Bubble Trigger Button */}
+        <button
+          type="button"
+          onClick={() => {
+            const next = !qaOpen;
+            setQaOpen(next);
+            setQaFeedback('');
+            if (next) {
+              setQaAttachVideo(true);
+              loadMyQuestions().catch(() => {});
+            }
+          }}
+          aria-label="Hỏi đáp riêng với Giáo viên"
+          className={cn(
+            'group relative flex h-14 w-14 items-center justify-center rounded-full shadow-xl ring-4 ring-white/80 transition-all duration-200 hover:scale-105 active:scale-95 dark:ring-[#071314]',
+            qaOpen
+              ? 'bg-slate-700 text-white hover:bg-slate-800'
+              : 'bg-gradient-to-br from-orange-500 to-amber-500 text-white hover:from-orange-600 hover:to-amber-600'
+          )}
+        >
+          {qaOpen ? <X className="h-6 w-6" /> : <MessageCircleQuestion className="h-7 w-7" />}
+          {!qaOpen && questions.some((q) => q.status === 'answered') && (
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-teal-600 px-1 text-[11px] font-bold text-white ring-2 ring-white">
+              {questions.filter((q) => q.status === 'answered').length}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Q&A IMAGE ZOOM DIALOG */}
+      <Dialog open={!!qaZoomImage} onOpenChange={(o) => !o && setQaZoomImage(null)}>
+        <DialogContent className="max-w-3xl p-3 sm:p-4">
+          <DialogHeader>
+            <DialogTitle className="text-sm">Ảnh hỏi đáp bài tập</DialogTitle>
+          </DialogHeader>
+          {qaZoomImage && (
+            <div className="max-h-[78vh] overflow-auto rounded-lg bg-slate-100 p-2 dark:bg-slate-900">
+              <img src={qaZoomImage} alt="Ảnh chi tiết" className="mx-auto max-h-[74vh] w-auto object-contain" />
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

@@ -90,10 +90,13 @@ export interface StudentQuestion {
   video_id: string | null;
   video_title: string | null;
   question: string;
+  question_image?: string | null;
   answer: string | null;
+  answer_image?: string | null;
   status: 'pending' | 'answered';
   created_at: string;
   answered_at: string | null;
+  expires_at?: string | null;
 }
 
 export interface LessonInfographic {
@@ -149,4 +152,61 @@ export async function apiRequest<T = any>(
     throw new Error(data.error || data.message || data.code || `Yêu cầu thất bại (${res.status})`);
   }
   return data as T;
+}
+
+export async function compressImageToDataUrl(file: File, maxDim = 1000, quality = 0.75): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Vui lòng chọn tệp hình ảnh (PNG, JPG, WEBP).');
+  }
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Không thể đọc hình ảnh này.'));
+      el.src = objectUrl;
+    });
+    const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * ratio));
+    const height = Math.max(1, Math.round(img.height * ratio));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Trình duyệt không hỗ trợ nén ảnh.');
+    ctx.drawImage(img, 0, 0, width, height);
+    let dataUrl = canvas.toDataURL('image/webp', quality);
+    if (!dataUrl.startsWith('data:image/webp')) {
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+    }
+    if (dataUrl.length > 480000) {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+    }
+    if (dataUrl.length > 500000) {
+      throw new Error('Ảnh quá nặng sau khi nén. Vui lòng chọn ảnh nhỏ hơn hoặc cắt bớt.');
+    }
+    return dataUrl;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+export function formatRemaining48h(expiresAt?: string | null, createdAt?: string | null): string {
+  const parseUtc = (s?: string | null) => {
+    if (!s) return NaN;
+    const norm = s.includes('T') ? s : s.replace(' ', 'T') + 'Z';
+    return Date.parse(norm);
+  };
+  let expMs = parseUtc(expiresAt);
+  if (Number.isNaN(expMs)) {
+    const crMs = parseUtc(createdAt);
+    if (!Number.isNaN(crMs)) expMs = crMs + 48 * 3600 * 1000;
+  }
+  if (Number.isNaN(expMs)) return 'Tự xóa sau 48h';
+  const diffMs = expMs - Date.now();
+  if (diffMs <= 0) return 'Sắp tự xóa';
+  const hours = Math.floor(diffMs / 3600000);
+  const mins = Math.floor((diffMs % 3600000) / 60000);
+  if (hours >= 1) return `Tự xóa sau ${hours}g ${mins}p`;
+  return `Tự xóa sau ${Math.max(1, mins)} phút`;
 }
