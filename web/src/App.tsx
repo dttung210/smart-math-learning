@@ -61,22 +61,24 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F4F7F6] text-slate-900 transition-colors dark:bg-[#071314] dark:text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-[#DCE7E5] bg-white/90 backdrop-blur-md dark:border-[#163838] dark:bg-[#0B2223]/90">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <div className="flex min-h-screen flex-col bg-[#F6FAF9] text-slate-900 transition-colors dark:bg-[#061213] dark:text-slate-100">
+      <header className="sticky top-0 z-40 border-b border-[#D9E7E4]/90 bg-white/85 shadow-[0_1px_12px_-4px_rgba(13,148,136,0.12)] backdrop-blur-md dark:border-[#173B3B] dark:bg-[#0B2223]/85">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5">
           <button
             type="button"
             onClick={() => navigate('home')}
-            className="group flex items-center gap-3 text-left"
+            className="group flex items-center gap-2.5 text-left"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-sm shadow-teal-600/25 transition-transform group-hover:scale-105">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 via-teal-600 to-emerald-700 text-white shadow-sm shadow-teal-600/30 transition-transform group-hover:scale-105">
               <GraduationCap className="h-5 w-5" />
             </span>
             <span>
-              <strong className="block text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">
+              <strong className="block text-sm font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-base">
                 SMART MATH <span className="text-teal-600 dark:text-teal-400">LEARNING</span>
               </strong>
-              <small className="block text-xs text-slate-500 dark:text-slate-400">Thư viện video lý thuyết Toán học</small>
+              <small className="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">
+                Video Lý thuyết • Infographic • Hỏi đáp 1–1
+              </small>
             </span>
           </button>
 
@@ -136,7 +138,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:py-6">
         {view === 'home' && <HomeLanding onGoStudent={() => navigate('student')} onGoAdmin={() => navigate('admin')} />}
         {view === 'student' && (
           <Suspense fallback={<PageSkeleton />}>
@@ -150,12 +152,12 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#DCE7E5] bg-white py-5 text-center text-xs text-slate-500 dark:border-[#163838] dark:bg-[#0B2223] dark:text-slate-400">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-2 px-4">
+      <footer className="border-t border-[#D9E7E4] bg-white/90 py-4 text-center text-xs text-slate-500 dark:border-[#173B3B] dark:bg-[#0B2223] dark:text-slate-400">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-2 px-4">
           <span className="inline-block h-2 w-2 rounded-full bg-teal-500" />
           <span className="font-semibold text-slate-700 dark:text-slate-200">SMART MATH LEARNING</span>
           <span>&bull;</span>
-          <span>Cloudflare Workers &amp; D1 + Google Drive</span>
+          <span>Hệ thống học Toán trực tuyến dành riêng cho học sinh</span>
         </div>
       </footer>
     </div>

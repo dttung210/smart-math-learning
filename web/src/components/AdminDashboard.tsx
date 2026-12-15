@@ -819,77 +819,91 @@ export function AdminDashboard() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-100 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9E7E4] bg-white p-4 shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-sm">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-700 text-white shadow-sm">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">Quản trị SMART MATH LEARNING</h1>
-            <div className="text-xs text-slate-500">Giáo viên: <span className="font-medium text-teal-700">{adminEmail}</span></div>
+            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">Quản trị SMART MATH LEARNING</h1>
+            <div className="text-xs text-slate-500 dark:text-slate-400">Giáo viên: <span className="font-semibold text-teal-700 dark:text-teal-300">{adminEmail}</span></div>
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="border-slate-200 hover:border-teal-300 hover:text-teal-700" onClick={() => loadDashboard()}>
+          <Button variant="outline" size="sm" className="border-[#D9E7E4] hover:border-teal-300 hover:text-teal-700 dark:border-[#173B3B] dark:hover:border-teal-600 dark:hover:text-teal-300" onClick={() => loadDashboard()}>
             <RefreshCw className="mr-1.5 h-4 w-4" /> Làm mới
           </Button>
-          <Button variant="outline" size="sm" className="border-slate-200 hover:border-teal-300 hover:text-teal-700" onClick={handleLogout}>
+          <Button variant="outline" size="sm" className="border-[#D9E7E4] hover:border-teal-300 hover:text-teal-700 dark:border-[#173B3B] dark:hover:border-teal-600 dark:hover:text-teal-300" onClick={handleLogout}>
             <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
           </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card className="border-teal-100/80 shadow-sm">
-          <CardContent className="flex items-center gap-3 p-4">
-            <div className="rounded-xl bg-teal-50 p-2.5 text-teal-600 ring-1 ring-teal-100">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-xs font-medium text-slate-500">Khối lớp</div>
-              <div className="text-xl font-bold text-slate-900">{data.catalog.courses.length}</div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-teal-100/80 shadow-sm">
-          <CardContent className="flex items-center gap-3 p-4">
-            <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700 ring-1 ring-cyan-100">
-              <Layers className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-xs font-medium text-slate-500">Chủ đề kiến thức</div>
-              <div className="text-xl font-bold text-slate-900">{data.catalog.topics.length}</div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-teal-100/80 shadow-sm">
-          <CardContent className="flex items-center gap-3 p-4">
-            <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 ring-1 ring-emerald-100">
-              <Video className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-xs font-medium text-slate-500">Video xuất bản</div>
-              <div className="text-xl font-bold text-slate-900">
-                {publishedVideosCount}
-                <span className="text-xs font-normal text-slate-400"> / {data.catalog.videos.length}</span>
+        <button type="button" onClick={() => setActiveSection('content')} className="text-left">
+          <Card className="h-full border-[#D9E7E4] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#0B2223] dark:hover:border-teal-600">
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className="rounded-xl bg-teal-50 p-2.5 text-teal-600 ring-1 ring-teal-100 dark:bg-teal-950 dark:text-teal-300 dark:ring-teal-800">
+                <BookOpen className="h-5 w-5" />
               </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-teal-100/80 shadow-sm">
-          <CardContent className="flex items-center gap-3 p-4">
-            <div className="rounded-xl bg-amber-50 p-2.5 text-amber-600 ring-1 ring-amber-100">
-              <Users className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-xs font-medium text-slate-500">Học sinh hoạt động</div>
-              <div className="text-xl font-bold text-slate-900">
-                {activeStudentsCount}
-                <span className="text-xs font-normal text-slate-400"> / {data.students.length}</span>
+              <div>
+                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Khối lớp</div>
+                <div className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">{data.catalog.courses.length}</div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </button>
+
+        <button type="button" onClick={() => setActiveSection('content')} className="text-left">
+          <Card className="h-full border-[#D9E7E4] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#0B2223] dark:hover:border-emerald-600">
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 ring-1 ring-emerald-100 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-800">
+                <Video className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Video xuất bản</div>
+                <div className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                  {publishedVideosCount}
+                  <span className="text-xs font-normal text-slate-400"> / {data.catalog.videos.length}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </button>
+
+        <button type="button" onClick={() => setActiveSection('students')} className="text-left">
+          <Card className="h-full border-[#D9E7E4] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#0B2223] dark:hover:border-sky-600">
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className="rounded-xl bg-sky-50 p-2.5 text-sky-600 ring-1 ring-sky-100 dark:bg-sky-950 dark:text-sky-300 dark:ring-sky-800">
+                <Users className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Học sinh hoạt động</div>
+                <div className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                  {activeStudentsCount}
+                  <span className="text-xs font-normal text-slate-400"> / {data.students.length}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </button>
+
+        <button type="button" onClick={() => setActiveSection('qa')} className="text-left">
+          <Card className={`h-full shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${pendingQuestionsCount > 0 ? 'border-amber-300 bg-amber-50/50 hover:border-amber-400 dark:border-amber-700 dark:bg-amber-950/30' : 'border-[#D9E7E4] bg-white hover:border-amber-300 dark:border-[#173B3B] dark:bg-[#0B2223]'}`}>
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className="rounded-xl bg-amber-100 p-2.5 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:ring-amber-800">
+                <MessageCircleQuestion className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Hỏi đáp chờ trả lời</div>
+                <div className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                  {pendingQuestionsCount}
+                  <span className="text-xs font-normal text-slate-400"> / {questionsList.length}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </button>
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">

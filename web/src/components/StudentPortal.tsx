@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpDown,
@@ -721,9 +722,47 @@ export function StudentPortal() {
 
       {/* VIEW 1: COURSE CARD LIBRARY (LIKE REFERENCE IMAGE) */}
       {studentView === 'library' && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE7E5] bg-white p-3.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
-            <div className="flex flex-wrap items-center gap-1.5">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22 }}
+          className="space-y-4"
+        >
+          {resumeRow && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200/80 bg-gradient-to-r from-teal-50/90 via-white to-emerald-50/70 p-4 shadow-sm dark:border-teal-900/70 dark:from-teal-950/50 dark:via-[#0B2223] dark:to-emerald-950/30">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-sm">
+                  <PlayCircle className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+                    Tiếp tục bài đang học dở
+                  </div>
+                  <div className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {resumeRow.video_title}
+                  </div>
+                  <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+                    {resumeRow.course_title} &rsaquo; {resumeRow.lesson_title}
+                  </div>
+                </div>
+              </div>
+              <Button
+                size="sm"
+                className="shrink-0 rounded-xl bg-teal-600 font-semibold text-white shadow-sm hover:bg-teal-700"
+                onClick={() => {
+                  setSelectedCourseId(resumeRow.course_id);
+                  setSelectedChapterId('');
+                  selectVideo(resumeRow);
+                  setStudentView('classroom');
+                }}
+              >
+                Học tiếp ngay <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              </Button>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9E7E4] bg-white p-3.5 shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
+            <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
               {(
                 [
                   { id: 'all', label: `Tất cả lớp của em (${enrolledCourses.length})` },
@@ -737,7 +776,7 @@ export function StudentPortal() {
                   type="button"
                   onClick={() => setCourseFilter(tab.id)}
                   className={cn(
-                    'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+                    'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
                     courseFilter === tab.id
                       ? 'bg-teal-600 text-white shadow-sm'
                       : 'bg-[#F4F7F6] text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071314] dark:text-slate-300'
@@ -874,17 +913,20 @@ export function StudentPortal() {
               })}
             </div>
           )}
-        </div>
+        </motion.div>
       )}
 
       {studentView === 'classroom' && (
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
         className={cn(
           'grid items-start gap-5',
           theaterMode
             ? 'grid-cols-1'
             : rightTab === 'infographic'
-              ? 'lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.1fr)]'
+              ? 'lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1.15fr)]'
               : 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
         )}
       >
@@ -1101,7 +1143,7 @@ export function StudentPortal() {
           )}
         </Card>
 
-        <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223] lg:sticky lg:top-20">
+        <Card className="border-[#D9E7E4] shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223] lg:sticky lg:top-16">
           {(() => {
             const lessonInfs = currentVideo
               ? infographics.filter((inf) => inf.lesson_id === currentVideo.lesson_id)
@@ -1329,7 +1371,7 @@ export function StudentPortal() {
                   )}
                 </CardHeader>
                 {rightTab === 'catalog' ? (
-                  <CardContent className="max-h-[62vh] space-y-2.5 overflow-y-auto pt-0">
+                  <CardContent className="max-h-[68vh] space-y-2.5 overflow-y-auto pt-0">
             {chaptersTree.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 <FolderOpen className="mb-2 h-8 w-8 text-teal-200 dark:text-teal-800" />
@@ -1487,7 +1529,7 @@ export function StudentPortal() {
             );
           })()}
         </Card>
-      </div>
+      </motion.div>
       )}
 
       {/* INFOGRAPHIC FULLSCREEN LIGHTBOX */}

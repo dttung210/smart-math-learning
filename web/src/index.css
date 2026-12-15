@@ -2,13 +2,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: #f4f7f6;
+  --color-background: #f6faf9;
   --color-foreground: #0f172a;
   --color-primary: #0d9488;
   --color-primary-foreground: #ffffff;
-  --color-muted: #eef4f3;
+  --color-muted: #edf5f4;
   --color-muted-foreground: #475569;
-  --color-border: #dce7e5;
+  --color-border: #d9e7e4;
   --color-card: #ffffff;
   --color-card-foreground: #0f172a;
   --color-input: #cbd5e1;
@@ -20,17 +20,17 @@
   --color-popover: #ffffff;
   --color-popover-foreground: #0f172a;
   --color-destructive: #e11d48;
-  --radius-lg: 0.85rem;
+  --radius-lg: 0.9rem;
 }
 
 .dark {
-  --color-background: #071314;
+  --color-background: #061213;
   --color-foreground: #f1f5f9;
   --color-primary: #14b8a6;
   --color-primary-foreground: #042f2e;
   --color-muted: #0b2223;
   --color-muted-foreground: #94a3b8;
-  --color-border: #163838;
+  --color-border: #173b3b;
   --color-card: #0b2223;
   --color-card-foreground: #f1f5f9;
   --color-input: #1e4242;
@@ -49,11 +49,13 @@
   color: var(--color-foreground);
   background: var(--color-background);
   font-synthesis: none;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-width: 320px;
+  -webkit-font-smoothing: antialiased;
 }
 
 button {
@@ -71,6 +73,43 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2.5px solid #14b8a6;
   outline-offset: 2px;
+}
+
+/* Custom slim scrollbars for desktop & panels */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(13, 148, 136, 0.32) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(13, 148, 136, 0.28);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(13, 148, 136, 0.55);
+}
+
+.dark *::-webkit-scrollbar-thumb {
+  background-color: rgba(45, 212, 191, 0.28);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .math-grid-bg {
