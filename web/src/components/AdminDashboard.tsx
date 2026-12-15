@@ -135,9 +135,41 @@ export function AdminDashboard() {
     reply: '',
   });
 
-  // Infographic quick-add state
+  // Infographic quick-add & edit state
   const [infUrl, setInfUrl] = useState('');
   const [infTitle, setInfTitle] = useState('');
+  const [editInfModal, setEditInfModal] = useState<{ open: boolean; id: string; title: string; imageUrl: string; sort_order: string }>({
+    open: false,
+    id: '',
+    title: '',
+    imageUrl: '',
+    sort_order: '1',
+  });
+
+  async function fileToCompressedDataUrl(file: File): Promise<string> {
+    const imgUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = imgUrl;
+      });
+      const maxW = 1200;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Không khởi tạo được canvas.');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const webp = canvas.toDataURL('image/webp', 0.82);
+      if (webp.length < 1400000) return webp;
+      return canvas.toDataURL('image/jpeg', 0.78);
+    } finally {
+      URL.revokeObjectURL(imgUrl);
+    }
+  }
 
   // Q&A reply drafts
   const [answerDrafts, setAnswerDrafts] = useState<Record<string, string>>({});
@@ -1220,30 +1252,48 @@ export function AdminDashboard() {
                               </a>
                               <div className="mt-2 flex items-center justify-between gap-2">
                                 <span className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">{inf.title}</span>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-6 shrink-0 px-1.5 text-rose-600"
-                                  onClick={async () => {
-                                    if (!confirm(`Xóa "${inf.title}"?`)) return;
-                                    await apiRequest('/api/admin/infographics/delete', 'POST', { id: inf.id });
-                                    notify('Đã xóa Infographic.');
-                                    await loadDashboard();
-                                  }}
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
+                                <div className="flex shrink-0 items-center gap-1">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-6 px-2 text-xs"
+                                    onClick={() =>
+                                      setEditInfModal({
+                                        open: true,
+                                        id: inf.id,
+                                        title: inf.title,
+                                        imageUrl: inf.image_url,
+                                        sort_order: String(inf.sort_order),
+                                      })
+                                    }
+                                  >
+                                    Sửa / Thay ảnh
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-6 px-1.5 text-rose-600"
+                                    onClick={async () => {
+                                      if (!confirm(`Xóa "${inf.title}"?`)) return;
+                                      await apiRequest('/api/admin/infographics/delete', 'POST', { id: inf.id });
+                                      notify('Đã xóa Infographic.');
+                                      await loadDashboard();
+                                    }}
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </Button>
+                                </div>
                               </div>
                             </div>
                           ))}
                         </div>
                       )}
-                      <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_auto] sm:items-end">
+                      <div className="grid gap-2 sm:grid-cols-[1.2fr_1fr_auto_auto] sm:items-end">
                         <div>
-                          <Label className="text-xs">Thêm link ảnh Infographic mới</Label>
+                          <Label className="text-xs">Dán link hoặc chọn ảnh Infographic từ máy</Label>
                           <Input
                             placeholder="https://... hoặc /infographics/..."
-                            value={infUrl}
+                            value={infUrl.startsWith('data:') ? '(Đã chọn ảnh từ máy)' : infUrl}
                             onChange={(e) => setInfUrl(e.target.value)}
                             className="mt-1 h-8 bg-white text-xs dark:bg-[#071314]"
                           />
@@ -1257,6 +1307,26 @@ export function AdminDashboard() {
                             className="mt-1 h-8 bg-white text-xs dark:bg-[#071314]"
                           />
                         </div>
+                        <label className="inline-flex h-8 cursor-pointer items-center justify-center rounded-md border border-amber-300 bg-white px-2.5 text-xs font-medium text-amber-800 hover:bg-amber-50">
+                          Chọn ảnh
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const f = e.target.files?.[0];
+                              if (!f) return;
+                              try {
+                                const dataUrl = await fileToCompressedDataUrl(f);
+                                setInfUrl(dataUrl);
+                                if (!infTitle.trim()) setInfTitle(f.name.replace(/\.[^.]+$/, ''));
+                                notify('Đã nạp ảnh từ máy, bấm Thêm Infographic để lưu!');
+                              } catch (err: any) {
+                                notify(`Lỗi đọc ảnh: ${err.message}`);
+                              }
+                            }}
+                          />
+                        </label>
                         <Button
                           size="sm"
                           className="h-8 bg-amber-600 text-xs text-white hover:bg-amber-700"
@@ -1889,6 +1959,88 @@ export function AdminDashboard() {
       </div>
 
       {/* MODALS */}
+      <Dialog open={editInfModal.open} onOpenChange={(o) => setEditInfModal((s) => ({ ...s, open: o }))}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>Điều chỉnh / Thay ảnh Infographic</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Tiêu đề Infographic *</Label>
+              <Input
+                value={editInfModal.title}
+                onChange={(e) => setEditInfModal((s) => ({ ...s, title: e.target.value }))}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label>Thứ tự hiển thị</Label>
+              <Input
+                type="number"
+                value={editInfModal.sort_order}
+                onChange={(e) => setEditInfModal((s) => ({ ...s, sort_order: e.target.value }))}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label>Link ảnh hoặc tải ảnh mới từ máy</Label>
+              <div className="mt-1 flex gap-2">
+                <Input
+                  value={editInfModal.imageUrl.startsWith('data:') ? '(Ảnh mới tải từ máy)' : editInfModal.imageUrl}
+                  onChange={(e) => setEditInfModal((s) => ({ ...s, imageUrl: e.target.value }))}
+                  className="text-xs"
+                />
+                <label className="inline-flex shrink-0 cursor-pointer items-center rounded-md border border-teal-300 bg-teal-50 px-3 text-xs font-semibold text-teal-800 hover:bg-teal-100">
+                  Chọn file ảnh
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      try {
+                        const dataUrl = await fileToCompressedDataUrl(f);
+                        setEditInfModal((s) => ({ ...s, imageUrl: dataUrl }));
+                        notify('Đã chọn ảnh thay thế, bấm Lưu thay đổi!');
+                      } catch (err: any) {
+                        notify(`Lỗi đọc ảnh: ${err.message}`);
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+            {editInfModal.imageUrl && (
+              <div className="overflow-hidden rounded-lg border bg-slate-50 p-2">
+                <img src={editInfModal.imageUrl} alt="Preview" className="mx-auto max-h-48 object-contain" />
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditInfModal((s) => ({ ...s, open: false }))}>Hủy</Button>
+            <Button
+              className="bg-teal-600 text-white hover:bg-teal-700"
+              disabled={!editInfModal.title.trim() || !editInfModal.imageUrl.trim()}
+              onClick={async () => {
+                try {
+                  await apiRequest('/api/admin/infographics/save', 'POST', {
+                    id: editInfModal.id,
+                    title: editInfModal.title.trim(),
+                    imageUrl: editInfModal.imageUrl.trim(),
+                    sort_order: Number(editInfModal.sort_order) || 1,
+                  });
+                  setEditInfModal((s) => ({ ...s, open: false }));
+                  notify('Đã cập nhật Infographic!');
+                  await loadDashboard();
+                } catch (err: any) {
+                  notify(`Lỗi: ${err.message}`);
+                }
+              }}
+            >
+              Lưu thay đổi
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={customCourseModal.open} onOpenChange={(o) => setCustomCourseModal((s) => ({ ...s, open: o }))}>
         <DialogContent>
           <DialogHeader><DialogTitle>Thêm lớp học / nhóm chủ đề riêng</DialogTitle></DialogHeader>

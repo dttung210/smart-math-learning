@@ -26,9 +26,12 @@ import {
   MessageSquare,
   Minimize2,
   PlayCircle,
+  RotateCcw,
   Search,
   Send,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { apiRequest, LessonInfographic, PublicCatalogRow, StudentCourseCard, StudentQuestion, VideoComment } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -120,6 +123,8 @@ export function StudentPortal() {
   const [infographics, setInfographics] = useState<LessonInfographic[]>([]);
   const [activeInfographicIdx, setActiveInfographicIdx] = useState(0);
   const [zoomInfographic, setZoomInfographic] = useState<LessonInfographic | null>(null);
+  const [zoomPct, setZoomPct] = useState(100);
+  const [inlineZoomPct, setInlineZoomPct] = useState(100);
   const [studentView, setStudentView] = useState<'library' | 'classroom'>('library');
   const [courseFilter, setCourseFilter] = useState<'all' | 'basic' | 'advanced' | 'in_progress'>('all');
   const [courseQuery, setCourseQuery] = useState('');
@@ -998,10 +1003,36 @@ export function StudentPortal() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-7 text-xs"
-                      onClick={() => setZoomInfographic(activeInf)}
+                      className="h-7 px-2 text-xs"
+                      title="Thu nhỏ"
+                      disabled={inlineZoomPct <= 60}
+                      onClick={() => setInlineZoomPct((z) => Math.max(60, z - 20))}
                     >
-                      <Maximize2 className="mr-1 h-3 w-3" /> Phóng to
+                      <ZoomOut className="h-3.5 w-3.5" />
+                    </Button>
+                    <span className="px-1 text-[11px] font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+                      {inlineZoomPct}%
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2 text-xs"
+                      title="Phóng to"
+                      disabled={inlineZoomPct >= 220}
+                      onClick={() => setInlineZoomPct((z) => Math.min(220, z + 20))}
+                    >
+                      <ZoomIn className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-7 text-xs"
+                      onClick={() => {
+                        setZoomPct(100);
+                        setZoomInfographic(activeInf);
+                      }}
+                    >
+                      <Maximize2 className="mr-1 h-3 w-3" /> Toàn màn hình
                     </Button>
                     <a href={activeInf.image_url} download target="_blank" rel="noopener noreferrer">
                       <Button variant="outline" size="sm" className="h-7 text-xs">
@@ -1011,15 +1042,17 @@ export function StudentPortal() {
                   </div>
                 </div>
 
-                <div
-                  onClick={() => setZoomInfographic(activeInf)}
-                  className="group relative cursor-zoom-in overflow-hidden rounded-xl border border-amber-200/80 bg-white shadow-sm dark:border-amber-900/50"
-                >
+                <div className="max-h-[620px] overflow-auto rounded-xl border border-amber-200/80 bg-white shadow-sm dark:border-amber-900/50">
                   <img
                     src={activeInf.image_url}
                     alt={activeInf.title}
                     loading="lazy"
-                    className="mx-auto max-h-[540px] w-full object-contain transition-transform duration-200 group-hover:scale-[1.01]"
+                    onClick={() => {
+                      setZoomPct(100);
+                      setZoomInfographic(activeInf);
+                    }}
+                    style={{ width: `${inlineZoomPct}%`, maxWidth: 'none' }}
+                    className="mx-auto block cursor-zoom-in object-contain transition-all duration-150"
                   />
                 </div>
               </div>
@@ -1310,25 +1343,60 @@ export function StudentPortal() {
 
       {/* INFOGRAPHIC FULLSCREEN LIGHTBOX */}
       <Dialog open={!!zoomInfographic} onOpenChange={(o) => !o && setZoomInfographic(null)}>
-        <DialogContent className="max-h-[94vh] max-w-5xl overflow-y-auto p-3 sm:p-5">
-          <DialogHeader>
-            <DialogTitle className="flex flex-wrap items-center justify-between gap-2 pr-6 text-sm sm:text-base">
-              <span>{zoomInfographic?.title}</span>
+        <DialogContent className="flex h-[92vh] w-[95vw] max-w-[95vw] flex-col p-3 sm:max-w-[95vw] sm:p-5">
+          <DialogHeader className="shrink-0">
+            <DialogTitle className="flex flex-wrap items-center justify-between gap-2 pr-8 text-sm sm:text-base">
+              <span className="truncate">{zoomInfographic?.title}</span>
               {zoomInfographic && (
-                <a href={zoomInfographic.image_url} download target="_blank" rel="noopener noreferrer">
-                  <Button variant="outline" size="sm" className="h-7 text-xs">
-                    <Download className="mr-1 h-3.5 w-3.5" /> Tải ảnh về máy
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-2.5 text-xs"
+                    disabled={zoomPct <= 50}
+                    onClick={() => setZoomPct((z) => Math.max(50, z - 25))}
+                  >
+                    <ZoomOut className="mr-1 h-3.5 w-3.5" /> Thu nhỏ
                   </Button>
-                </a>
+                  <span className="min-w-[44px] text-center text-xs font-bold tabular-nums text-teal-700 dark:text-teal-300">
+                    {zoomPct}%
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-2.5 text-xs"
+                    disabled={zoomPct >= 250}
+                    onClick={() => setZoomPct((z) => Math.min(250, z + 25))}
+                  >
+                    <ZoomIn className="mr-1 h-3.5 w-3.5" /> Phóng to
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-2 text-xs"
+                    title="Về 100%"
+                    onClick={() => setZoomPct(100)}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </Button>
+                  <a href={zoomInfographic.image_url} download target="_blank" rel="noopener noreferrer">
+                    <Button variant="outline" size="sm" className="h-8 text-xs">
+                      <Download className="mr-1 h-3.5 w-3.5" /> Tải ảnh về máy
+                    </Button>
+                  </a>
+                </div>
               )}
             </DialogTitle>
           </DialogHeader>
           {zoomInfographic && (
-            <img
-              src={zoomInfographic.image_url}
-              alt={zoomInfographic.title}
-              className="w-full rounded-lg border border-slate-200 object-contain"
-            />
+            <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-950">
+              <img
+                src={zoomInfographic.image_url}
+                alt={zoomInfographic.title}
+                style={{ width: `${zoomPct}%`, maxWidth: 'none' }}
+                className="mx-auto block rounded-lg object-contain transition-all duration-150"
+              />
+            </div>
           )}
         </DialogContent>
       </Dialog>

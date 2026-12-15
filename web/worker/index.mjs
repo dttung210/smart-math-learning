@@ -866,21 +866,34 @@ app.post('/api/admin/infographics/save', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
   const body = await c.req.json();
+  const id = body.id ? String(body.id).trim() : '';
   const lessonId = String(body.lessonId || '').trim();
   const title = String(body.title || '').trim().slice(0, 200) || 'Infographic bài học';
-  const imageUrl = String(body.imageUrl || '').trim().slice(0, 500);
-  if (!lessonId || !imageUrl) {
-    return jsonRes(c, { ok: false, error: 'Vui lòng chọn Bài học và nhập đường dẫn ảnh Infographic.' }, 400);
+  const imageUrl = String(body.imageUrl || '').trim();
+  const sortOrder = Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : undefined;
+  if (!imageUrl || imageUrl.length > 1500000) {
+    return jsonRes(c, { ok: false, error: 'Đường dẫn hoặc ảnh Infographic không hợp lệ.' }, 400);
   }
-  const id = makeId('INF');
+  if (id) {
+    await db
+      .prepare('UPDATE lesson_infographics SET title = ?, image_url = ?, sort_order = COALESCE(?, sort_order) WHERE id = ?')
+      .bind(title, imageUrl, sortOrder ?? null, id)
+      .run();
+    await audit(db, sub, 'admin', 'UPDATE_INFOGRAPHIC', id);
+    return jsonRes(c, { ok: true, id });
+  }
+  if (!lessonId) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng chọn Bài học trước.' }, 400);
+  }
+  const newId = makeId('INF');
   const sortRes = await db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS mx FROM lesson_infographics WHERE lesson_id = ?').bind(lessonId).first();
-  const nextSort = Number(sortRes?.mx || 0) + 1;
+  const nextSort = sortOrder ?? Number(sortRes?.mx || 0) + 1;
   await db
     .prepare('INSERT INTO lesson_infographics (id, lesson_id, title, image_url, sort_order) VALUES (?, ?, ?, ?, ?)')
-    .bind(id, lessonId, title, imageUrl, nextSort)
+    .bind(newId, lessonId, title, imageUrl, nextSort)
     .run();
-  await audit(db, sub, 'admin', 'ADD_INFOGRAPHIC', id, 'OK', lessonId);
-  return jsonRes(c, { ok: true, id });
+  await audit(db, sub, 'admin', 'ADD_INFOGRAPHIC', newId, 'OK', lessonId);
+  return jsonRes(c, { ok: true, id: newId });
 });
 
 app.post('/api/admin/infographics/delete', async (c) => {
