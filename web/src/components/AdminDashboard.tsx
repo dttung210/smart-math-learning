@@ -13,6 +13,7 @@ import {
   FileVideo,
   FolderOpen,
   Heart,
+  Image as ImageIcon,
   Layers,
   Library,
   Loader2,
@@ -133,6 +134,10 @@ export function AdminDashboard() {
     comments: [],
     reply: '',
   });
+
+  // Infographic quick-add state
+  const [infUrl, setInfUrl] = useState('');
+  const [infTitle, setInfTitle] = useState('');
 
   // Q&A reply drafts
   const [answerDrafts, setAnswerDrafts] = useState<Record<string, string>>({});
@@ -1193,6 +1198,88 @@ export function AdminDashboard() {
                   )}
                 </div>
               )}
+
+              {/* 3.5. INFOGRAPHIC CỦA BÀI HỌC */}
+              {selLesson && (() => {
+                const lessonInfs = (data.infographics || []).filter((inf) => inf.lesson_id === selLesson);
+                return (
+                  <Card className="border-amber-200/80 bg-amber-50/30 shadow-sm dark:border-amber-900/50 dark:bg-amber-950/15">
+                    <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2.5">
+                      <CardTitle className="flex items-center gap-2 text-sm font-bold text-amber-950 dark:text-amber-200">
+                        <ImageIcon className="h-4 w-4 text-amber-600" />
+                        Infographic của bài học ({lessonInfs.length})
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {lessonInfs.length > 0 && (
+                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                          {lessonInfs.map((inf) => (
+                            <div key={inf.id} className="overflow-hidden rounded-xl border border-amber-200 bg-white p-2 dark:border-amber-900/50 dark:bg-[#0B2223]">
+                              <a href={inf.image_url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg bg-slate-50">
+                                <img src={inf.image_url} alt={inf.title} loading="lazy" className="h-36 w-full object-contain" />
+                              </a>
+                              <div className="mt-2 flex items-center justify-between gap-2">
+                                <span className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">{inf.title}</span>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-6 shrink-0 px-1.5 text-rose-600"
+                                  onClick={async () => {
+                                    if (!confirm(`Xóa "${inf.title}"?`)) return;
+                                    await apiRequest('/api/admin/infographics/delete', 'POST', { id: inf.id });
+                                    notify('Đã xóa Infographic.');
+                                    await loadDashboard();
+                                  }}
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_auto] sm:items-end">
+                        <div>
+                          <Label className="text-xs">Thêm link ảnh Infographic mới</Label>
+                          <Input
+                            placeholder="https://... hoặc /infographics/..."
+                            value={infUrl}
+                            onChange={(e) => setInfUrl(e.target.value)}
+                            className="mt-1 h-8 bg-white text-xs dark:bg-[#071314]"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs">Tiêu đề (tùy chọn)</Label>
+                          <Input
+                            placeholder="VD: Infographic tóm tắt"
+                            value={infTitle}
+                            onChange={(e) => setInfTitle(e.target.value)}
+                            className="mt-1 h-8 bg-white text-xs dark:bg-[#071314]"
+                          />
+                        </div>
+                        <Button
+                          size="sm"
+                          className="h-8 bg-amber-600 text-xs text-white hover:bg-amber-700"
+                          disabled={!infUrl.trim()}
+                          onClick={async () => {
+                            await apiRequest('/api/admin/infographics/save', 'POST', {
+                              lessonId: selLesson,
+                              imageUrl: infUrl.trim(),
+                              title: infTitle.trim(),
+                            });
+                            setInfUrl('');
+                            setInfTitle('');
+                            notify('Đã thêm Infographic cho bài học!');
+                            await loadDashboard();
+                          }}
+                        >
+                          <Plus className="mr-1 h-3.5 w-3.5" /> Thêm Infographic
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })()}
 
               {/* 4. FULL-WIDTH FILTERED VIDEO LIST */}
               <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">

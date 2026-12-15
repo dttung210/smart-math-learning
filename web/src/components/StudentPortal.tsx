@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
+  Download,
   ExternalLink,
   Eye,
   EyeOff,
@@ -15,6 +16,7 @@ import {
   GraduationCap,
   Heart,
   History,
+  Image as ImageIcon,
   KeyRound,
   LayoutGrid,
   Loader2,
@@ -28,7 +30,7 @@ import {
   Send,
   X,
 } from 'lucide-react';
-import { apiRequest, PublicCatalogRow, StudentCourseCard, StudentQuestion, VideoComment } from '@/lib/api';
+import { apiRequest, LessonInfographic, PublicCatalogRow, StudentCourseCard, StudentQuestion, VideoComment } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -115,6 +117,9 @@ export function StudentPortal() {
   const [student, setStudent] = useState<StudentInfo | null>(null);
   const [rows, setRows] = useState<PublicCatalogRow[]>([]);
   const [enrolledCourses, setEnrolledCourses] = useState<StudentCourseCard[]>([]);
+  const [infographics, setInfographics] = useState<LessonInfographic[]>([]);
+  const [activeInfographicIdx, setActiveInfographicIdx] = useState(0);
+  const [zoomInfographic, setZoomInfographic] = useState<LessonInfographic | null>(null);
   const [studentView, setStudentView] = useState<'library' | 'classroom'>('library');
   const [courseFilter, setCourseFilter] = useState<'all' | 'basic' | 'advanced' | 'in_progress'>('all');
   const [courseQuery, setCourseQuery] = useState('');
@@ -241,12 +246,14 @@ export function StudentPortal() {
       student: StudentInfo;
       items: PublicCatalogRow[];
       enrolledCourses?: StudentCourseCard[];
+      infographics?: LessonInfographic[];
       watchedVideoIds?: string[];
       lastVideoId?: string | null;
     }>('/api/student/catalog', 'GET');
     setStudent(res.student);
     setRows(res.items);
     setEnrolledCourses(Array.isArray(res.enrolledCourses) ? res.enrolledCourses : []);
+    setInfographics(Array.isArray(res.infographics) ? res.infographics : []);
     setWatchedIds(Array.isArray(res.watchedVideoIds) ? res.watchedVideoIds : []);
     setLastVideoId(res.lastVideoId || null);
 
@@ -273,6 +280,7 @@ export function StudentPortal() {
 
   function selectVideo(v: PublicCatalogRow) {
     setCurrentVideo(v);
+    setActiveInfographicIdx(0);
     setLastVideoId(v.video_id);
     setExpandedChapters((prev) => ({ ...prev, [v.chapter_id]: true }));
     if (student) {
@@ -947,6 +955,77 @@ export function StudentPortal() {
             )}
           </CardContent>
 
+          {/* Dedicated Infographic Section right after the Video */}
+          {(() => {
+            const lessonInfs = currentVideo
+              ? infographics.filter((inf) => inf.lesson_id === currentVideo.lesson_id)
+              : [];
+            if (lessonInfs.length === 0) return null;
+            const activeInf = lessonInfs[Math.min(activeInfographicIdx, lessonInfs.length - 1)];
+            return (
+              <div className="border-t border-[#DCE7E5] bg-gradient-to-b from-amber-50/40 to-white p-4 dark:border-[#163838] dark:from-amber-950/15 dark:to-[#0B2223] sm:p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                      <ImageIcon className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                        Infographic tóm tắt bài học
+                      </h2>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {activeInf.title} — Bấm vào ảnh để phóng to rõ chữ
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {lessonInfs.length > 1 &&
+                      lessonInfs.map((inf, idx) => (
+                        <button
+                          key={inf.id}
+                          type="button"
+                          onClick={() => setActiveInfographicIdx(idx)}
+                          className={cn(
+                            'rounded-full px-2.5 py-1 text-xs font-semibold transition-colors',
+                            idx === Math.min(activeInfographicIdx, lessonInfs.length - 1)
+                              ? 'bg-amber-500 text-white'
+                              : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-amber-50 dark:bg-slate-900 dark:text-slate-300'
+                          )}
+                        >
+                          Mẫu {idx + 1}
+                        </button>
+                      ))}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-7 text-xs"
+                      onClick={() => setZoomInfographic(activeInf)}
+                    >
+                      <Maximize2 className="mr-1 h-3 w-3" /> Phóng to
+                    </Button>
+                    <a href={activeInf.image_url} download target="_blank" rel="noopener noreferrer">
+                      <Button variant="outline" size="sm" className="h-7 text-xs">
+                        <Download className="mr-1 h-3 w-3" /> Tải ảnh
+                      </Button>
+                    </a>
+                  </div>
+                </div>
+
+                <div
+                  onClick={() => setZoomInfographic(activeInf)}
+                  className="group relative cursor-zoom-in overflow-hidden rounded-xl border border-amber-200/80 bg-white shadow-sm dark:border-amber-900/50"
+                >
+                  <img
+                    src={activeInf.image_url}
+                    alt={activeInf.title}
+                    loading="lazy"
+                    className="mx-auto max-h-[540px] w-full object-contain transition-transform duration-200 group-hover:scale-[1.01]"
+                  />
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Comments Section directly under the video info */}
           {currentVideo && (
             <div className="border-t border-[#DCE7E5] p-4 dark:border-[#163838] sm:p-5">
@@ -1156,10 +1235,20 @@ export function StudentPortal() {
 
                     {isOpen && (
                       <div className="space-y-2.5 p-2.5">
-                        {ch.lessons.map((l: any) => (
+                        {ch.lessons.map((l: any) => {
+                          const hasInf = infographics.some((inf) => inf.lesson_id === l.id);
+                          return (
                           <div key={l.id} className="border-l-2 border-slate-200 pl-2.5 dark:border-slate-700">
-                            <div className="mb-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                              {l.title}
+                            <div className="mb-1 flex items-center justify-between gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                              <span>{l.title}</span>
+                              {hasInf && (
+                                <span
+                                  title="Bài học có Infographic tóm tắt"
+                                  className="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                                >
+                                  <ImageIcon className="h-2.5 w-2.5" /> Info
+                                </span>
+                              )}
                             </div>
                             <div className="space-y-1.5 pl-1">
                               {l.topics.map((t: any) => (
@@ -1206,7 +1295,8 @@ export function StudentPortal() {
                               ))}
                             </div>
                           </div>
-                        ))}
+                        );
+                        })}
                       </div>
                     )}
                   </div>
@@ -1217,6 +1307,31 @@ export function StudentPortal() {
         </Card>
       </div>
       )}
+
+      {/* INFOGRAPHIC FULLSCREEN LIGHTBOX */}
+      <Dialog open={!!zoomInfographic} onOpenChange={(o) => !o && setZoomInfographic(null)}>
+        <DialogContent className="max-h-[94vh] max-w-5xl overflow-y-auto p-3 sm:p-5">
+          <DialogHeader>
+            <DialogTitle className="flex flex-wrap items-center justify-between gap-2 pr-6 text-sm sm:text-base">
+              <span>{zoomInfographic?.title}</span>
+              {zoomInfographic && (
+                <a href={zoomInfographic.image_url} download target="_blank" rel="noopener noreferrer">
+                  <Button variant="outline" size="sm" className="h-7 text-xs">
+                    <Download className="mr-1 h-3.5 w-3.5" /> Tải ảnh về máy
+                  </Button>
+                </a>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+          {zoomInfographic && (
+            <img
+              src={zoomInfographic.image_url}
+              alt={zoomInfographic.title}
+              className="w-full rounded-lg border border-slate-200 object-contain"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* PRIVATE 1-ON-1 Q&A DIALOG */}
       <Dialog open={qaOpen} onOpenChange={setQaOpen}>

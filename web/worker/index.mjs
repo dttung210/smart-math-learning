@@ -424,18 +424,29 @@ app.get('/api/student/catalog', async (c) => {
   );
 
   if (allowedIds.size === 0) {
-    return jsonRes(c, { ok: true, student: auth.user, items: [], enrolledCourses: [], watchedVideoIds: [], lastVideoId: null });
+    return jsonRes(c, { ok: true, student: auth.user, items: [], enrolledCourses: [], infographics: [], watchedVideoIds: [], lastVideoId: null });
   }
 
-  const [allRes, progRes, coursesRes, chaptersRes] = await db.batch([
+  const [allRes, progRes, coursesRes, chaptersRes, infRes] = await db.batch([
     db.prepare(PUBLIC_CATALOG_SQL).bind(500, 0),
     db
       .prepare('SELECT video_id, watched, last_opened_at FROM video_progress WHERE user_id = ? ORDER BY last_opened_at DESC')
       .bind(auth.user.id),
     db.prepare("SELECT id, title, description, cover_theme, sort_order FROM courses WHERE status = 'published' ORDER BY sort_order, updated_at"),
     db.prepare("SELECT id, course_id FROM chapters WHERE status = 'published'"),
+    db.prepare(
+      `SELECT li.id, li.lesson_id, li.title, li.image_url, li.sort_order, ch.course_id
+       FROM lesson_infographics li
+       JOIN lessons l ON li.lesson_id = l.id
+       JOIN chapters ch ON l.chapter_id = ch.id
+       WHERE l.status = 'published' AND ch.status = 'published'
+       ORDER BY li.sort_order, li.created_at`
+    ),
   ]);
   const items = (allRes.results || []).filter((r) => allowedIds.has(r.course_id));
+  const infographics = (infRes.results || [])
+    .filter((inf) => allowedIds.has(inf.course_id))
+    .map(({ course_id: _cid, ...rest }) => rest);
   const allowedVideoIds = new Set(items.map((r) => r.video_id));
   const progRows = (progRes.results || []).filter((p) => allowedVideoIds.has(p.video_id));
   const watchedVideoIds = progRows.filter((p) => Number(p.watched) === 1).map((p) => p.video_id);
@@ -463,7 +474,7 @@ app.get('/api/student/catalog', async (c) => {
       };
     });
 
-  return jsonRes(c, { ok: true, student: auth.user, items, enrolledCourses, watchedVideoIds, lastVideoId });
+  return jsonRes(c, { ok: true, student: auth.user, items, enrolledCourses, infographics, watchedVideoIds, lastVideoId });
 });
 
 app.post('/api/student/progress', async (c) => {
@@ -678,12 +689,13 @@ app.use('/api/admin/*', async (c, next) => {
 app.get('/api/admin/dashboard', async (c) => {
   const db = c.env.DB;
   const nowSec = Math.floor(Date.now() / 1000);
-  const [courses, chapters, lessons, topics, videos, users, enrollments, activeSessions, progressCounts, likeCountsRes, commentCountsRes, questionsRes, settings, audits] = await db.batch([
+  const [courses, chapters, lessons, topics, videos, infographicsRes, users, enrollments, activeSessions, progressCounts, likeCountsRes, commentCountsRes, questionsRes, settings, audits] = await db.batch([
     db.prepare('SELECT * FROM courses ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM chapters ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM lessons ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM topics ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM videos ORDER BY sort_order, updated_at'),
+    db.prepare('SELECT * FROM lesson_infographics ORDER BY sort_order, created_at'),
     db.prepare("SELECT id, code, full_name, status, expires_at, single_session, note, last_login_at, created_at FROM users WHERE role = 'student' AND status <> 'deleted' ORDER BY code"),
     db.prepare("SELECT user_id, course_id FROM enrollments WHERE status = 'active'"),
     db.prepare("SELECT user_id, COUNT(*) AS cnt FROM sessions WHERE role = 'student' AND revoked_at IS NULL AND expires_at > ? GROUP BY user_id").bind(nowSec),
@@ -748,6 +760,7 @@ app.get('/api/admin/dashboard', async (c) => {
       topics: topics.results || [],
       videos: videos.results || [],
     },
+    infographics: infographicsRes.results || [],
     likeCounts,
     commentCounts,
     questions,
@@ -846,6 +859,37 @@ app.post('/api/admin/questions/delete', async (c) => {
   if (!questionId) return jsonRes(c, { ok: false, error: 'Thiếu ID câu hỏi.' }, 400);
   await db.prepare('DELETE FROM student_questions WHERE id = ?').bind(String(questionId)).run();
   await audit(db, sub, 'admin', 'DELETE_QUESTION', String(questionId));
+  return jsonRes(c, { ok: true });
+});
+
+app.post('/api/admin/infographics/save', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const body = await c.req.json();
+  const lessonId = String(body.lessonId || '').trim();
+  const title = String(body.title || '').trim().slice(0, 200) || 'Infographic bài học';
+  const imageUrl = String(body.imageUrl || '').trim().slice(0, 500);
+  if (!lessonId || !imageUrl) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng chọn Bài học và nhập đường dẫn ảnh Infographic.' }, 400);
+  }
+  const id = makeId('INF');
+  const sortRes = await db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS mx FROM lesson_infographics WHERE lesson_id = ?').bind(lessonId).first();
+  const nextSort = Number(sortRes?.mx || 0) + 1;
+  await db
+    .prepare('INSERT INTO lesson_infographics (id, lesson_id, title, image_url, sort_order) VALUES (?, ?, ?, ?, ?)')
+    .bind(id, lessonId, title, imageUrl, nextSort)
+    .run();
+  await audit(db, sub, 'admin', 'ADD_INFOGRAPHIC', id, 'OK', lessonId);
+  return jsonRes(c, { ok: true, id });
+});
+
+app.post('/api/admin/infographics/delete', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { id } = await c.req.json();
+  if (!id) return jsonRes(c, { ok: false, error: 'Thiếu ID Infographic.' }, 400);
+  await db.prepare('DELETE FROM lesson_infographics WHERE id = ?').bind(String(id)).run();
+  await audit(db, sub, 'admin', 'DELETE_INFOGRAPHIC', String(id));
   return jsonRes(c, { ok: true });
 });
 

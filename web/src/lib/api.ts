@@ -96,6 +96,14 @@ export interface StudentQuestion {
   answered_at: string | null;
 }
 
+export interface LessonInfographic {
+  id: string;
+  lesson_id: string;
+  title: string;
+  image_url: string;
+  sort_order: number;
+}
+
 export interface AdminDashboardData {
   ok: true;
   ownerEmail: string;
@@ -107,6 +115,7 @@ export interface AdminDashboardData {
     topics: AdminNode[];
     videos: AdminVideo[];
   };
+  infographics?: LessonInfographic[];
   likeCounts?: Record<string, number>;
   commentCounts?: Record<string, number>;
   questions?: StudentQuestion[];
