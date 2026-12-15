@@ -65,6 +65,29 @@ declare global {
   }
 }
 
+const ADMIN_COURSE_DOT: Record<string, string> = {
+  sky: 'bg-sky-500',
+  cyan: 'bg-cyan-500',
+  teal: 'bg-teal-500',
+  emerald: 'bg-emerald-500',
+  indigo: 'bg-indigo-500',
+  amber: 'bg-amber-500',
+  orange: 'bg-orange-500',
+  rose: 'bg-rose-500',
+  purple: 'bg-purple-500',
+};
+
+const COURSE_COLOR_OPTIONS = [
+  { id: 'sky', label: 'Biển', cls: 'bg-sky-600' },
+  { id: 'teal', label: 'Teal', cls: 'bg-teal-600' },
+  { id: 'emerald', label: 'Ngọc', cls: 'bg-emerald-600' },
+  { id: 'indigo', label: 'Tím than', cls: 'bg-indigo-700' },
+  { id: 'amber', label: 'Vàng', cls: 'bg-amber-600' },
+  { id: 'orange', label: 'Cam', cls: 'bg-orange-600' },
+  { id: 'rose', label: 'Ruby', cls: 'bg-rose-600' },
+  { id: 'purple', label: 'Tím', cls: 'bg-purple-700' },
+];
+
 type NodeLevel = 'course' | 'chapter' | 'lesson' | 'topic';
 
 export function AdminDashboard() {
@@ -938,6 +961,7 @@ export function AdminDashboard() {
                             : 'bg-[#F4F7F6] text-slate-700 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071314] dark:text-slate-300'
                         )}
                       >
+                        <span className={cn('h-2 w-2 rounded-full', ADMIN_COURSE_DOT[c.cover_theme || 'teal'] || 'bg-teal-500', isAct ? 'ring-1 ring-white' : '')} />
                         {c.title}
                         <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] tabular-nums', isAct ? 'bg-white/20 text-white' : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300')}>
                           {cnt}
@@ -948,6 +972,27 @@ export function AdminDashboard() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {selectedCourseObj && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="border-teal-200 text-xs font-semibold text-teal-700 hover:bg-teal-50"
+                      onClick={() =>
+                        setNodeModal({
+                          open: true,
+                          level: 'course',
+                          id: selectedCourseObj.id,
+                          title: selectedCourseObj.title,
+                          status: selectedCourseObj.status,
+                          sort_order: String(selectedCourseObj.sort_order),
+                          description: selectedCourseObj.description || '',
+                          cover_theme: selectedCourseObj.cover_theme || 'teal',
+                        })
+                      }
+                    >
+                      Đổi màu / Bìa
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     className="bg-teal-600 text-xs font-semibold text-white hover:bg-teal-700"
@@ -1783,14 +1828,8 @@ export function AdminDashboard() {
             </div>
             <div>
               <Label htmlFor="customCourseCover">Màu bìa / Link ảnh bìa</Label>
-              <div className="mt-1 grid grid-cols-5 gap-1.5">
-                {[
-                  { id: 'teal', label: 'Teal', cls: 'bg-teal-700' },
-                  { id: 'emerald', label: 'Ngọc', cls: 'bg-emerald-700' },
-                  { id: 'amber', label: 'Vàng', cls: 'bg-amber-600' },
-                  { id: 'cyan', label: 'Biển', cls: 'bg-sky-700' },
-                  { id: 'indigo', label: 'Tím', cls: 'bg-indigo-800' },
-                ].map((opt) => (
+              <div className="mt-1 grid grid-cols-4 gap-1.5">
+                {COURSE_COLOR_OPTIONS.map((opt) => (
                   <button
                     key={opt.id}
                     type="button"
@@ -1961,14 +2000,8 @@ export function AdminDashboard() {
                 </div>
                 <div>
                   <Label>Màu bìa / Link ảnh bìa</Label>
-                  <div className="mt-1 grid grid-cols-5 gap-1.5">
-                    {[
-                      { id: 'teal', label: 'Teal', cls: 'bg-teal-700' },
-                      { id: 'emerald', label: 'Ngọc', cls: 'bg-emerald-700' },
-                      { id: 'amber', label: 'Vàng', cls: 'bg-amber-600' },
-                      { id: 'cyan', label: 'Biển', cls: 'bg-sky-700' },
-                      { id: 'indigo', label: 'Tím', cls: 'bg-indigo-800' },
-                    ].map((opt) => (
+                  <div className="mt-1 grid grid-cols-4 gap-1.5">
+                    {COURSE_COLOR_OPTIONS.map((opt) => (
                       <button
                         key={opt.id}
                         type="button"

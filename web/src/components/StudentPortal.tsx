@@ -44,13 +44,71 @@ interface StudentInfo {
   expires_at: string | null;
 }
 
-const COVER_STYLES: Record<string, { grad: string; tex: string; tag: string }> = {
-  teal: { grad: 'from-teal-900 via-teal-700 to-emerald-600', tex: '\\sqrt{a^2} = |a|', tag: 'Cơ bản & Trọng tâm' },
-  emerald: { grad: 'from-emerald-950 via-emerald-800 to-teal-600', tex: 'a^m \\cdot a^n = a^{m+n}', tag: 'Đại số & Số học' },
-  amber: { grad: 'from-amber-900 via-amber-700 to-orange-500', tex: '\\Delta = b^2 - 4ac', tag: 'Nâng cao & Chuyên đề' },
-  cyan: { grad: 'from-cyan-950 via-sky-800 to-teal-600', tex: 'S = \\pi R^2', tag: 'Hình học trực quan' },
-  indigo: { grad: 'from-slate-900 via-indigo-900 to-teal-800', tex: 'y = ax^2', tag: 'Ôn thi & Luyện tập' },
+const COVER_STYLES: Record<string, { grad: string; btn: string; bar: string; tex: string; tag: string }> = {
+  sky:     { grad: 'from-sky-900 via-sky-700 to-cyan-500',      btn: 'bg-sky-600 hover:bg-sky-700',       bar: 'bg-sky-500',     tex: 'a(b + c) = ab + ac',     tag: 'Số học & Hình phẳng' },
+  cyan:    { grad: 'from-cyan-900 via-sky-700 to-teal-500',     btn: 'bg-cyan-600 hover:bg-cyan-700',     bar: 'bg-cyan-500',    tex: 'S = \\pi R^2',          tag: 'Hình học trực quan' },
+  teal:    { grad: 'from-teal-950 via-teal-700 to-emerald-500', btn: 'bg-teal-600 hover:bg-teal-700',     bar: 'bg-teal-500',    tex: '\\frac{a}{b} = \\frac{c}{d}', tag: 'Đại số & Tam giác' },
+  emerald: { grad: 'from-emerald-950 via-emerald-700 to-green-500', btn: 'bg-emerald-600 hover:bg-emerald-700', bar: 'bg-emerald-500', tex: '(a+b)^2 = a^2+2ab+b^2', tag: 'Hằng đẳng thức & Thalès' },
+  indigo:  { grad: 'from-slate-900 via-indigo-800 to-blue-600', btn: 'bg-indigo-600 hover:bg-indigo-700', bar: 'bg-indigo-500',  tex: '\\Delta = b^2 - 4ac',    tag: 'Phương trình & Đường tròn' },
+  amber:   { grad: 'from-amber-900 via-amber-600 to-yellow-500',btn: 'bg-amber-600 hover:bg-amber-700',   bar: 'bg-amber-500',   tex: '\\text{ƯCLN}\\cdot\\text{BCNN} = ab', tag: 'Chuyên đề nâng cao' },
+  orange:  { grad: 'from-orange-950 via-orange-600 to-amber-500',btn: 'bg-orange-600 hover:bg-orange-700', bar: 'bg-orange-500',  tex: '|x-a|+|x-b|\\ge|a-b|',   tag: 'Bồi dưỡng học sinh giỏi' },
+  rose:    { grad: 'from-rose-950 via-rose-700 to-pink-500',    btn: 'bg-rose-600 hover:bg-rose-700',     bar: 'bg-rose-500',    tex: 'a^3+b^3+c^3 = 3abc',     tag: 'Tư duy đại số chuyên sâu' },
+  purple:  { grad: 'from-purple-950 via-purple-700 to-fuchsia-500',btn: 'bg-purple-600 hover:bg-purple-700', bar: 'bg-purple-500',  tex: 'x_1+x_2 = -\\frac{b}{a}',tag: 'Luyện thi vào lớp 10' },
 };
+
+function getGradeInfo(course: StudentCourseCard, isAdv: boolean) {
+  const m = course.title.match(/\b([6-9]|1[0-2])\b/) || course.id.match(/_([6-9])\b/);
+  const grade = m ? m[1] : '';
+  const pad = grade ? grade.padStart(2, '0') : '∑';
+  const formulas: Record<string, { basic: string; adv: string; tagBasic: string; tagAdv: string }> = {
+    '6': { basic: 'a(b + c) = ab + ac', adv: '\\text{ƯCLN}(a,b)\\cdot\\text{BCNN}=ab', tagBasic: 'Số tự nhiên & Phân số', tagAdv: 'Chuyên đề nâng cao Lớp 6' },
+    '7': { basic: '\\frac{a}{b} = \\frac{c}{d}', adv: '|x - a| + |x - b| \\ge |a - b|', tagBasic: 'Số thực & Tam giác', tagAdv: 'Chuyên đề nâng cao Lớp 7' },
+    '8': { basic: '(a + b)^2 = a^2 + 2ab + b^2', adv: 'a^3 + b^3 + c^3 = 3abc', tagBasic: 'Đa thức & Tam giác đồng dạng', tagAdv: 'Chuyên đề nâng cao Lớp 8' },
+    '9': { basic: '\\Delta = b^2 - 4ac', adv: 'x_1 + x_2 = -\\frac{b}{a}', tagBasic: 'Căn thức & Đường tròn', tagAdv: 'Chuyên đề nâng cao Lớp 9' },
+  };
+  const f = grade && formulas[grade] ? formulas[grade] : null;
+  return {
+    grade,
+    watermark: pad,
+    badge: grade ? `${isAdv ? 'Nâng cao' : 'Cơ bản'} · Lớp ${grade}` : isAdv ? 'Nâng cao' : 'Chuẩn SGK',
+    tex: f ? (isAdv ? f.adv : f.basic) : '',
+    tag: f ? (isAdv ? f.tagAdv : f.tagBasic) : '',
+  };
+}
+
+function GradeGeometrySvg({ grade }: { grade: string }) {
+  if (grade === '6') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 120 120" className="pointer-events-none absolute -right-3 -bottom-3 h-28 w-28 text-white/15">
+        <circle cx="48" cy="60" r="28" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <circle cx="74" cy="60" r="28" fill="none" stroke="currentColor" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+  if (grade === '7') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 120 120" className="pointer-events-none absolute -right-2 -bottom-2 h-28 w-28 text-white/15">
+        <polygon points="20,95 62,25 104,95" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <line x1="62" y1="25" x2="62" y2="95" stroke="currentColor" strokeDasharray="4 4" strokeWidth="2" />
+      </svg>
+    );
+  }
+  if (grade === '8') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 120 120" className="pointer-events-none absolute -right-2 -bottom-2 h-28 w-28 text-white/15">
+        <polygon points="60,18 22,82 60,102 98,82" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <line x1="60" y1="18" x2="60" y2="102" stroke="currentColor" strokeWidth="2" />
+        <line x1="22" y1="82" x2="98" y2="82" stroke="currentColor" strokeDasharray="4 4" strokeWidth="2" />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 120 120" className="pointer-events-none absolute -right-2 -bottom-2 h-28 w-28 text-white/15">
+      <circle cx="62" cy="62" r="34" fill="none" stroke="currentColor" strokeWidth="2.5" />
+      <path d="M22 92 Q62 12 102 92" fill="none" stroke="currentColor" strokeWidth="2.5" />
+    </svg>
+  );
+}
 
 export function StudentPortal() {
   const [checking, setChecking] = useState(true);
@@ -664,6 +722,9 @@ export function StudentPortal() {
                   ? 'amber'
                   : 'teal';
                 const theme = COVER_STYLES[themeKey];
+                const gradeInfo = getGradeInfo(c, isAdv);
+                const formulaTex = gradeInfo.tex || theme.tex;
+                const subtitleTag = gradeInfo.tag || theme.tag;
                 const pct = c.totalVideos > 0 ? Math.round((c.watchedVideos / c.totalVideos) * 100) : 0;
 
                 return (
@@ -682,19 +743,26 @@ export function StudentPortal() {
                       ) : (
                         <>
                           <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
+                          <GradeGeometrySvg grade={gradeInfo.grade} />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-3 bottom-1 select-none font-mono text-5xl font-black tracking-tighter text-white/10"
+                          >
+                            {gradeInfo.watermark}
+                          </div>
                           <div className="relative flex h-full flex-col justify-between">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-sm">
-                                {isAdv ? 'Nâng cao' : 'Chuẩn SGK'}
+                              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold tracking-wide backdrop-blur-sm">
+                                {gradeInfo.badge}
                               </span>
-                              <span className="rounded-full bg-black/20 px-2 py-0.5 text-[10px] font-semibold tabular-nums">
+                              <span className="rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-semibold tabular-nums">
                                 {c.totalVideos} video
                               </span>
                             </div>
-                            <div className="text-center text-lg font-bold tracking-tight drop-shadow-sm">
-                              <MathFormula tex={theme.tex} />
+                            <div className="text-center text-base font-bold tracking-tight drop-shadow-sm sm:text-lg">
+                              <MathFormula tex={formulaTex} />
                             </div>
-                            <div className="text-[10px] text-white/80">{theme.tag}</div>
+                            <div className="text-[10px] font-medium text-white/85">{subtitleTag}</div>
                           </div>
                         </>
                       )}
@@ -713,16 +781,16 @@ export function StudentPortal() {
                       <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 dark:border-[#163838]">
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="text-slate-500">Đã học</span>
-                          <span className="font-semibold tabular-nums text-teal-700 dark:text-teal-300">
+                          <span className="font-semibold tabular-nums text-slate-700 dark:text-slate-200">
                             {c.watchedVideos}/{c.totalVideos} ({pct}%)
                           </span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-teal-50 dark:bg-slate-800">
-                          <div className="h-full bg-teal-500 transition-all" style={{ width: `${pct}%` }} />
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                          <div className={cn('h-full transition-all', theme.bar)} style={{ width: `${pct}%` }} />
                         </div>
                         <Button
                           size="sm"
-                          className="mt-1 w-full bg-teal-600 text-xs font-semibold text-white hover:bg-teal-700"
+                          className={cn('mt-1 w-full text-xs font-semibold text-white', theme.btn)}
                         >
                           Vào học ngay <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                         </Button>
