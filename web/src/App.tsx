@@ -69,12 +69,14 @@ export default function App() {
             onClick={() => navigate('home')}
             className="group flex items-center gap-2.5 text-left"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 via-teal-600 to-emerald-700 text-white shadow-sm shadow-teal-600/30 transition-transform group-hover:scale-105">
-              <GraduationCap className="h-5 w-5" />
-            </span>
+            <img
+              src="/logo-toan-thay-tung.jpg"
+              alt="Toán Thầy Tùng"
+              className="h-10 w-10 rounded-full object-cover shadow-sm ring-2 ring-teal-500/30 transition-transform group-hover:scale-105"
+            />
             <span>
               <strong className="block text-sm font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-base">
-                SMART MATH <span className="text-teal-600 dark:text-teal-400">LEARNING</span>
+                TOÁN <span className="text-teal-600 dark:text-teal-400">THẦY TÙNG</span>
               </strong>
               <small className="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">
                 Video Lý thuyết • Infographic • Hỏi đáp 1–1
@@ -155,7 +157,7 @@ export default function App() {
       <footer className="border-t border-[#D9E7E4] bg-white/90 py-4 text-center text-xs text-slate-500 dark:border-[#173B3B] dark:bg-[#0B2223] dark:text-slate-400">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-2 px-4">
           <span className="inline-block h-2 w-2 rounded-full bg-teal-500" />
-          <span className="font-semibold text-slate-700 dark:text-slate-200">SMART MATH LEARNING</span>
+          <span className="font-semibold text-slate-700 dark:text-slate-200">TOÁN THẦY TÙNG</span>
           <span>&bull;</span>
           <span>Hệ thống học Toán trực tuyến dành riêng cho học sinh</span>
         </div>
