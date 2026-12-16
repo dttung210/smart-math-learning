@@ -10,6 +10,7 @@ import {
   Copy,
   DatabaseBackup,
   Download,
+  ExternalLink,
   FileVideo,
   FolderOpen,
   Heart,
@@ -17,10 +18,12 @@ import {
   ImagePlus,
   Layers,
   Library,
+  Link2,
   Loader2,
   LogOut,
   MessageCircleQuestion,
   MessageSquare,
+  Play,
   Plus,
   RefreshCw,
   Send,
@@ -179,6 +182,9 @@ export function AdminDashboard() {
   const [answerDrafts, setAnswerDrafts] = useState<Record<string, string>>({});
   const [answerImageDrafts, setAnswerImageDrafts] = useState<Record<string, string | null>>({});
   const [qaPreviewImg, setQaPreviewImg] = useState<string | null>(null);
+  const [videoStatusFilter, setVideoStatusFilter] = useState<'all' | 'published' | 'hidden'>('all');
+  const [videoPreviewModal, setVideoPreviewModal] = useState<{ open: boolean; title: string; driveFileId: string } | null>(null);
+  const [videoEditModal, setVideoEditModal] = useState<{ open: boolean; videoId: string; title: string; url: string; busy?: boolean } | null>(null);
 
   const [toast, setToast] = useState('');
   const notify = (msg: string) => {
@@ -772,11 +778,232 @@ export function AdminDashboard() {
     if (selChapter && v.chapterId !== selChapter) return false;
     if (selLesson && v.lessonId !== selLesson) return false;
     if (selTopic && v.topic_id !== selTopic) return false;
+    if (videoStatusFilter === 'published' && v.status !== 'published') return false;
+    if (videoStatusFilter === 'hidden' && v.status === 'published') return false;
     if (!vq) return true;
     return `${v.title} ${v.topicTitle} ${v.lessonTitle} ${v.chapterTitle} ${v.courseTitle}`
       .toLocaleLowerCase('vi')
       .includes(vq);
   });
+
+  const getVideoUrls = (driveFileId: string) => {
+    if (driveFileId.startsWith('yt:')) {
+      const ytId = driveFileId.slice(3);
+      return {
+        isYt: true,
+        shortLabel: `youtu.be/${ytId}`,
+        externalUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0`,
+        thumbUrl: `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/mqdefault.jpg`,
+      };
+    }
+    return {
+      isYt: false,
+      shortLabel: `drive.google.com/.../${driveFileId.slice(0, 10)}`,
+      externalUrl: `https://drive.google.com/file/d/${encodeURIComponent(driveFileId)}/view`,
+      embedUrl: `https://drive.google.com/file/d/${encodeURIComponent(driveFileId)}/preview`,
+      thumbUrl: '',
+    };
+  };
+
+  const renderVideoRow = (
+    v: (typeof filteredVideos)[number],
+    orderControls?: React.ReactNode
+  ) => {
+    const isPub = v.status === 'published';
+    const urls = getVideoUrls(v.drive_file_id);
+    return (
+      <div
+        key={v.id}
+        className="flex flex-col gap-3 rounded-2xl border border-[#D9E7E4] bg-white p-3.5 shadow-xs transition-all hover:border-teal-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#071314]"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            {orderControls}
+            <button
+              type="button"
+              onClick={() => setVideoPreviewModal({ open: true, title: v.title, driveFileId: v.drive_file_id })}
+              title="Bấm để xem thử video ngay"
+              className="group relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl border border-[#D9E7E4] bg-slate-900 shadow-xs sm:w-32 dark:border-[#173B3B]"
+            >
+              {urls.thumbUrl ? (
+                <img
+                  src={urls.thumbUrl}
+                  alt={v.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-teal-700 to-emerald-900 text-white">
+                  <Video className="h-5 w-5 opacity-90" />
+                  <span className="mt-0.5 text-[10px] font-semibold">Google Drive</span>
+                </div>
+              )}
+              <span className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-teal-700 shadow">
+                  <Play className="ml-0.5 h-4 w-4 fill-current" />
+                </span>
+              </span>
+            </button>
+
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-slate-900 dark:text-slate-100">{v.title}</span>
+                {urls.isYt ? (
+                  <Badge className="bg-rose-100 text-[10px] text-rose-700 hover:bg-rose-100">YouTube</Badge>
+                ) : (
+                  <Badge className="bg-sky-100 text-[10px] text-sky-700 hover:bg-sky-100">Drive</Badge>
+                )}
+                {renderBadge(v.status)}
+              </div>
+
+              <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-teal-700 dark:text-teal-300">{v.courseTitle}</span>
+                {v.isAdvanced
+                  ? ` › ${v.topicTitle}`
+                  : ` › ${v.chapterTitle} › ${v.lessonTitle} › ${v.topicTitle}`}
+              </div>
+
+              {/* Ô truy cập link nhanh & kiểm tra */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <div className="flex max-w-full items-center gap-1.5 rounded-lg border border-[#D9E7E4] bg-[#F6FAF9] px-2.5 py-1 text-xs dark:border-[#173B3B] dark:bg-[#0B2223]">
+                  <Link2 className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
+                  <a
+                    href={urls.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={urls.externalUrl}
+                    className="max-w-[190px] truncate font-mono text-[11px] font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300 sm:max-w-[260px]"
+                  >
+                    {urls.shortLabel}
+                  </a>
+                </div>
+                <a href={urls.externalUrl} target="_blank" rel="noopener noreferrer">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 gap-1 border-teal-200 px-2 text-[11px] font-semibold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
+                    title="Mở link gốc ở tab mới để kiểm tra"
+                  >
+                    <ExternalLink className="h-3 w-3" /> Mở link
+                  </Button>
+                </a>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7 gap-1 px-2 text-[11px]"
+                  title="Chép đường dẫn video"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(urls.externalUrl);
+                    notify('Đã chép link video!');
+                  }}
+                >
+                  <Copy className="h-3 w-3" /> Chép
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7 gap-1 border-amber-200 px-2 text-[11px] font-semibold text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
+                  onClick={() => setVideoPreviewModal({ open: true, title: v.title, driveFileId: v.drive_file_id })}
+                >
+                  <Play className="h-3 w-3" /> Xem thử
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-end gap-2">
+            {/* Cụm tương tác */}
+            <div className="flex items-center gap-1.5">
+              <span
+                className="inline-flex h-7 items-center gap-1 rounded-full bg-rose-50 px-2.5 text-xs font-semibold tabular-nums text-rose-700 ring-1 ring-rose-200/70 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800"
+                title="Lượt thích"
+              >
+                <Heart className="h-3 w-3 fill-rose-500 text-rose-500" /> {likeCounts[v.id] || 0}
+              </span>
+              <button
+                type="button"
+                onClick={() => openCommentsModal(v.id, v.title)}
+                className="inline-flex h-7 items-center gap-1 rounded-full bg-teal-50 px-2.5 text-xs font-semibold tabular-nums text-teal-700 ring-1 ring-teal-200/70 transition-colors hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-300 dark:ring-teal-800"
+                title="Xem bình luận học sinh"
+              >
+                <MessageSquare className="h-3 w-3" /> {commentCounts[v.id] || 0}
+              </button>
+            </div>
+
+            {/* Cụm quản lý */}
+            <div className="flex flex-wrap justify-end gap-1.5">
+              {!isPub ? (
+                <Button
+                  size="sm"
+                  className="h-8 bg-emerald-600 text-xs text-white hover:bg-emerald-700"
+                  onClick={async () => {
+                    if (v.drive_file_id.startsWith('yt:')) {
+                      await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'published' });
+                      notify('Đã xuất bản video YouTube!');
+                      await loadDashboard();
+                    } else {
+                      setPublishModal({ open: true, videoId: v.id, title: v.title });
+                    }
+                  }}
+                >
+                  Xuất bản
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 text-xs"
+                  onClick={async () => {
+                    let tok = '';
+                    if (!v.drive_file_id.startsWith('yt:')) {
+                      try { tok = await getDriveAccessToken(); } catch {}
+                    }
+                    await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'hidden', driveToken: tok });
+                    await loadDashboard();
+                  }}
+                >
+                  Ẩn
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs"
+                onClick={() =>
+                  setVideoEditModal({
+                    open: true,
+                    videoId: v.id,
+                    title: v.title,
+                    url: urls.externalUrl,
+                  })
+                }
+              >
+                Sửa / Đổi link
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="h-8 text-xs"
+                onClick={() => {
+                  if (confirm('Xóa video này khỏi danh mục?')) {
+                    apiRequest('/api/admin/node/delete', 'POST', {
+                      level: 'video',
+                      id: v.id,
+                      permanent: true,
+                      confirmed: true,
+                    }).then(() => loadDashboard());
+                  }
+                }}
+              >
+                Xóa
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   const courseNameMap = Object.fromEntries(data.catalog.courses.map((c) => [c.id, c.title]));
   const filteredStudents = data.students.filter((s) => {
@@ -1372,11 +1599,35 @@ export function AdminDashboard() {
               })()}
 
               {/* 4. FULL-WIDTH FILTERED VIDEO LIST */}
-              <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+              <Card className="border-[#D9E7E4] shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
-                  <CardTitle className="text-base">
-                    Danh sách Video ({filteredVideos.length})
-                  </CardTitle>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <CardTitle className="text-base">
+                      Danh sách Video ({filteredVideos.length})
+                    </CardTitle>
+                    <div className="inline-flex rounded-full bg-[#F6FAF9] p-0.5 text-xs ring-1 ring-[#D9E7E4] dark:bg-[#061213] dark:ring-[#173B3B]">
+                      {(
+                        [
+                          { id: 'all', label: 'Tất cả' },
+                          { id: 'published', label: 'Đã xuất bản' },
+                          { id: 'hidden', label: 'Đang ẩn / Nháp' },
+                        ] as const
+                      ).map((st) => (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => setVideoStatusFilter(st.id)}
+                          className={`rounded-full px-2.5 py-1 font-semibold transition-colors ${
+                            videoStatusFilter === st.id
+                              ? 'bg-teal-600 text-white shadow-xs'
+                              : 'text-slate-600 hover:text-teal-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {st.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   {selectedTopicObj && (selectedTopicObj.drive_folder_id || data.settings.root_folder_id) && (
                     <a
                       href={`https://drive.google.com/drive/folders/${encodeURIComponent(selectedTopicObj.drive_folder_id || data.settings.root_folder_id)}`}
@@ -1400,128 +1651,21 @@ export function AdminDashboard() {
                       onReorder={(orderedIds) => reorderDirect('video', orderedIds)}
                       renderItem={(v, idx, dragHandle) => {
                         const vIds = filteredVideos.map((x) => x.id);
-                        const isPub = v.status === 'published';
-                        return (
-                          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE7E5] bg-white p-3 transition-colors hover:border-teal-300 dark:border-[#163838] dark:bg-[#071314]">
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              {dragHandle}
-                              <div className="flex gap-1">
-                                <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === 0} onClick={() => moveOrder('video', vIds, idx, -1)}><ArrowUp className="h-3 w-3" /></Button>
-                                <Button variant="outline" size="sm" className="h-7 px-2" disabled={idx === vIds.length - 1} onClick={() => moveOrder('video', vIds, idx, 1)}><ArrowDown className="h-3 w-3" /></Button>
-                              </div>
-                              <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-semibold text-slate-900 dark:text-slate-100">{v.title}</span>
-                                  {v.drive_file_id.startsWith('yt:') && (
-                                    <Badge className="bg-rose-100 text-[10px] text-rose-700 hover:bg-rose-100">YouTube</Badge>
-                                  )}
-                                  {renderBadge(v.status)}
-                                </div>
-                                <div className="truncate text-xs text-slate-500">
-                                  {v.isAdvanced
-                                    ? `${v.courseTitle} › ${v.topicTitle}`
-                                    : `${v.courseTitle} › ${v.chapterTitle} › ${v.lessonTitle} › ${v.topicTitle}`}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs tabular-nums" title="Lượt thích">
-                                <Heart className="h-3.5 w-3.5 text-rose-500" /> {likeCounts[v.id] || 0}
-                              </Button>
-                              <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs tabular-nums" onClick={() => openCommentsModal(v.id, v.title)}>
-                                <MessageSquare className="h-3.5 w-3.5 text-teal-600" /> {commentCounts[v.id] || 0}
-                              </Button>
-                              {!isPub ? (
-                                <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={async () => {
-                                  if (v.drive_file_id.startsWith('yt:')) {
-                                    await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'published' });
-                                    notify('Đã xuất bản video YouTube!');
-                                    await loadDashboard();
-                                  } else {
-                                    setPublishModal({ open: true, videoId: v.id, title: v.title });
-                                  }
-                                }}>Xuất bản</Button>
-                              ) : (
-                                <Button variant="outline" size="sm" onClick={async () => {
-                                  let tok = '';
-                                  if (!v.drive_file_id.startsWith('yt:')) {
-                                    try { tok = await getDriveAccessToken(); } catch {}
-                                  }
-                                  await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'hidden', driveToken: tok });
-                                  await loadDashboard();
-                                }}>Ẩn</Button>
-                              )}
-                              <Button variant="outline" size="sm" onClick={() => {
-                                const t = prompt('Nhập tiêu đề mới:', v.title);
-                                if (t && t.trim()) apiRequest('/api/admin/video/update', 'POST', { videoId: v.id, title: t.trim() }).then(() => loadDashboard());
-                              }}>Đổi tên</Button>
-                              <Button variant="destructive" size="sm" onClick={() => {
-                                if (confirm('Xóa video này khỏi danh mục?')) apiRequest('/api/admin/node/delete', 'POST', { level: 'video', id: v.id, permanent: true, confirmed: true }).then(() => loadDashboard());
-                              }}>Xóa</Button>
+                        return renderVideoRow(
+                          v,
+                          <div className="flex items-center gap-1.5 pt-1">
+                            {dragHandle}
+                            <div className="flex flex-col gap-1">
+                              <Button variant="outline" size="sm" className="h-6 px-1.5" disabled={idx === 0} onClick={() => moveOrder('video', vIds, idx, -1)}><ArrowUp className="h-3 w-3" /></Button>
+                              <Button variant="outline" size="sm" className="h-6 px-1.5" disabled={idx === vIds.length - 1} onClick={() => moveOrder('video', vIds, idx, 1)}><ArrowDown className="h-3 w-3" /></Button>
                             </div>
                           </div>
                         );
                       }}
                     />
                   ) : (
-                    <div className="space-y-2">
-                      {filteredVideos.map((v) => {
-                        const isPub = v.status === 'published';
-                        return (
-                          <div key={v.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE7E5] bg-white p-3 transition-colors hover:border-teal-300 dark:border-[#163838] dark:bg-[#071314]">
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-semibold text-slate-900 dark:text-slate-100">{v.title}</span>
-                                {v.drive_file_id.startsWith('yt:') && (
-                                  <Badge className="bg-rose-100 text-[10px] text-rose-700 hover:bg-rose-100">YouTube</Badge>
-                                )}
-                                {renderBadge(v.status)}
-                              </div>
-                              <div className="mt-0.5 text-xs text-slate-500">
-                                <span className="font-semibold text-teal-700 dark:text-teal-300">{v.courseTitle}</span>
-                                {v.isAdvanced
-                                  ? ` › ${v.topicTitle}`
-                                  : ` › ${v.chapterTitle} › ${v.lessonTitle} › ${v.topicTitle}`}
-                              </div>
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs tabular-nums" title="Lượt thích">
-                                <Heart className="h-3.5 w-3.5 text-rose-500" /> {likeCounts[v.id] || 0}
-                              </Button>
-                              <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs tabular-nums" onClick={() => openCommentsModal(v.id, v.title)}>
-                                <MessageSquare className="h-3.5 w-3.5 text-teal-600" /> {commentCounts[v.id] || 0}
-                              </Button>
-                              {!isPub ? (
-                                <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={async () => {
-                                  if (v.drive_file_id.startsWith('yt:')) {
-                                    await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'published' });
-                                    notify('Đã xuất bản video YouTube!');
-                                    await loadDashboard();
-                                  } else {
-                                    setPublishModal({ open: true, videoId: v.id, title: v.title });
-                                  }
-                                }}>Xuất bản</Button>
-                              ) : (
-                                <Button variant="outline" size="sm" onClick={async () => {
-                                  let tok = '';
-                                  if (!v.drive_file_id.startsWith('yt:')) {
-                                    try { tok = await getDriveAccessToken(); } catch {}
-                                  }
-                                  await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'hidden', driveToken: tok });
-                                  await loadDashboard();
-                                }}>Ẩn</Button>
-                              )}
-                              <Button variant="outline" size="sm" onClick={() => {
-                                const t = prompt('Nhập tiêu đề mới:', v.title);
-                                if (t && t.trim()) apiRequest('/api/admin/video/update', 'POST', { videoId: v.id, title: t.trim() }).then(() => loadDashboard());
-                              }}>Đổi tên</Button>
-                              <Button variant="destructive" size="sm" onClick={() => {
-                                if (confirm('Xóa video này khỏi danh mục?')) apiRequest('/api/admin/node/delete', 'POST', { level: 'video', id: v.id, permanent: true, confirmed: true }).then(() => loadDashboard());
-                              }}>Xóa</Button>
-                            </div>
-                          </div>
-                        );
-                      })}
+                    <div className="space-y-2.5">
+                      {filteredVideos.map((v) => renderVideoRow(v))}
                     </div>
                   )}
                 </CardContent>
@@ -2566,6 +2710,114 @@ export function AdminDashboard() {
               notify('Đã cập nhật học sinh.');
               await loadDashboard();
             }}>Lưu thay đổi</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* QUICK VIDEO PREVIEW MODAL */}
+      <Dialog open={!!videoPreviewModal?.open} onOpenChange={(o) => !o && setVideoPreviewModal(null)}>
+        <DialogContent className="max-w-3xl p-4 sm:p-5">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 pr-6 text-base">
+              <Play className="h-4 w-4 text-teal-600" />
+              <span className="truncate">{videoPreviewModal?.title}</span>
+            </DialogTitle>
+          </DialogHeader>
+          {videoPreviewModal && (() => {
+            const u = getVideoUrls(videoPreviewModal.driveFileId);
+            return (
+              <div className="space-y-3">
+                <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
+                  <iframe
+                    src={u.embedUrl}
+                    title={videoPreviewModal.title}
+                    className="h-full w-full border-0"
+                    allow="autoplay; fullscreen"
+                    allowFullScreen
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D9E7E4] bg-[#F6FAF9] px-3 py-2 text-xs dark:border-[#173B3B] dark:bg-[#061213]">
+                  <span className="truncate font-mono text-slate-600 dark:text-slate-300">{u.externalUrl}</span>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-7 text-xs"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(u.externalUrl);
+                        notify('Đã chép link video!');
+                      }}
+                    >
+                      <Copy className="mr-1 h-3 w-3" /> Chép link
+                    </Button>
+                    <a href={u.externalUrl} target="_blank" rel="noopener noreferrer">
+                      <Button size="sm" className="h-7 bg-teal-600 text-xs text-white hover:bg-teal-700">
+                        <ExternalLink className="mr-1 h-3 w-3" /> Mở tab mới
+                      </Button>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
+
+      {/* EDIT VIDEO TITLE & LINK MODAL */}
+      <Dialog open={!!videoEditModal?.open} onOpenChange={(o) => !o && setVideoEditModal(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Sửa tên &amp; Thay link video</DialogTitle>
+          </DialogHeader>
+          {videoEditModal && (
+            <div className="space-y-3">
+              <div>
+                <Label>Tiêu đề video</Label>
+                <Input
+                  className="mt-1"
+                  value={videoEditModal.title}
+                  onChange={(e) => setVideoEditModal({ ...videoEditModal, title: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Link YouTube hoặc Google Drive</Label>
+                <Input
+                  className="mt-1 font-mono text-xs"
+                  placeholder="https://youtu.be/... hoặc https://drive.google.com/file/d/..."
+                  value={videoEditModal.url}
+                  onChange={(e) => setVideoEditModal({ ...videoEditModal, url: e.target.value })}
+                />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Có thể dán link YouTube mới (Không công khai) hoặc link Google Drive để thay thế nhanh.
+                </p>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setVideoEditModal(null)}>Hủy</Button>
+            <Button
+              className="bg-teal-600 text-white hover:bg-teal-700"
+              disabled={!videoEditModal?.title.trim() || !videoEditModal?.url.trim() || videoEditModal?.busy}
+              onClick={async () => {
+                if (!videoEditModal) return;
+                setVideoEditModal({ ...videoEditModal, busy: true });
+                try {
+                  await apiRequest('/api/admin/video/update', 'POST', {
+                    videoId: videoEditModal.videoId,
+                    title: videoEditModal.title.trim(),
+                    url: videoEditModal.url.trim(),
+                  });
+                  setVideoEditModal(null);
+                  notify('Đã cập nhật thông tin & link video!');
+                  await loadDashboard();
+                } catch (err: any) {
+                  notify(err.message || 'Cập nhật thất bại.');
+                  setVideoEditModal((prev) => (prev ? { ...prev, busy: false } : null));
+                }
+              }}
+            >
+              Lưu thay đổi
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

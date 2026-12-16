@@ -1253,9 +1253,42 @@ app.post('/api/admin/video/publish', async (c) => {
 app.post('/api/admin/video/update', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
-  const { videoId, title } = await c.req.json();
-  if (!videoId || !title) return jsonRes(c, { ok: false, error: 'Thiếu thông tin.' }, 400);
-  await db.prepare('UPDATE videos SET title = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').bind(String(title).trim().slice(0, 200), String(videoId)).run();
+  const { videoId, title, url } = await c.req.json();
+  if (!videoId || (!title && !url)) return jsonRes(c, { ok: false, error: 'Thiếu thông tin.' }, 400);
+
+  if (url) {
+    const rawUrl = String(url).trim();
+    const ytId = extractYouTubeId(rawUrl);
+    let nextFileId = '';
+    if (ytId) {
+      nextFileId = `yt:${ytId}`;
+    } else {
+      const driveMatch = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+      if (driveMatch) nextFileId = driveMatch[1];
+      else if (/^[a-zA-Z0-9_-]{15,80}$/.test(rawUrl)) nextFileId = rawUrl;
+    }
+    if (!nextFileId) {
+      return jsonRes(c, { ok: false, error: 'Link video không hợp lệ. Vui lòng dán link YouTube hoặc Google Drive.' }, 400);
+    }
+    if (title) {
+      await db
+        .prepare('UPDATE videos SET title = ?, drive_file_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+        .bind(String(title).trim().slice(0, 200), nextFileId, String(videoId))
+        .run();
+    } else {
+      await db
+        .prepare('UPDATE videos SET drive_file_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+        .bind(nextFileId, String(videoId))
+        .run();
+    }
+    await audit(db, sub, 'admin', 'UPDATE_VIDEO_LINK', String(videoId), 'OK', nextFileId);
+    return jsonRes(c, { ok: true, drive_file_id: nextFileId });
+  }
+
+  await db
+    .prepare('UPDATE videos SET title = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+    .bind(String(title).trim().slice(0, 200), String(videoId))
+    .run();
   await audit(db, sub, 'admin', 'UPDATE_VIDEO', String(videoId));
   return jsonRes(c, { ok: true });
 });
