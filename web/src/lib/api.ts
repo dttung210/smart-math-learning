@@ -107,6 +107,21 @@ export interface LessonInfographic {
   sort_order: number;
 }
 
+export interface ChapterFlashcard {
+  id: string;
+  chapter_id: string;
+  card_a: string;
+  card_b: string;
+  sort_order: number;
+}
+
+export interface FlashcardScore {
+  chapter_id: string;
+  best_time_ms: number;
+  best_flips: number;
+  attempts: number;
+}
+
 export interface AdminDashboardData {
   ok: true;
   ownerEmail: string;
@@ -119,6 +134,7 @@ export interface AdminDashboardData {
     videos: AdminVideo[];
   };
   infographics?: LessonInfographic[];
+  flashcards?: ChapterFlashcard[];
   likeCounts?: Record<string, number>;
   commentCounts?: Record<string, number>;
   questions?: StudentQuestion[];

@@ -58,6 +58,9 @@ async function main() {
       ('STU_1', 'HS001', 'Học Sinh Test 1', 'student', '${hash1}', '${salt1}', 'active', '2027-12-31', 1),
       ('STU_2', 'HS002', 'Học Sinh Bị Khóa', 'student', '${hash1}', '${salt1}', 'locked', '2027-12-31', 1);
     INSERT INTO enrollments (id, user_id, course_id, status) VALUES ('ENR_1', 'STU_1', 'CRS_T1', 'active');
+    INSERT INTO chapter_flashcards (id, chapter_id, card_a, card_b, sort_order) VALUES
+      ('FC_T1', 'CHP_T1', 'Hằng đẳng thức $\\sqrt{A^2}$', '$|A|$', 1),
+      ('FC_T2', 'CHP_T1', 'Điều kiện $\\sqrt{A}$ xác định', '$A \\ge 0$', 2);
   `);
 
   const server = spawn(process.execPath, [WRANGLER_JS, 'dev', '--local', '--port', String(PORT)], {
@@ -125,6 +128,12 @@ async function main() {
     assert(bodyText?.includes('Video Công Khai Test'), 'Missing published video');
     assert(!bodyText?.includes('Video Nháp Bí Mật'), 'Leaked draft video');
 
+    // Open Chapter Memory Match Flashcards
+    await page.click('button:has-text("Ghép thẻ Chương")');
+    await page.waitForSelector('text=Ghép thẻ Lý thuyết — Chương 1. Căn bậc hai');
+    await page.click('button:has-text("Chạm để lật") >> nth=0');
+    await page.keyboard.press('Escape');
+
     const storage = await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }));
     assert(storage.local.length === 0 && storage.session.length === 0, 'Tokens must not be in WebStorage');
 
@@ -165,7 +174,7 @@ async function main() {
     await browser.close();
     server.kill();
     // Clean synthetic data from local D1
-    d1ExecLocal('DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
+    d1ExecLocal('DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
     if (hadDevVars && prevDevVars !== null) fs.writeFileSync(DEV_VARS_PATH, prevDevVars);
     else if (fs.existsSync(DEV_VARS_PATH)) fs.unlinkSync(DEV_VARS_PATH);
   }

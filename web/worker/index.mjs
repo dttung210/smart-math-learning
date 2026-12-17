@@ -424,10 +424,10 @@ app.get('/api/student/catalog', async (c) => {
   );
 
   if (allowedIds.size === 0) {
-    return jsonRes(c, { ok: true, student: auth.user, items: [], enrolledCourses: [], infographics: [], watchedVideoIds: [], lastVideoId: null });
+    return jsonRes(c, { ok: true, student: auth.user, items: [], enrolledCourses: [], infographics: [], flashcards: [], flashcardScores: [], watchedVideoIds: [], lastVideoId: null });
   }
 
-  const [allRes, progRes, coursesRes, chaptersRes, infRes] = await db.batch([
+  const [allRes, progRes, coursesRes, chaptersRes, infRes, fcRes, fcScoreRes] = await db.batch([
     db.prepare(PUBLIC_CATALOG_SQL).bind(500, 0),
     db
       .prepare('SELECT video_id, watched, last_opened_at FROM video_progress WHERE user_id = ? ORDER BY last_opened_at DESC')
@@ -442,11 +442,25 @@ app.get('/api/student/catalog', async (c) => {
        WHERE l.status = 'published' AND ch.status = 'published'
        ORDER BY li.sort_order, li.created_at`
     ),
+    db.prepare(
+      `SELECT cf.id, cf.chapter_id, cf.card_a, cf.card_b, cf.sort_order, ch.course_id
+       FROM chapter_flashcards cf
+       JOIN chapters ch ON cf.chapter_id = ch.id
+       WHERE ch.status = 'published'
+       ORDER BY cf.sort_order, cf.created_at`
+    ),
+    db
+      .prepare('SELECT chapter_id, best_time_ms, best_flips, attempts FROM student_flashcard_scores WHERE user_id = ?')
+      .bind(auth.user.id),
   ]);
   const items = (allRes.results || []).filter((r) => allowedIds.has(r.course_id));
   const infographics = (infRes.results || [])
     .filter((inf) => allowedIds.has(inf.course_id))
     .map(({ course_id: _cid, ...rest }) => rest);
+  const flashcards = (fcRes.results || [])
+    .filter((fc) => allowedIds.has(fc.course_id))
+    .map(({ course_id: _cid, ...rest }) => rest);
+  const flashcardScores = fcScoreRes.results || [];
   const allowedVideoIds = new Set(items.map((r) => r.video_id));
   const progRows = (progRes.results || []).filter((p) => allowedVideoIds.has(p.video_id));
   const watchedVideoIds = progRows.filter((p) => Number(p.watched) === 1).map((p) => p.video_id);
@@ -474,7 +488,47 @@ app.get('/api/student/catalog', async (c) => {
       };
     });
 
-  return jsonRes(c, { ok: true, student: auth.user, items, enrolledCourses, infographics, watchedVideoIds, lastVideoId });
+  return jsonRes(c, { ok: true, student: auth.user, items, enrolledCourses, infographics, flashcards, flashcardScores, watchedVideoIds, lastVideoId });
+});
+
+app.post('/api/student/flashcards/score', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const body = await c.req.json();
+  const chapterId = String(body.chapterId || '').trim();
+  const timeMs = Math.round(Number(body.timeMs));
+  const flips = Math.round(Number(body.flips));
+  if (!chapterId || !Number.isFinite(timeMs) || timeMs < 500 || timeMs > 3600000 || !Number.isFinite(flips) || flips < 1) {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu kết quả không hợp lệ.' }, 400);
+  }
+  const existing = await db
+    .prepare('SELECT best_time_ms, best_flips, attempts FROM student_flashcard_scores WHERE user_id = ? AND chapter_id = ?')
+    .bind(auth.user.id, chapterId)
+    .first();
+  const isNewRecord = !existing || timeMs < Number(existing.best_time_ms);
+  const nextBestTime = existing ? Math.min(Number(existing.best_time_ms), timeMs) : timeMs;
+  const nextBestFlips = isNewRecord ? flips : Number(existing?.best_flips || flips);
+  const nextAttempts = (Number(existing?.attempts) || 0) + 1;
+
+  await db
+    .prepare(
+      `INSERT INTO student_flashcard_scores (id, user_id, chapter_id, best_time_ms, best_flips, attempts, updated_at)
+       VALUES (?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP)
+       ON CONFLICT(user_id, chapter_id) DO UPDATE SET
+         best_time_ms = MIN(student_flashcard_scores.best_time_ms, excluded.best_time_ms),
+         best_flips = CASE WHEN excluded.best_time_ms < student_flashcard_scores.best_time_ms THEN excluded.best_flips ELSE student_flashcard_scores.best_flips END,
+         attempts = student_flashcard_scores.attempts + 1,
+         updated_at = CURRENT_TIMESTAMP`
+    )
+    .bind(makeId('FCS'), auth.user.id, chapterId, timeMs, flips)
+    .run();
+
+  return jsonRes(c, {
+    ok: true,
+    isNewRecord,
+    score: { chapter_id: chapterId, best_time_ms: nextBestTime, best_flips: nextBestFlips, attempts: nextAttempts },
+  });
 });
 
 app.post('/api/student/progress', async (c) => {
@@ -960,13 +1014,14 @@ app.get('/api/admin/dashboard', async (c) => {
   const db = c.env.DB;
   await purgeExpiredQuestions(db);
   const nowSec = Math.floor(Date.now() / 1000);
-  const [courses, chapters, lessons, topics, videos, infographicsRes, users, enrollments, activeSessions, progressCounts, likeCountsRes, commentCountsRes, questionsRes, settings, audits] = await db.batch([
+  const [courses, chapters, lessons, topics, videos, infographicsRes, flashcardsRes, users, enrollments, activeSessions, progressCounts, likeCountsRes, commentCountsRes, questionsRes, settings, audits] = await db.batch([
     db.prepare('SELECT * FROM courses ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM chapters ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM lessons ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM topics ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM videos ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM lesson_infographics ORDER BY sort_order, created_at'),
+    db.prepare('SELECT * FROM chapter_flashcards ORDER BY chapter_id, sort_order, created_at'),
     db.prepare("SELECT id, code, full_name, status, expires_at, single_session, note, last_login_at, created_at FROM users WHERE role = 'student' AND status <> 'deleted' ORDER BY code"),
     db.prepare("SELECT user_id, course_id FROM enrollments WHERE status = 'active'"),
     db.prepare("SELECT user_id, COUNT(*) AS cnt FROM sessions WHERE role = 'student' AND revoked_at IS NULL AND expires_at > ? GROUP BY user_id").bind(nowSec),
@@ -1033,6 +1088,7 @@ app.get('/api/admin/dashboard', async (c) => {
       videos: videos.results || [],
     },
     infographics: infographicsRes.results || [],
+    flashcards: flashcardsRes.results || [],
     likeCounts,
     commentCounts,
     questions,
@@ -1183,6 +1239,46 @@ app.post('/api/admin/infographics/delete', async (c) => {
   if (!id) return jsonRes(c, { ok: false, error: 'Thiếu ID Infographic.' }, 400);
   await db.prepare('DELETE FROM lesson_infographics WHERE id = ?').bind(String(id)).run();
   await audit(db, sub, 'admin', 'DELETE_INFOGRAPHIC', String(id));
+  return jsonRes(c, { ok: true });
+});
+
+app.post('/api/admin/flashcards/save', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const body = await c.req.json();
+  const id = body.id ? String(body.id).trim() : '';
+  const chapterId = String(body.chapterId || '').trim();
+  const cardA = String(body.cardA || '').trim().slice(0, 500);
+  const cardB = String(body.cardB || '').trim().slice(0, 500);
+  const sortOrder = Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : undefined;
+  if (!cardA || !cardB) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập đầy đủ nội dung cả 2 mặt thẻ.' }, 400);
+  }
+  if (id) {
+    await db
+      .prepare('UPDATE chapter_flashcards SET card_a = ?, card_b = ?, sort_order = COALESCE(?, sort_order) WHERE id = ?')
+      .bind(cardA, cardB, sortOrder ?? null, id)
+      .run();
+    await audit(db, sub, 'admin', 'UPDATE_FLASHCARD', id);
+    return jsonRes(c, { ok: true, id });
+  }
+  if (!chapterId) return jsonRes(c, { ok: false, error: 'Thiếu chapterId.' }, 400);
+  const newId = makeId('FC');
+  await db
+    .prepare('INSERT INTO chapter_flashcards (id, chapter_id, card_a, card_b, sort_order) VALUES (?, ?, ?, ?, ?)')
+    .bind(newId, chapterId, cardA, cardB, sortOrder ?? 99)
+    .run();
+  await audit(db, sub, 'admin', 'ADD_FLASHCARD', newId, 'OK', chapterId);
+  return jsonRes(c, { ok: true, id: newId });
+});
+
+app.post('/api/admin/flashcards/delete', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { id } = await c.req.json();
+  if (!id) return jsonRes(c, { ok: false, error: 'Thiếu ID thẻ lật.' }, 400);
+  await db.prepare('DELETE FROM chapter_flashcards WHERE id = ?').bind(String(id)).run();
+  await audit(db, sub, 'admin', 'DELETE_FLASHCARD', String(id));
   return jsonRes(c, { ok: true });
 });
 

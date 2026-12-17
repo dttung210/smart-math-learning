@@ -33,13 +33,17 @@ import {
   RotateCcw,
   Search,
   Send,
+  Sparkles,
+  Trophy,
   X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
 import {
   apiRequest,
+  ChapterFlashcard,
   compressImageToDataUrl,
+  FlashcardScore,
   formatRemaining48h,
   LessonInfographic,
   PublicCatalogRow,
@@ -47,6 +51,7 @@ import {
   StudentQuestion,
   VideoComment,
 } from '@/lib/api';
+import { FlashcardMatchModal, formatTimeMs } from '@/components/FlashcardMatchModal';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -134,6 +139,9 @@ export function StudentPortal() {
   const [rows, setRows] = useState<PublicCatalogRow[]>([]);
   const [enrolledCourses, setEnrolledCourses] = useState<StudentCourseCard[]>([]);
   const [infographics, setInfographics] = useState<LessonInfographic[]>([]);
+  const [flashcards, setFlashcards] = useState<ChapterFlashcard[]>([]);
+  const [flashcardScores, setFlashcardScores] = useState<FlashcardScore[]>([]);
+  const [gameChapter, setGameChapter] = useState<{ id: string; title: string } | null>(null);
   const [activeInfographicIdx, setActiveInfographicIdx] = useState(0);
   const [zoomInfographic, setZoomInfographic] = useState<LessonInfographic | null>(null);
   const [zoomPct, setZoomPct] = useState(100);
@@ -313,6 +321,8 @@ export function StudentPortal() {
       items: PublicCatalogRow[];
       enrolledCourses?: StudentCourseCard[];
       infographics?: LessonInfographic[];
+      flashcards?: ChapterFlashcard[];
+      flashcardScores?: FlashcardScore[];
       watchedVideoIds?: string[];
       lastVideoId?: string | null;
     }>('/api/student/catalog', 'GET');
@@ -320,6 +330,8 @@ export function StudentPortal() {
     setRows(res.items);
     setEnrolledCourses(Array.isArray(res.enrolledCourses) ? res.enrolledCourses : []);
     setInfographics(Array.isArray(res.infographics) ? res.infographics : []);
+    setFlashcards(Array.isArray(res.flashcards) ? res.flashcards : []);
+    setFlashcardScores(Array.isArray(res.flashcardScores) ? res.flashcardScores : []);
     setWatchedIds(Array.isArray(res.watchedVideoIds) ? res.watchedVideoIds : []);
     setLastVideoId(res.lastVideoId || null);
 
@@ -1048,6 +1060,16 @@ export function StudentPortal() {
                     <ImageIcon className="mr-1 h-3.5 w-3.5" /> Infographic
                   </Button>
                 )}
+                {flashcards.some((fc) => fc.chapter_id === currentVideo.chapter_id) && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 border-teal-200 bg-teal-50/70 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200"
+                    onClick={() => setGameChapter({ id: currentVideo.chapter_id, title: currentVideo.chapter_title })}
+                  >
+                    <Sparkles className="mr-1 h-3.5 w-3.5 text-amber-500" /> Ghép thẻ Chương
+                  </Button>
+                )}
                 <a
                   href={externalVideoUrl}
                   target="_blank"
@@ -1486,6 +1508,30 @@ export function StudentPortal() {
                           </div>
                         );
                         })}
+                        {(() => {
+                          const chPairs = flashcards.filter((fc) => fc.chapter_id === ch.id);
+                          if (chPairs.length === 0) return null;
+                          const chBest = flashcardScores.find((sc) => sc.chapter_id === ch.id);
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => setGameChapter({ id: ch.id, title: ch.title })}
+                              className="mt-1 flex w-full items-center justify-between gap-2 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-teal-50/70 px-3 py-2 text-left text-xs font-semibold text-slate-800 transition-all hover:border-amber-400 hover:shadow-xs dark:border-amber-800/70 dark:from-amber-950/40 dark:to-teal-950/40 dark:text-slate-100"
+                            >
+                              <span className="flex items-center gap-1.5">
+                                <Sparkles className="h-4 w-4 text-amber-500" />
+                                <span>Thử thách Ghép thẻ Lý thuyết ({chPairs.length} cặp)</span>
+                              </span>
+                              {chBest ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+                                  <Trophy className="h-3 w-3" /> {formatTimeMs(chBest.best_time_ms)}
+                                </span>
+                              ) : (
+                                <span className="text-[11px] font-bold text-teal-700 dark:text-teal-300">Chơi ngay &rarr;</span>
+                              )}
+                            </button>
+                          );
+                        })()}
                       </div>
                     )}
                   </div>
@@ -1843,6 +1889,24 @@ export function StudentPortal() {
           )}
         </button>
       </div>
+
+      {/* CHAPTER MEMORY MATCH FLASHCARD GAME */}
+      <FlashcardMatchModal
+        open={!!gameChapter}
+        onOpenChange={(o) => !o && setGameChapter(null)}
+        chapterId={gameChapter?.id || ''}
+        chapterTitle={gameChapter?.title || ''}
+        pairs={gameChapter ? flashcards.filter((fc) => fc.chapter_id === gameChapter.id) : []}
+        bestScore={gameChapter ? flashcardScores.find((sc) => sc.chapter_id === gameChapter.id) || null : null}
+        onScoreSaved={(saved) => {
+          setFlashcardScores((prev) => {
+            const exists = prev.some((s) => s.chapter_id === saved.chapter_id);
+            return exists
+              ? prev.map((s) => (s.chapter_id === saved.chapter_id ? saved : s))
+              : [...prev, saved];
+          });
+        }}
+      />
 
       {/* Q&A IMAGE ZOOM DIALOG */}
       <Dialog open={!!qaZoomImage} onOpenChange={(o) => !o && setQaZoomImage(null)}>
