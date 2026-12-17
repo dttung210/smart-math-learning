@@ -1067,7 +1067,7 @@ export function StudentPortal() {
                     className="h-8 border-teal-200 bg-teal-50/70 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200"
                     onClick={() => setGameChapter({ id: currentVideo.chapter_id, title: currentVideo.chapter_title })}
                   >
-                    <Sparkles className="mr-1 h-3.5 w-3.5 text-amber-500" /> Ghép thẻ Chương
+                    <Sparkles className="mr-1 h-3.5 w-3.5 text-amber-500" /> Ôn tập &amp; Trò chơi Chương
                   </Button>
                 )}
                 <a
@@ -1520,7 +1520,7 @@ export function StudentPortal() {
                             >
                               <span className="flex items-center gap-1.5">
                                 <Sparkles className="h-4 w-4 text-amber-500" />
-                                <span>Thử thách Ghép thẻ Lý thuyết ({chPairs.length} cặp)</span>
+                                <span>Lật thẻ &amp; Nối ô Lý thuyết ({chPairs.length} thẻ)</span>
                               </span>
                               {chBest ? (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900 dark:text-amber-200">

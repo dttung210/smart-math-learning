@@ -128,10 +128,16 @@ async function main() {
     assert(bodyText?.includes('Video Công Khai Test'), 'Missing published video');
     assert(!bodyText?.includes('Video Nháp Bí Mật'), 'Leaked draft video');
 
-    // Open Chapter Memory Match Flashcards
-    await page.click('button:has-text("Ghép thẻ Chương")');
-    await page.waitForSelector('text=Ghép thẻ Lý thuyết — Chương 1. Căn bậc hai');
+    // Open Chapter Theory Learning Games (Flip Match, Speed Connect 2 columns, True/False, Cloze)
+    await page.click('button:has-text("Ôn tập & Trò chơi Chương")');
+    await page.waitForSelector('text=Luyện trí nhớ Lý thuyết — Chương 1. Căn bậc hai');
     await page.click('button:has-text("Chạm để lật") >> nth=0');
+    await page.click('button:has-text("Nối ô 2 bên")');
+    await page.waitForSelector('text=Công thức / Định lí');
+    await page.click('button:has-text("Đúng hay Sai? (10s)")');
+    await page.waitForSelector('text=Phát biểu sau ĐÚNG hay SAI?');
+    await page.click('button:has-text("Che mờ Tự nhẩm")');
+    await page.waitForSelector('text=Chạm để kiểm tra đáp án trong não');
     await page.keyboard.press('Escape');
 
     const storage = await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }));
