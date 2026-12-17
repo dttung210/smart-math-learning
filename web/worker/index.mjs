@@ -691,6 +691,216 @@ app.post('/api/student/questions', async (c) => {
   });
 });
 
+async function purgeExpiredForumPosts(db) {
+  if (!db) return;
+  try {
+    await db.prepare("DELETE FROM forum_posts WHERE expires_at <= datetime('now')").run();
+  } catch {
+    // Ignore if table doesn't exist in minimal test mocks
+  }
+}
+
+async function requireForumActor(c) {
+  const admin = await getAdminSession(c);
+  if (admin.ok) {
+    return { actor: { role: 'admin', id: admin.sub, name: 'Giáo viên', code: null }, errorRes: null };
+  }
+  const st = await requireStudentSession(c);
+  if (!st.errorRes && st.user) {
+    return { actor: { role: 'student', id: st.user.id, name: st.user.full_name, code: st.user.code }, errorRes: null };
+  }
+  return {
+    actor: null,
+    errorRes: jsonRes(c, { ok: false, error: 'Vui lòng đăng nhập tài khoản Học sinh hoặc Giáo viên để vào Diễn đàn.' }, 401),
+  };
+}
+
+app.get('/api/forum/posts', async (c) => {
+  const auth = await requireForumActor(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  await purgeExpiredForumPosts(db);
+
+  const [postsRes, commentsRes, likesRes] = await db.batch([
+    db.prepare(
+      `SELECT id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, created_at, expires_at
+       FROM forum_posts
+       WHERE expires_at > datetime('now')
+       ORDER BY created_at DESC
+       LIMIT 50`
+    ),
+    db.prepare(
+      `SELECT c.id, c.post_id, c.author_id, c.author_role, c.author_name, c.author_code, c.content, c.image_url, c.created_at
+       FROM forum_comments c
+       JOIN forum_posts p ON c.post_id = p.id
+       WHERE p.expires_at > datetime('now')
+       ORDER BY c.created_at ASC`
+    ),
+    db.prepare(
+      `SELECT l.post_id, l.user_id
+       FROM forum_likes l
+       JOIN forum_posts p ON l.post_id = p.id
+       WHERE p.expires_at > datetime('now')`
+    ),
+  ]);
+
+  const commentsByPost = {};
+  for (const cm of commentsRes.results || []) {
+    if (!commentsByPost[cm.post_id]) commentsByPost[cm.post_id] = [];
+    commentsByPost[cm.post_id].push(cm);
+  }
+  const likeCountByPost = {};
+  const likedByMeSet = new Set();
+  for (const lk of likesRes.results || []) {
+    likeCountByPost[lk.post_id] = (likeCountByPost[lk.post_id] || 0) + 1;
+    if (lk.user_id === auth.actor.id) likedByMeSet.add(lk.post_id);
+  }
+
+  const posts = (postsRes.results || []).map((p) => ({
+    ...p,
+    likeCount: likeCountByPost[p.id] || 0,
+    likedByMe: likedByMeSet.has(p.id),
+    comments: commentsByPost[p.id] || [],
+  }));
+
+  return jsonRes(c, { ok: true, actor: auth.actor, posts });
+});
+
+app.post('/api/forum/posts', async (c) => {
+  const auth = await requireForumActor(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  await purgeExpiredForumPosts(db);
+
+  const body = await c.req.json();
+  const rawContent = String(body.content || '').trim();
+  const imgCheck = validateQaImage(body.imageUrl);
+  if (imgCheck.error) return jsonRes(c, { ok: false, error: imgCheck.error }, 400);
+  if (!rawContent && !imgCheck.value) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập nội dung câu hỏi hoặc đính kèm ảnh bài tập.' }, 400);
+  }
+  const content = rawContent || '[Hình ảnh bài tập]';
+  if (content.length > 2000) return jsonRes(c, { ok: false, error: 'Nội dung tối đa 2000 ký tự.' }, 400);
+
+  const gradeTag = String(body.gradeTag || 'Chung').trim().slice(0, 40) || 'Chung';
+  const id = makeId('FRM');
+  const nowIso = new Date().toISOString();
+  const expiresIso = new Date(Date.now() + 10 * 24 * 3600 * 1000).toISOString();
+
+  await db
+    .prepare(
+      `INSERT INTO forum_posts (id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+10 days'))`
+    )
+    .bind(id, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, gradeTag, content, imgCheck.value)
+    .run();
+
+  return jsonRes(c, {
+    ok: true,
+    post: {
+      id,
+      author_id: auth.actor.id,
+      author_role: auth.actor.role,
+      author_name: auth.actor.name,
+      author_code: auth.actor.code,
+      grade_tag: gradeTag,
+      content,
+      image_url: imgCheck.value,
+      created_at: nowIso,
+      expires_at: expiresIso,
+      likeCount: 0,
+      likedByMe: false,
+      comments: [],
+    },
+  });
+});
+
+app.post('/api/forum/posts/:id/like', async (c) => {
+  const auth = await requireForumActor(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const postId = c.req.param('id');
+  const existing = await db
+    .prepare('SELECT 1 FROM forum_likes WHERE post_id = ? AND user_id = ?')
+    .bind(postId, auth.actor.id)
+    .first();
+  if (existing) {
+    await db.prepare('DELETE FROM forum_likes WHERE post_id = ? AND user_id = ?').bind(postId, auth.actor.id).run();
+  } else {
+    await db.prepare('INSERT OR IGNORE INTO forum_likes (post_id, user_id) VALUES (?, ?)').bind(postId, auth.actor.id).run();
+  }
+  const cnt = await db.prepare('SELECT COUNT(*) AS cnt FROM forum_likes WHERE post_id = ?').bind(postId).first();
+  return jsonRes(c, { ok: true, likedByMe: !existing, likeCount: cnt?.cnt || 0 });
+});
+
+app.post('/api/forum/posts/:id/comments', async (c) => {
+  const auth = await requireForumActor(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const postId = c.req.param('id');
+  const body = await c.req.json();
+  const rawContent = String(body.content || '').trim();
+  const imgCheck = validateQaImage(body.imageUrl);
+  if (imgCheck.error) return jsonRes(c, { ok: false, error: imgCheck.error }, 400);
+  if (!rawContent && !imgCheck.value) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập bình luận hoặc đính kèm ảnh lời giải.' }, 400);
+  }
+  const content = rawContent || '[Hình ảnh lời giải]';
+  if (content.length > 1500) return jsonRes(c, { ok: false, error: 'Bình luận tối đa 1500 ký tự.' }, 400);
+
+  const id = makeId('FCM');
+  await db
+    .prepare(
+      `INSERT INTO forum_comments (id, post_id, author_id, author_role, author_name, author_code, content, image_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(id, postId, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, content, imgCheck.value)
+    .run();
+
+  return jsonRes(c, {
+    ok: true,
+    comment: {
+      id,
+      post_id: postId,
+      author_id: auth.actor.id,
+      author_role: auth.actor.role,
+      author_name: auth.actor.name,
+      author_code: auth.actor.code,
+      content,
+      image_url: imgCheck.value,
+      created_at: new Date().toISOString(),
+    },
+  });
+});
+
+app.post('/api/forum/posts/:id/delete', async (c) => {
+  const auth = await requireForumActor(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const postId = c.req.param('id');
+  const post = await db.prepare('SELECT author_id FROM forum_posts WHERE id = ?').bind(postId).first();
+  if (!post) return jsonRes(c, { ok: true });
+  if (auth.actor.role !== 'admin' && post.author_id !== auth.actor.id) {
+    return jsonRes(c, { ok: false, error: 'Không có quyền xóa bài viết này.' }, 403);
+  }
+  await db.prepare('DELETE FROM forum_posts WHERE id = ?').bind(postId).run();
+  return jsonRes(c, { ok: true });
+});
+
+app.post('/api/forum/comments/:id/delete', async (c) => {
+  const auth = await requireForumActor(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const commentId = c.req.param('id');
+  const cm = await db.prepare('SELECT author_id FROM forum_comments WHERE id = ?').bind(commentId).first();
+  if (!cm) return jsonRes(c, { ok: true });
+  if (auth.actor.role !== 'admin' && cm.author_id !== auth.actor.id) {
+    return jsonRes(c, { ok: false, error: 'Không có quyền xóa bình luận này.' }, 403);
+  }
+  await db.prepare('DELETE FROM forum_comments WHERE id = ?').bind(commentId).run();
+  return jsonRes(c, { ok: true });
+});
+
 // ================= ADMIN AUTH =================
 
 app.post('/api/admin/login', async (c) => {
@@ -1501,6 +1711,7 @@ export default {
   async scheduled(_event, env) {
     if (env?.DB) {
       await purgeExpiredQuestions(env.DB);
+      await purgeExpiredForumPosts(env.DB);
     }
   },
 };

@@ -1351,17 +1351,43 @@ export function AdminDashboard() {
                   <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
                     Chủ đề ({topics.length})
                   </label>
-                  <select
-                    className="w-full rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
-                    disabled={!selLesson}
-                    value={selTopic}
-                    onChange={(e) => setSelTopic(e.target.value)}
-                  >
-                    <option value="">{selLesson ? 'Tất cả chủ đề' : 'Chọn 1 bài học trước'}</option>
-                    {topics.map((tp) => (
-                      <option key={tp.id} value={tp.id}>{tp.title}</option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      className="w-full min-w-0 flex-1 rounded-lg border border-[#DCE7E5] bg-[#F4F7F6] px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-teal-500 disabled:opacity-50 dark:border-[#163838] dark:bg-[#071314] dark:text-slate-100"
+                      disabled={!selLesson}
+                      value={selTopic}
+                      onChange={(e) => setSelTopic(e.target.value)}
+                    >
+                      <option value="">{selLesson ? 'Tất cả chủ đề' : 'Chọn 1 bài học trước'}</option>
+                      {topics.map((tp) => (
+                        <option key={tp.id} value={tp.id}>{tp.title}</option>
+                      ))}
+                    </select>
+                    {selTopic && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        title="Xóa chủ đề đang chọn (dùng khi bị trùng)"
+                        className="h-[34px] shrink-0 border-rose-200 px-2 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-900 dark:text-rose-400"
+                        onClick={async () => {
+                          const tpName = topics.find((t) => t.id === selTopic)?.title || 'chủ đề này';
+                          if (!confirm(`Xóa vĩnh viễn chủ đề "${tpName}" (và các video bên trong nếu có)?`)) return;
+                          await apiRequest('/api/admin/node/delete', 'POST', {
+                            level: 'topic',
+                            id: selTopic,
+                            permanent: true,
+                            confirmed: true,
+                          });
+                          setSelTopic('');
+                          notify(`Đã xóa chủ đề "${tpName}"!`);
+                          await loadDashboard();
+                        }}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
                 <div>
