@@ -701,9 +701,13 @@ async function purgeExpiredForumPosts(db) {
 }
 
 async function requireForumActor(c) {
-  const admin = await getAdminSession(c);
-  if (admin.ok) {
-    return { actor: { role: 'admin', id: admin.sub, name: 'Giáo viên', code: null }, errorRes: null };
+  const env = c.env || {};
+  if (!env.DB) return { actor: null, errorRes: jsonRes(c, { ok: false, code: 'D1_NOT_CONFIGURED' }, 503) };
+  if (env.GOOGLE_CLIENT_ID && env.OWNER_EMAIL) {
+    const admin = await requireAdminSession(c);
+    if (!admin.errorRes && admin.sub) {
+      return { actor: { role: 'admin', id: admin.sub, name: 'Giáo viên', code: null }, errorRes: null };
+    }
   }
   const st = await requireStudentSession(c);
   if (!st.errorRes && st.user) {
@@ -1541,9 +1545,12 @@ app.post('/api/admin/students/create', async (c) => {
 app.post('/api/admin/students/bulk', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
-  const { items, defaultExpiresAt, singleSession, courseIds } = await c.req.json();
+  const { items, defaultExpiresAt, defaultPassword, singleSession, courseIds } = await c.req.json();
   if (!Array.isArray(items) || items.length === 0) return jsonRes(c, { ok: false, error: 'Danh sách trống.' }, 400);
   if (items.length > 50) return jsonRes(c, { ok: false, error: 'Tối đa 50 học sinh mỗi đợt.' }, 400);
+
+  const defPw = String(defaultPassword || '').trim();
+  if (defPw && defPw.length < 6) return jsonRes(c, { ok: false, error: 'Mật khẩu mặc định tối thiểu 6 ký tự.' }, 400);
 
   const rows = await db.prepare("SELECT code FROM users WHERE role = 'student'").all();
   let maxNum = 0;
@@ -1557,10 +1564,14 @@ app.post('/api/admin/students/bulk', async (c) => {
   for (const item of items) {
     const cleanName = String(item.fullName || '').trim().slice(0, 120);
     if (!cleanName) continue;
+    const itemPw = String(item.password || '').trim();
+    if (itemPw && itemPw.length < 6) {
+      return jsonRes(c, { ok: false, error: `Mật khẩu của "${cleanName}" tối thiểu 6 ký tự.` }, 400);
+    }
     maxNum++;
     const code = `HS${String(maxNum).padStart(3, '0')}`;
     const userId = makeId('STU');
-    const plainPassword = generateRandomPassword(10);
+    const plainPassword = itemPw || defPw || generateRandomPassword(10);
     const { salt, hash } = await pbkdf2Hash(plainPassword);
     const exp = String(item.expiresAt || defaultExpiresAt || '').trim() || null;
 
@@ -1618,11 +1629,14 @@ app.post('/api/admin/students/update', async (c) => {
 app.post('/api/admin/students/reset-secret', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
-  const { userId } = await c.req.json();
+  const { userId, password } = await c.req.json();
+  const customPw = String(password || '').trim();
+  if (customPw && customPw.length < 6) return jsonRes(c, { ok: false, error: 'Mật khẩu mới tối thiểu 6 ký tự.' }, 400);
+
   const cur = await db.prepare('SELECT id, code, full_name, expires_at FROM users WHERE id = ?').bind(String(userId)).first();
   if (!cur) return jsonRes(c, { ok: false, error: 'Không tìm thấy học sinh.' }, 404);
 
-  const plainPassword = generateRandomPassword(10);
+  const plainPassword = customPw || generateRandomPassword(10);
   const { salt, hash } = await pbkdf2Hash(plainPassword);
   const nowSec = Math.floor(Date.now() / 1000);
   await db.batch([

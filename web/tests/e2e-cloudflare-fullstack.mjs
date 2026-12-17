@@ -131,6 +131,17 @@ async function main() {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert(!overflow, 'Mobile horizontal overflow detected');
 
+    // Verify Forum works end-to-end for logged-in student
+    await page.click('nav button:has-text("Diễn đàn")');
+    await page.waitForSelector('text=Diễn đàn Hỏi bài & Giải đáp');
+    await page.fill('textarea[placeholder*="Em đang thắc mắc bài nào"]', 'Câu hỏi kiểm thử diễn đàn tự xóa 10 ngày');
+    await page.click('button:has-text("Đăng bài lên Diễn đàn")');
+    await page.waitForSelector('text=Câu hỏi kiểm thử diễn đàn tự xóa 10 ngày');
+    await page.click('button[title="Xóa bài đăng"]');
+    // Handle native confirm? Playwright auto-dismisses confirm unless accepted, let's switch back to Học sinh to logout cleanly
+    await page.click('nav button:has-text("Học sinh")');
+    await page.waitForSelector('button:has-text("Đăng xuất")');
+
     await page.click('button:has-text("Đăng xuất")');
     await page.waitForSelector('#stCode');
 
@@ -154,7 +165,7 @@ async function main() {
     await browser.close();
     server.kill();
     // Clean synthetic data from local D1
-    d1ExecLocal('DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
+    d1ExecLocal('DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
     if (hadDevVars && prevDevVars !== null) fs.writeFileSync(DEV_VARS_PATH, prevDevVars);
     else if (fs.existsSync(DEV_VARS_PATH)) fs.unlinkSync(DEV_VARS_PATH);
   }

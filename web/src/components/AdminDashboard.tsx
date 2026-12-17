@@ -11,11 +11,14 @@ import {
   DatabaseBackup,
   Download,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileVideo,
   FolderOpen,
   Heart,
   Image as ImageIcon,
   ImagePlus,
+  KeyRound,
   Layers,
   Library,
   Link2,
@@ -236,10 +239,52 @@ export function AdminDashboard() {
   const [stCourses, setStCourses] = useState<string[]>([]);
   const [bulkText, setBulkText] = useState('');
   const [bulkExpires, setBulkExpires] = useState('');
+  const [bulkDefaultPw, setBulkDefaultPw] = useState('');
   const [studentQuery, setStudentQuery] = useState('');
   const [studentCourseFilter, setStudentCourseFilter] = useState('');
   const [issuedModal, setIssuedModal] = useState<IssuedCredential[]>([]);
   const [editStudent, setEditStudent] = useState<StudentRecord | null>(null);
+  const [resetPwModal, setResetPwModal] = useState<{
+    open: boolean;
+    userId: string;
+    code: string;
+    fullName: string;
+    newPassword: string;
+    busy?: boolean;
+  } | null>(null);
+  const [visiblePwIds, setVisiblePwIds] = useState<Record<string, boolean>>({});
+  const [showAllPw, setShowAllPw] = useState(false);
+  const [pwBook, setPwBook] = useState<Record<string, string>>(() => {
+    try {
+      const raw = window.localStorage.getItem('sml_teacher_pw_book');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  function saveToPwBook(creds: IssuedCredential[]) {
+    if (!creds || creds.length === 0) return;
+    setPwBook((prev) => {
+      const next = { ...prev };
+      for (const c of creds) {
+        if (c.id && c.oneTimeSecret) next[c.id] = c.oneTimeSecret;
+      }
+      try {
+        window.localStorage.setItem('sml_teacher_pw_book', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }
+
+  function genReadablePw(len = 8) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    let out = '';
+    const arr = new Uint8Array(len);
+    crypto.getRandomValues(arr);
+    for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+    return out;
+  }
 
   // Drive quota
   const [driveQuota, setDriveQuota] = useState<{ usageGB: string; limitTB: string } | null>(null);
@@ -1960,7 +2005,15 @@ export function AdminDashboard() {
               <CardHeader><CardTitle className="text-base">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 <div><Label>Họ và tên *</Label><Input value={stName} onChange={(e) => setStName(e.target.value)} placeholder="VD: Nguyễn Văn An" /></div>
-                <div><Label>Mật khẩu (để trống sẽ tự tạo ngẫu nhiên 10 ký tự)</Label><Input value={stPw} onChange={(e) => setStPw(e.target.value)} placeholder="Tối thiểu 6 ký tự" /></div>
+                <div>
+                  <Label>Mật khẩu do thầy tự đặt (tối thiểu 6 ký tự, để trống sẽ tự sinh)</Label>
+                  <div className="mt-1 flex gap-2">
+                    <Input value={stPw} onChange={(e) => setStPw(e.target.value)} placeholder="VD: 123456 hoặc Toan9@2026" />
+                    <Button type="button" variant="outline" size="sm" className="shrink-0 text-xs" onClick={() => setStPw(genReadablePw(8))}>
+                      Ngẫu nhiên
+                    </Button>
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div><Label>Hết hạn</Label><Input type="date" value={stExpires} onChange={(e) => setStExpires(e.target.value)} /></div>
                   <div><Label>Ghi chú</Label><Input value={stNote} onChange={(e) => setStNote(e.target.value)} placeholder="Lớp 12A1" /></div>
@@ -1990,6 +2043,7 @@ export function AdminDashboard() {
                       fullName: stName, password: stPw, expiresAt: stExpires, note: stNote, singleSession: stSingle, courseIds: stCourses,
                     });
                     setStName(''); setStPw(''); setStNote('');
+                    saveToPwBook([res.student]);
                     setIssuedModal([res.student]);
                     await loadDashboard();
                   } catch (err: any) { notify(`Lỗi: ${err.message}`); }
@@ -2000,23 +2054,36 @@ export function AdminDashboard() {
             <Card>
               <CardHeader><CardTitle className="text-base">Tạo hàng loạt từ CSV / Excel (tối đa 50 em)</CardTitle></CardHeader>
               <CardContent className="space-y-3">
-                <p className="text-xs text-slate-500">Mỗi dòng: <code>Họ tên, YYYY-MM-DD, Ghi chú</code></p>
+                <p className="text-xs text-slate-500">Mỗi dòng: <code>Họ tên, Mật khẩu (tùy chọn), YYYY-MM-DD, Ghi chú</code></p>
                 <input type="file" accept=".csv,.txt" className="text-xs" onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then(setBulkText); }} />
-                <textarea rows={4} className="w-full rounded-md border p-2 text-sm" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder="Nguyễn Văn A, 2027-06-30, Lớp 12A" />
-                <div className="flex flex-wrap items-end gap-2">
-                  <div className="flex-1"><Label>Hạn mặc định</Label><Input type="date" value={bulkExpires} onChange={(e) => setBulkExpires(e.target.value)} /></div>
-                  <Button onClick={async () => {
-                    const items = bulkText.split(/\r?\n/).map((l) => l.split(/[,;\t]/)).map((p) => ({ fullName: (p[0] || '').trim(), expiresAt: (p[1] || '').trim(), note: (p[2] || '').trim() })).filter((x) => x.fullName);
-                    try {
-                      const res = await apiRequest<{ ok: true; created: IssuedCredential[] }>('/api/admin/students/bulk', 'POST', {
-                        items, defaultExpiresAt: bulkExpires, singleSession: stSingle, courseIds: stCourses,
-                      });
-                      setBulkText('');
-                      setIssuedModal(res.created);
-                      await loadDashboard();
-                    } catch (err: any) { notify(`Lỗi: ${err.message}`); }
-                  }}>Tạo hàng loạt</Button>
+                <textarea rows={3} className="w-full rounded-md border p-2 text-sm" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder="Nguyễn Văn A, 123456, 2027-06-30, Lớp 9A&#10;Trần Thị B, , 2027-06-30, Lớp 9A" />
+                <div className="grid grid-cols-2 gap-2">
+                  <div><Label>Mật khẩu chung (nếu để trống từng em)</Label><Input value={bulkDefaultPw} onChange={(e) => setBulkDefaultPw(e.target.value)} placeholder="Tối thiểu 6 ký tự" /></div>
+                  <div><Label>Hạn mặc định</Label><Input type="date" value={bulkExpires} onChange={(e) => setBulkExpires(e.target.value)} /></div>
                 </div>
+                <Button onClick={async () => {
+                  const items = bulkText
+                    .split(/\r?\n/)
+                    .map((l) => l.split(/[,;\t]/))
+                    .map((p) => {
+                      const p1 = (p[1] || '').trim();
+                      const isDate1 = /^\d{4}-\d{2}-\d{2}$/.test(p1);
+                      return isDate1
+                        ? { fullName: (p[0] || '').trim(), password: '', expiresAt: p1, note: (p[2] || '').trim() }
+                        : { fullName: (p[0] || '').trim(), password: p1, expiresAt: (p[2] || '').trim(), note: (p[3] || '').trim() };
+                    })
+                    .filter((x) => x.fullName);
+                  try {
+                    const res = await apiRequest<{ ok: true; created: IssuedCredential[] }>('/api/admin/students/bulk', 'POST', {
+                      items, defaultExpiresAt: bulkExpires, defaultPassword: bulkDefaultPw, singleSession: stSingle, courseIds: stCourses,
+                    });
+                    setBulkText('');
+                    setBulkDefaultPw('');
+                    saveToPwBook(res.created);
+                    setIssuedModal(res.created);
+                    await loadDashboard();
+                  } catch (err: any) { notify(`Lỗi: ${err.message}`); }
+                }}>Tạo hàng loạt</Button>
               </CardContent>
             </Card>
           </div>
@@ -2043,8 +2110,44 @@ export function AdminDashboard() {
 
           <Card>
             <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2">
-              <CardTitle className="text-base">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
+              <div>
+                <CardTitle className="text-base">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Mật khẩu thầy tự đặt/vừa cấp được lưu tạm trên trình duyệt này để tiện tra cứu khi học sinh quên (máy chủ chỉ lưu mã băm bảo mật).
+                </p>
+              </div>
               <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-9 text-xs"
+                  onClick={() => setShowAllPw((v) => !v)}
+                >
+                  {showAllPw ? <EyeOff className="mr-1.5 h-3.5 w-3.5" /> : <Eye className="mr-1.5 h-3.5 w-3.5" />}
+                  {showAllPw ? 'Ẩn mật khẩu' : 'Hiện tất cả MK'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-9 text-xs"
+                  onClick={() => {
+                    const csv = ['Ma_HS,Ho_Ten,Mat_Khau,Lop_Hoc,Het_Han']
+                      .concat(
+                        filteredStudents.map(
+                          (s) =>
+                            `"${s.code}","${s.full_name}","${pwBook[s.id] || ''}","${s.courseIds.map((c) => courseNameMap[c] || c).join(' | ')}","${s.expires_at ? s.expires_at.slice(0, 10) : ''}"`
+                        )
+                      )
+                      .join('\n');
+                    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = `danh_sach_tai_khoan_hs_${new Date().toISOString().slice(0, 10)}.csv`;
+                    a.click();
+                  }}
+                >
+                  <Download className="mr-1.5 h-3.5 w-3.5" /> Tải CSV
+                </Button>
                 <select
                   className="h-9 rounded-md border border-[#DCE7E5] bg-white px-2.5 text-xs font-medium dark:border-[#163838] dark:bg-[#071314]"
                   value={studentCourseFilter}
@@ -2055,7 +2158,7 @@ export function AdminDashboard() {
                     <option key={c.id} value={c.id}>{c.title}</option>
                   ))}
                 </select>
-                <Input placeholder="Tìm mã HS hoặc họ tên..." className="w-52" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
+                <Input placeholder="Tìm mã HS hoặc họ tên..." className="w-48" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
               </div>
             </CardHeader>
             <CardContent className="overflow-x-auto">
@@ -2064,6 +2167,7 @@ export function AdminDashboard() {
                   <TableRow>
                     <TableHead>Mã HS</TableHead>
                     <TableHead>Họ tên</TableHead>
+                    <TableHead>Mật khẩu (máy này)</TableHead>
                     <TableHead>Tiến độ &amp; Chuyên cần</TableHead>
                     <TableHead>Khóa học</TableHead>
                     <TableHead>Hết hạn</TableHead>
@@ -2076,6 +2180,8 @@ export function AdminDashboard() {
                     const totalV = s.totalVideosCount || 0;
                     const watchedV = s.watchedCount || 0;
                     const pct = totalV > 0 ? Math.min(100, Math.round((watchedV / totalV) * 100)) : 0;
+                    const savedPw = pwBook[s.id] || '';
+                    const isPwShown = showAllPw || !!visiblePwIds[s.id];
                     let expiryBadge: React.ReactNode = null;
                     if (s.expires_at) {
                       const expMs = Date.parse(`${s.expires_at.slice(0, 10)}T23:59:59+07:00`);
@@ -2094,6 +2200,36 @@ export function AdminDashboard() {
                     <TableRow key={s.id}>
                       <TableCell className="font-mono font-bold">{s.code}</TableCell>
                       <TableCell><div className="font-semibold">{s.full_name}</div><div className="text-xs text-slate-500">{s.note}</div></TableCell>
+                      <TableCell className="min-w-[145px]">
+                        {savedPw ? (
+                          <div className="flex items-center gap-1">
+                            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-100">
+                              {isPwShown ? savedPw : '••••••••'}
+                            </code>
+                            <button
+                              type="button"
+                              title={isPwShown ? 'Ẩn' : 'Xem mật khẩu'}
+                              className="rounded p-1 text-slate-500 hover:bg-slate-100"
+                              onClick={() => setVisiblePwIds((prev) => ({ ...prev, [s.id]: !prev[s.id] }))}
+                            >
+                              {isPwShown ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                            </button>
+                            <button
+                              type="button"
+                              title="Chép mật khẩu"
+                              className="rounded p-1 text-teal-600 hover:bg-teal-50"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(savedPw);
+                                notify(`Đã chép mật khẩu của ${s.code}!`);
+                              }}
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-slate-400">Chưa lưu trên máy này</span>
+                        )}
+                      </TableCell>
                       <TableCell className="min-w-[155px]">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-teal-700 dark:text-teal-300">{watchedV}/{totalV} video</span>
@@ -2131,12 +2267,21 @@ export function AdminDashboard() {
                       <TableCell>
                         <div className="flex flex-wrap gap-1.5">
                           <Button variant="outline" size="sm" onClick={() => setEditStudent({ ...s })}>Sửa</Button>
-                          <Button variant="outline" size="sm" onClick={async () => {
-                            if (!confirm(`Đặt lại mật khẩu mới cho ${s.code}?`)) return;
-                            const res = await apiRequest<{ ok: true; student: IssuedCredential }>('/api/admin/students/reset-secret', 'POST', { userId: s.id });
-                            setIssuedModal([res.student]);
-                            await loadDashboard();
-                          }}>Đặt lại mật khẩu</Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              setResetPwModal({
+                                open: true,
+                                userId: s.id,
+                                code: s.code,
+                                fullName: s.full_name,
+                                newPassword: pwBook[s.id] || genReadablePw(8),
+                              })
+                            }
+                          >
+                            <KeyRound className="mr-1 h-3.5 w-3.5" /> Đặt / Đổi MK
+                          </Button>
                           <Button variant="outline" size="sm" onClick={() => apiRequest('/api/admin/students/update', 'POST', { userId: s.id, status: s.status === 'locked' ? 'active' : 'locked' }).then(() => loadDashboard())}>
                             {s.status === 'locked' ? 'Mở khóa' : 'Khóa'}
                           </Button>
@@ -2786,6 +2931,71 @@ export function AdminDashboard() {
               </div>
             );
           })()}
+        </DialogContent>
+      </Dialog>
+
+      {/* CUSTOM PASSWORD RESET MODAL */}
+      <Dialog open={!!resetPwModal?.open} onOpenChange={(o) => !o && setResetPwModal(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 text-teal-600" />
+              Đặt / Đổi mật khẩu cho {resetPwModal?.code}
+            </DialogTitle>
+          </DialogHeader>
+          {resetPwModal && (
+            <div className="space-y-3">
+              <p className="text-xs text-slate-500">
+                Học sinh: <b>{resetPwModal.fullName}</b>. Thầy có thể tự nhập mật khẩu dễ nhớ cho học sinh hoặc bấm Ngẫu nhiên.
+              </p>
+              <div>
+                <Label>Mật khẩu mới (tối thiểu 6 ký tự)</Label>
+                <div className="mt-1 flex gap-2">
+                  <Input
+                    value={resetPwModal.newPassword}
+                    onChange={(e) => setResetPwModal({ ...resetPwModal, newPassword: e.target.value })}
+                    placeholder="VD: 123456"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setResetPwModal({ ...resetPwModal, newPassword: genReadablePw(8) })}
+                  >
+                    Ngẫu nhiên
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setResetPwModal(null)}>Hủy</Button>
+            <Button
+              className="bg-teal-600 text-white hover:bg-teal-700"
+              disabled={!resetPwModal?.newPassword.trim() || resetPwModal.newPassword.trim().length < 6 || resetPwModal?.busy}
+              onClick={async () => {
+                if (!resetPwModal) return;
+                setResetPwModal({ ...resetPwModal, busy: true });
+                try {
+                  const res = await apiRequest<{ ok: true; student: IssuedCredential }>(
+                    '/api/admin/students/reset-secret',
+                    'POST',
+                    { userId: resetPwModal.userId, password: resetPwModal.newPassword.trim() }
+                  );
+                  saveToPwBook([res.student]);
+                  setResetPwModal(null);
+                  setIssuedModal([res.student]);
+                  notify(`Đã cập nhật mật khẩu mới cho ${res.student.code}!`);
+                  await loadDashboard();
+                } catch (err: any) {
+                  notify(err.message || 'Cập nhật mật khẩu thất bại.');
+                  setResetPwModal((p) => (p ? { ...p, busy: false } : null));
+                }
+              }}
+            >
+              Lưu mật khẩu mới
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

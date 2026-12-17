@@ -79,6 +79,7 @@ export function ForumView({
 }) {
   const [loading, setLoading] = useState(true);
   const [unauth, setUnauth] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [actor, setActor] = useState<ForumActor | null>(null);
   const [posts, setPosts] = useState<ForumPost[]>([]);
   const [gradeFilter, setGradeFilter] = useState<string>('Tất cả');
@@ -99,14 +100,23 @@ export function ForumView({
 
   async function loadForum() {
     setLoading(true);
+    setLoadError('');
     try {
-      const res = await apiRequest<{ ok: true; actor: ForumActor; posts: ForumPost[] }>('/api/forum/posts', 'GET');
-      setActor(res.actor);
-      setPosts(res.posts || []);
+      const r = await fetch('/api/forum/posts', { method: 'GET', credentials: 'same-origin' });
+      const data = await r.json().catch(() => ({ ok: false }));
+      if (r.status === 401) {
+        setUnauth(true);
+        setActor(null);
+        return;
+      }
+      if (!r.ok || data.ok === false) {
+        throw new Error(data.error || data.code || `Lỗi máy chủ (${r.status})`);
+      }
+      setActor(data.actor);
+      setPosts(data.posts || []);
       setUnauth(false);
-    } catch {
-      setUnauth(true);
-      setActor(null);
+    } catch (err: any) {
+      setLoadError(err?.message || 'Không tải được Diễn đàn. Vui lòng thử lại.');
     } finally {
       setLoading(false);
     }
@@ -175,6 +185,20 @@ export function ForumView({
       <div className="flex items-center justify-center py-16 text-sm text-slate-500">
         <Loader2 className="mr-2 h-5 w-5 animate-spin text-teal-600" /> Đang tải Diễn đàn Toán học...
       </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Card className="mx-auto max-w-lg border-rose-200 bg-white shadow-sm dark:border-rose-900 dark:bg-[#0B2223]">
+        <CardContent className="space-y-3 p-6 text-center">
+          <h2 className="text-base font-bold text-rose-600">Không thể tải Diễn đàn</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-300">{loadError}</p>
+          <Button variant="outline" size="sm" onClick={() => loadForum()}>
+            <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Thử tải lại
+          </Button>
+        </CardContent>
+      </Card>
     );
   }
 
