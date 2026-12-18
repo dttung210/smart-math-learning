@@ -331,12 +331,35 @@ export interface GameQuestionAdmin extends GameQuestionPublic {
   status: 'published' | 'hidden';
 }
 
+export interface GameCampaignProgress {
+  chapter_id: string;
+  grade: number;
+  stage1_done: number;
+  stage2_done: number;
+  stage3_done: number;
+  stage4_done: number;
+  medal_earned: number;
+}
+
+export interface GameRewardRedemption {
+  id: string;
+  reward_id: string;
+  reward_name: string;
+  cost_diamonds: number;
+  voucher_code: string;
+  status: string;
+  created_at: string;
+}
+
 export interface GameWallet {
   user_id: string;
   total_xp: number;
   diamonds: number;
   avatar_frame: string;
   unlocked_frames: string[];
+  vip_title?: string;
+  unlocked_titles?: string[];
+  chapter_medals?: number;
   wrong_count?: number;
   best_blitz_score?: number;
   best_combo?: number;
@@ -349,15 +372,21 @@ export interface GameWallet {
 }
 
 export const GAME_BADGES = [
-  { id: 'first_win', name: 'Người Mở Đường', desc: 'Hoàn thành chặng Đấu trường Lần 1 đầu tiên', emoji: '🚩' },
-  { id: 'perfect_3star', name: 'Chiến Thần 3 Sao', desc: 'Đạt từ 90/100 điểm (3 ⭐) ở một chặng', emoji: '🌟' },
+  { id: 'stage1_explorer', name: 'Khai Phá Lý Thuyết', desc: 'Hoàn thành Ải 1 (Ghép cặp & Đúng/Sai) đầu tiên', emoji: '🧭' },
+  { id: 'first_win', name: 'Người Mở Đường', desc: 'Hoàn thành trọn vẹn 4 Ải của 1 Chương đầu tiên', emoji: '🚩' },
+  { id: 'perfect_3star', name: 'Chiến Thần 3 Sao', desc: 'Đạt điểm tuyệt đối (3 ⭐) khi đánh bại Boss Chương', emoji: '🌟' },
   { id: 'combo_5', name: 'Chuỗi Hủy Diệt x5', desc: 'Trả lời đúng liên tiếp ít nhất 5 câu trong một lượt', emoji: '🔥' },
-  { id: 'scholar_5_stages', name: 'Chuyên Cần VioEdu', desc: 'Chinh phục ít nhất 5 chặng Đấu trường', emoji: '📚' },
-  { id: 'blitz_pro', name: 'Tốc Độ Ánh Sáng', desc: 'Ghi từ 60 điểm trở lên trong Siêu tốc 60 giây', emoji: '⚡' },
-  { id: 'tower_climber', name: 'Chinh Phục Tháp Cao', desc: 'Đạt từ Tầng 5 trở lên trong Leo Tháp Sinh Tồn', emoji: '🏰' },
-  { id: 'boss_slayer', name: 'Kẻ Diệt Boss Toán', desc: 'Hạ gục thành công ít nhất 1 Boss Chương', emoji: '🐉' },
+  { id: 'blitz_pro', name: 'Tia Chớp 60 Giây', desc: 'Ghi từ 60 điểm trở lên ở Ải 2 (Đường Đua Tia Chớp)', emoji: '⚡' },
+  { id: 'tower_climber', name: 'Chinh Phục Tháp Cao', desc: 'Vượt từ Tầng 5 trở lên ở Ải 3 (Tháp 3 Tim)', emoji: '🏰' },
+  { id: 'boss_slayer', name: 'Kẻ Diệt Boss Toán', desc: 'Hạ gục thành công ít nhất 1 Đại Boss Chương', emoji: '🐉' },
+  { id: 'medal_3', name: 'Sưu Tầm 3 Huy Chương', desc: 'Hoàn tất 4/4 Ải của ít nhất 3 Chương SGK', emoji: '🥉' },
+  { id: 'scholar_5_stages', name: 'Học Giả 5 Huy Chương', desc: 'Hoàn tất 4/4 Ải của ít nhất 5 Chương SGK', emoji: '🥈' },
   { id: 'streak_3', name: 'Bền Bỉ 3 Ngày', desc: 'Duy trì chuỗi luyện tập 3 ngày liên tiếp', emoji: '📅' },
-  { id: 'mistake_slayer', name: 'Không Chịu Khuất Phục', desc: 'Giải lại và chinh phục câu hỏi từng làm sai', emoji: '🛡️' },
+  { id: 'mistake_slayer', name: 'Không Chịu Khuất Phục', desc: 'Kiên trì vượt qua lỗi sai để chinh phục Ải khó', emoji: '🛡️' },
+  { id: 'diamond_rich', name: 'Đại Gia Kim Cương', desc: 'Tích lũy từ 100 Kim cương trở lên để mua trang bị', emoji: '💎' },
+  { id: 'vip_collector', name: 'Danh Hiệu Vinh Quang', desc: 'Sở hữu ít nhất 1 Danh hiệu VIP hoặc Khung cao cấp', emoji: '👑' },
+  { id: 'gift_hunter', name: 'Thợ Săn Quà Lớp', desc: 'Đổi thành công 1 Phiếu Quà Thực Tế của lớp', emoji: '🎁' },
+  { id: 'math_king', name: 'Vua Vương Quốc Toán', desc: 'Chinh phục nhiều Chương và dẫn đầu Bảng Vàng', emoji: '🏆' },
 ] as const;
 
 export interface GameStageAttempt {
@@ -382,6 +411,8 @@ export interface GameLeaderboardEntry {
   total_xp: number;
   diamonds: number;
   avatar_frame: string;
+  vip_title?: string;
+  chapter_medals?: number;
   best_blitz_score?: number;
   best_tower_floor?: number;
   bosses_defeated?: number;
@@ -396,4 +427,37 @@ export const GAME_AVATAR_FRAMES = [
   { id: 'gold', name: 'Huy Chương Vàng', cost: 60, ring: 'ring-4 ring-amber-400 bg-gradient-to-br from-amber-500 to-orange-600 text-white', emoji: '🏆' },
   { id: 'galaxy', name: 'Tinh Tú Toán Học', cost: 100, ring: 'ring-4 ring-indigo-400 bg-gradient-to-br from-indigo-600 to-purple-700 text-white', emoji: '🌌' },
   { id: 'fire', name: 'Ngọn Lửa Bất Bại', cost: 150, ring: 'ring-4 ring-rose-400 bg-gradient-to-br from-rose-500 to-orange-600 text-white', emoji: '🔥' },
+  { id: 'diamond', name: 'Kim Cương Băng Giá', cost: 220, ring: 'ring-4 ring-cyan-300 bg-gradient-to-br from-cyan-500 to-blue-700 text-white', emoji: '💎' },
+  { id: 'phoenix', name: 'Vương Miện Phượng Hoàng', cost: 300, ring: 'ring-4 ring-yellow-300 bg-gradient-to-br from-orange-500 via-rose-600 to-amber-500 text-white', emoji: '🦅' },
+  { id: 'cosmic', name: 'Hào Quang Vũ Trụ', cost: 500, ring: 'ring-4 ring-fuchsia-400 bg-gradient-to-br from-violet-600 via-fuchsia-600 to-amber-500 text-white', emoji: '👑' },
+] as const;
+
+export const GAME_VIP_TITLES = [
+  { id: 'speed_prodigy', name: '⚡ Thần Đồng Tính Nhẩm', cost: 120, badgeClass: 'bg-sky-600 text-white' },
+  { id: 'boss_hunter', name: '🐉 Chiến Thần Diệt Boss', cost: 250, badgeClass: 'bg-rose-600 text-white' },
+  { id: 'thay_tung_legend', name: '👑 Huyền Thoại Toán Thầy Tùng', cost: 450, badgeClass: 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950' },
+] as const;
+
+export const GAME_REAL_REWARDS = [
+  {
+    id: 'seat_pass',
+    name: '🎟️ Phiếu Chọn Chỗ Ngồi 1 Tuần',
+    desc: 'Xuất trình mã phiếu cho Thầy Tùng để được ưu tiên chọn chỗ ngồi trong 1 tuần học.',
+    cost: 200,
+    tone: 'border-sky-400 bg-sky-50 dark:bg-sky-950/40',
+  },
+  {
+    id: 'bonus_point',
+    name: '🌟 Phiếu Cộng Điểm Khuyến Khích',
+    desc: 'Đổi phiếu tuyên dương & cộng điểm khuyến khích trên lớp từ Thầy Tùng.',
+    cost: 350,
+    tone: 'border-amber-400 bg-amber-50 dark:bg-amber-950/40',
+  },
+  {
+    id: 'mystery_gift',
+    name: '🎁 Hộp Quà Bí Mật Từ Thầy Tùng',
+    desc: 'Phần quà hiện vật đặc biệt dành cho Chiến Binh chinh phục nhiều Chương Toán!',
+    cost: 500,
+    tone: 'border-rose-400 bg-rose-50 dark:bg-rose-950/40',
+  },
 ] as const;

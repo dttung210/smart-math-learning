@@ -42,7 +42,7 @@ async function main() {
   const hash1 = sha256Hex(`${salt1}:${norm1}`);
 
   d1ExecLocal(`
-    DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions;
+    DELETE FROM game_reward_redemptions; DELETE FROM game_campaign_progress; DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions;
     DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards;
     DELETE FROM forum_comment_likes; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts;
     DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users;
@@ -309,7 +309,7 @@ async function main() {
     await browser.close();
     server.kill();
     // Clean synthetic data from local D1
-    d1ExecLocal('DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions; DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards; DELETE FROM forum_comment_likes; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
+    d1ExecLocal('DELETE FROM game_reward_redemptions; DELETE FROM game_campaign_progress; DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions; DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards; DELETE FROM forum_comment_likes; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
     if (hadDevVars && prevDevVars !== null) fs.writeFileSync(DEV_VARS_PATH, prevDevVars);
     else if (fs.existsSync(DEV_VARS_PATH)) fs.unlinkSync(DEV_VARS_PATH);
   }

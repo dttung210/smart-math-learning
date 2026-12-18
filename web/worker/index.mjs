@@ -2332,6 +2332,8 @@ app.get('/api/game/hub', async (c) => {
                   COALESCE(w.best_blitz_score, 0) AS best_blitz_score,
                   COALESCE(w.best_tower_floor, 0) AS best_tower_floor,
                   COALESCE(w.bosses_defeated, 0) AS bosses_defeated,
+                  COALESCE(w.vip_title, '') AS vip_title,
+                  COALESCE(w.chapter_medals, 0) AS chapter_medals,
                   COUNT(a.id) AS chapters_done,
                   COALESCE(SUM(a.stars), 0) AS total_stars
            FROM users u
@@ -2351,6 +2353,8 @@ app.get('/api/game/hub', async (c) => {
                 COALESCE(w.best_blitz_score, 0) AS best_blitz_score,
                 COALESCE(w.best_tower_floor, 0) AS best_tower_floor,
                 COALESCE(w.bosses_defeated, 0) AS bosses_defeated,
+                COALESCE(w.vip_title, '') AS vip_title,
+                COALESCE(w.chapter_medals, 0) AS chapter_medals,
                 COUNT(a.id) AS chapters_done,
                 COALESCE(SUM(a.stars), 0) AS total_stars
          FROM users u
@@ -2362,8 +2366,8 @@ app.get('/api/game/hub', async (c) => {
          LIMIT 60`
       );
 
-  const [walletRow, stagesRes, myAttemptsRes, lbRes] = await db.batch([
-    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
+  const [walletRow, stagesRes, myAttemptsRes, lbRes, campRes, redRes] = await db.batch([
+    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json, vip_title, unlocked_titles, chapter_medals FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
     db.prepare(
       `SELECT grade, chapter_id, chapter_title,
               COUNT(*) AS total_questions,
@@ -2378,6 +2382,12 @@ app.get('/api/game/hub', async (c) => {
       .prepare('SELECT chapter_id, grade, score, stars, correct_count, total_count, time_ms, xp_earned, diamonds_earned, join_order, created_at FROM game_stage_attempts WHERE user_id = ?')
       .bind(auth.user.id),
     lbStmt,
+    db
+      .prepare('SELECT chapter_id, grade, stage1_done, stage2_done, stage3_done, stage4_done, medal_earned FROM game_campaign_progress WHERE user_id = ?')
+      .bind(auth.user.id),
+    db
+      .prepare('SELECT id, reward_id, reward_name, cost_diamonds, voucher_code, status, created_at FROM game_reward_redemptions WHERE user_id = ? ORDER BY created_at DESC LIMIT 20')
+      .bind(auth.user.id),
   ]);
 
   const w = (walletRow.results || [])[0] || {
@@ -2407,6 +2417,10 @@ app.get('/api/game/hub', async (c) => {
   try {
     dailyClaimedMap = JSON.parse(w.daily_claimed_json || '{}');
   } catch {}
+  let unlockedTitles = [];
+  try {
+    unlockedTitles = JSON.parse(w.unlocked_titles || '[]');
+  } catch {}
   const dailyClaimedToday = Array.isArray(dailyClaimedMap[todayYmd]) ? dailyClaimedMap[todayYmd] : [];
 
   const stages = (stagesRes.results || []).slice().sort((a, b) => {
@@ -2428,6 +2442,9 @@ app.get('/api/game/hub', async (c) => {
       diamonds: Number(w.diamonds || 0),
       avatar_frame: w.avatar_frame || 'default',
       unlocked_frames: Array.isArray(unlocked) ? unlocked : ['default'],
+      vip_title: String(w.vip_title || ''),
+      unlocked_titles: Array.isArray(unlockedTitles) ? unlockedTitles : [],
+      chapter_medals: Number(w.chapter_medals || 0),
       wrong_count: Array.isArray(wrongIds) ? wrongIds.length : 0,
       best_blitz_score: Number(w.best_blitz_score || 0),
       best_combo: Number(w.best_combo || 0),
@@ -2441,6 +2458,8 @@ app.get('/api/game/hub', async (c) => {
     grades,
     stages,
     myAttempts: myAttemptsRes.results || [],
+    campaignProgress: campRes.results || [],
+    redemptions: redRes.results || [],
     leaderboard: (lbRes.results || []).map((r, i) => ({
       rank: i + 1,
       user_id: r.user_id,
@@ -2449,6 +2468,8 @@ app.get('/api/game/hub', async (c) => {
       total_xp: Number(r.total_xp || 0),
       diamonds: Number(r.diamonds || 0),
       avatar_frame: r.avatar_frame || 'default',
+      vip_title: String(r.vip_title || ''),
+      chapter_medals: Number(r.chapter_medals || 0),
       best_blitz_score: Number(r.best_blitz_score || 0),
       best_tower_floor: Number(r.best_tower_floor || 0),
       bosses_defeated: Number(r.bosses_defeated || 0),
@@ -2629,29 +2650,44 @@ app.post('/api/game/lifeline', async (c) => {
   if (mode === 'arena') {
     return jsonRes(c, { ok: false, error: 'Đấu trường Lần 1 khóa quyền trợ giúp để bảo đảm công bằng.' }, 400);
   }
-  if (!['fifty_fifty', 'hint', 'freeze', 'heal'].includes(action)) {
+  const LIFELINE_COSTS = {
+    fifty_fifty: 10,
+    hint: 10,
+    freeze: 10,
+    heal: 15,
+    shield: 15,
+    double_dmg: 20,
+  };
+  if (!Object.prototype.hasOwnProperty.call(LIFELINE_COSTS, action)) {
     return jsonRes(c, { ok: false, error: 'Quyền trợ giúp không hợp lệ.' }, 400);
   }
+  const cost = LIFELINE_COSTS[action];
 
   const w = await db.prepare('SELECT diamonds FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
   const curDiamonds = Number(w?.diamonds || 0);
-  if (curDiamonds < 5) {
-    return jsonRes(c, { ok: false, error: `Cần 5 Kim cương để dùng trợ giúp (em đang có ${curDiamonds} 💎).` }, 400);
+  if (curDiamonds < cost) {
+    return jsonRes(c, { ok: false, error: `Cần ${cost} Kim cương để dùng vật phẩm này (em đang có ${curDiamonds} 💎).` }, 400);
   }
 
   const upd = await db
-    .prepare('UPDATE game_student_wallet SET diamonds = diamonds - 5, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND diamonds >= 5')
-    .bind(auth.user.id)
+    .prepare('UPDATE game_student_wallet SET diamonds = diamonds - ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND diamonds >= ?')
+    .bind(cost, auth.user.id, cost)
     .run();
   if (!upd.meta || upd.meta.changes === 0) {
     return jsonRes(c, { ok: false, error: 'Không đủ Kim cương.' }, 400);
   }
 
   if (action === 'freeze') {
-    return jsonRes(c, { ok: true, action, addSeconds: 15, diamonds: curDiamonds - 5 });
+    return jsonRes(c, { ok: true, action, addSeconds: 15, diamonds: curDiamonds - cost });
   }
   if (action === 'heal') {
-    return jsonRes(c, { ok: true, action, addHearts: 1, diamonds: curDiamonds - 5 });
+    return jsonRes(c, { ok: true, action, addHearts: 1, diamonds: curDiamonds - cost });
+  }
+  if (action === 'shield') {
+    return jsonRes(c, { ok: true, action, shieldCharges: 1, diamonds: curDiamonds - cost });
+  }
+  if (action === 'double_dmg') {
+    return jsonRes(c, { ok: true, action, dmgMultiplier: 2, diamonds: curDiamonds - cost });
   }
 
   const q = await db
@@ -2662,12 +2698,12 @@ app.post('/api/game/lifeline', async (c) => {
 
   if (action === 'fifty_fifty') {
     const wrongs = shuffleArray(['A', 'B', 'C', 'D'].filter((k) => k !== q.correct_opt)).slice(0, 2);
-    return jsonRes(c, { ok: true, action, eliminated: wrongs, diamonds: curDiamonds - 5 });
+    return jsonRes(c, { ok: true, action, eliminated: wrongs, diamonds: curDiamonds - cost });
   }
 
   const expText = String(q.explanation || '').trim();
   const hint = expText ? expText.slice(0, 130) + (expText.length > 130 ? '...' : '') : 'Hãy đọc kỹ dữ kiện đề bài và kiểm tra điều kiện công thức Toán trọng tâm.';
-  return jsonRes(c, { ok: true, action, hint, diamonds: curDiamonds - 5 });
+  return jsonRes(c, { ok: true, action, hint, diamonds: curDiamonds - cost });
 });
 
 app.post('/api/game/submit', async (c) => {
@@ -2943,12 +2979,320 @@ app.post('/api/game/daily-claim', async (c) => {
   });
 });
 
+// Helper to turn a game_question row into a mixed True/False item cleanly
+function makeTfFromQuestion(q, forceTrue) {
+  const optMap = { A: q.opt_a, B: q.opt_b, C: q.opt_c, D: q.opt_d };
+  const correctText = optMap[q.correct_opt] || q.opt_a;
+  const wrongKeys = ['A', 'B', 'C', 'D'].filter((k) => k !== q.correct_opt && optMap[k]);
+  const distractorText = optMap[wrongKeys[Math.floor(Math.random() * wrongKeys.length)]] || q.opt_b;
+  const isTrueStatement = forceTrue;
+  return {
+    id: q.id,
+    kind: 'tf',
+    grade: q.grade,
+    chapter_id: q.chapter_id,
+    chapter_title: q.chapter_title,
+    question_type: q.question_type,
+    difficulty: q.difficulty,
+    stem: q.stem,
+    shown_statement: isTrueStatement ? correctText : distractorText,
+    is_true_statement: isTrueStatement,
+    correct_answer_text: correctText,
+    explanation: q.explanation || '',
+    image_url: q.image_url || null,
+  };
+}
+
+app.get('/api/game/campaign/stage', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const chapterId = String(c.req.query('chapterId') || '').trim();
+  const stageNum = Number(c.req.query('stageNum') || 1);
+  if (!chapterId || ![1, 2, 3, 4].includes(stageNum)) {
+    return jsonRes(c, { ok: false, error: 'Thiếu thông tin Chương hoặc Ải.' }, 400);
+  }
+
+  const prog = await db
+    .prepare('SELECT stage1_done, stage2_done, stage3_done, stage4_done, medal_earned FROM game_campaign_progress WHERE user_id = ? AND chapter_id = ?')
+    .bind(auth.user.id, chapterId)
+    .first();
+
+  if (stageNum === 2 && !prog?.stage1_done) {
+    return jsonRes(c, { ok: false, error: 'Hãy hoàn thành Ải 1 (Khai Phá Lý Thuyết) để mở khóa Ải 2!' }, 403);
+  }
+  if (stageNum === 3 && !prog?.stage2_done) {
+    return jsonRes(c, { ok: false, error: 'Hãy hoàn thành Ải 2 (Đường Đua Tia Chớp) để mở khóa Ải 3!' }, 403);
+  }
+  if (stageNum === 4 && !prog?.stage3_done) {
+    return jsonRes(c, { ok: false, error: 'Hãy hoàn thành cả Ải 1, 2 và 3 để lấy Chìa khóa mở Ải 4 (Đại Chiến Boss)!' }, 403);
+  }
+
+  const qRes = await db
+    .prepare(
+      `SELECT id, grade, chapter_id, chapter_title, question_type, difficulty, stem, opt_a, opt_b, opt_c, opt_d, correct_opt, explanation, image_url
+       FROM game_questions WHERE chapter_id = ? AND status = 'published'`
+    )
+    .bind(chapterId)
+    .all();
+  const allQs = shuffleArray(qRes.results || []);
+  if (allQs.length === 0) {
+    return jsonRes(c, { ok: false, error: 'Chương này chưa có câu hỏi trong kho.' }, 404);
+  }
+
+  const gradeNum = Number(allQs[0].grade || 6);
+  const chapterTitle = String(allQs[0].chapter_title || '');
+
+  // STAGE 1: Khai Phá Lý Thuyết (4 Flashcard Pairs + 4 True/False)
+  if (stageNum === 1) {
+    let pairs = [];
+    const fcRes = await db
+      .prepare('SELECT id, card_a, card_b FROM chapter_flashcards WHERE chapter_id = ? ORDER BY sort_order ASC LIMIT 12')
+      .bind(chapterId)
+      .all();
+    const fcRows = shuffleArray(fcRes.results || []);
+    if (fcRows.length >= 4) {
+      pairs = fcRows.slice(0, 4).map((r) => ({ id: r.id, card_a: r.card_a, card_b: r.card_b }));
+    } else {
+      // Fallback: build crisp theory pairs from theory questions of this chapter
+      const theoryPool = allQs.filter((q) => q.question_type === 'theory');
+      const source = theoryPool.length >= 4 ? theoryPool : allQs;
+      pairs = source.slice(0, Math.min(4, source.length)).map((q) => {
+        const optMap = { A: q.opt_a, B: q.opt_b, C: q.opt_c, D: q.opt_d };
+        return { id: `PAIR_${q.id}`, card_a: q.stem, card_b: optMap[q.correct_opt] || q.opt_a };
+      });
+    }
+    const tfPool = allQs.slice(0, Math.min(4, allQs.length)).map((q, idx) => makeTfFromQuestion(q, idx % 2 === 0));
+    return jsonRes(c, {
+      ok: true,
+      stageNum: 1,
+      grade: gradeNum,
+      chapterId,
+      chapterTitle,
+      pairs,
+      items: shuffleArray(tfPool),
+    });
+  }
+
+  // STAGE 2: Đường Đua Tia Chớp 60s (15 Mixed MCQ + TF)
+  if (stageNum === 2) {
+    const subset = allQs.slice(0, Math.min(15, allQs.length));
+    const items = subset.map((q, idx) =>
+      idx % 3 === 1
+        ? makeTfFromQuestion(q, idx % 2 === 0)
+        : {
+            id: q.id,
+            kind: 'mcq',
+            grade: q.grade,
+            chapter_id: q.chapter_id,
+            chapter_title: q.chapter_title,
+            question_type: q.question_type,
+            difficulty: q.difficulty,
+            stem: q.stem,
+            opt_a: q.opt_a,
+            opt_b: q.opt_b,
+            opt_c: q.opt_c,
+            opt_d: q.opt_d,
+            image_url: q.image_url || null,
+          }
+    );
+    return jsonRes(c, { ok: true, stageNum: 2, grade: gradeNum, chapterId, chapterTitle, items });
+  }
+
+  // STAGE 3: Tháp Thử Thách 3 Tim (6 Progressive Easy -> Medium -> Hard Mixed Questions)
+  if (stageNum === 3) {
+    const rankDiff = (d) => (d === 'easy' ? 1 : d === 'hard' ? 3 : 2);
+    const ordered = allQs
+      .slice(0, Math.min(6, allQs.length))
+      .sort((a, b) => rankDiff(a.difficulty) - rankDiff(b.difficulty));
+    const items = ordered.map((q, idx) =>
+      idx === 1 || idx === 4
+        ? makeTfFromQuestion(q, idx % 2 === 1)
+        : {
+            id: q.id,
+            kind: 'mcq',
+            grade: q.grade,
+            chapter_id: q.chapter_id,
+            chapter_title: q.chapter_title,
+            question_type: q.question_type,
+            difficulty: q.difficulty,
+            stem: q.stem,
+            opt_a: q.opt_a,
+            opt_b: q.opt_b,
+            opt_c: q.opt_c,
+            opt_d: q.opt_d,
+            image_url: q.image_url || null,
+          }
+    );
+    return jsonRes(c, { ok: true, stageNum: 3, grade: gradeNum, chapterId, chapterTitle, items });
+  }
+
+  // STAGE 4: Đại Chiến Boss Chương (10 Mixed Theory + TF + MCQ Practice)
+  const subset = allQs.slice(0, Math.min(10, allQs.length));
+  const items = subset.map((q, idx) =>
+    idx === 2 || idx === 5 || idx === 8
+      ? makeTfFromQuestion(q, idx % 2 === 0)
+      : {
+          id: q.id,
+          kind: 'mcq',
+          grade: q.grade,
+          chapter_id: q.chapter_id,
+          chapter_title: q.chapter_title,
+          question_type: q.question_type,
+          difficulty: q.difficulty,
+          stem: q.stem,
+          opt_a: q.opt_a,
+          opt_b: q.opt_b,
+          opt_c: q.opt_c,
+          opt_d: q.opt_d,
+          image_url: q.image_url || null,
+        }
+  );
+  return jsonRes(c, { ok: true, stageNum: 4, grade: gradeNum, chapterId, chapterTitle, items });
+});
+
+app.post('/api/game/campaign/complete', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const body = await c.req.json();
+  const chapterId = String(body.chapterId || '').trim();
+  const grade = Number(body.grade || 6);
+  const stageNum = Number(body.stageNum || 1);
+  const passed = Boolean(body.passed);
+  const correctCount = Math.max(0, Math.round(Number(body.correctCount || 0)));
+  const totalCount = Math.max(1, Math.round(Number(body.totalCount || 1)));
+  const timeMs = Math.min(3600000, Math.max(1000, Math.round(Number(body.timeMs || 1000))));
+  const maxCombo = Math.max(0, Math.round(Number(body.maxCombo || 0)));
+
+  if (!chapterId || ![1, 2, 3, 4].includes(stageNum)) {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu hoàn thành Ải không hợp lệ.' }, 400);
+  }
+
+  await db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(auth.user.id).run();
+  await db
+    .prepare('INSERT OR IGNORE INTO game_campaign_progress (user_id, chapter_id, grade) VALUES (?, ?, ?)')
+    .bind(auth.user.id, chapterId, grade)
+    .run();
+
+  const [prog, wData] = await Promise.all([
+    db
+      .prepare('SELECT stage1_done, stage2_done, stage3_done, stage4_done, medal_earned FROM game_campaign_progress WHERE user_id = ? AND chapter_id = ?')
+      .bind(auth.user.id, chapterId)
+      .first(),
+    db
+      .prepare('SELECT total_xp, diamonds, best_blitz_score, best_combo, best_tower_floor, bosses_defeated, daily_streak, last_play_date, unlocked_badges, chapter_medals FROM game_student_wallet WHERE user_id = ?')
+      .bind(auth.user.id)
+      .first(),
+  ]);
+
+  if (stageNum === 2 && !prog?.stage1_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 2.' }, 403);
+  if (stageNum === 3 && !prog?.stage2_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 3.' }, 403);
+  if (stageNum === 4 && !prog?.stage3_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 4.' }, 403);
+
+  const todayYmd = getVietnamYmd(0);
+  const yesterdayYmd = getVietnamYmd(-1);
+  const prevPlayDate = String(wData?.last_play_date || '');
+  const nextStreak =
+    prevPlayDate === todayYmd
+      ? Math.max(1, Number(wData?.daily_streak || 1))
+      : prevPlayDate === yesterdayYmd
+        ? Number(wData?.daily_streak || 0) + 1
+        : 1;
+
+  const colKey = `stage${stageNum}_done`;
+  const alreadyDone = Boolean(prog?.[colKey]);
+  const STAGE_REWARDS = {
+    1: { xp: 30, diamonds: 10 },
+    2: { xp: 40, diamonds: 15 },
+    3: { xp: 50, diamonds: 20 },
+    4: { xp: 100, diamonds: 40 },
+  };
+  const xpEarned = passed && !alreadyDone ? STAGE_REWARDS[stageNum].xp : 0;
+  const diamondsEarned = passed && !alreadyDone ? STAGE_REWARDS[stageNum].diamonds : 0;
+  const earnedNewMedal = passed && stageNum === 4 && !prog?.medal_earned;
+
+  const nextBestCombo = Math.max(Number(wData?.best_combo || 0), maxCombo);
+  const nextBestBlitz = stageNum === 2 ? Math.max(Number(wData?.best_blitz_score || 0), correctCount * 10) : Number(wData?.best_blitz_score || 0);
+  const nextBestTower = stageNum === 3 ? Math.max(Number(wData?.best_tower_floor || 0), correctCount) : Number(wData?.best_tower_floor || 0);
+  const nextBosses = Number(wData?.bosses_defeated || 0) + (passed && stageNum === 4 ? 1 : 0);
+  const nextMedals = Number(wData?.chapter_medals || 0) + (earnedNewMedal ? 1 : 0);
+
+  let prevBadges = [];
+  try { prevBadges = JSON.parse(wData?.unlocked_badges || '[]'); } catch {}
+  const badgeSet = new Set(Array.isArray(prevBadges) ? prevBadges : []);
+  if (passed && stageNum === 1) badgeSet.add('stage1_explorer');
+  if (passed && stageNum === 2 && correctCount >= 6) badgeSet.add('blitz_pro');
+  if (passed && stageNum === 3 && correctCount >= 5) badgeSet.add('tower_climber');
+  if (passed && stageNum === 4) {
+    badgeSet.add('boss_slayer');
+    badgeSet.add('first_win');
+    if (correctCount === totalCount) badgeSet.add('perfect_3star');
+  }
+  if (nextBestCombo >= 5) badgeSet.add('combo_5');
+  if (nextStreak >= 3) badgeSet.add('streak_3');
+  if (nextMedals >= 3) badgeSet.add('medal_3');
+  if (nextMedals >= 5) badgeSet.add('scholar_5_stages');
+  const nextBadges = Array.from(badgeSet);
+
+  const stmts = [
+    db
+      .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, diamonds = diamonds + ?, best_blitz_score = ?, best_combo = ?, best_tower_floor = ?, bosses_defeated = ?, daily_streak = ?, last_play_date = ?, unlocked_badges = ?, chapter_medals = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+      .bind(xpEarned, diamondsEarned, nextBestBlitz, nextBestCombo, nextBestTower, nextBosses, nextStreak, todayYmd, JSON.stringify(nextBadges), nextMedals, auth.user.id),
+  ];
+
+  if (passed) {
+    const medalVal = stageNum === 4 ? 1 : Number(prog?.medal_earned || 0);
+    stmts.push(
+      db
+        .prepare(`UPDATE game_campaign_progress SET ${colKey} = 1, medal_earned = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND chapter_id = ?`)
+        .bind(medalVal, auth.user.id, chapterId)
+    );
+  }
+
+  // If Stage 4 Boss completed for the 1st time, also insert into game_stage_attempts for official Leaderboard sync
+  if (passed && stageNum === 4) {
+    const existingAtt = await db
+      .prepare('SELECT id FROM game_stage_attempts WHERE user_id = ? AND chapter_id = ?')
+      .bind(auth.user.id, chapterId)
+      .first();
+    if (!existingAtt) {
+      const score = Math.round((correctCount / totalCount) * 100);
+      const stars = score >= 90 ? 3 : score >= 70 ? 2 : 1;
+      const ordRow = await db
+        .prepare('SELECT COALESCE(MAX(join_order), 0) AS mx FROM game_stage_attempts WHERE chapter_id = ?')
+        .bind(chapterId)
+        .first();
+      const joinOrder = Number(ordRow?.mx || 0) + 1;
+      stmts.push(
+        db
+          .prepare('INSERT INTO game_stage_attempts (id, user_id, grade, chapter_id, score, stars, correct_count, total_count, time_ms, xp_earned, diamonds_earned, join_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .bind(makeId('GMA'), auth.user.id, grade, chapterId, score, stars, correctCount, totalCount, timeMs, xpEarned, diamondsEarned, joinOrder)
+      );
+    }
+  }
+
+  await db.batch(stmts);
+
+  return jsonRes(c, {
+    ok: true,
+    passed,
+    alreadyDone,
+    stageNum,
+    xpEarned,
+    diamondsEarned,
+    earnedNewMedal,
+    totalMedals: nextMedals,
+    unlockedNextStage: passed && stageNum < 4 ? stageNum + 1 : null,
+  });
+});
+
 app.post('/api/game/shop/equip', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
   const db = c.env.DB;
   const { frameId } = await c.req.json();
-  const COSTS = { default: 0, emerald: 30, gold: 60, galaxy: 100, fire: 150 };
+  const COSTS = { default: 0, emerald: 30, gold: 60, galaxy: 100, fire: 150, diamond: 220, phoenix: 300, cosmic: 500 };
   if (!Object.prototype.hasOwnProperty.call(COSTS, frameId)) {
     return jsonRes(c, { ok: false, error: 'Khung Avatar không hợp lệ.' }, 400);
   }
@@ -2977,6 +3321,90 @@ app.post('/api/game/shop/equip', async (c) => {
     .bind(frameId, auth.user.id)
     .run();
   return jsonRes(c, { ok: true, avatar_frame: frameId, unlocked_frames: unlocked, diamonds: Number(w?.diamonds || 0) });
+});
+
+app.post('/api/game/shop/title', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const { titleId } = await c.req.json();
+  const TITLES = {
+    '': 0,
+    speed_prodigy: 120,
+    boss_hunter: 250,
+    thay_tung_legend: 450,
+  };
+  if (!Object.prototype.hasOwnProperty.call(TITLES, titleId)) {
+    return jsonRes(c, { ok: false, error: 'Danh hiệu VIP không hợp lệ.' }, 400);
+  }
+  const w = await db.prepare('SELECT diamonds, unlocked_titles FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
+  let unlocked = [];
+  try { unlocked = JSON.parse(w?.unlocked_titles || '[]'); } catch {}
+
+  if (titleId && !unlocked.includes(titleId)) {
+    const cost = TITLES[titleId];
+    const curDiamonds = Number(w?.diamonds || 0);
+    if (curDiamonds < cost) {
+      return jsonRes(c, { ok: false, error: `Cần ${cost} Kim cương để mở danh hiệu này (em đang có ${curDiamonds} 💎).` }, 400);
+    }
+    const nextUnlocked = [...unlocked, titleId];
+    await db
+      .prepare('UPDATE game_student_wallet SET diamonds = diamonds - ?, vip_title = ?, unlocked_titles = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+      .bind(cost, titleId, JSON.stringify(nextUnlocked), auth.user.id)
+      .run();
+    return jsonRes(c, { ok: true, vip_title: titleId, unlocked_titles: nextUnlocked, diamonds: curDiamonds - cost });
+  }
+
+  await db
+    .prepare('UPDATE game_student_wallet SET vip_title = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+    .bind(titleId, auth.user.id)
+    .run();
+  return jsonRes(c, { ok: true, vip_title: titleId, unlocked_titles: unlocked, diamonds: Number(w?.diamonds || 0) });
+});
+
+app.post('/api/game/shop/redeem', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const { rewardId } = await c.req.json();
+  const REWARDS = {
+    seat_pass: { name: 'Phiếu Chọn Chỗ Ngồi 1 Tuần', cost: 200 },
+    bonus_point: { name: 'Phiếu Cộng Điểm Khuyến Khích / Tuyên Dương', cost: 350 },
+    mystery_gift: { name: 'Hộp Quà Bí Mật Từ Thầy Tùng', cost: 500 },
+  };
+  const item = REWARDS[rewardId];
+  if (!item) return jsonRes(c, { ok: false, error: 'Phần thưởng không hợp lệ.' }, 400);
+
+  const w = await db.prepare('SELECT diamonds FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
+  const curDiamonds = Number(w?.diamonds || 0);
+  if (curDiamonds < item.cost) {
+    return jsonRes(c, { ok: false, error: `Cần ${item.cost} 💎 để đổi phần thưởng này (em đang có ${curDiamonds} 💎).` }, 400);
+  }
+
+  const voucherCode = `QUAT-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+  const recId = makeId('RDM');
+  await db.batch([
+    db
+      .prepare('UPDATE game_student_wallet SET diamonds = diamonds - ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND diamonds >= ?')
+      .bind(item.cost, auth.user.id, item.cost),
+    db
+      .prepare('INSERT INTO game_reward_redemptions (id, user_id, reward_id, reward_name, cost_diamonds, voucher_code, status) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(recId, auth.user.id, rewardId, item.name, item.cost, voucherCode, 'pending'),
+  ]);
+
+  return jsonRes(c, {
+    ok: true,
+    diamonds: curDiamonds - item.cost,
+    redemption: {
+      id: recId,
+      reward_id: rewardId,
+      reward_name: item.name,
+      cost_diamonds: item.cost,
+      voucher_code: voucherCode,
+      status: 'pending',
+      created_at: new Date().toISOString(),
+    },
+  });
 });
 
 app.get('/api/game/chapter-rank', async (c) => {

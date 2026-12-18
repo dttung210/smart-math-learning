@@ -24,10 +24,10 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
             </span>
             <div>
               <h2 className="text-base font-extrabold sm:text-lg">
-                Sổ Tay Hướng Dẫn — Hành Trình Chiến Binh Toán Học
+                Sổ Tay Hướng Dẫn — Vương Quốc Toán Học (4 Ải Liên Hoàn)
               </h2>
               <p className="text-xs font-medium text-teal-100">
-                Cách liên kết 3 vòng chơi, cơ chế Đấu Boss &amp; bí kíp leo Bảng Vàng
+                Vượt lần lượt Ải 1 → Ải 2 → Ải 3 → Ải 4 Đại Boss để nhận Huy Chương Vàng &amp; Đổi Quà
               </p>
             </div>
           </div>
@@ -47,25 +47,31 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
           <div className="rounded-2xl border-2 border-indigo-300/80 bg-indigo-50 p-4 dark:border-indigo-500/60 dark:bg-[#1E293B]">
             <div className="mb-2.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
               <Sparkles className="h-4 w-4 text-amber-500" />
-              Vòng lặp liên kết 3 vòng (Không chơi rời rạc!)
+              Luật Khóa / Mở 4 Ải Bắt Buộc Trong Mỗi Chương
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-3">
+            <div className="grid gap-2.5 sm:grid-cols-2">
               <div className="rounded-xl border border-teal-300 bg-white p-3 dark:border-teal-500/50 dark:bg-[#0F172A]">
-                <div className="text-xs font-extrabold text-teal-700 dark:text-teal-300">Vòng 1 • Chiến Dịch Chặng</div>
+                <div className="text-xs font-extrabold text-teal-700 dark:text-teal-300">Ải 1 • Khai Phá Lý Thuyết (Mở sẵn)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Thi Lần 1 từng Chương SGK để tích <strong>XP thăng cấp</strong>, <strong>3 ⭐</strong> và mở khóa Huy hiệu.
+                  Ghép 4 cặp công thức lý thuyết + 4 câu Đúng/Sai → Thưởng <strong>+30 XP, +10 💎</strong> &amp; mở <strong>Ải 2</strong>.
                 </p>
               </div>
               <div className="rounded-xl border border-amber-300 bg-white p-3 dark:border-amber-500/50 dark:bg-[#0F172A]">
-                <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">Vòng 2 • Phòng Luyện Công</div>
+                <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">Ải 2 • Đường Đua Tia Chớp 60s (Mở sau Ải 1)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Chơi <strong>Siêu tốc 60s</strong>, <strong>Leo Tháp 3 Tim</strong> &amp; làm <strong>Nhiệm vụ Ngày</strong> để cày <strong>Kim cương 💎</strong> miễn phí.
+                  Trộn Trắc nghiệm &amp; Đúng/Sai trong 60s (đúng chuỗi 3 câu +3s) → Thưởng <strong>+40 XP, +15 💎</strong> &amp; mở <strong>Ải 3</strong>.
+                </p>
+              </div>
+              <div className="rounded-xl border border-sky-300 bg-white p-3 dark:border-sky-500/50 dark:bg-[#0F172A]">
+                <div className="text-xs font-extrabold text-sky-700 dark:text-sky-300">Ải 3 • Tháp Thử Thách 3 Tim (Mở sau Ải 2)</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  Leo 6 tầng tháp tăng dần độ khó với 3 tim → Thưởng <strong>+50 XP, +20 💎</strong> &amp; <strong>🗝️ Khóa Boss</strong> mở <strong>Ải 4</strong>.
                 </p>
               </div>
               <div className="rounded-xl border border-rose-300 bg-white p-3 dark:border-rose-500/50 dark:bg-[#0F172A]">
-                <div className="text-xs font-extrabold text-rose-700 dark:text-rose-300">Vòng 3 • Khiêu Chiến Đại Boss</div>
+                <div className="text-xs font-extrabold text-rose-700 dark:text-rose-300">Ải 4 • Đại Chiến Boss Chương (Mở sau Ải 3)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Dùng <strong>Chiến Binh &amp; Vật phẩm 💎</strong> từ Vòng 1–2 vào sân khấu hạ gục <strong>Boss Khối</strong> nhận rương +25 💎!
+                  Sân khấu 2D tổng hợp 3 dạng câu hỏi → Hạ Boss nhận <strong>+100 XP, +40 💎 &amp; 🏅 Huy Chương Chương</strong>!
                 </p>
               </div>
             </div>

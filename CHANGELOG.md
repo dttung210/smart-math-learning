@@ -1,5 +1,11 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v10.0 — Vương Quốc Toán Học: Siêu Trò Chơi Liên Hoàn 4 Ải Theo Chương & Kho Báu Đổi Quà (`/game`) — 2026-12-18
+- **Liên kết bắt buộc 4 Ải theo từng Chương (`GameCampaignPlayer.tsx`, `GameView.tsx`, `0018_campaign_4_stages_rewards.sql`)**:
+  - Bỏ 4 ô chế độ rời rạc, thay bằng **Bản đồ 4 Ải khóa/mở nối tiếp**: **Ải 1 — Khai Phá Lý Thuyết** (Ghép 4 cặp công thức từ kho Lý thuyết + 4 câu Đúng/Sai) → mở **Ải 2 — Đường Đua Tia Chớp 60s** (trộn Trắc nghiệm + Đúng/Sai, Combo +3s) → mở **Ải 3 — Tháp Thử Thách 3 Tim** (6 tầng tăng độ khó lấy Chìa khóa Boss) → mở **Ải 4 — Đại Chiến Boss Chương 2D** (tổng hợp 3 dạng câu hỏi, hạ Boss nhận **🏅 Huy Chương Vàng Chương** + `+100 XP` + `+40 💎`).
+- **Kho Báu Phần Thưởng & Vật Phẩm Giá Trị Cao (`api.ts`, `worker/index.mjs`)**:
+  - Bổ sung 6 Vật phẩm chiến đấu (thêm **🛡️ Khiên Bảo Vệ** đỡ 1 đòn sai & **⚡ Đòn Chí Mạng x2**), **8 Khung Avatar** (tới 500 💎), **3 Danh Hiệu VIP** gắn cạnh tên trên Bảng Vàng, **15 Huy hiệu** và **3 Phiếu Đổi Quà Thực Tế** cấp mã phiếu `QUAT-XXXXXX` để nhận thưởng trên lớp.
+
 ## v9.0 — Siêu Trò Chơi Liên Hoàn 3 Vòng, Hướng Dẫn Chơi & Hoạt Ảnh Đấu Boss 2D (`/game`) — 2026-12-18
 - **Sổ Tay Hướng Dẫn Chơi Trực Quan (`GameGuideModal.tsx`)**: Mở ngay bằng nút **Hướng dẫn chơi** trên Sảnh Game, trình bày rõ vòng lặp liên kết 3 vòng, luật Đúng/Sai khi Đấu Boss và quy tắc Kim cương ảo.
 - **Sân Khấu Hoạt Ảnh Chiến Đấu 2D (`GameBattleStage.tsx`)**:

@@ -38,8 +38,12 @@ import {
   apiRequest,
   GAME_AVATAR_FRAMES,
   GAME_BADGES,
+  GAME_REAL_REWARDS,
+  GAME_VIP_TITLES,
+  type GameCampaignProgress,
   type GameLeaderboardEntry,
   type GameQuestionPublic,
+  type GameRewardRedemption,
   type GameStageAttempt,
   type GameStageInfo,
   type GameWallet,
@@ -47,6 +51,7 @@ import {
 import { RichMathText } from './MathText';
 import { GameGuideModal } from './GameGuideModal';
 import { GameBattleStage, type BattleFxState } from './GameBattleStage';
+import { GameCampaignPlayer, type CampaignStagePayload } from './GameCampaignPlayer';
 
 interface GameHubResponse {
   ok: boolean;
@@ -56,6 +61,8 @@ interface GameHubResponse {
   grades: number[];
   stages: GameStageInfo[];
   myAttempts: GameStageAttempt[];
+  campaignProgress?: GameCampaignProgress[];
+  redemptions?: GameRewardRedemption[];
   leaderboard: GameLeaderboardEntry[];
 }
 
@@ -238,7 +245,11 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const [floatingTimeBonus, setFloatingTimeBonus] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [buyingFrame, setBuyingFrame] = useState<string | null>(null);
+  const [buyingTitle, setBuyingTitle] = useState<string | null>(null);
+  const [redeemingReward, setRedeemingReward] = useState<string | null>(null);
   const [claimingQuest, setClaimingQuest] = useState<string | null>(null);
+  const [selectedCampaignChapterId, setSelectedCampaignChapterId] = useState<string>('');
+  const [activeCampaignPayload, setActiveCampaignPayload] = useState<CampaignStagePayload | null>(null);
 
   // Full Web Game Engine state (4 modes: Arena Stage, Speed Blitz 60s, Survival Tower, Boss Battle)
   const [activeStage, setActiveStage] = useState<GameStageInfo | null>(null);
@@ -335,9 +346,21 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     return map;
   }, [hub?.myAttempts]);
 
+  const campaignByChapter = useMemo(() => {
+    const map = new Map<string, GameCampaignProgress>();
+    for (const p of hub?.campaignProgress || []) {
+      map.set(p.chapter_id, p);
+    }
+    return map;
+  }, [hub?.campaignProgress]);
+
   const gradeStages = useMemo(() => {
     return (hub?.stages || []).filter((s) => s.grade === selectedGrade);
   }, [hub?.stages, selectedGrade]);
+
+  const activeCampaignChapter = useMemo(() => {
+    return gradeStages.find((s) => s.chapter_id === selectedCampaignChapterId) || gradeStages[0] || null;
+  }, [gradeStages, selectedCampaignChapterId]);
 
   const filteredGradeStages = useMemo(() => {
     if (stageFilter === 'todo') {
@@ -684,6 +707,54 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     }
   }
 
+  async function startCampaignStage(chapterId: string, stageNum: 1 | 2 | 3 | 4) {
+    setLoadingRound(true);
+    setErrorMsg('');
+    try {
+      const res = await apiRequest<CampaignStagePayload>(
+        `/api/game/campaign/stage?chapterId=${encodeURIComponent(chapterId)}&stageNum=${stageNum}`
+      );
+      setActiveCampaignPayload(res);
+      playGameTone('tick', soundEnabled);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Chưa thể mở Ải này. Hãy hoàn thành Ải trước đó!');
+    } finally {
+      setLoadingRound(false);
+    }
+  }
+
+  async function handleBuyOrEquipTitle(titleId: string) {
+    if (buyingTitle) return;
+    setBuyingTitle(titleId);
+    setErrorMsg('');
+    try {
+      await apiRequest('/api/game/shop/title', 'POST', { titleId });
+      playGameTone('correct', soundEnabled);
+      await loadHub(true, lbGradeFilter);
+    } catch (err) {
+      playGameTone('wrong', soundEnabled);
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể đổi Danh hiệu VIP');
+    } finally {
+      setBuyingTitle(null);
+    }
+  }
+
+  async function handleRedeemRealReward(rewardId: string) {
+    if (redeemingReward) return;
+    setRedeemingReward(rewardId);
+    setErrorMsg('');
+    try {
+      await apiRequest('/api/game/shop/redeem', 'POST', { rewardId });
+      playGameTone('finish', soundEnabled);
+      await loadHub(true, lbGradeFilter);
+    } catch (err) {
+      playGameTone('wrong', soundEnabled);
+      setErrorMsg(err instanceof Error ? err.message : 'Không đủ Kim cương để đổi Phiếu Quà');
+    } finally {
+      setRedeemingReward(null);
+    }
+  }
+
   async function handleEquipOrBuyFrame(frameId: string) {
     if (buyingFrame) return;
     setBuyingFrame(frameId);
@@ -856,6 +927,39 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       </motion.div>
     );
   };
+
+  // ==========================
+  // 4-STAGE LINKED CAMPAIGN PLAYER VIEW (VƯƠNG QUỐC TOÁN HỌC v10.0)
+  // ==========================
+  if (activeCampaignPayload) {
+    const heroFrame = GAME_AVATAR_FRAMES.find((f) => f.id === hub?.wallet?.avatar_frame) || GAME_AVATAR_FRAMES[0];
+    return (
+      <div
+        className={
+          fullscreenGame
+            ? 'fixed inset-0 z-50 overflow-y-auto bg-[#E8EEF2] p-4 dark:bg-[#0B1120] sm:p-6'
+            : ''
+        }
+      >
+        <GameCampaignPlayer
+          payload={activeCampaignPayload}
+          heroName={hub?.student?.full_name || 'Chiến Binh'}
+          heroEmoji={heroFrame.emoji}
+          heroRing={heroFrame.ring}
+          diamonds={hub?.wallet?.diamonds || 0}
+          onDiamondsChange={(nextD) =>
+            setHub((prev) => (prev ? { ...prev, wallet: { ...prev.wallet, diamonds: nextD } } : prev))
+          }
+          onExit={() => {
+            setActiveCampaignPayload(null);
+            void loadHub(true, lbGradeFilter);
+          }}
+          onAdvanceStage={(chapId, nextNum) => void startCampaignStage(chapId, nextNum)}
+          onCompletedRefresh={() => void loadHub(true, lbGradeFilter)}
+        />
+      </div>
+    );
+  }
 
   // ==========================
   // FOCUSED WEB GAME ARENA VIEW (4 MODES + POWER-UPS + FULLSCREEN)
@@ -1603,111 +1707,164 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </button>
       </div>
 
-      {/* TAB 1: FULL WEB GAME PORTAL (LINKED 3-LOOP JOURNEY + 4 MODES + DAILY QUESTS + STAGE MAP) */}
+      {/* TAB 1: VƯƠNG QUỐC TOÁN HỌC — BẢN ĐỒ 4 ẢI LIÊN HOÀN THEO CHƯƠNG */}
       {subTab === 'map' && (
         <div className="space-y-5">
-          {/* LINKED 3-LOOP JOURNEY BANNER (Hành Trình Chiến Binh Liên Hoàn) */}
-          <div className="rounded-3xl border-2 border-teal-500/70 bg-gradient-to-r from-[#0B2229] via-[#12263A] to-[#231530] p-4 text-white shadow-md sm:px-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
-                <span className="rounded-lg bg-teal-500 px-2.5 py-1 text-slate-950">Vòng 1: Chiến dịch Chặng (XP + 3⭐)</span>
-                <span className="text-amber-300">→</span>
-                <span className="rounded-lg bg-amber-400 px-2.5 py-1 text-slate-950">Vòng 2: Luyện Công 60s / Tháp (Cày 💎)</span>
-                <span className="text-amber-300">→</span>
-                <span className="rounded-lg bg-rose-500 px-2.5 py-1 text-white">Vòng 3: Hạ Đại Boss (+25 💎)</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setGuideOpen(true)}
-                className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-300 underline underline-offset-4 hover:text-white"
-              >
-                <BookOpen className="h-3.5 w-3.5" /> Xem luật Đấu Boss
-              </button>
-            </div>
-          </div>
+          {/* UNIFIED 4-STAGE LINKED CAMPAIGN MAP */}
+          {activeCampaignChapter && (() => {
+            const prog = campaignByChapter.get(activeCampaignChapter.chapter_id);
+            const s1 = Boolean(prog?.stage1_done);
+            const s2 = Boolean(prog?.stage2_done);
+            const s3 = Boolean(prog?.stage3_done);
+            const s4 = Boolean(prog?.stage4_done);
+            const completedCount = [s1, s2, s3, s4].filter(Boolean).length;
 
-          {/* 4-MODE ARCADE LAUNCHER CARDS */}
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-teal-500 bg-white shadow-md dark:border-teal-400 dark:bg-[#162033]">
-              <div className="bg-teal-700 px-4 py-3 text-white">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-teal-200">Chế độ 1 • Chính thức</div>
-                <div className="text-sm font-extrabold">🏆 Đấu trường Chặng</div>
-              </div>
-              <div className="space-y-3 p-4">
-                <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                  Thi Lần 1 theo từng Chương SGK Toán {selectedGrade} để tích điểm XP, 3 ⭐ &amp; xếp hạng.
-                </p>
-                <button
-                  type="button"
-                  disabled={!nextRecommendedStage || loadingRound}
-                  onClick={() => nextRecommendedStage && void startStageRound(nextRecommendedStage)}
-                  className="w-full rounded-xl bg-teal-600 py-2 text-xs font-extrabold text-white hover:bg-teal-500 disabled:opacity-50"
-                >
-                  Chơi Chặng gợi ý →
-                </button>
-              </div>
-            </div>
+            const campaignStages = [
+              {
+                num: 1 as const,
+                name: 'Ải 1 • Khai Phá Lý Thuyết',
+                desc: 'Ghép 4 cặp công thức lý thuyết + 4 câu Đúng/Sai',
+                reward: '+30 XP • +10 💎',
+                done: s1,
+                unlocked: true,
+                headerClass: 'bg-teal-700',
+                borderClass: 'border-teal-500',
+                btnClass: 'bg-teal-600 text-white hover:bg-teal-500',
+              },
+              {
+                num: 2 as const,
+                name: 'Ải 2 • Đường Đua Tia Chớp',
+                desc: 'Siêu tốc 60s trộn Trắc nghiệm + Đúng/Sai (Combo +3s)',
+                reward: '+40 XP • +15 💎',
+                done: s2,
+                unlocked: s1,
+                headerClass: 'bg-amber-600',
+                borderClass: 'border-amber-500',
+                btnClass: 'bg-amber-500 text-slate-950 hover:bg-amber-400',
+              },
+              {
+                num: 3 as const,
+                name: 'Ải 3 • Tháp Thử Thách 3 Tim',
+                desc: 'Leo 6 tầng tăng độ khó với 3 tim → Lấy Chìa khóa Boss',
+                reward: '+50 XP • +20 💎 • 🗝️',
+                done: s3,
+                unlocked: s2,
+                headerClass: 'bg-sky-700',
+                borderClass: 'border-sky-500',
+                btnClass: 'bg-sky-600 text-white hover:bg-sky-500',
+              },
+              {
+                num: 4 as const,
+                name: 'Ải 4 • Đại Chiến Boss Chương',
+                desc: 'Sân khấu 2D tổng hợp 3 dạng câu hỏi — Hạ gục Boss!',
+                reward: '+100 XP • +40 💎 • 🏅',
+                done: s4,
+                unlocked: s3,
+                headerClass: 'bg-rose-700',
+                borderClass: 'border-rose-500',
+                btnClass: 'bg-rose-600 text-white hover:bg-rose-500',
+              },
+            ];
 
-            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-amber-500 bg-white shadow-md dark:border-amber-400 dark:bg-[#162033]">
-              <div className="bg-amber-600 px-4 py-3 text-white">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-100">Chế độ 2 • Kỷ lục: {hub?.wallet?.best_blitz_score || 0}đ</div>
-                <div className="text-sm font-extrabold">⚡ Siêu tốc 60 Giây</div>
-              </div>
-              <div className="space-y-3 p-4">
-                <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                  Giải liên hoàn 60s, chuỗi 3 câu đúng cộng +3s. Phá kỷ lục nhận ngay +10 💎!
-                </p>
-                <button
-                  type="button"
-                  disabled={loadingRound}
-                  onClick={() => void startArcadeMode('blitz')}
-                  className="w-full rounded-xl bg-amber-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
-                >
-                  Đua tốc độ Toán {selectedGrade} ⚡
-                </button>
-              </div>
-            </div>
+            return (
+              <div className="overflow-hidden rounded-3xl border-2 border-teal-500/80 bg-white shadow-lg dark:border-teal-400/70 dark:bg-[#162033]">
+                <div className="bg-gradient-to-r from-[#063437] via-[#0F3D5E] to-[#3B1237] px-5 py-4 text-white">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
+                          Vương Quốc Toán Học • 4 Ải Liên Hoàn
+                        </span>
+                        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-extrabold text-teal-200">
+                          Tiến độ Chương: {completedCount}/4 Ải {s4 ? '🏅 ĐÃ ĐẠT HUY CHƯƠNG' : ''}
+                        </span>
+                      </div>
+                      <h2 className="mt-1.5 text-base font-extrabold sm:text-lg">
+                        {activeCampaignChapter.chapter_title} — Vượt 4 Ải để mở Đại Boss &amp; nhận Huy Chương Vàng!
+                      </h2>
+                    </div>
 
-            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-sky-500 bg-white shadow-md dark:border-sky-400 dark:bg-[#162033]">
-              <div className="bg-sky-700 px-4 py-3 text-white">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-sky-200">Chế độ 3 • Kỷ lục: Tầng {hub?.wallet?.best_tower_floor || 0}</div>
-                <div className="text-sm font-extrabold">🏰 Leo Tháp 3 Tim</div>
-              </div>
-              <div className="space-y-3 p-4">
-                <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                  Leo tầng vô tận với 3 trái tim ❤️❤️❤️. Lên từ Tầng 5 trở lên nhận thưởng +15 💎!
-                </p>
-                <button
-                  type="button"
-                  disabled={loadingRound}
-                  onClick={() => void startArcadeMode('tower')}
-                  className="w-full rounded-xl bg-sky-600 py-2 text-xs font-extrabold text-white hover:bg-sky-500 disabled:opacity-50"
-                >
-                  Leo Tháp Toán {selectedGrade} 🏰
-                </button>
-              </div>
-            </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={activeCampaignChapter.chapter_id}
+                        onChange={(e) => setSelectedCampaignChapterId(e.target.value)}
+                        aria-label="Chọn chương để chinh phục 4 Ải"
+                        className="max-w-[260px] rounded-xl border border-white/25 bg-slate-900/80 px-3 py-2 text-xs font-bold text-white"
+                      >
+                        {gradeStages.map((st) => {
+                          const p = campaignByChapter.get(st.chapter_id);
+                          const cnt = [p?.stage1_done, p?.stage2_done, p?.stage3_done, p?.stage4_done].filter(Boolean).length;
+                          return (
+                            <option key={st.chapter_id} value={st.chapter_id}>
+                              {st.chapter_title} ({cnt}/4 Ải)
+                            </option>
+                          );
+                        })}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => setGuideOpen(true)}
+                        className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" /> Luật 4 Ải
+                      </button>
+                    </div>
+                  </div>
+                </div>
 
-            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-rose-500 bg-white shadow-md dark:border-rose-400 dark:bg-[#162033]">
-              <div className="bg-rose-700 px-4 py-3 text-white">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-rose-200">Chế độ 4 • Đã hạ: {hub?.wallet?.bosses_defeated || 0} Boss</div>
-                <div className="text-sm font-extrabold">🐉 Đấu Boss Chương</div>
+                {/* 4 CONNECTED LOCK/UNLOCK STAGE CARDS */}
+                <div className="grid gap-3.5 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+                  {campaignStages.map((st) => (
+                    <div
+                      key={st.num}
+                      className={`flex flex-col justify-between overflow-hidden rounded-2xl border-2 transition ${
+                        st.unlocked
+                          ? `${st.borderClass} bg-white shadow-sm dark:bg-[#1E293B]`
+                          : 'border-slate-300 bg-slate-100/90 opacity-75 dark:border-slate-700 dark:bg-[#0F172A]'
+                      }`}
+                    >
+                      <div className={`${st.unlocked ? st.headerClass : 'bg-slate-600'} px-3.5 py-2.5 text-white`}>
+                        <div className="flex items-center justify-between text-[10px] font-extrabold uppercase">
+                          <span>{st.done ? '✅ Đã hoàn thành' : st.unlocked ? '🔓 Đã mở khóa' : '🔒 Đang khóa'}</span>
+                          <span>{st.reward}</span>
+                        </div>
+                        <div className="mt-0.5 text-xs font-extrabold sm:text-sm">{st.name}</div>
+                      </div>
+                      <div className="flex flex-1 flex-col justify-between space-y-3 p-3.5">
+                        <p className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200">
+                          {st.desc}
+                        </p>
+                        <button
+                          type="button"
+                          disabled={!st.unlocked || loadingRound}
+                          onClick={() => void startCampaignStage(activeCampaignChapter.chapter_id, st.num)}
+                          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
+                            st.unlocked
+                              ? st.btnClass
+                              : 'cursor-not-allowed bg-slate-300 text-slate-600 dark:bg-slate-700 dark:text-slate-400'
+                          }`}
+                        >
+                          {!st.unlocked ? (
+                            <>
+                              <Lock className="h-3.5 w-3.5" /> Qua Ải {st.num - 1} để mở
+                            </>
+                          ) : st.done ? (
+                            <>
+                              <RotateCcw className="h-3.5 w-3.5" /> Chơi lại Ải {st.num}
+                            </>
+                          ) : (
+                            <>
+                              <Play className="h-3.5 w-3.5" /> Vào Ải {st.num} ngay
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="space-y-3 p-4">
-                <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                  Mỗi câu đúng gây sát thương trừ HP Boss. Hạ gục Boss nhận rương +25 💎!
-                </p>
-                <button
-                  type="button"
-                  disabled={loadingRound}
-                  onClick={() => void startArcadeMode('boss')}
-                  className="w-full rounded-xl bg-rose-600 py-2 text-xs font-extrabold text-white hover:bg-rose-500 disabled:opacity-50"
-                >
-                  Khiêu chiến Boss Toán {selectedGrade} 🐉
-                </button>
-              </div>
-            </div>
-          </div>
+            );
+          })()}
 
           {/* DAILY QUESTS & STREAK BAR */}
           <div className="rounded-3xl border-2 border-indigo-400/80 bg-white p-4 shadow-sm dark:border-indigo-400/70 dark:bg-[#162033] sm:p-5">
@@ -2064,82 +2221,175 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </div>
       )}
 
-      {/* TAB 3: VIRTUAL DIAMOND AVATAR SHOP */}
+      {/* TAB 3: KHO BÁU ĐỔI THƯỞNG (8 KHUNG AVATAR + DANH HIỆU VIP + PHIẾU QUÀ LỚP HỌC) */}
       {subTab === 'shop' && (
-        <div className="app-surface rounded-3xl border border-teal-900/10 p-5 dark:border-teal-300/15">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                Đổi Khung Avatar (100% Kim cương ảo)
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Kim cương kiếm được hoàn toàn miễn phí khi em thi Lần 1 ở các chặng. Không nạp tiền thật.
-              </p>
+        <div className="space-y-5">
+          {/* 3.1. 8 KHUNG AVATAR */}
+          <div className="app-surface rounded-3xl border-2 border-violet-400/70 p-5 dark:border-violet-500/60">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  Kho Báu Đổi Khung Avatar Cao Cấp (8 Khung • 100% Kim cương ảo)
+                </h2>
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Chinh phục 4 Ải mỗi Chương &amp; Nhiệm vụ Ngày để tích Kim cương miễn phí đổi trang bị giá trị cao!
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-cyan-400 bg-cyan-50 px-4 py-2 text-sm font-extrabold text-cyan-900 dark:bg-cyan-950/60 dark:text-cyan-200">
+                <Gem className="h-4 w-4" /> Đang có: {myDiamonds} Kim cương • 🏅 {hub?.wallet?.chapter_medals || 0} Huy chương
+              </div>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-2xl border border-cyan-200 bg-cyan-50 px-4 py-2 text-sm font-extrabold text-cyan-800 dark:border-cyan-800 dark:bg-cyan-950/50 dark:text-cyan-300">
-              <Gem className="h-4 w-4" /> Đang có: {myDiamonds} Kim cương
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {GAME_AVATAR_FRAMES.map((frame) => {
+                const unlocked = (hub?.wallet?.unlocked_frames || ['default']).includes(frame.id);
+                const equipped = hub?.wallet?.avatar_frame === frame.id;
+                const canAfford = myDiamonds >= frame.cost;
+                return (
+                  <div
+                    key={frame.id}
+                    className={`flex flex-col justify-between rounded-2xl border-2 p-4 ${
+                      equipped
+                        ? 'border-teal-500 bg-teal-50 dark:border-teal-400 dark:bg-teal-950/40'
+                        : 'border-slate-200 bg-slate-50 dark:border-slate-600 dark:bg-[#1E293B]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl shadow-sm ${frame.ring}`}
+                      >
+                        {frame.emoji}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-extrabold text-slate-900 dark:text-white">{frame.name}</h3>
+                        <p className="mt-0.5 text-xs font-bold text-cyan-700 dark:text-cyan-300">
+                          {frame.cost === 0 ? 'Miễn phí' : `${frame.cost} 💎`}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={equipped || buyingFrame === frame.id || (!unlocked && !canAfford)}
+                      onClick={() => void handleEquipOrBuyFrame(frame.id)}
+                      className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+                        equipped
+                          ? 'bg-emerald-600 text-white'
+                          : unlocked
+                            ? 'bg-teal-600 text-white hover:bg-teal-500'
+                            : canAfford
+                              ? 'bg-cyan-600 text-white hover:bg-cyan-500'
+                              : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
+                      }`}
+                    >
+                      {equipped ? '✓ Đang dùng' : unlocked ? 'Trang bị ngay' : canAfford ? `Mở khóa (${frame.cost} 💎)` : `Cần ${frame.cost - myDiamonds} 💎`}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {GAME_AVATAR_FRAMES.map((frame) => {
-              const unlocked = (hub?.wallet?.unlocked_frames || ['default']).includes(frame.id);
-              const equipped = hub?.wallet?.avatar_frame === frame.id;
-              const canAfford = myDiamonds >= frame.cost;
-              return (
-                <div
-                  key={frame.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-4 ${
-                    equipped
-                      ? 'border-teal-500 bg-teal-50/50 dark:border-teal-500 dark:bg-teal-950/30'
-                      : 'border-slate-200 bg-[#F4F8F7]/80 dark:border-teal-900/50 dark:bg-[#071617]'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div
-                      className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm dark:bg-slate-900 ${frame.ring}`}
-                    >
-                      {frame.emoji}
-                    </div>
-                    <div>
-                      <h3 className="font-extrabold text-slate-900 dark:text-white">{frame.name}</h3>
-                      <p className="mt-0.5 text-xs font-bold text-cyan-700 dark:text-cyan-300">
-                        {frame.cost === 0 ? 'Miễn phí mặc định' : `${frame.cost} 💎 Kim cương`}
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={equipped || buyingFrame === frame.id || (!unlocked && !canAfford)}
-                    onClick={() => void handleEquipOrBuyFrame(frame.id)}
-                    className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
-                      equipped
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
-                        : unlocked
-                          ? 'bg-teal-600 text-white hover:bg-teal-700'
-                          : canAfford
-                            ? 'bg-cyan-600 text-white hover:bg-cyan-700'
-                            : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-500'
-                    }`}
+          {/* 3.2. DANH HIỆU VIP GẮN TRÊN BẢNG VÀNG */}
+          <div className="app-surface rounded-3xl border-2 border-amber-400/80 p-5 dark:border-amber-500/70">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+              👑 Danh Hiệu VIP Phát Sáng (Hiển thị cạnh tên trên Bảng Vàng)
+            </h3>
+            <div className="mt-3.5 grid gap-3.5 md:grid-cols-3">
+              {GAME_VIP_TITLES.map((t) => {
+                const unlocked = (hub?.wallet?.unlocked_titles || []).includes(t.id);
+                const equipped = hub?.wallet?.vip_title === t.id;
+                const canAfford = myDiamonds >= t.cost;
+                return (
+                  <div
+                    key={t.id}
+                    className="flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 dark:border-slate-600 dark:bg-[#1E293B]"
                   >
-                    {equipped ? (
-                      <>
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Đang trang bị
-                      </>
-                    ) : unlocked ? (
-                      'Trang bị ngay'
-                    ) : canAfford ? (
-                      `Mở khóa (${frame.cost} 💎)`
-                    ) : (
-                      <>
-                        <Lock className="h-3.5 w-3.5" /> Cần thêm {frame.cost - myDiamonds} 💎
-                      </>
-                    )}
-                  </button>
+                    <div>
+                      <span className={`inline-block rounded-full px-3 py-1 text-xs font-extrabold ${t.badgeClass}`}>
+                        {t.name}
+                      </span>
+                      <div className="mt-2 text-xs font-bold text-amber-700 dark:text-amber-300">Giá: {t.cost} 💎</div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={equipped || buyingTitle === t.id || (!unlocked && !canAfford)}
+                      onClick={() => void handleBuyOrEquipTitle(t.id)}
+                      className={`mt-3 w-full rounded-xl py-2 text-xs font-extrabold transition ${
+                        equipped
+                          ? 'bg-emerald-600 text-white'
+                          : unlocked
+                            ? 'bg-teal-600 text-white hover:bg-teal-500'
+                            : canAfford
+                              ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                              : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
+                      }`}
+                    >
+                      {equipped ? '✓ Đang gắn danh hiệu' : unlocked ? 'Gắn danh hiệu' : `Mở khóa (${t.cost} 💎)`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3.3. PHIẾU ĐỔI QUÀ THỰC TẾ TRÊN LỚP */}
+          <div className="app-surface rounded-3xl border-2 border-rose-400/80 p-5 dark:border-rose-500/70">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+              🎁 Phiếu Đổi Quà Thực Tế Từ Thầy Tùng
+            </h3>
+            <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+              Khi bấm đổi, hệ thống cấp ngay Mã Phiếu riêng (VD: <code>QUAT-XXXXXX</code>) để em đưa Thầy Tùng nhận thưởng trên lớp!
+            </p>
+            <div className="mt-3.5 grid gap-3.5 md:grid-cols-3">
+              {GAME_REAL_REWARDS.map((rw) => {
+                const canAfford = myDiamonds >= rw.cost;
+                return (
+                  <div
+                    key={rw.id}
+                    className={`flex flex-col justify-between rounded-2xl border-2 p-4 ${rw.tone}`}
+                  >
+                    <div>
+                      <div className="text-sm font-extrabold text-slate-900 dark:text-white">{rw.name}</div>
+                      <p className="mt-1 text-xs font-medium text-slate-700 dark:text-slate-200">{rw.desc}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!canAfford || redeemingReward === rw.id}
+                      onClick={() => void handleRedeemRealReward(rw.id)}
+                      className={`mt-4 w-full rounded-xl py-2 text-xs font-extrabold transition ${
+                        canAfford
+                          ? 'bg-rose-600 text-white hover:bg-rose-500'
+                          : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
+                      }`}
+                    >
+                      {canAfford ? `Đổi ngay (${rw.cost} 💎)` : `Cần thêm ${rw.cost - myDiamonds} 💎`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {(hub?.redemptions || []).length > 0 && (
+              <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-[#0F172A]">
+                <div className="mb-2 text-xs font-extrabold text-slate-800 dark:text-slate-200">
+                  Phiếu quà em đã đổi ({(hub?.redemptions || []).length}):
                 </div>
-              );
-            })}
+                <div className="flex flex-wrap gap-2">
+                  {(hub?.redemptions || []).map((rd) => (
+                    <span
+                      key={rd.id}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-800 ring-1 ring-slate-300 dark:bg-[#1E293B] dark:text-slate-100 dark:ring-slate-600"
+                    >
+                      <span>{rd.reward_name}</span>
+                      <code className="rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[11px] font-black text-slate-950">
+                        {rd.voucher_code}
+                      </code>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
