@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpen, Download, Gamepad2, Home, Moon, Settings, Sun, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, Download, Gamepad2, Home, Moon, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { cn } from '@/lib/utils';
@@ -103,15 +103,49 @@ export default function App() {
   }, []);
 
   const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
+    try {
+      const standalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        Boolean((window.navigator as any).standalone);
+      setIsStandalone(standalone);
+      const ua = window.navigator.userAgent || '';
+      setIsIOS(/iPad|iPhone|iPod/.test(ua) || (ua.includes('Mac') && 'ontouchend' in document));
+    } catch {}
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setInstallPrompt(e);
     };
+    const onInstalled = () => {
+      setIsStandalone(true);
+      setInstallPrompt(null);
+      setInstallModalOpen(false);
+    };
     window.addEventListener('beforeinstallprompt', onPrompt);
-    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
   }, []);
+
+  async function handleInstallAppClick() {
+    if (installPrompt) {
+      try {
+        await installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        if (choice?.outcome === 'accepted') {
+          setInstallPrompt(null);
+          return;
+        }
+      } catch {}
+    }
+    setInstallModalOpen(true);
+  }
 
   function toggleDarkMode() {
     setDarkMode((prev) => {
@@ -144,7 +178,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col text-slate-900 transition-colors dark:text-slate-100">
       {/* Floating App Shell Header v7.0 */}
-      <header className="sticky top-0 z-40 px-3 pt-2.5 sm:px-5 sm:pt-3">
+      <header className="pwa-safe-top sticky top-0 z-40 px-3 pt-2.5 sm:px-5 sm:pt-3">
         <div className="app-glass mx-auto flex max-w-[1380px] items-center justify-between gap-3 rounded-2xl border-2 border-slate-300/90 px-3.5 py-2 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.22)] dark:border-slate-600 sm:rounded-3xl sm:px-5 sm:py-2.5">
           <button
             type="button"
@@ -178,7 +212,7 @@ export default function App() {
           {/* Adaptive Navigation: Desktop Centered Pill Rail <-> Mobile Floating Bottom Dock */}
           <nav
             aria-label="Điều hướng chính"
-            className="app-glass fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-2xl border-2 border-slate-300 p-1.5 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.32)] dark:border-slate-500 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-slate-300 md:bg-slate-200/80 md:p-1 md:shadow-none dark:md:border-slate-600 dark:md:bg-[#0F172A]"
+            className="app-glass pwa-safe-bottom fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-2xl border-2 border-slate-300 p-1.5 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.32)] dark:border-slate-500 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-slate-300 md:bg-slate-200/80 md:p-1 md:shadow-none dark:md:border-slate-600 dark:md:bg-[#0F172A]"
           >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -221,20 +255,16 @@ export default function App() {
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
-            {installPrompt && (
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {!isStandalone && (
               <button
                 type="button"
-                onClick={async () => {
-                  try {
-                    await installPrompt.prompt();
-                    setInstallPrompt(null);
-                  } catch {}
-                }}
-                className="hidden items-center gap-1 rounded-xl border border-teal-400/70 bg-teal-50 px-2.5 py-2 text-xs font-extrabold text-teal-800 hover:bg-teal-100 dark:border-teal-500/50 dark:bg-teal-950/60 dark:text-teal-200 sm:inline-flex"
-                title="Cài ứng dụng Toán Thầy Tùng lên thiết bị"
+                onClick={() => void handleInstallAppClick()}
+                className="inline-flex h-10 items-center gap-1 rounded-xl border border-teal-500/70 bg-teal-50 px-2.5 text-xs font-extrabold text-teal-800 shadow-2xs transition hover:bg-teal-100 dark:border-teal-400/60 dark:bg-teal-950/70 dark:text-teal-200"
+                title="Cài ứng dụng Toán Thầy Tùng lên điện thoại / máy tính"
               >
-                <Download className="h-3.5 w-3.5" /> Cài App
+                <Download className="h-3.5 w-3.5 shrink-0" />
+                <span>Cài App</span>
               </button>
             )}
             {view === 'home' && (
@@ -289,6 +319,106 @@ export default function App() {
           </Suspense>
         )}
       </main>
+
+      {/* MOBILE PWA INSTALL GUIDE MODAL (iPhone Safari & Android Chrome) */}
+      {installModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/70 p-3 backdrop-blur-sm sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hướng dẫn cài ứng dụng Toán Thầy Tùng"
+        >
+          <div className="w-full max-w-md overflow-hidden rounded-3xl border-2 border-teal-400/70 bg-white shadow-2xl dark:border-teal-500/60 dark:bg-[#162033]">
+            <div className="flex items-center justify-between bg-gradient-to-r from-teal-700 to-emerald-700 px-5 py-4 text-white">
+              <div className="flex items-center gap-3">
+                <img
+                  src={brandLogoUrl}
+                  alt="Toán Thầy Tùng"
+                  className="h-11 w-11 rounded-2xl bg-[#FCF9EC] object-cover ring-2 ring-white/40"
+                />
+                <div>
+                  <div className="text-sm font-extrabold">Cài App Toán Thầy Tùng</div>
+                  <div className="text-[11px] text-teal-100">Mở toàn màn hình mượt mà như App thật</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInstallModalOpen(false)}
+                className="rounded-xl bg-white/15 p-1.5 text-white hover:bg-white/25"
+                aria-label="Đóng hướng dẫn cài App"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4 p-5 text-sm text-slate-800 dark:text-slate-100">
+              {isIOS ? (
+                <div className="space-y-3">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-extrabold text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+                    <Smartphone className="h-3.5 w-3.5" /> Hướng dẫn cho iPhone / iPad (Safari)
+                  </div>
+                  <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#1E293B]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-600 text-xs font-black text-white">
+                      1
+                    </span>
+                    <div className="text-xs leading-relaxed">
+                      Bấm nút <strong>Chia sẻ</strong>{' '}
+                      <span className="inline-flex items-center rounded bg-sky-600 px-1.5 py-0.5 text-white">
+                        <Share className="h-3 w-3" />
+                      </span>{' '}
+                      ở thanh dưới cùng của trình duyệt <strong>Safari</strong>.
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#1E293B]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-600 text-xs font-black text-white">
+                      2
+                    </span>
+                    <div className="text-xs leading-relaxed">
+                      Cuộn xuống chọn{' '}
+                      <span className="inline-flex items-center gap-1 rounded bg-slate-900 px-2 py-0.5 font-bold text-white">
+                        <PlusSquare className="h-3 w-3" /> Thêm vào MH chính
+                      </span>{' '}
+                      → bấm <strong>Thêm</strong> ở góc trên phải!
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                    <Smartphone className="h-3.5 w-3.5" /> Hướng dẫn cho Android (Chrome) &amp; iPhone
+                  </div>
+                  <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#1E293B]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-black text-white">
+                      1
+                    </span>
+                    <div className="text-xs leading-relaxed">
+                      <strong>Trên Android (Chrome):</strong> Bấm biểu tượng <strong>⋮</strong> (góc trên phải) → chọn{' '}
+                      <strong>Cài đặt ứng dụng / Thêm vào màn hình chính</strong>.
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#1E293B]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-600 text-xs font-black text-white">
+                      2
+                    </span>
+                    <div className="text-xs leading-relaxed">
+                      <strong>Trên iPhone (Safari):</strong> Bấm nút <strong>Chia sẻ (↑)</strong> → chọn{' '}
+                      <strong>Thêm vào MH chính</strong> → bấm <strong>Thêm</strong>.
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setInstallModalOpen(false)}
+                className="w-full rounded-2xl bg-teal-600 py-2.5 text-xs font-extrabold text-white shadow hover:bg-teal-500"
+              >
+                Đã hiểu!
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="hidden border-t border-teal-900/10 bg-white/60 py-4 text-center text-xs text-slate-500 backdrop-blur-sm dark:border-teal-300/10 dark:bg-[#081A1B]/60 dark:text-slate-400 md:block">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-2 px-6">

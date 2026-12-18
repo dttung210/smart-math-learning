@@ -1,14 +1,22 @@
 {
-  "name": "SMART MATH LEARNING — Thư viện video Toán học",
-  "short_name": "Smart Math",
-  "description": "Thư viện video lý thuyết Toán học theo Khối lớp, Chương, Bài học và Chủ đề kiến thức.",
-  "start_url": "/student",
+  "id": "/",
+  "name": "TOÁN THẦY TÙNG — Học Toán THCS & Ôn thi vào 10",
+  "short_name": "Toán Thầy Tùng",
+  "description": "Video bài giảng 16:9, Infographic tóm tắt, Kho Trò chơi 4 Ải và Diễn đàn hỏi bài Toán 6–9.",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#042f2e",
+  "orientation": "any",
+  "background_color": "#062E30",
   "theme_color": "#0d9488",
   "lang": "vi",
   "icons": [
+    {
+      "src": "/logo-toan-thay-tung.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
     {
       "src": "/icon.svg",
       "sizes": "any",

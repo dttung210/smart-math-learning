@@ -1,5 +1,9 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v12.1 — Tối Ưu Giao Diện & Nút Cài App PWA Cho Điện Thoại Android & iPhone — 2026-12-18
+- **Hiển thị nút `Cài App` ngay trên điện thoại (`App.tsx`)**: Hỗ trợ cài đặt 1 chạm trên Android Chrome (`beforeinstallprompt`) và mở **Modal Hướng Dẫn 2 Bước Trực Quan cho iPhone Safari** (`Chia sẻ ↑ → Thêm vào MH chính`); tự động ẩn nút khi đã mở từ App ngoài màn hình chính.
+- **Chuẩn hóa Icon & Giao diện toàn màn hình Standalone (`manifest.webmanifest`, `index.html`, `index.css`)**: Dùng logo `512x512` Toán Thầy Tùng (`apple-touch-icon`), bổ sung `viewport-fit=cover`, Safe-Area cho tai thỏ iPhone & thanh vuốt đáy Android, chống giật kéo tải lại trang (`overscroll-behavior-y: contain`).
+
 ## v12.0 — Big Update: Thông Báo Lớp, Chuyên Cần, Giải Đấu Tuần, Thẻ Chiến Binh, Ghim Lời Giải Chuẩn & PWA — 2026-12-18
 - **Thông báo Ghim Toàn Lớp & Chuyên Cần (`0022_big_update_v12.sql`, `AdminDashboard.tsx`, `HomeLanding.tsx`, `StudentPortal.tsx`)**: Giáo viên đăng thông báo màu sắc nổi bật ghim đầu Trang chủ & Cổng Học sinh; bảng Chuyên cần theo dõi % video đã học, XP Game và trạng thái `Chăm chỉ / Cần nhắc nhở`.
 - **Giải Đấu Tuần (`x1.5 💎`), Thẻ Chiến Binh & Popup Lên Cấp (`GameView.tsx`, `GameCampaignPlayer.tsx`)**: Tự động chọn 1 Chương mỗi tuần thưởng `x1.5` Kim cương; bấm vào tên bạn trên Bảng Xếp Hạng xem đầy đủ Khung lấp lánh, Linh vật, Nền Hồ sơ & Tủ Bảo Vật Huyền Thoại; bung huy hiệu `🎉 LÊN CẤP LV. X!` khi vượt mốc 300 XP.
