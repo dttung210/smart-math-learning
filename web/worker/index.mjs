@@ -964,51 +964,124 @@ async function requireForumActor(c) {
   };
 }
 
+const FORUM_REACTIONS = ['like', 'love', 'insight', 'clap', 'fire'];
+
+function maskForumAuthor(row, viewer) {
+  const isAnon = Number(row.is_anonymous) === 1 && row.author_role !== 'admin';
+  const isMine = row.author_id === viewer.id;
+  const isAdmin = viewer.role === 'admin';
+  const canDelete = isAdmin || isMine;
+
+  if (!isAnon) {
+    return {
+      author_id: isMine || isAdmin ? row.author_id : row.author_id,
+      author_role: row.author_role,
+      author_name: row.author_name,
+      author_code: row.author_code,
+      is_anonymous: false,
+      is_mine: isMine,
+      can_delete: canDelete,
+      real_author_hint: null,
+    };
+  }
+
+  return {
+    author_id: isAdmin ? row.author_id : isMine ? 'self' : 'anon',
+    author_role: row.author_role,
+    author_name: 'Học sinh ẩn danh',
+    author_code: null,
+    is_anonymous: true,
+    is_mine: isMine,
+    can_delete: canDelete,
+    real_author_hint: isAdmin
+      ? row.author_code
+        ? `${row.author_name} (${row.author_code})`
+        : row.author_name
+      : null,
+  };
+}
+
 app.get('/api/forum/posts', async (c) => {
   const auth = await requireForumActor(c);
   if (auth.errorRes) return auth.errorRes;
   const db = c.env.DB;
   await purgeExpiredForumPosts(db);
 
-  const [postsRes, commentsRes, likesRes] = await db.batch([
+  const [postsRes, commentsRes, likesRes, commentLikesRes] = await db.batch([
     db.prepare(
-      `SELECT id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, created_at, expires_at
+      `SELECT id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, created_at, expires_at
        FROM forum_posts
        WHERE expires_at > datetime('now')
        ORDER BY created_at DESC
        LIMIT 50`
     ),
     db.prepare(
-      `SELECT c.id, c.post_id, c.author_id, c.author_role, c.author_name, c.author_code, c.content, c.image_url, c.created_at
+      `SELECT c.id, c.post_id, c.author_id, c.author_role, c.author_name, c.author_code, c.content, c.image_url, c.is_anonymous, c.created_at
        FROM forum_comments c
        JOIN forum_posts p ON c.post_id = p.id
        WHERE p.expires_at > datetime('now')
        ORDER BY c.created_at ASC`
     ),
     db.prepare(
-      `SELECT l.post_id, l.user_id
+      `SELECT l.post_id, l.user_id, l.reaction
        FROM forum_likes l
        JOIN forum_posts p ON l.post_id = p.id
        WHERE p.expires_at > datetime('now')`
     ),
+    db.prepare(
+      `SELECT cl.comment_id, cl.user_id
+       FROM forum_comment_likes cl
+       JOIN forum_comments c ON cl.comment_id = c.id
+       JOIN forum_posts p ON c.post_id = p.id
+       WHERE p.expires_at > datetime('now')`
+    ),
   ]);
+
+  const commentLikesCount = {};
+  const commentLikedByMe = new Set();
+  for (const cl of commentLikesRes.results || []) {
+    commentLikesCount[cl.comment_id] = (commentLikesCount[cl.comment_id] || 0) + 1;
+    if (cl.user_id === auth.actor.id) commentLikedByMe.add(cl.comment_id);
+  }
 
   const commentsByPost = {};
   for (const cm of commentsRes.results || []) {
     if (!commentsByPost[cm.post_id]) commentsByPost[cm.post_id] = [];
-    commentsByPost[cm.post_id].push(cm);
+    commentsByPost[cm.post_id].push({
+      id: cm.id,
+      post_id: cm.post_id,
+      ...maskForumAuthor(cm, auth.actor),
+      content: cm.content,
+      image_url: cm.image_url,
+      created_at: cm.created_at,
+      likeCount: commentLikesCount[cm.id] || 0,
+      likedByMe: commentLikedByMe.has(cm.id),
+    });
   }
+
   const likeCountByPost = {};
-  const likedByMeSet = new Set();
+  const reactionCountsByPost = {};
+  const myReactionByPost = {};
   for (const lk of likesRes.results || []) {
+    const rType = FORUM_REACTIONS.includes(lk.reaction) ? lk.reaction : 'like';
     likeCountByPost[lk.post_id] = (likeCountByPost[lk.post_id] || 0) + 1;
-    if (lk.user_id === auth.actor.id) likedByMeSet.add(lk.post_id);
+    if (!reactionCountsByPost[lk.post_id]) reactionCountsByPost[lk.post_id] = {};
+    reactionCountsByPost[lk.post_id][rType] = (reactionCountsByPost[lk.post_id][rType] || 0) + 1;
+    if (lk.user_id === auth.actor.id) myReactionByPost[lk.post_id] = rType;
   }
 
   const posts = (postsRes.results || []).map((p) => ({
-    ...p,
+    id: p.id,
+    ...maskForumAuthor(p, auth.actor),
+    grade_tag: p.grade_tag,
+    content: p.content,
+    image_url: p.image_url,
+    created_at: p.created_at,
+    expires_at: p.expires_at,
     likeCount: likeCountByPost[p.id] || 0,
-    likedByMe: likedByMeSet.has(p.id),
+    likedByMe: Boolean(myReactionByPost[p.id]),
+    myReaction: myReactionByPost[p.id] || null,
+    reactionCounts: reactionCountsByPost[p.id] || {},
     comments: commentsByPost[p.id] || [],
   }));
 
@@ -1032,26 +1105,32 @@ app.post('/api/forum/posts', async (c) => {
   if (content.length > 2000) return jsonRes(c, { ok: false, error: 'Nội dung tối đa 2000 ký tự.' }, 400);
 
   const gradeTag = String(body.gradeTag || 'Chung').trim().slice(0, 40) || 'Chung';
+  const isAnonymous = body.isAnonymous === true && auth.actor.role === 'student' ? 1 : 0;
   const id = makeId('FRM');
   const nowIso = new Date().toISOString();
   const expiresIso = new Date(Date.now() + 10 * 24 * 3600 * 1000).toISOString();
 
   await db
     .prepare(
-      `INSERT INTO forum_posts (id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, expires_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+10 days'))`
+      `INSERT INTO forum_posts (id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+10 days'))`
     )
-    .bind(id, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, gradeTag, content, imgCheck.value)
+    .bind(id, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, gradeTag, content, imgCheck.value, isAnonymous)
     .run();
+
+  const row = {
+    author_id: auth.actor.id,
+    author_role: auth.actor.role,
+    author_name: auth.actor.name,
+    author_code: auth.actor.code,
+    is_anonymous: isAnonymous,
+  };
 
   return jsonRes(c, {
     ok: true,
     post: {
       id,
-      author_id: auth.actor.id,
-      author_role: auth.actor.role,
-      author_name: auth.actor.name,
-      author_code: auth.actor.code,
+      ...maskForumAuthor(row, auth.actor),
       grade_tag: gradeTag,
       content,
       image_url: imgCheck.value,
@@ -1059,6 +1138,8 @@ app.post('/api/forum/posts', async (c) => {
       expires_at: expiresIso,
       likeCount: 0,
       likedByMe: false,
+      myReaction: null,
+      reactionCounts: {},
       comments: [],
     },
   });
@@ -1069,17 +1150,42 @@ app.post('/api/forum/posts/:id/like', async (c) => {
   if (auth.errorRes) return auth.errorRes;
   const db = c.env.DB;
   const postId = c.req.param('id');
+  const body = await c.req.json().catch(() => ({}));
+  const hasExplicitReaction = typeof body?.reaction === 'string' && FORUM_REACTIONS.includes(body.reaction);
+  const requestedReaction = hasExplicitReaction ? body.reaction : 'like';
+
   const existing = await db
-    .prepare('SELECT 1 FROM forum_likes WHERE post_id = ? AND user_id = ?')
+    .prepare('SELECT reaction FROM forum_likes WHERE post_id = ? AND user_id = ?')
     .bind(postId, auth.actor.id)
     .first();
-  if (existing) {
+
+  let myReaction = null;
+  if (!existing) {
+    await db
+      .prepare('INSERT OR IGNORE INTO forum_likes (post_id, user_id, reaction) VALUES (?, ?, ?)')
+      .bind(postId, auth.actor.id, requestedReaction)
+      .run();
+    myReaction = requestedReaction;
+  } else if (!hasExplicitReaction || existing.reaction === requestedReaction) {
     await db.prepare('DELETE FROM forum_likes WHERE post_id = ? AND user_id = ?').bind(postId, auth.actor.id).run();
+    myReaction = null;
   } else {
-    await db.prepare('INSERT OR IGNORE INTO forum_likes (post_id, user_id) VALUES (?, ?)').bind(postId, auth.actor.id).run();
+    await db
+      .prepare('UPDATE forum_likes SET reaction = ? WHERE post_id = ? AND user_id = ?')
+      .bind(requestedReaction, postId, auth.actor.id)
+      .run();
+    myReaction = requestedReaction;
   }
-  const cnt = await db.prepare('SELECT COUNT(*) AS cnt FROM forum_likes WHERE post_id = ?').bind(postId).first();
-  return jsonRes(c, { ok: true, likedByMe: !existing, likeCount: cnt?.cnt || 0 });
+
+  const allRes = await db.prepare('SELECT reaction FROM forum_likes WHERE post_id = ?').bind(postId).all();
+  const reactionCounts = {};
+  let likeCount = 0;
+  for (const r of allRes.results || []) {
+    const rt = FORUM_REACTIONS.includes(r.reaction) ? r.reaction : 'like';
+    reactionCounts[rt] = (reactionCounts[rt] || 0) + 1;
+    likeCount += 1;
+  }
+  return jsonRes(c, { ok: true, likedByMe: Boolean(myReaction), myReaction, likeCount, reactionCounts });
 });
 
 app.post('/api/forum/posts/:id/comments', async (c) => {
@@ -1097,29 +1203,55 @@ app.post('/api/forum/posts/:id/comments', async (c) => {
   const content = rawContent || '[Hình ảnh lời giải]';
   if (content.length > 1500) return jsonRes(c, { ok: false, error: 'Bình luận tối đa 1500 ký tự.' }, 400);
 
+  const isAnonymous = body.isAnonymous === true && auth.actor.role === 'student' ? 1 : 0;
   const id = makeId('FCM');
   await db
     .prepare(
-      `INSERT INTO forum_comments (id, post_id, author_id, author_role, author_name, author_code, content, image_url)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO forum_comments (id, post_id, author_id, author_role, author_name, author_code, content, image_url, is_anonymous)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .bind(id, postId, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, content, imgCheck.value)
+    .bind(id, postId, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, content, imgCheck.value, isAnonymous)
     .run();
+
+  const row = {
+    author_id: auth.actor.id,
+    author_role: auth.actor.role,
+    author_name: auth.actor.name,
+    author_code: auth.actor.code,
+    is_anonymous: isAnonymous,
+  };
 
   return jsonRes(c, {
     ok: true,
     comment: {
       id,
       post_id: postId,
-      author_id: auth.actor.id,
-      author_role: auth.actor.role,
-      author_name: auth.actor.name,
-      author_code: auth.actor.code,
+      ...maskForumAuthor(row, auth.actor),
       content,
       image_url: imgCheck.value,
       created_at: new Date().toISOString(),
+      likeCount: 0,
+      likedByMe: false,
     },
   });
+});
+
+app.post('/api/forum/comments/:id/like', async (c) => {
+  const auth = await requireForumActor(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const commentId = c.req.param('id');
+  const existing = await db
+    .prepare('SELECT 1 FROM forum_comment_likes WHERE comment_id = ? AND user_id = ?')
+    .bind(commentId, auth.actor.id)
+    .first();
+  if (existing) {
+    await db.prepare('DELETE FROM forum_comment_likes WHERE comment_id = ? AND user_id = ?').bind(commentId, auth.actor.id).run();
+  } else {
+    await db.prepare('INSERT OR IGNORE INTO forum_comment_likes (comment_id, user_id) VALUES (?, ?)').bind(commentId, auth.actor.id).run();
+  }
+  const cnt = await db.prepare('SELECT COUNT(*) AS cnt FROM forum_comment_likes WHERE comment_id = ?').bind(commentId).first();
+  return jsonRes(c, { ok: true, likedByMe: !existing, likeCount: cnt?.cnt || 0 });
 });
 
 app.post('/api/forum/posts/:id/delete', async (c) => {
@@ -1132,7 +1264,12 @@ app.post('/api/forum/posts/:id/delete', async (c) => {
   if (auth.actor.role !== 'admin' && post.author_id !== auth.actor.id) {
     return jsonRes(c, { ok: false, error: 'Không có quyền xóa bài viết này.' }, 403);
   }
-  await db.prepare('DELETE FROM forum_posts WHERE id = ?').bind(postId).run();
+  await db.batch([
+    db.prepare('DELETE FROM forum_comment_likes WHERE comment_id IN (SELECT id FROM forum_comments WHERE post_id = ?)').bind(postId),
+    db.prepare('DELETE FROM forum_comments WHERE post_id = ?').bind(postId),
+    db.prepare('DELETE FROM forum_likes WHERE post_id = ?').bind(postId),
+    db.prepare('DELETE FROM forum_posts WHERE id = ?').bind(postId),
+  ]);
   return jsonRes(c, { ok: true });
 });
 
@@ -1146,7 +1283,10 @@ app.post('/api/forum/comments/:id/delete', async (c) => {
   if (auth.actor.role !== 'admin' && cm.author_id !== auth.actor.id) {
     return jsonRes(c, { ok: false, error: 'Không có quyền xóa bình luận này.' }, 403);
   }
-  await db.prepare('DELETE FROM forum_comments WHERE id = ?').bind(commentId).run();
+  await db.batch([
+    db.prepare('DELETE FROM forum_comment_likes WHERE comment_id = ?').bind(commentId),
+    db.prepare('DELETE FROM forum_comments WHERE id = ?').bind(commentId),
+  ]);
   return jsonRes(c, { ok: true });
 });
 

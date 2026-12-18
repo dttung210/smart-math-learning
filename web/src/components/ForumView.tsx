@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Clock,
   Crown,
+  EyeOff,
   GraduationCap,
   Heart,
   ImagePlus,
@@ -10,8 +11,10 @@ import {
   MessageSquare,
   RefreshCw,
   Send,
+  SmilePlus,
   Sparkles,
   Trash2,
+  UserCheck,
   Users,
   X,
 } from 'lucide-react';
@@ -21,6 +24,8 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+
+type ForumReactionKey = 'like' | 'love' | 'insight' | 'clap' | 'fire';
 
 interface ForumActor {
   role: 'student' | 'admin';
@@ -36,9 +41,15 @@ interface ForumComment {
   author_role: 'student' | 'admin';
   author_name: string;
   author_code: string | null;
+  is_anonymous?: boolean;
+  is_mine?: boolean;
+  can_delete?: boolean;
+  real_author_hint?: string | null;
   content: string;
   image_url?: string | null;
   created_at: string;
+  likeCount?: number;
+  likedByMe?: boolean;
 }
 
 interface ForumPost {
@@ -47,6 +58,10 @@ interface ForumPost {
   author_role: 'student' | 'admin';
   author_name: string;
   author_code: string | null;
+  is_anonymous?: boolean;
+  is_mine?: boolean;
+  can_delete?: boolean;
+  real_author_hint?: string | null;
   grade_tag: string;
   content: string;
   image_url?: string | null;
@@ -54,10 +69,113 @@ interface ForumPost {
   expires_at: string;
   likeCount: number;
   likedByMe: boolean;
+  myReaction?: ForumReactionKey | null;
+  reactionCounts?: Partial<Record<ForumReactionKey, number>>;
   comments: ForumComment[];
 }
 
 const GRADE_TAGS = ['Chung', 'Toán 6', 'Toán 7', 'Toán 8', 'Toán 9', 'Ôn thi vào 10'] as const;
+
+const REACTION_META: {
+  key: ForumReactionKey;
+  emoji: string;
+  label: string;
+  activeClass: string;
+}[] = [
+  {
+    key: 'like',
+    emoji: '👍',
+    label: 'Thích',
+    activeClass: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-800',
+  },
+  {
+    key: 'love',
+    emoji: '❤️',
+    label: 'Yêu thích',
+    activeClass: 'bg-rose-50 text-rose-600 ring-1 ring-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-800',
+  },
+  {
+    key: 'insight',
+    emoji: '💡',
+    label: 'Hay quá',
+    activeClass: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800',
+  },
+  {
+    key: 'clap',
+    emoji: '👏',
+    label: 'Vỗ tay',
+    activeClass: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800',
+  },
+  {
+    key: 'fire',
+    emoji: '🔥',
+    label: 'Đỉnh',
+    activeClass: 'bg-orange-50 text-orange-700 ring-1 ring-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:ring-orange-800',
+  },
+];
+
+const QUICK_EMOJIS = ['👍', '❤️', '🎉', '👏', '🔥', '💡', '🤔', '😅', '🙏', '💯', '✨', '💪'];
+const QUICK_MATH_ICONS = ['√', 'π', 'Δ', '∠', '⊥', '∥', '⇒', '⇔', '≈', '≥', '≤', '∈', '²', '³', '°'];
+
+function IconPickerPanel({
+  onPick,
+  onClose,
+}: {
+  onPick: (symbol: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="mt-2 rounded-2xl border border-teal-900/15 bg-white p-3 shadow-lg dark:border-teal-700/60 dark:bg-[#0B1E20]">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-[11px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+          Chèn Icon cảm xúc &amp; Ký hiệu Toán
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+          title="Đóng bảng Icon"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <div className="space-y-2.5">
+        <div>
+          <div className="mb-1 text-[10px] font-bold text-slate-400">Cảm xúc</div>
+          <div className="flex flex-wrap gap-1">
+            {QUICK_EMOJIS.map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                onClick={() => onPick(emoji)}
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-100 bg-slate-50/80 text-base transition hover:scale-110 hover:border-teal-300 hover:bg-teal-50 dark:border-teal-900/40 dark:bg-[#071617] dark:hover:bg-teal-950"
+                title={`Chèn ${emoji}`}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div className="mb-1 text-[10px] font-bold text-slate-400">Ký hiệu Toán học</div>
+          <div className="flex flex-wrap gap-1">
+            {QUICK_MATH_ICONS.map((sym) => (
+              <button
+                key={sym}
+                type="button"
+                onClick={() => onPick(sym)}
+                className="flex h-8 min-w-8 items-center justify-center rounded-xl border border-slate-100 bg-slate-50/80 px-2 font-mono text-sm font-bold text-teal-800 transition hover:scale-105 hover:border-teal-300 hover:bg-teal-50 dark:border-teal-900/40 dark:bg-[#071617] dark:text-teal-200 dark:hover:bg-teal-950"
+                title={`Chèn ${sym}`}
+              >
+                {sym}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function formatRemaining10d(expiresAt: string): string {
   const norm = expiresAt.includes('T') ? expiresAt : expiresAt.replace(' ', 'T') + 'Z';
@@ -88,12 +206,17 @@ export function ForumView({
   const [postContent, setPostContent] = useState('');
   const [postGrade, setPostGrade] = useState<string>('Chung');
   const [postImage, setPostImage] = useState<string | null>(null);
+  const [postAnonymous, setPostAnonymous] = useState(false);
+  const [showPostIconPicker, setShowPostIconPicker] = useState(false);
   const [postBusy, setPostBusy] = useState(false);
   const [postError, setPostError] = useState('');
   const postFileRef = useRef<HTMLInputElement | null>(null);
 
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [commentImages, setCommentImages] = useState<Record<string, string | null>>({});
+  const [commentAnon, setCommentAnon] = useState<Record<string, boolean>>({});
+  const [openCommentIconPostId, setOpenCommentIconPostId] = useState<string | null>(null);
+  const [openReactionPostId, setOpenReactionPostId] = useState<string | null>(null);
   const [commentBusyId, setCommentBusyId] = useState<string | null>(null);
   const [zoomImg, setZoomImg] = useState<string | null>(null);
 
@@ -135,10 +258,12 @@ export function ForumView({
         content: postContent.trim(),
         gradeTag: postGrade,
         imageUrl: postImage,
+        isAnonymous: actor?.role === 'student' ? postAnonymous : false,
       });
       setPosts((prev) => [res.post, ...prev]);
       setPostContent('');
       setPostImage(null);
+      setShowPostIconPicker(false);
     } catch (err: any) {
       setPostError(err.message || 'Đăng bài thất bại.');
     } finally {
@@ -146,15 +271,28 @@ export function ForumView({
     }
   }
 
-  async function handleToggleLike(postId: string) {
+  async function handleReactPost(postId: string, reaction: ForumReactionKey = 'like') {
+    setOpenReactionPostId(null);
     try {
-      const res = await apiRequest<{ ok: true; likedByMe: boolean; likeCount: number }>(
-        `/api/forum/posts/${encodeURIComponent(postId)}/like`,
-        'POST',
-        {}
-      );
+      const res = await apiRequest<{
+        ok: true;
+        likedByMe: boolean;
+        myReaction: ForumReactionKey | null;
+        likeCount: number;
+        reactionCounts: Partial<Record<ForumReactionKey, number>>;
+      }>(`/api/forum/posts/${encodeURIComponent(postId)}/like`, 'POST', { reaction });
       setPosts((prev) =>
-        prev.map((p) => (p.id === postId ? { ...p, likedByMe: res.likedByMe, likeCount: res.likeCount } : p))
+        prev.map((p) =>
+          p.id === postId
+            ? {
+                ...p,
+                likedByMe: res.likedByMe,
+                myReaction: res.myReaction,
+                likeCount: res.likeCount,
+                reactionCounts: res.reactionCounts,
+              }
+            : p
+        )
       );
     } catch {}
   }
@@ -168,15 +306,42 @@ export function ForumView({
       const res = await apiRequest<{ ok: true; comment: ForumComment }>(
         `/api/forum/posts/${encodeURIComponent(postId)}/comments`,
         'POST',
-        { content: text, imageUrl: img }
+        {
+          content: text,
+          imageUrl: img,
+          isAnonymous: actor?.role === 'student' ? Boolean(commentAnon[postId]) : false,
+        }
       );
       setPosts((prev) =>
         prev.map((p) => (p.id === postId ? { ...p, comments: [...p.comments, res.comment] } : p))
       );
       setCommentDrafts((prev) => ({ ...prev, [postId]: '' }));
       setCommentImages((prev) => ({ ...prev, [postId]: null }));
+      if (openCommentIconPostId === postId) setOpenCommentIconPostId(null);
     } catch {}
     setCommentBusyId(null);
+  }
+
+  async function handleLikeComment(postId: string, commentId: string) {
+    try {
+      const res = await apiRequest<{ ok: true; likedByMe: boolean; likeCount: number }>(
+        `/api/forum/comments/${encodeURIComponent(commentId)}/like`,
+        'POST',
+        {}
+      );
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId
+            ? {
+                ...p,
+                comments: p.comments.map((cm) =>
+                  cm.id === commentId ? { ...cm, likedByMe: res.likedByMe, likeCount: res.likeCount } : cm
+                ),
+              }
+            : p
+        )
+      );
+    } catch {}
   }
 
   if (loading) {
@@ -305,20 +470,52 @@ export function ForumView({
         <div className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:p-5 dark:border-teal-300/15">
           <form onSubmit={handleCreatePost} className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
                 <span
                   className={cn(
                     'flex h-8 w-8 items-center justify-center rounded-2xl text-xs font-extrabold text-white shadow-xs',
                     actor?.role === 'admin'
                       ? 'bg-gradient-to-br from-amber-500 to-teal-600'
-                      : 'bg-teal-600'
+                      : postAnonymous
+                        ? 'bg-slate-700'
+                        : 'bg-teal-600'
                   )}
                 >
-                  {actor?.role === 'admin' ? 'GV' : actor?.name.slice(0, 1).toUpperCase()}
+                  {actor?.role === 'admin' ? (
+                    'GV'
+                  ) : postAnonymous ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    actor?.name.slice(0, 1).toUpperCase()
+                  )}
                 </span>
-                <span>{actor?.name}</span>
+                <span>{actor?.role === 'student' && postAnonymous ? 'Học sinh ẩn danh' : actor?.name}</span>
                 {actor?.role === 'admin' && (
                   <Badge className="bg-teal-600 text-[10px] text-white hover:bg-teal-600">Giáo viên</Badge>
+                )}
+                {actor?.role === 'student' && (
+                  <button
+                    type="button"
+                    onClick={() => setPostAnonymous((v) => !v)}
+                    aria-pressed={postAnonymous}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition',
+                      postAnonymous
+                        ? 'bg-slate-800 text-white shadow-xs dark:bg-amber-900/70 dark:text-amber-200'
+                        : 'bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071617] dark:text-slate-300'
+                    )}
+                    title="Chuyển chế độ Hiện tên thật hoặc Đăng ẩn danh với bạn bè"
+                  >
+                    {postAnonymous ? (
+                      <>
+                        <EyeOff className="h-3 w-3" /> Đang ẩn danh
+                      </>
+                    ) : (
+                      <>
+                        <UserCheck className="h-3 w-3" /> Đăng ẩn danh
+                      </>
+                    )}
+                  </button>
                 )}
               </div>
 
@@ -339,6 +536,12 @@ export function ForumView({
                 </select>
               </div>
             </div>
+
+            {actor?.role === 'student' && postAnonymous && (
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3 py-2 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
+                Các bạn cùng lớp sẽ thấy bài dưới tên <strong>Học sinh ẩn danh</strong>. Thầy Tùng vẫn xem được danh tính để hỗ trợ khi cần.
+              </div>
+            )}
 
             <textarea
               rows={3}
@@ -380,7 +583,7 @@ export function ForumView({
             {postError && <div className="text-xs font-semibold text-rose-600">{postError}</div>}
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div>
+              <div className="flex flex-wrap items-center gap-2">
                 <input
                   ref={postFileRef}
                   type="file"
@@ -407,6 +610,15 @@ export function ForumView({
                 >
                   <ImagePlus className="mr-1.5 h-4 w-4" /> Đính kèm ảnh đề bài
                 </Button>
+                <Button
+                  type="button"
+                  variant={showPostIconPicker ? 'secondary' : 'outline'}
+                  size="sm"
+                  className="rounded-xl text-xs font-bold text-slate-700 hover:bg-teal-50 dark:text-slate-200"
+                  onClick={() => setShowPostIconPicker((v) => !v)}
+                >
+                  <SmilePlus className="mr-1.5 h-4 w-4 text-amber-500" /> Chọn Icon
+                </Button>
               </div>
               <Button
                 type="submit"
@@ -418,6 +630,12 @@ export function ForumView({
                 Đăng bài lên Diễn đàn
               </Button>
             </div>
+            {showPostIconPicker && (
+              <IconPickerPanel
+                onPick={(sym) => setPostContent((prev) => `${prev}${sym}`)}
+                onClose={() => setShowPostIconPicker(false)}
+              />
+            )}
           </form>
         </div>
 
@@ -429,7 +647,9 @@ export function ForumView({
         ) : (
           <div className="space-y-4">
             {visiblePosts.map((p) => {
-              const canDeletePost = actor?.role === 'admin' || actor?.id === p.author_id;
+              const canDeletePost = Boolean(p.can_delete ?? (actor?.role === 'admin' || actor?.id === p.author_id));
+              const activeReactionMeta = REACTION_META.find((r) => r.key === p.myReaction) || null;
+              const reactionSummary = REACTION_META.filter((r) => (p.reactionCounts?.[r.key] || 0) > 0);
               return (
                 <article
                   key={p.id}
@@ -443,16 +663,40 @@ export function ForumView({
                           'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xs font-extrabold text-white shadow-xs',
                           p.author_role === 'admin'
                             ? 'bg-gradient-to-br from-amber-500 to-teal-600 ring-2 ring-amber-300/60'
-                            : 'bg-slate-600'
+                            : p.is_anonymous
+                              ? 'bg-slate-700 dark:bg-slate-800'
+                              : 'bg-slate-600'
                         )}
                       >
-                        {p.author_role === 'admin' ? <Crown className="h-4 w-4" /> : p.author_name.slice(0, 1).toUpperCase()}
+                        {p.author_role === 'admin' ? (
+                          <Crown className="h-4 w-4" />
+                        ) : p.is_anonymous ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          p.author_name.slice(0, 1).toUpperCase()
+                        )}
                       </div>
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white">
                           <span>{p.author_name}</span>
                           {p.author_role === 'admin' ? (
                             <Badge className="bg-teal-600 text-[10px] text-white hover:bg-teal-600">Giáo viên</Badge>
+                          ) : p.is_anonymous ? (
+                            <>
+                              <Badge variant="outline" className="border-slate-300 text-[10px] font-bold text-slate-600 dark:border-slate-600 dark:text-slate-300">
+                                Ẩn danh
+                              </Badge>
+                              {p.is_mine && (
+                                <Badge className="bg-teal-50 text-[10px] font-bold text-teal-700 hover:bg-teal-50 dark:bg-teal-950 dark:text-teal-300">
+                                  Bài của em
+                                </Badge>
+                              )}
+                              {p.real_author_hint && (
+                                <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
+                                  GV xem: {p.real_author_hint}
+                                </span>
+                              )}
+                            </>
                           ) : p.author_code ? (
                             <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-slate-800">
                               {p.author_code}
@@ -504,32 +748,91 @@ export function ForumView({
                     />
                   )}
 
-                  {/* Interaction Strip */}
-                  <div className="mt-3.5 flex items-center gap-2 border-y border-slate-100 py-2 dark:border-teal-900/40">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleLike(p.id)}
-                      className={cn(
-                        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition',
-                        p.likedByMe
-                          ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300'
-                          : 'bg-slate-100/80 text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:bg-[#071617] dark:text-slate-300'
+                  {/* Interaction Strip & 5-Reaction Bar */}
+                  <div className="relative mt-3.5 space-y-2 border-y border-slate-100 py-2.5 dark:border-teal-900/40">
+                    {openReactionPostId === p.id && (
+                      <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-teal-900/10 bg-[#F4F8F7] p-1.5 shadow-sm dark:border-teal-700/50 dark:bg-[#071617]">
+                        {REACTION_META.map((rx) => {
+                          const selected = p.myReaction === rx.key;
+                          return (
+                            <button
+                              key={rx.key}
+                              type="button"
+                              onClick={() => handleReactPost(p.id, rx.key)}
+                              className={cn(
+                                'inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold transition hover:scale-105',
+                                selected
+                                  ? rx.activeClass
+                                  : 'bg-white text-slate-700 hover:bg-teal-50 dark:bg-[#0B1E20] dark:text-slate-200'
+                              )}
+                            >
+                              <span>{rx.emoji}</span>
+                              <span>{rx.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleReactPost(p.id, p.myReaction || 'like')}
+                          className={cn(
+                            'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition',
+                            activeReactionMeta
+                              ? activeReactionMeta.activeClass
+                              : 'bg-slate-100/80 text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:bg-[#071617] dark:text-slate-300'
+                          )}
+                        >
+                          <span>{activeReactionMeta ? activeReactionMeta.emoji : '👍'}</span>
+                          <span>
+                            {activeReactionMeta ? activeReactionMeta.label : 'Thích'} ({p.likeCount})
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setOpenReactionPostId((cur) => (cur === p.id ? null : p.id))}
+                          className={cn(
+                            'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition',
+                            openReactionPostId === p.id
+                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                              : 'bg-slate-100/80 text-slate-600 hover:bg-amber-50 hover:text-amber-700 dark:bg-[#071617] dark:text-slate-300'
+                          )}
+                          title="Mở thanh chọn 5 biểu cảm"
+                        >
+                          <SmilePlus className="h-3.5 w-3.5" />
+                          <span>Cảm xúc</span>
+                        </button>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/80 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-[#071617] dark:text-slate-300">
+                          <MessageSquare className="h-3.5 w-3.5 text-teal-600" />
+                          {p.comments.length} bình luận
+                        </span>
+                      </div>
+
+                      {reactionSummary.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1">
+                          {reactionSummary.map((r) => (
+                            <span
+                              key={r.key}
+                              className="inline-flex items-center gap-0.5 rounded-full bg-slate-100/90 px-2 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-[#071617] dark:text-slate-300"
+                              title={r.label}
+                            >
+                              <span>{r.emoji}</span>
+                              <span>{p.reactionCounts?.[r.key]}</span>
+                            </span>
+                          ))}
+                        </div>
                       )}
-                    >
-                      <Heart className={cn('h-3.5 w-3.5', p.likedByMe ? 'fill-rose-500 text-rose-500' : '')} />
-                      Thích ({p.likeCount})
-                    </button>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/80 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-[#071617] dark:text-slate-300">
-                      <MessageSquare className="h-3.5 w-3.5 text-teal-600" />
-                      {p.comments.length} bình luận
-                    </span>
+                    </div>
                   </div>
 
                   {/* Comments Thread */}
                   {p.comments.length > 0 && (
                     <div className="mt-3 space-y-2 border-l-2 border-teal-200/80 pl-3 dark:border-teal-800/70">
                       {p.comments.map((cm) => {
-                        const canDelCm = actor?.role === 'admin' || actor?.id === cm.author_id;
+                        const canDelCm = Boolean(cm.can_delete ?? (actor?.role === 'admin' || actor?.id === cm.author_id));
                         return (
                           <div
                             key={cm.id}
@@ -540,18 +843,48 @@ export function ForumView({
                                 : 'bg-[#F4F8F7] dark:bg-[#071617]'
                             )}
                           >
-                            <div className="flex items-center justify-between gap-2 text-xs">
-                              <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-white">
                                 <span>{cm.author_name}</span>
                                 {cm.author_role === 'admin' ? (
                                   <Badge className="bg-teal-600 text-[10px] text-white hover:bg-teal-600">Giáo viên</Badge>
+                                ) : cm.is_anonymous ? (
+                                  <>
+                                    <Badge variant="outline" className="border-slate-300 text-[10px] font-semibold text-slate-500 dark:border-slate-600">
+                                      Ẩn danh
+                                    </Badge>
+                                    {cm.is_mine && (
+                                      <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                                        Của em
+                                      </span>
+                                    )}
+                                    {cm.real_author_hint && (
+                                      <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-normal text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                                        GV xem: {cm.real_author_hint}
+                                      </span>
+                                    )}
+                                  </>
                                 ) : cm.author_code ? (
                                   <span className="font-mono text-[10px] font-normal text-slate-400">
                                     {cm.author_code}
                                   </span>
                                 ) : null}
                               </div>
-                              <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                              <div className="flex items-center gap-2 text-[11px] text-slate-400">
+                                <button
+                                  type="button"
+                                  onClick={() => handleLikeComment(p.id, cm.id)}
+                                  className={cn(
+                                    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold transition',
+                                    cm.likedByMe
+                                      ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300'
+                                      : 'text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400'
+                                  )}
+                                  title="Thả tim bình luận"
+                                >
+                                  <Heart className={cn('h-3 w-3', cm.likedByMe ? 'fill-rose-500 text-rose-500' : '')} />
+                                  <span>{(cm.likeCount || 0) > 0 ? cm.likeCount : 'Thả tim'}</span>
+                                </button>
                                 <span>{(cm.created_at || '').slice(0, 16).replace('T', ' ')}</span>
                                 {canDelCm && (
                                   <button
@@ -609,9 +942,9 @@ export function ForumView({
                         </button>
                       </div>
                     )}
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
                       <label
-                        className="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-[#F4F8F7] px-3 text-teal-700 hover:bg-teal-50 dark:border-teal-900/50 dark:bg-[#071617] dark:text-teal-300"
+                        className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-[#F4F8F7] px-2.5 text-teal-700 hover:bg-teal-50 dark:border-teal-900/50 dark:bg-[#071617] dark:text-teal-300"
                         title="Đính kèm ảnh lời giải"
                       >
                         <ImagePlus className="h-4 w-4" />
@@ -630,9 +963,39 @@ export function ForumView({
                           }}
                         />
                       </label>
+                      <button
+                        type="button"
+                        onClick={() => setOpenCommentIconPostId((cur) => (cur === p.id ? null : p.id))}
+                        className={cn(
+                          'inline-flex h-10 shrink-0 items-center justify-center rounded-xl border px-2.5 transition',
+                          openCommentIconPostId === p.id
+                            ? 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                            : 'border-slate-200 bg-[#F4F8F7] text-amber-600 hover:bg-amber-50 dark:border-teal-900/50 dark:bg-[#071617] dark:text-amber-400'
+                        )}
+                        title="Chèn Icon vào bình luận"
+                      >
+                        <SmilePlus className="h-4 w-4" />
+                      </button>
+                      {actor?.role === 'student' && (
+                        <button
+                          type="button"
+                          onClick={() => setCommentAnon((prev) => ({ ...prev, [p.id]: !prev[p.id] }))}
+                          aria-pressed={Boolean(commentAnon[p.id])}
+                          className={cn(
+                            'inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold transition',
+                            commentAnon[p.id]
+                              ? 'border-slate-700 bg-slate-800 text-white dark:border-amber-700 dark:bg-amber-900/70 dark:text-amber-200'
+                              : 'border-slate-200 bg-[#F4F8F7] text-slate-600 hover:bg-slate-100 dark:border-teal-900/50 dark:bg-[#071617] dark:text-slate-300'
+                          )}
+                          title="Bình luận ẩn danh"
+                        >
+                          <EyeOff className="h-3.5 w-3.5" />
+                          <span className="hidden sm:inline">{commentAnon[p.id] ? 'Ẩn danh' : 'Tên thật'}</span>
+                        </button>
+                      )}
                       <Input
-                        className="h-10 rounded-xl bg-[#F4F8F7] text-sm dark:bg-[#071617]"
-                        placeholder="Viết lời giải hoặc bình luận..."
+                        className="h-10 min-w-[140px] flex-1 rounded-xl bg-[#F4F8F7] text-sm dark:bg-[#071617]"
+                        placeholder={commentAnon[p.id] ? 'Viết bình luận ẩn danh...' : 'Viết lời giải hoặc bình luận...'}
                         value={commentDrafts[p.id] || ''}
                         onChange={(e) => setCommentDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))}
                         onKeyDown={(e) => {
@@ -651,6 +1014,14 @@ export function ForumView({
                         <Send className="h-3.5 w-3.5" />
                       </Button>
                     </div>
+                    {openCommentIconPostId === p.id && (
+                      <IconPickerPanel
+                        onPick={(sym) =>
+                          setCommentDrafts((prev) => ({ ...prev, [p.id]: `${prev[p.id] || ''}${sym}` }))
+                        }
+                        onClose={() => setOpenCommentIconPostId(null)}
+                      />
+                    )}
                   </div>
                 </article>
               );

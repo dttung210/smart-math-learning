@@ -44,7 +44,7 @@ async function main() {
   d1ExecLocal(`
     DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions;
     DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards;
-    DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts;
+    DELETE FROM forum_comment_likes; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts;
     DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users;
     DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;
     INSERT INTO courses (id, title, sort_order, status) VALUES ('CRS_T1', 'Toán 9 (Test)', 1, 'published'), ('CRS_T2', 'Toán 12 (Chưa cấp)', 2, 'published');
@@ -112,6 +112,7 @@ async function main() {
     const consoleErrors = [];
     page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
     page.on('pageerror', (err) => { consoleErrors.push('PAGEERROR: ' + err.message); });
+    page.on('dialog', (d) => d.accept());
 
     await page.goto(BASE_URL, { waitUntil: 'networkidle' });
     await page.click('button:has-text("Đăng nhập Học sinh")');
@@ -172,13 +173,43 @@ async function main() {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert(!overflow, 'Mobile horizontal overflow detected');
 
-    // Verify Forum works end-to-end for logged-in student
+    // Verify Forum works end-to-end for logged-in student (normal, reactions, icon picker, comment like, anonymous)
     await page.click('nav button:has-text("Diễn đàn")');
     await page.waitForSelector('text=Diễn đàn Hỏi bài & Giải đáp');
-    await page.fill('textarea[placeholder*="Em đang thắc mắc bài nào"]', 'Câu hỏi kiểm thử diễn đàn tự xóa 10 ngày');
+    await page.fill('textarea[placeholder*="Em đang thắc mắc bài nào"]', 'Câu hỏi kiểm thử diễn đàn tự xóa 10 ngày ');
+    await page.click('button:has-text("Chọn Icon")');
+    await page.click('button[title="Chèn √"]');
     await page.click('button:has-text("Đăng bài lên Diễn đàn")');
-    await page.waitForSelector('text=Câu hỏi kiểm thử diễn đàn tự xóa 10 ngày');
+    await page.waitForSelector('text=Câu hỏi kiểm thử diễn đàn tự xóa 10 ngày √');
+
+    // 5-Reaction bar on post + Comment + Comment heart
+    await page.click('button[title="Mở thanh chọn 5 biểu cảm"]');
+    await page.click('button:has-text("Yêu thích")');
+    await page.waitForSelector('button:has-text("Yêu thích (1)")');
+    await page.fill('input[placeholder*="Viết lời giải hoặc bình luận"]', 'Gợi ý giải nhanh');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('text=Gợi ý giải nhanh');
+    await page.click('button[title="Thả tim bình luận"]');
+    await page.waitForSelector('button[title="Thả tim bình luận"]:has-text("1")');
     await page.click('button[title="Xóa bài đăng"]');
+    await page.waitForSelector('text=Câu hỏi kiểm thử diễn đàn tự xóa 10 ngày √', { state: 'detached' });
+
+    // Anonymous post & server masking verification
+    await page.click('button[title*="Hiện tên thật hoặc Đăng ẩn danh"]');
+    await page.waitForSelector('button:has-text("Đang ẩn danh")');
+    await page.fill('textarea[placeholder*="Em đang thắc mắc bài nào"]', 'Câu hỏi ẩn danh bí mật');
+    await page.click('button:has-text("Đăng bài lên Diễn đàn")');
+    await page.waitForSelector('article:has-text("Câu hỏi ẩn danh bí mật"):has-text("Học sinh ẩn danh")');
+    const anonPayload = await page.evaluate(async () => {
+      const r = await fetch('/api/forum/posts');
+      return r.json();
+    });
+    const anonPost = (anonPayload.posts || []).find((x) => x.content === 'Câu hỏi ẩn danh bí mật');
+    if (!anonPost || !anonPost.is_anonymous || anonPost.author_id !== 'self' || anonPost.author_code !== null || anonPost.real_author_hint !== null || !anonPost.is_mine || !anonPost.can_delete) {
+      throw new Error(`Anonymous forum masking check failed: ${JSON.stringify(anonPost)}`);
+    }
+    await page.click('button[title="Xóa bài đăng"]');
+    await page.waitForSelector('text=Câu hỏi ẩn danh bí mật', { state: 'detached' });
 
     // Verify dedicated VioEdu Game module (/game): 1st-attempt XP, 2nd-attempt 0 XP replay, leaderboard & fail-closed admin check
     const adminGameUnauth = await page.evaluate(() => fetch('/api/admin/game/overview').then((r) => r.status));
@@ -246,6 +277,7 @@ async function main() {
       mobileNoOverflow: !overflow,
       sessionRevokedOnLogout: afterLogout === 401,
       vioEduGameTested: true,
+      forumUpgradeTested: true,
       consoleErrorsCount: consoleErrors.length,
     }, null, 2));
     await ctx.close();
@@ -253,7 +285,7 @@ async function main() {
     await browser.close();
     server.kill();
     // Clean synthetic data from local D1
-    d1ExecLocal('DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions; DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
+    d1ExecLocal('DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions; DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards; DELETE FROM forum_comment_likes; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
     if (hadDevVars && prevDevVars !== null) fs.writeFileSync(DEV_VARS_PATH, prevDevVars);
     else if (fs.existsSync(DEV_VARS_PATH)) fs.unlinkSync(DEV_VARS_PATH);
   }

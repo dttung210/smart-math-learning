@@ -1,6 +1,6 @@
 # Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-Cập nhật lần cuối: 2026-12-03
+Cập nhật lần cuối: 2026-12-18
 
 - [x] Sao lưu dự án cũ vào `.local/backup_v4_github_only/` và cài đặt `katex`, `@types/katex`, `motion`.
 - [x] Kiểm tra Cloudflare Free (`wrangler whoami`, `wrangler d1 list`) và tái sử dụng D1 `smart-math-learning-dev` (`6b210c81-0c35-4554-b471-427fbde0c4a8`).
@@ -39,3 +39,8 @@ Cập nhật lần cuối: 2026-12-03
   - Loại bỏ các chế độ phụ rời rạc trên giao diện `/game` (Tốc độ 60s, Đấu trí Lý thuyết riêng, Kho câu sai, Huy hiệu), tập trung 100% vào **1 trò chơi duy nhất — Chinh phục Chặng Đấu trường Toán học (Kiểu 1)**.
   - Giữ gọn đúng 3 tab (`Bản đồ Chặng`, `Bảng Xếp Hạng`, `Đổi Khung Avatar`), phân nhóm Học kỳ I/II theo Chương I–X, 1 nút chơi chính mỗi chặng (`Chinh phục ngay • Tính XP` / `Chơi lại luyện tập (0 XP)`), và lọc Xếp hạng theo Khối lớp.
   - Kiểm thử `npm run check` (`5/5` unit test + `vite build` 4.97s) và `e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`); triển khai production Version ID `fab7da3f-5acb-484b-a8e9-3be348a61310`.
+- [x] Cập nhật 2026-12-18 (**Forum Upgrade v6.3 — Đăng Ẩn Danh, Thanh 5 Biểu Cảm & Bảng Chọn Icon**):
+  - Tạo & áp dụng migration `0016_forum_anon_reactions.sql` lên D1 `--local` & `--remote` (`is_anonymous`, `reaction`, bảng `forum_comment_likes`).
+  - Nâng cấp backend (`web/worker/index.mjs`): hàm `maskForumAuthor(row, viewer)` ẩn danh tính học sinh khỏi bạn bè cùng lớp khi bật ẩn danh (`author_id: 'anon'` / `'self'`, `author_code: null`), giữ `can_delete` cho chủ bài viết/giáo viên và `real_author_hint` chỉ hiển thị riêng cho giáo viên (`admin`), cùng API phản ứng 5 biểu cảm bài viết (`like`, `love`, `insight`, `clap`, `fire`) và thả tim bình luận (`/api/forum/comments/:id/like`).
+  - Nâng cấp `web/src/components/ForumView.tsx`: công tắc **Hiện tên thật / Đăng ẩn danh** cho bài đăng & bình luận, **Bảng chọn nhanh Icon cảm xúc & ký hiệu Toán học** (`√, π, Δ, ∠, ⊥, ∥, ⇒, ⇔, ≈, ≥, ≤, ∈, ², ³, °`), **Thanh 5 biểu cảm** bài viết và nút **Thả tim bình luận**.
+  - Kiểm thử `npm run check` (`5/5` unit test + `vite build` `4.92s`), `e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, `forumUpgradeTested: true`, `mobileNoOverflow: true`) và triển khai production lên `https://toan.thaytung.workers.dev` (Version ID `cd78525c-b650-445e-b056-dc7151a9904c`).
