@@ -122,6 +122,76 @@ export interface FlashcardScore {
   attempts: number;
 }
 
+export interface ArenaAttempt {
+  id: string;
+  user_id?: string;
+  course_id: string;
+  chapter_id: string;
+  score: number;
+  correct_count: number;
+  total_count: number;
+  time_ms: number;
+  xp_earned: number;
+  join_order: number;
+  created_at: string;
+}
+
+export interface ArenaOverallEntry {
+  rank: number;
+  user_id: string;
+  code: string;
+  full_name: string;
+  total_xp: number;
+  chapters_done: number;
+  total_score: number;
+  first_joined_at: string | null;
+  isMe?: boolean;
+}
+
+export interface ArenaChapterEntry {
+  rank: number;
+  user_id: string;
+  code: string;
+  full_name: string;
+  score: number;
+  correct_count: number;
+  total_count: number;
+  time_ms: number;
+  xp_earned: number;
+  join_order: number;
+  created_at: string;
+  isMe?: boolean;
+}
+
+export interface ArenaChapterInfo {
+  id: string;
+  course_id: string;
+  course_title: string;
+  title: string;
+  flashcard_count: number;
+}
+
+export function getArenaRank(xp: number) {
+  const tiers = [
+    { min: 0, title: 'Tân binh Toán học', icon: '🌱', color: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200' },
+    { min: 100, title: 'Học giả Chăm chỉ', icon: '📘', color: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200' },
+    { min: 300, title: 'Kiện tướng Lý thuyết', icon: '⚡', color: 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-200' },
+    { min: 600, title: 'Cao thủ Công thức', icon: '🏆', color: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' },
+    { min: 1000, title: 'Thần đồng Toán học', icon: '👑', color: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200' },
+  ];
+  let idx = 0;
+  for (let i = tiers.length - 1; i >= 0; i--) {
+    if (xp >= tiers[i].min) {
+      idx = i;
+      break;
+    }
+  }
+  const cur = tiers[idx];
+  const next = idx + 1 < tiers.length ? tiers[idx + 1] : null;
+  const pct = next ? Math.min(100, Math.round(((xp - cur.min) / (next.min - cur.min)) * 100)) : 100;
+  return { ...cur, nextTitle: next?.title || null, nextMin: next?.min || null, progressPct: pct };
+}
+
 export interface AdminDashboardData {
   ok: true;
   ownerEmail: string;

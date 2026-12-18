@@ -531,6 +531,197 @@ app.post('/api/student/flashcards/score', async (c) => {
   });
 });
 
+// ================= ARENA XP & 1ST-ATTEMPT LEADERBOARD =================
+
+app.get('/api/student/arena', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const filterCourseId = String(c.req.query('courseId') || '').trim();
+  const filterChapterId = String(c.req.query('chapterId') || '').trim();
+
+  const enrollRows = await db
+    .prepare("SELECT course_id, expires_at FROM enrollments WHERE user_id = ? AND status = 'active'")
+    .bind(auth.user.id)
+    .all();
+  const allowedIds = new Set(
+    (enrollRows.results || []).filter((e) => !isExpiredDate(e.expires_at)).map((e) => e.course_id)
+  );
+
+  const [chaptersRes, myAttemptsRes, overallRes] = await db.batch([
+    db.prepare(
+      `SELECT ch.id, ch.course_id, ch.title, cr.title AS course_title, COUNT(cf.id) AS flashcard_count
+       FROM chapters ch
+       JOIN courses cr ON ch.course_id = cr.id
+       JOIN chapter_flashcards cf ON cf.chapter_id = ch.id
+       WHERE ch.status = 'published' AND cr.status = 'published'
+       GROUP BY ch.id
+       HAVING flashcard_count > 0
+       ORDER BY cr.sort_order, ch.sort_order`
+    ),
+    db
+      .prepare('SELECT id, course_id, chapter_id, score, correct_count, total_count, time_ms, xp_earned, join_order, created_at FROM chapter_arena_attempts WHERE user_id = ?')
+      .bind(auth.user.id),
+    db.prepare(
+      `SELECT u.id AS user_id, u.code, u.full_name,
+              COALESCE(SUM(a.xp_earned), 0) AS total_xp,
+              COUNT(a.id) AS chapters_done,
+              COALESCE(SUM(a.score), 0) AS total_score,
+              MIN(a.created_at) AS first_joined_at
+       FROM users u
+       LEFT JOIN chapter_arena_attempts a ON a.user_id = u.id ${filterCourseId ? 'AND a.course_id = ?' : ''}
+       WHERE u.role = 'student' AND u.status = 'active'
+       GROUP BY u.id
+       ORDER BY total_xp DESC, chapters_done DESC, total_score DESC,
+                CASE WHEN first_joined_at IS NULL THEN 1 ELSE 0 END ASC,
+                first_joined_at ASC, u.code ASC
+       LIMIT 60`
+    ).bind(...(filterCourseId ? [filterCourseId] : [])),
+  ]);
+
+  const availableChapters = (chaptersRes.results || []).filter((ch) => allowedIds.has(ch.course_id));
+  const targetChapterId =
+    filterChapterId || (availableChapters.length > 0 ? availableChapters[0].id : '');
+
+  let chapterLeaderboard = [];
+  if (targetChapterId) {
+    const chRankRes = await db
+      .prepare(
+        `SELECT a.user_id, u.code, u.full_name, a.score, a.correct_count, a.total_count, a.time_ms, a.xp_earned, a.join_order, a.created_at
+         FROM chapter_arena_attempts a
+         JOIN users u ON a.user_id = u.id
+         WHERE a.chapter_id = ? AND u.status <> 'deleted'
+         ORDER BY a.score DESC, a.time_ms ASC, a.join_order ASC
+         LIMIT 50`
+      )
+      .bind(targetChapterId)
+      .all();
+    chapterLeaderboard = (chRankRes.results || []).map((r, i) => ({
+      ...r,
+      rank: i + 1,
+      isMe: r.user_id === auth.user.id,
+    }));
+  }
+
+  const overallLeaderboard = (overallRes.results || []).map((r, i) => ({
+    rank: i + 1,
+    user_id: r.user_id,
+    code: r.code,
+    full_name: r.full_name,
+    total_xp: Number(r.total_xp || 0),
+    chapters_done: Number(r.chapters_done || 0),
+    total_score: Number(r.total_score || 0),
+    first_joined_at: r.first_joined_at || null,
+    isMe: r.user_id === auth.user.id,
+  }));
+
+  return jsonRes(c, {
+    ok: true,
+    availableChapters,
+    selectedChapterId: targetChapterId,
+    myAttempts: myAttemptsRes.results || [],
+    overallLeaderboard,
+    chapterLeaderboard,
+  });
+});
+
+app.post('/api/student/arena/submit', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const body = await c.req.json();
+  const chapterId = String(body.chapterId || '').trim();
+  const correctCount = Math.round(Number(body.correctCount));
+  const totalCount = Math.round(Number(body.totalCount));
+  const timeMs = Math.round(Number(body.timeMs));
+
+  if (
+    !chapterId ||
+    !Number.isFinite(totalCount) ||
+    totalCount < 1 ||
+    totalCount > 20 ||
+    !Number.isFinite(correctCount) ||
+    correctCount < 0 ||
+    correctCount > totalCount ||
+    !Number.isFinite(timeMs) ||
+    timeMs < 1000 ||
+    timeMs > 3600000
+  ) {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu bài đánh giá không hợp lệ.' }, 400);
+  }
+
+  // Verify chapter & student enrollment
+  const chRow = await db.prepare('SELECT id, course_id FROM chapters WHERE id = ?').bind(chapterId).first();
+  if (!chRow) return jsonRes(c, { ok: false, error: 'Không tìm thấy Chương.' }, 404);
+  const enr = await db
+    .prepare("SELECT expires_at FROM enrollments WHERE user_id = ? AND course_id = ? AND status = 'active'")
+    .bind(auth.user.id, chRow.course_id)
+    .first();
+  if (!enr || isExpiredDate(enr.expires_at)) {
+    return jsonRes(c, { ok: false, error: 'Bạn chưa được cấp quyền khóa học này.' }, 403);
+  }
+
+  const practiceScore = Math.round((correctCount / totalCount) * 100);
+
+  // CRITICAL: Only the VERY FIRST attempt counts toward XP and ranking!
+  const existing = await db
+    .prepare('SELECT id, course_id, chapter_id, score, correct_count, total_count, time_ms, xp_earned, join_order, created_at FROM chapter_arena_attempts WHERE user_id = ? AND chapter_id = ?')
+    .bind(auth.user.id, chapterId)
+    .first();
+
+  if (existing) {
+    return jsonRes(c, {
+      ok: true,
+      isPracticeReplay: true,
+      practiceScore,
+      practiceCorrect: correctCount,
+      practiceTotal: totalCount,
+      practiceTimeMs: timeMs,
+      officialAttempt: existing,
+    });
+  }
+
+  const speedBonus =
+    practiceScore >= 80 && timeMs <= 60000 ? 20 : practiceScore >= 60 && timeMs <= 120000 ? 10 : 0;
+  const xpEarned = practiceScore + speedBonus;
+
+  const orderRow = await db
+    .prepare('SELECT COALESCE(MAX(join_order), 0) AS mx FROM chapter_arena_attempts WHERE chapter_id = ?')
+    .bind(chapterId)
+    .first();
+  const joinOrder = Number(orderRow?.mx || 0) + 1;
+  const id = makeId('ARN');
+  const createdAt = new Date().toISOString();
+
+  await db
+    .prepare(
+      'INSERT INTO chapter_arena_attempts (id, user_id, course_id, chapter_id, score, correct_count, total_count, time_ms, xp_earned, join_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    )
+    .bind(id, auth.user.id, chRow.course_id, chapterId, practiceScore, correctCount, totalCount, timeMs, xpEarned, joinOrder)
+    .run();
+
+  return jsonRes(c, {
+    ok: true,
+    isPracticeReplay: false,
+    practiceScore,
+    practiceCorrect: correctCount,
+    practiceTotal: totalCount,
+    practiceTimeMs: timeMs,
+    officialAttempt: {
+      id,
+      course_id: chRow.course_id,
+      chapter_id: chapterId,
+      score: practiceScore,
+      correct_count: correctCount,
+      total_count: totalCount,
+      time_ms: timeMs,
+      xp_earned: xpEarned,
+      join_order: joinOrder,
+      created_at: createdAt,
+    },
+  });
+});
+
 app.post('/api/student/progress', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
@@ -1279,6 +1470,63 @@ app.post('/api/admin/flashcards/delete', async (c) => {
   if (!id) return jsonRes(c, { ok: false, error: 'Thiếu ID thẻ lật.' }, 400);
   await db.prepare('DELETE FROM chapter_flashcards WHERE id = ?').bind(String(id)).run();
   await audit(db, sub, 'admin', 'DELETE_FLASHCARD', String(id));
+  return jsonRes(c, { ok: true });
+});
+
+app.get('/api/admin/arena', async (c) => {
+  const db = c.env.DB;
+  const filterChapterId = String(c.req.query('chapterId') || '').trim();
+  const [overallRes, attemptsRes] = await db.batch([
+    db.prepare(
+      `SELECT u.id AS user_id, u.code, u.full_name,
+              COALESCE(SUM(a.xp_earned), 0) AS total_xp,
+              COUNT(a.id) AS chapters_done,
+              COALESCE(SUM(a.score), 0) AS total_score,
+              MIN(a.created_at) AS first_joined_at
+       FROM users u
+       LEFT JOIN chapter_arena_attempts a ON a.user_id = u.id
+       WHERE u.role = 'student' AND u.status <> 'deleted'
+       GROUP BY u.id
+       ORDER BY total_xp DESC, chapters_done DESC, total_score DESC, u.code ASC
+       LIMIT 100`
+    ),
+    db
+      .prepare(
+        `SELECT a.id, a.user_id, u.code, u.full_name, a.chapter_id, ch.title AS chapter_title, cr.title AS course_title,
+                a.score, a.correct_count, a.total_count, a.time_ms, a.xp_earned, a.join_order, a.created_at
+         FROM chapter_arena_attempts a
+         JOIN users u ON a.user_id = u.id
+         JOIN chapters ch ON a.chapter_id = ch.id
+         JOIN courses cr ON a.course_id = cr.id
+         ${filterChapterId ? 'WHERE a.chapter_id = ?' : ''}
+         ORDER BY ${filterChapterId ? 'a.score DESC, a.time_ms ASC, a.join_order ASC' : 'a.created_at DESC'}
+         LIMIT 100`
+      )
+      .bind(...(filterChapterId ? [filterChapterId] : [])),
+  ]);
+
+  return jsonRes(c, {
+    ok: true,
+    overallLeaderboard: (overallRes.results || []).map((r, i) => ({
+      ...r,
+      rank: i + 1,
+      total_xp: Number(r.total_xp || 0),
+      chapters_done: Number(r.chapters_done || 0),
+    })),
+    attempts: attemptsRes.results || [],
+  });
+});
+
+app.post('/api/admin/arena/reset-attempt', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { userId, chapterId } = await c.req.json();
+  if (!userId || !chapterId) return jsonRes(c, { ok: false, error: 'Thiếu thông tin.' }, 400);
+  await db
+    .prepare('DELETE FROM chapter_arena_attempts WHERE user_id = ? AND chapter_id = ?')
+    .bind(String(userId), String(chapterId))
+    .run();
+  await audit(db, sub, 'admin', 'RESET_ARENA_ATTEMPT', `${userId}:${chapterId}`);
   return jsonRes(c, { ok: true });
 });
 

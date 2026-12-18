@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Circle,
   Clock,
+  Crown,
   Download,
   ExternalLink,
   Eye,
@@ -52,6 +53,7 @@ import {
   VideoComment,
 } from '@/lib/api';
 import { FlashcardMatchModal, formatTimeMs } from '@/components/FlashcardMatchModal';
+import { ArenaModal } from '@/components/ArenaModal';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -142,6 +144,8 @@ export function StudentPortal() {
   const [flashcards, setFlashcards] = useState<ChapterFlashcard[]>([]);
   const [flashcardScores, setFlashcardScores] = useState<FlashcardScore[]>([]);
   const [gameChapter, setGameChapter] = useState<{ id: string; title: string } | null>(null);
+  const [arenaOpen, setArenaOpen] = useState(false);
+  const [arenaChapterId, setArenaChapterId] = useState<string | undefined>(undefined);
   const [activeInfographicIdx, setActiveInfographicIdx] = useState(0);
   const [zoomInfographic, setZoomInfographic] = useState<LessonInfographic | null>(null);
   const [zoomPct, setZoomPct] = useState(100);
@@ -677,6 +681,16 @@ export function StudentPortal() {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
+              className="bg-gradient-to-r from-amber-500 to-orange-500 font-semibold text-white shadow-xs hover:from-amber-600 hover:to-orange-600"
+              onClick={() => {
+                setArenaChapterId(currentVideo?.chapter_id);
+                setArenaOpen(true);
+              }}
+            >
+              <Crown className="mr-1.5 h-4 w-4" /> Bảng Xếp Hạng &amp; Điểm XP
+            </Button>
+            <Button
+              size="sm"
               className="bg-amber-500 font-semibold text-white hover:bg-amber-600"
               onClick={() => {
                 setQaOpen(true);
@@ -1061,14 +1075,27 @@ export function StudentPortal() {
                   </Button>
                 )}
                 {flashcards.some((fc) => fc.chapter_id === currentVideo.chapter_id) && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8 border-teal-200 bg-teal-50/70 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200"
-                    onClick={() => setGameChapter({ id: currentVideo.chapter_id, title: currentVideo.chapter_title })}
-                  >
-                    <Sparkles className="mr-1 h-3.5 w-3.5 text-amber-500" /> Ôn tập &amp; Trò chơi Chương
-                  </Button>
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 border-teal-200 bg-teal-50/70 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200"
+                      onClick={() => setGameChapter({ id: currentVideo.chapter_id, title: currentVideo.chapter_title })}
+                    >
+                      <Sparkles className="mr-1 h-3.5 w-3.5 text-amber-500" /> Ôn tập &amp; Trò chơi Chương
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 border-amber-300 bg-amber-50/80 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200"
+                      onClick={() => {
+                        setArenaChapterId(currentVideo.chapter_id);
+                        setArenaOpen(true);
+                      }}
+                    >
+                      <Crown className="mr-1 h-3.5 w-3.5 text-amber-500" /> Bài Tính Điểm XP
+                    </Button>
+                  </>
                 )}
                 <a
                   href={externalVideoUrl}
@@ -1889,6 +1916,14 @@ export function StudentPortal() {
           )}
         </button>
       </div>
+
+      {/* CHAPTER ARENA XP & LEADERBOARD */}
+      <ArenaModal
+        open={arenaOpen}
+        onOpenChange={setArenaOpen}
+        initialChapterId={arenaChapterId}
+        allFlashcards={flashcards}
+      />
 
       {/* CHAPTER MEMORY MATCH FLASHCARD GAME */}
       <FlashcardMatchModal

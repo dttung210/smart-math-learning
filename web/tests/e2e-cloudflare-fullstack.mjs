@@ -140,6 +140,23 @@ async function main() {
     await page.waitForSelector('text=Chạm để kiểm tra đáp án trong não');
     await page.keyboard.press('Escape');
 
+    // Verify Arena 1st-attempt-only XP + Practice Replay rule & Leaderboard
+    await page.click('button:has-text("Bảng Xếp Hạng & Điểm XP")');
+    await page.waitForSelector('text=Đấu trường Lý thuyết • Điểm XP & Bảng Xếp Hạng');
+    await page.click('button:has-text("Bài Tổng hợp Chương (Tính XP)")');
+    await page.click('button:has-text("Bắt đầu làm Bài Tổng Hợp Tính Điểm")');
+    await page.click('button:has-text("ĐÚNG") >> nth=0');
+    await page.click('button:has-text("ĐÚNG") >> nth=0');
+    await page.waitForSelector('text=Đã chốt điểm chính thức Lần 1!');
+    // Replay 2nd time -> must NOT award XP again
+    await page.click('button:has-text("Giải lại bài Chương này")');
+    await page.click('button:has-text("ĐÚNG") >> nth=0');
+    await page.click('button:has-text("ĐÚNG") >> nth=0');
+    await page.waitForSelector('text=Chế độ Thi lại ôn tập (Không tính thêm XP)');
+    await page.click('button:has-text("Xem Bảng Xếp Hạng của em")');
+    await page.waitForSelector('text=Học Sinh Test 1');
+    await page.keyboard.press('Escape');
+
     const storage = await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }));
     assert(storage.local.length === 0 && storage.session.length === 0, 'Tokens must not be in WebStorage');
 
@@ -180,7 +197,7 @@ async function main() {
     await browser.close();
     server.kill();
     // Clean synthetic data from local D1
-    d1ExecLocal('DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
+    d1ExecLocal('DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
     if (hadDevVars && prevDevVars !== null) fs.writeFileSync(DEV_VARS_PATH, prevDevVars);
     else if (fs.existsSync(DEV_VARS_PATH)) fs.unlinkSync(DEV_VARS_PATH);
   }

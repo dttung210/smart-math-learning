@@ -32,6 +32,7 @@ import {
   Send,
   ShieldCheck,
   Trash2,
+  Trophy,
   Upload,
   Users,
   Video,
@@ -43,8 +44,10 @@ import {
   AdminDashboardData,
   AdminNode,
   apiRequest,
+  ArenaOverallEntry,
   compressImageToDataUrl,
   formatRemaining48h,
+  getArenaRank,
   IssuedCredential,
   StudentRecord,
   VideoComment,
@@ -119,7 +122,9 @@ export function AdminDashboard() {
   const [selTopic, setSelTopic] = useState('');
   const [videoQuery, setVideoQuery] = useState('');
   const [showTreeManager, setShowTreeManager] = useState(false);
-  const [activeSection, setActiveSection] = useState<'content' | 'qa' | 'students' | 'backups' | 'system'>('content');
+  const [activeSection, setActiveSection] = useState<'content' | 'qa' | 'students' | 'arena' | 'backups' | 'system'>('content');
+  const [arenaData, setArenaData] = useState<{ overallLeaderboard: ArenaOverallEntry[]; attempts: any[] } | null>(null);
+  const [arenaChapterFilter, setArenaChapterFilter] = useState('');
 
   // Custom Course modal (+ Thêm lớp)
   const [customCourseModal, setCustomCourseModal] = useState<{
@@ -1194,6 +1199,7 @@ export function AdminDashboard() {
                 { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length },
                 { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
                 { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length },
+                { id: 'arena', label: 'Đấu trường XP', icon: Trophy },
                 { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup },
                 { id: 'system', label: 'Hệ thống', icon: ShieldCheck },
               ] as const
@@ -1205,7 +1211,15 @@ export function AdminDashboard() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveSection(item.id)}
+                  onClick={() => {
+                    setActiveSection(item.id);
+                    if (item.id === 'arena') {
+                      apiRequest<{ ok: true; overallLeaderboard: ArenaOverallEntry[]; attempts: any[] }>(
+                        `/api/admin/arena${arenaChapterFilter ? `?chapterId=${encodeURIComponent(arenaChapterFilter)}` : ''}`,
+                        'GET'
+                      ).then(setArenaData).catch(() => {});
+                    }
+                  }}
                   className={cn(
                     'flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-all sm:text-sm',
                     isAct
@@ -2406,6 +2420,139 @@ export function AdminDashboard() {
               </Table>
             </CardContent>
           </Card>
+          </div>
+        )}
+
+        {/* SECTION 2.5: ĐẤU TRƯỜNG XP & XẾP HẠNG */}
+        {activeSection === 'arena' && (
+          <div className="space-y-4">
+            <Card>
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Trophy className="h-4 w-4 text-amber-500" /> Bảng Xếp Hạng Tổng XP Toàn Lớp
+                </CardTitle>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    apiRequest<{ ok: true; overallLeaderboard: ArenaOverallEntry[]; attempts: any[] }>(
+                      `/api/admin/arena${arenaChapterFilter ? `?chapterId=${encodeURIComponent(arenaChapterFilter)}` : ''}`,
+                      'GET'
+                    ).then(setArenaData)
+                  }
+                >
+                  <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Làm mới
+                </Button>
+              </CardHeader>
+              <CardContent className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Hạng</TableHead>
+                      <TableHead>Học sinh</TableHead>
+                      <TableHead>Danh hiệu</TableHead>
+                      <TableHead>Số Chương đã chốt</TableHead>
+                      <TableHead className="text-right">Tổng XP</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {(arenaData?.overallLeaderboard || []).map((row) => {
+                      const rk = getArenaRank(row.total_xp);
+                      return (
+                        <TableRow key={row.user_id}>
+                          <TableCell className="font-bold">#{row.rank}</TableCell>
+                          <TableCell>
+                            <span className="font-semibold">{row.full_name}</span>{' '}
+                            <span className="font-mono text-xs text-slate-400">({row.code})</span>
+                          </TableCell>
+                          <TableCell>
+                            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${rk.color}`}>
+                              {rk.icon} {rk.title}
+                            </span>
+                          </TableCell>
+                          <TableCell>{row.chapters_done} chương</TableCell>
+                          <TableCell className="text-right font-extrabold text-amber-600">{row.total_xp} XP</TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+                <CardTitle className="text-base">Điểm Bài Tổng Hợp Lần 1 theo Chương</CardTitle>
+                <select
+                  className="h-9 rounded-md border border-[#DCE7E5] bg-white px-2.5 text-xs font-medium dark:border-[#163838] dark:bg-[#071314]"
+                  value={arenaChapterFilter}
+                  onChange={(e) => {
+                    const nextCh = e.target.value;
+                    setArenaChapterFilter(nextCh);
+                    apiRequest<{ ok: true; overallLeaderboard: ArenaOverallEntry[]; attempts: any[] }>(
+                      `/api/admin/arena${nextCh ? `?chapterId=${encodeURIComponent(nextCh)}` : ''}`,
+                      'GET'
+                    ).then(setArenaData);
+                  }}
+                >
+                  <option value="">Tất cả các Chương (mới nhất)</option>
+                  {data.catalog.chapters.map((ch) => (
+                    <option key={ch.id} value={ch.id}>{ch.title}</option>
+                  ))}
+                </select>
+              </CardHeader>
+              <CardContent className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Thứ tự</TableHead>
+                      <TableHead>Học sinh</TableHead>
+                      <TableHead>Chương</TableHead>
+                      <TableHead>Điểm Lần 1</TableHead>
+                      <TableHead>XP</TableHead>
+                      <TableHead>Thao tác</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {(arenaData?.attempts || []).map((a) => (
+                      <TableRow key={a.id}>
+                        <TableCell className="font-mono text-xs">#{a.join_order}</TableCell>
+                        <TableCell>
+                          <b>{a.full_name}</b> <span className="font-mono text-xs text-slate-400">({a.code})</span>
+                        </TableCell>
+                        <TableCell className="text-xs">
+                          <div className="font-semibold text-teal-700">{a.course_title}</div>
+                          <div>{a.chapter_title}</div>
+                        </TableCell>
+                        <TableCell className="font-bold">{a.score}/100 ({a.correct_count}/{a.total_count})</TableCell>
+                        <TableCell className="font-bold text-amber-600">+{a.xp_earned} XP</TableCell>
+                        <TableCell>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 text-xs text-rose-600"
+                            onClick={async () => {
+                              if (!confirm(`Xóa lượt chốt điểm lần 1 Chương này để cho ${a.code} thi lại?`)) return;
+                              await apiRequest('/api/admin/arena/reset-attempt', 'POST', {
+                                userId: a.user_id,
+                                chapterId: a.chapter_id,
+                              });
+                              notify(`Đã mở khóa thi lại Chương này cho ${a.code}!`);
+                              apiRequest<{ ok: true; overallLeaderboard: ArenaOverallEntry[]; attempts: any[] }>(
+                                `/api/admin/arena${arenaChapterFilter ? `?chapterId=${encodeURIComponent(arenaChapterFilter)}` : ''}`,
+                                'GET'
+                              ).then(setArenaData);
+                            }}
+                          >
+                            Cho thi lại
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
           </div>
         )}
 
