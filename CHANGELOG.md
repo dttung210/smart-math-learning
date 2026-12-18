@@ -1,5 +1,10 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v11.1 — Kho Phần Thưởng Cao Cấp Trong Game: Nền Hồ Sơ Hoàng Gia & Tủ Bảo Vật Huyền Thoại (`1.000 – 3.500 💎`) — 2026-12-18
+- **Loại bỏ hoàn toàn mục Phiếu Đổi Quà Thực Tế trên lớp** (miễn trực nhật, cộng điểm miệng...) và thay bằng **2 bộ phần thưởng ảo cao cấp đẳng cấp Game**:
+  - **6 Giao Diện Nền Hồ Sơ Cao Cấp (`0 – 3.000 💎`, `POST /api/game/shop/banner`)**: Thay đổi trực tiếp màu sắc & hiệu ứng sao lấp lánh trên thanh Hồ sơ HUD (Bão Tố Sấm Sét, Dung Nham Phượng Hoàng ✨, Dải Ngân Hà Cực Quang ✨, Cung Điện Hoàng Kim ✨, Đế Chế Kim Cương Chí Tôn ✨).
+  - **5 Bảo Vật Huyền Thoại Toán Học (`1.000 – 3.500 💎`)**: La Bàn Pythagore Hoàng Kim, Quả Cầu Pha Lê Hình Học, Thánh Kiếm Phương Trình, Ngọc Rồng Thủ Khoa và Vương Miện Đế Vương Toán Học — cấp mã chứng nhận `BV-XXXXXX` và trưng bày phát sáng vĩnh viễn trên Hồ sơ học sinh.
+
 ## v11.0 — Big Update: Level 1–100, Kho Báu Lấp Lánh 1.000–2.500 💎, Kho 2.073 Câu Hỏi & Nút `× Reset` Thành Tích — 2026-12-18
 - **Hệ thống Level 1 → 100 (`300 XP / Level`)**: Hiển thị huy hiệu `LV. X`, thanh tiến độ `xp / 300 XP` và 10 bậc danh hiệu tự động trên HUD hồ sơ & Bảng Xếp Hạng (`api.ts`, `GameView.tsx`).
 - **Kho Báu Đa Dạng & Khó Nhằn (`0019_game_v11_pets_levels.sql`, `worker/index.mjs`, `GameView.tsx`)**:

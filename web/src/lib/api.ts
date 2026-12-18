@@ -367,6 +367,8 @@ export interface GameWallet {
   unlocked_titles?: string[];
   active_pet?: string;
   unlocked_pets?: string[];
+  active_banner?: string;
+  unlocked_banners?: string[];
   chapter_medals?: number;
   wrong_count?: number;
   best_blitz_score?: number;
@@ -500,40 +502,106 @@ export const GAME_PETS = [
   { id: 'pet_unicorn', name: '✨ Kỳ Lân Ánh Sáng', emoji: '🦄', cost: 1800, sparkle: true, desc: 'Linh vật quý hiếm nhất với vầng hào quang lấp lánh!' },
 ] as const;
 
-export const GAME_REAL_REWARDS = [
+export const GAME_PROFILE_BANNERS = [
   {
-    id: 'seat_pass',
-    name: '🎟️ Miễn Trực Nhật / Chọn Chỗ 1 Tuần',
-    desc: 'Xuất trình mã phiếu cho Thầy Tùng để được miễn trực nhật hoặc ưu tiên chọn chỗ ngồi 1 tuần.',
-    cost: 600,
-    tone: 'border-sky-400 bg-sky-50 dark:bg-sky-950/40',
+    id: 'default',
+    name: '🌊 Đại Dương Ngọc Bích',
+    cost: 0,
+    sparkle: false,
+    desc: 'Nền tiêu chuẩn thanh lịch của Vương Quốc Toán Học.',
+    bgClass: 'bg-gradient-to-r from-[#062E30] via-[#0A4E4E] to-[#0D2129]',
   },
   {
-    id: 'bonus_half',
-    name: '⭐ Cộng +0.5 Điểm Kiểm Tra Miệng',
-    desc: 'Phiếu cộng +0.5 điểm kiểm tra miệng hoặc điểm khuyến khích trực tiếp từ Thầy Tùng.',
+    id: 'thunder_storm',
+    name: '⚡ Bão Tố Sấm Sét',
+    cost: 800,
+    sparkle: false,
+    desc: 'Nền điện quang xanh lam–tím đậm phong cách siêu tốc.',
+    bgClass: 'bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#312E81]',
+  },
+  {
+    id: 'phoenix_lava',
+    name: '✨ 🔥 Dung Nham Phượng Hoàng',
+    cost: 1200,
+    sparkle: true,
+    desc: 'Nền hoàng gia đỏ cam rực cháy kèm hạt sáng lấp lánh!',
+    bgClass: 'bg-gradient-to-r from-[#450A0A] via-[#9A3412] to-[#7C2D12] ring-2 ring-amber-400/80',
+  },
+  {
+    id: 'aurora_galaxy',
+    name: '✨ 🌌 Dải Ngân Hà Cực Quang',
+    cost: 1600,
+    sparkle: true,
+    desc: 'Nền vũ trụ cực quang tím–ngọc chuyển sắc rực rỡ!',
+    bgClass: 'bg-gradient-to-r from-[#1E1B4B] via-[#581C87] to-[#0F766E] ring-2 ring-cyan-300/80',
+  },
+  {
+    id: 'royal_gold',
+    name: '✨ 👑 Cung Điện Hoàng Kim',
+    cost: 2200,
+    sparkle: true,
+    desc: 'Nền vàng kim vương giả biểu tượng cho Thủ Khoa Toàn Khối!',
+    bgClass: 'bg-gradient-to-r from-[#451A03] via-[#B45309] to-[#78350F] ring-2 ring-yellow-300/90',
+  },
+  {
+    id: 'supreme_diamond',
+    name: '✨ 💎 Đế Chế Kim Cương Chí Tôn',
+    cost: 3000,
+    sparkle: true,
+    desc: 'Giao diện hồ sơ tối thượng ánh lăng kính pha lê độc quyền!',
+    bgClass: 'bg-gradient-to-r from-[#083344] via-[#4C1D95] to-[#831843] ring-2 ring-amber-300 shadow-[0_0_32px_rgba(56,189,248,0.45)]',
+  },
+] as const;
+
+export const GAME_LEGENDARY_ARTIFACTS = [
+  {
+    id: 'pythagore_compass',
+    name: 'La Bàn Pythagore Hoàng Kim',
+    emoji: '🧭',
+    tier: 'THẦN THOẠI',
+    desc: 'Bảo vật hình học cổ đại tỏa ánh sáng vàng kim trong Tủ Bảo Vật & trên Hồ sơ.',
     cost: 1000,
-    tone: 'border-teal-400 bg-teal-50 dark:bg-teal-950/40',
+    cardClass: 'border-amber-400/90 bg-gradient-to-br from-[#1B192E] via-[#26203C] to-[#132234] text-white',
+    badgeClass: 'bg-amber-400 text-slate-950',
   },
   {
-    id: 'special_pen',
-    name: '🖋️ Quà Tặng / Bút Đặc Biệt Từ Thầy Tùng',
-    desc: 'Phần quà học tập đặc biệt được Thầy Tùng trao trực tiếp tại lớp.',
-    cost: 1400,
-    tone: 'border-purple-400 bg-purple-50 dark:bg-purple-950/40',
+    id: 'geometry_orb',
+    name: 'Quả Cầu Pha Lê Hình Học',
+    emoji: '🔮',
+    tier: 'TRUYỀN THUYẾT',
+    desc: 'Chứa đựng sức mạnh không gian đa chiều, phát hào quang tím–lam quý hiếm.',
+    cost: 1500,
+    cardClass: 'border-fuchsia-400/90 bg-gradient-to-br from-[#231238] via-[#34164D] to-[#13203B] text-white',
+    badgeClass: 'bg-fuchsia-400 text-slate-950',
   },
   {
-    id: 'bonus_point',
-    name: '🌟 Cộng +1.0 Điểm Bài 15 Phút',
-    desc: 'Đặc quyền cộng +1.0 điểm khuyến khích cho bài kiểm tra 15 phút trên lớp!',
-    cost: 1800,
-    tone: 'border-amber-400 bg-amber-50 dark:bg-amber-950/40',
+    id: 'equation_sword',
+    name: 'Thánh Kiếm Phương Trình',
+    emoji: '⚔️',
+    tier: 'TRUYỀN THUYẾT',
+    desc: 'Vũ khí tối thượng của Chiến Thần Đại Số — trưng bày vĩnh viễn trên Hồ sơ.',
+    cost: 2000,
+    cardClass: 'border-cyan-400/90 bg-gradient-to-br from-[#0A1F33] via-[#12304D] to-[#1E1B4B] text-white',
+    badgeClass: 'bg-cyan-300 text-slate-950',
   },
   {
-    id: 'mystery_gift',
-    name: '👑 Đặc Quyền Thủ Khoa Tuần + Quà Lớn',
-    desc: 'Phần thưởng cao quý nhất dành cho Chiến Binh chinh phục đỉnh cao Vương Quốc Toán Học!',
-    cost: 2500,
-    tone: 'border-rose-400 bg-rose-50 dark:bg-rose-950/40',
+    id: 'dragon_gem',
+    name: 'Ngọc Rồng Thủ Khoa',
+    emoji: '🐉',
+    tier: 'CHÍ TÔN',
+    desc: 'Báu vật nghìn năm dành riêng cho những học sinh chinh phục hàng chục Chương Toán.',
+    cost: 2800,
+    cardClass: 'border-rose-400/90 bg-gradient-to-br from-[#2D0D1E] via-[#4A1228] to-[#1E1B3A] text-white',
+    badgeClass: 'bg-rose-400 text-slate-950',
+  },
+  {
+    id: 'math_emperor_crown',
+    name: 'Vương Miện Đế Vương Toán Học',
+    emoji: '👑',
+    tier: 'ĐỘC TÔN',
+    desc: 'Bảo vật cao quý nhất toàn Vương Quốc Toán Học — biểu tượng đỉnh cao vinh quang!',
+    cost: 3500,
+    cardClass: 'border-yellow-300 bg-gradient-to-br from-[#2B1B05] via-[#4E2A08] to-[#1E1436] text-white shadow-[0_0_24px_rgba(250,204,21,0.35)]',
+    badgeClass: 'bg-gradient-to-r from-yellow-300 to-amber-400 text-slate-950',
   },
 ] as const;

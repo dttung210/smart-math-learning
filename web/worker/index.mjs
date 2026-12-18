@@ -2404,7 +2404,7 @@ app.get('/api/game/hub', async (c) => {
       );
 
   const [walletRow, stagesRes, myAttemptsRes, lbRes, campRes, redRes] = await db.batch([
-    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json, vip_title, unlocked_titles, active_pet, unlocked_pets, chapter_medals FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
+    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json, vip_title, unlocked_titles, active_pet, unlocked_pets, active_banner, unlocked_banners, chapter_medals FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
     db.prepare(
       `SELECT grade, chapter_id, chapter_title,
               COUNT(*) AS total_questions,
@@ -2462,6 +2462,10 @@ app.get('/api/game/hub', async (c) => {
   try {
     unlockedPets = JSON.parse(w.unlocked_pets || '[]');
   } catch {}
+  let unlockedBanners = ['default'];
+  try {
+    unlockedBanners = JSON.parse(w.unlocked_banners || '["default"]');
+  } catch {}
   const dailyClaimedToday = Array.isArray(dailyClaimedMap[todayYmd]) ? dailyClaimedMap[todayYmd] : [];
 
   const stages = (stagesRes.results || []).slice().sort((a, b) => {
@@ -2487,6 +2491,8 @@ app.get('/api/game/hub', async (c) => {
       unlocked_titles: Array.isArray(unlockedTitles) ? unlockedTitles : [],
       active_pet: String(w.active_pet || ''),
       unlocked_pets: Array.isArray(unlockedPets) ? unlockedPets : [],
+      active_banner: String(w.active_banner || 'default'),
+      unlocked_banners: Array.isArray(unlockedBanners) ? unlockedBanners : ['default'],
       level: Math.min(100, Math.floor(Number(w.total_xp || 0) / 300) + 1),
       chapter_medals: Number(w.chapter_medals || 0),
       wrong_count: Array.isArray(wrongIds) ? wrongIds.length : 0,
@@ -3455,36 +3461,85 @@ app.post('/api/game/shop/pet', async (c) => {
   return jsonRes(c, { ok: true, active_pet: petId, unlocked_pets: unlocked, diamonds: Number(w?.diamonds || 0) });
 });
 
+app.post('/api/game/shop/banner', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const { bannerId } = await c.req.json();
+  const BANNERS = {
+    default: 0,
+    thunder_storm: 800,
+    phoenix_lava: 1200,
+    aurora_galaxy: 1600,
+    royal_gold: 2200,
+    supreme_diamond: 3000,
+  };
+  if (!Object.prototype.hasOwnProperty.call(BANNERS, bannerId)) {
+    return jsonRes(c, { ok: false, error: 'Giao diện nền hồ sơ không hợp lệ.' }, 400);
+  }
+  const w = await db.prepare('SELECT diamonds, unlocked_banners FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
+  let unlocked = ['default'];
+  try { unlocked = JSON.parse(w?.unlocked_banners || '["default"]'); } catch {}
+
+  if (!unlocked.includes(bannerId)) {
+    const cost = BANNERS[bannerId];
+    const curDiamonds = Number(w?.diamonds || 0);
+    if (curDiamonds < cost) {
+      return jsonRes(c, { ok: false, error: `Cần ${cost} Kim cương để mở khóa nền hồ sơ này (em đang có ${curDiamonds} 💎).` }, 400);
+    }
+    const nextUnlocked = [...unlocked, bannerId];
+    await db
+      .prepare('UPDATE game_student_wallet SET diamonds = diamonds - ?, active_banner = ?, unlocked_banners = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+      .bind(cost, bannerId, JSON.stringify(nextUnlocked), auth.user.id)
+      .run();
+    return jsonRes(c, { ok: true, active_banner: bannerId, unlocked_banners: nextUnlocked, diamonds: curDiamonds - cost });
+  }
+
+  await db
+    .prepare('UPDATE game_student_wallet SET active_banner = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+    .bind(bannerId, auth.user.id)
+    .run();
+  return jsonRes(c, { ok: true, active_banner: bannerId, unlocked_banners: unlocked, diamonds: Number(w?.diamonds || 0) });
+});
+
 app.post('/api/game/shop/redeem', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
   const db = c.env.DB;
   const { rewardId } = await c.req.json();
-  const REWARDS = {
-    seat_pass: { name: 'Phiếu Miễn Trực Nhật / Chọn Chỗ 1 Tuần', cost: 600 },
-    bonus_half: { name: 'Phiếu Cộng +0.5 Điểm Kiểm Tra Miệng', cost: 1000 },
-    special_pen: { name: 'Quà Tặng / Bút Đặc Biệt Từ Thầy Tùng', cost: 1400 },
-    bonus_point: { name: 'Phiếu Cộng +1.0 Điểm Bài 15 Phút', cost: 1800 },
-    mystery_gift: { name: 'Đặc Quyền Thủ Khoa Tuần + Quà Lớn', cost: 2500 },
+  const ARTIFACTS = {
+    pythagore_compass: { name: '🧭 La Bàn Pythagore Hoàng Kim', cost: 1000 },
+    geometry_orb: { name: '🔮 Quả Cầu Pha Lê Hình Học', cost: 1500 },
+    equation_sword: { name: '⚔️ Thánh Kiếm Phương Trình', cost: 2000 },
+    dragon_gem: { name: '🐉 Ngọc Rồng Thủ Khoa', cost: 2800 },
+    math_emperor_crown: { name: '👑 Vương Miện Đế Vương Toán Học', cost: 3500 },
   };
-  const item = REWARDS[rewardId];
-  if (!item) return jsonRes(c, { ok: false, error: 'Phần thưởng không hợp lệ.' }, 400);
+  const item = ARTIFACTS[rewardId];
+  if (!item) return jsonRes(c, { ok: false, error: 'Bảo vật không hợp lệ.' }, 400);
+
+  const owned = await db
+    .prepare('SELECT id FROM game_reward_redemptions WHERE user_id = ? AND reward_id = ? LIMIT 1')
+    .bind(auth.user.id, rewardId)
+    .first();
+  if (owned) {
+    return jsonRes(c, { ok: false, error: 'Em đã sở hữu Bảo Vật Huyền Thoại này trong Tủ Bảo Vật rồi!' }, 400);
+  }
 
   const w = await db.prepare('SELECT diamonds FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
   const curDiamonds = Number(w?.diamonds || 0);
   if (curDiamonds < item.cost) {
-    return jsonRes(c, { ok: false, error: `Cần ${item.cost} 💎 để đổi phần thưởng này (em đang có ${curDiamonds} 💎).` }, 400);
+    return jsonRes(c, { ok: false, error: `Cần ${item.cost} 💎 để chế tác bảo vật này (em đang có ${curDiamonds} 💎).` }, 400);
   }
 
-  const voucherCode = `QUAT-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
-  const recId = makeId('RDM');
+  const voucherCode = `BV-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+  const recId = makeId('ART');
   await db.batch([
     db
       .prepare('UPDATE game_student_wallet SET diamonds = diamonds - ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND diamonds >= ?')
       .bind(item.cost, auth.user.id, item.cost),
     db
       .prepare('INSERT INTO game_reward_redemptions (id, user_id, reward_id, reward_name, cost_diamonds, voucher_code, status) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(recId, auth.user.id, rewardId, item.name, item.cost, voucherCode, 'pending'),
+      .bind(recId, auth.user.id, rewardId, item.name, item.cost, voucherCode, 'owned'),
   ]);
 
   return jsonRes(c, {

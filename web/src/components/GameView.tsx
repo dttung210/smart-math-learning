@@ -37,8 +37,9 @@ import {
   apiRequest,
   GAME_AVATAR_FRAMES,
   GAME_BADGES,
+  GAME_LEGENDARY_ARTIFACTS,
   GAME_PETS,
-  GAME_REAL_REWARDS,
+  GAME_PROFILE_BANNERS,
   GAME_VIP_TITLES,
   getGameLevelInfo,
   type GameCampaignProgress,
@@ -315,6 +316,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const [buyingFrame, setBuyingFrame] = useState<string | null>(null);
   const [buyingTitle, setBuyingTitle] = useState<string | null>(null);
   const [buyingPet, setBuyingPet] = useState<string | null>(null);
+  const [buyingBanner, setBuyingBanner] = useState<string | null>(null);
   const [redeemingReward, setRedeemingReward] = useState<string | null>(null);
   const [claimingQuest, setClaimingQuest] = useState<string | null>(null);
   const [selectedCampaignChapterId, setSelectedCampaignChapterId] = useState<string>('');
@@ -823,6 +825,22 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     }
   }
 
+  async function handleBuyOrEquipBanner(bannerId: string) {
+    if (buyingBanner) return;
+    setBuyingBanner(bannerId);
+    setErrorMsg('');
+    try {
+      await apiRequest('/api/game/shop/banner', 'POST', { bannerId });
+      playGameTone('correct', soundEnabled);
+      await loadHub(true, lbGradeFilter);
+    } catch (err) {
+      playGameTone('wrong', soundEnabled);
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể đổi Nền Hồ Sơ Cao Cấp');
+    } finally {
+      setBuyingBanner(null);
+    }
+  }
+
   async function handleRedeemRealReward(rewardId: string) {
     if (redeemingReward) return;
     setRedeemingReward(rewardId);
@@ -900,6 +918,9 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const activeFrame =
     GAME_AVATAR_FRAMES.find((f) => f.id === hub?.wallet?.avatar_frame) || GAME_AVATAR_FRAMES[0];
   const activePet = GAME_PETS.find((p) => p.id === hub?.wallet?.active_pet);
+  const activeBanner =
+    GAME_PROFILE_BANNERS.find((b) => b.id === hub?.wallet?.active_banner) || GAME_PROFILE_BANNERS[0];
+  const ownedArtifactIds = new Set((hub?.redemptions || []).map((r) => r.reward_id));
   const myXp = hub?.wallet?.total_xp || 0;
   const myDiamonds = hub?.wallet?.diamonds ?? 0;
   const levelInfo = getGameLevelInfo(myXp);
@@ -1611,9 +1632,24 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#062E30] via-[#0A4E4E] to-[#0D2129] p-5 text-white shadow-xl sm:p-6"
+        className={`relative overflow-hidden rounded-3xl p-5 text-white shadow-xl sm:p-6 ${activeBanner.bgClass}`}
       >
-        <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-60" />
+        <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-50" />
+        {activeBanner.sparkle && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            {[12, 32, 54, 76, 90].map((leftPct, i) => (
+              <motion.span
+                key={leftPct}
+                animate={{ opacity: [0.15, 0.95, 0.15], y: [0, -10, 0], scale: [0.7, 1.3, 0.7] }}
+                transition={{ duration: 2.2, delay: i * 0.4, repeat: Infinity }}
+                style={{ left: `${leftPct}%`, top: `${15 + (i % 3) * 28}%` }}
+                className="absolute text-sm text-amber-200 drop-shadow"
+              >
+                ✦
+              </motion.span>
+            ))}
+          </div>
+        )}
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-4">
             <SparkleAvatarBox
@@ -1640,6 +1676,15 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 {activeVipTitle && (
                   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${activeVipTitle.badgeClass}`}>
                     {activeVipTitle.name}
+                  </span>
+                )}
+                {ownedArtifactIds.size > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-extrabold text-amber-200">
+                    {GAME_LEGENDARY_ARTIFACTS.filter((a) => ownedArtifactIds.has(a.id)).map((a) => (
+                      <span key={a.id} title={a.name}>
+                        {a.emoji}
+                      </span>
+                    ))}
                   </span>
                 )}
               </div>
@@ -2489,37 +2534,127 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
           </div>
 
-          {/* 3.4. 5 PHIẾU ĐỔI QUÀ THỰC TẾ TRÊN LỚP */}
-          <div className="app-surface rounded-3xl border-2 border-rose-400/80 p-5 dark:border-rose-500/70">
+          {/* 3.4. GIAO DIỆN NỀN HỒ SƠ CAO CẤP (800 – 3.000 💎) */}
+          <div className="app-surface rounded-3xl border-2 border-indigo-400/80 p-5 dark:border-indigo-500/70">
             <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-              🎁 Phiếu Đổi Quà Thực Tế Từ Thầy Tùng (600 – 2.500 💎)
+              🎨 Giao Diện Nền Hồ Sơ Cao Cấp (0 – 3.000 💎 • Thay đổi trực tiếp Banner Hồ sơ của em!)
             </h3>
             <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-              Khi bấm đổi, hệ thống cấp ngay Mã Phiếu riêng (VD: <code>QUAT-XXXXXX</code>) để em đưa Thầy Tùng nhận thưởng trên lớp!
+              Các nền từ <strong>1.200 💎 trở lên</strong> có hiệu ứng hào quang &amp; sao lấp lánh chạy trực tiếp trên thanh Hồ sơ!
             </p>
-            <div className="mt-3.5 grid gap-3.5 md:grid-cols-3">
-              {GAME_REAL_REWARDS.map((rw) => {
-                const canAfford = myDiamonds >= rw.cost;
+            <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              {GAME_PROFILE_BANNERS.map((bn) => {
+                const unlocked = (hub?.wallet?.unlocked_banners || ['default']).includes(bn.id);
+                const equipped = (hub?.wallet?.active_banner || 'default') === bn.id;
+                const canAfford = myDiamonds >= bn.cost;
                 return (
                   <div
-                    key={rw.id}
-                    className={`flex flex-col justify-between rounded-2xl border-2 p-4 ${rw.tone}`}
+                    key={bn.id}
+                    className={`flex flex-col justify-between overflow-hidden rounded-2xl border-2 ${
+                      equipped
+                        ? 'border-teal-500 ring-2 ring-teal-400/50'
+                        : bn.sparkle
+                          ? 'border-amber-400/85'
+                          : 'border-slate-300 dark:border-slate-600'
+                    }`}
                   >
-                    <div>
-                      <div className="text-sm font-extrabold text-slate-900 dark:text-white">{rw.name}</div>
-                      <p className="mt-1 text-xs font-medium text-slate-700 dark:text-slate-200">{rw.desc}</p>
+                    <div className={`relative p-4 text-white ${bn.bgClass}`}>
+                      {bn.sparkle && (
+                        <span className="absolute right-2.5 top-2.5 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
+                          ✨ LẤP LÁNH
+                        </span>
+                      )}
+                      <div className="pr-16 text-sm font-extrabold">{bn.name}</div>
+                      <p className="mt-1 text-[11px] font-medium text-white/85">{bn.desc}</p>
+                      <div className="mt-2 inline-block rounded-lg bg-black/35 px-2.5 py-0.5 text-xs font-extrabold text-cyan-200">
+                        {bn.cost === 0 ? 'Miễn phí' : `${bn.cost.toLocaleString('vi-VN')} 💎`}
+                      </div>
                     </div>
+                    <div className="bg-white p-3 dark:bg-[#1E293B]">
+                      <button
+                        type="button"
+                        disabled={equipped || buyingBanner === bn.id || (!unlocked && !canAfford)}
+                        onClick={() => void handleBuyOrEquipBanner(bn.id)}
+                        className={`w-full rounded-xl py-2 text-xs font-extrabold transition ${
+                          equipped
+                            ? 'bg-emerald-600 text-white'
+                            : unlocked
+                              ? 'bg-teal-600 text-white hover:bg-teal-500'
+                              : canAfford
+                                ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+                                : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
+                        }`}
+                      >
+                        {equipped
+                          ? '✓ Đang dùng nền này'
+                          : unlocked
+                            ? 'Áp dụng nền ngay'
+                            : canAfford
+                              ? `Mở khóa (${bn.cost.toLocaleString('vi-VN')} 💎)`
+                              : `Cần thêm ${(bn.cost - myDiamonds).toLocaleString('vi-VN')} 💎`}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3.5. TỦ BẢO VẬT HUYỀN THOẠI TOÁN HỌC (1.000 – 3.500 💎) */}
+          <div className="app-surface rounded-3xl border-2 border-amber-400/90 p-5 dark:border-amber-400/75">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+              🏆 Tủ Bảo Vật Huyền Thoại Toán Học (1.000 – 3.500 💎 • Biểu Tượng Đỉnh Cao Vinh Quang)
+            </h3>
+            <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+              Sở hữu vĩnh viễn các Bảo Vật tối thượng, cấp Mã Chứng Nhận riêng và trưng bày phát sáng trực tiếp trên Hồ sơ của em!
+            </p>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {GAME_LEGENDARY_ARTIFACTS.map((art) => {
+                const owned = ownedArtifactIds.has(art.id);
+                const canAfford = myDiamonds >= art.cost;
+                return (
+                  <div
+                    key={art.id}
+                    className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 p-4 shadow-lg ${art.cardClass}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <motion.div
+                        animate={{ y: [0, -5, 0] }}
+                        transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                        className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-3xl shadow-inner ring-1 ring-white/25"
+                      >
+                        {art.emoji}
+                      </motion.div>
+                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wide ${art.badgeClass}`}>
+                        ✨ {art.tier}
+                      </span>
+                    </div>
+
+                    <div className="mt-3">
+                      <div className="text-sm font-extrabold text-white">{art.name}</div>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-200/90">{art.desc}</p>
+                      <div className="mt-2 text-xs font-extrabold text-cyan-300">
+                        Giá chế tác: {art.cost.toLocaleString('vi-VN')} 💎
+                      </div>
+                    </div>
+
                     <button
                       type="button"
-                      disabled={!canAfford || redeemingReward === rw.id}
-                      onClick={() => void handleRedeemRealReward(rw.id)}
-                      className={`mt-4 w-full rounded-xl py-2 text-xs font-extrabold transition ${
-                        canAfford
-                          ? 'bg-rose-600 text-white hover:bg-rose-500'
-                          : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
+                      disabled={owned || !canAfford || redeemingReward === art.id}
+                      onClick={() => void handleRedeemRealReward(art.id)}
+                      className={`mt-4 w-full rounded-xl py-2.5 text-xs font-extrabold transition ${
+                        owned
+                          ? 'bg-emerald-500 text-slate-950'
+                          : canAfford
+                            ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow hover:brightness-105'
+                            : 'bg-white/10 text-slate-300'
                       }`}
                     >
-                      {canAfford ? `Đổi ngay (${rw.cost.toLocaleString('vi-VN')} 💎)` : `Cần thêm ${(rw.cost - myDiamonds).toLocaleString('vi-VN')} 💎`}
+                      {owned
+                        ? '✓ Đã sở hữu trong Tủ Bảo Vật'
+                        : canAfford
+                          ? `Chế tác ngay (${art.cost.toLocaleString('vi-VN')} 💎)`
+                          : `Cần thêm ${(art.cost - myDiamonds).toLocaleString('vi-VN')} 💎`}
                     </button>
                   </div>
                 );
@@ -2527,15 +2662,15 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
 
             {(hub?.redemptions || []).length > 0 && (
-              <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-[#0F172A]">
-                <div className="mb-2 text-xs font-extrabold text-slate-800 dark:text-slate-200">
-                  Phiếu quà em đã đổi ({(hub?.redemptions || []).length}):
+              <div className="mt-4 rounded-2xl border border-amber-300/60 bg-amber-50/70 p-3.5 dark:border-amber-500/40 dark:bg-[#0F172A]">
+                <div className="mb-2 text-xs font-extrabold text-slate-800 dark:text-amber-200">
+                  🏆 Bảo Vật Huyền Thoại em đã sở hữu ({(hub?.redemptions || []).length}):
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {(hub?.redemptions || []).map((rd) => (
                     <span
                       key={rd.id}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-800 ring-1 ring-slate-300 dark:bg-[#1E293B] dark:text-slate-100 dark:ring-slate-600"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-800 ring-1 ring-amber-300 dark:bg-[#1E293B] dark:text-slate-100 dark:ring-amber-500/50"
                     >
                       <span>{rd.reward_name}</span>
                       <code className="rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[11px] font-black text-slate-950">

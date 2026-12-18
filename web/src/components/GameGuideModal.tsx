@@ -130,7 +130,7 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
                 • <strong>Thăng Cấp Level 1 → 100</strong>: Mỗi <strong>300 XP</strong> lên 1 Level và mở khóa các Bậc Danh Hiệu cao quý.
               </div>
               <div>
-                • <strong>Kho Báu Lấp Lánh (1.000 – 2.500 💎)</strong>: Khung Avatar từ <strong>1.000 💎</strong> trở lên phát <strong>hào quang &amp; ngôi sao lấp lánh</strong> quanh khung, kèm Linh vật đồng hành &amp; Phiếu Đổi Quà thật trên lớp!
+                • <strong>Kho Báu Cao Cấp (1.000 – 3.500 💎)</strong>: Khung Avatar từ <strong>1.000 💎</strong> phát <strong>hào quang &amp; ngôi sao lấp lánh</strong>, kèm Nền Hồ Sơ Hoàng Gia, Linh Vật Đồng Hành &amp; Bảo Vật Huyền Thoại!
               </div>
             </div>
           </div>
