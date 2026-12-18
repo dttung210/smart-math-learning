@@ -22,18 +22,22 @@ function lazyWithRetry<T extends React.ComponentType<any>>(importer: () => Promi
   });
 }
 
-const StudentPortal = lazyWithRetry(() =>
-  import('@/components/StudentPortal').then((m) => ({ default: m.StudentPortal }))
-);
-const AdminDashboard = lazyWithRetry(() =>
-  import('@/components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
-);
-const ForumView = lazyWithRetry(() =>
-  import('@/components/ForumView').then((m) => ({ default: m.ForumView }))
-);
-const GameView = lazyWithRetry(() =>
-  import('@/components/GameView').then((m) => ({ default: m.GameView }))
-);
+const loadStudentPortal = () => import('@/components/StudentPortal').then((m) => ({ default: m.StudentPortal }));
+const loadAdminDashboard = () => import('@/components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }));
+const loadForumView = () => import('@/components/ForumView').then((m) => ({ default: m.ForumView }));
+const loadGameView = () => import('@/components/GameView').then((m) => ({ default: m.GameView }));
+
+const StudentPortal = lazyWithRetry(loadStudentPortal);
+const AdminDashboard = lazyWithRetry(loadAdminDashboard);
+const ForumView = lazyWithRetry(loadForumView);
+const GameView = lazyWithRetry(loadGameView);
+
+function prefetchView(v: AppView) {
+  if (v === 'student') void loadStudentPortal();
+  else if (v === 'admin') void loadAdminDashboard();
+  else if (v === 'forum') void loadForumView();
+  else if (v === 'game') void loadGameView();
+}
 
 type AppView = 'home' | 'student' | 'forum' | 'game' | 'admin';
 
@@ -182,6 +186,8 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
+                  onMouseEnter={() => prefetchView(item.id)}
+                  onFocus={() => prefetchView(item.id)}
                   onClick={() => navigate(item.id)}
                   className={cn(
                     'relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-bold transition-colors md:flex-row md:gap-1.5 md:px-3.5 md:py-2 md:text-xs lg:text-[13px]',
