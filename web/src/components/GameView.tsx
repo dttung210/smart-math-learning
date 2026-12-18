@@ -9,15 +9,22 @@ import {
   Filter,
   Flame,
   Gem,
+  Heart,
   Keyboard,
+  Lightbulb,
   Lock,
+  Maximize2,
   Medal,
+  Minimize2,
   Play,
   RefreshCw,
   RotateCcw,
+  Shield,
   ShoppingBag,
+  Snowflake,
   Sparkles,
   Star,
+  Swords,
   Target,
   Trophy,
   Volume2,
@@ -29,6 +36,7 @@ import {
 import {
   apiRequest,
   GAME_AVATAR_FRAMES,
+  GAME_BADGES,
   type GameLeaderboardEntry,
   type GameQuestionPublic,
   type GameStageAttempt,
@@ -39,6 +47,7 @@ import { RichMathText } from './MathText';
 
 interface GameHubResponse {
   ok: boolean;
+  todayYmd?: string;
   student: { id: string; code: string; full_name: string };
   wallet: GameWallet;
   grades: number[];
@@ -75,6 +84,9 @@ interface GameGradedItem {
 interface GameSubmitResponse {
   ok: boolean;
   isPracticeReplay: boolean;
+  mode?: string;
+  bossDefeated?: boolean;
+  towerFloor?: number;
   roundScore: number;
   roundStars: number;
   correctCount: number;
@@ -214,17 +226,34 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const [selectedGrade, setSelectedGrade] = useState<number>(6);
   const [stageFilter, setStageFilter] = useState<'all' | 'todo'>('all');
   const [lbGradeFilter, setLbGradeFilter] = useState<number>(0); // 0 = Toàn trường
-  const [subTab, setSubTab] = useState<'map' | 'leaderboard' | 'shop'>('map');
+  const [lbMetric, setLbMetric] = useState<'xp' | 'blitz' | 'tower'>('xp');
+  const [subTab, setSubTab] = useState<'map' | 'leaderboard' | 'shop' | 'badges'>('map');
+  const [fullscreenGame, setFullscreenGame] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [buyingFrame, setBuyingFrame] = useState<string | null>(null);
+  const [claimingQuest, setClaimingQuest] = useState<string | null>(null);
 
-  // Single unified game state (Kiểu 1 — Chuẩn Đấu trường)
+  // Full Web Game Engine state (4 modes: Arena Stage, Speed Blitz 60s, Survival Tower, Boss Battle)
   const [activeStage, setActiveStage] = useState<GameStageInfo | null>(null);
-  const [activeMode, setActiveMode] = useState<'arena' | 'practice'>('arena');
+  const [activeMode, setActiveMode] = useState<'arena' | 'practice' | 'blitz' | 'tower' | 'boss'>('arena');
   const [questions, setQuestions] = useState<GameQuestionPublic[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [pickedAnswers, setPickedAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const [maxCombo, setMaxCombo] = useState(0);
+  const [liveCombo, setLiveCombo] = useState(0);
+  const [blitzSecondsLeft, setBlitzSecondsLeft] = useState(60);
+  const [towerHearts, setTowerHearts] = useState(3);
+  const [bossHp, setBossHp] = useState(100);
+  const [instantBusy, setInstantBusy] = useState(false);
+  const [instantFeedback, setInstantFeedback] = useState<{
+    qId: string;
+    isCorrect: boolean;
+    correctOpt: string;
+    explanation: string;
+  } | null>(null);
+  const [eliminatedMap, setEliminatedMap] = useState<Record<string, string[]>>({});
+  const [hintMap, setHintMap] = useState<Record<string, string>>({});
+  const [lifelineBusy, setLifelineBusy] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [roundResult, setRoundResult] = useState<GameSubmitResponse | null>(null);
@@ -271,15 +300,25 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     void loadHub(false, 0);
   }, []);
 
-  // Stopwatch during gameplay
+  // Stopwatch + Speed Blitz 60s countdown
   useEffect(() => {
     if (!activeStage || roundResult || questions.length === 0) return;
     startTimestampRef.current = Date.now() - elapsedMs;
     const timer = window.setInterval(() => {
       setElapsedMs(Date.now() - startTimestampRef.current);
-    }, 500);
+      if (activeMode === 'blitz') {
+        setBlitzSecondsLeft((prev) => {
+          if (prev <= 1) {
+            window.clearInterval(timer);
+            void handleFinishRound();
+            return 0;
+          }
+          return prev - 1;
+        });
+      }
+    }, 1000);
     return () => window.clearInterval(timer);
-  }, [activeStage, roundResult, questions.length]);
+  }, [activeStage, activeMode, roundResult, questions.length]);
 
   const attemptByChapter = useMemo(() => {
     const map = new Map<string, GameStageAttempt>();
@@ -342,6 +381,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       setCurrentIdx(0);
       setPickedAnswers({});
       setMaxCombo(0);
+      setLiveCombo(0);
+      setInstantFeedback(null);
+      setEliminatedMap({});
+      setHintMap({});
       setElapsedMs(0);
       setRoundResult(null);
       startTimestampRef.current = Date.now();
@@ -353,10 +396,188 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     }
   }
 
-  function handleSelectOption(qId: string, opt: 'A' | 'B' | 'C' | 'D') {
-    if (roundResult || submitting) return;
-    setPickedAnswers((prev) => ({ ...prev, [qId]: opt }));
-    playGameTone('tick', soundEnabled);
+  async function startArcadeMode(mode: 'blitz' | 'tower' | 'boss') {
+    setLoadingRound(true);
+    setErrorMsg('');
+    try {
+      const count = mode === 'boss' ? 10 : 25;
+      const res = await apiRequest<GameRoundResponse>(
+        `/api/game/round?grade=${selectedGrade}&mode=${mode}&count=${count}`
+      );
+      if (!res.questions || res.questions.length === 0) {
+        setErrorMsg(`Khối Toán ${selectedGrade} chưa đủ câu hỏi cho chế độ này.`);
+        setLoadingRound(false);
+        return;
+      }
+      const modeTitle =
+        mode === 'blitz'
+          ? `⚡ Siêu Tốc 60 Giây — Toán ${selectedGrade}`
+          : mode === 'tower'
+            ? `🏰 Leo Tháp Sinh Tồn (3 Tim) — Toán ${selectedGrade}`
+            : `🐉 Đấu Boss Toán ${selectedGrade} — Trận Chiến Sinh Tử`;
+      setActiveStage({
+        grade: selectedGrade,
+        chapter_id: 'ALL',
+        chapter_title: modeTitle,
+        total_questions: res.questions.length,
+        theory_count: 0,
+        practice_count: res.questions.length,
+      });
+      setActiveMode(mode);
+      setQuestions(res.questions);
+      setCurrentIdx(0);
+      setPickedAnswers({});
+      setMaxCombo(0);
+      setLiveCombo(0);
+      setBlitzSecondsLeft(60);
+      setTowerHearts(3);
+      setBossHp(100);
+      setInstantFeedback(null);
+      setEliminatedMap({});
+      setHintMap({});
+      setElapsedMs(0);
+      setRoundResult(null);
+      startTimestampRef.current = Date.now();
+      playGameTone('tick', soundEnabled);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể khởi động chế độ trò chơi');
+    } finally {
+      setLoadingRound(false);
+    }
+  }
+
+  async function handleSelectOption(qId: string, opt: 'A' | 'B' | 'C' | 'D') {
+    if (roundResult || submitting || instantBusy) return;
+    if ((eliminatedMap[qId] || []).includes(opt)) return;
+
+    const nextPicked = { ...pickedAnswers, [qId]: opt };
+    setPickedAnswers(nextPicked);
+
+    // Classic Arena/Practice: pick freely and submit at the end
+    if (activeMode === 'arena' || activeMode === 'practice') {
+      playGameTone('tick', soundEnabled);
+      return;
+    }
+
+    // Real-time Arcade Modes: Blitz / Tower / Boss
+    setInstantBusy(true);
+    try {
+      const chk = await apiRequest<{
+        ok: true;
+        isCorrect: boolean;
+        correct_opt: string;
+        explanation: string;
+      }>('/api/game/practice/check', 'POST', { questionId: qId, picked: opt });
+
+      setInstantFeedback({
+        qId,
+        isCorrect: chk.isCorrect,
+        correctOpt: chk.correct_opt,
+        explanation: chk.explanation || '',
+      });
+
+      let shouldFinishNow = false;
+      if (chk.isCorrect) {
+        playGameTone('correct', soundEnabled);
+        const nextCombo = liveCombo + 1;
+        setLiveCombo(nextCombo);
+        setMaxCombo((m) => Math.max(m, nextCombo));
+        if (activeMode === 'blitz' && nextCombo % 3 === 0) {
+          setBlitzSecondsLeft((s) => s + 3);
+        }
+        if (activeMode === 'boss') {
+          const nextHp = Math.max(0, bossHp - 15);
+          setBossHp(nextHp);
+          if (nextHp === 0) shouldFinishNow = true;
+        }
+      } else {
+        playGameTone('wrong', soundEnabled);
+        setLiveCombo(0);
+        if (activeMode === 'tower') {
+          const nextHearts = Math.max(0, towerHearts - 1);
+          setTowerHearts(nextHearts);
+          if (nextHearts === 0) shouldFinishNow = true;
+        }
+      }
+
+      const isLast = currentIdx >= questions.length - 1;
+      window.setTimeout(() => {
+        setInstantFeedback(null);
+        setInstantBusy(false);
+        if (shouldFinishNow || isLast) {
+          void handleFinishRound(nextPicked);
+        } else {
+          setCurrentIdx((i) => Math.min(questions.length - 1, i + 1));
+        }
+      }, chk.isCorrect ? 650 : 1050);
+    } catch {
+      setInstantBusy(false);
+    }
+  }
+
+  async function handleUseLifeline(action: 'fifty_fifty' | 'hint' | 'freeze' | 'heal') {
+    const curQ = questions[currentIdx];
+    if (!curQ || lifelineBusy || activeMode === 'arena') return;
+    setLifelineBusy(true);
+    setErrorMsg('');
+    try {
+      const res = await apiRequest<{
+        ok: true;
+        eliminated?: string[];
+        hint?: string;
+        addSeconds?: number;
+        addHearts?: number;
+        diamonds: number;
+      }>('/api/game/lifeline', 'POST', { mode: activeMode, action, questionId: curQ.id });
+      if (res.eliminated) {
+        setEliminatedMap((prev) => ({ ...prev, [curQ.id]: res.eliminated || [] }));
+      }
+      if (res.hint) {
+        setHintMap((prev) => ({ ...prev, [curQ.id]: res.hint || '' }));
+      }
+      if (res.addSeconds) {
+        setBlitzSecondsLeft((s) => s + res.addSeconds!);
+      }
+      if (res.addHearts) {
+        setTowerHearts((h) => Math.min(3, h + res.addHearts!));
+      }
+      setHub((prev) => (prev ? { ...prev, wallet: { ...prev.wallet, diamonds: res.diamonds } } : prev));
+      playGameTone('correct', soundEnabled);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể kích hoạt vật phẩm trợ giúp');
+    } finally {
+      setLifelineBusy(false);
+    }
+  }
+
+  async function handleClaimDailyQuest(questId: string) {
+    if (claimingQuest) return;
+    setClaimingQuest(questId);
+    setErrorMsg('');
+    try {
+      const res = await apiRequest<{ ok: true; reward: number; diamonds: number; daily_claimed_today: string[] }>(
+        '/api/game/daily-claim',
+        'POST',
+        { questId }
+      );
+      setHub((prev) =>
+        prev
+          ? {
+              ...prev,
+              wallet: {
+                ...prev.wallet,
+                diamonds: res.diamonds,
+                daily_claimed_today: res.daily_claimed_today,
+              },
+            }
+          : prev
+      );
+      playGameTone('finish', soundEnabled);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Chưa đủ điều kiện nhận thưởng nhiệm vụ.');
+    } finally {
+      setClaimingQuest(null);
+    }
   }
 
   // Keyboard shortcuts during gameplay: 1-4 / A-D + Left/Right arrows
@@ -379,15 +600,21 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [activeStage, roundResult, questions, currentIdx, submitting]);
 
-  async function handleFinishRound() {
+  async function handleFinishRound(overridePicked?: Record<string, 'A' | 'B' | 'C' | 'D'>) {
     if (!activeStage || submitting) return;
     setSubmitting(true);
     setErrorMsg('');
     try {
       const finalTime = Math.max(1000, Date.now() - startTimestampRef.current);
-      const answers = questions.map((q) => ({
+      const sourcePicked = overridePicked || pickedAnswers;
+      const answeredSubset =
+        activeMode === 'arena' || activeMode === 'practice'
+          ? questions
+          : questions.filter((q) => Boolean(sourcePicked[q.id]));
+      const listToGrade = answeredSubset.length > 0 ? answeredSubset : questions.slice(0, 1);
+      const answers = listToGrade.map((q) => ({
         id: q.id,
-        picked: pickedAnswers[q.id] || '',
+        picked: sourcePicked[q.id] || '',
       }));
       const res = await apiRequest<GameSubmitResponse>('/api/game/submit', 'POST', {
         chapterId: activeStage.chapter_id,
@@ -614,35 +841,51 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   };
 
   // ==========================
-  // FOCUSED SINGLE-GAME ARENA VIEW (Kiểu 1)
+  // FOCUSED WEB GAME ARENA VIEW (4 MODES + POWER-UPS + FULLSCREEN)
   // ==========================
   if (activeStage && questions.length > 0) {
+    const modeBadgeText =
+      activeMode === 'arena'
+        ? '🏆 Đấu trường Lần 1 (Tính XP)'
+        : activeMode === 'blitz'
+          ? '⚡ Siêu tốc 60 giây'
+          : activeMode === 'tower'
+            ? '🏰 Leo Tháp Sinh Tồn'
+            : activeMode === 'boss'
+              ? '🐉 Đấu Boss Chương'
+              : '🎯 Chơi lại luyện tập (0 XP)';
     return (
+      <div
+        className={
+          fullscreenGame
+            ? 'fixed inset-0 z-50 overflow-y-auto bg-[#E8EEF2] p-4 dark:bg-[#0B1120] sm:p-6'
+            : ''
+        }
+      >
       <div className="mx-auto max-w-4xl space-y-4">
-        <div className="app-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-teal-900/10 px-4 py-3 dark:border-teal-300/15">
+        <div className="app-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-slate-300 px-4 py-3 dark:border-slate-600">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={exitRoundToMap}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-slate-800 transition hover:bg-slate-200 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-100"
             >
               <X className="h-4 w-4" />
-              Thoát chặng
+              Thoát trận
             </button>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-md bg-teal-100 px-2 py-0.5 text-[11px] font-bold text-teal-800 dark:bg-teal-900/50 dark:text-teal-300">
+                <span className="rounded-md bg-teal-600 px-2 py-0.5 text-[11px] font-extrabold text-white">
                   Toán {activeStage.grade}
                 </span>
-                <span
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                    activeMode === 'arena'
-                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
-                      : 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300'
-                  }`}
-                >
-                  {activeMode === 'arena' ? '🏆 Lần 1 (Tính điểm XP)' : '🎯 Chơi lại luyện tập (0 XP)'}
+                <span className="rounded-md bg-amber-500 px-2 py-0.5 text-[11px] font-extrabold text-slate-950">
+                  {modeBadgeText}
                 </span>
+                {liveCombo >= 2 && (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-orange-500 px-2 py-0.5 text-[11px] font-extrabold text-white">
+                    <Flame className="h-3 w-3" /> Combo x{liveCombo}
+                  </span>
+                )}
               </div>
               <h2 className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white line-clamp-1">
                 {activeStage.chapter_title}
@@ -651,23 +894,111 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1 rounded-xl bg-slate-100 px-2.5 py-1.5 text-[11px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400 sm:inline-flex">
-              <Keyboard className="h-3.5 w-3.5" /> Phím 1–4 / A–D
-            </span>
-            <div className="flex items-center gap-1.5 rounded-xl bg-teal-50 px-3 py-1.5 text-xs font-extrabold tabular-nums text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
+            {activeMode === 'tower' && (
+              <div className="flex items-center gap-1 rounded-xl bg-rose-100 px-3 py-1.5 text-xs font-extrabold text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                {[1, 2, 3].map((h) => (
+                  <Heart
+                    key={h}
+                    className={`h-4 w-4 ${h <= towerHearts ? 'fill-rose-500 text-rose-500' : 'text-slate-400 dark:text-slate-600'}`}
+                  />
+                ))}
+              </div>
+            )}
+            <div
+              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold tabular-nums ${
+                activeMode === 'blitz' && blitzSecondsLeft <= 15
+                  ? 'animate-pulse bg-rose-600 text-white'
+                  : 'bg-teal-600 text-white'
+              }`}
+            >
               <Clock className="h-3.5 w-3.5" />
-              {Math.floor((roundResult ? roundResult.timeMs : elapsedMs) / 1000)}s
+              {activeMode === 'blitz'
+                ? `${blitzSecondsLeft}s`
+                : `${Math.floor((roundResult ? roundResult.timeMs : elapsedMs) / 1000)}s`}
             </div>
+            <button
+              type="button"
+              onClick={() => setFullscreenGame((f) => !f)}
+              title={fullscreenGame ? 'Thu nhỏ' : 'Toàn màn hình Game'}
+              className="rounded-xl border border-slate-300 p-2 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              {fullscreenGame ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
             <button
               type="button"
               onClick={() => setSoundEnabled((s) => !s)}
               aria-label="Bật tắt âm thanh trò chơi"
-              className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-xl border border-slate-300 p-2 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
           </div>
         </div>
+
+        {/* BOSS HP BAR */}
+        {activeMode === 'boss' && !roundResult && (
+          <div className="rounded-2xl border-2 border-rose-500/80 bg-[#1E1024] p-4 text-white shadow-md">
+            <div className="mb-2 flex items-center justify-between text-xs font-extrabold">
+              <span className="inline-flex items-center gap-2 text-rose-300">
+                <Swords className="h-4 w-4 text-amber-400" /> BOSS TOÁN {activeStage.grade} • THANH MÁU HP
+              </span>
+              <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-white">{bossHp}% HP</span>
+            </div>
+            <div className="h-3.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 transition-all duration-300"
+                style={{ width: `${bossHp}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* POWER-UPS BAR (Arcade & Practice Only — Locked in Official Arena Lần 1) */}
+        {!roundResult && activeMode !== 'arena' && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-amber-400/70 bg-amber-50 px-4 py-2.5 dark:border-amber-500/60 dark:bg-[#1E293B]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900 dark:text-amber-300">
+              <Gem className="h-4 w-4 text-cyan-500" /> Trợ giúp (-5 💎 • Đang có {hub?.wallet?.diamonds || 0} 💎):
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={lifelineBusy}
+                onClick={() => void handleUseLifeline('fifty_fifty')}
+                className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-indigo-500 disabled:opacity-50"
+              >
+                <Shield className="h-3.5 w-3.5" /> 50/50
+              </button>
+              <button
+                type="button"
+                disabled={lifelineBusy}
+                onClick={() => void handleUseLifeline('hint')}
+                className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+              >
+                <Lightbulb className="h-3.5 w-3.5" /> Gợi ý
+              </button>
+              {activeMode === 'blitz' && (
+                <button
+                  type="button"
+                  disabled={lifelineBusy}
+                  onClick={() => void handleUseLifeline('freeze')}
+                  className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-sky-500 disabled:opacity-50"
+                >
+                  <Snowflake className="h-3.5 w-3.5" /> +15 giây
+                </button>
+              )}
+              {activeMode === 'tower' && towerHearts < 3 && (
+                <button
+                  type="button"
+                  disabled={lifelineBusy}
+                  onClick={() => void handleUseLifeline('heal')}
+                  className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-rose-500 disabled:opacity-50"
+                >
+                  <Heart className="h-3.5 w-3.5" /> Hồi 1 Tim
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {errorMsg && (
           <div className="rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
@@ -902,7 +1233,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 </span>
               </div>
 
-              <div className="mb-5 rounded-2xl border border-slate-100 bg-[#F4F8F7] p-5 text-base font-semibold leading-relaxed text-slate-900 sm:text-lg dark:border-teal-900/40 dark:bg-[#061314] dark:text-white">
+              <div className="mb-5 rounded-2xl border-2 border-slate-200 bg-slate-50 p-5 text-base font-bold leading-relaxed text-slate-950 dark:border-slate-600 dark:bg-[#0F172A] dark:text-white sm:text-lg">
                 <RichMathText text={currentQuestion.stem} />
                 {currentQuestion.image_url && (
                   <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700">
@@ -915,6 +1246,33 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 )}
               </div>
 
+              {hintMap[currentQuestion.id] && (
+                <div className="mb-4 rounded-2xl border-2 border-amber-400 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-950 dark:bg-amber-950/60 dark:text-amber-200">
+                  💡 Gợi ý: <RichMathText text={hintMap[currentQuestion.id]} />
+                </div>
+              )}
+
+              {instantFeedback && instantFeedback.qId === currentQuestion.id && (
+                <div
+                  className={`mb-4 rounded-2xl border-2 px-4 py-3 text-xs font-bold ${
+                    instantFeedback.isCorrect
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200'
+                      : 'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200'
+                  }`}
+                >
+                  <div>
+                    {instantFeedback.isCorrect
+                      ? '🎉 Chính xác! Tiếp tục giữ vững chuỗi Combo!'
+                      : `❌ Chưa đúng! Đáp án chuẩn là ${instantFeedback.correctOpt}.`}
+                  </div>
+                  {instantFeedback.explanation && (
+                    <div className="mt-1 font-medium">
+                      <RichMathText text={instantFeedback.explanation} />
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {(['A', 'B', 'C', 'D'] as const).map((optKey) => {
                   const optText =
@@ -926,27 +1284,31 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                           ? currentQuestion.opt_c
                           : currentQuestion.opt_d;
                   const isSelected = pickedAnswers[currentQuestion.id] === optKey;
+                  const isEliminated = (eliminatedMap[currentQuestion.id] || []).includes(optKey);
                   return (
                     <button
                       key={optKey}
                       type="button"
-                      onClick={() => handleSelectOption(currentQuestion.id, optKey)}
+                      disabled={isEliminated || instantBusy}
+                      onClick={() => void handleSelectOption(currentQuestion.id, optKey)}
                       className={`group flex items-center gap-3.5 rounded-2xl border-2 px-4 py-4 text-left transition-all active:scale-[0.99] ${
-                        isSelected
-                          ? 'border-teal-600 bg-teal-50/90 text-teal-950 shadow-md dark:border-teal-400 dark:bg-teal-950/60 dark:text-white'
-                          : 'border-slate-200/90 bg-white text-slate-800 hover:border-teal-400 hover:bg-teal-50/30 dark:border-teal-900/50 dark:bg-[#081A1B] dark:text-slate-100 dark:hover:border-teal-500'
+                        isEliminated
+                          ? 'cursor-not-allowed border-dashed border-slate-300 bg-slate-100/50 opacity-35 line-through dark:border-slate-700 dark:bg-slate-900/40'
+                          : isSelected
+                            ? 'border-teal-600 bg-teal-50 text-teal-950 shadow-md dark:border-teal-400 dark:bg-teal-900/50 dark:text-white'
+                            : 'border-slate-300 bg-white text-slate-900 hover:border-teal-500 hover:bg-teal-50/40 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-50 dark:hover:border-teal-400'
                       }`}
                     >
                       <span
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold transition ${
                           isSelected
                             ? 'bg-teal-600 text-white shadow-sm'
-                            : 'bg-slate-100 text-slate-700 group-hover:bg-teal-100 group-hover:text-teal-800 dark:bg-slate-800 dark:text-slate-200'
+                            : 'bg-slate-200 text-slate-800 group-hover:bg-teal-600 group-hover:text-white dark:bg-slate-700 dark:text-slate-100'
                         }`}
                       >
                         {optKey}
                       </span>
-                      <div className="min-w-0 flex-1 text-sm font-medium sm:text-base">
+                      <div className="min-w-0 flex-1 text-sm font-semibold sm:text-base">
                         <RichMathText text={optText} />
                       </div>
                     </button>
@@ -991,13 +1353,54 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           )
         )}
       </div>
+      </div>
     );
   }
 
   // ==========================
-  // MAIN SINGLE-GAME HUB VIEW (3 FOCUSED TABS)
+  // MAIN WEB GAME PORTAL LOBBY (4 MODES + DAILY QUESTS + 3 LEADERBOARDS + BADGES)
   // ==========================
+  const todayClaimed = hub?.wallet?.daily_claimed_today || [];
+  const dailyQuests = [
+    {
+      id: 'daily_play',
+      title: 'Khởi động hôm nay',
+      desc: 'Hoàn thành ít nhất 1 trận bất kỳ trong ngày',
+      reward: 20,
+      done: Boolean(hub?.todayYmd && hub?.wallet?.last_play_date === hub.todayYmd),
+    },
+    {
+      id: 'daily_combo',
+      title: 'Chuỗi đúng x3',
+      desc: 'Đạt chuỗi 3 câu đúng liên tiếp trong 1 ván',
+      reward: 30,
+      done: Number(hub?.wallet?.best_combo || 0) >= 3,
+    },
+    {
+      id: 'daily_boss',
+      title: 'Kẻ Diệt Boss',
+      desc: 'Đánh bại ít nhất 1 Boss Chương Toán học',
+      reward: 50,
+      done: Number(hub?.wallet?.bosses_defeated || 0) >= 1,
+    },
+  ];
+
+  const sortedLeaderboard = [...(hub?.leaderboard || [])]
+    .sort((a, b) => {
+      if (lbMetric === 'blitz') return (b.best_blitz_score || 0) - (a.best_blitz_score || 0);
+      if (lbMetric === 'tower') return (b.best_tower_floor || 0) - (a.best_tower_floor || 0);
+      return (b.total_xp || 0) - (a.total_xp || 0);
+    })
+    .map((item, idx) => ({ ...item, rank: idx + 1 }));
+
   return (
+    <div
+      className={
+        fullscreenGame
+          ? 'fixed inset-0 z-50 overflow-y-auto bg-[#E8EEF2] p-4 dark:bg-[#0B1120] sm:p-6'
+          : ''
+      }
+    >
     <div className="mx-auto max-w-6xl space-y-5">
       {/* Compact Player HUD */}
       <motion.div
@@ -1069,8 +1472,16 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
             <button
               type="button"
+              onClick={() => setFullscreenGame((f) => !f)}
+              className="rounded-2xl bg-white/15 p-3 text-white transition hover:bg-white/25"
+              title={fullscreenGame ? 'Thoát chế độ toàn màn hình' : 'Mở toàn màn hình Web Game'}
+            >
+              {fullscreenGame ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+            </button>
+            <button
+              type="button"
               onClick={() => setSoundEnabled((s) => !s)}
-              className="rounded-2xl bg-white/12 p-3 text-white transition hover:bg-white/20"
+              className="rounded-2xl bg-white/15 p-3 text-white transition hover:bg-white/25"
               title={soundEnabled ? 'Tắt âm thanh hiệu ứng' : 'Bật âm thanh hiệu ứng'}
             >
               {soundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
@@ -1118,11 +1529,23 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               subTab === 'shop'
                 ? 'bg-violet-600 text-white shadow'
-                : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-slate-800'
+                : 'text-slate-700 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             <ShoppingBag className="h-4 w-4" />
             Đổi Khung Avatar
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('badges')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+              subTab === 'badges'
+                ? 'bg-emerald-600 text-white shadow'
+                : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-700'
+            }`}
+          >
+            <Award className="h-4 w-4" />
+            Huy hiệu ({(hub?.wallet?.unlocked_badges || []).length}/{GAME_BADGES.length})
           </button>
         </div>
 
@@ -1136,9 +1559,139 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </button>
       </div>
 
-      {/* TAB 1: STAGE MAP */}
+      {/* TAB 1: FULL WEB GAME PORTAL (4 GAME MODES + DAILY QUESTS + STAGE MAP) */}
       {subTab === 'map' && (
         <div className="space-y-5">
+          {/* 4-MODE ARCADE LAUNCHER CARDS */}
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-teal-500 bg-white shadow-md dark:border-teal-400 dark:bg-[#162033]">
+              <div className="bg-teal-700 px-4 py-3 text-white">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-teal-200">Chế độ 1 • Chính thức</div>
+                <div className="text-sm font-extrabold">🏆 Đấu trường Chặng</div>
+              </div>
+              <div className="space-y-3 p-4">
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                  Thi Lần 1 theo từng Chương SGK Toán {selectedGrade} để tích điểm XP, 3 ⭐ &amp; xếp hạng.
+                </p>
+                <button
+                  type="button"
+                  disabled={!nextRecommendedStage || loadingRound}
+                  onClick={() => nextRecommendedStage && void startStageRound(nextRecommendedStage)}
+                  className="w-full rounded-xl bg-teal-600 py-2 text-xs font-extrabold text-white hover:bg-teal-500 disabled:opacity-50"
+                >
+                  Chơi Chặng gợi ý →
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-amber-500 bg-white shadow-md dark:border-amber-400 dark:bg-[#162033]">
+              <div className="bg-amber-600 px-4 py-3 text-white">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-100">Chế độ 2 • Kỷ lục: {hub?.wallet?.best_blitz_score || 0}đ</div>
+                <div className="text-sm font-extrabold">⚡ Siêu tốc 60 Giây</div>
+              </div>
+              <div className="space-y-3 p-4">
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                  Giải liên hoàn 60s, chuỗi 3 câu đúng cộng +3s. Phá kỷ lục nhận ngay +10 💎!
+                </p>
+                <button
+                  type="button"
+                  disabled={loadingRound}
+                  onClick={() => void startArcadeMode('blitz')}
+                  className="w-full rounded-xl bg-amber-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+                >
+                  Đua tốc độ Toán {selectedGrade} ⚡
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-sky-500 bg-white shadow-md dark:border-sky-400 dark:bg-[#162033]">
+              <div className="bg-sky-700 px-4 py-3 text-white">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-sky-200">Chế độ 3 • Kỷ lục: Tầng {hub?.wallet?.best_tower_floor || 0}</div>
+                <div className="text-sm font-extrabold">🏰 Leo Tháp 3 Tim</div>
+              </div>
+              <div className="space-y-3 p-4">
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                  Leo tầng vô tận với 3 trái tim ❤️❤️❤️. Lên từ Tầng 5 trở lên nhận thưởng +15 💎!
+                </p>
+                <button
+                  type="button"
+                  disabled={loadingRound}
+                  onClick={() => void startArcadeMode('tower')}
+                  className="w-full rounded-xl bg-sky-600 py-2 text-xs font-extrabold text-white hover:bg-sky-500 disabled:opacity-50"
+                >
+                  Leo Tháp Toán {selectedGrade} 🏰
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-rose-500 bg-white shadow-md dark:border-rose-400 dark:bg-[#162033]">
+              <div className="bg-rose-700 px-4 py-3 text-white">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-rose-200">Chế độ 4 • Đã hạ: {hub?.wallet?.bosses_defeated || 0} Boss</div>
+                <div className="text-sm font-extrabold">🐉 Đấu Boss Chương</div>
+              </div>
+              <div className="space-y-3 p-4">
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                  Mỗi câu đúng gây sát thương trừ HP Boss. Hạ gục Boss nhận rương +25 💎!
+                </p>
+                <button
+                  type="button"
+                  disabled={loadingRound}
+                  onClick={() => void startArcadeMode('boss')}
+                  className="w-full rounded-xl bg-rose-600 py-2 text-xs font-extrabold text-white hover:bg-rose-500 disabled:opacity-50"
+                >
+                  Khiêu chiến Boss Toán {selectedGrade} 🐉
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* DAILY QUESTS & STREAK BAR */}
+          <div className="rounded-3xl border-2 border-indigo-400/80 bg-white p-4 shadow-sm dark:border-indigo-400/70 dark:bg-[#162033] sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="rounded-xl bg-indigo-600 px-2.5 py-1 text-xs font-extrabold text-white">
+                  Nhiệm vụ Hàng ngày
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-xl bg-orange-500 px-2.5 py-1 text-xs font-extrabold text-white">
+                  <Flame className="h-3.5 w-3.5" /> Chuỗi {hub?.wallet?.daily_streak || 0} ngày
+                </span>
+              </div>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Hoàn thành nhiệm vụ để nhận thêm Kim cương 💎 dùng cho Vật phẩm &amp; Khung Avatar
+              </span>
+            </div>
+            <div className="grid gap-3 md:grid-cols-3">
+              {dailyQuests.map((q) => {
+                const claimed = todayClaimed.includes(q.id);
+                return (
+                  <div
+                    key={q.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl border-2 border-slate-200 bg-slate-50 px-3.5 py-3 dark:border-slate-600 dark:bg-[#1E293B]"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-extrabold text-slate-900 dark:text-white">{q.title}</div>
+                      <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300">{q.desc}</div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={claimed || !q.done || claimingQuest === q.id}
+                      onClick={() => void handleClaimDailyQuest(q.id)}
+                      className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                        claimed
+                          ? 'bg-emerald-600 text-white opacity-75'
+                          : q.done
+                            ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                            : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
+                      }`}
+                    >
+                      {claimed ? 'Đã nhận ✓' : `+${q.reward} 💎`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Grade Selector + 1-Click Next Stage CTA — Dải Vàng Cam Đậm Nét */}
           <div className="rounded-3xl border-2 border-amber-300/80 border-t-4 border-t-amber-500 bg-gradient-to-r from-[#FFF9EB] via-white to-[#EAF8F7] p-4 shadow-sm dark:border-amber-800/60 dark:border-t-amber-400 dark:from-[#1A150A] dark:via-[#0B191C] dark:to-[#081D1F] sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -1271,13 +1824,32 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </div>
       )}
 
-      {/* TAB 2: GRADE-FILTERED PODIUM + LEADERBOARD */}
+      {/* TAB 2: 3-CATEGORY LEADERBOARD + GRADE FILTER */}
       {subTab === 'leaderboard' && (
         <div className="space-y-4">
-          <div className="app-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-teal-900/10 px-5 py-3.5 dark:border-teal-300/15">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-              Lọc Xếp hạng theo Khối lớp:
-            </span>
+          <div className="app-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-slate-300 px-5 py-3.5 dark:border-slate-600">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'xp', label: '🏆 Top Tổng XP' },
+                  { id: 'blitz', label: '⚡ Top Siêu tốc 60s' },
+                  { id: 'tower', label: '🏰 Top Leo Tháp' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setLbMetric(m.id)}
+                  className={`rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition ${
+                    lbMetric === m.id
+                      ? 'bg-amber-500 text-slate-950 shadow-sm'
+                      : 'bg-slate-100 text-slate-700 hover:bg-amber-50 dark:bg-[#1E293B] dark:text-slate-200'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {[0, 6, 7, 8, 9].map((g) => (
                 <button
@@ -1287,13 +1859,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                     setLbGradeFilter(g);
                     void loadHub(true, g);
                   }}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                     lbGradeFilter === g
                       ? 'bg-teal-600 text-white shadow-xs'
-                      : 'bg-[#F4F8F7] text-slate-600 hover:bg-teal-50 dark:bg-[#071617] dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-700 hover:bg-teal-50 dark:bg-[#1E293B] dark:text-slate-200'
                   }`}
                 >
-                  {g === 0 ? 'Toàn trường (Tổng XP)' : `Khối Toán ${g}`}
+                  {g === 0 ? 'Toàn trường' : `Khối Toán ${g}`}
                 </button>
               ))}
             </div>
@@ -1353,18 +1925,20 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                     <th className="py-3 pr-3">Danh hiệu</th>
                     <th className="py-3 pr-3 text-right">Chặng xong</th>
                     <th className="py-3 pr-3 text-right">Tổng Sao ⭐</th>
-                    <th className="py-3 text-right">Tổng XP</th>
+                    <th className="py-3 text-right">
+                      {lbMetric === 'blitz' ? 'Kỷ lục 60s' : lbMetric === 'tower' ? 'Tầng cao nhất' : 'Tổng XP'}
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {(hub?.leaderboard || []).length === 0 ? (
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                  {sortedLeaderboard.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-slate-500">
+                      <td colSpan={6} className="py-8 text-center text-slate-500 dark:text-slate-300">
                         Chưa có học sinh nào hoàn thành chặng Đấu trường ở mục này. Hãy là người tiên phong!
                       </td>
                     </tr>
                   ) : (
-                    (hub?.leaderboard || []).map((row) => {
+                    sortedLeaderboard.map((row) => {
                       const frame = GAME_AVATAR_FRAMES.find((f) => f.id === row.avatar_frame) || GAME_AVATAR_FRAMES[0];
                       const rowRank = getGameTitle(row.total_xp);
                       return (
@@ -1409,7 +1983,11 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                             {row.total_stars} ⭐
                           </td>
                           <td className="py-3 text-right font-extrabold text-teal-700 dark:text-teal-300">
-                            {row.total_xp} XP
+                            {lbMetric === 'blitz'
+                              ? `${row.best_blitz_score || 0} điểm`
+                              : lbMetric === 'tower'
+                                ? `Tầng ${row.best_tower_floor || 0}`
+                                : `${row.total_xp} XP`}
                           </td>
                         </tr>
                       );
@@ -1502,6 +2080,57 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </div>
       )}
 
+      {/* TAB 4: ACHIEVEMENT BADGES VAULT */}
+      {subTab === 'badges' && (
+        <div className="app-surface rounded-3xl border-2 border-emerald-400/70 p-5 dark:border-emerald-500/60">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Phòng Truyền Thống Huy Hiệu ({(hub?.wallet?.unlocked_badges || []).length}/{GAME_BADGES.length})
+              </h2>
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                Chinh phục các chế độ chơi, chuỗi ngày và đánh bại Boss để mở khóa toàn bộ bộ sưu tập!
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {GAME_BADGES.map((badge) => {
+              const unlocked = (hub?.wallet?.unlocked_badges || []).includes(badge.id);
+              return (
+                <div
+                  key={badge.id}
+                  className={`flex items-start gap-3.5 rounded-2xl border-2 p-4 transition ${
+                    unlocked
+                      ? 'border-emerald-500 bg-emerald-50 dark:border-emerald-400 dark:bg-emerald-950/50'
+                      : 'border-slate-200 bg-slate-50 opacity-70 dark:border-slate-700 dark:bg-[#1E293B]'
+                  }`}
+                >
+                  <div
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl shadow-xs ${
+                      unlocked ? 'bg-white dark:bg-slate-900' : 'bg-slate-200 grayscale dark:bg-slate-800'
+                    }`}
+                  >
+                    {badge.emoji}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">{badge.name}</h3>
+                      {unlocked && (
+                        <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                          Đã mở
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300">{badge.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* CHAPTER RANKING MODAL */}
       {rankModalStage && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
@@ -1563,6 +2192,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }

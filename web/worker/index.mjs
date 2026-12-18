@@ -2304,11 +2304,17 @@ function evaluateGameBadges(prevBadges, { attemptsCount, maxStars, maxCombo, bes
   return Array.from(set);
 }
 
+function getVietnamYmd(offsetDays = 0) {
+  const now = new Date(Date.now() + 7 * 3600 * 1000 + offsetDays * 86400 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
 app.get('/api/game/hub', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
   const db = c.env.DB;
   const lbGrade = Number(c.req.query('lbGrade') || 0);
+  const todayYmd = getVietnamYmd(0);
 
   // Ensure student wallet exists
   await db
@@ -2323,6 +2329,9 @@ app.get('/api/game/hub', async (c) => {
                   COALESCE(SUM(a.xp_earned), 0) AS total_xp,
                   COALESCE(w.diamonds, 0) AS diamonds,
                   COALESCE(w.avatar_frame, 'default') AS avatar_frame,
+                  COALESCE(w.best_blitz_score, 0) AS best_blitz_score,
+                  COALESCE(w.best_tower_floor, 0) AS best_tower_floor,
+                  COALESCE(w.bosses_defeated, 0) AS bosses_defeated,
                   COUNT(a.id) AS chapters_done,
                   COALESCE(SUM(a.stars), 0) AS total_stars
            FROM users u
@@ -2339,6 +2348,9 @@ app.get('/api/game/hub', async (c) => {
                 COALESCE(w.total_xp, 0) AS total_xp,
                 COALESCE(w.diamonds, 0) AS diamonds,
                 COALESCE(w.avatar_frame, 'default') AS avatar_frame,
+                COALESCE(w.best_blitz_score, 0) AS best_blitz_score,
+                COALESCE(w.best_tower_floor, 0) AS best_tower_floor,
+                COALESCE(w.bosses_defeated, 0) AS bosses_defeated,
                 COUNT(a.id) AS chapters_done,
                 COALESCE(SUM(a.stars), 0) AS total_stars
          FROM users u
@@ -2351,7 +2363,7 @@ app.get('/api/game/hub', async (c) => {
       );
 
   const [walletRow, stagesRes, myAttemptsRes, lbRes] = await db.batch([
-    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
+    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
     db.prepare(
       `SELECT grade, chapter_id, chapter_title,
               COUNT(*) AS total_questions,
@@ -2382,6 +2394,7 @@ app.get('/api/game/hub', async (c) => {
   let unlocked = ['default'];
   let wrongIds = [];
   let badges = [];
+  let dailyClaimedMap = {};
   try {
     unlocked = JSON.parse(w.unlocked_frames || '["default"]');
   } catch {}
@@ -2391,6 +2404,10 @@ app.get('/api/game/hub', async (c) => {
   try {
     badges = JSON.parse(w.unlocked_badges || '[]');
   } catch {}
+  try {
+    dailyClaimedMap = JSON.parse(w.daily_claimed_json || '{}');
+  } catch {}
+  const dailyClaimedToday = Array.isArray(dailyClaimedMap[todayYmd]) ? dailyClaimedMap[todayYmd] : [];
 
   const stages = (stagesRes.results || []).slice().sort((a, b) => {
     if (Number(a.grade) !== Number(b.grade)) return Number(a.grade) - Number(b.grade);
@@ -2403,6 +2420,7 @@ app.get('/api/game/hub', async (c) => {
 
   return jsonRes(c, {
     ok: true,
+    todayYmd,
     student: { id: auth.user.id, code: auth.user.code, full_name: auth.user.full_name },
     wallet: {
       user_id: w.user_id,
@@ -2413,6 +2431,11 @@ app.get('/api/game/hub', async (c) => {
       wrong_count: Array.isArray(wrongIds) ? wrongIds.length : 0,
       best_blitz_score: Number(w.best_blitz_score || 0),
       best_combo: Number(w.best_combo || 0),
+      best_tower_floor: Number(w.best_tower_floor || 0),
+      bosses_defeated: Number(w.bosses_defeated || 0),
+      daily_streak: Number(w.daily_streak || 0),
+      last_play_date: String(w.last_play_date || ''),
+      daily_claimed_today: dailyClaimedToday,
       unlocked_badges: Array.isArray(badges) ? badges : [],
     },
     grades,
@@ -2426,6 +2449,9 @@ app.get('/api/game/hub', async (c) => {
       total_xp: Number(r.total_xp || 0),
       diamonds: Number(r.diamonds || 0),
       avatar_frame: r.avatar_frame || 'default',
+      best_blitz_score: Number(r.best_blitz_score || 0),
+      best_tower_floor: Number(r.best_tower_floor || 0),
+      bosses_defeated: Number(r.bosses_defeated || 0),
       chapters_done: Number(r.chapters_done || 0),
       total_stars: Number(r.total_stars || 0),
       isMe: r.user_id === auth.user.id,
@@ -2440,8 +2466,8 @@ app.get('/api/game/round', async (c) => {
   const chapterId = String(c.req.query('chapterId') || '').trim();
   const mode = String(c.req.query('mode') || 'arena').trim();
   const gradeParam = Number(c.req.query('grade') || 0);
-  const maxDefault = mode === 'blitz' ? 20 : 12;
-  const count = Math.min(20, Math.max(5, Number(c.req.query('count')) || (mode === 'blitz' ? 20 : 10)));
+  const maxDefault = mode === 'blitz' || mode === 'tower' ? 25 : 12;
+  const count = Math.min(25, Math.max(5, Number(c.req.query('count')) || (mode === 'blitz' || mode === 'tower' ? 25 : 10)));
 
   if (!chapterId && mode !== 'mistakes' && !(gradeParam >= 6 && gradeParam <= 10)) {
     return jsonRes(c, { ok: false, error: 'Thiếu mã Chương.' }, 400);
@@ -2603,7 +2629,7 @@ app.post('/api/game/lifeline', async (c) => {
   if (mode === 'arena') {
     return jsonRes(c, { ok: false, error: 'Đấu trường Lần 1 khóa quyền trợ giúp để bảo đảm công bằng.' }, 400);
   }
-  if (!['fifty_fifty', 'hint', 'freeze'].includes(action)) {
+  if (!['fifty_fifty', 'hint', 'freeze', 'heal'].includes(action)) {
     return jsonRes(c, { ok: false, error: 'Quyền trợ giúp không hợp lệ.' }, 400);
   }
 
@@ -2623,6 +2649,9 @@ app.post('/api/game/lifeline', async (c) => {
 
   if (action === 'freeze') {
     return jsonRes(c, { ok: true, action, addSeconds: 15, diamonds: curDiamonds - 5 });
+  }
+  if (action === 'heal') {
+    return jsonRes(c, { ok: true, action, addHearts: 1, diamonds: curDiamonds - 5 });
   }
 
   const q = await db
@@ -2647,11 +2676,11 @@ app.post('/api/game/submit', async (c) => {
   const db = c.env.DB;
   const body = await c.req.json();
   const chapterId = String(body.chapterId || '').trim();
-  const mode = ['practice', 'blitz', 'theory', 'mistakes'].includes(body.mode) ? body.mode : 'arena';
+  const mode = ['practice', 'blitz', 'tower', 'boss', 'theory', 'mistakes'].includes(body.mode) ? body.mode : 'arena';
   const timeMs = Math.min(3600000, Math.max(1000, Math.round(Number(body.timeMs) || 1000)));
   const answers = Array.isArray(body.answers) ? body.answers.slice(0, 25) : [];
 
-  if ((!chapterId && !['blitz', 'theory', 'mistakes'].includes(mode)) || answers.length === 0) {
+  if ((!chapterId && !['blitz', 'tower', 'boss', 'theory', 'mistakes'].includes(mode)) || answers.length === 0) {
     return jsonRes(c, { ok: false, error: 'Thiếu dữ liệu bài làm.' }, 400);
   }
 
@@ -2697,7 +2726,7 @@ app.post('/api/game/submit', async (c) => {
   // Update recent_q_ids, wrong_q_ids, best_combo, best_blitz_score & badges!
   await db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(auth.user.id).run();
   const [wRow, attCountRow] = await db.batch([
-    db.prepare('SELECT recent_q_ids, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
+    db.prepare('SELECT recent_q_ids, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
     db.prepare('SELECT COUNT(*) AS cnt FROM game_stage_attempts WHERE user_id = ?').bind(auth.user.id),
   ]);
   const wData = (wRow.results || [])[0] || {};
@@ -2731,6 +2760,20 @@ app.post('/api/game/submit', async (c) => {
   const blitzPoints = mode === 'blitz' ? correctCount * 10 : Number(wData.best_blitz_score || 0);
   const nextBestBlitz = Math.max(Number(wData.best_blitz_score || 0), blitzPoints);
   const nextBestCombo = Math.max(Number(wData.best_combo || 0), maxRoundCombo);
+  const towerFloor = mode === 'tower' ? correctCount : 0;
+  const nextBestTower = Math.max(Number(wData.best_tower_floor || 0), towerFloor);
+  const bossDefeated = mode === 'boss' && correctCount >= Math.ceil(totalCount * 0.7);
+  const nextBossesDefeated = Number(wData.bosses_defeated || 0) + (bossDefeated ? 1 : 0);
+
+  const todayYmd = getVietnamYmd(0);
+  const yesterdayYmd = getVietnamYmd(-1);
+  const prevPlayDate = String(wData.last_play_date || '');
+  const nextStreak =
+    prevPlayDate === todayYmd
+      ? Math.max(1, Number(wData.daily_streak || 1))
+      : prevPlayDate === yesterdayYmd
+        ? Number(wData.daily_streak || 0) + 1
+        : 1;
 
   const existing = chapterId && chapterId !== 'ALL'
     ? await db
@@ -2741,29 +2784,40 @@ app.post('/api/game/submit', async (c) => {
 
   const isOfficialArena = mode === 'arena' && !existing && chapterId && chapterId !== 'ALL';
   const totalAttemptsAfter = Number((attCountRow.results || [])[0]?.cnt || 0) + (isOfficialArena ? 1 : 0);
-  const nextBadges = evaluateGameBadges(prevBadges, {
-    attemptsCount: totalAttemptsAfter,
-    maxStars: isOfficialArena ? stars : 0,
-    maxCombo: nextBestCombo,
-    bestBlitz: nextBestBlitz,
-    clearedMistake,
-  });
+  const badgeSet = new Set(
+    evaluateGameBadges(prevBadges, {
+      attemptsCount: totalAttemptsAfter,
+      maxStars: isOfficialArena ? stars : 0,
+      maxCombo: nextBestCombo,
+      bestBlitz: nextBestBlitz,
+      clearedMistake,
+    })
+  );
+  if (nextBossesDefeated >= 1) badgeSet.add('boss_slayer');
+  if (nextBestTower >= 5) badgeSet.add('tower_climber');
+  if (nextStreak >= 3) badgeSet.add('streak_3');
+  const nextBadges = Array.from(badgeSet);
 
-  // Bonus 5 diamonds if breaking personal Blitz record (>= 50 pts) or clearing mistakes
-  const bonusDiamonds =
-    !isOfficialArena &&
-    ((mode === 'blitz' && blitzPoints > Number(wData.best_blitz_score || 0) && correctCount >= 5) ||
-      (mode === 'mistakes' && clearedMistake))
-      ? 5
-      : 0;
+  let bonusDiamonds = 0;
+  if (!isOfficialArena) {
+    if (mode === 'boss' && bossDefeated) bonusDiamonds = 25;
+    else if (mode === 'tower' && towerFloor >= 5) bonusDiamonds = 15;
+    else if (mode === 'tower' && towerFloor >= 3) bonusDiamonds = 5;
+    else if (mode === 'blitz' && blitzPoints > Number(wData.best_blitz_score || 0) && correctCount >= 5) bonusDiamonds = 10;
+    else if (mode === 'mistakes' && clearedMistake) bonusDiamonds = 5;
+  }
 
   await db
-    .prepare('UPDATE game_student_wallet SET recent_q_ids = ?, wrong_q_ids = ?, best_blitz_score = ?, best_combo = ?, unlocked_badges = ?, diamonds = diamonds + ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+    .prepare('UPDATE game_student_wallet SET recent_q_ids = ?, wrong_q_ids = ?, best_blitz_score = ?, best_combo = ?, best_tower_floor = ?, bosses_defeated = ?, daily_streak = ?, last_play_date = ?, unlocked_badges = ?, diamonds = diamonds + ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
     .bind(
       JSON.stringify(mergedRecent),
       JSON.stringify(mergedWrong),
       nextBestBlitz,
       nextBestCombo,
+      nextBestTower,
+      nextBossesDefeated,
+      nextStreak,
+      todayYmd,
       JSON.stringify(nextBadges),
       bonusDiamonds,
       auth.user.id
@@ -2775,7 +2829,10 @@ app.post('/api/game/submit', async (c) => {
     return jsonRes(c, {
       ok: true,
       isPracticeReplay: true,
-      roundScore: mode === 'blitz' ? blitzPoints : score,
+      mode,
+      bossDefeated,
+      towerFloor,
+      roundScore: mode === 'blitz' ? blitzPoints : mode === 'tower' ? towerFloor : score,
       roundStars: stars,
       correctCount,
       totalCount,
@@ -2833,6 +2890,56 @@ app.post('/api/game/submit', async (c) => {
       created_at: new Date().toISOString(),
     },
     graded,
+  });
+});
+
+app.post('/api/game/daily-claim', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const body = await c.req.json();
+  const questId = String(body.questId || '').trim();
+  const QUEST_REWARDS = { daily_play: 20, daily_combo: 30, daily_boss: 50 };
+  if (!QUEST_REWARDS[questId]) {
+    return jsonRes(c, { ok: false, error: 'Nhiệm vụ không hợp lệ.' }, 400);
+  }
+  const todayYmd = getVietnamYmd(0);
+  await db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(auth.user.id).run();
+  const w = await db
+    .prepare('SELECT diamonds, last_play_date, best_combo, bosses_defeated, daily_claimed_json FROM game_student_wallet WHERE user_id = ?')
+    .bind(auth.user.id)
+    .first();
+  if (!w) return jsonRes(c, { ok: false, error: 'Không tìm thấy ví người chơi.' }, 404);
+
+  let claimedMap = {};
+  try { claimedMap = JSON.parse(w.daily_claimed_json || '{}'); } catch {}
+  const claimedToday = Array.isArray(claimedMap[todayYmd]) ? claimedMap[todayYmd] : [];
+  if (claimedToday.includes(questId)) {
+    return jsonRes(c, { ok: false, error: 'Em đã nhận thưởng nhiệm vụ này hôm nay rồi.' }, 400);
+  }
+  if (questId === 'daily_play' && String(w.last_play_date || '') !== todayYmd) {
+    return jsonRes(c, { ok: false, error: 'Hãy hoàn thành ít nhất 1 trận hôm nay để mở khóa nhiệm vụ!' }, 400);
+  }
+  if (questId === 'daily_combo' && Number(w.best_combo || 0) < 3) {
+    return jsonRes(c, { ok: false, error: 'Cần đạt chuỗi đúng 3 câu liên tiếp để nhận thưởng.' }, 400);
+  }
+  if (questId === 'daily_boss' && Number(w.bosses_defeated || 0) < 1) {
+    return jsonRes(c, { ok: false, error: 'Hãy đánh bại ít nhất 1 Boss Chương để nhận rương Kim cương!' }, 400);
+  }
+
+  const reward = QUEST_REWARDS[questId];
+  const nextClaimedMap = { [todayYmd]: [...claimedToday, questId] };
+  await db
+    .prepare('UPDATE game_student_wallet SET diamonds = diamonds + ?, daily_claimed_json = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+    .bind(reward, JSON.stringify(nextClaimedMap), auth.user.id)
+    .run();
+
+  return jsonRes(c, {
+    ok: true,
+    questId,
+    reward,
+    diamonds: Number(w.diamonds || 0) + reward,
+    daily_claimed_today: nextClaimedMap[todayYmd],
   });
 });
 

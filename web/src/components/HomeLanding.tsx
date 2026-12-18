@@ -102,7 +102,7 @@ interface CurriculumTrack {
   dotColor: string;
   badgeColor: string;
   activeTabClass: string;
-  sectionBandClass: string;
+  headerBannerClass: string;
   panelBorderClass: string;
   chapterNumClass: string;
   ctaClass: string;
@@ -122,9 +122,9 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     subtitle: 'Xây nền tảng vững chắc về Số học, Phân số và Hình học phẳng trực quan ngay đầu cấp THCS.',
     dotColor: 'bg-sky-500',
     badgeColor: 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300',
-    activeTabClass: 'border-sky-600 bg-sky-600 text-white shadow-sm',
-    sectionBandClass: 'border-sky-300/80 bg-[#E6F4FE] dark:border-sky-700/50 dark:bg-[#081A26]',
-    panelBorderClass: 'border-sky-300/90 dark:border-sky-700/60',
+    activeTabClass: 'border-sky-600 bg-sky-600 text-white shadow-md',
+    headerBannerClass: 'bg-gradient-to-r from-sky-600 to-blue-700 text-white',
+    panelBorderClass: 'border-sky-500 dark:border-sky-400',
     chapterNumClass: 'bg-sky-600 text-white',
     ctaClass: 'bg-sky-500 text-white hover:bg-sky-400',
     formulaColor: 'text-sky-200',
@@ -146,9 +146,9 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     subtitle: 'Làm chủ Số hữu tỉ, Tỉ lệ thức, Đại lượng tỉ lệ và kỹ năng chứng minh Tam giác bằng nhau.',
     dotColor: 'bg-emerald-500',
     badgeColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300',
-    activeTabClass: 'border-emerald-600 bg-emerald-600 text-white shadow-sm',
-    sectionBandClass: 'border-emerald-300/80 bg-[#E6F9F0] dark:border-emerald-700/50 dark:bg-[#071E18]',
-    panelBorderClass: 'border-emerald-300/90 dark:border-emerald-700/60',
+    activeTabClass: 'border-emerald-600 bg-emerald-600 text-white shadow-md',
+    headerBannerClass: 'bg-gradient-to-r from-emerald-600 to-green-700 text-white',
+    panelBorderClass: 'border-emerald-500 dark:border-emerald-400',
     chapterNumClass: 'bg-emerald-600 text-white',
     ctaClass: 'bg-emerald-500 text-white hover:bg-emerald-400',
     formulaColor: 'text-emerald-200',
@@ -170,9 +170,9 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     subtitle: 'Bứt tốc đại số với 7 Hằng đẳng thức, Phân thức, Hàm số bậc nhất và Định lí Thalès.',
     dotColor: 'bg-teal-500',
     badgeColor: 'bg-teal-100 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300',
-    activeTabClass: 'border-teal-600 bg-teal-600 text-white shadow-sm',
-    sectionBandClass: 'border-teal-300/80 bg-[#E4F7F5] dark:border-teal-700/50 dark:bg-[#071D1F]',
-    panelBorderClass: 'border-teal-300/90 dark:border-teal-700/60',
+    activeTabClass: 'border-teal-600 bg-teal-600 text-white shadow-md',
+    headerBannerClass: 'bg-gradient-to-r from-teal-600 to-cyan-700 text-white',
+    panelBorderClass: 'border-teal-500 dark:border-teal-400',
     chapterNumClass: 'bg-teal-600 text-white',
     ctaClass: 'bg-teal-500 text-white hover:bg-teal-400',
     formulaColor: 'text-teal-200',
@@ -194,9 +194,9 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     subtitle: 'Trọng tâm Căn thức bậc hai, Phương trình bậc hai, Hệ thức Viète, Lượng giác và Đường tròn.',
     dotColor: 'bg-amber-500',
     badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
-    activeTabClass: 'border-amber-600 bg-amber-600 text-white shadow-sm',
-    sectionBandClass: 'border-amber-300/80 bg-[#FEF5E2] dark:border-amber-700/50 dark:bg-[#1E1709]',
-    panelBorderClass: 'border-amber-400/90 dark:border-amber-700/60',
+    activeTabClass: 'border-amber-600 bg-amber-600 text-white shadow-md',
+    headerBannerClass: 'bg-gradient-to-r from-amber-600 to-orange-600 text-white',
+    panelBorderClass: 'border-amber-500 dark:border-amber-400',
     chapterNumClass: 'bg-amber-600 text-white',
     ctaClass: 'bg-amber-400 text-slate-950 hover:bg-amber-300',
     formulaColor: 'text-amber-200',
@@ -218,9 +218,9 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     subtitle: 'Tổ chức linh hoạt theo từng chủ đề bồi dưỡng tư duy, không gò bó chương bài cố định.',
     dotColor: 'bg-indigo-500',
     badgeColor: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300',
-    activeTabClass: 'border-indigo-600 bg-indigo-600 text-white shadow-sm',
-    sectionBandClass: 'border-indigo-300/80 bg-[#ECEEFF] dark:border-indigo-700/50 dark:bg-[#0E1328]',
-    panelBorderClass: 'border-indigo-300/90 dark:border-indigo-700/60',
+    activeTabClass: 'border-indigo-600 bg-indigo-600 text-white shadow-md',
+    headerBannerClass: 'bg-gradient-to-r from-indigo-600 to-violet-700 text-white',
+    panelBorderClass: 'border-indigo-500 dark:border-indigo-400',
     chapterNumClass: 'bg-indigo-600 text-white',
     ctaClass: 'bg-indigo-500 text-white hover:bg-indigo-400',
     formulaColor: 'text-indigo-200',
@@ -242,9 +242,9 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     subtitle: 'Chia 2 lộ trình tách biệt: Hệ thống Kiến thức nền vào 10 và Các chuyên đề Ôn thi vào 10.',
     dotColor: 'bg-rose-500',
     badgeColor: 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300',
-    activeTabClass: 'border-rose-600 bg-rose-600 text-white shadow-sm',
-    sectionBandClass: 'border-rose-300/80 bg-[#FEEBF0] dark:border-rose-700/50 dark:bg-[#220D14]',
-    panelBorderClass: 'border-rose-300/90 dark:border-rose-700/60',
+    activeTabClass: 'border-rose-600 bg-rose-600 text-white shadow-md',
+    headerBannerClass: 'bg-gradient-to-r from-rose-600 to-pink-700 text-white',
+    panelBorderClass: 'border-rose-500 dark:border-rose-400',
     chapterNumClass: 'bg-rose-600 text-white',
     ctaClass: 'bg-rose-500 text-white hover:bg-rose-400',
     formulaColor: 'text-rose-200',
@@ -356,18 +356,17 @@ export function HomeLanding({
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 size="lg"
-                className="h-12 rounded-2xl bg-amber-400 px-6 text-sm font-extrabold text-slate-950 shadow-[0_12px_28px_-8px_rgba(251,191,36,0.65)] transition hover:-translate-y-0.5 hover:bg-amber-300"
+                className="h-12 rounded-2xl bg-yellow-400 px-6 text-sm font-extrabold text-slate-950 shadow-[0_12px_28px_-8px_rgba(250,204,21,0.75)] transition hover:-translate-y-0.5 hover:bg-yellow-300"
                 onClick={onGoStudent}
               >
                 Đăng nhập Học sinh <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
               <Button
                 size="lg"
-                variant="outline"
-                className="h-12 rounded-2xl border-white/30 bg-white/10 px-5 text-sm font-bold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/20 hover:text-white"
+                className="h-12 rounded-2xl bg-orange-500 px-5 text-sm font-extrabold text-white shadow-[0_12px_28px_-8px_rgba(249,115,22,0.7)] transition hover:-translate-y-0.5 hover:bg-orange-400"
                 onClick={onGoGame || onGoStudent}
               >
-                <Gamepad2 className="mr-2 h-4 w-4 text-amber-300" /> Vào Đấu trường Trò chơi
+                <Gamepad2 className="mr-2 h-4 w-4 text-white" /> Mở Web Game Toán học
               </Button>
             </div>
 
@@ -397,7 +396,7 @@ export function HomeLanding({
             transition={{ duration: 0.35, delay: 0.08 }}
             className="min-w-0 lg:col-span-5"
           >
-            <div className="rounded-3xl border border-white/25 bg-white p-5 text-slate-900 shadow-[0_24px_56px_-16px_rgba(0,0,0,0.4)] dark:border-teal-700/70 dark:bg-[#0C1D22] dark:text-slate-100 sm:p-6">
+            <div className="rounded-3xl border-2 border-white/40 bg-white p-5 text-slate-900 shadow-[0_24px_56px_-16px_rgba(0,0,0,0.45)] dark:border-sky-400/70 dark:bg-[#1E293B] dark:text-slate-50 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">
                   <Sparkles className="h-4 w-4 text-amber-500" /> Thử giải nhanh ngay tại đây
@@ -520,177 +519,175 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* VÙNG 2: LỘ TRÌNH 6 KHỐI LỚP ĐỔI MÀU ĐỘNG TOÀN KHỐI                  */}
+      {/* VÙNG 2: LỘ TRÌNH 6 KHỐI LỚP — DẢI TIÊU ĐỀ MÀU ĐẬM RÕ RỆT            */}
       {/* ===================================================================== */}
-      <section
-        className={cn(
-          'space-y-5 rounded-[2rem] border-2 p-5 shadow-sm transition-colors duration-300 sm:p-7 lg:p-8',
-          currentTrack.sectionBandClass
-        )}
-      >
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-700/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-800 dark:bg-teal-400/15 dark:text-teal-300">
-              Lộ trình học tập 6 khối lớp
-            </span>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
-              Khám phá chương trình từng khối lớp
-            </h2>
-          </div>
-          <p className="text-xs font-semibold text-teal-800/80 dark:text-teal-300/80">
-            Mỗi khối lớp có màu nhận diện riêng — chọn để xem chương học &amp; công thức
-          </p>
-        </div>
-
-        {/* 6 Grade Pill Tabs with Distinct Active Colors */}
-        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-          {CURRICULUM_TRACKS.map((track) => {
-            const active = track.id === activeTrackId;
-            return (
-              <button
-                key={track.id}
-                type="button"
-                onClick={() => setActiveTrackId(track.id)}
-                className={cn(
-                  'inline-flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-extrabold transition',
-                  active
-                    ? track.activeTabClass
-                    : 'border-teal-900/10 bg-white text-slate-700 hover:border-teal-400 hover:text-teal-800 dark:border-teal-900/60 dark:bg-[#0D2327] dark:text-slate-200'
-                )}
-              >
-                <span className={cn('h-2.5 w-2.5 rounded-full', active ? 'bg-white' : track.dotColor)} />
-                <span>{track.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Interactive Split Curriculum Preview (Dynamic Grade Border & Badges) */}
-        <motion.div
-          key={currentTrack.id}
-          initial={{ opacity: 0.7, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22 }}
-          className={cn(
-            'grid gap-6 rounded-3xl border-2 bg-white p-5 shadow-md dark:bg-[#0B1E22] sm:p-7 lg:grid-cols-12',
-            currentTrack.panelBorderClass
-          )}
-        >
-          {/* Left: Structured Chapters Timeline */}
-          <div className="min-w-0 space-y-5 lg:col-span-7">
-            <div className="space-y-2">
-              <span className={cn('inline-block rounded-full px-3 py-1 text-[11px] font-extrabold', currentTrack.badgeColor)}>
-                {currentTrack.label}
+      <section className="overflow-hidden rounded-[2rem] border-2 border-slate-300 bg-white shadow-md dark:border-slate-600 dark:bg-[#162033]">
+        <div className={cn('px-5 py-5 transition-colors duration-300 sm:px-7', currentTrack.headerBannerClass)}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="inline-block rounded-full bg-black/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                Vùng 2 • Lộ trình 6 khối lớp
               </span>
-              <h3 className="text-xl font-extrabold text-slate-950 dark:text-white sm:text-2xl">
-                {currentTrack.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                {currentTrack.subtitle}
-              </p>
+              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                Khám phá chương trình từng khối lớp
+              </h2>
             </div>
+            <p className="text-xs font-bold text-white/90">
+              Chọn khối lớp để đổi màu &amp; xem chương học chi tiết
+            </p>
+          </div>
+        </div>
 
-            <div className="space-y-2.5">
-              {currentTrack.chapters.map((chap, idx) => (
-                <div
-                  key={chap}
-                  className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-[#F7FAFA] px-3.5 py-2.5 dark:border-teal-900/40 dark:bg-[#071417]"
+        <div className="space-y-5 p-5 sm:p-7">
+          {/* 6 Grade Pill Tabs with Distinct High-Contrast Active Colors */}
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+            {CURRICULUM_TRACKS.map((track) => {
+              const active = track.id === activeTrackId;
+              return (
+                <button
+                  key={track.id}
+                  type="button"
+                  onClick={() => setActiveTrackId(track.id)}
+                  className={cn(
+                    'inline-flex shrink-0 items-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-xs font-extrabold transition',
+                    active
+                      ? track.activeTabClass
+                      : 'border-slate-300 bg-slate-100 text-slate-800 hover:border-slate-500 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-100 dark:hover:border-teal-400'
+                  )}
                 >
-                  <span
-                    className={cn(
-                      'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold shadow-2xs',
-                      currentTrack.chapterNumClass
-                    )}
-                  >
-                    {idx + 1}
-                  </span>
-                  <span className="text-xs font-semibold leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[13px]">
-                    <RichMathText text={chap} />
-                  </span>
-                </div>
-              ))}
-            </div>
+                  <span className={cn('h-2.5 w-2.5 rounded-full', active ? 'bg-white' : track.dotColor)} />
+                  <span>{track.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Right: Signature KaTeX Formula Chalkboard */}
-          <div className="flex min-w-0 flex-col justify-between rounded-3xl bg-gradient-to-br from-[#071D20] via-[#0B2B30] to-[#0B1720] p-6 text-white shadow-inner lg:col-span-5">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-200">
-                  {currentTrack.formulaBadge}
+          {/* Interactive Split Curriculum Preview */}
+          <motion.div
+            key={currentTrack.id}
+            initial={{ opacity: 0.7, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22 }}
+            className={cn(
+              'grid gap-6 rounded-3xl border-2 bg-slate-50 p-5 dark:bg-[#0F172A] sm:p-6 lg:grid-cols-12',
+              currentTrack.panelBorderClass
+            )}
+          >
+            {/* Left: Structured Chapters Timeline */}
+            <div className="min-w-0 space-y-4 lg:col-span-7">
+              <div className="space-y-1.5">
+                <span className={cn('inline-block rounded-full px-3 py-1 text-[11px] font-extrabold', currentTrack.badgeColor)}>
+                  {currentTrack.label}
                 </span>
-                <span className="text-[11px] font-semibold text-teal-200/70">Công thức trọng tâm</span>
+                <h3 className="text-xl font-extrabold text-slate-950 dark:text-white sm:text-2xl">
+                  {currentTrack.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  {currentTrack.subtitle}
+                </p>
               </div>
 
-              <div
-                className={cn(
-                  'no-scrollbar max-w-full overflow-x-auto rounded-2xl border border-white/10 bg-black/20 px-4 py-6 text-center text-2xl font-bold leading-normal sm:text-[1.7rem]',
-                  currentTrack.formulaColor
-                )}
-              >
-                <MathFormula tex={currentTrack.formula} />
-              </div>
-
-              <p className="text-xs leading-relaxed text-teal-100/85">
-                <RichMathText text={currentTrack.recallNote} />
-              </p>
-
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {['Video 16:9', 'Infographic zoom', 'Thẻ lật Lý thuyết', 'Đấu trường XP'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-teal-100"
+              <div className="space-y-2.5">
+                {currentTrack.chapters.map((chap, idx) => (
+                  <div
+                    key={chap}
+                    className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-2xs dark:border-slate-700 dark:bg-[#1E293B]"
                   >
-                    <CheckCircle2 className="h-3 w-3 text-emerald-300" />
-                    {tag}
-                  </span>
+                    <span
+                      className={cn(
+                        'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold',
+                        currentTrack.chapterNumClass
+                      )}
+                    >
+                      {idx + 1}
+                    </span>
+                    <span className="text-xs font-bold leading-relaxed text-slate-800 dark:text-slate-100 sm:text-[13px]">
+                      <RichMathText text={chap} />
+                    </span>
+                  </div>
                 ))}
               </div>
             </div>
 
-            <Button
-              size="lg"
-              className={cn('mt-6 h-11 w-full rounded-2xl text-sm font-extrabold shadow-md transition', currentTrack.ctaClass)}
-              onClick={onGoStudent}
-            >
-              Mở lớp {currentTrack.label} ngay <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
-        </motion.div>
+            {/* Right: Signature KaTeX Formula Chalkboard */}
+            <div className="flex min-w-0 flex-col justify-between rounded-3xl border-2 border-slate-700 bg-[#0B1120] p-6 text-white shadow-inner lg:col-span-5">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full border border-white/20 bg-white/10 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-200">
+                    {currentTrack.formulaBadge}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-300">Công thức trọng tâm</span>
+                </div>
+
+                <div
+                  className={cn(
+                    'no-scrollbar max-w-full overflow-x-auto rounded-2xl border border-slate-700 bg-[#162033] px-4 py-6 text-center text-2xl font-bold leading-normal sm:text-[1.7rem]',
+                    currentTrack.formulaColor
+                  )}
+                >
+                  <MathFormula tex={currentTrack.formula} />
+                </div>
+
+                <p className="text-xs leading-relaxed text-slate-200">
+                  <RichMathText text={currentTrack.recallNote} />
+                </p>
+
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {['Video 16:9', 'Infographic zoom', 'Thẻ lật Lý thuyết', 'Web Game 4 chế độ'].map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-teal-100"
+                    >
+                      <CheckCircle2 className="h-3 w-3 text-emerald-300" />
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <Button
+                size="lg"
+                className={cn('mt-6 h-11 w-full rounded-2xl text-sm font-extrabold shadow-md transition', currentTrack.ctaClass)}
+                onClick={onGoStudent}
+              >
+                Mở lớp {currentTrack.label} ngay <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </motion.div>
+        </div>
       </section>
 
       {/* ===================================================================== */}
-      {/* VÙNG 3 (NỀN KEM ẤM): ASYMMETRIC BENTO 4 CÔNG CỤ PHỦ MÀU RỰC RỠ      */}
+      {/* VÙNG 3: 4 PHÂN HỆ HỌC TẬP — 4 KHỐI HEADER MÀU ĐẬM KHÁC HẲN NHAU     */}
       {/* ===================================================================== */}
-      <section className="space-y-5 rounded-[2rem] border-2 border-amber-400/40 bg-[#FBF2DE] p-5 shadow-sm dark:border-amber-500/25 dark:bg-[#14171D] sm:p-7 lg:p-8">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-2xs">
-            Hệ sinh thái học tập 4 trong 1
-          </span>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
-            Trực quan hóa toàn bộ quá trình tự học
-          </h2>
+      <section className="space-y-5 rounded-[2rem] border-2 border-slate-300 bg-slate-100/90 p-5 shadow-md dark:border-slate-600 dark:bg-[#111A2E] sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-300 dark:bg-amber-400 dark:text-slate-950">
+              Vùng 3 • Hệ sinh thái học tập 4 trong 1
+            </span>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
+              Trực quan hóa toàn bộ quá trình tự học
+            </h2>
+          </div>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-12">
-          {/* Bento 1 (7 cols — Vibrant Teal): Phòng học Video 16:9 + Infographic Mini Mockup */}
-          <div className="flex min-w-0 flex-col justify-between rounded-3xl border-2 border-teal-300/90 border-t-4 border-t-teal-600 bg-gradient-to-br from-teal-50 via-white to-cyan-50/80 p-6 shadow-sm dark:border-teal-800/80 dark:border-t-teal-400 dark:from-[#0A2528] dark:via-[#0B1B1F] dark:to-[#082026] lg:col-span-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-extrabold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
-                  Phòng học 2 trong 1
-                </span>
-                <h3 className="text-lg font-extrabold text-slate-950 dark:text-white">
-                  Xem Video 16:9 song song Infographic tóm tắt
-                </h3>
-                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Không cần chuyển tab: vừa nghe giảng vừa phóng to – thu nhỏ sơ đồ công thức ngay bên cạnh.
-                </p>
+          {/* Bento 1 (7 cols — Solid Teal Header): Phòng học Video 16:9 + Infographic */}
+          <div className="flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border-2 border-teal-500/80 bg-white shadow-md dark:border-teal-400/70 dark:bg-[#162033] lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-teal-700 px-5 py-3.5 text-white">
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-200">Phòng học 2 trong 1</span>
+                <h3 className="text-base font-extrabold text-white">Xem Video 16:9 song song Infographic tóm tắt</h3>
               </div>
-              <Button variant="outline" size="sm" className="rounded-xl text-xs font-bold" onClick={onGoStudent}>
+              <Button size="sm" className="rounded-xl bg-white text-xs font-extrabold text-teal-900 hover:bg-teal-50" onClick={onGoStudent}>
                 Vào phòng học <ArrowRight className="ml-1 h-3.5 w-3.5" />
               </Button>
             </div>
+            <div className="p-5">
+              <p className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200">
+                Không cần chuyển tab: vừa nghe giảng vừa phóng to – thu nhỏ sơ đồ công thức ngay bên cạnh.
+              </p>
 
             {/* Live UI Mockup */}
             <div className="mt-5 grid gap-3 rounded-2xl border border-slate-200/80 bg-[#F4F8F7] p-3 dark:border-teal-900/60 dark:bg-[#071417] sm:grid-cols-5">
@@ -727,21 +724,19 @@ export function HomeLanding({
                 </div>
               </div>
             </div>
+            </div>
           </div>
 
-          {/* Bento 2 (5 cols — Vibrant Emerald): Interactive 3D Flashcard Flip */}
-          <div className="flex min-w-0 flex-col justify-between rounded-3xl border-2 border-emerald-300/90 border-t-4 border-t-emerald-600 bg-gradient-to-br from-emerald-50 via-white to-green-50/80 p-6 shadow-sm dark:border-emerald-800/80 dark:border-t-emerald-400 dark:from-[#08241C] dark:via-[#0B1B1F] dark:to-[#081F19] lg:col-span-5">
-            <div className="space-y-1">
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                Ôn trí nhớ 4 chế độ
-              </span>
-              <h3 className="text-lg font-extrabold text-slate-950 dark:text-white">
-                Thẻ lật Lý thuyết 3D &amp; Nối ô 2 bên
-              </h3>
-              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          {/* Bento 2 (5 cols — Solid Emerald Header): Interactive 3D Flashcard Flip */}
+          <div className="flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border-2 border-emerald-500/80 bg-white shadow-md dark:border-emerald-400/70 dark:bg-[#162033] lg:col-span-5">
+            <div className="bg-emerald-700 px-5 py-3.5 text-white">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">Ôn trí nhớ 4 chế độ</span>
+              <h3 className="text-base font-extrabold text-white">Thẻ lật Lý thuyết 3D &amp; Nối ô 2 bên</h3>
+            </div>
+            <div className="p-5">
+              <p className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200">
                 Chạm vào tấm thẻ bên dưới để thử hiệu ứng lật kiểm tra trí nhớ công thức ngay!
               </p>
-            </div>
 
             <button
               type="button"
@@ -781,24 +776,22 @@ export function HomeLanding({
                 </div>
               </div>
             </button>
+            </div>
           </div>
 
-          {/* Bento 3 (5 cols — Vibrant Amber): Đấu Trường 1.605 Câu & Bục Top 3 Mini */}
-          <div className="flex min-w-0 flex-col justify-between rounded-3xl border-2 border-amber-300/90 border-t-4 border-t-amber-500 bg-gradient-to-br from-amber-50 via-white to-orange-50/80 p-6 shadow-sm dark:border-amber-800/80 dark:border-t-amber-400 dark:from-[#231909] dark:via-[#14171C] dark:to-[#1E1409] lg:col-span-5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-1">
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                  1.605 Câu Chọn Lọc
-                </span>
-                <h3 className="text-lg font-extrabold text-slate-950 dark:text-white">
-                  Đấu trường Toán học &amp; Bảng Vàng XP
-                </h3>
-                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Thi Lần 1 tính điểm XP, Sao ⭐ &amp; Kim cương đổi khung Avatar; Lần 2 luyện tập tự do.
-                </p>
+          {/* Bento 3 (5 cols — Solid Amber Header): Web Game 4 Chế Độ & Bục Top 3 */}
+          <div className="flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border-2 border-amber-500/80 bg-white shadow-md dark:border-amber-400/70 dark:bg-[#162033] lg:col-span-5">
+            <div className="flex items-center justify-between gap-2 bg-amber-600 px-5 py-3.5 text-white">
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-100">Web Game 4 Chế Độ • 1.605 Câu</span>
+                <h3 className="text-base font-extrabold text-white">Đấu trường, Siêu tốc, Leo Tháp &amp; Boss</h3>
               </div>
-              <Trophy className="h-6 w-6 shrink-0 text-amber-500" />
+              <Trophy className="h-5 w-5 shrink-0 text-yellow-200" />
             </div>
+            <div className="p-5">
+              <p className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200">
+                Thi Chặng Lần 1 tính XP + 3⭐, thử thách Siêu tốc 60s, Leo Tháp 3 tim, Đấu Boss &amp; làm Nhiệm vụ ngày!
+              </p>
 
             {/* Mini Top 3 Podium */}
             <div className="mt-5 grid grid-cols-3 items-end gap-2 rounded-2xl border border-slate-100 bg-[#F8FAF9] px-3 pt-4 pb-3 text-center dark:border-teal-900/40 dark:bg-[#071417]">
@@ -827,34 +820,31 @@ export function HomeLanding({
               </div>
             </div>
 
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-4 w-full rounded-xl border-amber-300 text-xs font-bold text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
-              onClick={onGoGame || onGoStudent}
-            >
-              Mở Đấu trường Trò chơi <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-            </Button>
+              <Button
+                size="sm"
+                className="mt-4 w-full rounded-xl bg-amber-500 text-xs font-extrabold text-slate-950 hover:bg-amber-400"
+                onClick={onGoGame || onGoStudent}
+              >
+                Mở Web Game Toán học <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              </Button>
+            </div>
           </div>
 
-          {/* Bento 4 (7 cols — Vibrant Sky/Indigo): Diễn Đàn Ẩn Danh, 5 Biểu Cảm & Chat 1-1 */}
-          <div className="flex min-w-0 flex-col justify-between rounded-3xl border-2 border-sky-300/90 border-t-4 border-t-indigo-600 bg-gradient-to-br from-sky-50 via-white to-indigo-50/80 p-6 shadow-sm dark:border-indigo-800/80 dark:border-t-indigo-400 dark:from-[#0C1C2E] dark:via-[#0D1824] dark:to-[#12172B] lg:col-span-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-extrabold text-sky-700 dark:bg-sky-950 dark:text-sky-300">
-                  Cộng đồng lớp học
-                </span>
-                <h3 className="text-lg font-extrabold text-slate-950 dark:text-white">
-                  Diễn đàn Ẩn danh, 5 Biểu cảm &amp; Hỏi thầy 1–1
-                </h3>
-                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Học sinh tự tin hỏi bài với chế độ ẩn danh, chèn nhanh ký hiệu Toán (`√, Δ, ∠`) và nhận lời giải kèm ảnh.
-                </p>
+          {/* Bento 4 (7 cols — Solid Indigo Header): Diễn Đàn Ẩn Danh & Chat 1-1 */}
+          <div className="flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border-2 border-indigo-500/80 bg-white shadow-md dark:border-indigo-400/70 dark:bg-[#162033] lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-indigo-700 px-5 py-3.5 text-white">
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-200">Cộng đồng lớp học</span>
+                <h3 className="text-base font-extrabold text-white">Diễn đàn Ẩn danh, 5 Biểu cảm &amp; Hỏi thầy 1–1</h3>
               </div>
-              <Button variant="outline" size="sm" className="rounded-xl text-xs font-bold" onClick={onGoForum || onGoStudent}>
+              <Button size="sm" className="rounded-xl bg-white text-xs font-extrabold text-indigo-900 hover:bg-indigo-50" onClick={onGoForum || onGoStudent}>
                 Mở Diễn đàn <ArrowRight className="ml-1 h-3.5 w-3.5" />
               </Button>
             </div>
+            <div className="p-5">
+              <p className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200">
+                Học sinh tự tin hỏi bài với chế độ ẩn danh, chèn nhanh ký hiệu Toán (`√, Δ, ∠`) và nhận lời giải kèm ảnh.
+              </p>
 
             {/* Mini Forum Thread Mockup */}
             <div className="mt-5 space-y-2.5 rounded-2xl border border-slate-200/80 bg-[#F7FAF9] p-4 dark:border-teal-900/50 dark:bg-[#071417]">
@@ -891,14 +881,15 @@ export function HomeLanding({
                 <RichMathText text="Đúng rồi em! Khi $b = 2b'$, dùng $\Delta' = (b')^2 - ac$ giúp số gọn hơn hẳn nhé." />
               </div>
             </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ===================================================================== */}
-      {/* TẦNG 4: KHỐI THƯƠNG HIỆU TOÁN THẦY TÙNG & BẮT ĐẦU 3 BƯỚC              */}
+      {/* VÙNG 4: KHỐI THƯƠNG HIỆU TOÁN THẦY TÙNG & BẮT ĐẦU 3 BƯỚC              */}
       {/* ===================================================================== */}
-      <section className="overflow-hidden rounded-[2rem] border border-teal-900/15 bg-gradient-to-br from-[#06272A] via-[#0B4345] to-[#081F26] p-6 text-white shadow-xl sm:p-8 lg:p-10">
+      <section className="overflow-hidden rounded-[2rem] border-2 border-slate-700 border-t-4 border-t-amber-400 bg-[#0F172A] p-6 text-white shadow-xl sm:p-8 lg:p-10">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             <div className="flex items-center gap-3.5">

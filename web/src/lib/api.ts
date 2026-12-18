@@ -340,6 +340,11 @@ export interface GameWallet {
   wrong_count?: number;
   best_blitz_score?: number;
   best_combo?: number;
+  best_tower_floor?: number;
+  bosses_defeated?: number;
+  daily_streak?: number;
+  last_play_date?: string;
+  daily_claimed_today?: string[];
   unlocked_badges?: string[];
 }
 
@@ -348,8 +353,11 @@ export const GAME_BADGES = [
   { id: 'perfect_3star', name: 'Chiến Thần 3 Sao', desc: 'Đạt từ 90/100 điểm (3 ⭐) ở một chặng', emoji: '🌟' },
   { id: 'combo_5', name: 'Chuỗi Hủy Diệt x5', desc: 'Trả lời đúng liên tiếp ít nhất 5 câu trong một lượt', emoji: '🔥' },
   { id: 'scholar_5_stages', name: 'Chuyên Cần VioEdu', desc: 'Chinh phục ít nhất 5 chặng Đấu trường', emoji: '📚' },
-  { id: 'blitz_pro', name: 'Tốc Độ Ánh Sáng', desc: 'Ghi từ 60 điểm trở lên trong Thử thách Tốc độ 60s', emoji: '⚡' },
-  { id: 'mistake_slayer', name: 'Không Chịu Khuất Phục', desc: 'Giải lại và chinh phục câu hỏi trong Kho cần ôn', emoji: '🛡️' },
+  { id: 'blitz_pro', name: 'Tốc Độ Ánh Sáng', desc: 'Ghi từ 60 điểm trở lên trong Siêu tốc 60 giây', emoji: '⚡' },
+  { id: 'tower_climber', name: 'Chinh Phục Tháp Cao', desc: 'Đạt từ Tầng 5 trở lên trong Leo Tháp Sinh Tồn', emoji: '🏰' },
+  { id: 'boss_slayer', name: 'Kẻ Diệt Boss Toán', desc: 'Hạ gục thành công ít nhất 1 Boss Chương', emoji: '🐉' },
+  { id: 'streak_3', name: 'Bền Bỉ 3 Ngày', desc: 'Duy trì chuỗi luyện tập 3 ngày liên tiếp', emoji: '📅' },
+  { id: 'mistake_slayer', name: 'Không Chịu Khuất Phục', desc: 'Giải lại và chinh phục câu hỏi từng làm sai', emoji: '🛡️' },
 ] as const;
 
 export interface GameStageAttempt {
@@ -374,6 +382,9 @@ export interface GameLeaderboardEntry {
   total_xp: number;
   diamonds: number;
   avatar_frame: string;
+  best_blitz_score?: number;
+  best_tower_floor?: number;
+  bosses_defeated?: number;
   chapters_done: number;
   total_stars: number;
   isMe?: boolean;

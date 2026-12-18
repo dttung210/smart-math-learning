@@ -113,7 +113,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col text-slate-900 transition-colors dark:text-slate-100">
       {/* Floating App Shell Header v7.0 */}
       <header className="sticky top-0 z-40 px-3 pt-2.5 sm:px-5 sm:pt-3">
-        <div className="app-glass mx-auto flex max-w-[1380px] items-center justify-between gap-3 rounded-2xl border border-teal-700/20 px-3.5 py-2 shadow-[0_12px_36px_-18px_rgba(15,23,42,0.18)] dark:border-teal-400/20 sm:rounded-3xl sm:px-5 sm:py-2.5">
+        <div className="app-glass mx-auto flex max-w-[1380px] items-center justify-between gap-3 rounded-2xl border-2 border-slate-300/90 px-3.5 py-2 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.22)] dark:border-slate-600 sm:rounded-3xl sm:px-5 sm:py-2.5">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -146,7 +146,7 @@ export default function App() {
           {/* Adaptive Navigation: Desktop Centered Pill Rail <-> Mobile Floating Bottom Dock */}
           <nav
             aria-label="Điều hướng chính"
-            className="app-glass fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-2xl border border-slate-900/10 p-1.5 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.28)] dark:border-teal-300/15 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-slate-200/80 md:bg-slate-100/80 md:p-1 md:shadow-none dark:md:border-teal-400/15 dark:md:bg-[#071619]/90"
+            className="app-glass fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-2xl border-2 border-slate-300 p-1.5 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.32)] dark:border-slate-500 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-slate-300 md:bg-slate-200/80 md:p-1 md:shadow-none dark:md:border-slate-600 dark:md:bg-[#0F172A]"
           >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;

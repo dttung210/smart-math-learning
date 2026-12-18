@@ -1,5 +1,12 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v8.0 — Big Update: Sửa Triệt Để Dark Mode, Trang Home Tương Phản Mạnh & Web Game 4 Chế Độ — 2026-12-18
+- **Hệ màu 3 lớp tương phản cao Light/Dark (`index.css`, `App.tsx`)**: Khắc phục hoàn toàn lỗi Dark Mode bị chìm khung bằng nền Navy `#0B1120`, thẻ nổi `#162033`, khối con `#1E293B`, viền `#334155` và chữ trắng sáng `#F8FAFC`; Light Mode dùng nền `#E8EEF2` làm nổi bật tuyệt đối các khối màu.
+- **Trang Home phân vùng bằng Dải Tiêu Đề Màu Đậm (`HomeLanding.tsx`)**: Mỗi khối lớp ở Vùng 2 và mỗi thẻ phân hệ ở Vùng 3 đều có dải Header phủ màu đậm chữ trắng tách biệt rõ ràng ở cả Chế độ Sáng lẫn Chế độ Ban đêm.
+- **Cổng Web Game Toán Học Hoàn Chỉnh (`GameView.tsx`, `worker/index.mjs`, `0017_game_portal_v8.sql`)**:
+  - Bổ sung 4 chế độ chơi độc lập: **Đấu trường Chặng (Lần 1 tính XP/3⭐)**, **Siêu tốc 60 giây (Combo +3s)**, **Leo Tháp Sinh Tồn (3 Tim ❤️❤️❤️)** và **Đấu Boss Chương (Thanh máu HP)**.
+  - Tích hợp **Chế độ Toàn màn hình Game**, **Nhiệm vụ Hàng ngày (+20/+30/+50 💎)**, **Chuỗi ngày học 🔥**, **Vật phẩm Trợ giúp bằng Kim cương (`50/50`, `Gợi ý`, `+15s`, `Hồi 1 Tim`)**, **Bảng Xếp Hạng 3 hạng mục** (`Top XP / Top Siêu tốc / Top Leo Tháp`) và **9 Huy hiệu Thành tích**.
+
 ## v7.2 — Màu Sắc Rực Rỡ & Phân Vùng Rõ Ràng Toàn Diện 5 Khu Vực Web — 2026-12-18
 - **Trang chủ (`HomeLanding.tsx`)**: Vùng 2 đổi màu nền toàn vùng theo 6 khối lớp; 4 thẻ Bento ở Vùng 3 phủ nền pastel gradient rực rỡ theo từng tính năng.
 - **Học sinh (`StudentPortal.tsx`)**: Thanh lọc khóa học Xanh Lam, vùng Bình luận Xanh Lam dịu, khung bên phải đổi màu động giữa **Mục lục (Xanh Băng)** và **Infographic (Vàng Kem)**.
