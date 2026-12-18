@@ -1,5 +1,9 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v12.2 — Thêm Nút Xóa Học Sinh Vĩnh Viễn Trong Tab Giáo Viên → Học Sinh — 2026-12-18
+- **Backend (`POST /api/admin/students/delete`)**: Xóa sạch tài khoản học sinh cùng toàn bộ phiên đăng nhập, phân quyền, tiến độ video, hỏi đáp, điểm XP/Kim cương và bài đăng diễn đàn liên quan (chỉ áp dụng `role = 'student'`, yêu cầu xác nhận).
+- **Frontend (`AdminDashboard.tsx`)**: Bổ sung nút đỏ **`Xóa`** ngay cạnh nút `Thu hồi phiên` trong danh sách học sinh, có hộp thoại xác nhận an toàn trước khi xóa.
+
 ## v12.1 — Tối Ưu Giao Diện & Nút Cài App PWA Cho Điện Thoại Android & iPhone — 2026-12-18
 - **Hiển thị nút `Cài App` ngay trên điện thoại (`App.tsx`)**: Hỗ trợ cài đặt 1 chạm trên Android Chrome (`beforeinstallprompt`) và mở **Modal Hướng Dẫn 2 Bước Trực Quan cho iPhone Safari** (`Chia sẻ ↑ → Thêm vào MH chính`); tự động ẩn nút khi đã mở từ App ngoài màn hình chính.
 - **Chuẩn hóa Icon & Giao diện toàn màn hình Standalone (`manifest.webmanifest`, `index.html`, `index.css`)**: Dùng logo `512x512` Toán Thầy Tùng (`apple-touch-icon`), bổ sung `viewport-fit=cover`, Safe-Area cho tai thỏ iPhone & thanh vuốt đáy Android, chống giật kéo tải lại trang (`overscroll-behavior-y: contain`).

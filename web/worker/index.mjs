@@ -2311,6 +2311,41 @@ app.post('/api/admin/students/revoke-sessions', async (c) => {
   return jsonRes(c, { ok: true });
 });
 
+app.post('/api/admin/students/delete', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { userId, confirmed } = await c.req.json();
+  const uid = String(userId || '').trim();
+  if (!uid || !confirmed) {
+    return jsonRes(c, { ok: false, error: 'Thiếu xác nhận xóa học sinh.' }, 400);
+  }
+  const target = await db.prepare("SELECT id, code, full_name FROM users WHERE id = ? AND role = 'student'").bind(uid).first();
+  if (!target) {
+    return jsonRes(c, { ok: false, error: 'Không tìm thấy học sinh cần xóa.' }, 404);
+  }
+  await db.batch([
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM enrollments WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM video_progress WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM video_likes WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM video_comments WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM student_questions WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM chapter_arena_attempts WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM student_flashcard_scores WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM game_stage_attempts WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM game_campaign_progress WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM game_reward_redemptions WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM game_student_wallet WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM forum_comment_likes WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM forum_comments WHERE author_id = ?').bind(uid),
+    db.prepare('DELETE FROM forum_likes WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM forum_posts WHERE author_id = ?').bind(uid),
+    db.prepare("DELETE FROM users WHERE id = ? AND role = 'student'").bind(uid),
+  ]);
+  await audit(db, sub, 'admin', 'DELETE_STUDENT', `${target.code}:${target.full_name}`);
+  return jsonRes(c, { ok: true, deletedId: uid });
+});
+
 // --- Backup & Restore ---
 app.get('/api/admin/backup/export', async (c) => {
   const db = c.env.DB;

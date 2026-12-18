@@ -2588,6 +2588,40 @@ export function AdminDashboard() {
                             {s.status === 'locked' ? 'Mở khóa' : 'Khóa'}
                           </Button>
                           <Button variant="outline" size="sm" onClick={() => apiRequest('/api/admin/students/revoke-sessions', 'POST', { userId: s.id }).then(() => { notify('Đã thu hồi phiên.'); loadDashboard(); })}>Thu hồi phiên</Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="border-rose-300 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-800 dark:hover:bg-rose-950/60"
+                            onClick={async () => {
+                              if (
+                                !confirm(
+                                  `Xác nhận XÓA VĨNH VIỄN học sinh "${s.full_name}" (${s.code})? Toàn bộ dữ liệu học tập, điểm XP, Kim cương và phiên đăng nhập của học sinh này sẽ bị xóa.`
+                                )
+                              ) {
+                                return;
+                              }
+                              try {
+                                await apiRequest('/api/admin/students/delete', 'POST', {
+                                  userId: s.id,
+                                  confirmed: true,
+                                });
+                                setPwBook((prev) => {
+                                  const next = { ...prev };
+                                  delete next[s.id];
+                                  try {
+                                    localStorage.setItem('sml_admin_pw_book', JSON.stringify(next));
+                                  } catch {}
+                                  return next;
+                                });
+                                notify(`Đã xóa học sinh ${s.full_name} (${s.code})!`);
+                                await loadDashboard();
+                              } catch (err: any) {
+                                notify(err?.message || 'Lỗi khi xóa học sinh');
+                              }
+                            }}
+                          >
+                            <Trash2 className="mr-1 h-3.5 w-3.5" /> Xóa
+                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>
