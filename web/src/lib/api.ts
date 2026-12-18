@@ -337,7 +337,20 @@ export interface GameWallet {
   diamonds: number;
   avatar_frame: string;
   unlocked_frames: string[];
+  wrong_count?: number;
+  best_blitz_score?: number;
+  best_combo?: number;
+  unlocked_badges?: string[];
 }
+
+export const GAME_BADGES = [
+  { id: 'first_win', name: 'Người Mở Đường', desc: 'Hoàn thành chặng Đấu trường Lần 1 đầu tiên', emoji: '🚩' },
+  { id: 'perfect_3star', name: 'Chiến Thần 3 Sao', desc: 'Đạt từ 90/100 điểm (3 ⭐) ở một chặng', emoji: '🌟' },
+  { id: 'combo_5', name: 'Chuỗi Hủy Diệt x5', desc: 'Trả lời đúng liên tiếp ít nhất 5 câu trong một lượt', emoji: '🔥' },
+  { id: 'scholar_5_stages', name: 'Chuyên Cần VioEdu', desc: 'Chinh phục ít nhất 5 chặng Đấu trường', emoji: '📚' },
+  { id: 'blitz_pro', name: 'Tốc Độ Ánh Sáng', desc: 'Ghi từ 60 điểm trở lên trong Thử thách Tốc độ 60s', emoji: '⚡' },
+  { id: 'mistake_slayer', name: 'Không Chịu Khuất Phục', desc: 'Giải lại và chinh phục câu hỏi trong Kho cần ôn', emoji: '🛡️' },
+] as const;
 
 export interface GameStageAttempt {
   chapter_id: string;

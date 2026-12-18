@@ -30,3 +30,8 @@ Cập nhật lần cuối: 2026-12-03
   - **Trò chơi (`GameView.tsx`)**: Adventure Stage Map, thanh tiến độ XP lên hạng, phím tắt bàn phím (`1-4` / `A-D`), Bục Top 3 Podium.
   - **Giáo viên (`AdminDashboard.tsx`)**: Command Console Header + KPI Strip gọn, Hộp thư Hỏi đáp 1–1 chia 2 cột kiểu Messenger/Zalo.
   - Kiểm thử `npm run check` (`vite build` 5.21s), Playwright E2E (`ok: true`) và triển khai production lên `https://toan.thaytung.workers.dev` (Version ID `2dd5311e-3dbd-406d-90aa-65c614d79928`).
+- [x] Cập nhật 2026-12-18 (**Game Hub Organization v6.1 — Nâng cấp toàn bộ tổ chức Trò chơi `/game`**):
+  - Áp dụng migration `0015_game_modes_vault.sql` lên D1 local & remote (`wrong_q_ids`, `best_blitz_score`, `best_combo`, `unlocked_badges`).
+  - Nâng cấp backend (`worker/index.mjs`): sắp xếp Chương theo số La Mã I–X, lọc Bảng Xếp Hạng theo khối lớp (`?lbGrade=`), hỗ trợ chế độ `blitz` 60s / `theory` / `mistakes`, API `/api/game/practice/check` chấm tức thì, `/api/game/lifeline` (`50/50`, `Gợi ý`, `+15s` bằng Kim cương ảo, khóa ở Đấu trường Lần 1).
+  - Nâng cấp `GameView.tsx`: Nút *Chơi tiếp gợi ý*, bộ lọc tiến độ chặng + chia nhóm Học kỳ I / II, 3 chế độ chơi + Kho câu từng làm sai + tab Huy hiệu thành tích.
+  - Kiểm thử `npm run check` (`5/5` unit test + `vite build` 4.97s) và `e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`); triển khai production Version ID `e5f3ceaf-969f-480c-91f0-5d3f50d04bbe`.

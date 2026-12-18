@@ -1,5 +1,10 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v6.1 — Tổ Chức Trò Chơi Đa Chế Độ & Trợ Giúp Kim Cương (`/game`) — 2026-12-18
+- Tổ chức lại toàn bộ bản đồ chặng trong tab **Trò chơi (`/game`)**: chia **Học kỳ I / Học kỳ II**, sắp xếp đúng thứ tự Chương I–X, bộ lọc *Chưa thi Lần 1 / Chưa 3 ⭐*, và nút **Chơi tiếp gợi ý** 1 chạm.
+- Mở rộng thành **3 Chế độ Trò chơi + Kho Ôn Sai**: **Đấu trường Lần 1** (nghiêm túc tính XP/Sao/Thứ tự), **Thử thách Tốc độ 60 giây (Blitz)**, **Đấu trí Lý thuyết** và **Kho Câu Từng Làm Sai**.
+- Tích hợp chấm tức thì + Combo bùng nổ kèm **Trợ giúp bằng Kim cương ảo** (`50/50`, `Gợi ý`, `+15s`), **6 Huy hiệu Thành tích**, và **Lọc Bảng Xếp Hạng theo Khối lớp (Toán 6–9)**.
+
 ## v6.0 — Big Update: App Edition 6.0 (Tái cấu trúc toàn bộ 5 tab) — 2026-12-18
 - **Khung App Chung (`App.tsx`, `index.css`)**: Nền Tinted Canvas + Glassmorphism header, hiệu ứng trượt con trỏ tab `layoutId`, và thanh Bottom Navigation Dock cố định 5 tab trên điện thoại.
 - **Trang chủ (`HomeLanding.tsx`)**: Giao diện Bento Command Hub gói gọn 1 màn hình, tích hợp khối khám phá công thức KaTeX tương tác theo lớp (`Toán 6–9`, `Vào 10`).
