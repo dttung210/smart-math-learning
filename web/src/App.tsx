@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { BookOpen, Gamepad2, Home, Moon, Settings, Sparkles, Sun, Users } from 'lucide-react';
+import { BookOpen, Gamepad2, Home, Moon, Settings, Sun, Users } from 'lucide-react';
+import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { cn } from '@/lib/utils';
 
@@ -61,6 +62,7 @@ export default function App() {
       return false;
     }
   });
+  const [logoFailed, setLogoFailed] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -117,27 +119,26 @@ export default function App() {
             onClick={() => navigate('home')}
             className="group flex min-w-0 items-center gap-3 text-left"
           >
-            <div className="relative">
-              <img
-                src="/logo-toan-thay-tung.jpg"
-                alt="Toán Thầy Tùng"
-                className="h-10 w-10 rounded-2xl object-cover shadow-md ring-2 ring-teal-500/35 transition-transform duration-200 group-hover:scale-105"
-              />
-              <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#08191a]">
-                <Sparkles className="h-2 w-2 text-white" />
-              </span>
+            <div className="relative shrink-0">
+              {logoFailed ? (
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-emerald-600 text-xs font-extrabold tracking-tight text-white shadow-md ring-2 ring-teal-500/35">
+                  TT
+                </div>
+              ) : (
+                <img
+                  src={brandLogoUrl}
+                  alt="Toán Thầy Tùng"
+                  onError={() => setLogoFailed(true)}
+                  className="h-11 w-11 rounded-full bg-[#FCF9EC] object-cover shadow-md ring-2 ring-teal-500/35 transition-transform duration-200 group-hover:scale-105"
+                />
+              )}
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <strong className="truncate text-sm font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-base">
-                  TOÁN <span className="text-teal-600 dark:text-teal-400">THẦY TÙNG</span>
-                </strong>
-                <span className="hidden rounded-md bg-teal-600/10 px-1.5 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-400/15 dark:text-teal-300 sm:inline-block">
-                  APP 6.0
-                </span>
-              </div>
+              <strong className="block truncate text-sm font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-base">
+                TOÁN <span className="text-teal-600 dark:text-teal-400">THẦY TÙNG</span>
+              </strong>
               <small className="block truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Video • Infographic • Trò chơi VioEdu • Hỏi đáp
+                Học Toán THCS &amp; Ôn thi vào 10
               </small>
             </div>
           </button>

@@ -1,5 +1,10 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v6.4 — Sửa Lỗi Logo / KaTeX & Tái Cấu Trúc Toàn Bộ Trang Chủ (`/`) — 2026-12-18
+- **Khắc phục triệt để lỗi hiển thị KaTeX**: Loại bỏ `bg-clip-text text-transparent` khỏi khối hiển thị công thức giúp nét gạch phân số (`\frac`) và dấu căn bậc hai (`\sqrt`) luôn hiển thị sắc nét tuyệt đối trên mọi khối lớp.
+- **Khắc phục triệt để lỗi logo góc trái header**: Chuẩn hóa `brand-logo.jpg` (`512x512` cắt cân đối hình tròn TOÁN THẦY TÙNG), nhúng qua Vite asset hash chống kẹt cache cũ và bổ sung SVG fallback tự động nếu mất kết nối ảnh.
+- **Tái cấu trúc toàn bộ Trang chủ (`HomeLanding.tsx`)** theo bố cục 3 tầng hiện đại: Hero tập trung cổng vào Học sinh & Đấu trường + Sổ tay Công thức KaTeX tương tác 5 cấp, Bản đồ 6 khối lớp phân màu rõ rệt (Toán 6–9 KNTT, Nâng cao 6–9, Ôn thi vào 10) và Khung 4 không gian trải nghiệm kèm hướng dẫn 3 bước vào lớp.
+
 ## v6.3 — Nâng Cấp Diễn Đàn: Đăng Ẩn Danh, 5 Biểu Cảm & Bảng Chọn Icon (`/forum`) — 2026-12-18
 - Cho phép học sinh chọn **Hiện tên thật** hoặc **Đăng ẩn danh** trên cả bài đăng và bình luận; máy chủ che kín tên, mã học sinh và user ID thật đối với các học sinh khác (chỉ hiển thị gợi ý nhỏ `GV xem` riêng cho tài khoản giáo viên và vẫn giữ quyền xóa bài của chính học sinh).
 - Nâng cấp tương tác bài viết thành **Thanh 5 biểu cảm** (`👍 Thích`, `❤️ Yêu thích`, `💡 Hay quá`, `👏 Vỗ tay`, `🔥 Đỉnh`) kèm nút **Thả tim (`❤️`)** cho từng bình luận.

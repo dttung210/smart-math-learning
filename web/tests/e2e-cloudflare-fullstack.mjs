@@ -115,6 +115,24 @@ async function main() {
     page.on('dialog', (d) => d.accept());
 
     await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+    // Verify Homepage Brand Logos & KaTeX Formula Rendering (non-transparent frac-line & sqrt)
+    const homeVisualAudit = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll('img')).map((img) => ({
+        alt: img.alt,
+        complete: img.complete,
+        nw: img.naturalWidth,
+        nh: img.naturalHeight,
+      }));
+      const fracLine = document.querySelector('.katex .frac-line');
+      const sqrtSvg = document.querySelector('.katex .sqrt svg');
+      const flColor = fracLine ? getComputedStyle(fracLine).borderBottomColor : '';
+      const sqrtBox = sqrtSvg ? sqrtSvg.getBoundingClientRect() : null;
+      return { imgs, flColor, sqrtW: sqrtBox?.width || 0, sqrtH: sqrtBox?.height || 0 };
+    });
+    assert(homeVisualAudit.imgs.length >= 2 && homeVisualAudit.imgs.every((i) => i.complete && i.nw > 0 && i.nh > 0), `Broken homepage image: ${JSON.stringify(homeVisualAudit.imgs)}`);
+    assert(homeVisualAudit.flColor && homeVisualAudit.flColor !== 'rgba(0, 0, 0, 0)' && homeVisualAudit.flColor !== 'transparent', `KaTeX frac-line invisible: ${homeVisualAudit.flColor}`);
+    assert(homeVisualAudit.sqrtW > 4 && homeVisualAudit.sqrtH > 4, `KaTeX sqrt SVG collapsed: ${JSON.stringify(homeVisualAudit)}`);
+
     await page.click('button:has-text("Đăng nhập Học sinh")');
     await page.fill('#stCode', 'HS001');
     await page.fill('#stSecret', 'WRONG-SECRET');
@@ -278,6 +296,7 @@ async function main() {
       sessionRevokedOnLogout: afterLogout === 401,
       vioEduGameTested: true,
       forumUpgradeTested: true,
+      homeVisualAuditOk: true,
       consoleErrorsCount: consoleErrors.length,
     }, null, 2));
     await ctx.close();
