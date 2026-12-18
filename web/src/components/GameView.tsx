@@ -12,7 +12,6 @@ import {
   Gem,
   Heart,
   Keyboard,
-  Lightbulb,
   Lock,
   Maximize2,
   Medal,
@@ -38,8 +37,10 @@ import {
   apiRequest,
   GAME_AVATAR_FRAMES,
   GAME_BADGES,
+  GAME_PETS,
   GAME_REAL_REWARDS,
   GAME_VIP_TITLES,
+  getGameLevelInfo,
   type GameCampaignProgress,
   type GameLeaderboardEntry,
   type GameQuestionPublic,
@@ -124,6 +125,73 @@ interface ChapterRankItem {
   stars: number;
   time_ms: number;
   xp_earned?: number;
+}
+
+function SparkleAvatarBox({
+  emoji,
+  ring,
+  sparkle,
+  petEmoji,
+  size = 'lg',
+}: {
+  emoji: string;
+  ring: string;
+  sparkle?: boolean;
+  petEmoji?: string;
+  size?: 'sm' | 'md' | 'lg';
+}) {
+  const dim =
+    size === 'lg'
+      ? 'h-16 w-16 rounded-2xl text-3xl'
+      : size === 'md'
+        ? 'h-12 w-12 rounded-2xl text-2xl'
+        : 'h-9 w-9 rounded-xl text-base';
+
+  return (
+    <div className="relative inline-flex shrink-0 items-center justify-center">
+      {sparkle && (
+        <>
+          <motion.span
+            aria-hidden="true"
+            animate={{ rotate: 360, scale: [1, 1.09, 1] }}
+            transition={{ rotate: { duration: 6, repeat: Infinity, ease: 'linear' }, scale: { duration: 2, repeat: Infinity } }}
+            className="pointer-events-none absolute -inset-1.5 rounded-2xl bg-gradient-to-tr from-amber-300 via-fuchsia-400 to-cyan-300 opacity-75 blur-[5px]"
+          />
+          {[
+            '-top-2 -left-2 text-amber-300',
+            '-top-2 -right-2 text-cyan-300',
+            '-bottom-2 -left-2 text-fuchsia-300',
+            '-bottom-2 -right-2 text-yellow-200',
+          ].map((pos, i) => (
+            <motion.span
+              key={pos}
+              aria-hidden="true"
+              animate={{ opacity: [0.3, 1, 0.3], scale: [0.65, 1.25, 0.65], rotate: [0, 25, 0] }}
+              transition={{ duration: 1.4, delay: i * 0.32, repeat: Infinity }}
+              className={`pointer-events-none absolute z-20 text-[11px] leading-none drop-shadow ${pos}`}
+            >
+              ✦
+            </motion.span>
+          ))}
+        </>
+      )}
+      <div className={`relative z-10 flex items-center justify-center backdrop-blur ${dim} ${ring}`}>
+        <span>{emoji}</span>
+      </div>
+      {petEmoji && (
+        <motion.span
+          title="Linh vật đồng hành"
+          animate={{ y: [0, -5, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+          className={`absolute z-30 flex items-center justify-center rounded-full border border-white/60 bg-slate-900/90 shadow-lg ${
+            size === 'lg' ? '-bottom-2 -right-2 h-7 w-7 text-sm' : '-bottom-1.5 -right-1.5 h-5 w-5 text-[11px]'
+          }`}
+        >
+          {petEmoji}
+        </motion.span>
+      )}
+    </div>
+  );
 }
 
 function getGameTitle(xp: number): { title: string; nextTitle: string; minXp: number; nextXp: number; badgeClass: string } {
@@ -246,6 +314,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [buyingFrame, setBuyingFrame] = useState<string | null>(null);
   const [buyingTitle, setBuyingTitle] = useState<string | null>(null);
+  const [buyingPet, setBuyingPet] = useState<string | null>(null);
   const [redeemingReward, setRedeemingReward] = useState<string | null>(null);
   const [claimingQuest, setClaimingQuest] = useState<string | null>(null);
   const [selectedCampaignChapterId, setSelectedCampaignChapterId] = useState<string>('');
@@ -270,7 +339,6 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     explanation: string;
   } | null>(null);
   const [eliminatedMap, setEliminatedMap] = useState<Record<string, string[]>>({});
-  const [hintMap, setHintMap] = useState<Record<string, string>>({});
   const [lifelineBusy, setLifelineBusy] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -414,7 +482,6 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       setLiveCombo(0);
       setInstantFeedback(null);
       setEliminatedMap({});
-      setHintMap({});
       setElapsedMs(0);
       setRoundResult(null);
       startTimestampRef.current = Date.now();
@@ -464,7 +531,6 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       setBossHp(100);
       setInstantFeedback(null);
       setEliminatedMap({});
-      setHintMap({});
       setElapsedMs(0);
       setRoundResult(null);
       startTimestampRef.current = Date.now();
@@ -561,7 +627,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     }
   }
 
-  async function handleUseLifeline(action: 'fifty_fifty' | 'hint' | 'freeze' | 'heal') {
+  async function handleUseLifeline(action: 'fifty_fifty' | 'freeze' | 'heal') {
     const curQ = questions[currentIdx];
     if (!curQ || lifelineBusy || activeMode === 'arena') return;
     setLifelineBusy(true);
@@ -570,16 +636,12 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       const res = await apiRequest<{
         ok: true;
         eliminated?: string[];
-        hint?: string;
         addSeconds?: number;
         addHearts?: number;
         diamonds: number;
       }>('/api/game/lifeline', 'POST', { mode: activeMode, action, questionId: curQ.id });
       if (res.eliminated) {
         setEliminatedMap((prev) => ({ ...prev, [curQ.id]: res.eliminated || [] }));
-      }
-      if (res.hint) {
-        setHintMap((prev) => ({ ...prev, [curQ.id]: res.hint || '' }));
       }
       if (res.addSeconds) {
         setBlitzSecondsLeft((s) => s + res.addSeconds!);
@@ -745,6 +807,22 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     }
   }
 
+  async function handleBuyOrEquipPet(petId: string) {
+    if (buyingPet) return;
+    setBuyingPet(petId);
+    setErrorMsg('');
+    try {
+      await apiRequest('/api/game/shop/pet', 'POST', { petId });
+      playGameTone('correct', soundEnabled);
+      await loadHub(true, lbGradeFilter);
+    } catch (err) {
+      playGameTone('wrong', soundEnabled);
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể triệu hồi Linh vật');
+    } finally {
+      setBuyingPet(null);
+    }
+  }
+
   async function handleRedeemRealReward(rewardId: string) {
     if (redeemingReward) return;
     setRedeemingReward(rewardId);
@@ -821,13 +899,11 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
 
   const activeFrame =
     GAME_AVATAR_FRAMES.find((f) => f.id === hub?.wallet?.avatar_frame) || GAME_AVATAR_FRAMES[0];
+  const activePet = GAME_PETS.find((p) => p.id === hub?.wallet?.active_pet);
   const myXp = hub?.wallet?.total_xp || 0;
   const myDiamonds = hub?.wallet?.diamonds ?? 0;
-  const rankMeta = getGameTitle(myXp);
-  const rankPct = Math.min(
-    100,
-    Math.max(4, Math.round(((myXp - rankMeta.minXp) / Math.max(1, rankMeta.nextXp - rankMeta.minXp)) * 100))
-  );
+  const levelInfo = getGameLevelInfo(myXp);
+  const activeVipTitle = GAME_VIP_TITLES.find((t) => t.id === hub?.wallet?.vip_title);
   const currentQuestion = questions[currentIdx];
   const answeredCount = Object.keys(pickedAnswers).length;
   const topThree = (hub?.leaderboard || []).slice(0, 3);
@@ -1245,7 +1321,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               {activeMode !== 'arena' && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-amber-400/70 bg-amber-50 px-4 py-2.5 dark:border-amber-500/60 dark:bg-[#1E293B]">
                   <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900 dark:text-amber-300">
-                    <Gem className="h-4 w-4 text-cyan-500" /> Trợ giúp (-5 💎 • Đang có {hub?.wallet?.diamonds || 0} 💎):
+                    <Gem className="h-4 w-4 text-cyan-500" /> Vật phẩm (Đang có {hub?.wallet?.diamonds || 0} 💎):
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
@@ -1254,15 +1330,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                       onClick={() => void handleUseLifeline('fifty_fifty')}
                       className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-indigo-500 disabled:opacity-50"
                     >
-                      <Shield className="h-3.5 w-3.5" /> 50/50
-                    </button>
-                    <button
-                      type="button"
-                      disabled={lifelineBusy}
-                      onClick={() => void handleUseLifeline('hint')}
-                      className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
-                    >
-                      <Lightbulb className="h-3.5 w-3.5" /> Gợi ý
+                      <Shield className="h-3.5 w-3.5" /> 50/50 (-15💎)
                     </button>
                     {activeMode === 'blitz' && (
                       <button
@@ -1271,7 +1339,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         onClick={() => void handleUseLifeline('freeze')}
                         className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-sky-500 disabled:opacity-50"
                       >
-                        <Snowflake className="h-3.5 w-3.5" /> +15 giây
+                        <Snowflake className="h-3.5 w-3.5" /> +15 giây (-15💎)
                       </button>
                     )}
                     {(activeMode === 'tower' || activeMode === 'boss') && towerHearts < 3 && (
@@ -1281,7 +1349,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         onClick={() => void handleUseLifeline('heal')}
                         className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-rose-500 disabled:opacity-50"
                       >
-                        <Heart className="h-3.5 w-3.5" /> Hồi 1 Tim
+                        <Heart className="h-3.5 w-3.5" /> Hồi 1 Tim (-20💎)
                       </button>
                     )}
                   </div>
@@ -1367,12 +1435,6 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   </div>
                 )}
               </div>
-
-              {hintMap[currentQuestion.id] && (
-                <div className="mb-4 rounded-2xl border-2 border-amber-400 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-950 dark:bg-amber-950/60 dark:text-amber-200">
-                  💡 Gợi ý: <RichMathText text={hintMap[currentQuestion.id]} />
-                </div>
-              )}
 
               {instantFeedback && instantFeedback.qId === currentQuestion.id && (
                 <div
@@ -1554,34 +1616,48 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-60" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-4">
-            <div
-              className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-3xl backdrop-blur ${activeFrame.ring}`}
-            >
-              <span>{activeFrame.emoji}</span>
-            </div>
+            <SparkleAvatarBox
+              emoji={activeFrame.emoji}
+              ring={activeFrame.ring}
+              sparkle={activeFrame.sparkle}
+              petEmoji={activePet?.emoji}
+              size="lg"
+            />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-extrabold sm:text-2xl">
                   {hub?.student?.full_name || hub?.student?.code}
                 </h1>
+                <span className="rounded-lg bg-amber-400 px-2.5 py-0.5 text-xs font-black text-slate-950 shadow">
+                  LV. {levelInfo.level}
+                </span>
                 <span className="rounded-lg bg-white/20 px-2 py-0.5 font-mono text-xs font-bold">
                   {hub?.student?.code}
                 </span>
-                <span className={`rounded-full px-3 py-0.5 text-xs font-bold shadow-sm ${rankMeta.badgeClass}`}>
-                  {rankMeta.title}
+                <span className={`rounded-full bg-gradient-to-r px-3 py-0.5 text-xs font-bold shadow-sm ${levelInfo.badgeGradient}`}>
+                  {levelInfo.title}
                 </span>
+                {activeVipTitle && (
+                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${activeVipTitle.badgeClass}`}>
+                    {activeVipTitle.name}
+                  </span>
+                )}
               </div>
               <div className="mt-2 max-w-sm">
                 <div className="mb-1 flex justify-between text-[11px] font-semibold text-teal-100/90">
-                  <span>Tiến tới: {rankMeta.nextTitle}</span>
                   <span>
-                    {myXp} / {rankMeta.nextXp} XP
+                    {levelInfo.isMaxLevel
+                      ? 'ĐẠT ĐỈNH LEVEL 100 👑'
+                      : `Tiến tới LV. ${levelInfo.level + 1} (300 XP/Level)`}
+                  </span>
+                  <span>
+                    {levelInfo.xpInLevel} / {levelInfo.xpPerLevel} XP
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/15">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 transition-all duration-500"
-                    style={{ width: `${rankPct}%` }}
+                    className="h-full rounded-full bg-gradient-to-r from-amber-300 via-yellow-300 to-emerald-400 transition-all duration-500"
+                    style={{ width: `${levelInfo.pct}%` }}
                   />
                 </div>
               </div>
@@ -2180,27 +2256,39 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                           </td>
                           <td className="py-3 pr-3">
                             <div className="flex items-center gap-2.5">
-                              <span
-                                className={`inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-base dark:bg-slate-800 ${frame.ring}`}
-                              >
-                                {frame.emoji}
-                              </span>
+                              <SparkleAvatarBox
+                                emoji={frame.emoji}
+                                ring={frame.ring}
+                                sparkle={frame.sparkle}
+                                petEmoji={GAME_PETS.find((p) => p.id === row.active_pet)?.emoji}
+                                size="sm"
+                              />
                               <div>
-                                <div className="font-bold text-slate-900 dark:text-white">
-                                  {row.full_name}
+                                <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-white">
+                                  <span>{row.full_name}</span>
+                                  <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
+                                    LV.{getGameLevelInfo(row.total_xp).level}
+                                  </span>
                                   {(row.isMe || row.user_id === hub?.student?.id) && (
-                                    <span className="ml-1.5 rounded bg-teal-600 px-1.5 py-0.5 text-[10px] text-white">
+                                    <span className="rounded bg-teal-600 px-1.5 py-0.5 text-[10px] text-white">
                                       Bạn
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-xs text-slate-500">{row.code}</div>
+                                <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                                  <span>{row.code}</span>
+                                  {row.vip_title && GAME_VIP_TITLES.find((t) => t.id === row.vip_title) && (
+                                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${GAME_VIP_TITLES.find((t) => t.id === row.vip_title)!.badgeClass}`}>
+                                      {GAME_VIP_TITLES.find((t) => t.id === row.vip_title)!.name}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                             </div>
                           </td>
                           <td className="py-3 pr-3">
-                            <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${rowRank.badgeClass}`}>
-                              {rowRank.title}
+                            <span className={`inline-block rounded-full bg-gradient-to-r px-2.5 py-0.5 text-[11px] font-bold ${getGameLevelInfo(row.total_xp).badgeGradient}`}>
+                              {getGameLevelInfo(row.total_xp).title}
                             </span>
                           </td>
                           <td className="py-3 pr-3 text-right font-bold">{row.chapters_done}</td>
@@ -2225,18 +2313,18 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </div>
       )}
 
-      {/* TAB 3: KHO BÁU ĐỔI THƯỞNG (8 KHUNG AVATAR + DANH HIỆU VIP + PHIẾU QUÀ LỚP HỌC) */}
+      {/* TAB 3: KHO BÁU ĐỔI THƯỞNG (12 KHUNG AVATAR LẤP LÁNH + 6 DANH HIỆU + 4 LINH VẬT + 5 PHIẾU QUÀ) */}
       {subTab === 'shop' && (
         <div className="space-y-5">
-          {/* 3.1. 8 KHUNG AVATAR */}
+          {/* 3.1. 12 KHUNG AVATAR */}
           <div className="app-surface rounded-3xl border-2 border-violet-400/70 p-5 dark:border-violet-500/60">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                  Kho Báu Đổi Khung Avatar Cao Cấp (8 Khung • 100% Kim cương ảo)
+                  Kho Báu Đổi Khung Avatar (12 Khung • Từ 1.000 💎 Phát Hào Quang Lấp Lánh ✨)
                 </h2>
                 <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  Chinh phục 4 Ải mỗi Chương &amp; Nhiệm vụ Ngày để tích Kim cương miễn phí đổi trang bị giá trị cao!
+                  Mọi khung Avatar từ <strong>1.000 💎 đến 2.500 💎</strong> đều phát hiệu ứng hào quang &amp; ngôi sao lấp lánh xoay quanh khung trên toàn hệ thống!
                 </p>
               </div>
               <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-cyan-400 bg-cyan-50 px-4 py-2 text-sm font-extrabold text-cyan-900 dark:bg-cyan-950/60 dark:text-cyan-200">
@@ -2252,22 +2340,25 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 return (
                   <div
                     key={frame.id}
-                    className={`flex flex-col justify-between rounded-2xl border-2 p-4 ${
+                    className={`relative flex flex-col justify-between rounded-2xl border-2 p-4 ${
                       equipped
                         ? 'border-teal-500 bg-teal-50 dark:border-teal-400 dark:bg-teal-950/40'
-                        : 'border-slate-200 bg-slate-50 dark:border-slate-600 dark:bg-[#1E293B]'
+                        : frame.sparkle
+                          ? 'border-amber-400/90 bg-gradient-to-b from-amber-50/80 to-white dark:border-amber-400/75 dark:from-[#1E293B] dark:to-[#162033]'
+                          : 'border-slate-200 bg-slate-50 dark:border-slate-600 dark:bg-[#1E293B]'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl shadow-sm ${frame.ring}`}
-                      >
-                        {frame.emoji}
-                      </div>
+                    {frame.sparkle && (
+                      <span className="absolute right-2.5 top-2.5 rounded-full bg-gradient-to-r from-amber-400 to-fuchsia-500 px-2 py-0.5 text-[10px] font-black text-white shadow">
+                        ✨ LẤP LÁNH
+                      </span>
+                    )}
+                    <div className="flex items-center gap-3 pt-1">
+                      <SparkleAvatarBox emoji={frame.emoji} ring={frame.ring} sparkle={frame.sparkle} size="md" />
                       <div className="min-w-0">
                         <h3 className="truncate text-sm font-extrabold text-slate-900 dark:text-white">{frame.name}</h3>
-                        <p className="mt-0.5 text-xs font-bold text-cyan-700 dark:text-cyan-300">
-                          {frame.cost === 0 ? 'Miễn phí' : `${frame.cost} 💎`}
+                        <p className="mt-0.5 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
+                          {frame.cost === 0 ? 'Miễn phí' : `${frame.cost.toLocaleString('vi-VN')} 💎`}
                         </p>
                       </div>
                     </div>
@@ -2286,7 +2377,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                               : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
                       }`}
                     >
-                      {equipped ? '✓ Đang dùng' : unlocked ? 'Trang bị ngay' : canAfford ? `Mở khóa (${frame.cost} 💎)` : `Cần ${frame.cost - myDiamonds} 💎`}
+                      {equipped ? '✓ Đang dùng' : unlocked ? 'Trang bị ngay' : canAfford ? `Mở khóa (${frame.cost} 💎)` : `Cần thêm ${(frame.cost - myDiamonds).toLocaleString('vi-VN')} 💎`}
                     </button>
                   </div>
                 );
@@ -2294,10 +2385,69 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
           </div>
 
-          {/* 3.2. DANH HIỆU VIP GẮN TRÊN BẢNG VÀNG */}
+          {/* 3.2. LINH VẬT ĐỒNG HÀNH (PET COMPANION) */}
+          <div className="app-surface rounded-3xl border-2 border-cyan-400/80 p-5 dark:border-cyan-500/70">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+              🐾 Linh Vật Đồng Hành (Bay lơ lửng cạnh Khung Avatar của em!)
+            </h3>
+            <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+              {GAME_PETS.map((pet) => {
+                const unlocked = (hub?.wallet?.unlocked_pets || []).includes(pet.id);
+                const equipped = hub?.wallet?.active_pet === pet.id;
+                const canAfford = myDiamonds >= pet.cost;
+                return (
+                  <div
+                    key={pet.id}
+                    className={`flex flex-col justify-between rounded-2xl border-2 p-4 ${
+                      equipped
+                        ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-950/40'
+                        : 'border-slate-200 bg-slate-50 dark:border-slate-600 dark:bg-[#1E293B]'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center gap-3">
+                        <motion.span
+                          animate={{ y: [0, -5, 0] }}
+                          transition={{ duration: 1.8, repeat: Infinity }}
+                          className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-2xl shadow-md ring-2 ring-cyan-400"
+                        >
+                          {pet.emoji}
+                        </motion.span>
+                        <div>
+                          <div className="text-sm font-extrabold text-slate-900 dark:text-white">{pet.name}</div>
+                          <div className="text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
+                            {pet.cost.toLocaleString('vi-VN')} 💎
+                          </div>
+                        </div>
+                      </div>
+                      <p className="mt-2 text-xs font-medium text-slate-600 dark:text-slate-300">{pet.desc}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={equipped || buyingPet === pet.id || (!unlocked && !canAfford)}
+                      onClick={() => void handleBuyOrEquipPet(pet.id)}
+                      className={`mt-3 w-full rounded-xl py-2 text-xs font-extrabold transition ${
+                        equipped
+                          ? 'bg-emerald-600 text-white'
+                          : unlocked
+                            ? 'bg-cyan-600 text-white hover:bg-cyan-500'
+                            : canAfford
+                              ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+                              : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
+                      }`}
+                    >
+                      {equipped ? '✓ Đang đồng hành' : unlocked ? 'Chọn đồng hành' : `Triệu hồi (${pet.cost.toLocaleString('vi-VN')} 💎)`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3.3. 6 DANH HIỆU VIP GẮN TRÊN BẢNG VÀNG */}
           <div className="app-surface rounded-3xl border-2 border-amber-400/80 p-5 dark:border-amber-500/70">
             <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-              👑 Danh Hiệu VIP Phát Sáng (Hiển thị cạnh tên trên Bảng Vàng)
+              👑 Danh Hiệu VIP Phát Sáng (6 Danh Hiệu • Hiển thị cạnh tên trên Bảng Vàng)
             </h3>
             <div className="mt-3.5 grid gap-3.5 md:grid-cols-3">
               {GAME_VIP_TITLES.map((t) => {
@@ -2313,7 +2463,9 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                       <span className={`inline-block rounded-full px-3 py-1 text-xs font-extrabold ${t.badgeClass}`}>
                         {t.name}
                       </span>
-                      <div className="mt-2 text-xs font-bold text-amber-700 dark:text-amber-300">Giá: {t.cost} 💎</div>
+                      <div className="mt-2 text-xs font-bold text-amber-700 dark:text-amber-300">
+                        Giá: {t.cost.toLocaleString('vi-VN')} 💎
+                      </div>
                     </div>
                     <button
                       type="button"
@@ -2329,7 +2481,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                               : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
                       }`}
                     >
-                      {equipped ? '✓ Đang gắn danh hiệu' : unlocked ? 'Gắn danh hiệu' : `Mở khóa (${t.cost} 💎)`}
+                      {equipped ? '✓ Đang gắn danh hiệu' : unlocked ? 'Gắn danh hiệu' : `Mở khóa (${t.cost.toLocaleString('vi-VN')} 💎)`}
                     </button>
                   </div>
                 );
@@ -2337,10 +2489,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
           </div>
 
-          {/* 3.3. PHIẾU ĐỔI QUÀ THỰC TẾ TRÊN LỚP */}
+          {/* 3.4. 5 PHIẾU ĐỔI QUÀ THỰC TẾ TRÊN LỚP */}
           <div className="app-surface rounded-3xl border-2 border-rose-400/80 p-5 dark:border-rose-500/70">
             <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-              🎁 Phiếu Đổi Quà Thực Tế Từ Thầy Tùng
+              🎁 Phiếu Đổi Quà Thực Tế Từ Thầy Tùng (600 – 2.500 💎)
             </h3>
             <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
               Khi bấm đổi, hệ thống cấp ngay Mã Phiếu riêng (VD: <code>QUAT-XXXXXX</code>) để em đưa Thầy Tùng nhận thưởng trên lớp!
@@ -2367,7 +2519,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                           : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
                       }`}
                     >
-                      {canAfford ? `Đổi ngay (${rw.cost} 💎)` : `Cần thêm ${rw.cost - myDiamonds} 💎`}
+                      {canAfford ? `Đổi ngay (${rw.cost.toLocaleString('vi-VN')} 💎)` : `Cần thêm ${(rw.cost - myDiamonds).toLocaleString('vi-VN')} 💎`}
                     </button>
                   </div>
                 );

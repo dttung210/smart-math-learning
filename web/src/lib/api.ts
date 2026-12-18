@@ -142,6 +142,11 @@ export interface ArenaOverallEntry {
   code: string;
   full_name: string;
   total_xp: number;
+  arena_xp?: number;
+  game_xp?: number;
+  game_diamonds?: number;
+  game_medals?: number;
+  game_level?: number;
   chapters_done: number;
   total_score: number;
   first_joined_at: string | null;
@@ -354,11 +359,14 @@ export interface GameRewardRedemption {
 export interface GameWallet {
   user_id: string;
   total_xp: number;
+  level?: number;
   diamonds: number;
   avatar_frame: string;
   unlocked_frames: string[];
   vip_title?: string;
   unlocked_titles?: string[];
+  active_pet?: string;
+  unlocked_pets?: string[];
   chapter_medals?: number;
   wrong_count?: number;
   best_blitz_score?: number;
@@ -412,6 +420,7 @@ export interface GameLeaderboardEntry {
   diamonds: number;
   avatar_frame: string;
   vip_title?: string;
+  active_pet?: string;
   chapter_medals?: number;
   best_blitz_score?: number;
   best_tower_floor?: number;
@@ -421,43 +430,110 @@ export interface GameLeaderboardEntry {
   isMe?: boolean;
 }
 
+export function getGameLevelInfo(totalXp: number) {
+  const safeXp = Math.max(0, Math.floor(Number(totalXp) || 0));
+  const level = Math.min(100, Math.floor(safeXp / 300) + 1);
+  const isMaxLevel = level >= 100;
+  const xpInLevel = isMaxLevel ? 300 : safeXp % 300;
+  const pct = isMaxLevel ? 100 : Math.max(3, Math.round((xpInLevel / 300) * 100));
+
+  const tier =
+    level >= 95
+      ? { title: '👑 Tối Thượng Toán Học', color: 'from-amber-400 via-yellow-300 to-rose-400 text-slate-950' }
+      : level >= 80
+        ? { title: '🐉 Huyền Thoại Vương Quốc', color: 'from-rose-500 to-amber-500 text-white' }
+        : level >= 70
+          ? { title: '🏆 Kiện Tướng Toán Học', color: 'from-fuchsia-600 to-pink-500 text-white' }
+          : level >= 60
+            ? { title: '🏛️ Đại Sư Phương Trình', color: 'from-indigo-600 to-violet-600 text-white' }
+            : level >= 50
+              ? { title: '⚔️ Chiến Thần Tư Duy', color: 'from-orange-500 to-rose-600 text-white' }
+              : level >= 40
+                ? { title: '🔮 Pháp Sư Đại Số', color: 'from-purple-600 to-indigo-600 text-white' }
+                : level >= 30
+                  ? { title: '🛡️ Hiệp Sĩ Hình Học', color: 'from-sky-600 to-blue-700 text-white' }
+                  : level >= 20
+                    ? { title: '🧭 Thám Hiểm Số Học', color: 'from-cyan-600 to-teal-600 text-white' }
+                    : level >= 10
+                      ? { title: '📘 Học Giả Chăm Chỉ', color: 'from-emerald-600 to-teal-600 text-white' }
+                      : { title: '🌱 Tân Binh Toán Học', color: 'from-teal-600 to-emerald-600 text-white' };
+
+  return {
+    level,
+    isMaxLevel,
+    xpInLevel,
+    xpPerLevel: 300,
+    pct,
+    title: tier.title,
+    badgeGradient: tier.color,
+  };
+}
+
 export const GAME_AVATAR_FRAMES = [
-  { id: 'default', name: 'Mặc định', cost: 0, ring: 'ring-2 ring-teal-500 bg-teal-600 text-white', emoji: '🎓' },
-  { id: 'emerald', name: 'Ngọc Lục Bảo', cost: 30, ring: 'ring-4 ring-emerald-400 bg-gradient-to-br from-emerald-500 to-teal-700 text-white', emoji: '🌿' },
-  { id: 'gold', name: 'Huy Chương Vàng', cost: 60, ring: 'ring-4 ring-amber-400 bg-gradient-to-br from-amber-500 to-orange-600 text-white', emoji: '🏆' },
-  { id: 'galaxy', name: 'Tinh Tú Toán Học', cost: 100, ring: 'ring-4 ring-indigo-400 bg-gradient-to-br from-indigo-600 to-purple-700 text-white', emoji: '🌌' },
-  { id: 'fire', name: 'Ngọn Lửa Bất Bại', cost: 150, ring: 'ring-4 ring-rose-400 bg-gradient-to-br from-rose-500 to-orange-600 text-white', emoji: '🔥' },
-  { id: 'diamond', name: 'Kim Cương Băng Giá', cost: 220, ring: 'ring-4 ring-cyan-300 bg-gradient-to-br from-cyan-500 to-blue-700 text-white', emoji: '💎' },
-  { id: 'phoenix', name: 'Vương Miện Phượng Hoàng', cost: 300, ring: 'ring-4 ring-yellow-300 bg-gradient-to-br from-orange-500 via-rose-600 to-amber-500 text-white', emoji: '🦅' },
-  { id: 'cosmic', name: 'Hào Quang Vũ Trụ', cost: 500, ring: 'ring-4 ring-fuchsia-400 bg-gradient-to-br from-violet-600 via-fuchsia-600 to-amber-500 text-white', emoji: '👑' },
+  { id: 'default', name: 'Tân Binh Mặc Định', cost: 0, sparkle: false, ring: 'ring-2 ring-teal-500 bg-teal-600 text-white', emoji: '🎓' },
+  { id: 'emerald', name: 'Học Giả Ngọc Bích', cost: 150, sparkle: false, ring: 'ring-4 ring-emerald-400 bg-gradient-to-br from-emerald-500 to-teal-700 text-white', emoji: '🌿' },
+  { id: 'gold', name: 'Huy Chương Vàng', cost: 300, sparkle: false, ring: 'ring-4 ring-amber-400 bg-gradient-to-br from-amber-500 to-orange-600 text-white', emoji: '🏆' },
+  { id: 'ice', name: 'Băng Tuyết Hoàng Gia', cost: 450, sparkle: false, ring: 'ring-4 ring-sky-300 bg-gradient-to-br from-sky-500 to-indigo-700 text-white', emoji: '❄️' },
+  { id: 'fire', name: 'Hỏa Diệm Chiến Thần', cost: 650, sparkle: false, ring: 'ring-4 ring-rose-400 bg-gradient-to-br from-rose-500 to-orange-600 text-white', emoji: '🔥' },
+  { id: 'galaxy', name: 'Tia Chớp Vũ Trụ', cost: 850, sparkle: false, ring: 'ring-4 ring-indigo-400 bg-gradient-to-br from-indigo-600 to-purple-700 text-white', emoji: '⚡' },
+  { id: 'crown_gold', name: '✨ Vương Miện Hoàng Kim', cost: 1000, sparkle: true, ring: 'ring-4 ring-yellow-300 bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-600 text-slate-950 shadow-[0_0_24px_rgba(250,204,21,0.85)]', emoji: '👑' },
+  { id: 'dragon_star', name: '✨ Rồng Thần Tinh Tú', cost: 1300, sparkle: true, ring: 'ring-4 ring-cyan-300 bg-gradient-to-br from-indigo-600 via-purple-600 to-cyan-500 text-white shadow-[0_0_24px_rgba(56,189,248,0.85)]', emoji: '🐉' },
+  { id: 'phoenix', name: '✨ Phượng Hoàng Bất Tử', cost: 1600, sparkle: true, ring: 'ring-4 ring-orange-300 bg-gradient-to-br from-rose-600 via-orange-500 to-yellow-400 text-white shadow-[0_0_26px_rgba(251,146,60,0.9)]', emoji: '🦅' },
+  { id: 'nebula', name: '✨ Tinh Vân Thiên Hà', cost: 1900, sparkle: true, ring: 'ring-4 ring-fuchsia-300 bg-gradient-to-br from-violet-600 via-fuchsia-500 to-sky-400 text-white shadow-[0_0_26px_rgba(232,121,249,0.9)]', emoji: '🌌' },
+  { id: 'diamond', name: '✨ Đế Vương Kim Cương', cost: 2200, sparkle: true, ring: 'ring-4 ring-cyan-200 bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-700 text-white shadow-[0_0_28px_rgba(34,211,238,0.95)]', emoji: '💎' },
+  { id: 'cosmic', name: '✨ Thần Sáng Tạo Toán Học', cost: 2500, sparkle: true, ring: 'ring-4 ring-amber-200 bg-gradient-to-br from-amber-400 via-fuchsia-600 to-teal-400 text-white shadow-[0_0_32px_rgba(251,191,36,0.98)]', emoji: '🌟' },
 ] as const;
 
 export const GAME_VIP_TITLES = [
-  { id: 'speed_prodigy', name: '⚡ Thần Đồng Tính Nhẩm', cost: 120, badgeClass: 'bg-sky-600 text-white' },
-  { id: 'boss_hunter', name: '🐉 Chiến Thần Diệt Boss', cost: 250, badgeClass: 'bg-rose-600 text-white' },
-  { id: 'thay_tung_legend', name: '👑 Huyền Thoại Toán Thầy Tùng', cost: 450, badgeClass: 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950' },
+  { id: 'diligent_warrior', name: '⚔️ Chiến Binh Chăm Chỉ', cost: 400, sparkle: false, badgeClass: 'bg-teal-600 text-white' },
+  { id: 'boss_hunter', name: '🐉 Kẻ Săn Boss', cost: 700, sparkle: false, badgeClass: 'bg-rose-600 text-white' },
+  { id: 'mind_master', name: '✨ 🧠 Bậc Thầy Tư Duy', cost: 1000, sparkle: true, badgeClass: 'bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-[0_0_14px_rgba(56,189,248,0.7)]' },
+  { id: 'speed_prodigy', name: '✨ ⚡ Quán Quân Siêu Tốc', cost: 1350, sparkle: true, badgeClass: 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-[0_0_14px_rgba(251,191,36,0.75)]' },
+  { id: 'unbeatable_legend', name: '✨ 🔥 Huyền Thoại Bất Bại', cost: 1700, sparkle: true, badgeClass: 'bg-gradient-to-r from-rose-600 via-fuchsia-600 to-amber-500 text-white shadow-[0_0_16px_rgba(244,63,94,0.8)]' },
+  { id: 'thay_tung_legend', name: '✨ 👑 Độc Cô Cầu Bại Toán Học', cost: 2000, sparkle: true, badgeClass: 'bg-gradient-to-r from-yellow-300 via-amber-400 to-rose-400 text-slate-950 shadow-[0_0_18px_rgba(250,204,21,0.95)]' },
+] as const;
+
+export const GAME_PETS = [
+  { id: 'pet_cat', name: 'Mèo Máy Tính', emoji: '🐱', cost: 500, sparkle: false, desc: 'Đồng hành đáng yêu cổ vũ em trên mỗi chặng đua.' },
+  { id: 'pet_owl', name: 'Cú Thông Thái', emoji: '🦉', cost: 900, sparkle: false, desc: 'Biểu tượng trí tuệ Toán học bay cạnh khung Avatar.' },
+  { id: 'pet_dragon', name: '✨ Rồng Con Lửa', emoji: '🐲', cost: 1400, sparkle: true, desc: 'Linh vật thần thoại tỏa sáng rực rỡ trên Bảng Vàng!' },
+  { id: 'pet_unicorn', name: '✨ Kỳ Lân Ánh Sáng', emoji: '🦄', cost: 1800, sparkle: true, desc: 'Linh vật quý hiếm nhất với vầng hào quang lấp lánh!' },
 ] as const;
 
 export const GAME_REAL_REWARDS = [
   {
     id: 'seat_pass',
-    name: '🎟️ Phiếu Chọn Chỗ Ngồi 1 Tuần',
-    desc: 'Xuất trình mã phiếu cho Thầy Tùng để được ưu tiên chọn chỗ ngồi trong 1 tuần học.',
-    cost: 200,
+    name: '🎟️ Miễn Trực Nhật / Chọn Chỗ 1 Tuần',
+    desc: 'Xuất trình mã phiếu cho Thầy Tùng để được miễn trực nhật hoặc ưu tiên chọn chỗ ngồi 1 tuần.',
+    cost: 600,
     tone: 'border-sky-400 bg-sky-50 dark:bg-sky-950/40',
   },
   {
+    id: 'bonus_half',
+    name: '⭐ Cộng +0.5 Điểm Kiểm Tra Miệng',
+    desc: 'Phiếu cộng +0.5 điểm kiểm tra miệng hoặc điểm khuyến khích trực tiếp từ Thầy Tùng.',
+    cost: 1000,
+    tone: 'border-teal-400 bg-teal-50 dark:bg-teal-950/40',
+  },
+  {
+    id: 'special_pen',
+    name: '🖋️ Quà Tặng / Bút Đặc Biệt Từ Thầy Tùng',
+    desc: 'Phần quà học tập đặc biệt được Thầy Tùng trao trực tiếp tại lớp.',
+    cost: 1400,
+    tone: 'border-purple-400 bg-purple-50 dark:bg-purple-950/40',
+  },
+  {
     id: 'bonus_point',
-    name: '🌟 Phiếu Cộng Điểm Khuyến Khích',
-    desc: 'Đổi phiếu tuyên dương & cộng điểm khuyến khích trên lớp từ Thầy Tùng.',
-    cost: 350,
+    name: '🌟 Cộng +1.0 Điểm Bài 15 Phút',
+    desc: 'Đặc quyền cộng +1.0 điểm khuyến khích cho bài kiểm tra 15 phút trên lớp!',
+    cost: 1800,
     tone: 'border-amber-400 bg-amber-50 dark:bg-amber-950/40',
   },
   {
     id: 'mystery_gift',
-    name: '🎁 Hộp Quà Bí Mật Từ Thầy Tùng',
-    desc: 'Phần quà hiện vật đặc biệt dành cho Chiến Binh chinh phục nhiều Chương Toán!',
-    cost: 500,
+    name: '👑 Đặc Quyền Thủ Khoa Tuần + Quà Lớn',
+    desc: 'Phần thưởng cao quý nhất dành cho Chiến Binh chinh phục đỉnh cao Vương Quốc Toán Học!',
+    cost: 2500,
     tone: 'border-rose-400 bg-rose-50 dark:bg-rose-950/40',
   },
 ] as const;

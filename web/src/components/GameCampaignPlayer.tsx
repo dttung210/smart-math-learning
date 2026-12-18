@@ -7,7 +7,6 @@ import {
   Flame,
   Gem,
   Heart,
-  Lightbulb,
   Medal,
   Shield,
   Snowflake,
@@ -132,7 +131,6 @@ export function GameCampaignPlayer({
   const [lastDamage, setLastDamage] = useState(15);
   const [floatingTimeBonus, setFloatingTimeBonus] = useState(false);
   const [eliminatedMap, setEliminatedMap] = useState<Record<string, string[]>>({});
-  const [hintMap, setHintMap] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string; explanation?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [lifelineBusy, setLifelineBusy] = useState(false);
@@ -158,7 +156,6 @@ export function GameCampaignPlayer({
     setDoubleDmgActive(false);
     setBattleFx('idle');
     setEliminatedMap({});
-    setHintMap({});
     setFeedback(null);
     setBusy(false);
     setErrorMsg('');
@@ -346,7 +343,7 @@ export function GameCampaignPlayer({
     }, isCorrect ? 680 : 1150);
   }
 
-  async function usePowerUp(action: 'fifty_fifty' | 'hint' | 'freeze' | 'heal' | 'shield' | 'double_dmg') {
+  async function usePowerUp(action: 'fifty_fifty' | 'freeze' | 'heal' | 'shield' | 'double_dmg') {
     const cur = items[idx];
     if (!cur || lifelineBusy) return;
     setLifelineBusy(true);
@@ -355,7 +352,6 @@ export function GameCampaignPlayer({
       const res = await apiRequest<{
         ok: true;
         eliminated?: string[];
-        hint?: string;
         addSeconds?: number;
         addHearts?: number;
         shieldCharges?: number;
@@ -363,7 +359,6 @@ export function GameCampaignPlayer({
         diamonds: number;
       }>('/api/game/lifeline', 'POST', { mode: 'campaign', action, questionId: cur.id });
       if (res.eliminated) setEliminatedMap((p) => ({ ...p, [cur.id]: res.eliminated! }));
-      if (res.hint) setHintMap((p) => ({ ...p, [cur.id]: res.hint! }));
       if (res.addSeconds) setSecondsLeft((s) => s + res.addSeconds!);
       if (res.addHearts) setHearts((h) => Math.min(3, h + res.addHearts!));
       if (res.shieldCharges) setShieldCharges((c) => c + res.shieldCharges!);
@@ -603,17 +598,9 @@ export function GameCampaignPlayer({
                           onClick={() => void usePowerUp('fifty_fifty')}
                           className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-indigo-500"
                         >
-                          50/50 (-10💎)
+                          50/50 (-15💎)
                         </button>
                       )}
-                      <button
-                        type="button"
-                        disabled={lifelineBusy}
-                        onClick={() => void usePowerUp('hint')}
-                        className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-2.5 py-1.5 text-[11px] font-extrabold text-slate-950 hover:bg-amber-400"
-                      >
-                        <Lightbulb className="h-3.5 w-3.5" /> Gợi ý (-10💎)
-                      </button>
                       {stageNum === 2 && (
                         <button
                           type="button"
@@ -621,7 +608,7 @@ export function GameCampaignPlayer({
                           onClick={() => void usePowerUp('freeze')}
                           className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-sky-500"
                         >
-                          <Snowflake className="h-3.5 w-3.5" /> +15s (-10💎)
+                          <Snowflake className="h-3.5 w-3.5" /> +15s (-15💎)
                         </button>
                       )}
                       {(stageNum === 3 || stageNum === 4) && (
@@ -632,7 +619,7 @@ export function GameCampaignPlayer({
                             onClick={() => void usePowerUp('shield')}
                             className="inline-flex items-center gap-1 rounded-xl bg-teal-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-teal-500"
                           >
-                            <Shield className="h-3.5 w-3.5" /> Khiên (-15💎)
+                            <Shield className="h-3.5 w-3.5" /> Khiên (-20💎)
                           </button>
                           {hearts < 3 && (
                             <button
@@ -641,7 +628,7 @@ export function GameCampaignPlayer({
                               onClick={() => void usePowerUp('heal')}
                               className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-rose-500"
                             >
-                              <Heart className="h-3.5 w-3.5" /> +1 Tim (-15💎)
+                              <Heart className="h-3.5 w-3.5" /> +1 Tim (-20💎)
                             </button>
                           )}
                         </>
@@ -653,7 +640,7 @@ export function GameCampaignPlayer({
                           onClick={() => void usePowerUp('double_dmg')}
                           className="inline-flex items-center gap-1 rounded-xl bg-orange-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-orange-500"
                         >
-                          <Swords className="h-3.5 w-3.5" /> Chí Mạng x2 (-20💎)
+                          <Swords className="h-3.5 w-3.5" /> Chí Mạng x2 (-25💎)
                         </button>
                       )}
                     </div>
@@ -682,12 +669,6 @@ export function GameCampaignPlayer({
                       </div>
                     )}
                   </div>
-
-                  {hintMap[curItem.id] && (
-                    <div className="mb-4 rounded-2xl border-2 border-amber-400 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200">
-                      💡 Gợi ý: <RichMathText text={hintMap[curItem.id]} />
-                    </div>
-                  )}
 
                   {feedback && (
                     <div

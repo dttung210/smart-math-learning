@@ -1667,15 +1667,20 @@ app.get('/api/admin/arena', async (c) => {
   const [overallRes, attemptsRes] = await db.batch([
     db.prepare(
       `SELECT u.id AS user_id, u.code, u.full_name,
-              COALESCE(SUM(a.xp_earned), 0) AS total_xp,
+              COALESCE(SUM(a.xp_earned), 0) AS arena_xp,
+              COALESCE(w.total_xp, 0) AS game_xp,
+              COALESCE(w.diamonds, 0) AS game_diamonds,
+              COALESCE(w.chapter_medals, 0) AS game_medals,
               COUNT(a.id) AS chapters_done,
               COALESCE(SUM(a.score), 0) AS total_score,
               MIN(a.created_at) AS first_joined_at
        FROM users u
        LEFT JOIN chapter_arena_attempts a ON a.user_id = u.id
+       LEFT JOIN game_student_wallet w ON w.user_id = u.id
        WHERE u.role = 'student' AND u.status <> 'deleted'
        GROUP BY u.id
-       ORDER BY total_xp DESC, chapters_done DESC, total_score DESC, u.code ASC
+       HAVING arena_xp > 0 OR game_xp > 0 OR game_diamonds > 0 OR chapters_done > 0 OR game_medals > 0
+       ORDER BY (COALESCE(SUM(a.xp_earned), 0) + COALESCE(w.total_xp, 0)) DESC, game_diamonds DESC, chapters_done DESC, u.code ASC
        LIMIT 100`
     ),
     db
@@ -1695,14 +1700,44 @@ app.get('/api/admin/arena', async (c) => {
 
   return jsonRes(c, {
     ok: true,
-    overallLeaderboard: (overallRes.results || []).map((r, i) => ({
-      ...r,
-      rank: i + 1,
-      total_xp: Number(r.total_xp || 0),
-      chapters_done: Number(r.chapters_done || 0),
-    })),
+    overallLeaderboard: (overallRes.results || []).map((r, i) => {
+      const arenaXp = Number(r.arena_xp || 0);
+      const gameXp = Number(r.game_xp || 0);
+      const combinedXp = arenaXp + gameXp;
+      return {
+        ...r,
+        rank: i + 1,
+        total_xp: combinedXp,
+        arena_xp: arenaXp,
+        game_xp: gameXp,
+        game_diamonds: Number(r.game_diamonds || 0),
+        game_medals: Number(r.game_medals || 0),
+        game_level: Math.min(100, Math.floor(gameXp / 300) + 1),
+        chapters_done: Number(r.chapters_done || 0),
+      };
+    }),
     attempts: attemptsRes.results || [],
   });
+});
+
+app.post('/api/admin/arena/reset-student', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { userId } = await c.req.json();
+  const uid = String(userId || '').trim();
+  if (!uid) return jsonRes(c, { ok: false, error: 'Thiếu mã học sinh cần reset.' }, 400);
+
+  await db.batch([
+    db.prepare('DELETE FROM chapter_arena_attempts WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM student_flashcard_scores WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM game_stage_attempts WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM game_campaign_progress WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM game_reward_redemptions WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM game_student_wallet WHERE user_id = ?').bind(uid),
+  ]);
+
+  await audit(db, sub, 'admin', 'RESET_STUDENT_ALL_ACHIEVEMENTS', uid);
+  return jsonRes(c, { ok: true, userId: uid });
 });
 
 app.post('/api/admin/arena/reset-attempt', async (c) => {
@@ -2333,6 +2368,7 @@ app.get('/api/game/hub', async (c) => {
                   COALESCE(w.best_tower_floor, 0) AS best_tower_floor,
                   COALESCE(w.bosses_defeated, 0) AS bosses_defeated,
                   COALESCE(w.vip_title, '') AS vip_title,
+                  COALESCE(w.active_pet, '') AS active_pet,
                   COALESCE(w.chapter_medals, 0) AS chapter_medals,
                   COUNT(a.id) AS chapters_done,
                   COALESCE(SUM(a.stars), 0) AS total_stars
@@ -2354,6 +2390,7 @@ app.get('/api/game/hub', async (c) => {
                 COALESCE(w.best_tower_floor, 0) AS best_tower_floor,
                 COALESCE(w.bosses_defeated, 0) AS bosses_defeated,
                 COALESCE(w.vip_title, '') AS vip_title,
+                COALESCE(w.active_pet, '') AS active_pet,
                 COALESCE(w.chapter_medals, 0) AS chapter_medals,
                 COUNT(a.id) AS chapters_done,
                 COALESCE(SUM(a.stars), 0) AS total_stars
@@ -2367,7 +2404,7 @@ app.get('/api/game/hub', async (c) => {
       );
 
   const [walletRow, stagesRes, myAttemptsRes, lbRes, campRes, redRes] = await db.batch([
-    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json, vip_title, unlocked_titles, chapter_medals FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
+    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json, vip_title, unlocked_titles, active_pet, unlocked_pets, chapter_medals FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
     db.prepare(
       `SELECT grade, chapter_id, chapter_title,
               COUNT(*) AS total_questions,
@@ -2421,6 +2458,10 @@ app.get('/api/game/hub', async (c) => {
   try {
     unlockedTitles = JSON.parse(w.unlocked_titles || '[]');
   } catch {}
+  let unlockedPets = [];
+  try {
+    unlockedPets = JSON.parse(w.unlocked_pets || '[]');
+  } catch {}
   const dailyClaimedToday = Array.isArray(dailyClaimedMap[todayYmd]) ? dailyClaimedMap[todayYmd] : [];
 
   const stages = (stagesRes.results || []).slice().sort((a, b) => {
@@ -2444,6 +2485,9 @@ app.get('/api/game/hub', async (c) => {
       unlocked_frames: Array.isArray(unlocked) ? unlocked : ['default'],
       vip_title: String(w.vip_title || ''),
       unlocked_titles: Array.isArray(unlockedTitles) ? unlockedTitles : [],
+      active_pet: String(w.active_pet || ''),
+      unlocked_pets: Array.isArray(unlockedPets) ? unlockedPets : [],
+      level: Math.min(100, Math.floor(Number(w.total_xp || 0) / 300) + 1),
       chapter_medals: Number(w.chapter_medals || 0),
       wrong_count: Array.isArray(wrongIds) ? wrongIds.length : 0,
       best_blitz_score: Number(w.best_blitz_score || 0),
@@ -2651,12 +2695,11 @@ app.post('/api/game/lifeline', async (c) => {
     return jsonRes(c, { ok: false, error: 'Đấu trường Lần 1 khóa quyền trợ giúp để bảo đảm công bằng.' }, 400);
   }
   const LIFELINE_COSTS = {
-    fifty_fifty: 10,
-    hint: 10,
-    freeze: 10,
-    heal: 15,
-    shield: 15,
-    double_dmg: 20,
+    fifty_fifty: 15,
+    freeze: 15,
+    heal: 20,
+    shield: 20,
+    double_dmg: 25,
   };
   if (!Object.prototype.hasOwnProperty.call(LIFELINE_COSTS, action)) {
     return jsonRes(c, { ok: false, error: 'Quyền trợ giúp không hợp lệ.' }, 400);
@@ -2691,19 +2734,13 @@ app.post('/api/game/lifeline', async (c) => {
   }
 
   const q = await db
-    .prepare('SELECT correct_opt, explanation FROM game_questions WHERE id = ?')
+    .prepare('SELECT correct_opt FROM game_questions WHERE id = ?')
     .bind(String(questionId || ''))
     .first();
   if (!q) return jsonRes(c, { ok: false, error: 'Không tìm thấy câu hỏi.' }, 404);
 
-  if (action === 'fifty_fifty') {
-    const wrongs = shuffleArray(['A', 'B', 'C', 'D'].filter((k) => k !== q.correct_opt)).slice(0, 2);
-    return jsonRes(c, { ok: true, action, eliminated: wrongs, diamonds: curDiamonds - cost });
-  }
-
-  const expText = String(q.explanation || '').trim();
-  const hint = expText ? expText.slice(0, 130) + (expText.length > 130 ? '...' : '') : 'Hãy đọc kỹ dữ kiện đề bài và kiểm tra điều kiện công thức Toán trọng tâm.';
-  return jsonRes(c, { ok: true, action, hint, diamonds: curDiamonds - cost });
+  const wrongs = shuffleArray(['A', 'B', 'C', 'D'].filter((k) => k !== q.correct_opt)).slice(0, 2);
+  return jsonRes(c, { ok: true, action, eliminated: wrongs, diamonds: curDiamonds - cost });
 });
 
 app.post('/api/game/submit', async (c) => {
@@ -3292,7 +3329,20 @@ app.post('/api/game/shop/equip', async (c) => {
   if (auth.errorRes) return auth.errorRes;
   const db = c.env.DB;
   const { frameId } = await c.req.json();
-  const COSTS = { default: 0, emerald: 30, gold: 60, galaxy: 100, fire: 150, diamond: 220, phoenix: 300, cosmic: 500 };
+  const COSTS = {
+    default: 0,
+    emerald: 150,
+    gold: 300,
+    ice: 450,
+    fire: 650,
+    galaxy: 850,
+    crown_gold: 1000,
+    dragon_star: 1300,
+    phoenix: 1600,
+    nebula: 1900,
+    diamond: 2200,
+    cosmic: 2500,
+  };
   if (!Object.prototype.hasOwnProperty.call(COSTS, frameId)) {
     return jsonRes(c, { ok: false, error: 'Khung Avatar không hợp lệ.' }, 400);
   }
@@ -3306,7 +3356,7 @@ app.post('/api/game/shop/equip', async (c) => {
     const cost = COSTS[frameId];
     const curDiamonds = Number(w?.diamonds || 0);
     if (curDiamonds < cost) {
-      return jsonRes(c, { ok: false, error: `Cần ${cost} Kim cương để mở khóa (em đang có ${curDiamonds}).` }, 400);
+      return jsonRes(c, { ok: false, error: `Cần ${cost} Kim cương để mở khóa (em đang có ${curDiamonds} 💎).` }, 400);
     }
     const nextUnlocked = [...unlocked, frameId];
     await db
@@ -3330,9 +3380,12 @@ app.post('/api/game/shop/title', async (c) => {
   const { titleId } = await c.req.json();
   const TITLES = {
     '': 0,
-    speed_prodigy: 120,
-    boss_hunter: 250,
-    thay_tung_legend: 450,
+    diligent_warrior: 400,
+    boss_hunter: 700,
+    mind_master: 1000,
+    speed_prodigy: 1350,
+    unbeatable_legend: 1700,
+    thay_tung_legend: 2000,
   };
   if (!Object.prototype.hasOwnProperty.call(TITLES, titleId)) {
     return jsonRes(c, { ok: false, error: 'Danh hiệu VIP không hợp lệ.' }, 400);
@@ -3362,15 +3415,57 @@ app.post('/api/game/shop/title', async (c) => {
   return jsonRes(c, { ok: true, vip_title: titleId, unlocked_titles: unlocked, diamonds: Number(w?.diamonds || 0) });
 });
 
+app.post('/api/game/shop/pet', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const { petId } = await c.req.json();
+  const PETS = {
+    '': 0,
+    pet_cat: 500,
+    pet_owl: 900,
+    pet_dragon: 1400,
+    pet_unicorn: 1800,
+  };
+  if (!Object.prototype.hasOwnProperty.call(PETS, petId)) {
+    return jsonRes(c, { ok: false, error: 'Linh vật đồng hành không hợp lệ.' }, 400);
+  }
+  const w = await db.prepare('SELECT diamonds, unlocked_pets FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
+  let unlocked = [];
+  try { unlocked = JSON.parse(w?.unlocked_pets || '[]'); } catch {}
+
+  if (petId && !unlocked.includes(petId)) {
+    const cost = PETS[petId];
+    const curDiamonds = Number(w?.diamonds || 0);
+    if (curDiamonds < cost) {
+      return jsonRes(c, { ok: false, error: `Cần ${cost} Kim cương để triệu hồi linh vật này (em đang có ${curDiamonds} 💎).` }, 400);
+    }
+    const nextUnlocked = [...unlocked, petId];
+    await db
+      .prepare('UPDATE game_student_wallet SET diamonds = diamonds - ?, active_pet = ?, unlocked_pets = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+      .bind(cost, petId, JSON.stringify(nextUnlocked), auth.user.id)
+      .run();
+    return jsonRes(c, { ok: true, active_pet: petId, unlocked_pets: nextUnlocked, diamonds: curDiamonds - cost });
+  }
+
+  await db
+    .prepare('UPDATE game_student_wallet SET active_pet = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+    .bind(petId, auth.user.id)
+    .run();
+  return jsonRes(c, { ok: true, active_pet: petId, unlocked_pets: unlocked, diamonds: Number(w?.diamonds || 0) });
+});
+
 app.post('/api/game/shop/redeem', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
   const db = c.env.DB;
   const { rewardId } = await c.req.json();
   const REWARDS = {
-    seat_pass: { name: 'Phiếu Chọn Chỗ Ngồi 1 Tuần', cost: 200 },
-    bonus_point: { name: 'Phiếu Cộng Điểm Khuyến Khích / Tuyên Dương', cost: 350 },
-    mystery_gift: { name: 'Hộp Quà Bí Mật Từ Thầy Tùng', cost: 500 },
+    seat_pass: { name: 'Phiếu Miễn Trực Nhật / Chọn Chỗ 1 Tuần', cost: 600 },
+    bonus_half: { name: 'Phiếu Cộng +0.5 Điểm Kiểm Tra Miệng', cost: 1000 },
+    special_pen: { name: 'Quà Tặng / Bút Đặc Biệt Từ Thầy Tùng', cost: 1400 },
+    bonus_point: { name: 'Phiếu Cộng +1.0 Điểm Bài 15 Phút', cost: 1800 },
+    mystery_gift: { name: 'Đặc Quyền Thủ Khoa Tuần + Quà Lớn', cost: 2500 },
   };
   const item = REWARDS[rewardId];
   if (!item) return jsonRes(c, { ok: false, error: 'Phần thưởng không hợp lệ.' }, 400);

@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v11.0 — Big Update: Level 1–100, Kho Báu Lấp Lánh 1.000–2.500 💎, Kho 2.073 Câu Hỏi & Nút `× Reset` Thành Tích — 2026-12-18
+- **Hệ thống Level 1 → 100 (`300 XP / Level`)**: Hiển thị huy hiệu `LV. X`, thanh tiến độ `xp / 300 XP` và 10 bậc danh hiệu tự động trên HUD hồ sơ & Bảng Xếp Hạng (`api.ts`, `GameView.tsx`).
+- **Kho Báu Đa Dạng & Khó Nhằn (`0019_game_v11_pets_levels.sql`, `worker/index.mjs`, `GameView.tsx`)**:
+  - **12 Khung Avatar (`0 → 2.500 💎`)**: Mọi khung từ **`1.000 💎` trở lên** phát **hào quang & ngôi sao lấp lánh** xoay quanh Avatar trên toàn hệ thống.
+  - **4 Linh vật đồng hành (`500 → 1.800 💎`)**: Bay lơ lửng cạnh khung Avatar (`POST /api/game/shop/pet`).
+  - **6 Danh hiệu VIP (`400 → 2.000 💎`)** và **5 Phiếu Đổi Quà Thực Tế trên lớp (`600 → 2.500 💎`)**.
+- **Loại bỏ hoàn toàn chức năng `Gợi ý`**: Gỡ triệt để nút Gợi ý khỏi cả Frontend lẫn Backend API `/api/game/lifeline`.
+- **Mở rộng Kho Câu Hỏi Trò Chơi lên `2.073` câu (`0020_game_extra_questions_v11.sql`)**: Bổ sung **+468 câu hỏi mới** chuẩn SGK Toán 6–9 KNTT (12 câu mới / chương × 39 chương, đã kiểm duyệt KaTeX strict).
+- **Nút `× Reset` trong tab Giáo viên → Đấu trường XP (`AdminDashboard.tsx`, `POST /api/admin/arena/reset-student`)**: Loại bỏ học sinh khỏi bảng thành tích và đặt lại toàn bộ XP, Level, Kim cương, Sao, Huy chương về `0`.
+
 ## v10.2 — Sân Khấu Hoạt Ảnh 2D Vượt Chướng Ngại Vật Bên Phải Khung Câu Hỏi (`/game`) — 2026-12-18
 - **Bố cục 2 cột rộng (`GameCampaignPlayer.tsx`, `GameView.tsx`)**: Mở rộng màn hình chơi game lên `max-w-6xl`, đặt **Sân khấu Hoạt ảnh 2D** cố định bên phải khung câu hỏi (`lg:sticky lg:top-24`) trên máy tính và tự động xếp gọn lên trên ở điện thoại (không tràn ngang).
 - **4 kịch bản vượt chướng ngại vật 2D phản ứng tức thì (`GameBattleStage.tsx`)**:

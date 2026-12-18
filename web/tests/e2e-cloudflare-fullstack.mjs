@@ -271,13 +271,15 @@ async function main() {
     await page.waitForSelector('text=Chế độ Chơi lại luyện tập: 0 XP');
     await page.click('button:has-text("Quay lại Bản đồ Chặng")');
 
-    // Verify Grade Leaderboard Filter & Avatar Shop
+    // Verify Grade Leaderboard Filter, Level 1-100 & High-Value Sparkle Avatar Shop (v11.0)
+    await page.waitForSelector('text=LV. 1');
     await page.click('button:has-text("Bảng Xếp Hạng")');
     await page.click('button:has-text("Khối Toán 9")');
     await page.waitForSelector('text=Học Sinh Test 1');
     await page.click('button:has-text("Đổi Khung Avatar")');
-    await page.click('button:has-text("Mở khóa (30 💎)")');
-    await page.waitForSelector('text=Đang có: 15 Kim cương');
+    await page.waitForSelector('text=Đang có: 45 Kim cương');
+    await page.waitForSelector('text=✨ LẤP LÁNH');
+    await page.waitForSelector('text=Linh Vật Đồng Hành');
 
     // Handle native confirm? Playwright auto-dismisses confirm unless accepted, let's switch back to Học sinh to logout cleanly
     await page.click('nav button:has-text("Học sinh")');

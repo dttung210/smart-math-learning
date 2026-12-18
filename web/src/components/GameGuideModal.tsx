@@ -114,7 +114,7 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
                 </li>
                 <li className="flex items-start gap-1.5">
                   <Shield className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
-                  <span>Nếu mất tim, có thể dùng <strong>5 💎</strong> kích hoạt <strong>Hồi 1 Tim</strong> hoặc <strong>50/50</strong> để lật ngược tình thế!</span>
+                  <span>Có thể dùng <strong>Kim cương 💎</strong> kích hoạt <strong>Khiên Bảo Vệ</strong>, <strong>Hồi 1 Tim</strong>, <strong>Chí Mạng x2</strong> hoặc <strong>50/50</strong> để lật ngược tình thế!</span>
                 </li>
               </ul>
             </div>
@@ -127,10 +127,10 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
             </div>
             <div className="mt-2 grid gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 sm:grid-cols-2">
               <div>
-                • <strong>Đấu trường Chặng Lần 1</strong>: Tính XP chính thức lên Bảng Vàng và <strong>khóa Trợ giúp</strong> để đảm bảo công bằng tuyệt đối.
+                • <strong>Thăng Cấp Level 1 → 100</strong>: Mỗi <strong>300 XP</strong> lên 1 Level và mở khóa các Bậc Danh Hiệu cao quý.
               </div>
               <div>
-                • <strong>Siêu tốc / Leo Tháp / Đấu Boss</strong>: Mở khóa toàn bộ Trợ giúp (<code>50/50</code>, <code>Gợi ý</code>, <code>+15s</code>, <code>Hồi 1 Tim</code> — mỗi lần 5 💎 ảo miễn phí).
+                • <strong>Kho Báu Lấp Lánh (1.000 – 2.500 💎)</strong>: Khung Avatar từ <strong>1.000 💎</strong> trở lên phát <strong>hào quang &amp; ngôi sao lấp lánh</strong> quanh khung, kèm Linh vật đồng hành &amp; Phiếu Đổi Quà thật trên lớp!
               </div>
             </div>
           </div>

@@ -2516,31 +2516,80 @@ export function AdminDashboard() {
                     <TableRow>
                       <TableHead>Hạng</TableHead>
                       <TableHead>Học sinh</TableHead>
-                      <TableHead>Danh hiệu</TableHead>
-                      <TableHead>Số Chương đã chốt</TableHead>
+                      <TableHead>Cấp độ &amp; Danh hiệu</TableHead>
+                      <TableHead>Chương / Kim cương</TableHead>
                       <TableHead className="text-right">Tổng XP</TableHead>
+                      <TableHead className="text-right">Thao tác</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {(arenaData?.overallLeaderboard || []).map((row) => {
-                      const rk = getArenaRank(row.total_xp);
-                      return (
-                        <TableRow key={row.user_id}>
-                          <TableCell className="font-bold">#{row.rank}</TableCell>
-                          <TableCell>
-                            <span className="font-semibold">{row.full_name}</span>{' '}
-                            <span className="font-mono text-xs text-slate-400">({row.code})</span>
-                          </TableCell>
-                          <TableCell>
-                            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${rk.color}`}>
-                              {rk.icon} {rk.title}
-                            </span>
-                          </TableCell>
-                          <TableCell>{row.chapters_done} chương</TableCell>
-                          <TableCell className="text-right font-extrabold text-amber-600">{row.total_xp} XP</TableCell>
-                        </TableRow>
-                      );
-                    })}
+                    {(arenaData?.overallLeaderboard || []).length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={6} className="py-8 text-center text-xs text-slate-500">
+                          Chưa có học sinh nào ghi nhận thành tích trên Bảng Xếp Hạng.
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      (arenaData?.overallLeaderboard || []).map((row) => {
+                        const rk = getArenaRank(row.total_xp);
+                        const lv = row.game_level || Math.min(100, Math.floor((row.game_xp || 0) / 300) + 1);
+                        return (
+                          <TableRow key={row.user_id}>
+                            <TableCell className="font-bold">#{row.rank}</TableCell>
+                            <TableCell>
+                              <span className="font-semibold">{row.full_name}</span>{' '}
+                              <span className="font-mono text-xs text-slate-400">({row.code})</span>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="rounded-md bg-teal-600 px-2 py-0.5 text-[11px] font-extrabold text-white">
+                                  LV.{lv}
+                                </span>
+                                <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${rk.color}`}>
+                                  {rk.icon} {rk.title}
+                                </span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-xs">
+                              <div>{row.chapters_done} chương • <strong className="text-cyan-600 dark:text-cyan-400">{row.game_diamonds || 0} 💎</strong></div>
+                            </TableCell>
+                            <TableCell className="text-right font-extrabold text-amber-600">{row.total_xp} XP</TableCell>
+                            <TableCell className="text-right">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                title="Loại khỏi bảng thành tích & reset toàn bộ XP, Kim cương, Level về 0"
+                                className="h-7 border-rose-300 px-2 text-xs font-bold text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-800 dark:hover:bg-rose-950/60"
+                                onClick={async () => {
+                                  if (
+                                    !confirm(
+                                      `Xác nhận loại học sinh "${row.full_name}" (${row.code}) khỏi bảng thành tích và RESET TOÀN BỘ XP, Level, Kim cương, Sao, Huy chương, Khung Avatar về 0? (Tài khoản đăng nhập của học sinh vẫn được giữ nguyên)`
+                                    )
+                                  ) {
+                                    return;
+                                  }
+                                  try {
+                                    await apiRequest('/api/admin/arena/reset-student', 'POST', {
+                                      userId: row.user_id,
+                                    });
+                                    notify(`Đã reset toàn bộ thành tích & loại ${row.full_name} (${row.code}) khỏi bảng xếp hạng!`);
+                                    const fresh = await apiRequest<{ ok: true; overallLeaderboard: ArenaOverallEntry[]; attempts: any[] }>(
+                                      `/api/admin/arena${arenaChapterFilter ? `?chapterId=${encodeURIComponent(arenaChapterFilter)}` : ''}`,
+                                      'GET'
+                                    );
+                                    setArenaData(fresh);
+                                  } catch (err) {
+                                    notify(err instanceof Error ? err.message : 'Lỗi khi reset thành tích học sinh');
+                                  }
+                                }}
+                              >
+                                <X className="mr-1 h-3.5 w-3.5" /> Reset
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
+                    )}
                   </TableBody>
                 </Table>
               </CardContent>
