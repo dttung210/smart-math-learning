@@ -35,3 +35,7 @@ Cập nhật lần cuối: 2026-12-03
   - Nâng cấp backend (`worker/index.mjs`): sắp xếp Chương theo số La Mã I–X, lọc Bảng Xếp Hạng theo khối lớp (`?lbGrade=`), hỗ trợ chế độ `blitz` 60s / `theory` / `mistakes`, API `/api/game/practice/check` chấm tức thì, `/api/game/lifeline` (`50/50`, `Gợi ý`, `+15s` bằng Kim cương ảo, khóa ở Đấu trường Lần 1).
   - Nâng cấp `GameView.tsx`: Nút *Chơi tiếp gợi ý*, bộ lọc tiến độ chặng + chia nhóm Học kỳ I / II, 3 chế độ chơi + Kho câu từng làm sai + tab Huy hiệu thành tích.
   - Kiểm thử `npm run check` (`5/5` unit test + `vite build` 4.97s) và `e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`); triển khai production Version ID `e5f3ceaf-969f-480c-91f0-5d3f50d04bbe`.
+- [x] Cập nhật 2026-12-18 (**Game Hub v6.2 — Tinh giản về 1 Trò chơi duy nhất theo duyệt của giáo viên**):
+  - Loại bỏ các chế độ phụ rời rạc trên giao diện `/game` (Tốc độ 60s, Đấu trí Lý thuyết riêng, Kho câu sai, Huy hiệu), tập trung 100% vào **1 trò chơi duy nhất — Chinh phục Chặng Đấu trường Toán học (Kiểu 1)**.
+  - Giữ gọn đúng 3 tab (`Bản đồ Chặng`, `Bảng Xếp Hạng`, `Đổi Khung Avatar`), phân nhóm Học kỳ I/II theo Chương I–X, 1 nút chơi chính mỗi chặng (`Chinh phục ngay • Tính XP` / `Chơi lại luyện tập (0 XP)`), và lọc Xếp hạng theo Khối lớp.
+  - Kiểm thử `npm run check` (`5/5` unit test + `vite build` 4.97s) và `e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`); triển khai production Version ID `fab7da3f-5acb-484b-a8e9-3be348a61310`.

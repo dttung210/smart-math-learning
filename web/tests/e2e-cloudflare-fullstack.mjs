@@ -189,8 +189,8 @@ async function main() {
     await page.click('button:has-text("Toán 9")');
     await page.waitForSelector('text=Chương 1. Căn bậc hai');
 
-    // Attempt 1 (Đấu trường - Tính XP Lần 1)
-    await page.click('button:has-text("Đấu trường (Lần 1)")');
+    // Attempt 1 (Chinh phục ngay • Tính XP)
+    await page.click('button:has-text("Chinh phục ngay")');
     await page.waitForSelector('button:has-text("Nộp bài")');
     for (let qi = 0; qi < 4; qi++) {
       await page.click('button:has(span:text-is("A"))');
@@ -204,36 +204,26 @@ async function main() {
     await page.click('button:has-text("Quay lại Bản đồ Chặng")');
     await page.waitForSelector('text=Đã chốt Lần 1');
 
-    // Attempt 2 (Thi lại bộ đề mới -> must be 0 XP practice mode, with instant check + 50/50 lifeline + wrong vault)
-    await page.click('button:has-text("Thi lại bộ đề mới (0 XP)")');
+    // Attempt 2 (Chơi lại luyện tập -> 0 XP unified Kiểu 1 flow)
+    await page.click('button:has-text("Chơi lại luyện tập (0 XP)")');
     await page.waitForSelector('button:has-text("Nộp bài")');
-    await page.click('button:has-text("50/50 (-5💎)")');
-    await page.waitForSelector('button:has(span:text-is("A"))');
-    await page.click('button:has(span:text-is("A"))');
-    await page.waitForSelector('text=Chính xác! Tuyệt vời!');
-    await page.click('button:has-text("Câu tiếp theo")');
-    await page.click('button:has(span:text-is("B"))');
-    await page.waitForSelector('text=Chưa đúng! Đáp án đúng là A');
-    await page.click('button:has-text("Câu tiếp theo")');
-    await page.click('button:has(span:text-is("A"))');
-    await page.click('button:has-text("Câu tiếp theo")');
-    await page.click('button:has(span:text-is("A"))');
+    for (let qi = 0; qi < 4; qi++) {
+      await page.click('button:has(span:text-is("A"))');
+      if (qi < 3) {
+        await page.click('button:has-text("Câu tiếp theo")');
+      }
+    }
     await page.click('button:has-text("Nộp bài")');
-    await page.waitForSelector('text=Chế độ Tự luyện / Thi lại: 0 XP');
+    await page.waitForSelector('text=Chế độ Chơi lại luyện tập: 0 XP');
     await page.click('button:has-text("Quay lại Bản đồ Chặng")');
 
-    // Verify Wrong Questions Vault + Speed Blitz 60s + Badges + Grade Leaderboard Filter
-    await page.waitForSelector('button:has-text("Ôn 1 câu từng sai")');
-    await page.click('button:has-text("Tốc độ 60 giây")');
-    await page.waitForSelector('text=Còn ');
-    await page.click('button:has-text("Thoát chặng")');
-
-    await page.click('button:has-text("Huy hiệu (")');
-    await page.waitForSelector('text=Người Mở Đường');
-
+    // Verify Grade Leaderboard Filter & Avatar Shop
     await page.click('button:has-text("Bảng Xếp Hạng")');
     await page.click('button:has-text("Khối Toán 9")');
     await page.waitForSelector('text=Học Sinh Test 1');
+    await page.click('button:has-text("Đổi Khung Avatar")');
+    await page.click('button:has-text("Mở khóa (30 💎)")');
+    await page.waitForSelector('text=Đang có: 15 Kim cương');
 
     // Handle native confirm? Playwright auto-dismisses confirm unless accepted, let's switch back to Học sinh to logout cleanly
     await page.click('nav button:has-text("Học sinh")');

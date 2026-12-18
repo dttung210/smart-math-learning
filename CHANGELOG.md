@@ -1,5 +1,9 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v6.2 — Tinh Giản Tab Trò Chơi Về 1 Trò Chơi Duy Nhất (`/game`) — 2026-12-18
+- Tinh gọn giao diện `GameView.tsx` về đúng **1 trò chơi duy nhất**: **Chinh phục Chặng Đấu trường Toán học (Kiểu 1)** với đúng 3 tab (`Bản đồ Chặng`, `Bảng Xếp Hạng`, `Đổi Khung Avatar`).
+- Mỗi Chặng trên bản đồ Học kỳ I / Học kỳ II chỉ có **1 nút chơi chính duy nhất** (`Chinh phục ngay • Tính XP` cho Lần 1; `Chơi lại luyện tập (0 XP)` từ Lần 2) và nút xem `Xếp hạng Chặng này`, đảm bảo trải nghiệm rõ ràng và tập trung tối đa.
+
 ## v6.1 — Tổ Chức Trò Chơi Đa Chế Độ & Trợ Giúp Kim Cương (`/game`) — 2026-12-18
 - Tổ chức lại toàn bộ bản đồ chặng trong tab **Trò chơi (`/game`)**: chia **Học kỳ I / Học kỳ II**, sắp xếp đúng thứ tự Chương I–X, bộ lọc *Chưa thi Lần 1 / Chưa 3 ⭐*, và nút **Chơi tiếp gợi ý** 1 chạm.
 - Mở rộng thành **3 Chế độ Trò chơi + Kho Ôn Sai**: **Đấu trường Lần 1** (nghiêm túc tính XP/Sao/Thứ tự), **Thử thách Tốc độ 60 giây (Blitz)**, **Đấu trí Lý thuyết** và **Kho Câu Từng Làm Sai**.
