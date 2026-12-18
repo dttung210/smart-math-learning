@@ -1,5 +1,13 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v10.1 — Hoạt Ảnh Nhân Vật Vượt Chặng Đua, Leo Tháp & Ăn Mừng Chiến Thắng (`/game`) — 2026-12-18
+- **Hoạt ảnh nhân vật di chuyển trong lúc chơi (`GameBattleStage.tsx`, `GameCampaignPlayer.tsx`)**:
+  - **Chặng đua / Ải 1**: Nhân vật mang khung Avatar của học sinh thực sự chạy nhún nhảy tiến dọc đường đua về phía **Cờ Đích 🏁** (và thu thập **Ngọc Kiến Thức 💎** khi ghép cặp lý thuyết).
+  - **Đường đua Tia Chớp 60s (Ải 2)**: Nhân vật bứt tốc kèm tia sét ⚡, hiệu ứng Combo và `+3 GIÂY! ⚡`.
+  - **Tháp Thử Thách 3 Tim (Ải 3)**: Sơ đồ **6 Tầng trực quan** có nhân vật nhảy từng bậc lên tầng đang đứng hướng tới **Chìa Khóa Boss 🗝️**.
+- **Sân khấu Ăn Mừng Chiến Thắng (`GameVictoryCelebration` tích hợp vào `GameCampaignPlayer.tsx` & `GameView.tsx`)**:
+  - Nhân vật anh hùng nhảy ăn mừng liên tục cùng Vương miện/Cúp vàng 🏆, **16 hạt pháo giấy bung tỏa**, hiệu ứng **mở khóa Ải kế tiếp (`🔒 → 🔓`)**, 3 ngôi sao vàng bật nảy lần lượt và nhân vật nạp năng lượng (`💪`) khích lệ khi thử lại.
+
 ## v10.0 — Vương Quốc Toán Học: Siêu Trò Chơi Liên Hoàn 4 Ải Theo Chương & Kho Báu Đổi Quà (`/game`) — 2026-12-18
 - **Liên kết bắt buộc 4 Ải theo từng Chương (`GameCampaignPlayer.tsx`, `GameView.tsx`, `0018_campaign_4_stages_rewards.sql`)**:
   - Bỏ 4 ô chế độ rời rạc, thay bằng **Bản đồ 4 Ải khóa/mở nối tiếp**: **Ải 1 — Khai Phá Lý Thuyết** (Ghép 4 cặp công thức từ kho Lý thuyết + 4 câu Đúng/Sai) → mở **Ải 2 — Đường Đua Tia Chớp 60s** (trộn Trắc nghiệm + Đúng/Sai, Combo +3s) → mở **Ải 3 — Tháp Thử Thách 3 Tim** (6 tầng tăng độ khó lấy Chìa khóa Boss) → mở **Ải 4 — Đại Chiến Boss Chương 2D** (tổng hợp 3 dạng câu hỏi, hạ Boss nhận **🏅 Huy Chương Vàng Chương** + `+100 XP` + `+40 💎`).

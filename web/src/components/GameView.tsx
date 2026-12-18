@@ -50,7 +50,7 @@ import {
 } from '../lib/api';
 import { RichMathText } from './MathText';
 import { GameGuideModal } from './GameGuideModal';
-import { GameBattleStage, type BattleFxState } from './GameBattleStage';
+import { GameBattleStage, GameVictoryCelebration, type BattleFxState } from './GameBattleStage';
 import { GameCampaignPlayer, type CampaignStagePayload } from './GameCampaignPlayer';
 
 interface GameHubResponse {
@@ -1148,19 +1148,16 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             animate={{ opacity: 1, scale: 1 }}
             className="space-y-5"
           >
-            <div className="app-surface rounded-3xl border border-teal-200 bg-gradient-to-br from-white via-teal-50/40 to-emerald-50/60 p-6 text-center shadow-xl dark:border-teal-800/60 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/40">
-              <div className="mb-3 flex items-center justify-center gap-2">
-                {[1, 2, 3].map((starNum) => (
-                  <Star
-                    key={starNum}
-                    className={`h-11 w-11 transition-transform ${
-                      starNum <= roundResult.roundStars
-                        ? 'fill-amber-400 text-amber-400 drop-shadow'
-                        : 'text-slate-300 dark:text-slate-700'
-                    }`}
-                  />
-                ))}
-              </div>
+            <div className="app-surface rounded-3xl border border-teal-200 bg-gradient-to-br from-white via-teal-50/40 to-emerald-50/60 p-5 text-center shadow-xl dark:border-teal-800/60 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/40 sm:p-6">
+              <GameVictoryCelebration
+                passed={activeMode === 'boss' ? Boolean(roundResult.bossDefeated) : roundResult.roundStars >= 1}
+                heroName={hub?.student?.full_name || 'Chiến Binh'}
+                heroEmoji={activeFrame.emoji}
+                heroRing={activeFrame.ring}
+                modeLabel={modeBadgeText}
+                bossDefeated={Boolean(roundResult.bossDefeated)}
+                stars={roundResult.roundStars}
+              />
               <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">
                 {activeMode === 'boss'
                   ? roundResult.bossDefeated

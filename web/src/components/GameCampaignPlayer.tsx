@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { RichMathText } from './MathText';
-import { GameBattleStage, type BattleFxState } from './GameBattleStage';
+import { GameBattleStage, GameVictoryCelebration, type BattleFxState } from './GameBattleStage';
 
 export interface CampaignPair {
   id: string;
@@ -418,11 +418,19 @@ export function GameCampaignPlayer({
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="app-surface rounded-3xl border-2 border-teal-500 p-6 text-center shadow-xl dark:border-teal-400"
+          className="app-surface rounded-3xl border-2 border-teal-500 p-5 text-center shadow-xl dark:border-teal-400 sm:p-6"
         >
-          <div className="mb-2 text-4xl">
-            {result.passed ? (stageNum === 4 ? '🏆🎉🐉' : '🎉✨') : '💪🔥'}
-          </div>
+          <GameVictoryCelebration
+            passed={result.passed}
+            heroName={heroName}
+            heroEmoji={heroEmoji}
+            heroRing={heroRing}
+            modeLabel={stageMeta.title}
+            stageNum={stageNum}
+            bossDefeated={result.passed && stageNum === 4}
+            earnedMedal={result.earnedNewMedal}
+            unlockedNextStage={result.unlockedNextStage}
+          />
           <h2 className="text-2xl font-extrabold text-slate-950 dark:text-white">
             {result.passed
               ? stageNum === 4
@@ -499,10 +507,57 @@ export function GameCampaignPlayer({
               </h3>
             </div>
             {wrongMatchFlash && (
-              <span className="rounded-xl bg-rose-600 px-3 py-1 text-xs font-extrabold text-white">
+              <motion.span
+                initial={{ x: -6 }}
+                animate={{ x: [0, -6, 6, -4, 4, 0] }}
+                transition={{ duration: 0.35 }}
+                className="rounded-xl bg-rose-600 px-3 py-1 text-xs font-extrabold text-white"
+              >
                 Chưa khớp — Thử lại nhé!
-              </span>
+              </motion.span>
             )}
+          </div>
+
+          {/* Animated Hero Collecting Theory Orbs */}
+          <div className="rounded-2xl border border-teal-400/50 bg-gradient-to-r from-[#0B2229] to-[#142336] px-4 py-3 text-white">
+            <div className="mb-2 flex items-center justify-between text-[11px] font-extrabold text-teal-200">
+              <span>{heroName} đang thu thập Ngọc Kiến Thức</span>
+              <span className="text-amber-300">
+                {matchedPairIds.length}/{pairs.length} Ngọc
+              </span>
+            </div>
+            <div className="relative pb-1 pt-5">
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <motion.div
+                  className="h-full rounded-full bg-gradient-to-r from-teal-400 via-emerald-400 to-amber-400"
+                  animate={{
+                    width: `${pairs.length > 0 ? Math.round((matchedPairIds.length / pairs.length) * 100) : 0}%`,
+                  }}
+                  transition={{ type: 'spring', stiffness: 160, damping: 20 }}
+                />
+              </div>
+              <motion.div
+                animate={{
+                  left: `${Math.min(
+                    94,
+                    Math.max(6, pairs.length > 0 ? Math.round((matchedPairIds.length / pairs.length) * 92) : 6)
+                  )}%`,
+                }}
+                transition={{ type: 'spring', stiffness: 170, damping: 20 }}
+                className="pointer-events-none absolute top-0 -translate-x-1/2"
+              >
+                <motion.span
+                  animate={{ y: [0, -4, 0] }}
+                  transition={{ duration: 0.6, repeat: Infinity }}
+                  className={`flex h-8 w-8 items-center justify-center rounded-xl text-base shadow-lg ${heroRing}`}
+                >
+                  {heroEmoji}
+                </motion.span>
+              </motion.div>
+              <span aria-hidden="true" className="pointer-events-none absolute right-0 top-0.5 text-lg">
+                💎
+              </span>
+            </div>
           </div>
 
           <div className="grid gap-3 md:grid-cols-2">
