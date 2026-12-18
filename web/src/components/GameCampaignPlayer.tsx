@@ -221,13 +221,19 @@ export function GameCampaignPlayer({
       const nextMatched = [...matchedPairIds, rightId];
       setMatchedPairIds(nextMatched);
       setSelectedLeft(null);
+      setBattleFx('clear');
+      window.setTimeout(() => setBattleFx('idle'), 720);
       if (nextMatched.length >= pairs.length) {
-        window.setTimeout(() => setPhase('quiz'), 550);
+        window.setTimeout(() => setPhase('quiz'), 750);
       }
     } else {
       setWrongMatchFlash(true);
       setSelectedLeft(null);
-      window.setTimeout(() => setWrongMatchFlash(false), 500);
+      setBattleFx('crash');
+      window.setTimeout(() => {
+        setWrongMatchFlash(false);
+        setBattleFx('idle');
+      }, 650);
     }
   }
 
@@ -289,22 +295,25 @@ export function GameCampaignPlayer({
         setBossHp(nextBossHp);
         if (nextBossHp === 0) shouldFinishNow = true;
         window.setTimeout(() => setBattleFx('idle'), 700);
+      } else {
+        setBattleFx('clear');
+        window.setTimeout(() => setBattleFx('idle'), 700);
       }
       setFeedback({ ok: true, msg: 'Chính xác! Tiếp tục phát huy!', explanation });
     } else {
       if (stageNum === 3 || stageNum === 4) {
         if (shieldCharges > 0) {
           setShieldCharges((c) => c - 1);
+          setBattleFx('shield-block');
+          window.setTimeout(() => setBattleFx('idle'), 900);
           setFeedback({
             ok: false,
             msg: `🛡️ Khiên Bảo Vệ đã đỡ đòn giúp em! (Đáp án đúng: ${correctLabel})`,
             explanation,
           });
         } else {
-          if (stageNum === 4) {
-            setBattleFx('boss-attack');
-            window.setTimeout(() => setBattleFx('idle'), 700);
-          }
+          setBattleFx(stageNum === 4 ? 'boss-attack' : 'crash');
+          window.setTimeout(() => setBattleFx('idle'), 850);
           nextHearts = Math.max(0, hearts - 1);
           setHearts(nextHearts);
           if (nextHearts === 0) shouldFinishNow = true;
@@ -315,6 +324,8 @@ export function GameCampaignPlayer({
           });
         }
       } else {
+        setBattleFx('crash');
+        window.setTimeout(() => setBattleFx('idle'), 850);
         setFeedback({
           ok: false,
           msg: `Chưa đúng! Đáp án chuẩn là ${correctLabel}.`,
@@ -369,7 +380,7 @@ export function GameCampaignPlayer({
   const battleMode = stageNum === 4 ? 'boss' : stageNum === 3 ? 'tower' : stageNum === 2 ? 'blitz' : 'arena';
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="mx-auto max-w-6xl space-y-4">
       {/* Top Bar */}
       <div className="app-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-slate-300 px-4 py-3 dark:border-slate-600">
         <div className="flex items-center gap-3">
@@ -494,313 +505,290 @@ export function GameCampaignPlayer({
             </button>
           </div>
         </motion.div>
-      ) : phase === 'match' ? (
-        /* STAGE 1 PHASE A: INTERACTIVE 4-PAIR FLASHCARD MATCHING */
-        <div className="app-surface space-y-4 rounded-3xl border-2 border-teal-500/80 p-5 dark:border-teal-400/70">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="rounded-full bg-teal-600 px-3 py-0.5 text-[11px] font-extrabold text-white">
-                Phần 1/2 • Ghép Cặp Lý Thuyết ({matchedPairIds.length}/{pairs.length})
-              </span>
-              <h3 className="mt-1.5 text-base font-extrabold text-slate-950 dark:text-white">
-                Chạm 1 ô bên Trái rồi chạm ô tương ứng bên Phải để ghép đúng công thức!
-              </h3>
-            </div>
-            {wrongMatchFlash && (
-              <motion.span
-                initial={{ x: -6 }}
-                animate={{ x: [0, -6, 6, -4, 4, 0] }}
-                transition={{ duration: 0.35 }}
-                className="rounded-xl bg-rose-600 px-3 py-1 text-xs font-extrabold text-white"
-              >
-                Chưa khớp — Thử lại nhé!
-              </motion.span>
-            )}
-          </div>
-
-          {/* Animated Hero Collecting Theory Orbs */}
-          <div className="rounded-2xl border border-teal-400/50 bg-gradient-to-r from-[#0B2229] to-[#142336] px-4 py-3 text-white">
-            <div className="mb-2 flex items-center justify-between text-[11px] font-extrabold text-teal-200">
-              <span>{heroName} đang thu thập Ngọc Kiến Thức</span>
-              <span className="text-amber-300">
-                {matchedPairIds.length}/{pairs.length} Ngọc
-              </span>
-            </div>
-            <div className="relative pb-1 pt-5">
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-                <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-teal-400 via-emerald-400 to-amber-400"
-                  animate={{
-                    width: `${pairs.length > 0 ? Math.round((matchedPairIds.length / pairs.length) * 100) : 0}%`,
-                  }}
-                  transition={{ type: 'spring', stiffness: 160, damping: 20 }}
-                />
-              </div>
-              <motion.div
-                animate={{
-                  left: `${Math.min(
-                    94,
-                    Math.max(6, pairs.length > 0 ? Math.round((matchedPairIds.length / pairs.length) * 92) : 6)
-                  )}%`,
-                }}
-                transition={{ type: 'spring', stiffness: 170, damping: 20 }}
-                className="pointer-events-none absolute top-0 -translate-x-1/2"
-              >
-                <motion.span
-                  animate={{ y: [0, -4, 0] }}
-                  transition={{ duration: 0.6, repeat: Infinity }}
-                  className={`flex h-8 w-8 items-center justify-center rounded-xl text-base shadow-lg ${heroRing}`}
-                >
-                  {heroEmoji}
-                </motion.span>
-              </motion.div>
-              <span aria-hidden="true" className="pointer-events-none absolute right-0 top-0.5 text-lg">
-                💎
-              </span>
-            </div>
-          </div>
-
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="space-y-2.5">
-              {pairs.map((p) => {
-                const done = matchedPairIds.includes(p.id);
-                const sel = selectedLeft === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    disabled={done}
-                    onClick={() => setSelectedLeft(p.id)}
-                    className={`w-full rounded-2xl border-2 p-3.5 text-left text-sm font-bold transition ${
-                      done
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-800 opacity-65 dark:bg-emerald-950/50 dark:text-emerald-300'
-                        : sel
-                          ? 'border-amber-500 bg-amber-50 text-slate-950 ring-2 ring-amber-400 dark:bg-amber-950/50 dark:text-white'
-                          : 'border-slate-300 bg-white text-slate-900 hover:border-teal-500 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-100'
-                    }`}
-                  >
-                    <RichMathText text={p.card_a} />
-                  </button>
-                );
-              })}
-            </div>
-            <div className="space-y-2.5">
-              {shuffledRight.map((r) => {
-                const done = matchedPairIds.includes(r.id);
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    disabled={done || !selectedLeft}
-                    onClick={() => handleMatchPickRight(r.id)}
-                    className={`w-full rounded-2xl border-2 p-3.5 text-left text-sm font-bold transition ${
-                      done
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-800 opacity-65 dark:bg-emerald-950/50 dark:text-emerald-300'
-                        : selectedLeft
-                          ? 'border-sky-400 bg-sky-50/70 text-slate-900 hover:bg-sky-100 dark:border-sky-500 dark:bg-[#1E293B] dark:text-slate-100'
-                          : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-300'
-                    }`}
-                  >
-                    <RichMathText text={r.text} />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      ) : curItem ? (
-        /* QUIZ & COMBAT PHASE (STAGES 1B, 2, 3, 4) */
-        <div className="space-y-4">
-          <GameBattleStage
-            mode={battleMode}
-            grade={payload.grade}
-            heroName={heroName}
-            heroEmoji={heroEmoji}
-            heroRing={heroRing}
-            bossHp={bossHp}
-            hearts={hearts}
-            liveCombo={liveCombo}
-            currentIdx={idx}
-            totalQuestions={items.length}
-            battleFx={battleFx}
-            lastDamage={lastDamage}
-            floatingTimeBonus={floatingTimeBonus}
-          />
-
-          {/* Power-Ups Bar (Stages 2, 3, 4) */}
-          {stageNum >= 2 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-amber-400/80 bg-amber-50 px-4 py-2.5 dark:border-amber-500/60 dark:bg-[#1E293B]">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-amber-900 dark:text-amber-300">
-                <span>Vật phẩm chiến đấu:</span>
-                {shieldCharges > 0 && (
-                  <span className="rounded-lg bg-indigo-600 px-2 py-0.5 text-white">🛡️ Khiên x{shieldCharges}</span>
-                )}
-                {doubleDmgActive && (
-                  <span className="rounded-lg bg-rose-600 px-2 py-0.5 text-white">⚡ Chí Mạng x2 BẬT</span>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {curItem.kind === 'mcq' && (
-                  <button
-                    type="button"
-                    disabled={lifelineBusy}
-                    onClick={() => void usePowerUp('fifty_fifty')}
-                    className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-indigo-500"
-                  >
-                    50/50 (-10💎)
-                  </button>
-                )}
-                <button
-                  type="button"
-                  disabled={lifelineBusy}
-                  onClick={() => void usePowerUp('hint')}
-                  className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-2.5 py-1.5 text-[11px] font-extrabold text-slate-950 hover:bg-amber-400"
-                >
-                  <Lightbulb className="h-3.5 w-3.5" /> Gợi ý (-10💎)
-                </button>
-                {stageNum === 2 && (
-                  <button
-                    type="button"
-                    disabled={lifelineBusy}
-                    onClick={() => void usePowerUp('freeze')}
-                    className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-sky-500"
-                  >
-                    <Snowflake className="h-3.5 w-3.5" /> +15s (-10💎)
-                  </button>
-                )}
-                {(stageNum === 3 || stageNum === 4) && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={lifelineBusy}
-                      onClick={() => void usePowerUp('shield')}
-                      className="inline-flex items-center gap-1 rounded-xl bg-teal-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-teal-500"
+      ) : (
+        /* 2-COLUMN GAMEPLAY LAYOUT: LEFT QUESTION/MATCH + RIGHT 2D OBSTACLE STAGE */
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start">
+          {/* LEFT COLUMN: MATCHING OR QUIZ CARD */}
+          <div className="min-w-0 space-y-4">
+            {phase === 'match' ? (
+              <div className="app-surface space-y-4 rounded-3xl border-2 border-teal-500/80 p-5 dark:border-teal-400/70">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="rounded-full bg-teal-600 px-3 py-0.5 text-[11px] font-extrabold text-white">
+                      Phần 1/2 • Ghép Cặp Lý Thuyết ({matchedPairIds.length}/{pairs.length})
+                    </span>
+                    <h3 className="mt-1.5 text-base font-extrabold text-slate-950 dark:text-white">
+                      Chạm 1 ô bên Trái rồi chạm ô tương ứng bên Phải để xe vượt rào chắn!
+                    </h3>
+                  </div>
+                  {wrongMatchFlash && (
+                    <motion.span
+                      initial={{ x: -6 }}
+                      animate={{ x: [0, -6, 6, -4, 4, 0] }}
+                      transition={{ duration: 0.35 }}
+                      className="rounded-xl bg-rose-600 px-3 py-1 text-xs font-extrabold text-white"
                     >
-                      <Shield className="h-3.5 w-3.5" /> Khiên (-15💎)
-                    </button>
-                    {hearts < 3 && (
+                      Chưa khớp — Đụng cột! 💥
+                    </motion.span>
+                  )}
+                </div>
+
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="space-y-2.5">
+                    {pairs.map((p) => {
+                      const done = matchedPairIds.includes(p.id);
+                      const sel = selectedLeft === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          disabled={done}
+                          onClick={() => setSelectedLeft(p.id)}
+                          className={`w-full rounded-2xl border-2 p-3.5 text-left text-sm font-bold transition ${
+                            done
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-800 opacity-65 dark:bg-emerald-950/50 dark:text-emerald-300'
+                              : sel
+                                ? 'border-amber-500 bg-amber-50 text-slate-950 ring-2 ring-amber-400 dark:bg-amber-950/50 dark:text-white'
+                                : 'border-slate-300 bg-white text-slate-900 hover:border-teal-500 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-100'
+                          }`}
+                        >
+                          <RichMathText text={p.card_a} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="space-y-2.5">
+                    {shuffledRight.map((r) => {
+                      const done = matchedPairIds.includes(r.id);
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          disabled={done || !selectedLeft}
+                          onClick={() => handleMatchPickRight(r.id)}
+                          className={`w-full rounded-2xl border-2 p-3.5 text-left text-sm font-bold transition ${
+                            done
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-800 opacity-65 dark:bg-emerald-950/50 dark:text-emerald-300'
+                              : selectedLeft
+                                ? 'border-sky-400 bg-sky-50/70 text-slate-900 hover:bg-sky-100 dark:border-sky-500 dark:bg-[#1E293B] dark:text-slate-100'
+                                : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-[#0F172A] dark:text-slate-300'
+                          }`}
+                        >
+                          <RichMathText text={r.text} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            ) : curItem ? (
+              <div className="space-y-4">
+                {/* Power-Ups Bar (Stages 2, 3, 4) */}
+                {stageNum >= 2 && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-amber-400/80 bg-amber-50 px-4 py-2.5 dark:border-amber-500/60 dark:bg-[#1E293B]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-amber-900 dark:text-amber-300">
+                      <span>Vật phẩm chiến đấu:</span>
+                      {shieldCharges > 0 && (
+                        <span className="rounded-lg bg-indigo-600 px-2 py-0.5 text-white">🛡️ Khiên x{shieldCharges}</span>
+                      )}
+                      {doubleDmgActive && (
+                        <span className="rounded-lg bg-rose-600 px-2 py-0.5 text-white">⚡ Chí Mạng x2 BẬT</span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {curItem.kind === 'mcq' && (
+                        <button
+                          type="button"
+                          disabled={lifelineBusy}
+                          onClick={() => void usePowerUp('fifty_fifty')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-indigo-500"
+                        >
+                          50/50 (-10💎)
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={lifelineBusy}
-                        onClick={() => void usePowerUp('heal')}
-                        className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-rose-500"
+                        onClick={() => void usePowerUp('hint')}
+                        className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-2.5 py-1.5 text-[11px] font-extrabold text-slate-950 hover:bg-amber-400"
                       >
-                        <Heart className="h-3.5 w-3.5" /> +1 Tim (-15💎)
+                        <Lightbulb className="h-3.5 w-3.5" /> Gợi ý (-10💎)
                       </button>
-                    )}
-                  </>
-                )}
-                {stageNum === 4 && !doubleDmgActive && (
-                  <button
-                    type="button"
-                    disabled={lifelineBusy}
-                    onClick={() => void usePowerUp('double_dmg')}
-                    className="inline-flex items-center gap-1 rounded-xl bg-orange-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-orange-500"
-                  >
-                    <Swords className="h-3.5 w-3.5" /> Chí Mạng x2 (-20💎)
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Question Card */}
-          <div className="app-surface rounded-3xl border-2 border-slate-300 p-5 dark:border-slate-600">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
-              <span className="rounded-full bg-teal-600 px-3 py-1 text-white">
-                Câu {idx + 1} / {items.length} &bull; {curItem.kind === 'tf' ? '⚡ ĐÚNG HAY SAI?' : '📘 TRẮC NGHIỆM 4 ĐÁP ÁN'}
-              </span>
-              {liveCombo >= 2 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-3 py-1 text-white">
-                  <Flame className="h-3.5 w-3.5" /> Combo x{liveCombo}
-                </span>
-              )}
-            </div>
-
-            <div className="mb-4 rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 text-base font-bold text-slate-950 dark:border-slate-600 dark:bg-[#0F172A] dark:text-white">
-              <RichMathText text={curItem.stem} />
-              {curItem.kind === 'tf' && curItem.shown_statement && (
-                <div className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-3 text-sm font-extrabold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200">
-                  Phát biểu đề xuất: <RichMathText text={curItem.shown_statement} />
-                </div>
-              )}
-            </div>
-
-            {hintMap[curItem.id] && (
-              <div className="mb-4 rounded-2xl border-2 border-amber-400 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200">
-                💡 Gợi ý: <RichMathText text={hintMap[curItem.id]} />
-              </div>
-            )}
-
-            {feedback && (
-              <div
-                className={`mb-4 rounded-2xl border-2 px-4 py-3 text-xs font-bold ${
-                  feedback.ok
-                    ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200'
-                    : 'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
-                }`}
-              >
-                <div>{feedback.msg}</div>
-                {feedback.explanation && (
-                  <div className="mt-1 font-medium">
-                    <RichMathText text={feedback.explanation} />
+                      {stageNum === 2 && (
+                        <button
+                          type="button"
+                          disabled={lifelineBusy}
+                          onClick={() => void usePowerUp('freeze')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-sky-500"
+                        >
+                          <Snowflake className="h-3.5 w-3.5" /> +15s (-10💎)
+                        </button>
+                      )}
+                      {(stageNum === 3 || stageNum === 4) && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={lifelineBusy}
+                            onClick={() => void usePowerUp('shield')}
+                            className="inline-flex items-center gap-1 rounded-xl bg-teal-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-teal-500"
+                          >
+                            <Shield className="h-3.5 w-3.5" /> Khiên (-15💎)
+                          </button>
+                          {hearts < 3 && (
+                            <button
+                              type="button"
+                              disabled={lifelineBusy}
+                              onClick={() => void usePowerUp('heal')}
+                              className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-rose-500"
+                            >
+                              <Heart className="h-3.5 w-3.5" /> +1 Tim (-15💎)
+                            </button>
+                          )}
+                        </>
+                      )}
+                      {stageNum === 4 && !doubleDmgActive && (
+                        <button
+                          type="button"
+                          disabled={lifelineBusy}
+                          onClick={() => void usePowerUp('double_dmg')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-orange-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-orange-500"
+                        >
+                          <Swords className="h-3.5 w-3.5" /> Chí Mạng x2 (-20💎)
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
-              </div>
-            )}
 
-            {curItem.kind === 'tf' ? (
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void handleAnswerItem('TRUE')}
-                  className="flex items-center justify-center gap-2 rounded-2xl border-2 border-emerald-500 bg-emerald-600 py-4 text-base font-extrabold text-white shadow-md transition hover:bg-emerald-500 disabled:opacity-60"
-                >
-                  <CheckCircle2 className="h-5 w-5" /> ĐÚNG
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void handleAnswerItem('FALSE')}
-                  className="flex items-center justify-center gap-2 rounded-2xl border-2 border-rose-500 bg-rose-600 py-4 text-base font-extrabold text-white shadow-md transition hover:bg-rose-500 disabled:opacity-60"
-                >
-                  <X className="h-5 w-5" /> SAI
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {(['A', 'B', 'C', 'D'] as const).map((k) => {
-                  const txt = k === 'A' ? curItem.opt_a : k === 'B' ? curItem.opt_b : k === 'C' ? curItem.opt_c : curItem.opt_d;
-                  const elim = (eliminatedMap[curItem.id] || []).includes(k);
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      disabled={busy || elim}
-                      onClick={() => void handleAnswerItem(k)}
-                      className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left text-sm font-bold transition ${
-                        elim
-                          ? 'border-dashed border-slate-300 opacity-35 line-through dark:border-slate-700'
-                          : 'border-slate-300 bg-white text-slate-900 hover:border-teal-500 hover:bg-teal-50/50 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-50 dark:hover:border-teal-400'
+                {/* Question Card */}
+                <div className="app-surface rounded-3xl border-2 border-slate-300 p-5 dark:border-slate-600">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+                    <span className="rounded-full bg-teal-600 px-3 py-1 text-white">
+                      Câu {idx + 1} / {items.length} &bull;{' '}
+                      {curItem.kind === 'tf' ? '⚡ ĐÚNG HAY SAI?' : '📘 TRẮC NGHIỆM 4 ĐÁP ÁN'}
+                    </span>
+                    {liveCombo >= 2 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-3 py-1 text-white">
+                        <Flame className="h-3.5 w-3.5" /> Combo x{liveCombo}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mb-4 rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 text-base font-bold text-slate-950 dark:border-slate-600 dark:bg-[#0F172A] dark:text-white">
+                    <RichMathText text={curItem.stem} />
+                    {curItem.kind === 'tf' && curItem.shown_statement && (
+                      <div className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-3 text-sm font-extrabold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200">
+                        Phát biểu đề xuất: <RichMathText text={curItem.shown_statement} />
+                      </div>
+                    )}
+                  </div>
+
+                  {hintMap[curItem.id] && (
+                    <div className="mb-4 rounded-2xl border-2 border-amber-400 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200">
+                      💡 Gợi ý: <RichMathText text={hintMap[curItem.id]} />
+                    </div>
+                  )}
+
+                  {feedback && (
+                    <div
+                      className={`mb-4 rounded-2xl border-2 px-4 py-3 text-xs font-bold ${
+                        feedback.ok
+                          ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200'
+                          : 'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
                       }`}
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-xs font-extrabold text-slate-900 dark:bg-slate-700 dark:text-white">
-                        {k}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <RichMathText text={txt || ''} />
-                      </span>
-                    </button>
-                  );
-                })}
+                      <div>{feedback.msg}</div>
+                      {feedback.explanation && (
+                        <div className="mt-1 font-medium">
+                          <RichMathText text={feedback.explanation} />
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {curItem.kind === 'tf' ? (
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleAnswerItem('TRUE')}
+                        className="flex items-center justify-center gap-2 rounded-2xl border-2 border-emerald-500 bg-emerald-600 py-4 text-base font-extrabold text-white shadow-md transition hover:bg-emerald-500 disabled:opacity-60"
+                      >
+                        <CheckCircle2 className="h-5 w-5" /> ĐÚNG
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleAnswerItem('FALSE')}
+                        className="flex items-center justify-center gap-2 rounded-2xl border-2 border-rose-500 bg-rose-600 py-4 text-base font-extrabold text-white shadow-md transition hover:bg-rose-500 disabled:opacity-60"
+                      >
+                        <X className="h-5 w-5" /> SAI
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {(['A', 'B', 'C', 'D'] as const).map((k) => {
+                        const txt =
+                          k === 'A'
+                            ? curItem.opt_a
+                            : k === 'B'
+                              ? curItem.opt_b
+                              : k === 'C'
+                                ? curItem.opt_c
+                                : curItem.opt_d;
+                        const elim = (eliminatedMap[curItem.id] || []).includes(k);
+                        return (
+                          <button
+                            key={k}
+                            type="button"
+                            disabled={busy || elim}
+                            onClick={() => void handleAnswerItem(k)}
+                            className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left text-sm font-bold transition ${
+                              elim
+                                ? 'border-dashed border-slate-300 opacity-35 line-through dark:border-slate-700'
+                                : 'border-slate-300 bg-white text-slate-900 hover:border-teal-500 hover:bg-teal-50/50 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-50 dark:hover:border-teal-400'
+                            }`}
+                          >
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-xs font-extrabold text-slate-900 dark:bg-slate-700 dark:text-white">
+                              {k}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <RichMathText text={txt || ''} />
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="app-surface rounded-3xl p-8 text-center text-sm text-slate-500">
+                <Sparkles className="mx-auto mb-2 h-6 w-6 text-teal-500" /> Đang chuẩn bị dữ liệu Ải...
               </div>
             )}
           </div>
-        </div>
-      ) : (
-        <div className="app-surface rounded-3xl p-8 text-center text-sm text-slate-500">
-          <Sparkles className="mx-auto mb-2 h-6 w-6 text-teal-500" /> Đang chuẩn bị dữ liệu Ải...
+
+          {/* RIGHT COLUMN: STICKY 2D OBSTACLE & BATTLE STAGE */}
+          <div className="order-first lg:order-last lg:sticky lg:top-24">
+            <GameBattleStage
+              mode={battleMode}
+              grade={payload.grade}
+              heroName={heroName}
+              heroEmoji={heroEmoji}
+              heroRing={heroRing}
+              bossHp={bossHp}
+              hearts={hearts}
+              liveCombo={liveCombo}
+              currentIdx={phase === 'match' ? matchedPairIds.length : idx}
+              totalQuestions={phase === 'match' ? Math.max(1, pairs.length) : Math.max(1, items.length)}
+              battleFx={battleFx}
+              lastDamage={lastDamage}
+              floatingTimeBonus={floatingTimeBonus}
+              shieldCharges={shieldCharges}
+              stageLabel={phase === 'match' ? 'ĐƯỜNG ĐUA GHÉP CẶP' : undefined}
+            />
+          </div>
         </div>
       )}
     </div>

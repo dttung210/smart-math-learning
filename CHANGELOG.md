@@ -1,5 +1,13 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v10.2 — Sân Khấu Hoạt Ảnh 2D Vượt Chướng Ngại Vật Bên Phải Khung Câu Hỏi (`/game`) — 2026-12-18
+- **Bố cục 2 cột rộng (`GameCampaignPlayer.tsx`, `GameView.tsx`)**: Mở rộng màn hình chơi game lên `max-w-6xl`, đặt **Sân khấu Hoạt ảnh 2D** cố định bên phải khung câu hỏi (`lg:sticky lg:top-24`) trên máy tính và tự động xếp gọn lên trên ở điện thoại (không tràn ngang).
+- **4 kịch bản vượt chướng ngại vật 2D phản ứng tức thì (`GameBattleStage.tsx`)**:
+  - **Ải 1 (Ghép cặp + Đúng/Sai) & Đấu trường Chặng**: Xe đua SVG mang Avatar học sinh phụt lửa Nitro nhảy vọt vượt qua cột rào chắn (`VƯỢT RÀO THÀNH CÔNG! ✨`) khi đúng, hoặc đâm sầm vào cột (`ĐỤNG CỘT RÀO CHẮN! 💥`) kèm rung khung hình khi sai.
+  - **Ải 2 (Siêu tốc 60s)**: Phi thuyền bắn tia laser phá tan thiên thạch (`BẮN TAN THIÊN THẠCH! ⚡` + `+3 GIÂY SIÊU TỐC!`) khi đúng, hoặc va trúng thiên thạch (`VA THIÊN THẠCH! 💥`) khi sai.
+  - **Ải 3 (Tháp 3 Tim)**: Tòa tháp 6 tầng dựng dọc — nhân vật nhảy búng lên tầng trên khi đúng, dính bẫy đá rơi 🪨 (`-1 ❤️`) khi sai, hoặc bung vòng **🛡️ Khiên Bảo Vệ** đỡ đòn.
+  - **Ải 4 (Đại Chiến Boss 2D)**: Sàn đấu dọc trực diện Chiến Binh phóng tia sét vs Đại Boss phóng cầu lửa + Khiên đỡ đòn.
+
 ## v10.1 — Hoạt Ảnh Nhân Vật Vượt Chặng Đua, Leo Tháp & Ăn Mừng Chiến Thắng (`/game`) — 2026-12-18
 - **Hoạt ảnh nhân vật di chuyển trong lúc chơi (`GameBattleStage.tsx`, `GameCampaignPlayer.tsx`)**:
   - **Chặng đua / Ải 1**: Nhân vật mang khung Avatar của học sinh thực sự chạy nhún nhảy tiến dọc đường đua về phía **Cờ Đích 🏁** (và thu thập **Ngọc Kiến Thức 💎** khi ghép cặp lý thuyết).

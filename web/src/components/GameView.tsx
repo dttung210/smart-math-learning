@@ -486,6 +486,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     // Classic Arena/Practice: pick freely and submit at the end
     if (activeMode === 'arena' || activeMode === 'practice') {
       playGameTone('tick', soundEnabled);
+      setBattleFx('clear');
+      window.setTimeout(() => setBattleFx('idle'), 650);
       return;
     }
 
@@ -525,18 +527,22 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           setBossHp(nextHp);
           if (nextHp === 0) shouldFinishNow = true;
           window.setTimeout(() => setBattleFx('idle'), 720);
+        } else {
+          setBattleFx('clear');
+          window.setTimeout(() => setBattleFx('idle'), 700);
         }
       } else {
         playGameTone('wrong', soundEnabled);
         setLiveCombo(0);
         if (activeMode === 'tower' || activeMode === 'boss') {
-          if (activeMode === 'boss') {
-            setBattleFx('boss-attack');
-            window.setTimeout(() => setBattleFx('idle'), 720);
-          }
+          setBattleFx(activeMode === 'boss' ? 'boss-attack' : 'crash');
+          window.setTimeout(() => setBattleFx('idle'), 820);
           const nextHearts = Math.max(0, towerHearts - 1);
           setTowerHearts(nextHearts);
           if (nextHearts === 0) shouldFinishNow = true;
+        } else {
+          setBattleFx('crash');
+          window.setTimeout(() => setBattleFx('idle'), 820);
         }
       }
 
@@ -983,7 +989,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             : ''
         }
       >
-      <div className="mx-auto max-w-4xl space-y-4">
+      <div className="mx-auto max-w-6xl space-y-4">
         <div className="app-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-slate-300 px-4 py-3 dark:border-slate-600">
           <div className="flex items-center gap-3">
             <button
@@ -1064,76 +1070,6 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </button>
           </div>
         </div>
-
-        {/* 2D ANIMATED BATTLE & MODE STAGE */}
-        {!roundResult && (
-          <GameBattleStage
-            mode={activeMode}
-            grade={activeStage.grade}
-            heroName={hub?.student?.full_name || 'Chiến Binh'}
-            heroEmoji={
-              (GAME_AVATAR_FRAMES.find((f) => f.id === hub?.wallet?.avatar_frame) || GAME_AVATAR_FRAMES[0]).emoji
-            }
-            heroRing={
-              (GAME_AVATAR_FRAMES.find((f) => f.id === hub?.wallet?.avatar_frame) || GAME_AVATAR_FRAMES[0]).ring
-            }
-            bossHp={bossHp}
-            hearts={towerHearts}
-            liveCombo={liveCombo}
-            currentIdx={currentIdx}
-            totalQuestions={questions.length}
-            battleFx={battleFx}
-            lastDamage={lastDamage}
-            floatingTimeBonus={floatingTimeBonus}
-          />
-        )}
-
-        {/* POWER-UPS BAR (Arcade & Practice Only — Locked in Official Arena Lần 1) */}
-        {!roundResult && activeMode !== 'arena' && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-amber-400/70 bg-amber-50 px-4 py-2.5 dark:border-amber-500/60 dark:bg-[#1E293B]">
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900 dark:text-amber-300">
-              <Gem className="h-4 w-4 text-cyan-500" /> Trợ giúp (-5 💎 • Đang có {hub?.wallet?.diamonds || 0} 💎):
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={lifelineBusy}
-                onClick={() => void handleUseLifeline('fifty_fifty')}
-                className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-indigo-500 disabled:opacity-50"
-              >
-                <Shield className="h-3.5 w-3.5" /> 50/50
-              </button>
-              <button
-                type="button"
-                disabled={lifelineBusy}
-                onClick={() => void handleUseLifeline('hint')}
-                className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
-              >
-                <Lightbulb className="h-3.5 w-3.5" /> Gợi ý
-              </button>
-              {activeMode === 'blitz' && (
-                <button
-                  type="button"
-                  disabled={lifelineBusy}
-                  onClick={() => void handleUseLifeline('freeze')}
-                  className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-sky-500 disabled:opacity-50"
-                >
-                  <Snowflake className="h-3.5 w-3.5" /> +15 giây
-                </button>
-              )}
-              {(activeMode === 'tower' || activeMode === 'boss') && towerHearts < 3 && (
-                <button
-                  type="button"
-                  disabled={lifelineBusy}
-                  onClick={() => void handleUseLifeline('heal')}
-                  className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-rose-500 disabled:opacity-50"
-                >
-                  <Heart className="h-3.5 w-3.5" /> Hồi 1 Tim
-                </button>
-              )}
-            </div>
-          </div>
-        )}
 
         {errorMsg && (
           <div className="rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
@@ -1302,15 +1238,65 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
           </motion.div>
         ) : (
-          /* ACTIVE QUESTION CARD */
-          currentQuestion && (
-            <motion.div
-              key={currentQuestion.id}
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.16 }}
-              className="app-surface rounded-3xl border border-teal-900/10 p-5 sm:p-7 dark:border-teal-300/15"
-            >
+          /* 2-COLUMN ACTIVE GAMEPLAY: LEFT QUESTION + RIGHT 2D OBSTACLE STAGE */
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start">
+            <div className="min-w-0 space-y-4">
+              {/* POWER-UPS BAR (Arcade & Practice Only — Locked in Official Arena Lần 1) */}
+              {activeMode !== 'arena' && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-amber-400/70 bg-amber-50 px-4 py-2.5 dark:border-amber-500/60 dark:bg-[#1E293B]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900 dark:text-amber-300">
+                    <Gem className="h-4 w-4 text-cyan-500" /> Trợ giúp (-5 💎 • Đang có {hub?.wallet?.diamonds || 0} 💎):
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={lifelineBusy}
+                      onClick={() => void handleUseLifeline('fifty_fifty')}
+                      className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-indigo-500 disabled:opacity-50"
+                    >
+                      <Shield className="h-3.5 w-3.5" /> 50/50
+                    </button>
+                    <button
+                      type="button"
+                      disabled={lifelineBusy}
+                      onClick={() => void handleUseLifeline('hint')}
+                      className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+                    >
+                      <Lightbulb className="h-3.5 w-3.5" /> Gợi ý
+                    </button>
+                    {activeMode === 'blitz' && (
+                      <button
+                        type="button"
+                        disabled={lifelineBusy}
+                        onClick={() => void handleUseLifeline('freeze')}
+                        className="inline-flex items-center gap-1 rounded-xl bg-sky-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-sky-500 disabled:opacity-50"
+                      >
+                        <Snowflake className="h-3.5 w-3.5" /> +15 giây
+                      </button>
+                    )}
+                    {(activeMode === 'tower' || activeMode === 'boss') && towerHearts < 3 && (
+                      <button
+                        type="button"
+                        disabled={lifelineBusy}
+                        onClick={() => void handleUseLifeline('heal')}
+                        className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-rose-500 disabled:opacity-50"
+                      >
+                        <Heart className="h-3.5 w-3.5" /> Hồi 1 Tim
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* ACTIVE QUESTION CARD */}
+              {currentQuestion && (
+                <motion.div
+                  key={currentQuestion.id}
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.16 }}
+                  className="app-surface rounded-3xl border border-teal-900/10 p-5 sm:p-7 dark:border-teal-300/15"
+                >
               <div className="mb-5">
                 <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-slate-600 dark:text-slate-300">
                   <span>
@@ -1485,8 +1471,29 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   </button>
                 </div>
               </div>
-            </motion.div>
-          )
+                </motion.div>
+              )}
+            </div>
+
+            {/* RIGHT COLUMN: STICKY 2D OBSTACLE & BATTLE STAGE */}
+            <div className="order-first lg:order-last lg:sticky lg:top-24">
+              <GameBattleStage
+                mode={activeMode}
+                grade={activeStage.grade}
+                heroName={hub?.student?.full_name || 'Chiến Binh'}
+                heroEmoji={activeFrame.emoji}
+                heroRing={activeFrame.ring}
+                bossHp={bossHp}
+                hearts={towerHearts}
+                liveCombo={liveCombo}
+                currentIdx={currentIdx}
+                totalQuestions={questions.length}
+                battleFx={battleFx}
+                lastDamage={lastDamage}
+                floatingTimeBonus={floatingTimeBonus}
+              />
+            </div>
+          </div>
         )}
       </div>
       </div>
