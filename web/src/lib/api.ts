@@ -215,6 +215,7 @@ export interface AdminDashboardData {
   questions?: StudentQuestion[];
   pendingQuestionsCount?: number;
   students: StudentRecord[];
+  announcements?: Array<{ id: string; content: string; tone: string; active: number; created_at: string }>;
   audits: Array<{
     id: string;
     actor_id: string;
@@ -423,6 +424,8 @@ export interface GameLeaderboardEntry {
   avatar_frame: string;
   vip_title?: string;
   active_pet?: string;
+  active_banner?: string;
+  owned_artifacts?: string[];
   chapter_medals?: number;
   best_blitz_score?: number;
   best_tower_floor?: number;

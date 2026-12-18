@@ -9,6 +9,7 @@ import {
   KeyRound,
   Loader2,
   MessageSquare,
+  Pin,
   RefreshCw,
   Send,
   SmilePlus,
@@ -65,6 +66,7 @@ interface ForumPost {
   grade_tag: string;
   content: string;
   image_url?: string | null;
+  pinned_comment_id?: string;
   created_at: string;
   expires_at: string;
   likeCount: number;
@@ -344,6 +346,24 @@ export function ForumView({
     } catch {}
   }
 
+  async function handlePinComment(postId: string, commentId: string, currentlyPinned: boolean) {
+    try {
+      const nextPin = currentlyPinned ? '' : commentId;
+      await apiRequest(`/api/forum/posts/${encodeURIComponent(postId)}/pin-comment`, 'POST', {
+        commentId: nextPin,
+      });
+      setPosts((prev) =>
+        prev.map((p) => {
+          if (p.id !== postId) return p;
+          const sorted = nextPin
+            ? [...p.comments.filter((c) => c.id === nextPin), ...p.comments.filter((c) => c.id !== nextPin)]
+            : p.comments;
+          return { ...p, pinned_comment_id: nextPin, comments: sorted };
+        })
+      );
+    } catch {}
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-sm font-medium text-slate-500">
@@ -387,13 +407,21 @@ export function ForumView({
     );
   }
 
-  const tagCounts: Record<string, number> = { 'Tất cả': posts.length };
+  const unansweredCount = posts.filter((p) => p.comments.length === 0).length;
+  const tagCounts: Record<string, number> = {
+    'Tất cả': posts.length,
+    'Chưa có lời giải': unansweredCount,
+  };
   for (const g of GRADE_TAGS) {
     tagCounts[g] = posts.filter((p) => p.grade_tag === g).length;
   }
 
   const visiblePosts =
-    gradeFilter === 'Tất cả' ? posts : posts.filter((p) => p.grade_tag === gradeFilter);
+    gradeFilter === 'Tất cả'
+      ? posts
+      : gradeFilter === 'Chưa có lời giải'
+        ? posts.filter((p) => p.comments.length === 0)
+        : posts.filter((p) => p.grade_tag === gradeFilter);
 
   return (
     <div className="mx-auto grid max-w-6xl items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
@@ -434,7 +462,7 @@ export function ForumView({
             Chủ đề thảo luận
           </div>
           <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
-            {['Tất cả', ...GRADE_TAGS].map((g) => {
+            {['Tất cả', 'Chưa có lời giải', ...GRADE_TAGS].map((g) => {
               const active = gradeFilter === g;
               return (
                 <button
@@ -840,16 +868,24 @@ export function ForumView({
                     <div className="mt-3 space-y-2 border-l-2 border-teal-200/80 pl-3 dark:border-teal-800/70">
                       {p.comments.map((cm) => {
                         const canDelCm = Boolean(cm.can_delete ?? (actor?.role === 'admin' || actor?.id === cm.author_id));
+                        const isPinned = Boolean(p.pinned_comment_id && p.pinned_comment_id === cm.id);
                         return (
                           <div
                             key={cm.id}
                             className={cn(
                               'rounded-2xl p-3 text-sm',
-                              cm.author_role === 'admin'
-                                ? 'bg-teal-50/90 ring-1 ring-teal-200 dark:bg-teal-950/50 dark:ring-teal-800'
-                                : 'bg-[#F4F8F7] dark:bg-[#071617]'
+                              isPinned
+                                ? 'border-2 border-amber-400 bg-amber-50/90 shadow-sm dark:border-amber-500/80 dark:bg-amber-950/35'
+                                : cm.author_role === 'admin'
+                                  ? 'bg-teal-50/90 ring-1 ring-teal-200 dark:bg-teal-950/50 dark:ring-teal-800'
+                                  : 'bg-[#F4F8F7] dark:bg-[#071617]'
                             )}
                           >
+                            {isPinned && (
+                              <div className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black text-slate-950 shadow-2xs">
+                                <Pin className="h-3 w-3" /> LỜI GIẢI CHUẨN ĐƯỢC THẦY GHIM
+                              </div>
+                            )}
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                               <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-white">
                                 <span>{cm.author_name}</span>
@@ -893,6 +929,22 @@ export function ForumView({
                                   <span>{(cm.likeCount || 0) > 0 ? cm.likeCount : 'Thả tim'}</span>
                                 </button>
                                 <span>{(cm.created_at || '').slice(0, 16).replace('T', ' ')}</span>
+                                {actor?.role === 'admin' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handlePinComment(p.id, cm.id, isPinned)}
+                                    className={cn(
+                                      'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold transition',
+                                      isPinned
+                                        ? 'bg-amber-400 text-slate-950'
+                                        : 'bg-slate-200/80 text-slate-700 hover:bg-amber-200 dark:bg-slate-800 dark:text-slate-200'
+                                    )}
+                                    title={isPinned ? 'Bỏ ghim Lời giải chuẩn' : 'Ghim làm Lời giải chuẩn'}
+                                  >
+                                    <Pin className="h-3 w-3" />
+                                    <span>{isPinned ? 'Bỏ ghim' : 'Ghim chuẩn'}</span>
+                                  </button>
+                                )}
                                 {canDelCm && (
                                   <button
                                     type="button"

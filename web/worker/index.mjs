@@ -410,10 +410,19 @@ app.post('/api/student/logout', async (c) => {
   return jsonRes(c, { ok: true }, 200, { 'Set-Cookie': buildCookie(STUDENT_COOKIE, '', 0, c.req.url) });
 });
 
+app.get('/api/announcements/active', async (c) => {
+  const db = c.env.DB;
+  const rows = await db
+    .prepare('SELECT id, content, tone, created_at FROM class_announcements WHERE active = 1 ORDER BY created_at DESC LIMIT 3')
+    .all();
+  return jsonRes(c, { ok: true, announcements: rows.results || [] });
+});
+
 app.get('/api/student/catalog', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
   const db = c.env.DB;
+  await db.prepare('UPDATE users SET last_seen_at = CURRENT_TIMESTAMP WHERE id = ?').bind(auth.user.id).run();
 
   const enrollRows = await db
     .prepare("SELECT course_id, expires_at FROM enrollments WHERE user_id = ? AND status = 'active'")
@@ -1009,7 +1018,7 @@ app.get('/api/forum/posts', async (c) => {
 
   const [postsRes, commentsRes, likesRes, commentLikesRes] = await db.batch([
     db.prepare(
-      `SELECT id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, created_at, expires_at
+      `SELECT id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, pinned_comment_id, created_at, expires_at
        FROM forum_posts
        WHERE expires_at > datetime('now')
        ORDER BY created_at DESC
@@ -1070,22 +1079,50 @@ app.get('/api/forum/posts', async (c) => {
     if (lk.user_id === auth.actor.id) myReactionByPost[lk.post_id] = rType;
   }
 
-  const posts = (postsRes.results || []).map((p) => ({
-    id: p.id,
-    ...maskForumAuthor(p, auth.actor),
-    grade_tag: p.grade_tag,
-    content: p.content,
-    image_url: p.image_url,
-    created_at: p.created_at,
-    expires_at: p.expires_at,
-    likeCount: likeCountByPost[p.id] || 0,
-    likedByMe: Boolean(myReactionByPost[p.id]),
-    myReaction: myReactionByPost[p.id] || null,
-    reactionCounts: reactionCountsByPost[p.id] || {},
-    comments: commentsByPost[p.id] || [],
-  }));
+  const posts = (postsRes.results || []).map((p) => {
+    const pinnedId = String(p.pinned_comment_id || '');
+    const rawComments = commentsByPost[p.id] || [];
+    const sortedComments = pinnedId
+      ? [
+          ...rawComments.filter((cm) => cm.id === pinnedId),
+          ...rawComments.filter((cm) => cm.id !== pinnedId),
+        ]
+      : rawComments;
+    return {
+      id: p.id,
+      ...maskForumAuthor(p, auth.actor),
+      grade_tag: p.grade_tag,
+      content: p.content,
+      image_url: p.image_url,
+      pinned_comment_id: pinnedId,
+      created_at: p.created_at,
+      expires_at: p.expires_at,
+      likeCount: likeCountByPost[p.id] || 0,
+      likedByMe: Boolean(myReactionByPost[p.id]),
+      myReaction: myReactionByPost[p.id] || null,
+      reactionCounts: reactionCountsByPost[p.id] || {},
+      comments: sortedComments,
+    };
+  });
 
   return jsonRes(c, { ok: true, actor: auth.actor, posts });
+});
+
+app.post('/api/forum/posts/:id/pin-comment', async (c) => {
+  const auth = await requireForumActor(c);
+  if (auth.errorRes) return auth.errorRes;
+  if (auth.actor.role !== 'admin') {
+    return jsonRes(c, { ok: false, error: 'Chỉ Giáo viên mới có quyền ghim Lời Giải Chuẩn.' }, 403);
+  }
+  const db = c.env.DB;
+  const postId = c.req.param('id');
+  const { commentId } = await c.req.json();
+  const nextPin = String(commentId || '').trim();
+  await db
+    .prepare('UPDATE forum_posts SET pinned_comment_id = ? WHERE id = ?')
+    .bind(nextPin, postId)
+    .run();
+  return jsonRes(c, { ok: true, postId, pinned_comment_id: nextPin });
 });
 
 app.post('/api/forum/posts', async (c) => {
@@ -1345,7 +1382,7 @@ app.get('/api/admin/dashboard', async (c) => {
   const db = c.env.DB;
   await purgeExpiredQuestions(db);
   const nowSec = Math.floor(Date.now() / 1000);
-  const [courses, chapters, lessons, topics, videos, infographicsRes, flashcardsRes, users, enrollments, activeSessions, progressCounts, likeCountsRes, commentCountsRes, questionsRes, settings, audits] = await db.batch([
+  const [courses, chapters, lessons, topics, videos, infographicsRes, flashcardsRes, users, enrollments, activeSessions, progressCounts, likeCountsRes, commentCountsRes, questionsRes, settings, audits, gameStatsRes, announcementsRes] = await db.batch([
     db.prepare('SELECT * FROM courses ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM chapters ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM lessons ORDER BY sort_order, updated_at'),
@@ -1353,7 +1390,7 @@ app.get('/api/admin/dashboard', async (c) => {
     db.prepare('SELECT * FROM videos ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM lesson_infographics ORDER BY sort_order, created_at'),
     db.prepare('SELECT * FROM chapter_flashcards ORDER BY chapter_id, sort_order, created_at'),
-    db.prepare("SELECT id, code, full_name, status, expires_at, single_session, note, last_login_at, created_at FROM users WHERE role = 'student' AND status <> 'deleted' ORDER BY code"),
+    db.prepare("SELECT id, code, full_name, status, expires_at, single_session, note, last_login_at, last_seen_at, created_at FROM users WHERE role = 'student' AND status <> 'deleted' ORDER BY code"),
     db.prepare("SELECT user_id, course_id FROM enrollments WHERE status = 'active'"),
     db.prepare("SELECT user_id, COUNT(*) AS cnt FROM sessions WHERE role = 'student' AND revoked_at IS NULL AND expires_at > ? GROUP BY user_id").bind(nowSec),
     db.prepare('SELECT user_id, COUNT(*) AS cnt FROM video_progress WHERE watched = 1 GROUP BY user_id'),
@@ -1367,6 +1404,8 @@ app.get('/api/admin/dashboard', async (c) => {
                 LIMIT 100`),
     db.prepare('SELECT key, value FROM settings'),
     db.prepare('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 25'),
+    db.prepare('SELECT w.user_id, w.total_xp, w.diamonds, w.last_play_date, (SELECT COUNT(*) FROM game_stage_attempts a WHERE a.user_id = w.user_id) AS game_chapters FROM game_student_wallet w'),
+    db.prepare('SELECT id, content, tone, active, created_at FROM class_announcements ORDER BY created_at DESC LIMIT 20'),
   ]);
 
   const enrollMap = {};
@@ -1389,9 +1428,11 @@ app.get('/api/admin/dashboard', async (c) => {
     }
   }
 
+  const gameStatsMap = Object.fromEntries((gameStatsRes.results || []).map((g) => [g.user_id, g]));
   const students = (users.results || []).map((u) => {
     const cIds = enrollMap[u.id] || [];
     const totalVideosCount = cIds.reduce((sum, cid) => sum + (pubVideosPerCourse[cid] || 0), 0);
+    const gs = gameStatsMap[u.id];
     return {
       ...u,
       single_session: Number(u.single_session) === 1,
@@ -1399,6 +1440,10 @@ app.get('/api/admin/dashboard', async (c) => {
       activeSessions: sesMap[u.id] || 0,
       watchedCount: watchedMap[u.id] || 0,
       totalVideosCount,
+      game_xp: Number(gs?.total_xp || 0),
+      game_diamonds: Number(gs?.diamonds || 0),
+      game_chapters: Number(gs?.game_chapters || 0),
+      last_play_date: String(gs?.last_play_date || ''),
     };
   });
 
@@ -1425,8 +1470,29 @@ app.get('/api/admin/dashboard', async (c) => {
     questions,
     pendingQuestionsCount,
     students,
+    announcements: announcementsRes.results || [],
     audits: audits.results || [],
   });
+});
+
+app.post('/api/admin/announcements', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const { content, tone } = await c.req.json();
+  const txt = String(content || '').trim();
+  if (!txt || txt.length > 300) return jsonRes(c, { ok: false, error: 'Nội dung thông báo từ 1–300 ký tự.' }, 400);
+  const safeTone = ['teal', 'amber', 'rose', 'indigo'].includes(tone) ? tone : 'teal';
+  const id = makeId('ANN');
+  await db.prepare('INSERT INTO class_announcements (id, content, tone, active) VALUES (?, ?, ?, 1)').bind(id, txt, safeTone).run();
+  await audit(db, sub, 'admin', 'CREATE_ANNOUNCEMENT', id);
+  return jsonRes(c, { ok: true, id });
+});
+
+app.post('/api/admin/announcements/:id/delete', async (c) => {
+  const db = c.env.DB;
+  const id = c.req.param('id');
+  await db.prepare('DELETE FROM class_announcements WHERE id = ?').bind(id).run();
+  return jsonRes(c, { ok: true });
 });
 
 app.post('/api/admin/course/create-custom', async (c) => {
@@ -2403,7 +2469,7 @@ app.get('/api/game/hub', async (c) => {
          LIMIT 60`
       );
 
-  const [walletRow, stagesRes, myAttemptsRes, lbRes, campRes, redRes] = await db.batch([
+  const [walletRow, stagesRes, myAttemptsRes, lbRes, campRes, redRes, allRedemptionsRes] = await db.batch([
     db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json, vip_title, unlocked_titles, active_pet, unlocked_pets, active_banner, unlocked_banners, chapter_medals FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
     db.prepare(
       `SELECT grade, chapter_id, chapter_title,
@@ -2425,6 +2491,7 @@ app.get('/api/game/hub', async (c) => {
     db
       .prepare('SELECT id, reward_id, reward_name, cost_diamonds, voucher_code, status, created_at FROM game_reward_redemptions WHERE user_id = ? ORDER BY created_at DESC LIMIT 20')
       .bind(auth.user.id),
+    db.prepare('SELECT user_id, reward_id FROM game_reward_redemptions'),
   ]);
 
   const w = (walletRow.results || [])[0] || {
@@ -2477,9 +2544,20 @@ app.get('/api/game/hub', async (c) => {
   });
   const grades = Array.from(new Set(stages.map((s) => Number(s.grade)))).sort((a, b) => a - b);
 
+  const artifactsByUser = {};
+  for (const ar of allRedemptionsRes?.results || []) {
+    if (!artifactsByUser[ar.user_id]) artifactsByUser[ar.user_id] = [];
+    if (!artifactsByUser[ar.user_id].includes(ar.reward_id)) artifactsByUser[ar.user_id].push(ar.reward_id);
+  }
+  const weekNum = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
+  const weeklyStage = stages.length > 0 ? stages[weekNum % stages.length] : null;
+
   return jsonRes(c, {
     ok: true,
     todayYmd,
+    weeklyChapterId: weeklyStage?.chapter_id || '',
+    weeklyChapterTitle: weeklyStage?.chapter_title || '',
+    weeklyGrade: weeklyStage?.grade || 9,
     student: { id: auth.user.id, code: auth.user.code, full_name: auth.user.full_name },
     wallet: {
       user_id: w.user_id,
@@ -2519,6 +2597,9 @@ app.get('/api/game/hub', async (c) => {
       diamonds: Number(r.diamonds || 0),
       avatar_frame: r.avatar_frame || 'default',
       vip_title: String(r.vip_title || ''),
+      active_pet: String(r.active_pet || ''),
+      active_banner: String(r.active_banner || 'default'),
+      owned_artifacts: artifactsByUser[r.user_id] || [],
       chapter_medals: Number(r.chapter_medals || 0),
       best_blitz_score: Number(r.best_blitz_score || 0),
       best_tower_floor: Number(r.best_tower_floor || 0),
@@ -3251,8 +3332,19 @@ app.post('/api/game/campaign/complete', async (c) => {
     3: { xp: 50, diamonds: 20 },
     4: { xp: 100, diamonds: 40 },
   };
+  const prevTotalXp = Number(wData?.total_xp || 0);
+  const prevLevel = Math.min(100, Math.floor(prevTotalXp / 300) + 1);
   const xpEarned = passed && !alreadyDone ? STAGE_REWARDS[stageNum].xp : 0;
-  const diamondsEarned = passed && !alreadyDone ? STAGE_REWARDS[stageNum].diamonds : 0;
+  const newLevel = Math.min(100, Math.floor((prevTotalXp + xpEarned) / 300) + 1);
+
+  // Weekly Tournament 1.5x diamond bonus
+  const allChapsRes = await db.prepare("SELECT chapter_id FROM game_questions WHERE status = 'published' GROUP BY grade, chapter_id ORDER BY grade ASC, chapter_id ASC").all();
+  const chList = allChapsRes.results || [];
+  const weekNum = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
+  const isWeeklyBonus = chList.length > 0 && chList[weekNum % chList.length]?.chapter_id === chapterId;
+
+  const baseDia = passed && !alreadyDone ? STAGE_REWARDS[stageNum].diamonds : 0;
+  const diamondsEarned = isWeeklyBonus ? Math.round(baseDia * 1.5) : baseDia;
   const earnedNewMedal = passed && stageNum === 4 && !prog?.medal_earned;
 
   const nextBestCombo = Math.max(Number(wData?.best_combo || 0), maxCombo);
@@ -3324,6 +3416,10 @@ app.post('/api/game/campaign/complete', async (c) => {
     stageNum,
     xpEarned,
     diamondsEarned,
+    isWeeklyBonus,
+    prevLevel,
+    newLevel,
+    leveledUp: newLevel > prevLevel,
     earnedNewMedal,
     totalMedals: nextMedals,
     unlockedNextStage: passed && stageNum < 4 ? stageNum + 1 : null,

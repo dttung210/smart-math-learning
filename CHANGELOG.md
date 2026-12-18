@@ -1,5 +1,11 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v12.0 — Big Update: Thông Báo Lớp, Chuyên Cần, Giải Đấu Tuần, Thẻ Chiến Binh, Ghim Lời Giải Chuẩn & PWA — 2026-12-18
+- **Thông báo Ghim Toàn Lớp & Chuyên Cần (`0022_big_update_v12.sql`, `AdminDashboard.tsx`, `HomeLanding.tsx`, `StudentPortal.tsx`)**: Giáo viên đăng thông báo màu sắc nổi bật ghim đầu Trang chủ & Cổng Học sinh; bảng Chuyên cần theo dõi % video đã học, XP Game và trạng thái `Chăm chỉ / Cần nhắc nhở`.
+- **Giải Đấu Tuần (`x1.5 💎`), Thẻ Chiến Binh & Popup Lên Cấp (`GameView.tsx`, `GameCampaignPlayer.tsx`)**: Tự động chọn 1 Chương mỗi tuần thưởng `x1.5` Kim cương; bấm vào tên bạn trên Bảng Xếp Hạng xem đầy đủ Khung lấp lánh, Linh vật, Nền Hồ sơ & Tủ Bảo Vật Huyền Thoại; bung huy hiệu `🎉 LÊN CẤP LV. X!` khi vượt mốc 300 XP.
+- **Diễn đàn (`ForumView.tsx`)**: Bộ lọc **`Chưa có lời giải`** & nút **`Ghim chuẩn`** dành riêng cho Giáo viên đưa Lời Giải Chuẩn lên đầu bài viết.
+- **PWA App & Service Worker (`web/public/sw.js`, `main.tsx`, `App.tsx`)**: Đệm thông minh các tệp tĩnh `/assets/*` giúp mở web siêu nhanh và hỗ trợ nút **`Cài App`** lên điện thoại/PC.
+
 ## v11.1 — Kho Phần Thưởng Cao Cấp Trong Game: Nền Hồ Sơ Hoàng Gia & Tủ Bảo Vật Huyền Thoại (`1.000 – 3.500 💎`) — 2026-12-18
 - **Loại bỏ hoàn toàn mục Phiếu Đổi Quà Thực Tế trên lớp** (miễn trực nhật, cộng điểm miệng...) và thay bằng **2 bộ phần thưởng ảo cao cấp đẳng cấp Game**:
   - **6 Giao Diện Nền Hồ Sơ Cao Cấp (`0 – 3.000 💎`, `POST /api/game/shop/banner`)**: Thay đổi trực tiếp màu sắc & hiệu ứng sao lấp lánh trên thanh Hồ sơ HUD (Bão Tố Sấm Sét, Dung Nham Phượng Hoàng ✨, Dải Ngân Hà Cực Quang ✨, Cung Điện Hoàng Kim ✨, Đế Chế Kim Cương Chí Tôn ✨).

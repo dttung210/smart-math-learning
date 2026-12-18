@@ -62,6 +62,10 @@ interface CampaignCompleteRes {
   stageNum: number;
   xpEarned: number;
   diamondsEarned: number;
+  isWeeklyBonus?: boolean;
+  prevLevel?: number;
+  newLevel?: number;
+  leveledUp?: boolean;
   earnedNewMedal: boolean;
   totalMedals: number;
   unlockedNextStage: number | null;
@@ -450,6 +454,16 @@ export function GameCampaignPlayer({
           </p>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            {result.leveledUp && result.newLevel && (
+              <motion.span
+                initial={{ scale: 0.7, y: 8 }}
+                animate={{ scale: [1, 1.1, 1], y: 0 }}
+                transition={{ duration: 0.6 }}
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 px-4 py-2 text-sm font-black text-slate-950 shadow-lg"
+              >
+                🎉 LÊN CẤP LV. {result.newLevel}!
+              </motion.span>
+            )}
             {result.xpEarned > 0 && (
               <span className="inline-flex items-center gap-1 rounded-2xl bg-amber-400 px-4 py-2 text-sm font-extrabold text-slate-950">
                 <Zap className="h-4 w-4" /> +{result.xpEarned} XP
@@ -457,7 +471,7 @@ export function GameCampaignPlayer({
             )}
             {result.diamondsEarned > 0 && (
               <span className="inline-flex items-center gap-1 rounded-2xl bg-cyan-500 px-4 py-2 text-sm font-extrabold text-slate-950">
-                <Gem className="h-4 w-4" /> +{result.diamondsEarned} 💎
+                <Gem className="h-4 w-4" /> +{result.diamondsEarned} 💎 {result.isWeeklyBonus ? '(x1.5 Tuần!)' : ''}
               </span>
             )}
             {result.earnedNewMedal && (

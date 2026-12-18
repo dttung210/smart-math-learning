@@ -58,6 +58,9 @@ import { GameCampaignPlayer, type CampaignStagePayload } from './GameCampaignPla
 interface GameHubResponse {
   ok: boolean;
   todayYmd?: string;
+  weeklyChapterId?: string;
+  weeklyChapterTitle?: string;
+  weeklyGrade?: number;
   student: { id: string; code: string; full_name: string };
   wallet: GameWallet;
   grades: number[];
@@ -349,6 +352,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
 
   // Chapter Ranking Modal
   const [rankModalStage, setRankModalStage] = useState<GameStageInfo | null>(null);
+  const [inspectWarrior, setInspectWarrior] = useState<GameLeaderboardEntry | null>(null);
   const [chapterRankList, setChapterRankList] = useState<ChapterRankItem[]>([]);
   const [loadingChapterRank, setLoadingChapterRank] = useState(false);
 
@@ -1835,6 +1839,35 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       {/* TAB 1: VƯƠNG QUỐC TOÁN HỌC — BẢN ĐỒ 4 ẢI LIÊN HOÀN THEO CHƯƠNG */}
       {subTab === 'map' && (
         <div className="space-y-5">
+          {/* WEEKLY TOURNAMENT BANNER */}
+          {hub?.weeklyChapterId && hub?.weeklyChapterTitle && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-amber-400/90 bg-gradient-to-r from-[#2B1905] via-[#482606] to-[#17253B] px-5 py-3.5 text-white shadow-lg">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-400 text-xl text-slate-950 shadow">
+                  🏆
+                </span>
+                <div>
+                  <div className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+                    GIẢI ĐẤU TUẦN • NHÂN x1.5 KIM CƯƠNG 💎
+                  </div>
+                  <div className="text-sm font-extrabold text-white">
+                    Toán {hub.weeklyGrade} — {hub.weeklyChapterTitle}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedGrade(hub.weeklyGrade || 9);
+                  setSelectedCampaignChapterId(hub.weeklyChapterId || '');
+                }}
+                className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 shadow transition hover:bg-amber-300"
+              >
+                Vào Giải Đấu Tuần →
+              </button>
+            </div>
+          )}
+
           {/* UNIFIED 4-STAGE LINKED CAMPAIGN MAP */}
           {activeCampaignChapter && (() => {
             const prog = campaignByChapter.get(activeCampaignChapter.chapter_id);
@@ -2310,7 +2343,14 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                               />
                               <div>
                                 <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-white">
-                                  <span>{row.full_name}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setInspectWarrior(row)}
+                                    className="text-left underline decoration-teal-500/50 underline-offset-2 hover:text-teal-600 dark:hover:text-teal-300"
+                                    title="Bấm xem Thẻ Chiến Binh & Tủ Bảo Vật"
+                                  >
+                                    {row.full_name}
+                                  </button>
                                   <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
                                     LV.{getGameLevelInfo(row.total_xp).level}
                                   </span>
@@ -2797,6 +2837,88 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
         </div>
       )}
+      {/* PUBLIC WARRIOR PROFILE CARD MODAL */}
+      {inspectWarrior && (() => {
+        const wFrame = GAME_AVATAR_FRAMES.find((f) => f.id === inspectWarrior.avatar_frame) || GAME_AVATAR_FRAMES[0];
+        const wPet = GAME_PETS.find((p) => p.id === inspectWarrior.active_pet);
+        const wBanner = GAME_PROFILE_BANNERS.find((b) => b.id === inspectWarrior.active_banner) || GAME_PROFILE_BANNERS[0];
+        const wLevel = getGameLevelInfo(inspectWarrior.total_xp);
+        const wVip = GAME_VIP_TITLES.find((t) => t.id === inspectWarrior.vip_title);
+        const wArts = GAME_LEGENDARY_ARTIFACTS.filter((a) => (inspectWarrior.owned_artifacts || []).includes(a.id));
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-md overflow-hidden rounded-3xl border-2 border-amber-400/80 bg-white shadow-2xl dark:bg-[#162033]">
+              <div className={`relative p-5 text-white ${wBanner.bgClass}`}>
+                <button
+                  type="button"
+                  onClick={() => setInspectWarrior(null)}
+                  className="absolute right-3 top-3 rounded-xl bg-black/30 p-1.5 text-white hover:bg-black/50"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+                <div className="flex items-center gap-4">
+                  <SparkleAvatarBox
+                    emoji={wFrame.emoji}
+                    ring={wFrame.ring}
+                    sparkle={wFrame.sparkle}
+                    petEmoji={wPet?.emoji}
+                    size="lg"
+                  />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-lg font-extrabold">{inspectWarrior.full_name}</span>
+                      <span className="rounded bg-amber-400 px-2 py-0.5 text-xs font-black text-slate-950">
+                        LV.{wLevel.level}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-xs font-semibold text-white/85">
+                      {inspectWarrior.code} • Hạng #{inspectWarrior.rank}
+                    </div>
+                    {wVip && (
+                      <span className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${wVip.badgeClass}`}>
+                        {wVip.name}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-3 p-5 text-xs">
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-2xl bg-slate-100 p-2.5 dark:bg-[#1E293B]">
+                    <div className="font-bold text-slate-500">Tổng XP</div>
+                    <div className="mt-0.5 text-sm font-black text-amber-600">{inspectWarrior.total_xp}</div>
+                  </div>
+                  <div className="rounded-2xl bg-slate-100 p-2.5 dark:bg-[#1E293B]">
+                    <div className="font-bold text-slate-500">Huy chương</div>
+                    <div className="mt-0.5 text-sm font-black text-rose-500">{inspectWarrior.chapter_medals || 0} 🏅</div>
+                  </div>
+                  <div className="rounded-2xl bg-slate-100 p-2.5 dark:bg-[#1E293B]">
+                    <div className="font-bold text-slate-500">Hạ Boss</div>
+                    <div className="mt-0.5 text-sm font-black text-teal-600">{inspectWarrior.bosses_defeated || 0} 🐉</div>
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-amber-300/60 bg-amber-50/70 p-3 dark:border-amber-500/40 dark:bg-[#1E293B]">
+                  <div className="mb-2 font-extrabold text-slate-900 dark:text-amber-300">
+                    🏆 Tủ Bảo Vật Huyền Thoại ({wArts.length}/5):
+                  </div>
+                  {wArts.length === 0 ? (
+                    <div className="text-slate-500 dark:text-slate-400">Chưa chế tác bảo vật huyền thoại nào.</div>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {wArts.map((a) => (
+                        <span key={a.id} className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-amber-200">
+                          {a.emoji} {a.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* GAME GUIDE CODEX MODAL */}
       <GameGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
     </div>

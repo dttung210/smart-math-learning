@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpen, Gamepad2, Home, Moon, Settings, Sun, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, Download, Gamepad2, Home, Moon, Settings, Sun, Users } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { cn } from '@/lib/utils';
@@ -100,6 +100,17 @@ export default function App() {
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
   }, []);
 
   function toggleDarkMode() {
@@ -211,6 +222,21 @@ export default function App() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await installPrompt.prompt();
+                    setInstallPrompt(null);
+                  } catch {}
+                }}
+                className="hidden items-center gap-1 rounded-xl border border-teal-400/70 bg-teal-50 px-2.5 py-2 text-xs font-extrabold text-teal-800 hover:bg-teal-100 dark:border-teal-500/50 dark:bg-teal-950/60 dark:text-teal-200 sm:inline-flex"
+                title="Cài ứng dụng Toán Thầy Tùng lên thiết bị"
+              >
+                <Download className="h-3.5 w-3.5" /> Cài App
+              </button>
+            )}
             {view === 'home' && (
               <button
                 type="button"

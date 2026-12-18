@@ -158,6 +158,9 @@ export function AdminDashboard() {
   // Infographic quick-add & edit state
   const [infUrl, setInfUrl] = useState('');
   const [infTitle, setInfTitle] = useState('');
+  const [annContent, setAnnContent] = useState('');
+  const [annTone, setAnnTone] = useState<'teal' | 'amber' | 'rose' | 'indigo'>('teal');
+  const [annBusy, setAnnBusy] = useState(false);
   const [editInfModal, setEditInfModal] = useState<{ open: boolean; id: string; title: string; imageUrl: string; sort_order: string }>({
     open: false,
     id: '',
@@ -2191,6 +2194,114 @@ export function AdminDashboard() {
         {/* SECTION 2: HỌC SINH */}
         {activeSection === 'students' && (
           <div className="space-y-4">
+          {/* Thông báo Ghim Toàn Lớp & Chuyên cần học tập */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">📢 Thông báo Ghim đầu trang cho cả lớp</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  <Input
+                    value={annContent}
+                    onChange={(e) => setAnnContent(e.target.value)}
+                    placeholder="VD: Thứ 5 kiểm tra 15p Chương III — Các em xem lại Infographic nhé!"
+                    className="min-w-[220px] flex-1"
+                  />
+                  <select
+                    className="h-9 rounded-md border border-[#DCE7E5] bg-white px-2 text-xs font-bold dark:border-[#163838] dark:bg-[#071314]"
+                    value={annTone}
+                    onChange={(e) => setAnnTone(e.target.value as any)}
+                  >
+                    <option value="teal">Xanh Ngọc</option>
+                    <option value="amber">Vàng Nổi Bật</option>
+                    <option value="rose">Đỏ Nhắc Nhở</option>
+                    <option value="indigo">Tím Thông Báo</option>
+                  </select>
+                  <Button
+                    size="sm"
+                    disabled={annBusy || !annContent.trim()}
+                    onClick={async () => {
+                      setAnnBusy(true);
+                      try {
+                        await apiRequest('/api/admin/announcements', 'POST', { content: annContent, tone: annTone });
+                        setAnnContent('');
+                        notify('Đã ghim thông báo lên đầu Trang chủ & Cổng Học sinh!');
+                        await loadDashboard();
+                      } catch (err: any) {
+                        notify(err?.message || 'Lỗi tạo thông báo');
+                      } finally {
+                        setAnnBusy(false);
+                      }
+                    }}
+                  >
+                    Ghim thông báo
+                  </Button>
+                </div>
+                {(data.announcements || []).length > 0 && (
+                  <div className="space-y-1.5">
+                    {(data.announcements || []).map((a: any) => (
+                      <div
+                        key={a.id}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800/70"
+                      >
+                        <span className="min-w-0 flex-1">{a.content}</span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-2 text-rose-600"
+                          onClick={async () => {
+                            await apiRequest(`/api/admin/announcements/${encodeURIComponent(a.id)}/delete`, 'POST', {});
+                            await loadDashboard();
+                          }}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">📊 Chuyên cần &amp; Top Bài giảng tương tác</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="max-h-40 space-y-1.5 overflow-y-auto pr-1">
+                  {data.students.map((st: any) => {
+                    const pct = st.totalVideosCount > 0 ? Math.round((st.watchedCount / st.totalVideosCount) * 100) : 0;
+                    const lastActive = st.last_seen_at || st.last_login_at || '';
+                    const daysAgo = lastActive ? Math.floor((Date.now() - Date.parse(lastActive.replace(' ', 'T') + 'Z')) / 86400000) : 99;
+                    const diligent = pct >= 30 || (st.game_xp || 0) >= 30 || daysAgo <= 3;
+                    return (
+                      <div key={st.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-xs dark:border-slate-700">
+                        <div>
+                          <b>{st.full_name}</b> <span className="font-mono text-slate-400">({st.code})</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-teal-700 dark:text-teal-300 font-bold">
+                            {st.watchedCount}/{st.totalVideosCount} video ({pct}%)
+                          </span>
+                          <span className="font-bold text-amber-600">{st.game_xp || 0} XP</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                              diligent
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                            }`}
+                          >
+                            {diligent ? '✓ Chăm chỉ' : daysAgo > 7 ? 'Cần nhắc nhở' : 'Mới tham gia'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader><CardTitle className="text-base">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -277,6 +277,16 @@ export function HomeLanding({
   const [activeTrackId, setActiveTrackId] = useState('9');
   const [cardFlipped, setCardFlipped] = useState(false);
   const [logoBroken, setLogoBroken] = useState(false);
+  const [announcements, setAnnouncements] = useState<Array<{ id: string; content: string; tone: string }>>([]);
+
+  useEffect(() => {
+    fetch('/api/announcements/active')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && Array.isArray(d.announcements)) setAnnouncements(d.announcements);
+      })
+      .catch(() => {});
+  }, []);
 
   const currentChallenge = MINI_CHALLENGES.find((c) => c.id === challengeGrade) || MINI_CHALLENGES[3];
   const currentTrack = CURRICULUM_TRACKS.find((t) => t.id === activeTrackId) || CURRICULUM_TRACKS[3];
@@ -284,6 +294,30 @@ export function HomeLanding({
 
   return (
     <div className="space-y-8 sm:space-y-10">
+      {announcements.length > 0 && (
+        <div className="space-y-2">
+          {announcements.map((ann) => (
+            <div
+              key={ann.id}
+              className={cn(
+                'flex items-center gap-2.5 rounded-2xl border-2 px-4 py-2.5 text-xs font-extrabold shadow-sm sm:text-sm',
+                ann.tone === 'amber'
+                  ? 'border-amber-400 bg-amber-50 text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/50 dark:text-amber-200'
+                  : ann.tone === 'rose'
+                    ? 'border-rose-400 bg-rose-50 text-rose-950 dark:border-rose-500/70 dark:bg-rose-950/50 dark:text-rose-200'
+                    : ann.tone === 'indigo'
+                      ? 'border-indigo-400 bg-indigo-50 text-indigo-950 dark:border-indigo-500/70 dark:bg-indigo-950/50 dark:text-indigo-200'
+                      : 'border-teal-400 bg-teal-50 text-teal-950 dark:border-teal-500/70 dark:bg-teal-950/50 dark:text-teal-200'
+              )}
+            >
+              <span className="rounded-lg bg-slate-900 px-2 py-0.5 text-[10px] font-black text-amber-300 dark:bg-amber-400 dark:text-slate-950">
+                THÔNG BÁO
+              </span>
+              <span className="min-w-0 flex-1">{ann.content}</span>
+            </div>
+          ))}
+        </div>
+      )}
       {/* ===================================================================== */}
       {/* VÙNG 1 (NỀN ĐẬM): HERO XANH NGỌC SÂU ↔ HỘP THỬ GIẢI NHANH NỀN TRẮNG  */}
       {/* ===================================================================== */}
@@ -348,7 +382,7 @@ export function HomeLanding({
               <p className="max-w-xl text-sm leading-relaxed text-teal-100/90 sm:text-base">
                 Nền tảng học tập chuyên biệt cho học sinh Thầy Tùng: kết hợp <strong className="text-white">Video 16:9</strong> song song{' '}
                 <strong className="text-white">Infographic</strong> tóm tắt, <strong className="text-white">Lật thẻ 3D</strong> ghi nhớ lý thuyết,{' '}
-                <strong className="text-white">Đấu trường 1.605 câu hỏi</strong> và <strong className="text-white">Diễn đàn hỏi bài ẩn danh</strong>.
+                <strong className="text-white">Đấu trường 2.073 câu hỏi</strong> và <strong className="text-white">Diễn đàn hỏi bài ẩn danh</strong>.
               </p>
             </div>
 

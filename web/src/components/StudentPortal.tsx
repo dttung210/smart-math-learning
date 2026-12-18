@@ -193,8 +193,17 @@ export function StudentPortal() {
   const [qaZoomImage, setQaZoomImage] = useState<string | null>(null);
   const [questionBusy, setQuestionBusy] = useState(false);
   const [qaFeedback, setQaFeedback] = useState('');
-  const qaFileInputRef = useRef<HTMLInputElement | null>(null);
-  const qaScrollEndRef = useRef<HTMLDivElement | null>(null);
+  const [qaFileInputRef, qaScrollEndRef] = [useRef<HTMLInputElement | null>(null), useRef<HTMLDivElement | null>(null)];
+  const [announcements, setAnnouncements] = useState<Array<{ id: string; content: string; tone: string }>>([]);
+
+  useEffect(() => {
+    fetch('/api/announcements/active')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && Array.isArray(d.announcements)) setAnnouncements(d.announcements);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!student || !currentVideo) {
@@ -649,6 +658,30 @@ export function StudentPortal() {
 
   return (
     <div className="space-y-5">
+      {announcements.length > 0 && (
+        <div className="space-y-2">
+          {announcements.map((ann) => (
+            <div
+              key={ann.id}
+              className={cn(
+                'flex items-center gap-2.5 rounded-2xl border-2 px-4 py-2.5 text-xs font-extrabold shadow-sm sm:text-sm',
+                ann.tone === 'amber'
+                  ? 'border-amber-400 bg-amber-50 text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/50 dark:text-amber-200'
+                  : ann.tone === 'rose'
+                    ? 'border-rose-400 bg-rose-50 text-rose-950 dark:border-rose-500/70 dark:bg-rose-950/50 dark:text-rose-200'
+                    : ann.tone === 'indigo'
+                      ? 'border-indigo-400 bg-indigo-50 text-indigo-950 dark:border-indigo-500/70 dark:bg-indigo-950/50 dark:text-indigo-200'
+                      : 'border-teal-400 bg-teal-50 text-teal-950 dark:border-teal-500/70 dark:bg-teal-950/50 dark:text-teal-200'
+              )}
+            >
+              <span className="rounded-lg bg-slate-900 px-2 py-0.5 text-[10px] font-black text-amber-300 dark:bg-amber-400 dark:text-slate-950">
+                THÔNG BÁO CỦA THẦY
+              </span>
+              <span className="min-w-0 flex-1">{ann.content}</span>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:px-5 dark:border-teal-300/15">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
