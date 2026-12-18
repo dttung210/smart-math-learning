@@ -1085,16 +1085,16 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </div>
       )}
 
-      {/* 3 Focused Navigation Tabs */}
+      {/* 3 Focused Navigation Tabs — 3 Màu Chủ Đạo Rõ Rệt */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="app-surface inline-flex flex-wrap rounded-2xl border border-teal-900/10 p-1.5 dark:border-teal-300/15">
+        <div className="inline-flex flex-wrap rounded-2xl border-2 border-amber-200/80 bg-white/95 p-1.5 shadow-xs dark:border-amber-800/50 dark:bg-[#0B1B1F]">
           <button
             type="button"
             onClick={() => setSubTab('map')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               subTab === 'map'
                 ? 'bg-teal-600 text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                : 'text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             <Sparkles className="h-4 w-4" />
@@ -1103,10 +1103,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <button
             type="button"
             onClick={() => setSubTab('leaderboard')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               subTab === 'leaderboard'
-                ? 'bg-teal-600 text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                ? 'bg-amber-500 text-white shadow'
+                : 'text-slate-600 hover:bg-amber-50 hover:text-amber-700 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             <Trophy className="h-4 w-4" />
@@ -1115,10 +1115,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <button
             type="button"
             onClick={() => setSubTab('shop')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               subTab === 'shop'
-                ? 'bg-teal-600 text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                ? 'bg-violet-600 text-white shadow'
+                : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             <ShoppingBag className="h-4 w-4" />
@@ -1139,8 +1139,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       {/* TAB 1: STAGE MAP */}
       {subTab === 'map' && (
         <div className="space-y-5">
-          {/* Grade Selector + 1-Click Next Stage CTA */}
-          <div className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:p-5 dark:border-teal-300/15">
+          {/* Grade Selector + 1-Click Next Stage CTA — Dải Vàng Cam Đậm Nét */}
+          <div className="rounded-3xl border-2 border-amber-300/80 border-t-4 border-t-amber-500 bg-gradient-to-r from-[#FFF9EB] via-white to-[#EAF8F7] p-4 shadow-sm dark:border-amber-800/60 dark:border-t-amber-400 dark:from-[#1A150A] dark:via-[#0B191C] dark:to-[#081D1F] sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
@@ -1234,18 +1234,26 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 {
                   title: `Học kỳ I — Toán ${selectedGrade}`,
                   items: filteredGradeStages.filter((s) => getRomanChapterIndex(s.chapter_title) <= 5),
+                  zoneClass:
+                    'rounded-3xl border-2 border-sky-300/80 bg-[#EBF5FF] p-4 shadow-xs dark:border-sky-800/60 dark:bg-[#081826] sm:p-5',
+                  dotClass: 'bg-sky-600',
+                  headingClass: 'text-sky-900 dark:text-sky-300',
                 },
                 {
                   title: `Học kỳ II — Toán ${selectedGrade}`,
                   items: filteredGradeStages.filter((s) => getRomanChapterIndex(s.chapter_title) >= 6),
+                  zoneClass:
+                    'rounded-3xl border-2 border-violet-300/80 bg-[#F3EEFF] p-4 shadow-xs dark:border-violet-800/60 dark:bg-[#140E26] sm:p-5',
+                  dotClass: 'bg-violet-600',
+                  headingClass: 'text-violet-900 dark:text-violet-300',
                 },
               ]
                 .filter((grp) => grp.items.length > 0)
                 .map((grp) => (
-                  <div key={grp.title} className="space-y-3">
+                  <div key={grp.title} className={`space-y-4 ${grp.zoneClass}`}>
                     <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-teal-500" />
-                      <h3 className="text-sm font-extrabold uppercase tracking-wide text-teal-800 dark:text-teal-300">
+                      <span className={`h-3 w-3 rounded-full ${grp.dotClass}`} />
+                      <h3 className={`text-sm font-extrabold uppercase tracking-wide ${grp.headingClass}`}>
                         {grp.title} ({grp.items.length} chặng)
                       </h3>
                     </div>
@@ -1292,7 +1300,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
 
           {topThree.length > 0 && (
-            <div className="app-surface rounded-3xl border border-teal-900/10 p-6 dark:border-teal-300/15">
+            <div className="rounded-3xl border-2 border-amber-300/90 border-t-4 border-t-amber-500 bg-gradient-to-b from-[#FEF6DF] via-[#FFFDF7] to-white p-6 shadow-sm dark:border-amber-700/60 dark:border-t-amber-400 dark:from-[#1E1709] dark:via-[#121619] dark:to-[#0A1619]">
               <h2 className="mb-5 text-center text-lg font-extrabold text-slate-900 dark:text-white">
                 Bục Vinh Quang {lbGradeFilter === 0 ? 'Toàn Trường' : `Toán ${lbGradeFilter}`}
               </h2>

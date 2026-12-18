@@ -102,6 +102,7 @@ interface CurriculumTrack {
   dotColor: string;
   badgeColor: string;
   activeTabClass: string;
+  sectionBandClass: string;
   panelBorderClass: string;
   chapterNumClass: string;
   ctaClass: string;
@@ -122,7 +123,8 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     dotColor: 'bg-sky-500',
     badgeColor: 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300',
     activeTabClass: 'border-sky-600 bg-sky-600 text-white shadow-sm',
-    panelBorderClass: 'border-sky-300/80 dark:border-sky-700/60',
+    sectionBandClass: 'border-sky-300/80 bg-[#E6F4FE] dark:border-sky-700/50 dark:bg-[#081A26]',
+    panelBorderClass: 'border-sky-300/90 dark:border-sky-700/60',
     chapterNumClass: 'bg-sky-600 text-white',
     ctaClass: 'bg-sky-500 text-white hover:bg-sky-400',
     formulaColor: 'text-sky-200',
@@ -145,7 +147,8 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     dotColor: 'bg-emerald-500',
     badgeColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300',
     activeTabClass: 'border-emerald-600 bg-emerald-600 text-white shadow-sm',
-    panelBorderClass: 'border-emerald-300/80 dark:border-emerald-700/60',
+    sectionBandClass: 'border-emerald-300/80 bg-[#E6F9F0] dark:border-emerald-700/50 dark:bg-[#071E18]',
+    panelBorderClass: 'border-emerald-300/90 dark:border-emerald-700/60',
     chapterNumClass: 'bg-emerald-600 text-white',
     ctaClass: 'bg-emerald-500 text-white hover:bg-emerald-400',
     formulaColor: 'text-emerald-200',
@@ -168,7 +171,8 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     dotColor: 'bg-teal-500',
     badgeColor: 'bg-teal-100 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300',
     activeTabClass: 'border-teal-600 bg-teal-600 text-white shadow-sm',
-    panelBorderClass: 'border-teal-300/80 dark:border-teal-700/60',
+    sectionBandClass: 'border-teal-300/80 bg-[#E4F7F5] dark:border-teal-700/50 dark:bg-[#071D1F]',
+    panelBorderClass: 'border-teal-300/90 dark:border-teal-700/60',
     chapterNumClass: 'bg-teal-600 text-white',
     ctaClass: 'bg-teal-500 text-white hover:bg-teal-400',
     formulaColor: 'text-teal-200',
@@ -191,7 +195,8 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     dotColor: 'bg-amber-500',
     badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
     activeTabClass: 'border-amber-600 bg-amber-600 text-white shadow-sm',
-    panelBorderClass: 'border-amber-300/90 dark:border-amber-700/60',
+    sectionBandClass: 'border-amber-300/80 bg-[#FEF5E2] dark:border-amber-700/50 dark:bg-[#1E1709]',
+    panelBorderClass: 'border-amber-400/90 dark:border-amber-700/60',
     chapterNumClass: 'bg-amber-600 text-white',
     ctaClass: 'bg-amber-400 text-slate-950 hover:bg-amber-300',
     formulaColor: 'text-amber-200',
@@ -214,7 +219,8 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     dotColor: 'bg-indigo-500',
     badgeColor: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300',
     activeTabClass: 'border-indigo-600 bg-indigo-600 text-white shadow-sm',
-    panelBorderClass: 'border-indigo-300/80 dark:border-indigo-700/60',
+    sectionBandClass: 'border-indigo-300/80 bg-[#ECEEFF] dark:border-indigo-700/50 dark:bg-[#0E1328]',
+    panelBorderClass: 'border-indigo-300/90 dark:border-indigo-700/60',
     chapterNumClass: 'bg-indigo-600 text-white',
     ctaClass: 'bg-indigo-500 text-white hover:bg-indigo-400',
     formulaColor: 'text-indigo-200',
@@ -237,7 +243,8 @@ const CURRICULUM_TRACKS: CurriculumTrack[] = [
     dotColor: 'bg-rose-500',
     badgeColor: 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300',
     activeTabClass: 'border-rose-600 bg-rose-600 text-white shadow-sm',
-    panelBorderClass: 'border-rose-300/80 dark:border-rose-700/60',
+    sectionBandClass: 'border-rose-300/80 bg-[#FEEBF0] dark:border-rose-700/50 dark:bg-[#220D14]',
+    panelBorderClass: 'border-rose-300/90 dark:border-rose-700/60',
     chapterNumClass: 'bg-rose-600 text-white',
     ctaClass: 'bg-rose-500 text-white hover:bg-rose-400',
     formulaColor: 'text-rose-200',
@@ -513,9 +520,14 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* VÙNG 2 (NỀN XANH BĂNG DỊU): LỘ TRÌNH 6 KHỐI LỚP ĐỔI MÀU ĐỘNG        */}
+      {/* VÙNG 2: LỘ TRÌNH 6 KHỐI LỚP ĐỔI MÀU ĐỘNG TOÀN KHỐI                  */}
       {/* ===================================================================== */}
-      <section className="space-y-5 rounded-[2rem] border border-teal-700/15 bg-[#EBF6F5] p-5 shadow-xs dark:border-teal-400/15 dark:bg-[#081B1E] sm:p-7 lg:p-8">
+      <section
+        className={cn(
+          'space-y-5 rounded-[2rem] border-2 p-5 shadow-sm transition-colors duration-300 sm:p-7 lg:p-8',
+          currentTrack.sectionBandClass
+        )}
+      >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-700/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-800 dark:bg-teal-400/15 dark:text-teal-300">
@@ -648,11 +660,11 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* VÙNG 3 (NỀN KEM ẤM): ASYMMETRIC BENTO 4 CÔNG CỤ CÓ DẢI MÀU RIÊNG    */}
+      {/* VÙNG 3 (NỀN KEM ẤM): ASYMMETRIC BENTO 4 CÔNG CỤ PHỦ MÀU RỰC RỠ      */}
       {/* ===================================================================== */}
-      <section className="space-y-5 rounded-[2rem] border border-amber-500/20 bg-[#FDF7EB] p-5 shadow-xs dark:border-amber-400/15 dark:bg-[#11161C] sm:p-7 lg:p-8">
+      <section className="space-y-5 rounded-[2rem] border-2 border-amber-400/40 bg-[#FBF2DE] p-5 shadow-sm dark:border-amber-500/25 dark:bg-[#14171D] sm:p-7 lg:p-8">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-2xs">
             Hệ sinh thái học tập 4 trong 1
           </span>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
@@ -661,8 +673,8 @@ export function HomeLanding({
         </div>
 
         <div className="grid gap-5 lg:grid-cols-12">
-          {/* Bento 1 (7 cols — Teal Top Bar): Phòng học Video 16:9 + Infographic Mini Mockup */}
-          <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-teal-200/80 border-t-4 border-t-teal-600 bg-white p-6 shadow-sm dark:border-teal-900/60 dark:border-t-teal-400 dark:bg-[#0B1B1F] lg:col-span-7">
+          {/* Bento 1 (7 cols — Vibrant Teal): Phòng học Video 16:9 + Infographic Mini Mockup */}
+          <div className="flex min-w-0 flex-col justify-between rounded-3xl border-2 border-teal-300/90 border-t-4 border-t-teal-600 bg-gradient-to-br from-teal-50 via-white to-cyan-50/80 p-6 shadow-sm dark:border-teal-800/80 dark:border-t-teal-400 dark:from-[#0A2528] dark:via-[#0B1B1F] dark:to-[#082026] lg:col-span-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-extrabold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
@@ -717,8 +729,8 @@ export function HomeLanding({
             </div>
           </div>
 
-          {/* Bento 2 (5 cols — Emerald Top Bar): Interactive 3D Flashcard Flip */}
-          <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-emerald-200/80 border-t-4 border-t-emerald-600 bg-white p-6 shadow-sm dark:border-emerald-900/60 dark:border-t-emerald-400 dark:bg-[#0B1B1F] lg:col-span-5">
+          {/* Bento 2 (5 cols — Vibrant Emerald): Interactive 3D Flashcard Flip */}
+          <div className="flex min-w-0 flex-col justify-between rounded-3xl border-2 border-emerald-300/90 border-t-4 border-t-emerald-600 bg-gradient-to-br from-emerald-50 via-white to-green-50/80 p-6 shadow-sm dark:border-emerald-800/80 dark:border-t-emerald-400 dark:from-[#08241C] dark:via-[#0B1B1F] dark:to-[#081F19] lg:col-span-5">
             <div className="space-y-1">
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
                 Ôn trí nhớ 4 chế độ
@@ -771,8 +783,8 @@ export function HomeLanding({
             </button>
           </div>
 
-          {/* Bento 3 (5 cols — Amber Top Bar): Đấu Trường 1.605 Câu & Bục Top 3 Mini */}
-          <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-amber-200/90 border-t-4 border-t-amber-500 bg-white p-6 shadow-sm dark:border-amber-900/60 dark:border-t-amber-400 dark:bg-[#0B1B1F] lg:col-span-5">
+          {/* Bento 3 (5 cols — Vibrant Amber): Đấu Trường 1.605 Câu & Bục Top 3 Mini */}
+          <div className="flex min-w-0 flex-col justify-between rounded-3xl border-2 border-amber-300/90 border-t-4 border-t-amber-500 bg-gradient-to-br from-amber-50 via-white to-orange-50/80 p-6 shadow-sm dark:border-amber-800/80 dark:border-t-amber-400 dark:from-[#231909] dark:via-[#14171C] dark:to-[#1E1409] lg:col-span-5">
             <div className="flex items-start justify-between gap-2">
               <div className="space-y-1">
                 <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
@@ -825,8 +837,8 @@ export function HomeLanding({
             </Button>
           </div>
 
-          {/* Bento 4 (7 cols — Sky/Indigo Top Bar): Diễn Đàn Ẩn Danh, 5 Biểu Cảm & Chat 1-1 */}
-          <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-sky-200/90 border-t-4 border-t-sky-600 bg-white p-6 shadow-sm dark:border-sky-900/60 dark:border-t-sky-400 dark:bg-[#0B1B1F] lg:col-span-7">
+          {/* Bento 4 (7 cols — Vibrant Sky/Indigo): Diễn Đàn Ẩn Danh, 5 Biểu Cảm & Chat 1-1 */}
+          <div className="flex min-w-0 flex-col justify-between rounded-3xl border-2 border-sky-300/90 border-t-4 border-t-indigo-600 bg-gradient-to-br from-sky-50 via-white to-indigo-50/80 p-6 shadow-sm dark:border-indigo-800/80 dark:border-t-indigo-400 dark:from-[#0C1C2E] dark:via-[#0D1824] dark:to-[#12172B] lg:col-span-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-extrabold text-sky-700 dark:bg-sky-950 dark:text-sky-300">

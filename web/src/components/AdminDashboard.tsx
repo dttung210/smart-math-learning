@@ -1204,22 +1204,22 @@ export function AdminDashboard() {
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
-        {/* LEFT APP SIDEBAR NAVIGATION */}
-        <aside className="app-surface rounded-3xl border border-teal-900/10 p-2.5 dark:border-teal-300/15 lg:sticky lg:top-20">
-          <div className="mb-2 hidden px-2.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 lg:block">
+        {/* LEFT APP SIDEBAR NAVIGATION — XANH ĐÊM SÂU 8 MÀU CHỨC NĂNG */}
+        <aside className="rounded-3xl border border-teal-800/70 bg-gradient-to-b from-[#072327] via-[#092C30] to-[#061A20] p-3 text-slate-100 shadow-lg lg:sticky lg:top-24">
+          <div className="mb-2.5 hidden px-2.5 pt-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-300/80 lg:block">
             Bảng điều khiển
           </div>
-          <nav className="grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-1" aria-label="Menu quản trị">
+          <nav className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-1" aria-label="Menu quản trị">
             {(
               [
-                { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length },
-                { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length },
-                { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2 },
-                { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
-                { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length },
-                { id: 'arena', label: 'Đấu trường XP', icon: Trophy },
-                { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup },
-                { id: 'system', label: 'Hệ thống', icon: ShieldCheck },
+                { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length, activeClass: 'bg-teal-400 text-slate-950 shadow-md' },
+                { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length, activeClass: 'bg-emerald-400 text-slate-950 shadow-md' },
+                { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2, activeClass: 'bg-amber-400 text-slate-950 shadow-md' },
+                { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0, activeClass: 'bg-sky-400 text-slate-950 shadow-md' },
+                { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length, activeClass: 'bg-indigo-500 text-white shadow-md' },
+                { id: 'arena', label: 'Đấu trường XP', icon: Trophy, activeClass: 'bg-orange-500 text-white shadow-md' },
+                { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup, activeClass: 'bg-rose-500 text-white shadow-md' },
+                { id: 'system', label: 'Hệ thống', icon: ShieldCheck, activeClass: 'bg-slate-600 text-white shadow-md' },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -1239,10 +1239,10 @@ export function AdminDashboard() {
                     }
                   }}
                   className={cn(
-                    'flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-all sm:text-sm',
+                    'flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition-all sm:text-sm',
                     isAct
-                      ? 'bg-teal-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-[#F4F7F6] hover:text-teal-700 dark:text-slate-300 dark:hover:bg-[#071314] dark:hover:text-teal-300'
+                      ? item.activeClass
+                      : 'text-teal-100/85 hover:bg-white/10 hover:text-white'
                   )}
                 >
                   <span className="flex items-center gap-2 truncate">
@@ -1252,12 +1252,12 @@ export function AdminDashboard() {
                   {'count' in item && (
                     <span
                       className={cn(
-                        'rounded-full px-2 py-0.5 text-[11px] tabular-nums',
+                        'rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums',
                         isAct
-                          ? 'bg-white/20 text-white'
+                          ? 'bg-black/15 text-current'
                           : isAlert
-                          ? 'bg-rose-500 font-bold text-white'
-                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                          ? 'bg-rose-500 text-white'
+                          : 'bg-white/12 text-teal-100'
                       )}
                     >
                       {item.count}
@@ -1274,8 +1274,8 @@ export function AdminDashboard() {
           {/* SECTION 1: HỌC LIỆU (CLEAN GRADE PILLS + FILTER + FULL-WIDTH VIDEO LIST) */}
           {activeSection === 'content' && (
             <div className="space-y-4">
-              {/* 1. GRADE PILL TABS: TẤT CẢ | TOÁN 6 | TOÁN 7 | TOÁN 8 | TOÁN 9 */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE7E5] bg-white p-3 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+              {/* 1. GRADE PILL TABS — VÙNG CHỌN LỚP XANH BĂNG */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-teal-200/90 bg-[#EBF7F6] p-3.5 shadow-sm dark:border-teal-800/60 dark:bg-[#081C1F]">
                 <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lọc theo khối lớp">
                   <button
                     type="button"
@@ -1614,7 +1614,7 @@ export function AdminDashboard() {
               )}
 
               {selectedTopicObj && (
-                <div className="space-y-3 rounded-2xl border-2 border-dashed border-teal-200 bg-teal-50/30 p-4 dark:border-teal-800 dark:bg-teal-950/20">
+                <div className="space-y-3 rounded-2xl border-2 border-dashed border-emerald-400/90 bg-[#E9F9F0] p-4 shadow-2xs dark:border-emerald-700/70 dark:bg-[#072017]">
                   <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                     Thêm video YouTube vào <b>{selectedTopicObj.title}</b> (không cần Google Drive):
                   </div>
@@ -1658,7 +1658,7 @@ export function AdminDashboard() {
               {selLesson && (() => {
                 const lessonInfs = (data.infographics || []).filter((inf) => inf.lesson_id === selLesson);
                 return (
-                  <Card className="border-amber-200/80 bg-amber-50/30 shadow-sm dark:border-amber-900/50 dark:bg-amber-950/15">
+                  <Card className="border-2 border-amber-300/90 border-t-4 border-t-amber-500 bg-[#FFF8E3] shadow-sm dark:border-amber-800/60 dark:border-t-amber-400 dark:bg-[#1C160A]">
                     <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2.5">
                       <CardTitle className="flex items-center gap-2 text-sm font-bold text-amber-950 dark:text-amber-200">
                         <ImageIcon className="h-4 w-4 text-amber-600" />

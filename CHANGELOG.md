@@ -1,5 +1,12 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v7.2 — Màu Sắc Rực Rỡ & Phân Vùng Rõ Ràng Toàn Diện 5 Khu Vực Web — 2026-12-18
+- **Trang chủ (`HomeLanding.tsx`)**: Vùng 2 đổi màu nền toàn vùng theo 6 khối lớp; 4 thẻ Bento ở Vùng 3 phủ nền pastel gradient rực rỡ theo từng tính năng.
+- **Học sinh (`StudentPortal.tsx`)**: Thanh lọc khóa học Xanh Lam, vùng Bình luận Xanh Lam dịu, khung bên phải đổi màu động giữa **Mục lục (Xanh Băng)** và **Infographic (Vàng Kem)**.
+- **Trò chơi (`GameView.tsx`)**: 3 tab 3 màu (`Teal / Amber / Violet`), tách rõ **Học kỳ I (Xanh Lam)** & **Học kỳ II (Tím Oải Hương)** và Bục Top 3 Vàng Kim.
+- **Diễn đàn (`ForumView.tsx`)**: Sidebar Tím Chàm, phân màu rõ thẻ bài **Giáo viên (Xanh Ngọc)**, **Ẩn danh (Tím Chàm)** và **Học sinh (Xanh Lam)**.
+- **Giáo viên (`AdminDashboard.tsx`)**: Menu trái Xanh Đêm Sâu 8 màu riêng theo từng mục quản trị, tách màu vùng Chọn lớp / Thêm YouTube / Infographic.
+
 ## v7.1 — Phân Vùng Rõ Rệt & Hệ Màu Nhận Diện Theo Khối Lớp (`/`) — 2026-12-18
 - **Thanh điều hướng 5 màu riêng (`App.tsx`)**: Mỗi tab đang mở mang màu chủ đạo riêng (**Trang chủ**: Xanh Ngọc, **Học sinh**: Xanh Lam, **Trò chơi**: Cam Vàng, **Diễn đàn**: Tím Chàm, **Giáo viên**: Xám Than).
 - **Phân vùng Trang chủ theo nhịp màu xen kẽ (`HomeLanding.tsx`)**: **Vùng 1** Hero Xanh Ngọc Sâu tương phản mạnh với hộp Thử giải nhanh nền trắng; **Vùng 2** Dải Xanh Băng Dịu (`#EBF6F5`) tự động đổi màu tab, viền khung, số chương và nút vào lớp theo đúng màu của từng khối lớp (`Toán 6–9`, `Nâng cao`, `Ôn vào 10`); **Vùng 3** Dải Kem Ấm (`#FDF7EB`) với 4 thẻ Bento mang dải màu đỉnh 4px riêng biệt; **Vùng 4** Xanh Đêm Sâu chốt thương hiệu **TOÁN THẦY TÙNG**.

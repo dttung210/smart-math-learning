@@ -397,19 +397,19 @@ export function ForumView({
 
   return (
     <div className="mx-auto grid max-w-6xl items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
-      {/* LEFT STICKY APP SIDEBAR (Desktop Sidebar / Mobile Filter Strip) */}
-      <aside className="space-y-4 lg:sticky lg:top-20">
-        <div className="app-surface rounded-3xl border border-teal-900/10 p-4 dark:border-teal-300/15">
+      {/* LEFT STICKY APP SIDEBAR — VÙNG LỌC TÍM CHÀM DỊU */}
+      <aside className="space-y-4 lg:sticky lg:top-24">
+        <div className="rounded-3xl border-2 border-indigo-200/90 bg-gradient-to-b from-[#EEF2FF] via-[#F4F6FF] to-white p-4 shadow-sm dark:border-indigo-800/60 dark:from-[#10172C] dark:via-[#0C1424] dark:to-[#0A131E]">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-600 text-white shadow-sm">
                 <Users className="h-5 w-5" />
               </div>
               <div>
                 <h1 className="text-sm font-extrabold text-slate-900 dark:text-white">
                   Diễn đàn Hỏi bài &amp; Giải đáp
                 </h1>
-                <span className="text-[11px] font-semibold text-teal-600 dark:text-teal-400">
+                <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
                   {posts.length} bài đang hoạt động
                 </span>
               </div>
@@ -417,7 +417,7 @@ export function ForumView({
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 w-8 rounded-xl p-0"
+              className="h-8 w-8 rounded-xl p-0 text-indigo-700 hover:bg-indigo-100 dark:text-indigo-300"
               onClick={() => loadForum()}
               title="Làm mới"
             >
@@ -425,12 +425,12 @@ export function ForumView({
             </Button>
           </div>
 
-          <div className="mt-3 flex items-start gap-2 rounded-2xl bg-amber-50/80 px-3 py-2 text-[11px] font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+          <div className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
             <span>Bài đăng &amp; ảnh tự động xóa sau 10 ngày để bảng tin luôn gọn nhẹ.</span>
           </div>
 
-          <div className="mt-4 hidden text-[11px] font-extrabold uppercase tracking-wider text-slate-400 lg:block">
+          <div className="mt-4 hidden text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 lg:block">
             Chủ đề thảo luận
           </div>
           <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
@@ -444,15 +444,15 @@ export function ForumView({
                   className={cn(
                     'flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all',
                     active
-                      ? 'bg-teal-600 text-white shadow-xs'
-                      : 'bg-slate-100/80 text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071617] dark:text-slate-300'
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'bg-white/90 text-slate-700 ring-1 ring-indigo-100 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-[#0A1424] dark:text-slate-300 dark:ring-indigo-900/50'
                   )}
                 >
                   <span>{g}</span>
                   <span
                     className={cn(
                       'rounded-full px-1.5 py-0.5 text-[10px] tabular-nums',
-                      active ? 'bg-white/20 text-white' : 'bg-white text-slate-500 dark:bg-slate-800'
+                      active ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
                     )}
                   >
                     {tagCounts[g] || 0}
@@ -466,8 +466,8 @@ export function ForumView({
 
       {/* RIGHT MAIN STUDY FEED */}
       <div className="min-w-0 space-y-4">
-        {/* Post Composer Card */}
-        <div className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:p-5 dark:border-teal-300/15">
+        {/* Post Composer Card — Viền đỉnh Chàm-Ngọc nổi bật */}
+        <div className="rounded-3xl border-2 border-indigo-200/80 border-t-4 border-t-indigo-600 bg-white p-4 shadow-sm dark:border-indigo-900/60 dark:border-t-indigo-400 dark:bg-[#0B1721] sm:p-5">
           <form onSubmit={handleCreatePost} className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
@@ -653,7 +653,14 @@ export function ForumView({
               return (
                 <article
                   key={p.id}
-                  className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:p-5 dark:border-teal-300/15"
+                  className={cn(
+                    'rounded-3xl border-2 p-4 shadow-sm sm:p-5',
+                    p.author_role === 'admin'
+                      ? 'border-teal-300 bg-gradient-to-br from-teal-50/90 via-white to-emerald-50/60 dark:border-teal-700 dark:from-[#082524] dark:via-[#0A191C] dark:to-[#071E1C]'
+                      : p.is_anonymous
+                        ? 'border-indigo-200/90 border-l-4 border-l-indigo-600 bg-gradient-to-r from-indigo-50/50 to-white dark:border-indigo-800/70 dark:from-[#10172B] dark:to-[#0A1520]'
+                        : 'border-sky-200/80 bg-white dark:border-teal-900/60 dark:bg-[#0A191D]'
+                  )}
                 >
                   {/* Author Header */}
                   <div className="flex items-start justify-between gap-2">

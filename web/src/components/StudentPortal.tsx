@@ -790,7 +790,7 @@ export function StudentPortal() {
             </div>
           )}
 
-          <div className="app-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-teal-900/10 p-3.5 dark:border-teal-300/15">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-sky-200/90 bg-gradient-to-r from-[#EBF5FF] via-white to-[#EBF6F5] p-3.5 shadow-xs dark:border-sky-800/60 dark:from-[#0A1D2B] dark:via-[#0A181F] dark:to-[#081D20]">
             <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
               {(
                 [
@@ -805,10 +805,10 @@ export function StudentPortal() {
                   type="button"
                   onClick={() => setCourseFilter(tab.id)}
                   className={cn(
-                    'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+                    'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all sm:text-sm',
                     courseFilter === tab.id
-                      ? 'bg-teal-600 text-white shadow-sm'
-                      : 'bg-[#F4F7F6] text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071314] dark:text-slate-300'
+                      ? 'bg-sky-600 text-white shadow-sm'
+                      : 'bg-white text-slate-700 ring-1 ring-sky-200/80 hover:bg-sky-50 hover:text-sky-700 dark:bg-[#0A1B26] dark:text-slate-200 dark:ring-sky-900/60'
                   )}
                 >
                   {tab.label}
@@ -872,7 +872,7 @@ export function StudentPortal() {
                   <Card
                     key={c.id}
                     onClick={() => openCourseClassroom(c.id)}
-                    className="app-surface group cursor-pointer overflow-hidden rounded-3xl border border-teal-900/10 transition-all duration-200 hover:-translate-y-1.5 hover:border-teal-400/60 hover:shadow-xl dark:border-teal-300/15"
+                    className="app-surface group cursor-pointer overflow-hidden rounded-3xl border-2 border-sky-200/80 shadow-sm transition-all duration-200 hover:-translate-y-1.5 hover:border-sky-400 hover:shadow-xl dark:border-sky-900/50 dark:hover:border-sky-500"
                   >
                     <div className={cn('relative aspect-video overflow-hidden bg-gradient-to-br p-4 text-white', theme.grad)}>
                       {isCustomImg ? (
@@ -1142,11 +1142,11 @@ export function StudentPortal() {
             )}
           </CardContent>
 
-          {/* Comments Section directly under the video info */}
+          {/* Comments Section directly under the video info — Vùng Bình Luận Xanh Lam Dịu */}
           {currentVideo && (
-            <div className="border-t border-[#DCE7E5] p-4 dark:border-[#163838] sm:p-5">
-              <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-                <MessageSquare className="h-4 w-4 text-teal-600" />
+            <div className="border-t-2 border-sky-200/80 bg-[#F2F8FF]/75 p-4 dark:border-sky-900/60 dark:bg-[#081622] sm:p-5">
+              <div className="mb-3 flex items-center gap-2 text-sm font-extrabold text-sky-900 dark:text-sky-200">
+                <MessageSquare className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                 Bình luận của lớp ({comments.length})
               </div>
               <form onSubmit={handleSendComment} className="mb-4 flex gap-2">
@@ -1201,7 +1201,14 @@ export function StudentPortal() {
           )}
         </Card>
 
-        <Card className="app-surface rounded-3xl border border-teal-900/10 dark:border-teal-300/15 lg:sticky lg:top-20">
+        <Card
+          className={cn(
+            'rounded-3xl border-2 border-t-4 shadow-sm transition-colors lg:sticky lg:top-24',
+            rightTab === 'infographic'
+              ? 'border-amber-300/90 border-t-amber-500 bg-[#FFF9E8] dark:border-amber-800/70 dark:border-t-amber-400 dark:bg-[#1B160B]'
+              : 'border-teal-300/80 border-t-teal-600 bg-[#EBF7F6] dark:border-teal-800/70 dark:border-t-teal-400 dark:bg-[#081C1E]'
+          )}
+        >
           {(() => {
             const lessonInfs = currentVideo
               ? infographics.filter((inf) => inf.lesson_id === currentVideo.lesson_id)
@@ -1213,15 +1220,15 @@ export function StudentPortal() {
             return (
               <>
                 <CardHeader className="pb-3">
-                  <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F4F7F6] p-1 ring-1 ring-[#DCE7E5] dark:bg-[#071314] dark:ring-[#163838]">
+                  <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-white/90 p-1 ring-1 ring-slate-200/80 dark:bg-[#061315] dark:ring-teal-900/60">
                     <button
                       type="button"
                       onClick={() => setRightTab('catalog')}
                       className={cn(
-                        'rounded-lg px-2.5 py-2 text-xs font-semibold transition-all',
+                        'rounded-xl px-2.5 py-2 text-xs font-extrabold transition-all',
                         rightTab === 'catalog'
-                          ? 'bg-white text-teal-800 shadow-xs dark:bg-[#0B2223] dark:text-teal-200'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
+                          ? 'bg-teal-600 text-white shadow-sm'
+                          : 'text-slate-600 hover:text-teal-700 dark:text-slate-400'
                       )}
                     >
                       Danh mục bài giảng
@@ -1230,16 +1237,23 @@ export function StudentPortal() {
                       type="button"
                       onClick={() => setRightTab('infographic')}
                       className={cn(
-                        'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all',
+                        'inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition-all',
                         rightTab === 'infographic'
-                          ? 'bg-white text-amber-700 shadow-xs dark:bg-[#0B2223] dark:text-amber-300'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
+                          ? 'bg-amber-500 text-white shadow-sm'
+                          : 'text-slate-600 hover:text-amber-700 dark:text-slate-400'
                       )}
                     >
                       <ImageIcon className="h-3.5 w-3.5" />
                       <span>Infographic</span>
                       {lessonInfs.length > 0 && (
-                        <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                        <span
+                          className={cn(
+                            'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold',
+                            rightTab === 'infographic'
+                              ? 'bg-white/25 text-white'
+                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'
+                          )}
+                        >
                           {lessonInfs.length}
                         </span>
                       )}
