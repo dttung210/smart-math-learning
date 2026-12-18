@@ -133,6 +133,11 @@ async function main() {
     assert(homeVisualAudit.flColor && homeVisualAudit.flColor !== 'rgba(0, 0, 0, 0)' && homeVisualAudit.flColor !== 'transparent', `KaTeX frac-line invisible: ${homeVisualAudit.flColor}`);
     assert(homeVisualAudit.sqrtW > 4 && homeVisualAudit.sqrtH > 4, `KaTeX sqrt SVG collapsed: ${JSON.stringify(homeVisualAudit)}`);
 
+    // Verify Homepage Interactive Mini-Challenge & 3D Flashcard Flip
+    await page.click('button:has-text("A"):has-text("1")');
+    await page.waitForSelector('text=Chính xác! Rất vững kiến thức.');
+    await page.click('button[aria-label="Chạm để lật thử thẻ lý thuyết"]');
+
     await page.click('button:has-text("Đăng nhập Học sinh")');
     await page.fill('#stCode', 'HS001');
     await page.fill('#stSecret', 'WRONG-SECRET');

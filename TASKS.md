@@ -49,3 +49,11 @@ Cập nhật lần cuối: 2026-12-18
   - Sửa triệt để lỗi KaTeX bị mất dấu căn `\sqrt` và gạch phân số `\frac` (do `bg-clip-text text-transparent` làm `border-bottom` & SVG trong suốt).
   - Tái cấu trúc toàn diện `web/src/components/HomeLanding.tsx` theo bố cục 3 tầng: Hero tập trung cho học sinh + Sổ tay Công thức KaTeX tương tác (`Toán 6–9`, `Vào 10`), Bản đồ 6 khối lớp phân màu rõ rệt kèm công thức tiêu biểu, và Khung 4 không gian học tập + Hướng dẫn vào lớp 3 bước.
   - Bổ sung kiểm tra `homeVisualAuditOk` (xác thực `naturalWidth > 0`, màu nét phân số và kích thước SVG căn thức KaTeX) vào `e2e-cloudflare-fullstack.mjs`; chạy `npm run check` (`5/5` unit test + `vite build` `5.23s`), E2E (`ok: true`, `mobileNoOverflow: true`), kiểm chứng thực tế trên `https://toan.thaytung.workers.dev/` (Version ID `aeeaed25-f065-4647-9975-525ca555bb71`).
+- [x] Big Update 2026-12-18 (**Brilliant Math Studio v7.0 — Tái cấu trúc mạnh mẽ toàn bộ Trang chủ & Hệ thiết kế**):
+  - Nâng cấp `web/src/index.css` & `web/src/App.tsx`: nền sáng ngà biên tập (`#FAFAF7` / Dark `#060D10`), hệ lưới tọa độ `.studio-grid-light`, tiện ích lật thẻ 3D (`preserve-3d` / `rotate-y-180`) và **Floating App Shell** (thanh header nổi dạng viên thuốc kèm nút `Vào học` nhanh trên desktop & Floating Bottom Dock bo tròn trên mobile).
+  - Xây dựng mới hoàn toàn `web/src/components/HomeLanding.tsx` theo 4 tầng tương tác thật:
+    1. **Open Editorial Hero + Widget "Thử giải nhanh ngay tại đây"** (chọn Toán 6–9, bấm đáp án KaTeX kiểm tra tức thì + lời giải ngay tại Trang chủ).
+    2. **Trình xem Lộ trình 6 khối lớp tương tác** (Toán 6–9 KNTT, Nâng cao 6–9, Ôn thi vào 10) với dòng thời gian các Chương và bảng công thức KaTeX chuẩn nét.
+    3. **Asymmetric Bento Showcase (7/5 + 5/7)** có 4 mô phỏng giao diện thật: Video 16:9 + Infographic song song, Thẻ lật 3D tương tác tại chỗ, Bục Top 3 Đấu trường XP và Bài đăng Diễn đàn ẩn danh kèm 5 biểu cảm.
+    4. **Khối Thương hiệu TOÁN THẦY TÙNG** & hướng dẫn 3 bước vào lớp.
+  - Kiểm thử `npm run check` (`5/5` unit test + `vite build` `4.80s`), Playwright E2E (`e2e-cloudflare-fullstack.mjs` -> `ok: true`, `homeVisualAuditOk: true`, `forumUpgradeTested: true`, `mobileNoOverflow: true`) và xác thực live trên `https://toan.thaytung.workers.dev/` (Version ID `6552447c-babc-4bda-86e8-5c1d26e5b6f6`, `0` lỗi console/network).

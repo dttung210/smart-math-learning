@@ -1,5 +1,12 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v7.0 — Big Update: Brilliant Math Studio (Tái Cấu Trúc Toàn Bộ Trang Chủ & Floating Shell) — 2026-12-18
+- **Floating App Shell (`App.tsx`, `index.css`)**: Chuyển sang nền sáng ngà biên tập (`#FAFAF7` / Dark `#060D10`), thanh đầu trang nổi dạng viên thuốc (**Floating Pill Header**) có nút `Vào học` nhanh trên máy tính và **Floating Bottom Dock** bo tròn trên điện thoại.
+- **Tầng 1 — Open Editorial Hero + Thử Giải 1 Câu Toán Nhanh**: Bỏ khung hộp kín cũ, bổ sung nền lưới tọa độ parabol nhẹ cùng **Widget Thử giải nhanh tương tác trực tiếp** theo từng khối Toán 6–9 kèm chấm đáp án và giải thích KaTeX tức thì.
+- **Tầng 2 — Trình Xem Lộ Trình 6 Khối Lớp Tương Tác**: Chọn bất kỳ khối lớp nào (`Toán 6–9`, `Nâng cao 6–9`, `Ôn thi vào 10`) để xem ngay cấu trúc các chương trọng tâm và bảng công thức KaTeX lớn sắc nét.
+- **Tầng 3 — Asymmetric Bento Showcase Có Minh Họa Trực Quan**: 4 thẻ bất đối xứng mô phỏng giao diện thật gồm Phòng học Video + Infographic song song, **Thẻ lật Lý thuyết 3D xoay thật khi chạm**, Bục Top 3 Đấu trường XP và Bài đăng Diễn đàn ẩn danh có 5 biểu cảm.
+- **Tầng 4 — Khối Thương Hiệu TOÁN THẦY TÙNG**: Huy hiệu `512x512` nổi bật, triết lý giảng dạy, lộ trình vào lớp 3 bước và lối vào riêng cho Giáo viên.
+
 ## v6.4 — Sửa Lỗi Logo / KaTeX & Tái Cấu Trúc Toàn Bộ Trang Chủ (`/`) — 2026-12-18
 - **Khắc phục triệt để lỗi hiển thị KaTeX**: Loại bỏ `bg-clip-text text-transparent` khỏi khối hiển thị công thức giúp nét gạch phân số (`\frac`) và dấu căn bậc hai (`\sqrt`) luôn hiển thị sắc nét tuyệt đối trên mọi khối lớp.
 - **Khắc phục triệt để lỗi logo góc trái header**: Chuẩn hóa `brand-logo.jpg` (`512x512` cắt cân đối hình tròn TOÁN THẦY TÙNG), nhúng qua Vite asset hash chống kẹt cache cũ và bổ sung SVG fallback tự động nếu mất kết nối ảnh.

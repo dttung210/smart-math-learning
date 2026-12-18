@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { BookOpen, Gamepad2, Home, Moon, Settings, Sun, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, Gamepad2, Home, Moon, Settings, Sun, Users } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { cn } from '@/lib/utils';
@@ -111,9 +111,9 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col text-slate-900 transition-colors dark:text-slate-100">
-      {/* Unified App Shell Header (Desktop full bar; Mobile compact brand + theme toggle) */}
-      <header className="app-glass sticky top-0 z-40 border-b border-teal-900/10 shadow-[0_4px_24px_-12px_rgba(13,148,136,0.18)] dark:border-teal-300/10">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      {/* Floating App Shell Header v7.0 */}
+      <header className="sticky top-0 z-40 px-3 pt-2.5 sm:px-5 sm:pt-3">
+        <div className="app-glass mx-auto flex max-w-[1380px] items-center justify-between gap-3 rounded-2xl border border-slate-900/10 px-3.5 py-2 shadow-[0_12px_36px_-18px_rgba(15,23,42,0.18)] dark:border-teal-300/15 sm:rounded-3xl sm:px-5 sm:py-2.5">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -121,7 +121,7 @@ export default function App() {
           >
             <div className="relative shrink-0">
               {logoFailed ? (
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-emerald-600 text-xs font-extrabold tracking-tight text-white shadow-md ring-2 ring-teal-500/35">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-emerald-600 text-xs font-extrabold tracking-tight text-white shadow-sm ring-2 ring-teal-500/30">
                   TT
                 </div>
               ) : (
@@ -129,13 +129,13 @@ export default function App() {
                   src={brandLogoUrl}
                   alt="Toán Thầy Tùng"
                   onError={() => setLogoFailed(true)}
-                  className="h-11 w-11 rounded-full bg-[#FCF9EC] object-cover shadow-md ring-2 ring-teal-500/35 transition-transform duration-200 group-hover:scale-105"
+                  className="h-10 w-10 rounded-full bg-[#FCF9EC] object-cover shadow-sm ring-2 ring-teal-600/25 transition-transform duration-200 group-hover:scale-105"
                 />
               )}
             </div>
             <div className="min-w-0">
               <strong className="block truncate text-sm font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-base">
-                TOÁN <span className="text-teal-600 dark:text-teal-400">THẦY TÙNG</span>
+                TOÁN <span className="text-teal-700 dark:text-teal-400">THẦY TÙNG</span>
               </strong>
               <small className="block truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Học Toán THCS &amp; Ôn thi vào 10
@@ -143,53 +143,62 @@ export default function App() {
             </div>
           </button>
 
-          <div className="flex items-center gap-2.5">
-            {/* Single Adaptive Navigation: Desktop Glass Segmented Rail <-> Mobile Fixed Bottom Dock */}
-            <nav
-              aria-label="Điều hướng chính"
-              className="app-glass fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-teal-900/10 px-1.5 py-1.5 shadow-[0_-6px_28px_-10px_rgba(15,23,42,0.18)] dark:border-teal-300/10 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-teal-900/10 md:bg-slate-100/75 md:p-1 md:shadow-none dark:md:border-teal-400/15 dark:md:bg-[#071819]/90"
-            >
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const isActive = view === item.id;
-                const activeBg =
-                  item.id === 'game'
-                    ? 'bg-gradient-to-r from-amber-500 to-teal-600'
-                    : item.id === 'admin'
-                      ? 'bg-slate-900 dark:bg-teal-600'
-                      : 'bg-teal-600';
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigate(item.id)}
-                    className={cn(
-                      'relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-bold transition-colors md:flex-row md:gap-1.5 md:px-3.5 md:py-2 md:text-xs lg:text-sm',
-                      isActive
-                        ? 'text-white md:text-white'
-                        : 'text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300'
-                    )}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="appNavPill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className={cn('absolute inset-0 -z-10 rounded-xl shadow-sm', activeBg)}
-                      />
-                    )}
-                    <Icon className="h-4 w-4 shrink-0 md:h-4 md:w-4" />
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
+          {/* Adaptive Navigation: Desktop Centered Pill Rail <-> Mobile Floating Bottom Dock */}
+          <nav
+            aria-label="Điều hướng chính"
+            className="app-glass fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-2xl border border-slate-900/10 p-1.5 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.28)] dark:border-teal-300/15 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-slate-200/80 md:bg-slate-100/80 md:p-1 md:shadow-none dark:md:border-teal-400/15 dark:md:bg-[#071619]/90"
+          >
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = view === item.id;
+              const activeBg =
+                item.id === 'game'
+                  ? 'bg-gradient-to-r from-amber-500 to-teal-600'
+                  : item.id === 'admin'
+                    ? 'bg-slate-900 dark:bg-teal-600'
+                    : 'bg-teal-700 dark:bg-teal-600';
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigate(item.id)}
+                  className={cn(
+                    'relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-bold transition-colors md:flex-row md:gap-1.5 md:px-3.5 md:py-2 md:text-xs lg:text-[13px]',
+                    isActive
+                      ? 'text-white'
+                      : 'text-slate-600 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300'
+                  )}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="appNavPill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className={cn('absolute inset-0 -z-10 rounded-xl shadow-xs', activeBg)}
+                    />
+                  )}
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
 
+          <div className="flex shrink-0 items-center gap-2">
+            {view === 'home' && (
+              <button
+                type="button"
+                onClick={() => navigate('student')}
+                className="hidden items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-teal-800 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400 lg:inline-flex"
+              >
+                Vào học <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
             <button
               type="button"
               onClick={toggleDarkMode}
               aria-label={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ ban đêm'}
               title={darkMode ? 'Chế độ sáng' : 'Chế độ ban đêm dịu mắt'}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-teal-900/10 bg-white/80 text-slate-600 shadow-xs transition-all hover:scale-105 hover:border-teal-400 hover:text-teal-700 dark:border-teal-300/15 dark:bg-[#0B2223] dark:text-amber-300 dark:hover:border-teal-500"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-white/90 text-slate-600 shadow-xs transition-all hover:scale-105 hover:border-teal-400 hover:text-teal-700 dark:border-teal-300/15 dark:bg-[#0D2226] dark:text-amber-300 dark:hover:border-teal-500"
             >
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -197,7 +206,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-24 pt-4 sm:px-6 sm:pt-6 md:pb-8">
+      <main className="mx-auto w-full max-w-[1380px] flex-1 px-3 pb-28 pt-5 sm:px-5 sm:pt-7 md:pb-12">
         {view === 'home' && (
           <HomeLanding
             onGoStudent={() => navigate('student')}
