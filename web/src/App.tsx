@@ -5,16 +5,33 @@ import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { cn } from '@/lib/utils';
 
-const StudentPortal = lazy(() =>
+function lazyWithRetry<T extends React.ComponentType<any>>(importer: () => Promise<{ default: T }>) {
+  return lazy(async () => {
+    try {
+      const mod = await importer();
+      sessionStorage.removeItem('sml_chunk_reloaded');
+      return mod;
+    } catch (err) {
+      if (!sessionStorage.getItem('sml_chunk_reloaded')) {
+        sessionStorage.setItem('sml_chunk_reloaded', '1');
+        window.location.reload();
+        return new Promise<{ default: T }>(() => {});
+      }
+      throw err;
+    }
+  });
+}
+
+const StudentPortal = lazyWithRetry(() =>
   import('@/components/StudentPortal').then((m) => ({ default: m.StudentPortal }))
 );
-const AdminDashboard = lazy(() =>
+const AdminDashboard = lazyWithRetry(() =>
   import('@/components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
 );
-const ForumView = lazy(() =>
+const ForumView = lazyWithRetry(() =>
   import('@/components/ForumView').then((m) => ({ default: m.ForumView }))
 );
-const GameView = lazy(() =>
+const GameView = lazyWithRetry(() =>
   import('@/components/GameView').then((m) => ({ default: m.GameView }))
 );
 
