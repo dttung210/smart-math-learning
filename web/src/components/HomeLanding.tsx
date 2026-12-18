@@ -1,317 +1,337 @@
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
   Award,
   BookOpen,
-  CheckCircle2,
+  Gamepad2,
   GraduationCap,
   Image as ImageIcon,
-  KeyRound,
   Layers,
   MessageCircleQuestion,
-  PlayCircle,
   Sparkles,
   Target,
+  Users,
   Video,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { MathFormula } from '@/components/MathText';
+import { cn } from '@/lib/utils';
 
-const ROADMAP_STEPS = [
+const EXPLORER_GRADES = [
   {
-    step: '01',
-    icon: KeyRound,
-    title: 'Đăng nhập nhanh',
-    desc: 'Dùng Mã học sinh (HS001...) và Mật khẩu do giáo viên cấp, không cần Gmail.',
+    id: '6',
+    label: 'Toán 6',
+    badge: 'KNTT • Nền tảng THCS',
+    title: 'Số tự nhiên, Phân số & Hình học phẳng',
+    formula: '\\text{ƯCLN}(a,b) \\cdot \\text{BCNN}(a,b) = a \\cdot b',
+    accent: 'from-sky-400 to-teal-300',
   },
   {
-    step: '02',
-    icon: Layers,
-    title: 'Chọn đúng lộ trình',
-    desc: 'Chọn Khối lớp → Chương → Bài học → Chủ đề kiến thức cần ôn tập.',
-  },
-  {
-    step: '03',
-    icon: PlayCircle,
-    title: 'Xem Video + Infographic',
-    desc: 'Vừa xem video 16:9 sắc nét, vừa đối chiếu Infographic tóm tắt song song ngay bên cạnh.',
-  },
-  {
-    step: '04',
-    icon: CheckCircle2,
-    title: 'Hỏi bài 1–1 cùng Thầy',
-    desc: 'Chụp ảnh bài tập gửi qua bong bóng chat riêng tư, thầy phản hồi trực tiếp.',
-  },
-];
-
-const PROGRAM_TRACKS = [
-  {
-    badge: 'Chuẩn SGK • KNTT',
-    title: 'Toán THCS Lớp 6 – 7 – 8 – 9',
-    desc: 'Đầy đủ hệ thống chương, bài học theo sách Kết nối tri thức kèm hơn 160 Infographic tóm tắt trực quan.',
+    id: '7',
+    label: 'Toán 7',
+    badge: 'KNTT • Tỉ lệ & Tam giác',
+    title: 'Tỉ lệ thức, Đại lượng tỉ lệ & Tam giác bằng nhau',
     formula: '\\frac{a}{b} = \\frac{c}{d} \\Rightarrow ad = bc',
-    icon: BookOpen,
-    gradient: 'from-teal-600 to-emerald-600',
-    ring: 'hover:border-teal-300 dark:hover:border-teal-700',
+    accent: 'from-teal-300 to-emerald-300',
   },
   {
-    badge: 'Chuyên sâu • Bồi dưỡng',
-    title: 'Toán Nâng cao 6 – 7 – 8 – 9',
-    desc: 'Hệ thống chuyên đề nâng cao chọn lọc, phát triển tư duy giải toán khó và luyện thi học sinh giỏi.',
-    formula: 'a^2 + b^2 \\ge 2ab',
-    icon: Award,
-    gradient: 'from-amber-500 to-orange-600',
-    ring: 'hover:border-amber-300 dark:hover:border-amber-700',
+    id: '8',
+    label: 'Toán 8',
+    badge: 'KNTT • Hằng đẳng thức',
+    title: '7 Hằng đẳng thức, Phân thức & Tam giác đồng dạng',
+    formula: '(A + B)^2 = A^2 + 2AB + B^2',
+    accent: 'from-emerald-300 to-cyan-300',
   },
   {
-    badge: 'Mục tiêu lớp 10',
-    title: 'Lớp Ôn thi vào 10',
-    desc: 'Tổng ôn trọng tâm theo chuyên đề thi tuyển sinh vào lớp 10 THPT, cô đọng phương pháp giải nhanh.',
+    id: '9',
+    label: 'Toán 9',
+    badge: 'KNTT • Căn thức & Viète',
+    title: 'Căn bậc hai, Phương trình bậc hai & Đường tròn',
     formula: 'x_{1,2} = \\frac{-b \\pm \\sqrt{\\Delta}}{2a}',
-    icon: Target,
-    gradient: 'from-rose-600 to-pink-600',
-    ring: 'hover:border-rose-300 dark:hover:border-rose-700',
+    accent: 'from-amber-300 to-yellow-200',
+  },
+  {
+    id: '10',
+    label: 'Vào 10',
+    badge: 'Chuyên đề Tuyển sinh',
+    title: 'Kiến thức nền vào 10 & Tổng ôn luyện đề thi',
+    formula: 'a^2 + b^2 \\ge 2ab',
+    accent: 'from-purple-300 to-pink-300',
   },
 ];
 
 export function HomeLanding({
   onGoStudent,
   onGoAdmin,
+  onGoGame,
+  onGoForum,
 }: {
   onGoStudent: () => void;
   onGoAdmin: () => void;
+  onGoGame?: () => void;
+  onGoForum?: () => void;
 }) {
-  return (
-    <div className="space-y-8">
-      <motion.section
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="relative overflow-hidden rounded-3xl bg-teal-950 bg-gradient-to-br from-[#06292B] via-[#0B4A4A] to-[#0F172A] p-7 text-white shadow-xl shadow-teal-950/15 sm:p-11"
-      >
-        <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-teal-400/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-amber-400/15 blur-3xl"
-        />
+  const [activeGradeId, setActiveGradeId] = useState('9');
+  const activeExplorer = EXPLORER_GRADES.find((g) => g.id === activeGradeId) || EXPLORER_GRADES[3];
 
-        <div className="relative grid items-center gap-8 md:grid-cols-[1.45fr_1fr]">
-          <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/15 px-3.5 py-1 text-xs font-semibold text-teal-200">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" /> HỆ THỐNG HỌC TOÁN THÔNG MINH
+  const appModules = [
+    {
+      title: 'Phòng Học Video + Infographic',
+      desc: 'Xem video 16:9 song song Infographic tóm tắt, phóng to thu nhỏ & lưu tiến độ.',
+      icon: Video,
+      chip: 'Học tập 2 trong 1',
+      iconBg: 'bg-teal-500/15 text-teal-600 dark:text-teal-300',
+      onClick: onGoStudent,
+    },
+    {
+      title: 'Lật thẻ & Nối ô Lý thuyết',
+      desc: 'Ghi nhớ nhanh công thức từng chương SGK với 4 chế độ chơi tính thời gian.',
+      icon: Layers,
+      chip: 'Ôn trí nhớ',
+      iconBg: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+      onClick: onGoStudent,
+    },
+    {
+      title: 'Đấu trường Trò chơi VioEdu',
+      desc: '1.605 câu hỏi Toán 6–9 chọn lọc, tích lũy XP, Sao ⭐, Kim cương & Leo bảng vàng.',
+      icon: Gamepad2,
+      chip: '1.605 câu chuẩn',
+      iconBg: 'bg-amber-500/15 text-amber-600 dark:text-amber-300',
+      onClick: onGoGame || onGoStudent,
+    },
+    {
+      title: 'Diễn đàn & Hỏi đáp 1–1',
+      desc: 'Chụp ảnh bài tập gửi qua chat 1–1 riêng hoặc thảo luận chung cùng cả lớp.',
+      icon: Users,
+      chip: 'Hỗ trợ có ảnh',
+      iconBg: 'bg-sky-500/15 text-sky-600 dark:text-sky-300',
+      onClick: onGoForum || onGoStudent,
+    },
+  ];
+
+  return (
+    <div className="space-y-5">
+      {/* BENTO TOP LAUNCHPAD (Fits cleanly in 1 Desktop screen!) */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        {/* Main Hero Bento Tile (7 cols) */}
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#05292B] via-[#0A4A4B] to-[#0D1E26] p-6 text-white shadow-xl shadow-teal-950/15 sm:p-8 lg:col-span-7"
+        >
+          <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl"
+          />
+
+          <div className="relative space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full border border-teal-300/25 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-wide text-teal-100 backdrop-blur-sm">
+              <Sparkles className="h-3.5 w-3.5 text-amber-300" /> HỆ THỐNG HỌC TOÁN THÔNG MINH • TOÁN THẦY TÙNG
             </div>
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem]">
+
+            <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl">
               Học Toán bài bản.
               <br />
-              <span className="bg-gradient-to-r from-teal-300 to-emerald-200 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-teal-300 via-emerald-200 to-cyan-200 bg-clip-text text-transparent">
                 Hiểu sâu từng chủ đề.
               </span>
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-teal-100/90 sm:text-base">
-              Thư viện video lý thuyết kết hợp Infographic tóm tắt trực quan và bong bóng chat hỏi bài 1–1 do giáo viên
-              trực tiếp biên soạn, học mượt mà trên cả máy tính lẫn điện thoại.
+
+            <p className="max-w-xl text-sm leading-relaxed text-teal-100/85">
+              Không gian học tập tập trung kết hợp Video 16:9, Infographic trực quan, Kho Trò chơi VioEdu 1.605 câu
+              hỏi và Hỏi đáp có ảnh cùng giáo viên.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-teal-100/90">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 backdrop-blur-xs">
-                <Video className="h-3.5 w-3.5 text-teal-300" /> Video 16:9 sắc nét
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 backdrop-blur-xs">
-                <ImageIcon className="h-3.5 w-3.5 text-amber-300" /> Infographic song song
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 backdrop-blur-xs">
-                <MessageCircleQuestion className="h-3.5 w-3.5 text-emerald-300" /> Hỏi đáp 1–1 có ảnh
-              </span>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button
-                size="lg"
-                className="rounded-xl bg-white font-bold text-teal-950 shadow-lg shadow-black/15 hover:bg-teal-50"
-                onClick={onGoStudent}
-              >
-                Đăng nhập Học sinh <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="rounded-xl border-teal-300/40 bg-teal-950/40 text-white hover:bg-white/15 hover:text-white"
-                onClick={onGoAdmin}
-              >
-                <GraduationCap className="mr-2 h-4 w-4" /> Khu vực Giáo viên
-              </Button>
+
+            {/* Quick Grade Jump Chips */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              {[
+                { label: 'Toán 6', icon: BookOpen },
+                { label: 'Toán 7', icon: BookOpen },
+                { label: 'Toán 8', icon: BookOpen },
+                { label: 'Toán 9', icon: BookOpen },
+                { label: 'Nâng cao 6–9', icon: Award },
+                { label: 'Ôn thi vào 10', icon: Target },
+              ].map((chip) => {
+                const Icon = chip.icon;
+                return (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={onGoStudent}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-teal-50 transition hover:bg-white/20"
+                  >
+                    <Icon className="h-3 w-3 text-teal-300" />
+                    {chip.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/15 bg-white/10 p-6 text-center shadow-xl backdrop-blur-md">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200">
-              Kiến thức trọng tâm
-            </div>
-            <div className="mt-5 text-2xl font-semibold text-white sm:text-3xl">
-              <MathFormula tex="\sqrt{a^2} = |a|" />
-            </div>
-            <div className="mt-3 text-lg text-teal-100">
-              <MathFormula tex="\Delta = b^2 - 4ac" />
-            </div>
-            <div className="mt-3 text-base text-teal-200/95">
-              <MathFormula tex="x_{1,2} = \frac{-b \pm \sqrt{\Delta}}{2a}" />
-            </div>
-            <div className="mt-5 border-t border-white/15 pt-3 text-xs text-teal-100/90">
-              Xem video bài giảng song song Infographic tóm tắt công thức
-            </div>
+          <div className="relative mt-6 flex flex-wrap items-center gap-2.5">
+            <Button
+              size="lg"
+              className="rounded-2xl bg-white font-extrabold text-teal-950 shadow-lg shadow-black/15 transition hover:scale-[1.02] hover:bg-teal-50"
+              onClick={onGoStudent}
+            >
+              Đăng nhập Học sinh <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="rounded-2xl border-amber-300/40 bg-amber-400/15 font-bold text-amber-100 backdrop-blur-sm hover:bg-amber-400/25 hover:text-white"
+              onClick={onGoGame || onGoStudent}
+            >
+              <Gamepad2 className="mr-2 h-4 w-4 text-amber-300" /> Đấu trường Trò chơi
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="rounded-2xl border-teal-300/30 bg-white/5 font-semibold text-white hover:bg-white/15 hover:text-white"
+              onClick={onGoAdmin}
+            >
+              <GraduationCap className="mr-2 h-4 w-4" /> Khu vực Giáo viên
+            </Button>
           </div>
-        </div>
-      </motion.section>
+        </motion.section>
 
-      {/* Curriculum Showcase */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-              Chương trình học
-            </span>
-            <h2 className="mt-0.5 text-xl font-bold text-slate-900 dark:text-slate-100">
-              Hệ thống khóa học phân tầng rõ ràng
-            </h2>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="border-teal-200 text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950"
-            onClick={onGoStudent}
-          >
-            Vào lớp học của em <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-          </Button>
-        </div>
+        {/* Right Interactive Formula Explorer + Snapshot Bento Card (5 cols) */}
+        <motion.aside
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.06 }}
+          className="app-surface flex flex-col justify-between rounded-3xl border border-teal-900/10 p-5 dark:border-teal-300/15 lg:col-span-5"
+        >
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+                <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Khám phá công thức trọng tâm
+              </span>
+              <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                Không cần Gmail
+              </span>
+            </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          {PROGRAM_TRACKS.map((track) => {
-            const Icon = track.icon;
-            return (
-              <Card
-                key={track.title}
-                onClick={onGoStudent}
-                className={`group cursor-pointer overflow-hidden border-[#D9E7E4] bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg dark:border-[#173B3B] dark:bg-[#0B2223] ${track.ring}`}
-              >
-                <div className={`relative bg-gradient-to-br ${track.gradient} p-4 text-white`}>
-                  <div className="math-grid-bg pointer-events-none absolute inset-0 opacity-60" />
-                  <div className="relative flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs">
-                      {track.badge}
-                    </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                  </div>
-                  <div className="relative mt-4 text-center text-base font-medium text-white/95">
-                    <MathFormula tex={track.formula} />
-                  </div>
+            {/* Interactive Grade Pill Switcher */}
+            <div className="grid grid-cols-5 gap-1 rounded-2xl bg-slate-100/90 p-1 dark:bg-[#061314]">
+              {EXPLORER_GRADES.map((g) => {
+                const isAct = g.id === activeGradeId;
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setActiveGradeId(g.id)}
+                    className={cn(
+                      'rounded-xl py-1.5 text-[11px] font-extrabold transition',
+                      isAct
+                        ? 'bg-teal-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300'
+                    )}
+                  >
+                    {g.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Interactive KaTeX Display Stage */}
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#072B2D] to-[#0D1E26] p-5 text-center text-white shadow-inner">
+              <div className="math-grid-bg pointer-events-none absolute inset-0 opacity-60" />
+              <div className="relative">
+                <span className="inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-200">
+                  {activeExplorer.badge}
+                </span>
+                <div className={cn('mt-4 bg-gradient-to-r bg-clip-text py-1 text-xl font-bold text-transparent sm:text-2xl', activeExplorer.accent)}>
+                  <MathFormula tex={activeExplorer.formula} />
                 </div>
-                <CardContent className="p-4">
-                  <h3 className="font-bold text-slate-900 transition-colors group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
-                    {track.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                    {track.desc}
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Key Highlights */}
-      <section className="grid gap-4 sm:grid-cols-3">
-        <Card className="border-[#D9E7E4] bg-white transition-all hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#0B2223] dark:hover:border-teal-700">
-          <CardContent className="flex items-start gap-3.5 p-5">
-            <div className="rounded-xl bg-teal-50 p-2.5 text-teal-600 ring-1 ring-teal-100 dark:bg-teal-950 dark:text-teal-300 dark:ring-teal-800">
-              <Video className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="font-bold text-slate-900 dark:text-slate-100">Video 16:9 mượt mà</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Học trực tiếp trên web, tự lưu tiến độ đã xem, có chế độ rạp chiếu tập trung tối đa.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-[#D9E7E4] bg-white transition-all hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#0B2223] dark:hover:border-amber-700">
-          <CardContent className="flex items-start gap-3.5 p-5">
-            <div className="rounded-xl bg-amber-50 p-2.5 text-amber-600 ring-1 ring-amber-100 dark:bg-amber-950 dark:text-amber-300 dark:ring-amber-800">
-              <ImageIcon className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="font-bold text-slate-900 dark:text-slate-100">Infographic tóm tắt bài học</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Xem song song ngay bên cạnh video, phóng to thu nhỏ sắc nét và tải về ôn tập dễ dàng.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-[#D9E7E4] bg-white transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#0B2223] dark:hover:border-emerald-700">
-          <CardContent className="flex items-start gap-3.5 p-5">
-            <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 ring-1 ring-emerald-100 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-800">
-              <MessageCircleQuestion className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="font-bold text-slate-900 dark:text-slate-100">Hỏi đáp 1–1 &amp; Không cần Gmail</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Đăng nhập nhanh bằng mã học sinh (HS001...), gửi ảnh bài tập riêng cho thầy qua bong bóng chat.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* 4-step Roadmap */}
-      <section className="rounded-2xl border border-[#D9E7E4] bg-white p-6 shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223] sm:p-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-              Hướng dẫn sử dụng
-            </span>
-            <h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-slate-100">
-              Lộ trình tự học hiệu quả trong 4 bước
-            </h2>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="border-teal-200 text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950"
-            onClick={onGoStudent}
-          >
-            Bắt đầu học ngay <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-          </Button>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {ROADMAP_STEPS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.step}
-                className="relative rounded-xl border border-slate-100 bg-[#F6FAF9] p-4 transition-all hover:border-teal-200 hover:bg-teal-50/50 dark:border-[#173B3B] dark:bg-[#061213]/60 dark:hover:border-teal-700"
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-sm">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <span className="font-mono text-xs font-bold text-teal-700/60 dark:text-teal-400/70">
-                    BƯỚC {item.step}
-                  </span>
-                </div>
-                <h3 className="font-bold text-slate-900 dark:text-slate-100">{item.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{item.desc}</p>
+                <p className="mt-3 text-xs font-medium text-teal-100/80">{activeExplorer.title}</p>
               </div>
-            );
-          })}
+            </div>
+          </div>
+
+          {/* Snapshot Metrics Strip */}
+          <div className="mt-4 grid grid-cols-3 gap-2 pt-1 text-center">
+            <div className="rounded-2xl bg-[#F4F8F7] px-2 py-2.5 dark:bg-[#071617]">
+              <div className="text-base font-extrabold text-teal-700 dark:text-teal-300">160+</div>
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Infographic</div>
+            </div>
+            <div className="rounded-2xl bg-[#F4F8F7] px-2 py-2.5 dark:bg-[#071617]">
+              <div className="text-base font-extrabold text-amber-600 dark:text-amber-400">1.605</div>
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Câu Trò chơi</div>
+            </div>
+            <div className="rounded-2xl bg-[#F4F8F7] px-2 py-2.5 dark:bg-[#071617]">
+              <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">1–1</div>
+              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Hỏi bài có ảnh</div>
+            </div>
+          </div>
+        </motion.aside>
+      </div>
+
+      {/* 4 CLICKABLE APP MODULE TILES */}
+      <section className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        {appModules.map((mod, idx) => {
+          const Icon = mod.icon;
+          return (
+            <motion.button
+              key={mod.title}
+              type="button"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: 0.05 * idx }}
+              onClick={mod.onClick}
+              className="app-surface group flex flex-col justify-between rounded-3xl border border-teal-900/10 p-4.5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-lg dark:border-teal-300/10 dark:hover:border-teal-500/50"
+            >
+              <div>
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span className={cn('flex h-11 w-11 items-center justify-center rounded-2xl transition-transform group-hover:scale-105', mod.iconBg)}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    {mod.chip}
+                  </span>
+                </div>
+                <h2 className="text-sm font-extrabold text-slate-900 transition-colors group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
+                  {mod.title}
+                </h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  {mod.desc}
+                </p>
+              </div>
+              <div className="mt-3 flex items-center text-[11px] font-bold text-teal-600 dark:text-teal-400">
+                Mở ngay <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-1" />
+              </div>
+            </motion.button>
+          );
+        })}
+      </section>
+
+      {/* COMPACT STUDENT FLOW BAR */}
+      <section className="app-surface flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-teal-900/10 px-5 py-4 dark:border-teal-300/10">
+        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <span className="inline-flex items-center gap-1.5 text-teal-700 dark:text-teal-300">
+            <ImageIcon className="h-4 w-4" /> Vào học 4 bước:
+          </span>
+          <span>1. Đăng nhập mã HS001</span>
+          <span className="text-slate-300 dark:text-slate-600">&rarr;</span>
+          <span>2. Chọn lớp &amp; bài học</span>
+          <span className="text-slate-300 dark:text-slate-600">&rarr;</span>
+          <span>3. Xem Video + Infographic</span>
+          <span className="text-slate-300 dark:text-slate-600">&rarr;</span>
+          <span className="inline-flex items-center gap-1">
+            <MessageCircleQuestion className="h-3.5 w-3.5 text-amber-500" /> Thi Đấu trường hoặc Hỏi thầy 1–1
+          </span>
         </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="rounded-xl border-teal-300 text-xs font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
+          onClick={onGoStudent}
+        >
+          Vào lớp học của em <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+        </Button>
       </section>
     </div>
   );

@@ -22,3 +22,11 @@ Cập nhật lần cuối: 2026-12-03
   - Tách riêng tab **Ghép cặp Lý thuyết** (`AdminFlashcardsTab.tsx`) ra khỏi `Học liệu & Video` và cố định cùng tab **Kho Trò chơi** trong `BẢNG ĐIỀU KHIỂN`.
   - Tạo migration `0014_on_thi_10_tracks.sql` chia lớp `Ôn thi vào 10` thành 2 nhóm (**Kiến thức vào 10 cơ bản** & **Các chủ đề Ôn thi vào 10**) và giao diện `AdminCourseTracksPanel.tsx` nhập trực tiếp Tên chủ đề + Link YouTube/Drive.
   - Kiểm thử `npm run check` (5/5 unit test + `vite build`) và `e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`); triển khai production Version ID `61821665-6652-4d29-b817-8a42904935df`.
+- [x] Big Update 2026-12-18 (**App Edition 6.0 — Tái cấu trúc toàn bộ 5 tab**):
+  - **App Shell & Mobile Bottom Bar**: Thiết kế lại `index.css` + `App.tsx` (hệ bề mặt `.app-glass` / `.app-surface`, con trỏ tab trượt `layoutId="appNavPill"`, thanh điều hướng đáy 5 nút trên điện thoại).
+  - **Trang chủ (`HomeLanding.tsx`)**: Bento Command Hub 12 cột với Interactive KaTeX Formula Explorer theo lớp và 4 module launchpad.
+  - **Học sinh (`StudentPortal.tsx`)**: Library kiểu Netflix + Continue Hero Banner, phòng học Cinema Studio, Action Dock gọn, bong bóng Q&A nâng cao tránh Bottom Bar mobile (`bottom-20 md:bottom-5`).
+  - **Diễn đàn (`ForumView.tsx`)**: Social Study 2 cột (Sticky filter sidebar + Feed + dán ảnh `Ctrl+V`).
+  - **Trò chơi (`GameView.tsx`)**: Adventure Stage Map, thanh tiến độ XP lên hạng, phím tắt bàn phím (`1-4` / `A-D`), Bục Top 3 Podium.
+  - **Giáo viên (`AdminDashboard.tsx`)**: Command Console Header + KPI Strip gọn, Hộp thư Hỏi đáp 1–1 chia 2 cột kiểu Messenger/Zalo.
+  - Kiểm thử `npm run check` (`vite build` 5.21s), Playwright E2E (`ok: true`) và triển khai production lên `https://toan.thaytung.workers.dev` (Version ID `2dd5311e-3dbd-406d-90aa-65c614d79928`).

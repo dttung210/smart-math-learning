@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Clock,
+  Crown,
   GraduationCap,
   Heart,
   ImagePlus,
@@ -9,13 +10,13 @@ import {
   MessageSquare,
   RefreshCw,
   Send,
+  Sparkles,
   Trash2,
   Users,
   X,
 } from 'lucide-react';
 import { apiRequest, compressImageToDataUrl } from '@/lib/api';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -66,8 +67,8 @@ function formatRemaining10d(expiresAt: string): string {
   if (diffMs <= 0) return 'Sắp tự xóa';
   const days = Math.floor(diffMs / (24 * 3600 * 1000));
   const hours = Math.floor((diffMs % (24 * 3600 * 1000)) / 3600000);
-  if (days >= 1) return `Tự xóa sau ${days} ngày ${hours}g`;
-  return `Tự xóa sau ${Math.max(1, hours)} giờ`;
+  if (days >= 1) return `Còn ${days} ngày ${hours}g`;
+  return `Còn ${Math.max(1, hours)} giờ`;
 }
 
 export function ForumView({
@@ -84,7 +85,6 @@ export function ForumView({
   const [posts, setPosts] = useState<ForumPost[]>([]);
   const [gradeFilter, setGradeFilter] = useState<string>('Tất cả');
 
-  // Composer
   const [postContent, setPostContent] = useState('');
   const [postGrade, setPostGrade] = useState<string>('Chung');
   const [postImage, setPostImage] = useState<string | null>(null);
@@ -92,7 +92,6 @@ export function ForumView({
   const [postError, setPostError] = useState('');
   const postFileRef = useRef<HTMLInputElement | null>(null);
 
-  // Comments per post
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [commentImages, setCommentImages] = useState<Record<string, string | null>>({});
   const [commentBusyId, setCommentBusyId] = useState<string | null>(null);
@@ -182,83 +181,139 @@ export function ForumView({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-16 text-sm text-slate-500">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-teal-600" /> Đang tải Diễn đàn Toán học...
+      <div className="flex items-center justify-center py-20 text-sm font-medium text-slate-500">
+        <Loader2 className="mr-2 h-5 w-5 animate-spin text-teal-600" /> Đang mở Cộng đồng Diễn đàn Toán học...
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <Card className="mx-auto max-w-lg border-rose-200 bg-white shadow-sm dark:border-rose-900 dark:bg-[#0B2223]">
-        <CardContent className="space-y-3 p-6 text-center">
-          <h2 className="text-base font-bold text-rose-600">Không thể tải Diễn đàn</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">{loadError}</p>
-          <Button variant="outline" size="sm" onClick={() => loadForum()}>
-            <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Thử tải lại
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="app-surface mx-auto max-w-lg rounded-3xl border border-rose-200 p-7 text-center dark:border-rose-900">
+        <h2 className="text-base font-extrabold text-rose-600">Không thể tải Diễn đàn</h2>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{loadError}</p>
+        <Button variant="outline" size="sm" className="mt-4 rounded-xl" onClick={() => loadForum()}>
+          <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Thử tải lại
+        </Button>
+      </div>
     );
   }
 
   if (unauth) {
     return (
-      <Card className="mx-auto max-w-lg border-[#D9E7E4] bg-white shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
-        <CardContent className="space-y-4 p-6 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 dark:bg-teal-950 dark:text-teal-300">
-            <Users className="h-6 w-6" />
-          </div>
-          <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">Diễn đàn Hỏi bài Toán học</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Khu vực nội bộ dành riêng cho học sinh và giáo viên của lớp. Vui lòng đăng nhập để xem bài đăng và cùng giải đáp.
-          </p>
-          <div className="flex flex-wrap justify-center gap-2.5 pt-1">
-            <Button className="bg-teal-600 text-white hover:bg-teal-700" onClick={onGoStudent}>
-              <KeyRound className="mr-1.5 h-4 w-4" /> Đăng nhập Học sinh
-            </Button>
-            <Button variant="outline" onClick={onGoAdmin}>
-              <GraduationCap className="mr-1.5 h-4 w-4" /> Đăng nhập Giáo viên
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="app-surface mx-auto max-w-lg rounded-3xl border border-teal-900/10 p-8 text-center dark:border-teal-300/15">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg">
+          <Users className="h-8 w-8" />
+        </div>
+        <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">Diễn đàn Hỏi bài Toán học</h1>
+        <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+          Không gian thảo luận bài khó dành riêng cho học sinh và giáo viên trong lớp. Đăng nhập để đăng ảnh đề bài và
+          nhận lời giải cùng mọi người.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+          <Button className="rounded-2xl bg-teal-600 font-bold text-white hover:bg-teal-700" onClick={onGoStudent}>
+            <KeyRound className="mr-1.5 h-4 w-4" /> Đăng nhập Học sinh
+          </Button>
+          <Button variant="outline" className="rounded-2xl font-semibold" onClick={onGoAdmin}>
+            <GraduationCap className="mr-1.5 h-4 w-4" /> Đăng nhập Giáo viên
+          </Button>
+        </div>
+      </div>
     );
+  }
+
+  const tagCounts: Record<string, number> = { 'Tất cả': posts.length };
+  for (const g of GRADE_TAGS) {
+    tagCounts[g] = posts.filter((p) => p.grade_tag === g).length;
   }
 
   const visiblePosts =
     gradeFilter === 'Tất cả' ? posts : posts.filter((p) => p.grade_tag === gradeFilter);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      {/* Header Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9E7E4] bg-white p-4 shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-sm">
-            <Users className="h-5 w-5" />
+    <div className="mx-auto grid max-w-6xl items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
+      {/* LEFT STICKY APP SIDEBAR (Desktop Sidebar / Mobile Filter Strip) */}
+      <aside className="space-y-4 lg:sticky lg:top-20">
+        <div className="app-surface rounded-3xl border border-teal-900/10 p-4 dark:border-teal-300/15">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-sm">
+                <Users className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  Diễn đàn Hỏi bài &amp; Giải đáp
+                </h1>
+                <span className="text-[11px] font-semibold text-teal-600 dark:text-teal-400">
+                  {posts.length} bài đang hoạt động
+                </span>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 rounded-xl p-0"
+              onClick={() => loadForum()}
+              title="Làm mới"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+            </Button>
           </div>
-          <div>
-            <h1 className="text-base font-bold text-slate-900 dark:text-slate-100 sm:text-lg">
-              Diễn đàn Hỏi bài &amp; Giải đáp
-            </h1>
-            <p className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-              <Clock className="h-3.5 w-3.5 text-amber-500" />
-              Mọi bài đăng &amp; ảnh tự động xóa sau 10 ngày để giữ bảng tin luôn sạch sẽ
-            </p>
+
+          <div className="mt-3 flex items-start gap-2 rounded-2xl bg-amber-50/80 px-3 py-2 text-[11px] font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+            <span>Bài đăng &amp; ảnh tự động xóa sau 10 ngày để bảng tin luôn gọn nhẹ.</span>
+          </div>
+
+          <div className="mt-4 hidden text-[11px] font-extrabold uppercase tracking-wider text-slate-400 lg:block">
+            Chủ đề thảo luận
+          </div>
+          <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+            {['Tất cả', ...GRADE_TAGS].map((g) => {
+              const active = gradeFilter === g;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGradeFilter(g)}
+                  className={cn(
+                    'flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all',
+                    active
+                      ? 'bg-teal-600 text-white shadow-xs'
+                      : 'bg-slate-100/80 text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071617] dark:text-slate-300'
+                  )}
+                >
+                  <span>{g}</span>
+                  <span
+                    className={cn(
+                      'rounded-full px-1.5 py-0.5 text-[10px] tabular-nums',
+                      active ? 'bg-white/20 text-white' : 'bg-white text-slate-500 dark:bg-slate-800'
+                    )}
+                  >
+                    {tagCounts[g] || 0}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
-        <Button variant="outline" size="sm" onClick={() => loadForum()}>
-          <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Làm mới
-        </Button>
-      </div>
+      </aside>
 
-      {/* Facebook-style Post Composer */}
-      <Card className="border-[#D9E7E4] bg-white shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
-        <CardContent className="p-4">
+      {/* RIGHT MAIN STUDY FEED */}
+      <div className="min-w-0 space-y-4">
+        {/* Post Composer Card */}
+        <div className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:p-5 dark:border-teal-300/15">
           <form onSubmit={handleCreatePost} className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-teal-600 text-[11px] font-bold text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+                <span
+                  className={cn(
+                    'flex h-8 w-8 items-center justify-center rounded-2xl text-xs font-extrabold text-white shadow-xs',
+                    actor?.role === 'admin'
+                      ? 'bg-gradient-to-br from-amber-500 to-teal-600'
+                      : 'bg-teal-600'
+                  )}
+                >
                   {actor?.role === 'admin' ? 'GV' : actor?.name.slice(0, 1).toUpperCase()}
                 </span>
                 <span>{actor?.name}</span>
@@ -266,22 +321,28 @@ export function ForumView({
                   <Badge className="bg-teal-600 text-[10px] text-white hover:bg-teal-600">Giáo viên</Badge>
                 )}
               </div>
-              <select
-                className="rounded-lg border border-[#D9E7E4] bg-[#F6FAF9] px-2.5 py-1 text-xs font-semibold text-teal-800 dark:border-[#173B3B] dark:bg-[#061213] dark:text-teal-300"
-                value={postGrade}
-                onChange={(e) => setPostGrade(e.target.value)}
-              >
-                {GRADE_TAGS.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
+
+              <div className="flex items-center gap-2">
+                <span className="hidden items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-300 sm:inline-flex">
+                  <Sparkles className="h-3 w-3" /> Hỗ trợ Ctrl+V dán ảnh
+                </span>
+                <select
+                  className="rounded-xl border border-teal-900/15 bg-[#F4F8F7] px-3 py-1.5 text-xs font-bold text-teal-800 dark:border-teal-300/15 dark:bg-[#061314] dark:text-teal-300"
+                  value={postGrade}
+                  onChange={(e) => setPostGrade(e.target.value)}
+                >
+                  {GRADE_TAGS.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <textarea
               rows={3}
-              className="w-full rounded-xl border border-[#D9E7E4] bg-[#F6FAF9]/70 p-3 text-sm focus:border-teal-500 focus:bg-white focus:outline-none dark:border-[#173B3B] dark:bg-[#061213] dark:text-slate-100"
+              className="w-full rounded-2xl border border-slate-200/80 bg-[#F4F8F7]/80 p-3.5 text-sm transition focus:border-teal-500 focus:bg-white focus:outline-none dark:border-teal-900/50 dark:bg-[#061314] dark:text-slate-100"
               placeholder="Em đang thắc mắc bài nào? Gõ đề bài hoặc dán ảnh chụp (Ctrl+V) để cả lớp và thầy cùng giải đáp..."
               value={postContent}
               onChange={(e) => setPostContent(e.target.value)}
@@ -303,12 +364,12 @@ export function ForumView({
             />
 
             {postImage && (
-              <div className="relative inline-block rounded-xl border border-amber-200 bg-amber-50/50 p-1.5 dark:border-amber-900">
-                <img src={postImage} alt="Ảnh đính kèm" className="max-h-48 rounded-lg object-contain" />
+              <div className="relative inline-block rounded-2xl border border-amber-200 bg-amber-50/50 p-1.5 dark:border-amber-900">
+                <img src={postImage} alt="Ảnh đính kèm" className="max-h-52 rounded-xl object-contain" />
                 <button
                   type="button"
                   onClick={() => setPostImage(null)}
-                  className="absolute right-2.5 top-2.5 rounded-full bg-black/70 p-1 text-white hover:bg-rose-600"
+                  className="absolute right-3 top-3 rounded-full bg-black/75 p-1.5 text-white hover:bg-rose-600"
                   title="Gỡ ảnh"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -316,9 +377,9 @@ export function ForumView({
               </div>
             )}
 
-            {postError && <div className="text-xs font-medium text-rose-600">{postError}</div>}
+            {postError && <div className="text-xs font-semibold text-rose-600">{postError}</div>}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-[#173B3B]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div>
                 <input
                   ref={postFileRef}
@@ -341,7 +402,7 @@ export function ForumView({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="text-xs text-teal-700 hover:bg-teal-50 dark:text-teal-300"
+                  className="rounded-xl text-xs font-bold text-teal-700 hover:bg-teal-50 dark:text-teal-300"
                   onClick={() => postFileRef.current?.click()}
                 >
                   <ImagePlus className="mr-1.5 h-4 w-4" /> Đính kèm ảnh đề bài
@@ -350,7 +411,7 @@ export function ForumView({
               <Button
                 type="submit"
                 size="sm"
-                className="bg-teal-600 font-semibold text-white hover:bg-teal-700"
+                className="rounded-xl bg-teal-600 px-4 font-bold text-white shadow-sm hover:bg-teal-700"
                 disabled={postBusy || (!postContent.trim() && !postImage)}
               >
                 {postBusy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-3.5 w-3.5" />}
@@ -358,65 +419,55 @@ export function ForumView({
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
-
-      {/* Grade Filter */}
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
-        {['Tất cả', ...GRADE_TAGS].map((g) => (
-          <button
-            key={g}
-            type="button"
-            onClick={() => setGradeFilter(g)}
-            className={cn(
-              'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all',
-              gradeFilter === g
-                ? 'bg-teal-600 text-white shadow-xs'
-                : 'bg-white text-slate-600 ring-1 ring-[#D9E7E4] hover:bg-teal-50 hover:text-teal-700 dark:bg-[#0B2223] dark:text-slate-300 dark:ring-[#173B3B]'
-            )}
-          >
-            {g}
-          </button>
-        ))}
-      </div>
-
-      {/* Posts Feed */}
-      {visiblePosts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#D9E7E4] bg-white py-12 text-center text-sm text-slate-500 dark:border-[#173B3B] dark:bg-[#0B2223]">
-          Chưa có bài đăng nào trong mục này. Hãy là người đầu tiên đặt câu hỏi!
         </div>
-      ) : (
-        <div className="space-y-4">
-          {visiblePosts.map((p) => {
-            const canDeletePost = actor?.role === 'admin' || actor?.id === p.author_id;
-            return (
-              <Card key={p.id} className="border-[#D9E7E4] bg-white shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
-                <CardContent className="space-y-3 p-4">
-                  {/* Post Header */}
+
+        {/* Feed Threads */}
+        {visiblePosts.length === 0 ? (
+          <div className="app-surface rounded-3xl border border-dashed border-slate-200 py-14 text-center text-sm text-slate-500 dark:border-teal-900">
+            Chưa có bài đăng nào trong chủ đề này. Em hãy là người đầu tiên đặt câu hỏi!
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {visiblePosts.map((p) => {
+              const canDeletePost = actor?.role === 'admin' || actor?.id === p.author_id;
+              return (
+                <article
+                  key={p.id}
+                  className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:p-5 dark:border-teal-300/15"
+                >
+                  {/* Author Header */}
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white',
-                          p.author_role === 'admin' ? 'bg-teal-600' : 'bg-slate-600'
+                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xs font-extrabold text-white shadow-xs',
+                          p.author_role === 'admin'
+                            ? 'bg-gradient-to-br from-amber-500 to-teal-600 ring-2 ring-amber-300/60'
+                            : 'bg-slate-600'
                         )}
                       >
-                        {p.author_role === 'admin' ? 'GV' : p.author_name.slice(0, 1).toUpperCase()}
+                        {p.author_role === 'admin' ? <Crown className="h-4 w-4" /> : p.author_name.slice(0, 1).toUpperCase()}
                       </div>
                       <div>
-                        <div className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-slate-100">
+                        <div className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white">
                           <span>{p.author_name}</span>
                           {p.author_role === 'admin' ? (
                             <Badge className="bg-teal-600 text-[10px] text-white hover:bg-teal-600">Giáo viên</Badge>
                           ) : p.author_code ? (
-                            <span className="font-mono text-[11px] font-normal text-slate-400">{p.author_code}</span>
+                            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-slate-800">
+                              {p.author_code}
+                            </span>
                           ) : null}
-                          <Badge variant="secondary" className="text-[10px]">{p.grade_tag}</Badge>
+                          <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                            {p.grade_tag}
+                          </span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
                           <span>{(p.created_at || '').slice(0, 16).replace('T', ' ')}</span>
-                          <span>•</span>
-                          <span className="text-amber-600 dark:text-amber-400">{formatRemaining10d(p.expires_at)}</span>
+                          <span>&bull;</span>
+                          <span className="font-medium text-amber-600 dark:text-amber-400">
+                            {formatRemaining10d(p.expires_at)}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -425,7 +476,7 @@ export function ForumView({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-rose-600 hover:bg-rose-50"
+                        className="h-8 w-8 rounded-xl p-0 text-rose-500 hover:bg-rose-50 hover:text-rose-700"
                         title="Xóa bài đăng"
                         onClick={async () => {
                           if (!confirm('Xóa bài đăng này khỏi Diễn đàn?')) return;
@@ -433,14 +484,14 @@ export function ForumView({
                           setPosts((prev) => prev.filter((x) => x.id !== p.id));
                         }}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     )}
                   </div>
 
-                  {/* Post Body */}
+                  {/* Post Content */}
                   {p.content && p.content !== '[Hình ảnh bài tập]' && (
-                    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800 dark:text-slate-100">
+                    <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800 dark:text-slate-100">
                       {p.content}
                     </p>
                   )}
@@ -449,52 +500,55 @@ export function ForumView({
                       src={p.image_url}
                       alt="Ảnh bài tập"
                       onClick={() => setZoomImg(p.image_url || null)}
-                      className="max-h-96 w-full cursor-zoom-in rounded-xl border border-slate-200 bg-slate-50 object-contain dark:border-slate-700 dark:bg-slate-900"
+                      className="mt-3 max-h-96 w-full cursor-zoom-in rounded-2xl border border-slate-200/80 bg-slate-50 object-contain dark:border-slate-700 dark:bg-slate-900"
                     />
                   )}
 
-                  {/* Like & Comment Count Bar */}
-                  <div className="flex items-center gap-2 border-y border-slate-100 py-1.5 dark:border-[#173B3B]">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={cn(
-                        'h-8 gap-1.5 text-xs font-semibold',
-                        p.likedByMe ? 'text-rose-600' : 'text-slate-600 dark:text-slate-300'
-                      )}
+                  {/* Interaction Strip */}
+                  <div className="mt-3.5 flex items-center gap-2 border-y border-slate-100 py-2 dark:border-teal-900/40">
+                    <button
+                      type="button"
                       onClick={() => handleToggleLike(p.id)}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition',
+                        p.likedByMe
+                          ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300'
+                          : 'bg-slate-100/80 text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:bg-[#071617] dark:text-slate-300'
+                      )}
                     >
-                      <Heart className={cn('h-4 w-4', p.likedByMe ? 'fill-rose-500 text-rose-500' : '')} />
+                      <Heart className={cn('h-3.5 w-3.5', p.likedByMe ? 'fill-rose-500 text-rose-500' : '')} />
                       Thích ({p.likeCount})
-                    </Button>
-                    <span className="inline-flex items-center gap-1.5 px-2 text-xs font-semibold text-slate-500">
-                      <MessageSquare className="h-4 w-4 text-teal-600" />
+                    </button>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/80 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-[#071617] dark:text-slate-300">
+                      <MessageSquare className="h-3.5 w-3.5 text-teal-600" />
                       {p.comments.length} bình luận
                     </span>
                   </div>
 
-                  {/* Comments List */}
+                  {/* Comments Thread */}
                   {p.comments.length > 0 && (
-                    <div className="space-y-2">
+                    <div className="mt-3 space-y-2 border-l-2 border-teal-200/80 pl-3 dark:border-teal-800/70">
                       {p.comments.map((cm) => {
                         const canDelCm = actor?.role === 'admin' || actor?.id === cm.author_id;
                         return (
                           <div
                             key={cm.id}
                             className={cn(
-                              'rounded-xl border p-2.5 text-sm',
+                              'rounded-2xl p-3 text-sm',
                               cm.author_role === 'admin'
-                                ? 'border-teal-200 bg-teal-50/70 dark:border-teal-800 dark:bg-teal-950/40'
-                                : 'border-slate-100 bg-[#F6FAF9] dark:border-[#173B3B] dark:bg-[#061213]'
+                                ? 'bg-teal-50/90 ring-1 ring-teal-200 dark:bg-teal-950/50 dark:ring-teal-800'
+                                : 'bg-[#F4F8F7] dark:bg-[#071617]'
                             )}
                           >
                             <div className="flex items-center justify-between gap-2 text-xs">
-                              <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-slate-100">
+                              <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
                                 <span>{cm.author_name}</span>
                                 {cm.author_role === 'admin' ? (
                                   <Badge className="bg-teal-600 text-[10px] text-white hover:bg-teal-600">Giáo viên</Badge>
                                 ) : cm.author_code ? (
-                                  <span className="font-mono text-[10px] font-normal text-slate-400">{cm.author_code}</span>
+                                  <span className="font-mono text-[10px] font-normal text-slate-400">
+                                    {cm.author_code}
+                                  </span>
                                 ) : null}
                               </div>
                               <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
@@ -528,7 +582,7 @@ export function ForumView({
                                 src={cm.image_url}
                                 alt="Ảnh lời giải"
                                 onClick={() => setZoomImg(cm.image_url || null)}
-                                className="mt-1.5 max-h-56 cursor-zoom-in rounded-lg border border-slate-200 bg-white object-contain"
+                                className="mt-2 max-h-56 cursor-zoom-in rounded-xl border border-slate-200 bg-white object-contain"
                               />
                             )}
                           </div>
@@ -537,14 +591,14 @@ export function ForumView({
                     </div>
                   )}
 
-                  {/* Comment Composer */}
-                  <div className="space-y-1.5 pt-1">
+                  {/* Comment Input */}
+                  <div className="mt-3 space-y-2">
                     {commentImages[p.id] && (
-                      <div className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/70 p-1.5">
+                      <div className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-1.5">
                         <img
                           src={commentImages[p.id] || ''}
                           alt="Xem trước"
-                          className="h-10 w-10 rounded object-cover"
+                          className="h-10 w-10 rounded-lg object-cover"
                         />
                         <button
                           type="button"
@@ -555,9 +609,9 @@ export function ForumView({
                         </button>
                       </div>
                     )}
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <label
-                        className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[#D9E7E4] bg-white px-2.5 text-teal-700 hover:bg-teal-50 dark:border-[#173B3B] dark:bg-[#061213] dark:text-teal-300"
+                        className="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-[#F4F8F7] px-3 text-teal-700 hover:bg-teal-50 dark:border-teal-900/50 dark:bg-[#071617] dark:text-teal-300"
                         title="Đính kèm ảnh lời giải"
                       >
                         <ImagePlus className="h-4 w-4" />
@@ -577,7 +631,7 @@ export function ForumView({
                         />
                       </label>
                       <Input
-                        className="h-9 bg-[#F6FAF9] text-sm dark:bg-[#061213]"
+                        className="h-10 rounded-xl bg-[#F4F8F7] text-sm dark:bg-[#071617]"
                         placeholder="Viết lời giải hoặc bình luận..."
                         value={commentDrafts[p.id] || ''}
                         onChange={(e) => setCommentDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))}
@@ -590,7 +644,7 @@ export function ForumView({
                       />
                       <Button
                         size="sm"
-                        className="h-9 shrink-0 bg-teal-600 text-white hover:bg-teal-700"
+                        className="h-10 shrink-0 rounded-xl bg-teal-600 px-3.5 text-white hover:bg-teal-700"
                         disabled={commentBusyId === p.id || (!(commentDrafts[p.id] || '').trim() && !commentImages[p.id])}
                         onClick={() => handleSendComment(p.id)}
                       >
@@ -598,12 +652,12 @@ export function ForumView({
                       </Button>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Zoom Image Modal */}
       <Dialog open={!!zoomImg} onOpenChange={(o) => !o && setZoomImg(null)}>
@@ -612,7 +666,7 @@ export function ForumView({
             <DialogTitle className="text-sm">Xem ảnh chi tiết</DialogTitle>
           </DialogHeader>
           {zoomImg && (
-            <div className="max-h-[78vh] overflow-auto rounded-lg bg-slate-100 p-2 dark:bg-slate-900">
+            <div className="max-h-[78vh] overflow-auto rounded-xl bg-slate-100 p-2 dark:bg-slate-900">
               <img src={zoomImg} alt="Ảnh chi tiết" className="mx-auto max-h-[74vh] w-auto object-contain" />
             </div>
           )}

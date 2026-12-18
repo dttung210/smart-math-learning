@@ -1,5 +1,13 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v6.0 — Big Update: App Edition 6.0 (Tái cấu trúc toàn bộ 5 tab) — 2026-12-18
+- **Khung App Chung (`App.tsx`, `index.css`)**: Nền Tinted Canvas + Glassmorphism header, hiệu ứng trượt con trỏ tab `layoutId`, và thanh Bottom Navigation Dock cố định 5 tab trên điện thoại.
+- **Trang chủ (`HomeLanding.tsx`)**: Giao diện Bento Command Hub gói gọn 1 màn hình, tích hợp khối khám phá công thức KaTeX tương tác theo lớp (`Toán 6–9`, `Vào 10`).
+- **Học sinh (`StudentPortal.tsx`)**: Continue Learning Spotlight Hero + thẻ khóa học Poster + phòng học Cinema Studio + tối ưu vị trí bong bóng Q&A trên mobile.
+- **Diễn đàn (`ForumView.tsx`)**: Bố cục 2 cột (Sidebar lọc chủ đề cố định + Feed thảo luận trực quan hỗ trợ dán ảnh `Ctrl+V`).
+- **Trò chơi (`GameView.tsx`)**: Lộ trình Adventure Stages + thanh tiến độ XP + phím tắt bàn phím (`1-4` / `A-D`) + Bục Vinh Quang Top 3 Podium.
+- **Giáo viên (`AdminDashboard.tsx`)**: Command Console với KPI Strip gọn, chia 2 cột Hỏi đáp 1–1 kiểu Messenger/Zalo.
+
 ## v5.1 — Tái bố trí Admin & Giao diện Ôn thi vào 10 — 2026-12-18
 - Thêm nút **`×`** xóa nhanh các lớp không cần thiết trên thanh chọn lớp ở trang Giáo viên (kèm hộp thoại xác nhận).
 - Tách quản lý **Ghép cặp Lý thuyết** (`AdminFlashcardsTab.tsx`) thành tab riêng trong `BẢNG ĐIỀU KHIỂN`, tách khỏi trang `Học liệu & Video`.

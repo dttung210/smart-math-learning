@@ -195,6 +195,8 @@ export function AdminDashboard() {
   const [answerDrafts, setAnswerDrafts] = useState<Record<string, string>>({});
   const [answerImageDrafts, setAnswerImageDrafts] = useState<Record<string, string | null>>({});
   const [qaPreviewImg, setQaPreviewImg] = useState<string | null>(null);
+  const [selectedQaId, setSelectedQaId] = useState<string>('');
+  const [qaStatusFilter, setQaStatusFilter] = useState<'all' | 'pending'>('all');
   const [videoStatusFilter, setVideoStatusFilter] = useState<'all' | 'published' | 'hidden'>('all');
   const [videoPreviewModal, setVideoPreviewModal] = useState<{ open: boolean; title: string; driveFileId: string } | null>(null);
   const [videoEditModal, setVideoEditModal] = useState<{ open: boolean; videoId: string; title: string; url: string; busy?: boolean } | null>(null);
@@ -1101,96 +1103,109 @@ export function AdminDashboard() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9E7E4] bg-white p-4 shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-700 text-white shadow-sm">
-            <ShieldCheck className="h-5 w-5" />
+      {/* COMMAND CONSOLE HEADER + COMPACT KPI STRIP */}
+      <div className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:px-5 dark:border-teal-300/15">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white shadow-md">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">Quản trị SMART MATH LEARNING</h1>
+                <span className="rounded-md bg-teal-600/10 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
+                  CONSOLE
+                </span>
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">
+                Giáo viên: <span className="font-semibold text-teal-700 dark:text-teal-300">{adminEmail}</span>
+              </div>
+            </div>
           </div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">Quản trị SMART MATH LEARNING</h1>
-            <div className="text-xs text-slate-500 dark:text-slate-400">Giáo viên: <span className="font-semibold text-teal-700 dark:text-teal-300">{adminEmail}</span></div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" className="rounded-xl border-teal-200 hover:bg-teal-50 hover:text-teal-700 dark:border-teal-800" onClick={() => loadDashboard()}>
+              <RefreshCw className="mr-1.5 h-4 w-4" /> Làm mới
+            </Button>
+            <Button variant="outline" size="sm" className="rounded-xl border-slate-200 hover:border-rose-300 hover:text-rose-600 dark:border-teal-800/60" onClick={handleLogout}>
+              <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
+            </Button>
           </div>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="border-[#D9E7E4] hover:border-teal-300 hover:text-teal-700 dark:border-[#173B3B] dark:hover:border-teal-600 dark:hover:text-teal-300" onClick={() => loadDashboard()}>
-            <RefreshCw className="mr-1.5 h-4 w-4" /> Làm mới
-          </Button>
-          <Button variant="outline" size="sm" className="border-[#D9E7E4] hover:border-teal-300 hover:text-teal-700 dark:border-[#173B3B] dark:hover:border-teal-600 dark:hover:text-teal-300" onClick={handleLogout}>
-            <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
-          </Button>
+
+        {/* Sleek Micro KPI Strip */}
+        <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3.5 lg:grid-cols-4 dark:border-teal-900/50">
+          <button
+            type="button"
+            onClick={() => setActiveSection('content')}
+            className="flex items-center gap-2.5 rounded-2xl bg-[#F4F8F7] px-3 py-2 text-left transition hover:bg-teal-50 dark:bg-[#071617] dark:hover:bg-teal-950/40"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-600/15 text-teal-700 dark:text-teal-300">
+              <BookOpen className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-slate-500">Khối lớp</div>
+              <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">{data.catalog.courses.length}</div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSection('content')}
+            className="flex items-center gap-2.5 rounded-2xl bg-[#F4F8F7] px-3 py-2 text-left transition hover:bg-emerald-50 dark:bg-[#071617] dark:hover:bg-emerald-950/40"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">
+              <Video className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-slate-500">Video xuất bản</div>
+              <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
+                {publishedVideosCount}<span className="text-xs font-normal text-slate-400"> / {data.catalog.videos.length}</span>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSection('students')}
+            className="flex items-center gap-2.5 rounded-2xl bg-[#F4F8F7] px-3 py-2 text-left transition hover:bg-sky-50 dark:bg-[#071617] dark:hover:bg-sky-950/40"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-600/15 text-sky-700 dark:text-sky-300">
+              <Users className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-slate-500">Học sinh</div>
+              <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
+                {activeStudentsCount}<span className="text-xs font-normal text-slate-400"> / {data.students.length}</span>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSection('qa')}
+            className={cn(
+              'flex items-center gap-2.5 rounded-2xl px-3 py-2 text-left transition',
+              pendingQuestionsCount > 0
+                ? 'bg-amber-50 ring-1 ring-amber-300 hover:bg-amber-100/70 dark:bg-amber-950/40 dark:ring-amber-700'
+                : 'bg-[#F4F8F7] hover:bg-amber-50 dark:bg-[#071617]'
+            )}
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
+              <MessageCircleQuestion className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-slate-500">Hỏi đáp chờ</div>
+              <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
+                {pendingQuestionsCount}<span className="text-xs font-normal text-slate-400"> / {questionsList.length}</span>
+              </div>
+            </div>
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <button type="button" onClick={() => setActiveSection('content')} className="text-left">
-          <Card className="h-full border-[#D9E7E4] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#0B2223] dark:hover:border-teal-600">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="rounded-xl bg-teal-50 p-2.5 text-teal-600 ring-1 ring-teal-100 dark:bg-teal-950 dark:text-teal-300 dark:ring-teal-800">
-                <BookOpen className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Khối lớp</div>
-                <div className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">{data.catalog.courses.length}</div>
-              </div>
-            </CardContent>
-          </Card>
-        </button>
-
-        <button type="button" onClick={() => setActiveSection('content')} className="text-left">
-          <Card className="h-full border-[#D9E7E4] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#0B2223] dark:hover:border-emerald-600">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 ring-1 ring-emerald-100 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-800">
-                <Video className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Video xuất bản</div>
-                <div className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                  {publishedVideosCount}
-                  <span className="text-xs font-normal text-slate-400"> / {data.catalog.videos.length}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </button>
-
-        <button type="button" onClick={() => setActiveSection('students')} className="text-left">
-          <Card className="h-full border-[#D9E7E4] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#0B2223] dark:hover:border-sky-600">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="rounded-xl bg-sky-50 p-2.5 text-sky-600 ring-1 ring-sky-100 dark:bg-sky-950 dark:text-sky-300 dark:ring-sky-800">
-                <Users className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Học sinh hoạt động</div>
-                <div className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                  {activeStudentsCount}
-                  <span className="text-xs font-normal text-slate-400"> / {data.students.length}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </button>
-
-        <button type="button" onClick={() => setActiveSection('qa')} className="text-left">
-          <Card className={`h-full shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${pendingQuestionsCount > 0 ? 'border-amber-300 bg-amber-50/50 hover:border-amber-400 dark:border-amber-700 dark:bg-amber-950/30' : 'border-[#D9E7E4] bg-white hover:border-amber-300 dark:border-[#173B3B] dark:bg-[#0B2223]'}`}>
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="rounded-xl bg-amber-100 p-2.5 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:ring-amber-800">
-                <MessageCircleQuestion className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Hỏi đáp chờ trả lời</div>
-                <div className="text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                  {pendingQuestionsCount}
-                  <span className="text-xs font-normal text-slate-400"> / {questionsList.length}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </button>
-      </div>
-
-      <div className="grid items-start gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
-        {/* LEFT SIDEBAR NAVIGATION */}
-        <aside className="rounded-2xl border border-[#DCE7E5] bg-white p-2.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223] lg:sticky lg:top-20">
+      <div className="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
+        {/* LEFT APP SIDEBAR NAVIGATION */}
+        <aside className="app-surface rounded-3xl border border-teal-900/10 p-2.5 dark:border-teal-300/15 lg:sticky lg:top-20">
           <div className="mb-2 hidden px-2.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 lg:block">
             Bảng điều khiển
           </div>
@@ -1907,174 +1922,258 @@ export function AdminDashboard() {
           )}
 
 
-        {/* SECTION 1.5: HỎI ĐÁP HỌC SINH (1-1 Q&A INBOX) */}
-        {activeSection === 'qa' && (
-          <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <MessageCircleQuestion className="h-5 w-5 text-amber-500" />
-                Hỏi đáp từ học sinh ({questionsList.length})
-                {pendingQuestionsCount > 0 && (
-                  <Badge className="bg-rose-500 text-white hover:bg-rose-500">{pendingQuestionsCount} chưa trả lời</Badge>
-                )}
-              </CardTitle>
-              <Button variant="outline" size="sm" onClick={() => loadDashboard()}>
-                <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Cập nhật câu hỏi
-              </Button>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {questionsList.length === 0 ? (
-                <div className="rounded-xl border border-dashed py-10 text-center text-sm text-slate-500">
-                  Chưa có học sinh nào gửi câu hỏi.
+        {/* SECTION 1.5: HỎI ĐÁP HỌC SINH (SPLIT MESSENGER INBOX 2 CỘT) */}
+        {activeSection === 'qa' && (() => {
+          const visibleQa = qaStatusFilter === 'pending'
+            ? questionsList.filter((q) => q.status === 'pending')
+            : questionsList;
+          const activeQ = visibleQa.find((q) => q.id === selectedQaId) || visibleQa[0] || null;
+          return (
+            <div className="app-surface overflow-hidden rounded-3xl border border-teal-900/10 dark:border-teal-300/15">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5 dark:border-teal-900/50">
+                <div className="flex items-center gap-2">
+                  <MessageCircleQuestion className="h-5 w-5 text-amber-500" />
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                    Hộp thư Hỏi đáp 1–1 ({questionsList.length})
+                  </h2>
+                  {pendingQuestionsCount > 0 && (
+                    <Badge className="bg-rose-500 text-white hover:bg-rose-500">{pendingQuestionsCount} chưa trả lời</Badge>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs dark:bg-[#071617]">
+                    <button
+                      type="button"
+                      onClick={() => setQaStatusFilter('all')}
+                      className={cn(
+                        'rounded-lg px-2.5 py-1 font-bold',
+                        qaStatusFilter === 'all' ? 'bg-white text-teal-700 shadow-xs dark:bg-[#0B2223] dark:text-teal-300' : 'text-slate-500'
+                      )}
+                    >
+                      Tất cả
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQaStatusFilter('pending')}
+                      className={cn(
+                        'rounded-lg px-2.5 py-1 font-bold',
+                        qaStatusFilter === 'pending' ? 'bg-white text-amber-700 shadow-xs dark:bg-[#0B2223] dark:text-amber-300' : 'text-slate-500'
+                      )}
+                    >
+                      Chờ trả lời ({pendingQuestionsCount})
+                    </button>
+                  </div>
+                  <Button variant="outline" size="sm" className="h-8 rounded-xl text-xs" onClick={() => loadDashboard()}>
+                    <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Cập nhật
+                  </Button>
+                </div>
+              </div>
+
+              {visibleQa.length === 0 ? (
+                <div className="py-14 text-center text-sm text-slate-500">
+                  {questionsList.length === 0 ? 'Chưa có học sinh nào gửi câu hỏi.' : 'Không có câu hỏi nào đang chờ trả lời.'}
                 </div>
               ) : (
-                questionsList.map((q) => (
-                  <div
-                    key={q.id}
-                    className={cn(
-                      'space-y-2.5 rounded-xl border p-4',
-                      q.status === 'pending'
-                        ? 'border-amber-300 bg-amber-50/40 dark:border-amber-800 dark:bg-amber-950/20'
-                        : 'border-[#DCE7E5] bg-white dark:border-[#163838] dark:bg-[#071314]'
-                    )}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                        <span>{q.student_name || 'Học sinh'}</span>
-                        {q.student_code && <Badge variant="secondary" className="font-mono text-xs">{q.student_code}</Badge>}
-                        {q.status === 'pending' ? (
-                          <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">Chờ trả lời</Badge>
-                        ) : (
-                          <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">Đã trả lời</Badge>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-slate-400">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                          <Clock className="h-3 w-3" /> {formatRemaining48h(q.expires_at, q.created_at)}
-                        </span>
-                        <span>{(q.created_at || '').slice(0, 16).replace('T', ' ')}</span>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-7 px-2 text-rose-600"
-                          onClick={async () => {
-                            if (!confirm('Xóa câu hỏi này?')) return;
-                            await apiRequest('/api/admin/questions/delete', 'POST', { questionId: q.id });
-                            await loadDashboard();
-                          }}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                    {q.video_title && (
-                      <div className="text-xs font-medium text-teal-700 dark:text-teal-300">Video: {q.video_title}</div>
-                    )}
-                    {q.question_image && (
-                      <div>
-                        <img
-                          src={q.question_image}
-                          alt="Ảnh học sinh gửi"
-                          onClick={() => setQaPreviewImg(q.question_image || null)}
-                          className="max-h-56 cursor-zoom-in rounded-lg border border-slate-200 bg-white object-contain shadow-xs dark:border-slate-700"
-                        />
-                      </div>
-                    )}
-                    {q.question && q.question !== '[Hình ảnh bài tập]' && (
-                      <p className="whitespace-pre-wrap break-words rounded-lg bg-white/80 p-2.5 text-sm text-slate-800 dark:bg-slate-900 dark:text-slate-100">
-                        {q.question}
-                      </p>
-                    )}
-                    {(q.answer || q.answer_image) && (
-                      <div className="rounded-lg border border-teal-200 bg-teal-50/70 p-2.5 text-sm text-teal-950 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-100">
-                        <div className="text-[11px] font-bold text-teal-700 dark:text-teal-300">Câu trả lời của thầy:</div>
-                        {q.answer_image && (
-                          <img
-                            src={q.answer_image}
-                            alt="Ảnh lời giải của thầy"
-                            onClick={() => setQaPreviewImg(q.answer_image || null)}
-                            className="mt-1.5 max-h-52 cursor-zoom-in rounded-lg border border-teal-200 bg-white object-contain"
-                          />
-                        )}
-                        {q.answer && q.answer !== '[Hình ảnh lời giải]' && (
-                          <p className="mt-1 whitespace-pre-wrap break-words">{q.answer}</p>
-                        )}
-                      </div>
-                    )}
-                    {answerImageDrafts[q.id] && (
-                      <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/70 p-2 dark:border-amber-900 dark:bg-amber-950/30">
-                        <div className="flex items-center gap-2">
-                          <img
-                            src={answerImageDrafts[q.id] || ''}
-                            alt="Xem trước ảnh lời giải"
-                            className="h-12 w-12 rounded object-cover ring-1 ring-amber-300"
-                          />
-                          <span className="text-xs font-medium text-amber-900 dark:text-amber-200">Đã đính kèm ảnh lời giải</span>
-                        </div>
-                        <Button
+                <div className="grid min-h-[460px] md:grid-cols-[290px_minmax(0,1fr)]">
+                  {/* Left Inbox Thread List */}
+                  <div className="max-h-[560px] divide-y divide-slate-100 overflow-y-auto border-b border-slate-100 bg-[#F7FBFA] dark:divide-teal-900/40 dark:border-teal-900/40 dark:bg-[#061415] md:border-b-0 md:border-r">
+                    {visibleQa.map((q) => {
+                      const isSel = activeQ?.id === q.id;
+                      return (
+                        <button
+                          key={q.id}
                           type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 px-2 text-rose-600"
-                          onClick={() => setAnswerImageDrafts((prev) => ({ ...prev, [q.id]: null }))}
+                          onClick={() => setSelectedQaId(q.id)}
+                          className={cn(
+                            'w-full px-4 py-3 text-left transition',
+                            isSel
+                              ? 'bg-teal-600/10 ring-1 ring-inset ring-teal-500/40 dark:bg-teal-900/35'
+                              : 'hover:bg-white/80 dark:hover:bg-[#0B2223]'
+                          )}
                         >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    )}
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-teal-700 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900 dark:text-teal-300">
-                        <ImagePlus className="h-4 w-4" /> Ảnh lời giải
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            e.target.value = '';
-                            if (!file) return;
-                            try {
-                              const dataUrl = await compressImageToDataUrl(file, 1000, 0.75);
-                              setAnswerImageDrafts((prev) => ({ ...prev, [q.id]: dataUrl }));
-                            } catch (err: any) {
-                              notify(err.message || 'Không thể xử lý ảnh.');
-                            }
-                          }}
-                        />
-                      </label>
-                      <Input
-                        placeholder={q.answer ? 'Nhập nội dung để sửa câu trả lời...' : 'Nhập câu trả lời gửi trực tiếp cho học sinh...'}
-                        value={answerDrafts[q.id] ?? ''}
-                        onChange={(e) => setAnswerDrafts((prev) => ({ ...prev, [q.id]: e.target.value }))}
-                      />
-                      <Button
-                        size="sm"
-                        className="shrink-0 bg-teal-600 text-white hover:bg-teal-700"
-                        disabled={!(answerDrafts[q.id] || '').trim() && !answerImageDrafts[q.id]}
-                        onClick={async () => {
-                          const ans = (answerDrafts[q.id] || '').trim();
-                          const ansImg = answerImageDrafts[q.id] || null;
-                          if (!ans && !ansImg) return;
-                          await apiRequest('/api/admin/questions/answer', 'POST', {
-                            questionId: q.id,
-                            answer: ans,
-                            answerImage: ansImg,
-                          });
-                          setAnswerDrafts((prev) => ({ ...prev, [q.id]: '' }));
-                          setAnswerImageDrafts((prev) => ({ ...prev, [q.id]: null }));
-                          notify('Đã gửi câu trả lời cho học sinh (tự xóa sau 48h)!');
-                          await loadDashboard();
-                        }}
-                      >
-                        <Send className="mr-1.5 h-3.5 w-3.5" /> Gửi trả lời
-                      </Button>
-                    </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <span
+                                className={cn(
+                                  'h-2 w-2 shrink-0 rounded-full',
+                                  q.status === 'pending' ? 'bg-amber-500' : 'bg-emerald-500'
+                                )}
+                              />
+                              <span className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                                {q.student_name || 'Học sinh'}
+                              </span>
+                              {q.student_code && (
+                                <span className="font-mono text-[10px] text-slate-400">{q.student_code}</span>
+                              )}
+                            </div>
+                            <span className="shrink-0 text-[10px] text-slate-400">
+                              {formatRemaining48h(q.expires_at, q.created_at)}
+                            </span>
+                          </div>
+                          <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">
+                            {q.question || '[Hình ảnh bài tập]'}
+                          </p>
+                        </button>
+                      );
+                    })}
                   </div>
-                ))
+
+                  {/* Right Active Chat Detail */}
+                  {activeQ && (
+                    <div className="flex flex-col justify-between p-4 sm:p-5">
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-teal-900/40">
+                          <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                            <span className="text-slate-900 dark:text-white">{activeQ.student_name || 'Học sinh'}</span>
+                            {activeQ.student_code && (
+                              <Badge variant="secondary" className="font-mono text-xs">{activeQ.student_code}</Badge>
+                            )}
+                            {activeQ.status === 'pending' ? (
+                              <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">Chờ trả lời</Badge>
+                            ) : (
+                              <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">Đã trả lời</Badge>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 text-xs text-slate-400">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                              <Clock className="h-3 w-3" /> {formatRemaining48h(activeQ.expires_at, activeQ.created_at)}
+                            </span>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 rounded-lg px-2 text-rose-600 hover:bg-rose-50"
+                              onClick={async () => {
+                                if (!confirm('Xóa câu hỏi này?')) return;
+                                await apiRequest('/api/admin/questions/delete', 'POST', { questionId: activeQ.id });
+                                setSelectedQaId('');
+                                await loadDashboard();
+                              }}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        {activeQ.video_title && (
+                          <div className="rounded-xl bg-teal-50/70 px-3 py-1.5 text-xs font-semibold text-teal-800 dark:bg-teal-950/50 dark:text-teal-300">
+                            Video đang xem: {activeQ.video_title}
+                          </div>
+                        )}
+
+                        {activeQ.question_image && (
+                          <div>
+                            <img
+                              src={activeQ.question_image}
+                              alt="Ảnh học sinh gửi"
+                              onClick={() => setQaPreviewImg(activeQ.question_image || null)}
+                              className="max-h-60 cursor-zoom-in rounded-2xl border border-slate-200 bg-white object-contain shadow-xs dark:border-slate-700"
+                            />
+                          </div>
+                        )}
+
+                        {activeQ.question && activeQ.question !== '[Hình ảnh bài tập]' && (
+                          <div className="rounded-2xl bg-[#F4F8F7] p-3.5 text-sm leading-relaxed text-slate-800 dark:bg-[#071617] dark:text-slate-100">
+                            {activeQ.question}
+                          </div>
+                        )}
+
+                        {(activeQ.answer || activeQ.answer_image) && (
+                          <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-3.5 text-sm text-teal-950 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-100">
+                            <div className="text-[11px] font-extrabold text-teal-700 dark:text-teal-300">Câu trả lời của thầy:</div>
+                            {activeQ.answer_image && (
+                              <img
+                                src={activeQ.answer_image}
+                                alt="Ảnh lời giải của thầy"
+                                onClick={() => setQaPreviewImg(activeQ.answer_image || null)}
+                                className="mt-2 max-h-52 cursor-zoom-in rounded-xl border border-teal-200 bg-white object-contain"
+                              />
+                            )}
+                            {activeQ.answer && activeQ.answer !== '[Hình ảnh lời giải]' && (
+                              <p className="mt-1 whitespace-pre-wrap break-words">{activeQ.answer}</p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 dark:border-teal-900/40">
+                        {answerImageDrafts[activeQ.id] && (
+                          <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-2 dark:border-amber-900 dark:bg-amber-950/30">
+                            <div className="flex items-center gap-2">
+                              <img
+                                src={answerImageDrafts[activeQ.id] || ''}
+                                alt="Xem trước ảnh lời giải"
+                                className="h-12 w-12 rounded-lg object-cover ring-1 ring-amber-300"
+                              />
+                              <span className="text-xs font-semibold text-amber-900 dark:text-amber-200">Đã đính kèm ảnh lời giải</span>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2 text-rose-600"
+                              onClick={() => setAnswerImageDrafts((prev) => ({ ...prev, [activeQ.id]: null }))}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        )}
+
+                        <div className="flex flex-col gap-2 sm:flex-row">
+                          <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-900 dark:text-teal-300">
+                            <ImagePlus className="h-4 w-4" /> Ảnh lời giải
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                e.target.value = '';
+                                if (!file) return;
+                                try {
+                                  const dataUrl = await compressImageToDataUrl(file, 1000, 0.75);
+                                  setAnswerImageDrafts((prev) => ({ ...prev, [activeQ.id]: dataUrl }));
+                                } catch (err: any) {
+                                  notify(err.message || 'Không thể xử lý ảnh.');
+                                }
+                              }}
+                            />
+                          </label>
+                          <Input
+                            className="rounded-xl"
+                            placeholder={activeQ.answer ? 'Nhập nội dung để sửa câu trả lời...' : 'Nhập câu trả lời gửi trực tiếp cho học sinh...'}
+                            value={answerDrafts[activeQ.id] ?? ''}
+                            onChange={(e) => setAnswerDrafts((prev) => ({ ...prev, [activeQ.id]: e.target.value }))}
+                          />
+                          <Button
+                            size="sm"
+                            className="shrink-0 rounded-xl bg-teal-600 px-4 font-bold text-white hover:bg-teal-700"
+                            disabled={!(answerDrafts[activeQ.id] || '').trim() && !answerImageDrafts[activeQ.id]}
+                            onClick={async () => {
+                              const ans = (answerDrafts[activeQ.id] || '').trim();
+                              const ansImg = answerImageDrafts[activeQ.id] || null;
+                              if (!ans && !ansImg) return;
+                              await apiRequest('/api/admin/questions/answer', 'POST', {
+                                questionId: activeQ.id,
+                                answer: ans,
+                                answerImage: ansImg,
+                              });
+                              setAnswerDrafts((prev) => ({ ...prev, [activeQ.id]: '' }));
+                              setAnswerImageDrafts((prev) => ({ ...prev, [activeQ.id]: null }));
+                              notify('Đã gửi câu trả lời cho học sinh (tự xóa sau 48h)!');
+                              await loadDashboard();
+                            }}
+                          >
+                            <Send className="mr-1.5 h-3.5 w-3.5" /> Gửi trả lời
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               )}
-            </CardContent>
-          </Card>
-        )}
+            </div>
+          );
+        })()}
 
         <Dialog open={!!qaPreviewImg} onOpenChange={(o) => !o && setQaPreviewImg(null)}>
           <DialogContent className="max-w-3xl p-3 sm:p-4">

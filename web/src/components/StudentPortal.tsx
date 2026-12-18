@@ -649,31 +649,31 @@ export function StudentPortal() {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-[#DCE7E5] bg-white p-4 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+      <div className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:px-5 dark:border-teal-300/15">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {studentView === 'classroom' && (
               <Button
                 variant="outline"
                 size="sm"
-                className="border-[#DCE7E5] text-teal-700 hover:bg-teal-50 dark:border-[#163838] dark:text-teal-300"
+                className="rounded-xl border-teal-200 font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
                 onClick={() => setStudentView('library')}
               >
                 <LayoutGrid className="mr-1.5 h-4 w-4" /> Tất cả lớp học
               </Button>
             )}
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-md">
               <BookOpen className="h-5 w-5" />
             </div>
             <div>
-              <div className="flex flex-wrap items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+              <div className="flex flex-wrap items-center gap-2 font-bold text-slate-900 dark:text-white">
                 <span>{student.full_name}</span>
-                <Badge className="bg-teal-50 font-mono text-teal-800 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-200">
+                <Badge className="rounded-lg bg-teal-50 font-mono text-teal-800 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-200">
                   {student.code}
                 </Badge>
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400">
-                Hạn sử dụng: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
+                Hạn học tập: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
               </div>
             </div>
           </div>
@@ -681,7 +681,7 @@ export function StudentPortal() {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
-              className="bg-gradient-to-r from-amber-500 to-orange-500 font-semibold text-white shadow-xs hover:from-amber-600 hover:to-orange-600"
+              className="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 font-bold text-white shadow-sm hover:from-amber-600 hover:to-orange-600"
               onClick={() => {
                 setArenaChapterId(currentVideo?.chapter_id);
                 setArenaOpen(true);
@@ -691,7 +691,7 @@ export function StudentPortal() {
             </Button>
             <Button
               size="sm"
-              className="bg-amber-500 font-semibold text-white hover:bg-amber-600"
+              className="rounded-xl bg-amber-500 font-bold text-white shadow-sm hover:bg-amber-600"
               onClick={() => {
                 setQaOpen(true);
                 setQaFeedback('');
@@ -704,7 +704,7 @@ export function StudentPortal() {
               <Button
                 variant="outline"
                 size="sm"
-                className="border-teal-200 text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950"
+                className="rounded-xl border-teal-200 font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950"
                 onClick={() => {
                   setSelectedCourseId(resumeRow.course_id);
                   setSelectedChapterId('');
@@ -718,7 +718,7 @@ export function StudentPortal() {
             <Button
               variant="outline"
               size="sm"
-              className="border-[#DCE7E5] hover:border-teal-300 hover:text-teal-700 dark:border-[#163838] dark:hover:border-teal-700 dark:hover:text-teal-300"
+              className="rounded-xl border-slate-200 hover:border-rose-300 hover:text-rose-600 dark:border-teal-800/60"
               onClick={handleLogout}
             >
               <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
@@ -727,16 +727,16 @@ export function StudentPortal() {
         </div>
 
         {studentView === 'classroom' && courseRows.length > 0 && (
-          <div className="mt-3.5 border-t border-slate-100 pt-3 dark:border-[#163838]">
+          <div className="mt-3.5 border-t border-slate-100 pt-3 dark:border-teal-900/50">
             <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="font-medium text-slate-600 dark:text-slate-300">
+              <span className="font-semibold text-slate-600 dark:text-slate-300">
                 Tiến độ khóa học đang xem
               </span>
-              <span className="font-semibold tabular-nums text-teal-700 dark:text-teal-300">
+              <span className="font-extrabold tabular-nums text-teal-700 dark:text-teal-300">
                 {courseWatchedCount}/{courseRows.length} video ({coursePct}%)
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-teal-50 dark:bg-slate-800">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-teal-100/70 dark:bg-slate-800">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-300"
                 style={{ width: `${coursePct}%` }}
@@ -746,7 +746,7 @@ export function StudentPortal() {
         )}
       </div>
 
-      {/* VIEW 1: COURSE CARD LIBRARY (LIKE REFERENCE IMAGE) */}
+      {/* VIEW 1: COURSE CARD LIBRARY (NETFLIX / APP SHELF STYLE) */}
       {studentView === 'library' && (
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -755,39 +755,42 @@ export function StudentPortal() {
           className="space-y-4"
         >
           {resumeRow && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200/80 bg-gradient-to-r from-teal-50/90 via-white to-emerald-50/70 p-4 shadow-sm dark:border-teal-900/70 dark:from-teal-950/50 dark:via-[#0B2223] dark:to-emerald-950/30">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-sm">
-                  <PlayCircle className="h-5 w-5" />
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#062E30] via-[#0B5050] to-[#0D1E26] p-5 text-white shadow-xl">
+              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-60" />
+              <div className="relative flex flex-wrap items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-teal-200 backdrop-blur-md">
+                    <PlayCircle className="h-6 w-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-teal-200">
+                      Tiếp tục bài đang học dở
+                    </div>
+                    <div className="truncate text-base font-extrabold text-white">
+                      {resumeRow.video_title}
+                    </div>
+                    <div className="truncate text-xs text-teal-100/80">
+                      {resumeRow.course_title} &rsaquo; {resumeRow.lesson_title}
+                    </div>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
-                    Tiếp tục bài đang học dở
-                  </div>
-                  <div className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
-                    {resumeRow.video_title}
-                  </div>
-                  <div className="truncate text-xs text-slate-500 dark:text-slate-400">
-                    {resumeRow.course_title} &rsaquo; {resumeRow.lesson_title}
-                  </div>
-                </div>
+                <Button
+                  size="sm"
+                  className="shrink-0 rounded-2xl bg-white px-5 py-2.5 font-extrabold text-teal-950 shadow-lg hover:bg-teal-50"
+                  onClick={() => {
+                    setSelectedCourseId(resumeRow.course_id);
+                    setSelectedChapterId('');
+                    selectVideo(resumeRow);
+                    setStudentView('classroom');
+                  }}
+                >
+                  Học tiếp ngay <ArrowRight className="ml-1.5 h-4 w-4" />
+                </Button>
               </div>
-              <Button
-                size="sm"
-                className="shrink-0 rounded-xl bg-teal-600 font-semibold text-white shadow-sm hover:bg-teal-700"
-                onClick={() => {
-                  setSelectedCourseId(resumeRow.course_id);
-                  setSelectedChapterId('');
-                  selectVideo(resumeRow);
-                  setStudentView('classroom');
-                }}
-              >
-                Học tiếp ngay <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-              </Button>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9E7E4] bg-white p-3.5 shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
+          <div className="app-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-teal-900/10 p-3.5 dark:border-teal-300/15">
             <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
               {(
                 [
@@ -869,7 +872,7 @@ export function StudentPortal() {
                   <Card
                     key={c.id}
                     onClick={() => openCourseClassroom(c.id)}
-                    className="group cursor-pointer overflow-hidden border-[#DCE7E5] bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg dark:border-[#163838] dark:bg-[#0B2223]"
+                    className="app-surface group cursor-pointer overflow-hidden rounded-3xl border border-teal-900/10 transition-all duration-200 hover:-translate-y-1.5 hover:border-teal-400/60 hover:shadow-xl dark:border-teal-300/15"
                   >
                     <div className={cn('relative aspect-video overflow-hidden bg-gradient-to-br p-4 text-white', theme.grad)}>
                       {isCustomImg ? (
@@ -956,7 +959,7 @@ export function StudentPortal() {
               : 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
         )}
       >
-        <Card className="overflow-hidden border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+        <Card className="app-surface overflow-hidden rounded-3xl border border-teal-900/10 dark:border-teal-300/15">
           <div className="relative aspect-video w-full bg-slate-950">
             {currentVideo ? (
               <iframe
@@ -1198,7 +1201,7 @@ export function StudentPortal() {
           )}
         </Card>
 
-        <Card className="border-[#D9E7E4] shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223] lg:sticky lg:top-16">
+        <Card className="app-surface rounded-3xl border border-teal-900/10 dark:border-teal-300/15 lg:sticky lg:top-20">
           {(() => {
             const lessonInfs = currentVideo
               ? infographics.filter((inf) => inf.lesson_id === currentVideo.lesson_id)
@@ -1674,7 +1677,7 @@ export function StudentPortal() {
       </Dialog>
 
       {/* FLOATING 1-ON-1 Q&A CHAT BUBBLE */}
-      <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end sm:bottom-5 sm:right-5">
+      <div className="fixed bottom-20 right-4 z-40 flex flex-col items-end md:bottom-5 md:right-5">
         {qaOpen && (
           <div className="mb-3 flex h-[520px] max-h-[76vh] w-[370px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#DCE7E5] bg-white shadow-2xl dark:border-[#163838] dark:bg-[#0B2223]">
             {/* Chat Header */}
