@@ -1,5 +1,12 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v9.0 — Siêu Trò Chơi Liên Hoàn 3 Vòng, Hướng Dẫn Chơi & Hoạt Ảnh Đấu Boss 2D (`/game`) — 2026-12-18
+- **Sổ Tay Hướng Dẫn Chơi Trực Quan (`GameGuideModal.tsx`)**: Mở ngay bằng nút **Hướng dẫn chơi** trên Sảnh Game, trình bày rõ vòng lặp liên kết 3 vòng, luật Đúng/Sai khi Đấu Boss và quy tắc Kim cương ảo.
+- **Sân Khấu Hoạt Ảnh Chiến Đấu 2D (`GameBattleStage.tsx`)**:
+  - **Đấu Boss**: Chiến Binh phóng Tia Sét ⚡ trừ `-15 HP` (hoặc đòn chí mạng **`CRIT -25 HP! 🔥`** khi Combo ≥ 3), Boss rung lắc trúng đòn; trả lời sai Boss phản đòn Cầu Lửa 🔥 làm Chiến Binh rung đỏ mất `-1 ❤️` và hiện lời giải KaTeX tức thì; hạ Boss về `0% HP` nhận rương `+25 💎`.
+  - **Siêu tốc 60s / Leo Tháp 3 Tim / Đấu trường Chặng**: Bổ sung hiệu ứng `+3 GIÂY! ⚡` bay lên khi Combo x3, thanh tầng tháp trực quan và thanh tiến độ cột mốc đồng bộ.
+- **Liên kết chặt chẽ 3 vòng (`GameView.tsx`)**: Thanh Hành trình Liên Hoàn hướng dẫn học sinh đi **Vòng 1 Chiến dịch Chặng (XP + 3⭐) → Vòng 2 Phòng Luyện Công (cày 💎 & Vật phẩm) → Vòng 3 Hạ Đại Boss (+25 💎)**, đồng thời mở khóa vật phẩm `Hồi 1 Tim` trong cả Đấu Boss lẫn Leo Tháp.
+
 ## v8.0 — Big Update: Sửa Triệt Để Dark Mode, Trang Home Tương Phản Mạnh & Web Game 4 Chế Độ — 2026-12-18
 - **Hệ màu 3 lớp tương phản cao Light/Dark (`index.css`, `App.tsx`)**: Khắc phục hoàn toàn lỗi Dark Mode bị chìm khung bằng nền Navy `#0B1120`, thẻ nổi `#162033`, khối con `#1E293B`, viền `#334155` và chữ trắng sáng `#F8FAFC`; Light Mode dùng nền `#E8EEF2` làm nổi bật tuyệt đối các khối màu.
 - **Trang Home phân vùng bằng Dải Tiêu Đề Màu Đậm (`HomeLanding.tsx`)**: Mỗi khối lớp ở Vùng 2 và mỗi thẻ phân hệ ở Vùng 3 đều có dải Header phủ màu đậm chữ trắng tách biệt rõ ràng ở cả Chế độ Sáng lẫn Chế độ Ban đêm.

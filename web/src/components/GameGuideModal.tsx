@@ -1,0 +1,146 @@
+import { BookOpen, CheckCircle2, Flame, Gem, Heart, Shield, Sparkles, Swords, Trophy, X, Zap } from 'lucide-react';
+
+interface GameGuideModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sổ tay hướng dẫn chơi Siêu Trò Chơi Toán Học"
+    >
+      <div className="max-h-[88vh] w-full max-w-3xl overflow-hidden rounded-3xl border-2 border-teal-400/70 bg-white shadow-2xl dark:border-teal-400/60 dark:bg-[#162033]">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-teal-700 via-emerald-700 to-indigo-700 px-5 py-4 text-white">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15">
+              <BookOpen className="h-5 w-5 text-amber-300" />
+            </span>
+            <div>
+              <h2 className="text-base font-extrabold sm:text-lg">
+                Sổ Tay Hướng Dẫn — Hành Trình Chiến Binh Toán Học
+              </h2>
+              <p className="text-xs font-medium text-teal-100">
+                Cách liên kết 3 vòng chơi, cơ chế Đấu Boss &amp; bí kíp leo Bảng Vàng
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Đóng hướng dẫn chơi"
+            className="rounded-xl bg-white/15 p-2 text-white transition hover:bg-white/25"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="max-h-[70vh] space-y-5 overflow-y-auto p-5 text-slate-800 dark:text-slate-100">
+          {/* Vòng lặp liên kết 3 bước */}
+          <div className="rounded-2xl border-2 border-indigo-300/80 bg-indigo-50 p-4 dark:border-indigo-500/60 dark:bg-[#1E293B]">
+            <div className="mb-2.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
+              <Sparkles className="h-4 w-4 text-amber-500" />
+              Vòng lặp liên kết 3 vòng (Không chơi rời rạc!)
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              <div className="rounded-xl border border-teal-300 bg-white p-3 dark:border-teal-500/50 dark:bg-[#0F172A]">
+                <div className="text-xs font-extrabold text-teal-700 dark:text-teal-300">Vòng 1 • Chiến Dịch Chặng</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  Thi Lần 1 từng Chương SGK để tích <strong>XP thăng cấp</strong>, <strong>3 ⭐</strong> và mở khóa Huy hiệu.
+                </p>
+              </div>
+              <div className="rounded-xl border border-amber-300 bg-white p-3 dark:border-amber-500/50 dark:bg-[#0F172A]">
+                <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">Vòng 2 • Phòng Luyện Công</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  Chơi <strong>Siêu tốc 60s</strong>, <strong>Leo Tháp 3 Tim</strong> &amp; làm <strong>Nhiệm vụ Ngày</strong> để cày <strong>Kim cương 💎</strong> miễn phí.
+                </p>
+              </div>
+              <div className="rounded-xl border border-rose-300 bg-white p-3 dark:border-rose-500/50 dark:bg-[#0F172A]">
+                <div className="text-xs font-extrabold text-rose-700 dark:text-rose-300">Vòng 3 • Khiêu Chiến Đại Boss</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  Dùng <strong>Chiến Binh &amp; Vật phẩm 💎</strong> từ Vòng 1–2 vào sân khấu hạ gục <strong>Boss Khối</strong> nhận rương +25 💎!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Luật Đấu Boss Đúng / Sai */}
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <div className="rounded-2xl border-2 border-emerald-400/80 bg-emerald-50 p-4 dark:border-emerald-500/60 dark:bg-emerald-950/35">
+              <div className="flex items-center gap-2 text-sm font-extrabold text-emerald-800 dark:text-emerald-300">
+                <Swords className="h-4 w-4" /> Khi em TRẢ LỜI ĐÚNG ở Đấu Boss
+              </div>
+              <ul className="mt-2 space-y-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
+                <li className="flex items-start gap-1.5">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <span>Chiến Binh phóng <strong>Tia Sét Toán học ⚡</strong> trừ ngay <strong>-15 HP</strong> của Boss.</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <Flame className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-500" />
+                  <span>Đạt chuỗi <strong>Combo ≥ 3 câu đúng</strong> tung đòn <strong>CHÍ MẠNG (CRIT -25 HP!)</strong>.</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <Trophy className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                  <span>Đưa HP Boss về <strong>0%</strong> sẽ kích hoạt pháo hoa &amp; bật rương thưởng <strong>+25 💎</strong>!</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border-2 border-rose-400/80 bg-rose-50 p-4 dark:border-rose-500/60 dark:bg-rose-950/35">
+              <div className="flex items-center gap-2 text-sm font-extrabold text-rose-800 dark:text-rose-300">
+                <Heart className="h-4 w-4 fill-rose-500 text-rose-500" /> Khi em TRẢ LỜI SAI ở Đấu Boss
+              </div>
+              <ul className="mt-2 space-y-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
+                <li className="flex items-start gap-1.5">
+                  <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500" />
+                  <span>Boss sẽ phản đòn phóng <strong>Cầu Lửa 🔥</strong> làm Chiến Binh mất <strong>-1 Tim ❤️</strong>.</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
+                  <span>Hiện ngay <strong>Bí kíp lời giải KaTeX</strong> để em nắm chắc lỗi sai trước câu tiếp theo.</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <Shield className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
+                  <span>Nếu mất tim, có thể dùng <strong>5 💎</strong> kích hoạt <strong>Hồi 1 Tim</strong> hoặc <strong>50/50</strong> để lật ngược tình thế!</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Luật Công bằng & Kim cương */}
+          <div className="rounded-2xl border-2 border-amber-400/80 bg-amber-50 p-4 dark:border-amber-500/60 dark:bg-[#1E293B]">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-amber-900 dark:text-amber-300">
+              <Gem className="h-4 w-4 text-cyan-500" /> Quy tắc Công bằng &amp; Sử dụng Kim cương ảo
+            </div>
+            <div className="mt-2 grid gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 sm:grid-cols-2">
+              <div>
+                • <strong>Đấu trường Chặng Lần 1</strong>: Tính XP chính thức lên Bảng Vàng và <strong>khóa Trợ giúp</strong> để đảm bảo công bằng tuyệt đối.
+              </div>
+              <div>
+                • <strong>Siêu tốc / Leo Tháp / Đấu Boss</strong>: Mở khóa toàn bộ Trợ giúp (<code>50/50</code>, <code>Gợi ý</code>, <code>+15s</code>, <code>Hồi 1 Tim</code> — mỗi lần 5 💎 ảo miễn phí).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-end border-t border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-700 dark:bg-[#0F172A]">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl bg-teal-600 px-5 py-2 text-xs font-extrabold text-white shadow hover:bg-teal-500"
+          >
+            Đã hiểu • Bắt đầu chiến đấu!
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

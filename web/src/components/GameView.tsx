@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Award,
+  BookOpen,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -44,6 +45,8 @@ import {
   type GameWallet,
 } from '../lib/api';
 import { RichMathText } from './MathText';
+import { GameGuideModal } from './GameGuideModal';
+import { GameBattleStage, type BattleFxState } from './GameBattleStage';
 
 interface GameHubResponse {
   ok: boolean;
@@ -229,6 +232,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const [lbMetric, setLbMetric] = useState<'xp' | 'blitz' | 'tower'>('xp');
   const [subTab, setSubTab] = useState<'map' | 'leaderboard' | 'shop' | 'badges'>('map');
   const [fullscreenGame, setFullscreenGame] = useState<boolean>(false);
+  const [guideOpen, setGuideOpen] = useState<boolean>(false);
+  const [battleFx, setBattleFx] = useState<BattleFxState>('idle');
+  const [lastDamage, setLastDamage] = useState<number>(15);
+  const [floatingTimeBonus, setFloatingTimeBonus] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [buyingFrame, setBuyingFrame] = useState<string | null>(null);
   const [claimingQuest, setClaimingQuest] = useState<string | null>(null);
@@ -484,16 +491,26 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         setMaxCombo((m) => Math.max(m, nextCombo));
         if (activeMode === 'blitz' && nextCombo % 3 === 0) {
           setBlitzSecondsLeft((s) => s + 3);
+          setFloatingTimeBonus(true);
+          window.setTimeout(() => setFloatingTimeBonus(false), 950);
         }
         if (activeMode === 'boss') {
-          const nextHp = Math.max(0, bossHp - 15);
+          const dmg = nextCombo >= 3 ? 25 : 15;
+          setLastDamage(dmg);
+          setBattleFx(nextCombo >= 3 ? 'hero-crit' : 'hero-attack');
+          const nextHp = Math.max(0, bossHp - dmg);
           setBossHp(nextHp);
           if (nextHp === 0) shouldFinishNow = true;
+          window.setTimeout(() => setBattleFx('idle'), 720);
         }
       } else {
         playGameTone('wrong', soundEnabled);
         setLiveCombo(0);
-        if (activeMode === 'tower') {
+        if (activeMode === 'tower' || activeMode === 'boss') {
+          if (activeMode === 'boss') {
+            setBattleFx('boss-attack');
+            window.setTimeout(() => setBattleFx('idle'), 720);
+          }
           const nextHearts = Math.max(0, towerHearts - 1);
           setTowerHearts(nextHearts);
           if (nextHearts === 0) shouldFinishNow = true;
@@ -918,6 +935,15 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
             <button
               type="button"
+              onClick={() => setGuideOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-amber-400 px-3.5 py-2.5 text-xs font-extrabold text-slate-950 shadow transition hover:bg-amber-300"
+              title="Mở Sổ tay Hướng dẫn chơi"
+            >
+              <BookOpen className="h-4 w-4" />
+              Hướng dẫn chơi
+            </button>
+            <button
+              type="button"
               onClick={() => setFullscreenGame((f) => !f)}
               title={fullscreenGame ? 'Thu nhỏ' : 'Toàn màn hình Game'}
               className="rounded-xl border border-slate-300 p-2 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
@@ -935,22 +961,27 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
         </div>
 
-        {/* BOSS HP BAR */}
-        {activeMode === 'boss' && !roundResult && (
-          <div className="rounded-2xl border-2 border-rose-500/80 bg-[#1E1024] p-4 text-white shadow-md">
-            <div className="mb-2 flex items-center justify-between text-xs font-extrabold">
-              <span className="inline-flex items-center gap-2 text-rose-300">
-                <Swords className="h-4 w-4 text-amber-400" /> BOSS TOÁN {activeStage.grade} • THANH MÁU HP
-              </span>
-              <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-white">{bossHp}% HP</span>
-            </div>
-            <div className="h-3.5 w-full overflow-hidden rounded-full bg-slate-800">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 transition-all duration-300"
-                style={{ width: `${bossHp}%` }}
-              />
-            </div>
-          </div>
+        {/* 2D ANIMATED BATTLE & MODE STAGE */}
+        {!roundResult && (
+          <GameBattleStage
+            mode={activeMode}
+            grade={activeStage.grade}
+            heroName={hub?.student?.full_name || 'Chiến Binh'}
+            heroEmoji={
+              (GAME_AVATAR_FRAMES.find((f) => f.id === hub?.wallet?.avatar_frame) || GAME_AVATAR_FRAMES[0]).emoji
+            }
+            heroRing={
+              (GAME_AVATAR_FRAMES.find((f) => f.id === hub?.wallet?.avatar_frame) || GAME_AVATAR_FRAMES[0]).ring
+            }
+            bossHp={bossHp}
+            hearts={towerHearts}
+            liveCombo={liveCombo}
+            currentIdx={currentIdx}
+            totalQuestions={questions.length}
+            battleFx={battleFx}
+            lastDamage={lastDamage}
+            floatingTimeBonus={floatingTimeBonus}
+          />
         )}
 
         {/* POWER-UPS BAR (Arcade & Practice Only — Locked in Official Arena Lần 1) */}
@@ -986,7 +1017,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   <Snowflake className="h-3.5 w-3.5" /> +15 giây
                 </button>
               )}
-              {activeMode === 'tower' && towerHearts < 3 && (
+              {(activeMode === 'tower' || activeMode === 'boss') && towerHearts < 3 && (
                 <button
                   type="button"
                   disabled={lifelineBusy}
@@ -1027,13 +1058,17 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 ))}
               </div>
               <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-                {roundResult.roundStars === 3
-                  ? 'Xuất sắc! Chinh phục đỉnh cao!'
-                  : roundResult.roundStars === 2
-                    ? 'Làm tốt lắm! Tiếp tục phát huy!'
-                    : roundResult.roundStars === 1
-                      ? 'Hoàn thành chặng đua!'
-                      : 'Cần ôn kỹ lại kiến thức chặng này nhé!'}
+                {activeMode === 'boss'
+                  ? roundResult.bossDefeated
+                    ? '🎉 ĐẠI THẮNG! EM ĐÃ HẠ GỤC ĐẠI BOSS! (+25 💎)'
+                    : '🐉 Boss vẫn còn trụ lại — Hãy về Luyện Công tích 💎 rồi tái đấu!'
+                  : roundResult.roundStars === 3
+                    ? 'Xuất sắc! Chinh phục đỉnh cao!'
+                    : roundResult.roundStars === 2
+                      ? 'Làm tốt lắm! Tiếp tục phát huy!'
+                      : roundResult.roundStars === 1
+                        ? 'Hoàn thành chặng đua!'
+                        : 'Cần ôn kỹ lại kiến thức chặng này nhé!'}
               </h3>
               <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
                 Đúng{' '}
@@ -1472,6 +1507,15 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
             <button
               type="button"
+              onClick={() => setGuideOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-amber-400 px-3.5 py-2.5 text-xs font-extrabold text-slate-950 shadow transition hover:bg-amber-300"
+              title="Mở Sổ tay Hướng dẫn chơi"
+            >
+              <BookOpen className="h-4 w-4" />
+              Hướng dẫn chơi
+            </button>
+            <button
+              type="button"
               onClick={() => setFullscreenGame((f) => !f)}
               className="rounded-2xl bg-white/15 p-3 text-white transition hover:bg-white/25"
               title={fullscreenGame ? 'Thoát chế độ toàn màn hình' : 'Mở toàn màn hình Web Game'}
@@ -1559,9 +1603,29 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </button>
       </div>
 
-      {/* TAB 1: FULL WEB GAME PORTAL (4 GAME MODES + DAILY QUESTS + STAGE MAP) */}
+      {/* TAB 1: FULL WEB GAME PORTAL (LINKED 3-LOOP JOURNEY + 4 MODES + DAILY QUESTS + STAGE MAP) */}
       {subTab === 'map' && (
         <div className="space-y-5">
+          {/* LINKED 3-LOOP JOURNEY BANNER (Hành Trình Chiến Binh Liên Hoàn) */}
+          <div className="rounded-3xl border-2 border-teal-500/70 bg-gradient-to-r from-[#0B2229] via-[#12263A] to-[#231530] p-4 text-white shadow-md sm:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                <span className="rounded-lg bg-teal-500 px-2.5 py-1 text-slate-950">Vòng 1: Chiến dịch Chặng (XP + 3⭐)</span>
+                <span className="text-amber-300">→</span>
+                <span className="rounded-lg bg-amber-400 px-2.5 py-1 text-slate-950">Vòng 2: Luyện Công 60s / Tháp (Cày 💎)</span>
+                <span className="text-amber-300">→</span>
+                <span className="rounded-lg bg-rose-500 px-2.5 py-1 text-white">Vòng 3: Hạ Đại Boss (+25 💎)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGuideOpen(true)}
+                className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-300 underline underline-offset-4 hover:text-white"
+              >
+                <BookOpen className="h-3.5 w-3.5" /> Xem luật Đấu Boss
+              </button>
+            </div>
+          </div>
+
           {/* 4-MODE ARCADE LAUNCHER CARDS */}
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-teal-500 bg-white shadow-md dark:border-teal-400 dark:bg-[#162033]">
@@ -2192,6 +2256,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
         </div>
       )}
+      {/* GAME GUIDE CODEX MODAL */}
+      <GameGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
     </div>
     </div>
   );
