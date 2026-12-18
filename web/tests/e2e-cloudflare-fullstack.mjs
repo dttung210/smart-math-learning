@@ -42,6 +42,9 @@ async function main() {
   const hash1 = sha256Hex(`${salt1}:${norm1}`);
 
   d1ExecLocal(`
+    DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions;
+    DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards;
+    DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts;
     DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users;
     DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;
     INSERT INTO courses (id, title, sort_order, status) VALUES ('CRS_T1', 'Toán 9 (Test)', 1, 'published'), ('CRS_T2', 'Toán 12 (Chưa cấp)', 2, 'published');
@@ -61,6 +64,12 @@ async function main() {
     INSERT INTO chapter_flashcards (id, chapter_id, card_a, card_b, sort_order) VALUES
       ('FC_T1', 'CHP_T1', 'Hằng đẳng thức $\\sqrt{A^2}$', '$|A|$', 1),
       ('FC_T2', 'CHP_T1', 'Điều kiện $\\sqrt{A}$ xác định', '$A \\ge 0$', 2);
+    INSERT INTO game_questions (id, grade, course_id, chapter_id, chapter_title, question_type, difficulty, pattern_key, stem, opt_a, opt_b, opt_c, opt_d, correct_opt, explanation, status) VALUES
+      ('GQ_T1', 9, 'CRS_T1', 'CHP_T1', 'Chương 1. Căn bậc hai', 'theory', 'easy', 'pat_t1', 'Hằng đẳng thức $\\sqrt{A^2}$ bằng gì?', '$|A|$', '$A$', '$-A$', '$A^2$', 'A', 'Theo định lý căn bậc hai số học, $\\sqrt{A^2} = |A|$.', 'published'),
+      ('GQ_T2', 9, 'CRS_T1', 'CHP_T1', 'Chương 1. Căn bậc hai', 'practice', 'easy', 'pat_t2', 'Giá trị của $\\sqrt{49}$ là:', '$7$', '$-7$', '$49$', '$14$', 'A', 'Vì $7 > 0$ và $7^2 = 49$.', 'published'),
+      ('GQ_T3', 9, 'CRS_T1', 'CHP_T1', 'Chương 1. Căn bậc hai', 'practice', 'medium', 'pat_t3', 'Điều kiện xác định của $\\sqrt{x - 3}$ là:', '$x \\ge 3$', '$x > 3$', '$x \\le 3$', '$x \\ne 3$', 'A', 'Biểu thức dưới dấu căn không âm nên $x - 3 \\ge 0 \\Rightarrow x \\ge 3$.', 'published'),
+      ('GQ_T4', 9, 'CRS_T1', 'CHP_T1', 'Chương 1. Căn bậc hai', 'practice', 'easy', 'pat_t4', 'Tính $\\sqrt{4 \\cdot 25}$:', '$10$', '$20$', '$29$', '$100$', 'A', '$\\sqrt{4} \\cdot \\sqrt{25} = 2 \\cdot 5 = 10$.', 'published'),
+      ('GQ_T5', 6, 'CRS_G6', 'CHP_G6_T1', 'Chương I. Tập hợp các số tự nhiên', 'theory', 'easy', 'pat_g6_1', 'Số tự nhiên nhỏ nhất là số nào?', '$0$', '$1$', '$2$', '$-1$', 'A', 'Tập hợp số tự nhiên $\\mathbb{N} = \\{0; 1; 2; \\dots\\}$ nên số nhỏ nhất là $0$.', 'published');
   `);
 
   const server = spawn(process.execPath, [WRANGLER_JS, 'dev', '--local', '--port', String(PORT)], {
@@ -170,6 +179,46 @@ async function main() {
     await page.click('button:has-text("Đăng bài lên Diễn đàn")');
     await page.waitForSelector('text=Câu hỏi kiểm thử diễn đàn tự xóa 10 ngày');
     await page.click('button[title="Xóa bài đăng"]');
+
+    // Verify dedicated VioEdu Game module (/game): 1st-attempt XP, 2nd-attempt 0 XP replay, leaderboard & fail-closed admin check
+    const adminGameUnauth = await page.evaluate(() => fetch('/api/admin/game/overview').then((r) => r.status));
+    assert(adminGameUnauth === 401 || adminGameUnauth === 403, `Expected 401/403 on student hitting admin game API, got ${adminGameUnauth}`);
+
+    await page.click('nav button:has-text("Trò chơi")');
+    await page.waitForSelector('button:has-text("Toán 9")');
+    await page.click('button:has-text("Toán 9")');
+    await page.waitForSelector('text=Chương 1. Căn bậc hai');
+
+    // Attempt 1 (Đấu trường - Tính XP Lần 1)
+    await page.click('button:has-text("Đấu trường (Lần 1)")');
+    await page.waitForSelector('button:has-text("Nộp bài")');
+    for (let qi = 0; qi < 4; qi++) {
+      await page.click('button:has(span:text-is("A"))');
+      if (qi < 3) {
+        await page.click('button:has-text("Câu tiếp theo")');
+      }
+    }
+    await page.click('button:has-text("Nộp bài")');
+    await page.waitForSelector('text=Chi tiết đáp án & Giải thích từng câu');
+    await page.waitForSelector('text=Thứ tự tham gia #1');
+    await page.click('button:has-text("Quay lại Bản đồ Chặng")');
+    await page.waitForSelector('text=Đã chốt Lần 1');
+
+    // Attempt 2 (Thi lại bộ đề mới -> must be 0 XP practice mode)
+    await page.click('button:has-text("Thi lại bộ đề mới (0 XP)")');
+    await page.waitForSelector('button:has-text("Nộp bài")');
+    for (let qi = 0; qi < 4; qi++) {
+      await page.click('button:has(span:text-is("A"))');
+      if (qi < 3) {
+        await page.click('button:has-text("Câu tiếp theo")');
+      }
+    }
+    await page.click('button:has-text("Nộp bài")');
+    await page.waitForSelector('text=Chế độ Tự luyện / Thi lại: 0 XP');
+    await page.click('button:has-text("Quay lại Bản đồ Chặng")');
+    await page.click('button:has-text("Bảng Xếp Hạng")');
+    await page.waitForSelector('text=Học Sinh Test 1');
+
     // Handle native confirm? Playwright auto-dismisses confirm unless accepted, let's switch back to Học sinh to logout cleanly
     await page.click('nav button:has-text("Học sinh")');
     await page.waitForSelector('button:has-text("Đăng xuất")');
@@ -190,6 +239,7 @@ async function main() {
       noTokenInWebStorage: true,
       mobileNoOverflow: !overflow,
       sessionRevokedOnLogout: afterLogout === 401,
+      vioEduGameTested: true,
       consoleErrorsCount: consoleErrors.length,
     }, null, 2));
     await ctx.close();
@@ -197,7 +247,7 @@ async function main() {
     await browser.close();
     server.kill();
     // Clean synthetic data from local D1
-    d1ExecLocal('DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
+    d1ExecLocal('DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions; DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts; DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users; DELETE FROM videos; DELETE FROM topics; DELETE FROM lessons; DELETE FROM chapters; DELETE FROM courses;');
     if (hadDevVars && prevDevVars !== null) fs.writeFileSync(DEV_VARS_PATH, prevDevVars);
     else if (fs.existsSync(DEV_VARS_PATH)) fs.unlinkSync(DEV_VARS_PATH);
   }

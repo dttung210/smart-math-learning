@@ -11,3 +11,9 @@ Cập nhật lần cuối: 2026-12-03
 - [x] Triển khai lên Cloudflare Workers Free (`https://smart-math-learning-dev.smart-math-learning-web.workers.dev`).
 - [x] Cài đặt Worker Secrets (`GOOGLE_CLIENT_ID`, `OWNER_EMAIL`) và xác minh `/api/health` trả `mode: "production-ready"`, `adminReady: true`, `d1Bound: true`.
 - [x] Đồng bộ mã nguồn sạch lên GitHub (`https://github.com/dttung210/smart-math-learning`).
+- [x] Cập nhật 2026-12-18 (VioEdu Game Module `/game` + Admin `Kho Trò chơi`):
+  - Tách biệt 100% khỏi Ôn Lý thuyết (`chapter_flashcards`, `chapter_arena_attempts`), tạo migration `0013_game_vioedu.sql` (`game_questions`, `game_stage_attempts`, `game_student_wallet`).
+  - Rà soát 4 bộ phiếu Toán 6–9 KNTT, loại trùng lặp phương án/lỗi công thức bằng KaTeX strict và bổ sung câu hỏi Lý thuyết: tổng `1,605` câu trên D1 Remote (`Toán 6`: 372, `Toán 7`: 403, `Toán 8`: 412, `Toán 9`: 418).
+  - Xây dựng `GameView.tsx`, `AdminGameTab.tsx` (hỗ trợ nhập hàng loạt từ `.docx`/`.txt`/`.csv`) và các API `/api/game/*`, `/api/admin/game/*`.
+  - Kiểm thử `npm run check` (5/5 unit tests + Vite build) và Playwright E2E (`e2e-cloudflare-fullstack.mjs` -> `ok: true`, `vioEduGameTested: true`) đạt **PASS**.
+  - Triển khai production lên `https://toan.thaytung.workers.dev` (Version ID `b04f8d34-1a7c-4f8f-9714-454c711e3851`).

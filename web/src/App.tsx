@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { BookOpen, Home, Moon, Settings, Sun, Users } from 'lucide-react';
+import { BookOpen, Gamepad2, Home, Moon, Settings, Sun, Users } from 'lucide-react';
 import { HomeLanding } from '@/components/HomeLanding';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +11,9 @@ const AdminDashboard = lazy(() =>
 );
 const ForumView = lazy(() =>
   import('@/components/ForumView').then((m) => ({ default: m.ForumView }))
+);
+const GameView = lazy(() =>
+  import('@/components/GameView').then((m) => ({ default: m.GameView }))
 );
 
 function PageSkeleton() {
@@ -26,10 +29,11 @@ function PageSkeleton() {
 }
 
 export default function App() {
-  const [view, setView] = useState<'home' | 'student' | 'forum' | 'admin'>(() => {
+  const [view, setView] = useState<'home' | 'student' | 'forum' | 'game' | 'admin'>(() => {
     const p = window.location.pathname;
     if (p.startsWith('/admin')) return 'admin';
     if (p.startsWith('/forum')) return 'forum';
+    if (p.startsWith('/game')) return 'game';
     if (p.startsWith('/student')) return 'student';
     return 'home';
   });
@@ -56,9 +60,18 @@ export default function App() {
     });
   }
 
-  function navigate(next: 'home' | 'student' | 'forum' | 'admin') {
+  function navigate(next: 'home' | 'student' | 'forum' | 'game' | 'admin') {
     setView(next);
-    const path = next === 'admin' ? '/admin' : next === 'forum' ? '/forum' : next === 'student' ? '/student' : '/';
+    const path =
+      next === 'admin'
+        ? '/admin'
+        : next === 'forum'
+          ? '/forum'
+          : next === 'game'
+            ? '/game'
+            : next === 'student'
+              ? '/student'
+              : '/';
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
@@ -131,6 +144,18 @@ export default function App() {
               </button>
               <button
                 type="button"
+                onClick={() => navigate('game')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+                  view === 'game'
+                    ? 'bg-gradient-to-r from-amber-500 to-teal-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-white/80 hover:text-teal-700 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-teal-300'
+                )}
+              >
+                <Gamepad2 className="h-4 w-4" /> Trò chơi
+              </button>
+              <button
+                type="button"
                 onClick={() => navigate('admin')}
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
@@ -166,6 +191,11 @@ export default function App() {
         {view === 'forum' && (
           <Suspense fallback={<PageSkeleton />}>
             <ForumView onGoStudent={() => navigate('student')} onGoAdmin={() => navigate('admin')} />
+          </Suspense>
+        )}
+        {view === 'game' && (
+          <Suspense fallback={<PageSkeleton />}>
+            <GameView onGoStudent={() => navigate('student')} />
           </Suspense>
         )}
         {view === 'admin' && (

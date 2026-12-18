@@ -296,3 +296,80 @@ export function formatRemaining48h(expiresAt?: string | null, createdAt?: string
   if (hours >= 1) return `Tự xóa sau ${hours}g ${mins}p`;
   return `Tự xóa sau ${Math.max(1, mins)} phút`;
 }
+
+// ================= VIOEDU GAME TYPES & CONSTANTS =================
+
+export interface GameStageInfo {
+  grade: number;
+  chapter_id: string;
+  chapter_title: string;
+  total_questions: number;
+  theory_count: number;
+  practice_count: number;
+}
+
+export interface GameQuestionPublic {
+  id: string;
+  grade: number;
+  chapter_id: string;
+  chapter_title: string;
+  question_type: 'practice' | 'theory';
+  difficulty: 'easy' | 'medium' | 'hard';
+  stem: string;
+  opt_a: string;
+  opt_b: string;
+  opt_c: string;
+  opt_d: string;
+  image_url?: string | null;
+}
+
+export interface GameQuestionAdmin extends GameQuestionPublic {
+  course_id: string;
+  pattern_key: string;
+  correct_opt: 'A' | 'B' | 'C' | 'D';
+  explanation: string;
+  status: 'published' | 'hidden';
+}
+
+export interface GameWallet {
+  user_id: string;
+  total_xp: number;
+  diamonds: number;
+  avatar_frame: string;
+  unlocked_frames: string[];
+}
+
+export interface GameStageAttempt {
+  chapter_id: string;
+  grade: number;
+  score: number;
+  stars: number;
+  correct_count: number;
+  total_count: number;
+  time_ms: number;
+  xp_earned: number;
+  diamonds_earned: number;
+  join_order: number;
+  created_at: string;
+}
+
+export interface GameLeaderboardEntry {
+  rank: number;
+  user_id: string;
+  code: string;
+  full_name: string;
+  total_xp: number;
+  diamonds: number;
+  avatar_frame: string;
+  chapters_done: number;
+  total_stars: number;
+  isMe?: boolean;
+}
+
+export const GAME_AVATAR_FRAMES = [
+  { id: 'default', name: 'Mặc định', cost: 0, ring: 'ring-2 ring-teal-500 bg-teal-600 text-white', emoji: '🎓' },
+  { id: 'emerald', name: 'Ngọc Lục Bảo', cost: 30, ring: 'ring-4 ring-emerald-400 bg-gradient-to-br from-emerald-500 to-teal-700 text-white', emoji: '🌿' },
+  { id: 'gold', name: 'Huy Chương Vàng', cost: 60, ring: 'ring-4 ring-amber-400 bg-gradient-to-br from-amber-500 to-orange-600 text-white', emoji: '🏆' },
+  { id: 'galaxy', name: 'Tinh Tú Toán Học', cost: 100, ring: 'ring-4 ring-indigo-400 bg-gradient-to-br from-indigo-600 to-purple-700 text-white', emoji: '🌌' },
+  { id: 'fire', name: 'Ngọn Lửa Bất Bại', cost: 150, ring: 'ring-4 ring-rose-400 bg-gradient-to-br from-rose-500 to-orange-600 text-white', emoji: '🔥' },
+] as const;

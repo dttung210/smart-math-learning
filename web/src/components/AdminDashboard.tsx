@@ -15,6 +15,7 @@ import {
   EyeOff,
   FileVideo,
   FolderOpen,
+  Gamepad2,
   Heart,
   Image as ImageIcon,
   ImagePlus,
@@ -39,6 +40,7 @@ import {
   X,
 } from 'lucide-react';
 import { SortableList } from '@/components/SortableList';
+import { AdminGameTab } from '@/components/AdminGameTab';
 import { RichMathText } from '@/components/MathText';
 import {
   AdminDashboardData,
@@ -122,7 +124,7 @@ export function AdminDashboard() {
   const [selTopic, setSelTopic] = useState('');
   const [videoQuery, setVideoQuery] = useState('');
   const [showTreeManager, setShowTreeManager] = useState(false);
-  const [activeSection, setActiveSection] = useState<'content' | 'qa' | 'students' | 'arena' | 'backups' | 'system'>('content');
+  const [activeSection, setActiveSection] = useState<'content' | 'qa' | 'students' | 'arena' | 'game' | 'backups' | 'system'>('content');
   const [arenaData, setArenaData] = useState<{ overallLeaderboard: ArenaOverallEntry[]; attempts: any[] } | null>(null);
   const [arenaChapterFilter, setArenaChapterFilter] = useState('');
 
@@ -1200,6 +1202,7 @@ export function AdminDashboard() {
                 { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
                 { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length },
                 { id: 'arena', label: 'Đấu trường XP', icon: Trophy },
+                { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2 },
                 { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup },
                 { id: 'system', label: 'Hệ thống', icon: ShieldCheck },
               ] as const
@@ -2554,6 +2557,10 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
           </div>
+        )}
+
+        {activeSection === 'game' && (
+          <AdminGameTab notify={notify} />
         )}
 
         {/* SECTION 3: SAO LƯU */}
