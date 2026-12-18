@@ -113,7 +113,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col text-slate-900 transition-colors dark:text-slate-100">
       {/* Floating App Shell Header v7.0 */}
       <header className="sticky top-0 z-40 px-3 pt-2.5 sm:px-5 sm:pt-3">
-        <div className="app-glass mx-auto flex max-w-[1380px] items-center justify-between gap-3 rounded-2xl border border-slate-900/10 px-3.5 py-2 shadow-[0_12px_36px_-18px_rgba(15,23,42,0.18)] dark:border-teal-300/15 sm:rounded-3xl sm:px-5 sm:py-2.5">
+        <div className="app-glass mx-auto flex max-w-[1380px] items-center justify-between gap-3 rounded-2xl border border-teal-700/20 px-3.5 py-2 shadow-[0_12px_36px_-18px_rgba(15,23,42,0.18)] dark:border-teal-400/20 sm:rounded-3xl sm:px-5 sm:py-2.5">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -152,11 +152,15 @@ export default function App() {
               const Icon = item.icon;
               const isActive = view === item.id;
               const activeBg =
-                item.id === 'game'
-                  ? 'bg-gradient-to-r from-amber-500 to-teal-600'
-                  : item.id === 'admin'
-                    ? 'bg-slate-900 dark:bg-teal-600'
-                    : 'bg-teal-700 dark:bg-teal-600';
+                item.id === 'student'
+                  ? 'bg-sky-600'
+                  : item.id === 'game'
+                    ? 'bg-amber-600'
+                    : item.id === 'forum'
+                      ? 'bg-indigo-600'
+                      : item.id === 'admin'
+                        ? 'bg-slate-900 dark:bg-slate-700'
+                        : 'bg-teal-700 dark:bg-teal-600';
               return (
                 <button
                   key={item.id}

@@ -1,5 +1,9 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v7.1 — Phân Vùng Rõ Rệt & Hệ Màu Nhận Diện Theo Khối Lớp (`/`) — 2026-12-18
+- **Thanh điều hướng 5 màu riêng (`App.tsx`)**: Mỗi tab đang mở mang màu chủ đạo riêng (**Trang chủ**: Xanh Ngọc, **Học sinh**: Xanh Lam, **Trò chơi**: Cam Vàng, **Diễn đàn**: Tím Chàm, **Giáo viên**: Xám Than).
+- **Phân vùng Trang chủ theo nhịp màu xen kẽ (`HomeLanding.tsx`)**: **Vùng 1** Hero Xanh Ngọc Sâu tương phản mạnh với hộp Thử giải nhanh nền trắng; **Vùng 2** Dải Xanh Băng Dịu (`#EBF6F5`) tự động đổi màu tab, viền khung, số chương và nút vào lớp theo đúng màu của từng khối lớp (`Toán 6–9`, `Nâng cao`, `Ôn vào 10`); **Vùng 3** Dải Kem Ấm (`#FDF7EB`) với 4 thẻ Bento mang dải màu đỉnh 4px riêng biệt; **Vùng 4** Xanh Đêm Sâu chốt thương hiệu **TOÁN THẦY TÙNG**.
+
 ## v7.0 — Big Update: Brilliant Math Studio (Tái Cấu Trúc Toàn Bộ Trang Chủ & Floating Shell) — 2026-12-18
 - **Floating App Shell (`App.tsx`, `index.css`)**: Chuyển sang nền sáng ngà biên tập (`#FAFAF7` / Dark `#060D10`), thanh đầu trang nổi dạng viên thuốc (**Floating Pill Header**) có nút `Vào học` nhanh trên máy tính và **Floating Bottom Dock** bo tròn trên điện thoại.
 - **Tầng 1 — Open Editorial Hero + Thử Giải 1 Câu Toán Nhanh**: Bỏ khung hộp kín cũ, bổ sung nền lưới tọa độ parabol nhẹ cùng **Widget Thử giải nhanh tương tác trực tiếp** theo từng khối Toán 6–9 kèm chấm đáp án và giải thích KaTeX tức thì.
