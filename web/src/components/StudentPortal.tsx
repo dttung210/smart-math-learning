@@ -1116,7 +1116,13 @@ export function StudentPortal() {
                 <div className="text-xs text-slate-500 dark:text-slate-400">
                   {currentVideo.course_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
                   {currentVideo.course_id.startsWith('CRS_NC_') ||
-                  currentVideo.course_title.toLocaleLowerCase('vi').includes('nâng cao') ? null : (
+                  /nâng cao|vào 10|ôn thi/i.test(currentVideo.course_title) ? (
+                    chaptersInCourse.length > 1 && currentVideo.chapter_title ? (
+                      <>
+                        {currentVideo.chapter_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
+                      </>
+                    ) : null
+                  ) : (
                     <>
                       {currentVideo.chapter_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
                       {currentVideo.lesson_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
@@ -1477,17 +1483,19 @@ export function StudentPortal() {
                           const hasInf = infographics.some((inf) => inf.lesson_id === l.id);
                           return (
                           <div key={l.id} className="border-l-2 border-slate-200 pl-2.5 dark:border-slate-700">
-                            <div className="mb-1 flex items-center justify-between gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                              <span>{l.title}</span>
-                              {hasInf && (
-                                <span
-                                  title="Bài học có Infographic tóm tắt"
-                                  className="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200"
-                                >
-                                  <ImageIcon className="h-2.5 w-2.5" /> Info
-                                </span>
-                              )}
-                            </div>
+                            {(l.title !== ch.title || hasInf) && (
+                              <div className="mb-1 flex items-center justify-between gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                <span>{l.title}</span>
+                                {hasInf && (
+                                  <span
+                                    title="Bài học có Infographic tóm tắt"
+                                    className="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                                  >
+                                    <ImageIcon className="h-2.5 w-2.5" /> Info
+                                  </span>
+                                )}
+                              </div>
+                            )}
                             <div className="space-y-1.5 pl-1">
                               {l.topics.map((t: any) => (
                                 <div key={t.id} className="border-l-2 border-teal-200 pl-2 dark:border-teal-800">

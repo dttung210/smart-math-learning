@@ -17,3 +17,8 @@ Cập nhật lần cuối: 2026-12-03
   - Xây dựng `GameView.tsx`, `AdminGameTab.tsx` (hỗ trợ nhập hàng loạt từ `.docx`/`.txt`/`.csv`) và các API `/api/game/*`, `/api/admin/game/*`.
   - Kiểm thử `npm run check` (5/5 unit tests + Vite build) và Playwright E2E (`e2e-cloudflare-fullstack.mjs` -> `ok: true`, `vioEduGameTested: true`) đạt **PASS**.
   - Triển khai production lên `https://toan.thaytung.workers.dev` (Version ID `b04f8d34-1a7c-4f8f-9714-454c711e3851`).
+- [x] Cập nhật 2026-12-18 (Tái bố trí Bảng điều khiển Admin & Giao diện Ôn thi vào 10):
+  - Thêm dấu `×` xóa lớp nhanh kèm xác nhận an toàn và xử lý khóa ngoại D1 đầy đủ trong `worker/index.mjs`.
+  - Tách riêng tab **Ghép cặp Lý thuyết** (`AdminFlashcardsTab.tsx`) ra khỏi `Học liệu & Video` và cố định cùng tab **Kho Trò chơi** trong `BẢNG ĐIỀU KHIỂN`.
+  - Tạo migration `0014_on_thi_10_tracks.sql` chia lớp `Ôn thi vào 10` thành 2 nhóm (**Kiến thức vào 10 cơ bản** & **Các chủ đề Ôn thi vào 10**) và giao diện `AdminCourseTracksPanel.tsx` nhập trực tiếp Tên chủ đề + Link YouTube/Drive.
+  - Kiểm thử `npm run check` (5/5 unit test + `vite build`) và `e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`); triển khai production Version ID `61821665-6652-4d29-b817-8a42904935df`.

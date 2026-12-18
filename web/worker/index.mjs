@@ -1304,21 +1304,69 @@ app.post('/api/admin/course/create-custom', async (c) => {
   const sortRes = await db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS mx FROM courses').first();
   const nextSort = Number(sortRes?.mx || 0) + 1;
 
+  const cleanTracks = Array.isArray(body.tracks)
+    ? body.tracks.map((t) => String(t || '').trim().slice(0, 120)).filter(Boolean)
+    : [];
+
   if (mode === 'flat') {
-    const chId = `CHP_NC_${rand}_ROOT`;
-    const lsId = `LSN_NC_${rand}_ROOT`;
-    await db.batch([
+    const isExam10 = /vào\s*10|ôn\s*thi/i.test(title);
+    const trackNames =
+      cleanTracks.length > 0
+        ? cleanTracks
+        : isExam10
+          ? ['Kiến thức cơ bản', 'Các chủ đề Ôn thi']
+          : ['Chuyên đề trọng tâm'];
+    const stmts = [
       db.prepare("INSERT INTO courses (id, title, description, cover_theme, sort_order, status) VALUES (?, ?, ?, ?, ?, 'published')").bind(courseId, title, description, coverTheme, nextSort),
-      db.prepare("INSERT INTO chapters (id, course_id, title, sort_order, status) VALUES (?, ?, 'Chuyên đề riêng', 1, 'published')").bind(chId, courseId),
-      db.prepare("INSERT INTO lessons (id, chapter_id, title, sort_order, status) VALUES (?, ?, 'Chuyên đề riêng', 1, 'published')").bind(lsId, chId),
-    ]);
+    ];
+    let firstChId = '';
+    let firstLsId = '';
+    trackNames.forEach((tName, idx) => {
+      const chId = `CHP_NC_${rand}_${idx + 1}`;
+      const lsId = `LSN_NC_${rand}_${idx + 1}`;
+      if (idx === 0) {
+        firstChId = chId;
+        firstLsId = lsId;
+      }
+      stmts.push(
+        db.prepare("INSERT INTO chapters (id, course_id, title, sort_order, status) VALUES (?, ?, ?, ?, 'published')").bind(chId, courseId, tName, idx + 1),
+        db.prepare("INSERT INTO lessons (id, chapter_id, title, sort_order, status) VALUES (?, ?, ?, 1, 'published')").bind(lsId, chId, tName)
+      );
+    });
+    await db.batch(stmts);
     await audit(db, sub, 'admin', 'CREATE_CUSTOM_COURSE_FLAT', courseId, 'OK', title);
-    return jsonRes(c, { ok: true, id: courseId, mode, rootChapterId: chId, rootLessonId: lsId });
+    return jsonRes(c, { ok: true, id: courseId, mode, rootChapterId: firstChId, rootLessonId: firstLsId });
   }
 
   await db.prepare("INSERT INTO courses (id, title, description, cover_theme, sort_order, status) VALUES (?, ?, ?, ?, ?, 'published')").bind(courseId, title, description, coverTheme, nextSort).run();
   await audit(db, sub, 'admin', 'CREATE_CUSTOM_COURSE_STRUCTURED', courseId, 'OK', title);
   return jsonRes(c, { ok: true, id: courseId, mode });
+});
+
+app.post('/api/admin/course/track/create', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const body = await c.req.json();
+  const courseId = String(body.courseId || '').trim();
+  const title = String(body.title || '').trim().slice(0, 120);
+  if (!courseId || !title) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập đầy đủ tên nhóm chủ đề.' }, 400);
+  }
+  const course = await db.prepare('SELECT id FROM courses WHERE id = ?').bind(courseId).first();
+  if (!course) return jsonRes(c, { ok: false, error: 'Không tìm thấy lớp học.' }, 404);
+
+  const sortRes = await db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS mx FROM chapters WHERE course_id = ?').bind(courseId).first();
+  const nextSort = Number(sortRes?.mx || 0) + 1;
+  const rand = crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
+  const chapterId = `CHP_NC_${rand}`;
+  const lessonId = `LSN_NC_${rand}`;
+
+  await db.batch([
+    db.prepare("INSERT INTO chapters (id, course_id, title, sort_order, status) VALUES (?, ?, ?, ?, 'published')").bind(chapterId, courseId, title, nextSort),
+    db.prepare("INSERT INTO lessons (id, chapter_id, title, sort_order, status) VALUES (?, ?, ?, 1, 'published')").bind(lessonId, chapterId, title),
+  ]);
+  await audit(db, sub, 'admin', 'CREATE_COURSE_TRACK', chapterId, 'OK', `${courseId}:${title}`);
+  return jsonRes(c, { ok: true, chapterId, lessonId });
 });
 
 app.get('/api/admin/video/:videoId/comments', async (c) => {
@@ -1656,6 +1704,13 @@ app.post('/api/admin/node/delete', async (c) => {
     const stmts = [];
     if (level === 'course') {
       stmts.push(
+        db.prepare('DELETE FROM chapter_arena_attempts WHERE course_id = ? OR chapter_id IN (SELECT id FROM chapters WHERE course_id = ?)').bind(sid, sid),
+        db.prepare('DELETE FROM student_flashcard_scores WHERE chapter_id IN (SELECT id FROM chapters WHERE course_id = ?)').bind(sid),
+        db.prepare('DELETE FROM chapter_flashcards WHERE chapter_id IN (SELECT id FROM chapters WHERE course_id = ?)').bind(sid),
+        db.prepare('DELETE FROM lesson_infographics WHERE lesson_id IN (SELECT l.id FROM lessons l JOIN chapters ch ON l.chapter_id = ch.id WHERE ch.course_id = ?)').bind(sid),
+        db.prepare('DELETE FROM video_comments WHERE video_id IN (SELECT v.id FROM videos v JOIN topics t ON v.topic_id = t.id JOIN lessons l ON t.lesson_id = l.id JOIN chapters ch ON l.chapter_id = ch.id WHERE ch.course_id = ?)').bind(sid),
+        db.prepare('DELETE FROM video_likes WHERE video_id IN (SELECT v.id FROM videos v JOIN topics t ON v.topic_id = t.id JOIN lessons l ON t.lesson_id = l.id JOIN chapters ch ON l.chapter_id = ch.id WHERE ch.course_id = ?)').bind(sid),
+        db.prepare('DELETE FROM video_progress WHERE video_id IN (SELECT v.id FROM videos v JOIN topics t ON v.topic_id = t.id JOIN lessons l ON t.lesson_id = l.id JOIN chapters ch ON l.chapter_id = ch.id WHERE ch.course_id = ?)').bind(sid),
         db.prepare('DELETE FROM videos WHERE topic_id IN (SELECT t.id FROM topics t JOIN lessons l ON t.lesson_id = l.id JOIN chapters ch ON l.chapter_id = ch.id WHERE ch.course_id = ?)').bind(sid),
         db.prepare('DELETE FROM topics WHERE lesson_id IN (SELECT l.id FROM lessons l JOIN chapters ch ON l.chapter_id = ch.id WHERE ch.course_id = ?)').bind(sid),
         db.prepare('DELETE FROM lessons WHERE chapter_id IN (SELECT id FROM chapters WHERE course_id = ?)').bind(sid),
@@ -1665,6 +1720,10 @@ app.post('/api/admin/node/delete', async (c) => {
       );
     } else if (level === 'chapter') {
       stmts.push(
+        db.prepare('DELETE FROM chapter_arena_attempts WHERE chapter_id = ?').bind(sid),
+        db.prepare('DELETE FROM student_flashcard_scores WHERE chapter_id = ?').bind(sid),
+        db.prepare('DELETE FROM chapter_flashcards WHERE chapter_id = ?').bind(sid),
+        db.prepare('DELETE FROM lesson_infographics WHERE lesson_id IN (SELECT id FROM lessons WHERE chapter_id = ?)').bind(sid),
         db.prepare('DELETE FROM videos WHERE topic_id IN (SELECT t.id FROM topics t JOIN lessons l ON t.lesson_id = l.id WHERE l.chapter_id = ?)').bind(sid),
         db.prepare('DELETE FROM topics WHERE lesson_id IN (SELECT id FROM lessons WHERE chapter_id = ?)').bind(sid),
         db.prepare('DELETE FROM lessons WHERE chapter_id = ?').bind(sid),
@@ -1715,21 +1774,32 @@ app.post('/api/admin/video/add-youtube', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
   const { topicId, url, title, status } = await c.req.json();
-  if (!topicId || !url) return jsonRes(c, { ok: false, error: 'Vui lòng nhập đầy đủ Chủ đề và Link YouTube.' }, 400);
+  if (!topicId || !url) return jsonRes(c, { ok: false, error: 'Vui lòng nhập đầy đủ Chủ đề và Link video.' }, 400);
 
-  const ytId = extractYouTubeId(url);
-  if (!ytId) {
-    return jsonRes(c, { ok: false, error: 'Link YouTube không hợp lệ. Vui lòng dán đúng link youtu.be/... hoặc youtube.com/watch?v=...' }, 400);
+  const rawUrl = String(url).trim();
+  const ytId = extractYouTubeId(rawUrl);
+  let storedId = '';
+  if (ytId) {
+    storedId = `yt:${ytId}`;
+  } else {
+    const driveMatch = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+    if (driveMatch) storedId = driveMatch[1];
+    else if (/^[a-zA-Z0-9_-]{15,80}$/.test(rawUrl)) storedId = rawUrl;
+  }
+  if (!storedId) {
+    return jsonRes(c, { ok: false, error: 'Link video không hợp lệ. Vui lòng dán link YouTube (youtu.be/...) hoặc Google Drive (drive.google.com/file/d/...).' }, 400);
   }
 
-  const storedId = `yt:${ytId}`;
-  const cleanTitle = String(title || '').trim().slice(0, 200) || `Video YouTube (${ytId})`;
+  const cleanTitle = String(title || '').trim().slice(0, 200) || (ytId ? `Video YouTube (${ytId})` : 'Video bài giảng');
   const nextStatus = status === 'draft' || status === 'hidden' ? status : 'published';
   const verifiedAt = nextStatus === 'published' ? new Date().toISOString() : null;
 
-  const existing = await db.prepare('SELECT id FROM videos WHERE drive_file_id = ?').bind(storedId).first();
+  const existing = await db
+    .prepare('SELECT id FROM videos WHERE topic_id = ? AND drive_file_id = ?')
+    .bind(String(topicId), storedId)
+    .first();
   if (existing) {
-    return jsonRes(c, { ok: false, error: 'Video YouTube này đã có trong hệ thống rồi.' }, 409);
+    return jsonRes(c, { ok: false, error: 'Link video này đã tồn tại trong chủ đề đang chọn rồi.' }, 409);
   }
 
   const newId = makeId('VID');
@@ -1739,8 +1809,8 @@ app.post('/api/admin/video/add-youtube', async (c) => {
     )
     .bind(newId, String(topicId), cleanTitle, storedId, nextStatus, verifiedAt)
     .run();
-  await audit(db, sub, 'admin', 'ADD_YOUTUBE_VIDEO', newId, 'OK', ytId);
-  return jsonRes(c, { ok: true, id: newId, youtubeId: ytId, status: nextStatus });
+  await audit(db, sub, 'admin', 'ADD_VIDEO_LINK', newId, 'OK', storedId);
+  return jsonRes(c, { ok: true, id: newId, youtubeId: ytId || null, driveFileId: storedId, status: nextStatus });
 });
 
 app.post('/api/admin/video/finalize', async (c) => {

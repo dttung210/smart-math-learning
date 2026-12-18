@@ -40,6 +40,8 @@ import {
   X,
 } from 'lucide-react';
 import { SortableList } from '@/components/SortableList';
+import { AdminCourseTracksPanel } from '@/components/AdminCourseTracksPanel';
+import { AdminFlashcardsTab } from '@/components/AdminFlashcardsTab';
 import { AdminGameTab } from '@/components/AdminGameTab';
 import { RichMathText } from '@/components/MathText';
 import {
@@ -124,7 +126,7 @@ export function AdminDashboard() {
   const [selTopic, setSelTopic] = useState('');
   const [videoQuery, setVideoQuery] = useState('');
   const [showTreeManager, setShowTreeManager] = useState(false);
-  const [activeSection, setActiveSection] = useState<'content' | 'qa' | 'students' | 'arena' | 'game' | 'backups' | 'system'>('content');
+  const [activeSection, setActiveSection] = useState<'content' | 'flashcards' | 'qa' | 'students' | 'arena' | 'game' | 'backups' | 'system'>('content');
   const [arenaData, setArenaData] = useState<{ overallLeaderboard: ArenaOverallEntry[]; attempts: any[] } | null>(null);
   const [arenaChapterFilter, setArenaChapterFilter] = useState('');
 
@@ -193,9 +195,6 @@ export function AdminDashboard() {
   const [answerDrafts, setAnswerDrafts] = useState<Record<string, string>>({});
   const [answerImageDrafts, setAnswerImageDrafts] = useState<Record<string, string | null>>({});
   const [qaPreviewImg, setQaPreviewImg] = useState<string | null>(null);
-  const [fcCardA, setFcCardA] = useState('');
-  const [fcCardB, setFcCardB] = useState('');
-  const [editFcModal, setEditFcModal] = useState<{ open: boolean; id: string; cardA: string; cardB: string; busy?: boolean } | null>(null);
   const [videoStatusFilter, setVideoStatusFilter] = useState<'all' | 'published' | 'hidden'>('all');
   const [videoPreviewModal, setVideoPreviewModal] = useState<{ open: boolean; title: string; driveFileId: string } | null>(null);
   const [videoEditModal, setVideoEditModal] = useState<{ open: boolean; videoId: string; title: string; url: string; busy?: boolean } | null>(null);
@@ -800,7 +799,7 @@ export function AdminDashboard() {
   const topicMap = Object.fromEntries(data.catalog.topics.map((t) => [t.id, t]));
 
   const isAdvancedCourseObj = (c?: AdminNode) =>
-    !!c && (c.id.startsWith('CRS_NC_') || c.title.toLocaleLowerCase('vi').includes('nâng cao'));
+    !!c && (c.id.startsWith('CRS_NC_') || /nâng cao|vào 10|ôn thi/i.test(c.title));
   const selectedCourseObj = selCourse ? courseMap[selCourse] : undefined;
   const isAdvancedSelected = isAdvancedCourseObj(selectedCourseObj);
 
@@ -1199,10 +1198,11 @@ export function AdminDashboard() {
             {(
               [
                 { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length },
+                { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length },
+                { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2 },
                 { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
                 { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length },
                 { id: 'arena', label: 'Đấu trường XP', icon: Trophy },
-                { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2 },
                 { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup },
                 { id: 'system', label: 'Hệ thống', icon: ShieldCheck },
               ] as const
@@ -1286,24 +1286,10 @@ export function AdminDashboard() {
                     const isAct = selCourse === c.id;
                     const cnt = videoCountsByCourse[c.id] || 0;
                     return (
-                      <button
+                      <div
                         key={c.id}
-                        type="button"
-                        onClick={() => {
-                          setSelCourse(c.id);
-                          setSelTopic('');
-                          if (isAdvancedCourseObj(c)) {
-                            const rootCh = data.catalog.chapters.find((ch) => ch.course_id === c.id);
-                            const rootLs = rootCh ? data.catalog.lessons.find((l) => l.chapter_id === rootCh.id) : undefined;
-                            setSelChapter(rootCh?.id || '');
-                            setSelLesson(rootLs?.id || '');
-                          } else {
-                            setSelChapter('');
-                            setSelLesson('');
-                          }
-                        }}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm',
+                          'inline-flex items-center rounded-full transition-all',
                           isAct
                             ? 'bg-teal-600 text-white shadow-sm'
                             : isAdvancedCourseObj(c)
@@ -1311,12 +1297,69 @@ export function AdminDashboard() {
                             : 'bg-[#F4F7F6] text-slate-700 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071314] dark:text-slate-300'
                         )}
                       >
-                        <span className={cn('h-2 w-2 rounded-full', ADMIN_COURSE_DOT[c.cover_theme || 'teal'] || 'bg-teal-500', isAct ? 'ring-1 ring-white' : '')} />
-                        {c.title}
-                        <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] tabular-nums', isAct ? 'bg-white/20 text-white' : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300')}>
-                          {cnt}
-                        </span>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelCourse(c.id);
+                            setSelTopic('');
+                            if (isAdvancedCourseObj(c)) {
+                              const rootCh = data.catalog.chapters.find((ch) => ch.course_id === c.id);
+                              const rootLs = rootCh ? data.catalog.lessons.find((l) => l.chapter_id === rootCh.id) : undefined;
+                              setSelChapter(rootCh?.id || '');
+                              setSelLesson(rootLs?.id || '');
+                            } else {
+                              setSelChapter('');
+                              setSelLesson('');
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 py-1.5 pl-3.5 pr-1.5 text-xs font-semibold sm:text-sm"
+                        >
+                          <span className={cn('h-2 w-2 rounded-full', ADMIN_COURSE_DOT[c.cover_theme || 'teal'] || 'bg-teal-500', isAct ? 'ring-1 ring-white' : '')} />
+                          <span>{c.title}</span>
+                          <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] tabular-nums', isAct ? 'bg-white/20 text-white' : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300')}>
+                            {cnt}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Xóa lớp ${c.title}`}
+                          title={`Xóa lớp "${c.title}"`}
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            const warnMsg =
+                              cnt > 0
+                                ? `CẢNH BÁO: Lớp "${c.title}" đang có ${cnt} video và toàn bộ chủ đề bên trong.\n\nBạn có CHẮC CHẮN muốn XÓA VĨNH VIỄN lớp này khỏi website không?`
+                                : `Xác nhận xóa vĩnh viễn lớp "${c.title}"?`;
+                            if (!confirm(warnMsg)) return;
+                            try {
+                              await apiRequest('/api/admin/node/delete', 'POST', {
+                                level: 'course',
+                                id: c.id,
+                                permanent: true,
+                                confirmed: true,
+                              });
+                              if (selCourse === c.id) {
+                                setSelCourse('');
+                                setSelChapter('');
+                                setSelLesson('');
+                                setSelTopic('');
+                              }
+                              notify(`Đã xóa lớp "${c.title}".`);
+                              await loadDashboard();
+                            } catch (err: any) {
+                              notify(`Lỗi xóa lớp: ${err?.message || 'Không rõ'}`);
+                            }
+                          }}
+                          className={cn(
+                            'mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full transition-colors',
+                            isAct
+                              ? 'text-white/85 hover:bg-white/25 hover:text-white'
+                              : 'text-slate-400 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-900/60 dark:hover:text-rose-300'
+                          )}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -1361,6 +1404,32 @@ export function AdminDashboard() {
                 </div>
               </div>
 
+              {selectedCourseObj && isAdvancedSelected ? (
+                <AdminCourseTracksPanel
+                  course={selectedCourseObj}
+                  chapters={data.catalog.chapters}
+                  lessons={data.catalog.lessons}
+                  topics={data.catalog.topics}
+                  videos={videosEnriched.filter((v) => v.courseId === selectedCourseObj.id)}
+                  onReload={loadDashboard}
+                  notify={notify}
+                  onPreviewVideo={(title, driveFileId) => setVideoPreviewModal({ open: true, title, driveFileId })}
+                  onEditVideo={(videoId, title, url) => setVideoEditModal({ open: true, videoId, title, url })}
+                  onOpenNodeModal={(level, node) =>
+                    setNodeModal({
+                      open: true,
+                      level,
+                      id: node.id,
+                      title: node.title,
+                      status: node.status,
+                      sort_order: String(node.sort_order),
+                      description: node.description || '',
+                      cover_theme: node.cover_theme || 'teal',
+                    })
+                  }
+                />
+              ) : (
+                <>
               {/* 2. COMPACT FILTER BAR: (hidden Chương/Bài for Advanced courses!) */}
               <div
                 className={cn(
@@ -1690,113 +1759,6 @@ export function AdminDashboard() {
                 );
               })()}
 
-              {/* 3.6. THẺ LẬT LÝ THUYẾT CHƯƠNG */}
-              {(selChapter || (isAdvancedSelected && chapters[0]?.id)) && (() => {
-                const targetChapterId = selChapter || chapters[0]?.id || '';
-                const chFlashcards = (data.flashcards || []).filter((fc) => fc.chapter_id === targetChapterId);
-                return (
-                  <Card className="border-[#D9E7E4] bg-teal-50/20 shadow-sm dark:border-[#173B3B] dark:bg-teal-950/15">
-                    <CardHeader className="pb-2.5">
-                      <CardTitle className="flex items-center justify-between gap-2 text-sm font-bold text-teal-900 dark:text-teal-200">
-                        <span>Trò chơi Thẻ lật Ghép cặp Lý thuyết ({chFlashcards.length} cặp)</span>
-                        <span className="text-[11px] font-normal text-slate-500">Hỗ trợ gõ công thức $...$ bằng KaTeX</span>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      {chFlashcards.length > 0 && (
-                        <div className="grid gap-2 sm:grid-cols-2">
-                          {chFlashcards.map((fc, i) => (
-                            <div
-                              key={fc.id}
-                              className="flex items-center justify-between gap-2 rounded-xl border border-[#D9E7E4] bg-white p-2.5 text-xs dark:border-[#173B3B] dark:bg-[#071314]"
-                            >
-                              <div className="min-w-0 flex-1 space-y-1">
-                                <div className="font-semibold text-slate-800 dark:text-slate-100">
-                                  <span className="mr-1.5 font-mono text-[10px] text-slate-400">#{i + 1}</span>
-                                  <RichMathText text={fc.card_a} />
-                                </div>
-                                <div className="font-bold text-teal-700 dark:text-teal-300">
-                                  &rarr; <RichMathText text={fc.card_b} />
-                                </div>
-                              </div>
-                              <div className="flex shrink-0 items-center gap-1">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-7 px-2 text-xs"
-                                  onClick={() =>
-                                    setEditFcModal({
-                                      open: true,
-                                      id: fc.id,
-                                      cardA: fc.card_a,
-                                      cardB: fc.card_b,
-                                    })
-                                  }
-                                >
-                                  Sửa
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-7 px-1.5 text-rose-600"
-                                  onClick={async () => {
-                                    if (!confirm('Xóa cặp thẻ này?')) return;
-                                    await apiRequest('/api/admin/flashcards/delete', 'POST', { id: fc.id });
-                                    notify('Đã xóa cặp thẻ.');
-                                    await loadDashboard();
-                                  }}
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </Button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-                        <div>
-                          <Label className="text-xs">Mặt A (Khái niệm / Vế trái)</Label>
-                          <Input
-                            className="mt-1 bg-white text-xs dark:bg-[#071314]"
-                            placeholder="VD: Bình phương của một tổng: $(A+B)^2$"
-                            value={fcCardA}
-                            onChange={(e) => setFcCardA(e.target.value)}
-                          />
-                        </div>
-                        <div>
-                          <Label className="text-xs">Mặt B (Công thức / Đáp án)</Label>
-                          <Input
-                            className="mt-1 bg-white text-xs dark:bg-[#071314]"
-                            placeholder="VD: $A^2 + 2AB + B^2$"
-                            value={fcCardB}
-                            onChange={(e) => setFcCardB(e.target.value)}
-                          />
-                        </div>
-                        <Button
-                          size="sm"
-                          className="h-9 bg-teal-600 text-xs text-white hover:bg-teal-700"
-                          disabled={!fcCardA.trim() || !fcCardB.trim()}
-                          onClick={async () => {
-                            await apiRequest('/api/admin/flashcards/save', 'POST', {
-                              chapterId: targetChapterId,
-                              cardA: fcCardA.trim(),
-                              cardB: fcCardB.trim(),
-                            });
-                            setFcCardA('');
-                            setFcCardB('');
-                            notify('Đã thêm cặp thẻ lý thuyết!');
-                            await loadDashboard();
-                          }}
-                        >
-                          <Plus className="mr-1 h-3.5 w-3.5" /> Thêm cặp thẻ
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })()}
-
               {/* 4. FULL-WIDTH FILTERED VIDEO LIST */}
               <Card className="border-[#D9E7E4] shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
@@ -1869,6 +1831,8 @@ export function AdminDashboard() {
                   )}
                 </CardContent>
               </Card>
+                </>
+              )}
 
               {/* 5. COLLAPSIBLE CATEGORY MANAGER (only visible when teacher clicks "Quản lý lớp / chương / bài") */}
               {showTreeManager && (
@@ -2557,6 +2521,16 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
           </div>
+        )}
+
+        {activeSection === 'flashcards' && (
+          <AdminFlashcardsTab
+            courses={data.catalog.courses}
+            chapters={data.catalog.chapters}
+            flashcards={data.flashcards || []}
+            onReload={loadDashboard}
+            notify={notify}
+          />
         )}
 
         {activeSection === 'game' && (
@@ -3259,62 +3233,6 @@ export function AdminDashboard() {
               }}
             >
               Lưu mật khẩu mới
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* EDIT FLASHCARD MODAL */}
-      <Dialog open={!!editFcModal?.open} onOpenChange={(o) => !o && setEditFcModal(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Sửa cặp thẻ Lý thuyết</DialogTitle>
-          </DialogHeader>
-          {editFcModal && (
-            <div className="space-y-3">
-              <div>
-                <Label>Mặt A (Khái niệm / Gợi ý)</Label>
-                <Input
-                  className="mt-1"
-                  value={editFcModal.cardA}
-                  onChange={(e) => setEditFcModal({ ...editFcModal, cardA: e.target.value })}
-                />
-                <div className="mt-1 rounded bg-[#F6FAF9] px-2 py-1 text-xs dark:bg-[#061213]">
-                  Xem trước: <RichMathText text={editFcModal.cardA} />
-                </div>
-              </div>
-              <div>
-                <Label>Mặt B (Công thức / Định lý)</Label>
-                <Input
-                  className="mt-1"
-                  value={editFcModal.cardB}
-                  onChange={(e) => setEditFcModal({ ...editFcModal, cardB: e.target.value })}
-                />
-                <div className="mt-1 rounded bg-[#F6FAF9] px-2 py-1 text-xs dark:bg-[#061213]">
-                  Xem trước: <RichMathText text={editFcModal.cardB} />
-                </div>
-              </div>
-            </div>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditFcModal(null)}>Hủy</Button>
-            <Button
-              className="bg-teal-600 text-white hover:bg-teal-700"
-              disabled={!editFcModal?.cardA.trim() || !editFcModal?.cardB.trim() || editFcModal?.busy}
-              onClick={async () => {
-                if (!editFcModal) return;
-                setEditFcModal({ ...editFcModal, busy: true });
-                await apiRequest('/api/admin/flashcards/save', 'POST', {
-                  id: editFcModal.id,
-                  cardA: editFcModal.cardA.trim(),
-                  cardB: editFcModal.cardB.trim(),
-                });
-                setEditFcModal(null);
-                notify('Đã cập nhật cặp thẻ!');
-                await loadDashboard();
-              }}
-            >
-              Lưu thay đổi
             </Button>
           </DialogFooter>
         </DialogContent>

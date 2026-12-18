@@ -1,5 +1,11 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v5.1 — Tái bố trí Admin & Giao diện Ôn thi vào 10 — 2026-12-18
+- Thêm nút **`×`** xóa nhanh các lớp không cần thiết trên thanh chọn lớp ở trang Giáo viên (kèm hộp thoại xác nhận).
+- Tách quản lý **Ghép cặp Lý thuyết** (`AdminFlashcardsTab.tsx`) thành tab riêng trong `BẢNG ĐIỀU KHIỂN`, tách khỏi trang `Học liệu & Video`.
+- Cố định mục **Kho Trò chơi** ngay trong `BẢNG ĐIỀU KHIỂN` (`/admin`).
+- Bố trí lại giao diện lớp **Ôn thi vào 10** (và lớp tự tạo) thành các nhóm chuyên đề riêng biệt (`AdminCourseTracksPanel.tsx`): **1. Kiến thức vào 10 cơ bản** và **2. Các chủ đề Ôn thi vào 10**, nhập trực tiếp **Tên chủ đề kèm Link (YouTube/Drive)** và đồng bộ hiển thị sạch ở phía Học sinh (`StudentPortal.tsx`).
+
 ## v5.0 — Kho Trò Chơi Toán Học (VioEdu Style) — 2026-12-18
 - Tích hợp chức năng **Trò chơi Toán học** (`/game`) trên cùng website `https://toan.thaytung.workers.dev` mà không ảnh hưởng các mục Ôn Lý thuyết, Video, Infographic, Forum hiện có.
 - Nạp **1,605 câu hỏi** Toán 6–9 KNTT đã kiểm tra cú pháp KaTeX nghiêm ngặt và chống trùng lặp đáp án/dạng câu (`318+54` Toán 6, `343+60` Toán 7, `352+60` Toán 8, `358+60` Toán 9).
