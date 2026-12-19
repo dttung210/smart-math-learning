@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-19
 
+- [x] **Big Update v15.0 (Trang chủ Toàn diện Kiểu Học viện Brilliant / Khan Academy)**:
+  - Thiết kế lại `HomeLanding.tsx` 4 tầng tinh gọn: Hero Sáng Thoáng + Hộp Học Thử 3-trong-1 (`Giải nhanh` / `Infographic` / `Lật thẻ`), Academy Metrics Bar, Lộ trình 6 khối lớp, Bento 4 Phân hệ Studio & Góc Thầy Tùng 3 bước.
+  - Bổ sung `GET /api/home/summary` hiển thị Thẻ cá nhân hóa (Level, XP, Kim cương) & Bảng Vàng Top 3 khi học sinh đã đăng nhập.
+  - Kiểm thử `npm run check` (`5/5` unit test + `tsc` + `vite build`) và `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`).
+
 - [x] **Big Update v14.0 (EdTech Studio & Game Chiều Sâu 3 Cấp Độ)**:
   - Áp dụng migration `0024_game_v14_depth.sql` (`tier_unlocked`, `crown_earned`, `secret_quests_done`) lên D1 `--local` & `--remote`.
   - Nâng cấp Backend `/api/game/hub`, `/api/game/campaign/stage`, `/api/game/campaign/complete` hỗ trợ 3 cấp độ thử thách, 3 nhiệm vụ ẩn (`+15 💎`) và Vương miện Chương.

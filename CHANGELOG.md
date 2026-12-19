@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v15.0 — Big Update: Giao Diện Trang Chủ Toàn Diện Kiểu Học Viện Brilliant / Khan Academy — 2026-12-19
+- **Hero Sáng Thoáng & Hộp Học Thử 3-trong-1 (`HomeLanding.tsx`)**:
+  - Tái cấu trúc Hero theo phong cách Light Editorial sạch sẽ, tương phản cao trên cả Light/Dark Mode.
+  - Bổ sung **Hộp Học Thử 3-trong-1** ngay trên Trang chủ: `Giải nhanh` (trắc nghiệm KaTeX tức thì), `Infographic` (tóm tắt công thức & mẹo nhớ) và `Lật thẻ` (thẻ 3D lật mặt trước/sau).
+- **Cá nhân hóa thông minh & Bảo mật (`worker/index.mjs`, `HomeLanding.tsx`)**:
+  - Thêm endpoint `GET /api/home/summary` trả `200 OK` an toàn: khi học sinh đã đăng nhập, Trang chủ tự động hiển thị **Thẻ chào mừng kèm Level, XP, Kim cương, nút "Tiếp tục học bài"** và **Bảng Vàng Top 3 Tuần** (ẩn hoàn toàn với khách chưa đăng nhập).
+- **Lộ trình 6 Khối lớp, Bento 4 Phân hệ & Góc Thầy Tùng**:
+  - Tinh gọn toàn bộ 4 tầng nội dung theo chuẩn Studio Card sắc nét, thoáng mắt trên cả Desktop & Mobile PWA.
+
 ## v14.0 — Big Update: Giao Diện EdTech Studio Cao Cấp & Đấu Trường Game Chiều Sâu 3 Cấp Độ — 2026-12-19
 - **Giao diện EdTech Studio Cao Cấp (`index.css`, `App.tsx`, `HomeLanding.tsx`)**:
   - Tinh chỉnh bảng màu Sáng (`#F5F8FA` / `#FFFFFF` / `#DCE6EC` / `#0B4F50` / `#D97706`) và Tối (`#09111E` / `#121E31` / `#27364F`) sắc nét, tương phản cao.

@@ -418,6 +418,44 @@ app.get('/api/announcements/active', async (c) => {
   return jsonRes(c, { ok: true, announcements: rows.results || [] });
 });
 
+app.get('/api/home/summary', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) {
+    return jsonRes(c, { ok: true, authenticated: false });
+  }
+  const db = c.env.DB;
+  const wallet = await db
+    .prepare('SELECT total_xp, diamonds, avatar_frame FROM game_student_wallet WHERE user_id = ?')
+    .bind(auth.user.id)
+    .first();
+  const topRows = await db
+    .prepare(
+      `SELECT u.full_name, COALESCE(w.total_xp, 0) AS total_xp
+       FROM users u
+       LEFT JOIN game_student_wallet w ON w.user_id = u.id
+       WHERE u.role = 'student' AND u.status = 'active'
+       ORDER BY total_xp DESC, u.created_at ASC
+       LIMIT 3`
+    )
+    .all();
+  return jsonRes(c, {
+    ok: true,
+    authenticated: true,
+    student: {
+      fullName: auth.user.full_name || auth.user.username || 'Học sinh',
+      gradeLevel: auth.user.grade_level || 9,
+    },
+    wallet: {
+      totalXp: Number(wallet?.total_xp || 0),
+      diamonds: Number(wallet?.diamonds || 0),
+    },
+    topThree: (topRows.results || []).map((r) => ({
+      fullName: r.full_name,
+      totalXp: Number(r.total_xp || 0),
+    })),
+  });
+});
+
 app.get('/api/student/catalog', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
