@@ -2,13 +2,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: #f5f8fa;
+  --color-background: #eef3f8;
   --color-foreground: #0f172a;
   --color-primary: #0b4f50;
   --color-primary-foreground: #ffffff;
-  --color-muted: #eef3f7;
+  --color-muted: #e2eaf2;
   --color-muted-foreground: #334155;
-  --color-border: #dce6ec;
+  --color-border: #cbd5e1;
   --color-card: #ffffff;
   --color-card-foreground: #0f172a;
   --color-input: #94a3b8;
@@ -23,14 +23,19 @@
   --radius-lg: 1rem;
 }
 
+:root {
+  --hero-gradient: linear-gradient(135deg, #063437 0%, #0b4f50 55%, #08242c 100%);
+  --zone-surface: #e6eef5;
+}
+
 .dark {
-  --color-background: #09111e;
+  --color-background: #070e1a;
   --color-foreground: #f8fafc;
   --color-primary: #2dd4bf;
   --color-primary-foreground: #042f2e;
-  --color-muted: #121e31;
+  --color-muted: #132036;
   --color-muted-foreground: #cbd5e1;
-  --color-border: #27364f;
+  --color-border: #334155;
   --color-card: #121e31;
   --color-card-foreground: #f8fafc;
   --color-input: #475569;
@@ -42,6 +47,85 @@
   --color-popover: #162033;
   --color-popover-foreground: #f8fafc;
   --color-destructive: #fb7185;
+  --zone-surface: #0c1526;
+}
+
+/* Gói 2: Xanh Dương Đại Dương */
+:root[data-palette='ocean'] {
+  --color-background: #edf4fc;
+  --color-primary: #1d4ed8;
+  --color-primary-foreground: #ffffff;
+  --color-ring: #2563eb;
+  --color-secondary: #dbeafe;
+  --color-secondary-foreground: #1e40af;
+  --color-accent: #eff6ff;
+  --color-accent-foreground: #1d4ed8;
+  --hero-gradient: linear-gradient(135deg, #0f172a 0%, #1e40af 55%, #0c4a6e 100%);
+  --zone-surface: #e2ecf9;
+}
+.dark[data-palette='ocean'] {
+  --color-background: #070f20;
+  --color-primary: #60a5fa;
+  --color-primary-foreground: #081226;
+  --color-ring: #60a5fa;
+  --color-secondary: #1e3a8a;
+  --color-secondary-foreground: #dbeafe;
+  --color-accent: #172554;
+  --color-accent-foreground: #93c5fd;
+  --hero-gradient: linear-gradient(135deg, #09132c 0%, #1e3a8a 55%, #0c4a6e 100%);
+  --zone-surface: #0b162e;
+}
+
+/* Gói 3: Tím Hoàng Gia */
+:root[data-palette='royal'] {
+  --color-background: #f4f1fc;
+  --color-primary: #6d28d9;
+  --color-primary-foreground: #ffffff;
+  --color-ring: #7c3aed;
+  --color-secondary: #ede9fe;
+  --color-secondary-foreground: #5b21b6;
+  --color-accent: #f5f3ff;
+  --color-accent-foreground: #6d28d9;
+  --hero-gradient: linear-gradient(135deg, #1e1b4b 0%, #5b21b6 55%, #831843 100%);
+  --zone-surface: #eae4f8;
+}
+.dark[data-palette='royal'] {
+  --color-background: #0e0a1d;
+  --color-primary: #a78bfa;
+  --color-primary-foreground: #180c2e;
+  --color-ring: #a78bfa;
+  --color-secondary: #4c1d95;
+  --color-secondary-foreground: #ede9fe;
+  --color-accent: #2e1065;
+  --color-accent-foreground: #c4b5fd;
+  --hero-gradient: linear-gradient(135deg, #160c30 0%, #4c1d95 55%, #701a75 100%);
+  --zone-surface: #140f29;
+}
+
+/* Gói 4: Cam Năng Lượng */
+:root[data-palette='amber'] {
+  --color-background: #fbf3eb;
+  --color-primary: #c2410c;
+  --color-primary-foreground: #ffffff;
+  --color-ring: #ea580c;
+  --color-secondary: #ffedd5;
+  --color-secondary-foreground: #9a3412;
+  --color-accent: #fff7ed;
+  --color-accent-foreground: #c2410c;
+  --hero-gradient: linear-gradient(135deg, #271206 0%, #9a3412 55%, #7c2d12 100%);
+  --zone-surface: #f6e7d8;
+}
+.dark[data-palette='amber'] {
+  --color-background: #140c07;
+  --color-primary: #fb923c;
+  --color-primary-foreground: #210e05;
+  --color-ring: #fb923c;
+  --color-secondary: #7c2d12;
+  --color-secondary-foreground: #ffedd5;
+  --color-accent: #431407;
+  --color-accent-foreground: #fdba74;
+  --hero-gradient: linear-gradient(135deg, #1f0e06 0%, #7c2d12 55%, #713f12 100%);
+  --zone-surface: #1d120b;
 }
 
 :root {

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpen, Download, Gamepad2, Home, Moon, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Download, Gamepad2, Home, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { cn } from '@/lib/utils';
@@ -76,6 +76,15 @@ export default function App() {
     return 'home';
   });
 
+type PaletteId = 'emerald' | 'ocean' | 'royal' | 'amber';
+
+const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
+  { id: 'emerald', label: 'Ngọc Lục Bảo', dot: 'bg-[#0B4F50] dark:bg-teal-400' },
+  { id: 'ocean', label: 'Xanh Đại Dương', dot: 'bg-[#1D4ED8] dark:bg-blue-400' },
+  { id: 'royal', label: 'Tím Hoàng Gia', dot: 'bg-[#6D28D9] dark:bg-violet-400' },
+  { id: 'amber', label: 'Cam Năng Lượng', dot: 'bg-[#C2410C] dark:bg-orange-400' },
+];
+
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem('sml_theme') === 'dark';
@@ -83,11 +92,32 @@ export default function App() {
       return false;
     }
   });
+  const [palette, setPalette] = useState<PaletteId>(() => {
+    try {
+      const saved = window.localStorage.getItem('sml_palette') as PaletteId | null;
+      return saved && ['emerald', 'ocean', 'royal', 'amber'].includes(saved) ? saved : 'emerald';
+    } catch {
+      return 'emerald';
+    }
+  });
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
+
+  useEffect(() => {
+    document.documentElement.dataset.palette = palette;
+  }, [palette]);
+
+  const selectPalette = (next: PaletteId) => {
+    setPalette(next);
+    setPaletteOpen(false);
+    try {
+      window.localStorage.setItem('sml_palette', next);
+    } catch {}
+  };
 
   useEffect(() => {
     const onPop = () => {
@@ -226,7 +256,7 @@ export default function App() {
                       ? 'bg-indigo-600'
                       : item.id === 'admin'
                         ? 'bg-slate-900 dark:bg-slate-700'
-                        : 'bg-teal-700 dark:bg-teal-600';
+                        : 'bg-primary';
               return (
                 <button
                   key={item.id}
@@ -271,17 +301,54 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate('student')}
-                className="hidden items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-teal-800 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400 lg:inline-flex"
+                className="hidden items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs transition hover:brightness-110 lg:inline-flex"
               >
                 Vào học <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen((v) => !v)}
+                aria-label="Chọn gói màu sắc"
+                title="Đổi gói màu sắc giao diện"
+                className="flex h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 text-xs font-extrabold text-foreground shadow-xs transition hover:border-primary"
+              >
+                <Palette className="h-4 w-4 text-primary" />
+                <span className="hidden sm:inline">Gói màu</span>
+              </button>
+              {paletteOpen && (
+                <div className="absolute right-0 top-12 z-50 w-48 rounded-2xl border-2 border-border bg-popover p-2 text-popover-foreground shadow-xl">
+                  <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                    Chọn gói màu sắc
+                  </div>
+                  <div className="mt-1 space-y-1">
+                    {COLOR_PALETTES.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => selectPalette(p.id)}
+                        className={cn(
+                          'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition',
+                          palette === p.id
+                            ? 'bg-primary text-primary-foreground'
+                            : 'hover:bg-muted text-foreground'
+                        )}
+                      >
+                        <span className={cn('h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white/80', p.dot)} />
+                        <span>{p.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
             <button
               type="button"
               onClick={toggleDarkMode}
               aria-label={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ ban đêm'}
               title={darkMode ? 'Chế độ sáng' : 'Chế độ ban đêm dịu mắt'}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-white/90 text-slate-600 shadow-xs transition-all hover:scale-105 hover:border-teal-400 hover:text-teal-700 dark:border-teal-300/15 dark:bg-[#0D2226] dark:text-amber-300 dark:hover:border-teal-500"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground shadow-xs transition-all hover:scale-105 hover:border-primary dark:text-amber-300"
             >
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>

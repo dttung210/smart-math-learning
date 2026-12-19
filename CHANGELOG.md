@@ -1,5 +1,13 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v16.0 — Big Update: Hệ Thống 4 Gói Màu Sắc & Phân Khu Tương Phản Cao Toàn Web — 2026-12-19
+- **4 Gói Màu Sắc đồng bộ toàn 5 Tab (`index.css`, `App.tsx`)**:
+  - Bổ sung nút **`Gói màu`** ngay cạnh nút Sáng/Tối trên thanh điều hướng cho phép chọn **Ngọc Lục Bảo (mặc định), Xanh Đại Dương, Tím Hoàng Gia, Cam Năng Lượng** — tự động đổi màu chủ đạo, nút bấm, thanh tiến độ và Hero Gradient trên cả Light & Dark Mode.
+- **Phân chia khu vực rõ ràng, tương phản cao (`HomeLanding.tsx`)**:
+  - **Vùng 1**: Hero nền Gradient đậm theo Gói màu đang chọn ↔ Hộp Học Thử 3-trong-1 nền tách lớp tương phản, kèm 4 thẻ Metrics viền màu riêng biệt.
+  - **Vùng 2**: Lộ trình 6 khối lớp với **Header Banner màu đậm** đổi theo từng khối lớp.
+  - **Vùng 3**: Hệ sinh thái 4 trong 1 đặt trên nền vùng tách lớp (`--zone-surface`) với **4 Dải Tiêu Đề Màu Đậm riêng biệt** (Primary, Lục Bảo, Vàng Cam, Chàm Tím) + viền 2px sắc nét.
+
 ## v15.0 — Big Update: Giao Diện Trang Chủ Toàn Diện Kiểu Học Viện Brilliant / Khan Academy — 2026-12-19
 - **Hero Sáng Thoáng & Hộp Học Thử 3-trong-1 (`HomeLanding.tsx`)**:
   - Tái cấu trúc Hero theo phong cách Light Editorial sạch sẽ, tương phản cao trên cả Light/Dark Mode.

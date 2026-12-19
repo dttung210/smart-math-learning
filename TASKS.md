@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-19
 
+- [x] **Big Update v16.0 (4 Gói Màu Sắc & Phân Khu Tương Phản Cao Toàn Web)**:
+  - Cấu hình 4 Gói Màu (`emerald`, `ocean`, `royal`, `amber`) qua CSS variables trong `index.css` và bộ chọn `Gói màu` trên Top Studio Bar (`App.tsx`).
+  - Nâng cấp phân khu tương phản cao trên `HomeLanding.tsx` với Hero Gradient theo Gói màu, Header Banner đậm theo khối lớp và Bento 4 phân hệ viền 2px + nền tách lớp.
+  - Kiểm thử `npm run check` (`5/5` unit test + `tsc` + `vite build`) và `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`).
+
 - [x] **Big Update v15.0 (Trang chủ Toàn diện Kiểu Học viện Brilliant / Khan Academy)**:
   - Thiết kế lại `HomeLanding.tsx` 4 tầng tinh gọn: Hero Sáng Thoáng + Hộp Học Thử 3-trong-1 (`Giải nhanh` / `Infographic` / `Lật thẻ`), Academy Metrics Bar, Lộ trình 6 khối lớp, Bento 4 Phân hệ Studio & Góc Thầy Tùng 3 bước.
   - Bổ sung `GET /api/home/summary` hiển thị Thẻ cá nhân hóa (Level, XP, Kim cương) & Bảng Vàng Top 3 khi học sinh đã đăng nhập.
