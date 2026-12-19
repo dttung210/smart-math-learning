@@ -209,7 +209,7 @@ async function main() {
     await page.click('button[title="Mở thanh chọn 5 biểu cảm"]');
     await page.click('button:has-text("Yêu thích")');
     await page.waitForSelector('button:has-text("Yêu thích (1)")');
-    await page.fill('input[placeholder*="Viết lời giải hoặc bình luận"]', 'Gợi ý giải nhanh');
+    await page.fill('input[placeholder*="Viết lời giải hoặc"]', 'Gợi ý giải nhanh');
     await page.keyboard.press('Enter');
     await page.waitForSelector('text=Gợi ý giải nhanh');
     await page.click('button[title="Thả tim bình luận"]');
@@ -258,8 +258,8 @@ async function main() {
     await page.click('button:has-text("Quay lại Bản đồ Chặng")');
     await page.waitForSelector('text=Đã chốt Lần 1');
 
-    // Attempt 2 (Chơi lại luyện tập -> 0 XP unified Kiểu 1 flow)
-    await page.click('button:has-text("Chơi lại luyện tập (0 XP)")');
+    // Attempt 2 (Chơi lại luyện tập -> +10 XP khi đạt >=50% hoặc 0 XP nếu chưa đạt, giữ nguyên thành tích Lần 1)
+    await page.click('button:has-text("Chơi lại luyện tập")');
     await page.waitForSelector('button:has-text("Nộp bài")');
     for (let qi = 0; qi < 4; qi++) {
       await page.click('button:has(span:text-is("A"))');
@@ -268,7 +268,7 @@ async function main() {
       }
     }
     await page.click('button:has-text("Nộp bài")');
-    await page.waitForSelector('text=Chế độ Chơi lại luyện tập: 0 XP');
+    await page.waitForSelector('text=Chế độ Chơi lại luyện tập:');
     await page.click('button:has-text("Quay lại Bản đồ Chặng")');
 
     // Verify Grade Leaderboard Filter, Level 1-100 & High-Value Sparkle Avatar Shop (v11.0)

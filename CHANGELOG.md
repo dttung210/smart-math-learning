@@ -1,5 +1,12 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v13.0 — Big Update: Tự Cày +10 XP (Video & Ôn Tập), BXH Toàn Bộ Học Sinh Kèm Avatar Lấp Lánh & Bình Luận Ảnh Diễn Đàn — 2026-12-19
+- **Tách bạch Xếp hạng Lần 1 & Cơ chế Tự Cày `+10 XP` (`0023_big_update_v13_xp.sql`, `worker/index.mjs`, `StudentPortal.tsx`, `GameView.tsx`, `GameCampaignPlayer.tsx`)**:
+  - **Xem xong Video (`POST /api/student/progress`)**: Đánh dấu đã xem mỗi video lần đầu tự động thưởng **`+10 XP`** kèm thông báo nổi `⚡ +10 XP Học Tập!`.
+  - **Ôn tập / Chơi lại Chặng & Lật thẻ Lý thuyết**: Hoàn thành đạt ≥ 50% (chơi lại Chặng/4 Ải) hoặc hoàn thành 100% bộ thẻ lý thuyết được thưởng **`+10 XP`** cày Level 1–100 (giữ nguyên điểm xếp hạng Lần 1).
+- **Bảng Xếp Hạng hiển thị Toàn bộ Học sinh & Avatar Lấp Lánh (`worker/index.mjs`, `GameView.tsx`)**: Hiển thị 100% học sinh đang hoạt động (`LEFT JOIN`), trưng bày đầy đủ **Khung Avatar Lấp Lánh (≥ 1.000 💎)**, Linh vật & Danh hiệu VIP trên cả **Bục Top 3 Podium** lẫn từng dòng danh sách.
+- **Diễn đàn (`ForumView.tsx`)**: Nâng cấp ô bình luận với nút **`📷 Ảnh`** rõ ràng và hỗ trợ **dán ảnh trực tiếp (`Ctrl + V`)** cho cả Giáo viên & Học sinh.
+
 ## v12.2 — Thêm Nút Xóa Học Sinh Vĩnh Viễn Trong Tab Giáo Viên → Học Sinh — 2026-12-18
 - **Backend (`POST /api/admin/students/delete`)**: Xóa sạch tài khoản học sinh cùng toàn bộ phiên đăng nhập, phân quyền, tiến độ video, hỏi đáp, điểm XP/Kim cương và bài đăng diễn đàn liên quan (chỉ áp dụng `role = 'student'`, yêu cầu xác nhận).
 - **Frontend (`AdminDashboard.tsx`)**: Bổ sung nút đỏ **`Xóa`** ngay cạnh nút `Thu hồi phiên` trong danh sách học sinh, có hộp thoại xác nhận an toàn trước khi xóa.

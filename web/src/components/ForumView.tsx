@@ -1003,10 +1003,11 @@ export function ForumView({
                     )}
                     <div className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
                       <label
-                        className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-[#F4F8F7] px-2.5 text-teal-700 hover:bg-teal-50 dark:border-teal-900/50 dark:bg-[#071617] dark:text-teal-300"
-                        title="Đính kèm ảnh lời giải"
+                        className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-teal-200 bg-teal-50/80 px-2.5 text-xs font-bold text-teal-700 hover:bg-teal-100 dark:border-teal-800/70 dark:bg-[#071617] dark:text-teal-300"
+                        title="Đính kèm ảnh lời giải (hoặc Ctrl+V để dán ảnh)"
                       >
-                        <ImagePlus className="h-4 w-4" />
+                        <ImagePlus className="h-4 w-4 shrink-0" />
+                        <span className="hidden sm:inline">Ảnh</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -1054,9 +1055,25 @@ export function ForumView({
                       )}
                       <Input
                         className="h-10 min-w-[140px] flex-1 rounded-xl bg-[#F4F8F7] text-sm dark:bg-[#071617]"
-                        placeholder={commentAnon[p.id] ? 'Viết bình luận ẩn danh...' : 'Viết lời giải hoặc bình luận...'}
+                        placeholder={commentAnon[p.id] ? 'Viết hoặc dán ảnh (Ctrl+V) ẩn danh...' : 'Viết lời giải hoặc dán ảnh (Ctrl+V)...'}
                         value={commentDrafts[p.id] || ''}
                         onChange={(e) => setCommentDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))}
+                        onPaste={async (e) => {
+                          const items = e.clipboardData?.items;
+                          if (!items) return;
+                          for (const item of Array.from(items)) {
+                            if (item.type.startsWith('image/')) {
+                              const file = item.getAsFile();
+                              if (!file) continue;
+                              e.preventDefault();
+                              try {
+                                const d = await compressImageToDataUrl(file, 1000, 0.75);
+                                setCommentImages((prev) => ({ ...prev, [p.id]: d }));
+                              } catch {}
+                              break;
+                            }
+                          }
+                        }}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {
                             e.preventDefault();

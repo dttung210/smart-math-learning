@@ -520,8 +520,8 @@ app.post('/api/student/flashcards/score', async (c) => {
   const nextBestFlips = isNewRecord ? flips : Number(existing?.best_flips || flips);
   const nextAttempts = (Number(existing?.attempts) || 0) + 1;
 
-  await db
-    .prepare(
+  await db.batch([
+    db.prepare(
       `INSERT INTO student_flashcard_scores (id, user_id, chapter_id, best_time_ms, best_flips, attempts, updated_at)
        VALUES (?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP)
        ON CONFLICT(user_id, chapter_id) DO UPDATE SET
@@ -529,13 +529,15 @@ app.post('/api/student/flashcards/score', async (c) => {
          best_flips = CASE WHEN excluded.best_time_ms < student_flashcard_scores.best_time_ms THEN excluded.best_flips ELSE student_flashcard_scores.best_flips END,
          attempts = student_flashcard_scores.attempts + 1,
          updated_at = CURRENT_TIMESTAMP`
-    )
-    .bind(makeId('FCS'), auth.user.id, chapterId, timeMs, flips)
-    .run();
+    ).bind(makeId('FCS'), auth.user.id, chapterId, timeMs, flips),
+    db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(auth.user.id),
+    db.prepare('UPDATE game_student_wallet SET total_xp = total_xp + 10, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?').bind(auth.user.id),
+  ]);
 
   return jsonRes(c, {
     ok: true,
     isNewRecord,
+    xpAwarded: 10,
     score: { chapter_id: chapterId, best_time_ms: nextBestTime, best_flips: nextBestFlips, attempts: nextAttempts },
   });
 });
@@ -743,18 +745,45 @@ app.post('/api/student/progress', async (c) => {
   const hasWatchedFlag = typeof body.watched === 'boolean';
   const watchedInt = body.watched ? 1 : 0;
 
+  let xpAwarded = 0;
   if (hasWatchedFlag) {
-    await db
-      .prepare(
-        `INSERT INTO video_progress (user_id, video_id, watched, last_opened_at, updated_at)
-         VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-         ON CONFLICT(user_id, video_id) DO UPDATE SET
-           watched = excluded.watched,
-           last_opened_at = CURRENT_TIMESTAMP,
-           updated_at = CURRENT_TIMESTAMP`
-      )
-      .bind(auth.user.id, videoId, watchedInt)
-      .run();
+    const prevProg = await db
+      .prepare('SELECT xp_awarded FROM video_progress WHERE user_id = ? AND video_id = ?')
+      .bind(auth.user.id, videoId)
+      .first();
+    const shouldAward = Boolean(body.watched) && Number(prevProg?.xp_awarded || 0) === 0;
+    if (shouldAward) {
+      xpAwarded = 10;
+      await db.batch([
+        db
+          .prepare(
+            `INSERT INTO video_progress (user_id, video_id, watched, xp_awarded, last_opened_at, updated_at)
+             VALUES (?, ?, 1, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+             ON CONFLICT(user_id, video_id) DO UPDATE SET
+               watched = 1,
+               xp_awarded = 1,
+               last_opened_at = CURRENT_TIMESTAMP,
+               updated_at = CURRENT_TIMESTAMP`
+          )
+          .bind(auth.user.id, videoId),
+        db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(auth.user.id),
+        db
+          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + 10, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .bind(auth.user.id),
+      ]);
+    } else {
+      await db
+        .prepare(
+          `INSERT INTO video_progress (user_id, video_id, watched, last_opened_at, updated_at)
+           VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+           ON CONFLICT(user_id, video_id) DO UPDATE SET
+             watched = excluded.watched,
+             last_opened_at = CURRENT_TIMESTAMP,
+             updated_at = CURRENT_TIMESTAMP`
+        )
+        .bind(auth.user.id, videoId, watchedInt)
+        .run();
+    }
   } else {
     await db
       .prepare(
@@ -767,7 +796,7 @@ app.post('/api/student/progress', async (c) => {
       .bind(auth.user.id, videoId)
       .run();
   }
-  return jsonRes(c, { ok: true, videoId, watched: hasWatchedFlag ? body.watched : undefined });
+  return jsonRes(c, { ok: true, videoId, watched: hasWatchedFlag ? body.watched : undefined, xpAwarded });
 });
 
 async function isStudentEnrolledForVideo(db, userId, videoId) {
@@ -2462,7 +2491,7 @@ app.get('/api/game/hub', async (c) => {
     ? db
         .prepare(
           `SELECT u.id AS user_id, u.code, u.full_name,
-                  COALESCE(SUM(a.xp_earned), 0) AS total_xp,
+                  COALESCE(w.total_xp, 0) AS total_xp,
                   COALESCE(w.diamonds, 0) AS diamonds,
                   COALESCE(w.avatar_frame, 'default') AS avatar_frame,
                   COALESCE(w.best_blitz_score, 0) AS best_blitz_score,
@@ -2470,16 +2499,17 @@ app.get('/api/game/hub', async (c) => {
                   COALESCE(w.bosses_defeated, 0) AS bosses_defeated,
                   COALESCE(w.vip_title, '') AS vip_title,
                   COALESCE(w.active_pet, '') AS active_pet,
+                  COALESCE(w.active_banner, 'default') AS active_banner,
                   COALESCE(w.chapter_medals, 0) AS chapter_medals,
                   COUNT(a.id) AS chapters_done,
                   COALESCE(SUM(a.stars), 0) AS total_stars
            FROM users u
-           JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
            LEFT JOIN game_student_wallet w ON w.user_id = u.id
+           LEFT JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
            WHERE u.role = 'student' AND u.status = 'active'
            GROUP BY u.id
-           ORDER BY total_xp DESC, total_stars DESC, chapters_done DESC, u.code ASC
-           LIMIT 60`
+           ORDER BY COALESCE(SUM(a.xp_earned), 0) DESC, total_xp DESC, total_stars DESC, chapters_done DESC, u.code ASC
+           LIMIT 100`
         )
         .bind(lbGrade)
     : db.prepare(
@@ -2492,6 +2522,7 @@ app.get('/api/game/hub', async (c) => {
                 COALESCE(w.bosses_defeated, 0) AS bosses_defeated,
                 COALESCE(w.vip_title, '') AS vip_title,
                 COALESCE(w.active_pet, '') AS active_pet,
+                COALESCE(w.active_banner, 'default') AS active_banner,
                 COALESCE(w.chapter_medals, 0) AS chapter_medals,
                 COUNT(a.id) AS chapters_done,
                 COALESCE(SUM(a.stars), 0) AS total_stars
@@ -2501,7 +2532,7 @@ app.get('/api/game/hub', async (c) => {
          WHERE u.role = 'student' AND u.status = 'active'
          GROUP BY u.id
          ORDER BY total_xp DESC, total_stars DESC, chapters_done DESC, w.updated_at ASC, u.code ASC
-         LIMIT 60`
+         LIMIT 100`
       );
 
   const [walletRow, stagesRes, myAttemptsRes, lbRes, campRes, redRes, allRedemptionsRes] = await db.batch([
@@ -3019,8 +3050,15 @@ app.post('/api/game/submit', async (c) => {
     )
     .run();
 
-  // Only 1st Arena attempt awards XP & leaderboard rank!
+  // 1st Arena attempt awards leaderboard rank & high XP; Practice/Replay awards +10 XP when passing >= 50%!
   if (!isOfficialArena) {
+    const practiceXpEarned = correctCount >= Math.max(1, Math.ceil(totalCount / 2)) ? 10 : 0;
+    if (practiceXpEarned > 0) {
+      await db
+        .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+        .bind(practiceXpEarned, auth.user.id)
+        .run();
+    }
     return jsonRes(c, {
       ok: true,
       isPracticeReplay: true,
@@ -3032,7 +3070,7 @@ app.post('/api/game/submit', async (c) => {
       correctCount,
       totalCount,
       timeMs,
-      xpEarned: 0,
+      xpEarned: practiceXpEarned,
       diamondsEarned: bonusDiamonds,
       officialAttempt: existing || null,
       graded,
@@ -3369,7 +3407,7 @@ app.post('/api/game/campaign/complete', async (c) => {
   };
   const prevTotalXp = Number(wData?.total_xp || 0);
   const prevLevel = Math.min(100, Math.floor(prevTotalXp / 300) + 1);
-  const xpEarned = passed && !alreadyDone ? STAGE_REWARDS[stageNum].xp : 0;
+  const xpEarned = passed ? (alreadyDone ? 10 : STAGE_REWARDS[stageNum].xp) : 0;
   const newLevel = Math.min(100, Math.floor((prevTotalXp + xpEarned) / 300) + 1);
 
   // Weekly Tournament 1.5x diamond bonus

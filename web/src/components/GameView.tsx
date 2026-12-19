@@ -1226,7 +1226,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 {roundResult.isPracticeReplay ? (
                   <div className="rounded-2xl border border-sky-200 bg-sky-50 px-5 py-2.5 text-xs font-bold text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
-                    Chế độ Chơi lại luyện tập: <strong>0 XP</strong>{' '}
+                    Chế độ Chơi lại luyện tập:{' '}
+                    <strong>{roundResult.xpEarned > 0 ? `+${roundResult.xpEarned} XP Ôn tập` : '0 XP'}</strong>{' '}
                     {roundResult.officialAttempt
                       ? `(Thành tích Lần 1 giữ nguyên: ${roundResult.officialAttempt.score} điểm • Thứ tự #${roundResult.officialAttempt.join_order})`
                       : ''}
@@ -2270,10 +2271,20 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                       }`}
                     >
                       <div className="mb-2 text-2xl">{podiumUser.rank === 1 ? '🥇' : podiumUser.rank === 2 ? '🥈' : '🥉'}</div>
-                      <div className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl shadow dark:bg-slate-900 ${frame.ring}`}>
-                        {frame.emoji}
-                      </div>
-                      <div className="mt-2 font-extrabold text-slate-900 dark:text-white">{podiumUser.full_name}</div>
+                      <SparkleAvatarBox
+                        emoji={frame.emoji}
+                        ring={frame.ring}
+                        sparkle={frame.sparkle}
+                        petEmoji={GAME_PETS.find((p) => p.id === podiumUser.active_pet)?.emoji}
+                        size="lg"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setInspectWarrior(podiumUser)}
+                        className="mt-2 font-extrabold text-slate-900 underline decoration-teal-500/40 underline-offset-2 hover:text-teal-600 dark:text-white dark:hover:text-teal-300"
+                      >
+                        {podiumUser.full_name}
+                      </button>
                       <div className="font-mono text-xs text-slate-500">{podiumUser.code}</div>
                       <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-teal-600 px-3 py-1 text-xs font-extrabold text-white">
                         {podiumUser.total_xp} XP &bull; {podiumUser.total_stars} ⭐
@@ -2288,10 +2299,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <div className="app-surface rounded-3xl border border-teal-900/10 p-5 dark:border-teal-300/15">
             <div className="mb-4">
               <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-                Bảng Xếp Hạng Chi Tiết (Lần 1)
+                Bảng Xếp Hạng Toàn Lớp (Hiển thị toàn bộ học sinh &amp; Avatar lấp lánh)
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Chỉ tính XP từ lần thi đầu tiên ở mỗi chặng (không tính điểm thi lại).
+                Lần thi 1 chốt điểm &amp; thứ tự Chặng riêng; ôn tập lại &amp; xem xong video đều được +10 XP cày Level 1–100! Bấm vào tên bạn để xem Thẻ Chiến Binh.
               </p>
             </div>
 

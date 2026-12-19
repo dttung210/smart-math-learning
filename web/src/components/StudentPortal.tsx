@@ -173,6 +173,7 @@ export function StudentPortal() {
   const [theaterMode, setTheaterMode] = useState(false);
   const [watchedIds, setWatchedIds] = useState<string[]>([]);
   const [syncingProgress, setSyncingProgress] = useState(false);
+  const [xpToast, setXpToast] = useState<string>('');
   const [expandedChapters, setExpandedChapters] = useState<Record<string, boolean>>({});
 
   // Likes & Comments state
@@ -385,7 +386,14 @@ export function StudentPortal() {
     setWatchedIds((prev) => (nextWatched ? [...prev, videoId] : prev.filter((id) => id !== videoId)));
     setSyncingProgress(true);
     try {
-      await apiRequest('/api/student/progress', 'POST', { videoId, watched: nextWatched });
+      const res = await apiRequest<{ ok: true; xpAwarded?: number }>('/api/student/progress', 'POST', {
+        videoId,
+        watched: nextWatched,
+      });
+      if (res?.xpAwarded && res.xpAwarded > 0) {
+        setXpToast(`⚡ +${res.xpAwarded} XP Học Tập! Tiếp tục phát huy nhé!`);
+        window.setTimeout(() => setXpToast(''), 3200);
+      }
     } catch {
       setWatchedIds((prev) => (nextWatched ? prev.filter((id) => id !== videoId) : [...prev, videoId]));
     } finally {
@@ -658,6 +666,11 @@ export function StudentPortal() {
 
   return (
     <div className="space-y-5">
+      {xpToast && (
+        <div className="fixed right-4 top-20 z-50 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-400 to-yellow-300 px-4 py-2.5 text-xs font-black text-slate-950 shadow-xl sm:text-sm">
+          {xpToast}
+        </div>
+      )}
       {announcements.length > 0 && (
         <div className="space-y-2">
           {announcements.map((ann) => (
