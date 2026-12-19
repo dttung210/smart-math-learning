@@ -48,6 +48,7 @@ export interface CampaignMixedItem {
 export interface CampaignStagePayload {
   ok: boolean;
   stageNum: 1 | 2 | 3 | 4;
+  tier?: 1 | 2 | 3;
   grade: number;
   chapterId: string;
   chapterTitle: string;
@@ -60,6 +61,8 @@ interface CampaignCompleteRes {
   passed: boolean;
   alreadyDone: boolean;
   stageNum: number;
+  tier?: number;
+  tierUnlocked?: number;
   xpEarned: number;
   diamondsEarned: number;
   isWeeklyBonus?: boolean;
@@ -67,6 +70,8 @@ interface CampaignCompleteRes {
   newLevel?: number;
   leveledUp?: boolean;
   earnedNewMedal: boolean;
+  earnedCrown?: boolean;
+  newlyCompletedQuests?: { id: string; title: string; reward: number }[];
   totalMedals: number;
   unlockedNextStage: number | null;
 }
@@ -79,7 +84,7 @@ interface GameCampaignPlayerProps {
   diamonds: number;
   onDiamondsChange: (next: number) => void;
   onExit: () => void;
-  onAdvanceStage: (chapterId: string, nextStageNum: 1 | 2 | 3 | 4) => void;
+  onAdvanceStage: (chapterId: string, nextStageNum: 1 | 2 | 3 | 4, tier?: 1 | 2 | 3) => void;
   onCompletedRefresh: () => void;
 }
 
@@ -200,6 +205,8 @@ export function GameCampaignPlayer({
         chapterId: payload.chapterId,
         grade: payload.grade,
         stageNum,
+        tier: payload.tier || 1,
+        heartsLeft: hearts,
         passed,
         correctCount: finalCorrect,
         totalCount: total,
@@ -398,6 +405,11 @@ export function GameCampaignPlayer({
               <span className="rounded-md bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-800 dark:bg-slate-700 dark:text-slate-200">
                 {stageMeta.badge}
               </span>
+              {(payload.tier || 1) > 1 && (
+                <span className="rounded-md bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950">
+                  {payload.tier === 3 ? '🔥 Cấp 3: Huyền Thoại' : '⚡ Cấp 2: Cao Thủ'}
+                </span>
+              )}
             </div>
             <div className="mt-0.5 text-xs font-bold text-slate-600 dark:text-slate-300 line-clamp-1">
               Toán {payload.grade} &bull; {payload.chapterTitle}
@@ -479,6 +491,19 @@ export function GameCampaignPlayer({
                 <Medal className="h-4 w-4" /> +1 Huy Chương Vàng Chương!
               </span>
             )}
+            {result.earnedCrown && (
+              <span className="inline-flex items-center gap-1 rounded-2xl bg-gradient-to-r from-purple-600 to-amber-500 px-4 py-2 text-sm font-extrabold text-white shadow">
+                👑 Vương Miện Huyền Thoại Chương!
+              </span>
+            )}
+            {(result.newlyCompletedQuests || []).map((q) => (
+              <span
+                key={q.id}
+                className="inline-flex items-center gap-1 rounded-2xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white shadow"
+              >
+                🎁 Nhiệm vụ ẩn: {q.title} (+{q.reward} 💎)
+              </span>
+            ))}
             {result.passed && result.alreadyDone && (
               <span className="rounded-2xl bg-slate-200 px-4 py-2 text-xs font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                 Chế độ Ôn tập lại (+10 XP cày Level • Điểm Lần 1 giữ nguyên)
@@ -490,7 +515,7 @@ export function GameCampaignPlayer({
             {result.passed && result.unlockedNextStage && (
               <button
                 type="button"
-                onClick={() => onAdvanceStage(payload.chapterId, result.unlockedNextStage as 1 | 2 | 3 | 4)}
+                onClick={() => onAdvanceStage(payload.chapterId, result.unlockedNextStage as 1 | 2 | 3 | 4, payload.tier || 1)}
                 className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 px-6 py-3 text-sm font-extrabold text-white shadow-lg hover:brightness-110"
               >
                 Tiến thẳng sang Ải {result.unlockedNextStage} <ArrowRight className="h-4 w-4" />
@@ -499,7 +524,7 @@ export function GameCampaignPlayer({
             {!result.passed && (
               <button
                 type="button"
-                onClick={() => onAdvanceStage(payload.chapterId, stageNum)}
+                onClick={() => onAdvanceStage(payload.chapterId, stageNum, payload.tier || 1)}
                 className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-400"
               >
                 Thử lại Ải {stageNum}

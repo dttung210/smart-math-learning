@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v14.0 — Big Update: Giao Diện EdTech Studio Cao Cấp & Đấu Trường Game Chiều Sâu 3 Cấp Độ — 2026-12-19
+- **Giao diện EdTech Studio Cao Cấp (`index.css`, `App.tsx`, `HomeLanding.tsx`)**:
+  - Tinh chỉnh bảng màu Sáng (`#F5F8FA` / `#FFFFFF` / `#DCE6EC` / `#0B4F50` / `#D97706`) và Tối (`#09111E` / `#121E31` / `#27364F`) sắc nét, tương phản cao.
+  - Nâng cấp thanh điều hướng trên cùng thành **Top Studio Bar** mảnh, tràn viền (`max-w-[1440px]`), mở rộng không gian hiển thị chính.
+  - Bổ sung **Dải số liệu Academy Metrics Bar** ngay dưới Hero Trang chủ (`2.073+ Câu hỏi`, `39 Chương SGK`, `160+ Trang Infographic`, `100% Miễn phí`).
+- **Đấu trường Game Chiều Sâu theo Chương (`0024_game_v14_depth.sql`, `worker/index.mjs`, `api.ts`, `GameView.tsx`, `GameCampaignPlayer.tsx`)**:
+  - **Cốt truyện & Boss riêng theo từng Chương (`getChapterLore`)**: Hiển thị tên Vùng đất, tên Boss & câu khiêu chiến riêng trên Bản đồ 4 Ải.
+  - **Đường mòn Phiêu lưu SVG (Adventure Winding Path)**: Kết nối trực quan 4 Ải trên màn hình lớn với trạng thái Hoàn thành / Đang mở / Khóa.
+  - **3 Cấp độ Thử thách mỗi Chương**: `Cấp 1: Tân Binh` → `Cấp 2: Cao Thủ` (`+40 XP, +20 💎` ở Ải 4) → `Cấp 3: Huyền Thoại` (`+80 XP, +35 💎` + `👑 Vương Miện Chương`).
+  - **3 Nhiệm vụ Ẩn mỗi Chương (`+15 💎` mỗi nhiệm vụ)**: Đạt Combo x4 (`combo_4`), Giữ nguyên 3 Tim ở Ải 3/4 (`full_hearts`), Vượt Ải 2 dưới 35s (`speed_runner`).
+
 ## v13.0 — Big Update: Tự Cày +10 XP (Video & Ôn Tập), BXH Toàn Bộ Học Sinh Kèm Avatar Lấp Lánh & Bình Luận Ảnh Diễn Đàn — 2026-12-19
 - **Tách bạch Xếp hạng Lần 1 & Cơ chế Tự Cày `+10 XP` (`0023_big_update_v13_xp.sql`, `worker/index.mjs`, `StudentPortal.tsx`, `GameView.tsx`, `GameCampaignPlayer.tsx`)**:
   - **Xem xong Video (`POST /api/student/progress`)**: Đánh dấu đã xem mỗi video lần đầu tự động thưởng **`+10 XP`** kèm thông báo nổi `⚡ +10 XP Học Tập!`.

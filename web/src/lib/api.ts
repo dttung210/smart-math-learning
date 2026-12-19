@@ -345,6 +345,83 @@ export interface GameCampaignProgress {
   stage3_done: number;
   stage4_done: number;
   medal_earned: number;
+  tier_unlocked?: number;
+  crown_earned?: number;
+  secret_quests_done?: string;
+}
+
+export function getChapterLore(grade: number, chapterTitle: string) {
+  const t = String(chapterTitle || '').toLowerCase();
+  if (t.includes('tập hợp') || t.includes('chia hết') || t.includes('số tự nhiên')) {
+    return {
+      realm: 'Thành Cổ Số Tự Nhiên',
+      bossName: 'Rồng Cổ Đại ƯCLN',
+      bossEmoji: '🐉',
+      taunt: '“Hãy chứng minh bản lĩnh chia hết và lũy thừa trước khi bước qua cổng thành!”',
+    };
+  }
+  if (t.includes('số nguyên') || t.includes('số hữu tỉ') || t.includes('số thực')) {
+    return {
+      realm: 'Hẻm Núi Trục Số',
+      bossName: 'Thủ Lĩnh Âm Dương',
+      bossEmoji: '⚔️',
+      taunt: '“Dấu âm hay dấu dương? Sai một dấu là mất tim ngay lập tức!”',
+    };
+  }
+  if (t.includes('phân số') || t.includes('thập phân') || t.includes('tỉ lệ')) {
+    return {
+      realm: 'Tháp Cân Bằng Tỉ Lệ',
+      bossName: 'Thiết Giáp Tỉ Lệ',
+      bossEmoji: '🦾',
+      taunt: '“Chỉ những chiến binh rút gọn chuẩn xác mới vượt qua được cỗ máy tỉ số!”',
+    };
+  }
+  if (t.includes('đa thức') || t.includes('hằng đẳng thức') || t.includes('phân thức')) {
+    return {
+      realm: 'Lâu Đài Hằng Đẳng Thức',
+      bossName: 'Phù Thủy Đa Thức',
+      bossEmoji: '🧙‍♂️',
+      taunt: '“7 Hằng đẳng thức là chìa khóa duy nhất phá giải ma trận biến số của ta!”',
+    };
+  }
+  if (t.includes('căn bậc')) {
+    return {
+      realm: 'Thung Lũng Căn Thức',
+      bossName: 'Thạch Tinh √a',
+      bossEmoji: '🪨',
+      taunt: '“Quên điều kiện xác định và dấu giá trị tuyệt đối là cái bẫy chết người!”',
+    };
+  }
+  if (t.includes('hệ') || t.includes('bất phương trình') || t.includes('hàm số') || t.includes('bậc hai')) {
+    return {
+      realm: 'Đỉnh Parabol Huyền Bí',
+      bossName: 'Chúa Tể Viète',
+      bossEmoji: '👹',
+      taunt: '“Tính Delta và định lí Viète nhanh như chớp nếu muốn giữ vững 3 trái tim!”',
+    };
+  }
+  if (t.includes('tam giác') || t.includes('tứ giác') || t.includes('đường tròn') || t.includes('thalès') || t.includes('hình')) {
+    return {
+      realm: 'Thánh Địa Hình Học',
+      bossName: 'Hộ Vệ Compa Vàng',
+      bossEmoji: '🏛️',
+      taunt: '“Góc nội tiếp, tiếp tuyến hay đồng dạng — hãy quan sát thật tinh tường!”',
+    };
+  }
+  if (t.includes('xác suất') || t.includes('dữ liệu') || t.includes('tần số') || t.includes('biểu đồ')) {
+    return {
+      realm: 'Đài Thiên Văn Xác Suất',
+      bossName: 'Nhà Tiên Tri Dữ Liệu',
+      bossEmoji: '🔮',
+      taunt: '“Đọc chuẩn từng tỉ lệ và không gian mẫu để giải mã vận mệnh!”',
+    };
+  }
+  return {
+    realm: `Vương Quốc Toán ${grade}`,
+    bossName: `Đại Boss Toán ${grade}`,
+    bossEmoji: '🐉',
+    taunt: '“Hoàn thành cả 4 Ải liên hoàn để khắc tên lên Bảng Vàng Vương Quốc!”',
+  };
 }
 
 export interface GameRewardRedemption {

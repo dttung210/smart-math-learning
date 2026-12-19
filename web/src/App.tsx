@@ -177,9 +177,9 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col text-slate-900 transition-colors dark:text-slate-100">
-      {/* Floating App Shell Header v7.0 */}
-      <header className="pwa-safe-top sticky top-0 z-40 px-3 pt-2.5 sm:px-5 sm:pt-3">
-        <div className="app-glass mx-auto flex max-w-[1380px] items-center justify-between gap-3 rounded-2xl border-2 border-slate-300/90 px-3.5 py-2 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.22)] dark:border-slate-600 sm:rounded-3xl sm:px-5 sm:py-2.5">
+      {/* Top Studio Bar mảnh, rộng toàn màn hình EdTech Studio v14.0 */}
+      <header className="pwa-safe-top app-glass sticky top-0 z-40 border-b border-[#DCE6EC] dark:border-[#27364F]">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-3 py-2 sm:px-6 sm:py-2.5">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -289,7 +289,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1380px] flex-1 px-3 pb-28 pt-5 sm:px-5 sm:pt-7 md:pb-12">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-28 pt-5 sm:px-6 sm:pt-6 md:pb-12">
         {view === 'home' && (
           <HomeLanding
             onGoStudent={() => navigate('student')}

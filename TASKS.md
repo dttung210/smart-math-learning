@@ -1,6 +1,12 @@
 # Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-Cập nhật lần cuối: 2026-12-18
+Cập nhật lần cuối: 2026-12-19
+
+- [x] **Big Update v14.0 (EdTech Studio & Game Chiều Sâu 3 Cấp Độ)**:
+  - Áp dụng migration `0024_game_v14_depth.sql` (`tier_unlocked`, `crown_earned`, `secret_quests_done`) lên D1 `--local` & `--remote`.
+  - Nâng cấp Backend `/api/game/hub`, `/api/game/campaign/stage`, `/api/game/campaign/complete` hỗ trợ 3 cấp độ thử thách, 3 nhiệm vụ ẩn (`+15 💎`) và Vương miện Chương.
+  - Thiết kế lại giao diện EdTech Studio (`index.css`, `App.tsx`, `HomeLanding.tsx`) với Top Studio Bar, Academy Metrics Bar và bản đồ phiêu lưu SVG + Lore Boss (`GameView.tsx`, `GameCampaignPlayer.tsx`).
+  - Kiểm thử `npm run check` (`5/5` unit test + `tsc` + `vite build`) và `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`).
 
 - [x] Sao lưu dự án cũ vào `.local/backup_v4_github_only/` và cài đặt `katex`, `@types/katex`, `motion`.
 - [x] Kiểm tra Cloudflare Free (`wrangler whoami`, `wrangler d1 list`) và tái sử dụng D1 `smart-math-learning-dev` (`6b210c81-0c35-4554-b471-427fbde0c4a8`).

@@ -41,6 +41,7 @@ import {
   GAME_PETS,
   GAME_PROFILE_BANNERS,
   GAME_VIP_TITLES,
+  getChapterLore,
   getGameLevelInfo,
   type GameCampaignProgress,
   type GameLeaderboardEntry,
@@ -323,6 +324,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const [redeemingReward, setRedeemingReward] = useState<string | null>(null);
   const [claimingQuest, setClaimingQuest] = useState<string | null>(null);
   const [selectedCampaignChapterId, setSelectedCampaignChapterId] = useState<string>('');
+  const [selectedTier, setSelectedTier] = useState<1 | 2 | 3>(1);
   const [activeCampaignPayload, setActiveCampaignPayload] = useState<CampaignStagePayload | null>(null);
 
   // Full Web Game Engine state (4 modes: Arena Stage, Speed Blitz 60s, Survival Tower, Boss Battle)
@@ -781,12 +783,12 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     }
   }
 
-  async function startCampaignStage(chapterId: string, stageNum: 1 | 2 | 3 | 4) {
+  async function startCampaignStage(chapterId: string, stageNum: 1 | 2 | 3 | 4, tier: 1 | 2 | 3 = selectedTier) {
     setLoadingRound(true);
     setErrorMsg('');
     try {
       const res = await apiRequest<CampaignStagePayload>(
-        `/api/game/campaign/stage?chapterId=${encodeURIComponent(chapterId)}&stageNum=${stageNum}`
+        `/api/game/campaign/stage?chapterId=${encodeURIComponent(chapterId)}&stageNum=${stageNum}&tier=${tier}`
       );
       setActiveCampaignPayload(res);
       playGameTone('tick', soundEnabled);
@@ -1061,7 +1063,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             setActiveCampaignPayload(null);
             void loadHub(true, lbGradeFilter);
           }}
-          onAdvanceStage={(chapId, nextNum) => void startCampaignStage(chapId, nextNum)}
+          onAdvanceStage={(chapId, nextNum, tier) => void startCampaignStage(chapId, nextNum, tier || selectedTier)}
           onCompletedRefresh={() => void loadHub(true, lbGradeFilter)}
         />
       </div>
@@ -1877,6 +1879,22 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             const s3 = Boolean(prog?.stage3_done);
             const s4 = Boolean(prog?.stage4_done);
             const completedCount = [s1, s2, s3, s4].filter(Boolean).length;
+            const tierUnlocked = (prog?.tier_unlocked || 1) as 1 | 2 | 3;
+            const effectiveTier = (selectedTier > tierUnlocked ? 1 : selectedTier) as 1 | 2 | 3;
+            const crownEarned = Boolean(prog?.crown_earned);
+            let secretQuestsDone: string[] = [];
+            try {
+              if (prog?.secret_quests_done) secretQuestsDone = JSON.parse(prog.secret_quests_done) as string[];
+            } catch {
+              secretQuestsDone = [];
+            }
+            const lore = getChapterLore(activeCampaignChapter.grade, activeCampaignChapter.chapter_title);
+
+            const secretQuests = [
+              { id: 'combo_4', title: 'Đạt chuỗi Combo x4', reward: 15, done: secretQuestsDone.includes('combo_4') },
+              { id: 'full_hearts', title: 'Giữ nguyên 3 Tim ở Ải 3/4', reward: 15, done: secretQuestsDone.includes('full_hearts') },
+              { id: 'speed_runner', title: 'Vượt Ải 2 dưới 35 giây', reward: 15, done: secretQuestsDone.includes('speed_runner') },
+            ];
 
             const campaignStages = [
               {
@@ -1916,7 +1934,12 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 num: 4 as const,
                 name: 'Ải 4 • Đại Chiến Boss Chương',
                 desc: 'Sân khấu 2D tổng hợp 3 dạng câu hỏi — Hạ gục Boss!',
-                reward: '+100 XP • +40 💎 • 🏅',
+                reward:
+                  effectiveTier === 3
+                    ? '+80 XP • +35 💎 • 👑'
+                    : effectiveTier === 2
+                      ? '+40 XP • +20 💎'
+                      : '+100 XP • +40 💎 • 🏅',
                 done: s4,
                 unlocked: s3,
                 headerClass: 'bg-rose-700',
@@ -1932,21 +1955,27 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
-                          Vương Quốc Toán Học • 4 Ải Liên Hoàn
+                          {lore.realm} • 4 Ải Liên Hoàn
                         </span>
                         <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-extrabold text-teal-200">
-                          Tiến độ Chương: {completedCount}/4 Ải {s4 ? '🏅 ĐÃ ĐẠT HUY CHƯƠNG' : ''}
+                          Tiến độ: {completedCount}/4 Ải {s4 ? '🏅 HUY CHƯƠNG' : ''} {crownEarned ? '👑 VƯƠNG MIỆN' : ''}
                         </span>
                       </div>
                       <h2 className="mt-1.5 text-base font-extrabold sm:text-lg">
                         {activeCampaignChapter.chapter_title} — Vượt 4 Ải để mở Đại Boss &amp; nhận Huy Chương Vàng!
                       </h2>
+                      <p className="mt-1 text-xs font-semibold text-amber-200/95">
+                        {lore.bossEmoji} Boss Chương: <strong>{lore.bossName}</strong> — “{lore.taunt}”
+                      </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
                       <select
                         value={activeCampaignChapter.chapter_id}
-                        onChange={(e) => setSelectedCampaignChapterId(e.target.value)}
+                        onChange={(e) => {
+                          setSelectedCampaignChapterId(e.target.value);
+                          setSelectedTier(1);
+                        }}
                         aria-label="Chọn chương để chinh phục 4 Ải"
                         className="max-w-[260px] rounded-xl border border-white/25 bg-slate-900/80 px-3 py-2 text-xs font-bold text-white"
                       >
@@ -1968,6 +1997,88 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         <BookOpen className="h-3.5 w-3.5" /> Luật 4 Ải
                       </button>
                     </div>
+                  </div>
+                </div>
+
+                {/* 3-TIER CHALLENGE SELECTOR & SECRET QUESTS STRIP */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-[#F5F8FA] px-4 py-3 dark:border-slate-700 dark:bg-[#0F172A] sm:px-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Cấp độ thử thách:
+                    </span>
+                    {[
+                      { t: 1 as const, label: '🌱 Cấp 1: Tân Binh', unlocked: true },
+                      { t: 2 as const, label: '⚡ Cấp 2: Cao Thủ', unlocked: tierUnlocked >= 2 },
+                      { t: 3 as const, label: '🔥 Cấp 3: Huyền Thoại', unlocked: tierUnlocked >= 3 },
+                    ].map((item) => (
+                      <button
+                        key={item.t}
+                        type="button"
+                        disabled={!item.unlocked}
+                        onClick={() => setSelectedTier(item.t)}
+                        className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                          !item.unlocked
+                            ? 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500'
+                            : effectiveTier === item.t
+                              ? 'bg-[#0B4F50] text-white shadow-sm dark:bg-teal-600'
+                              : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-200'
+                        }`}
+                      >
+                        {!item.unlocked && <Lock className="h-3 w-3" />}
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {secretQuests.map((sq) => (
+                      <span
+                        key={sq.id}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                          sq.done
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                            : 'bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                        }`}
+                      >
+                        {sq.done ? '✅' : '🎁'} {sq.title} (+{sq.reward}💎)
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* ADVENTURE WINDING PATH SVG */}
+                <div className="hidden px-8 pt-4 lg:block">
+                  <div className="relative mx-auto flex max-w-4xl items-center justify-between">
+                    <svg
+                      viewBox="0 0 800 44"
+                      className="pointer-events-none absolute inset-x-8 top-1/2 h-11 w-[calc(100%-4rem)] -translate-y-1/2"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M 10 22 Q 140 4, 265 22 T 535 22 T 790 22"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                        strokeDasharray="8 6"
+                        className="text-slate-300 dark:text-slate-600"
+                      />
+                    </svg>
+                    {campaignStages.map((st) => (
+                      <div key={`node-${st.num}`} className="relative z-10 flex flex-col items-center">
+                        <div
+                          className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-xs font-black shadow-sm ${
+                            st.done
+                              ? 'border-emerald-500 bg-emerald-500 text-white'
+                              : st.unlocked
+                                ? 'border-amber-500 bg-amber-400 text-slate-950'
+                                : 'border-slate-300 bg-slate-200 text-slate-500 dark:border-slate-600 dark:bg-slate-800'
+                          }`}
+                        >
+                          {st.done ? '✓' : st.num}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -1996,7 +2107,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         <button
                           type="button"
                           disabled={!st.unlocked || loadingRound}
-                          onClick={() => void startCampaignStage(activeCampaignChapter.chapter_id, st.num)}
+                          onClick={() => void startCampaignStage(activeCampaignChapter.chapter_id, st.num, effectiveTier)}
                           className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
                             st.unlocked
                               ? st.btnClass

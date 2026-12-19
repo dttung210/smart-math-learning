@@ -2552,7 +2552,7 @@ app.get('/api/game/hub', async (c) => {
       .bind(auth.user.id),
     lbStmt,
     db
-      .prepare('SELECT chapter_id, grade, stage1_done, stage2_done, stage3_done, stage4_done, medal_earned FROM game_campaign_progress WHERE user_id = ?')
+      .prepare('SELECT chapter_id, grade, stage1_done, stage2_done, stage3_done, stage4_done, medal_earned, tier_unlocked, crown_earned, secret_quests_done FROM game_campaign_progress WHERE user_id = ?')
       .bind(auth.user.id),
     db
       .prepare('SELECT id, reward_id, reward_name, cost_diamonds, voucher_code, status, created_at FROM game_reward_redemptions WHERE user_id = ? ORDER BY created_at DESC LIMIT 20')
@@ -3206,23 +3206,30 @@ app.get('/api/game/campaign/stage', async (c) => {
   const db = c.env.DB;
   const chapterId = String(c.req.query('chapterId') || '').trim();
   const stageNum = Number(c.req.query('stageNum') || 1);
+  const tier = [1, 2, 3].includes(Number(c.req.query('tier') || 1)) ? Number(c.req.query('tier') || 1) : 1;
   if (!chapterId || ![1, 2, 3, 4].includes(stageNum)) {
     return jsonRes(c, { ok: false, error: 'Thiếu thông tin Chương hoặc Ải.' }, 400);
   }
 
   const prog = await db
-    .prepare('SELECT stage1_done, stage2_done, stage3_done, stage4_done, medal_earned FROM game_campaign_progress WHERE user_id = ? AND chapter_id = ?')
+    .prepare('SELECT stage1_done, stage2_done, stage3_done, stage4_done, medal_earned, tier_unlocked FROM game_campaign_progress WHERE user_id = ? AND chapter_id = ?')
     .bind(auth.user.id, chapterId)
     .first();
 
-  if (stageNum === 2 && !prog?.stage1_done) {
-    return jsonRes(c, { ok: false, error: 'Hãy hoàn thành Ải 1 (Khai Phá Lý Thuyết) để mở khóa Ải 2!' }, 403);
+  const tierUnlocked = Math.max(1, Number(prog?.tier_unlocked || 1));
+  if (tier > tierUnlocked) {
+    return jsonRes(c, { ok: false, error: `Hãy hoàn thành Cấp ${tier - 1} của Chương này để mở khóa Cấp ${tier}!` }, 403);
   }
-  if (stageNum === 3 && !prog?.stage2_done) {
-    return jsonRes(c, { ok: false, error: 'Hãy hoàn thành Ải 2 (Đường Đua Tia Chớp) để mở khóa Ải 3!' }, 403);
-  }
-  if (stageNum === 4 && !prog?.stage3_done) {
-    return jsonRes(c, { ok: false, error: 'Hãy hoàn thành cả Ải 1, 2 và 3 để lấy Chìa khóa mở Ải 4 (Đại Chiến Boss)!' }, 403);
+  if (tier === 1) {
+    if (stageNum === 2 && !prog?.stage1_done) {
+      return jsonRes(c, { ok: false, error: 'Hãy hoàn thành Ải 1 (Khai Phá Lý Thuyết) để mở khóa Ải 2!' }, 403);
+    }
+    if (stageNum === 3 && !prog?.stage2_done) {
+      return jsonRes(c, { ok: false, error: 'Hãy hoàn thành Ải 2 (Đường Đua Tia Chớp) để mở khóa Ải 3!' }, 403);
+    }
+    if (stageNum === 4 && !prog?.stage3_done) {
+      return jsonRes(c, { ok: false, error: 'Hãy hoàn thành cả Ải 1, 2 và 3 để lấy Chìa khóa mở Ải 4 (Đại Chiến Boss)!' }, 403);
+    }
   }
 
   const qRes = await db
@@ -3232,10 +3239,18 @@ app.get('/api/game/campaign/stage', async (c) => {
     )
     .bind(chapterId)
     .all();
-  const allQs = shuffleArray(qRes.results || []);
-  if (allQs.length === 0) {
+  const rawQs = shuffleArray(qRes.results || []);
+  if (rawQs.length === 0) {
     return jsonRes(c, { ok: false, error: 'Chương này chưa có câu hỏi trong kho.' }, 404);
   }
+  // Tier 2 & 3 prioritize medium/hard questions first while keeping full pool available
+  const allQs =
+    tier >= 2
+      ? [
+          ...rawQs.filter((q) => q.difficulty === 'hard' || q.difficulty === 'medium'),
+          ...rawQs.filter((q) => q.difficulty === 'easy'),
+        ]
+      : rawQs;
 
   const gradeNum = Number(allQs[0].grade || 6);
   const chapterTitle = String(allQs[0].chapter_title || '');
@@ -3263,6 +3278,7 @@ app.get('/api/game/campaign/stage', async (c) => {
     return jsonRes(c, {
       ok: true,
       stageNum: 1,
+      tier,
       grade: gradeNum,
       chapterId,
       chapterTitle,
@@ -3293,7 +3309,7 @@ app.get('/api/game/campaign/stage', async (c) => {
             image_url: q.image_url || null,
           }
     );
-    return jsonRes(c, { ok: true, stageNum: 2, grade: gradeNum, chapterId, chapterTitle, items });
+    return jsonRes(c, { ok: true, stageNum: 2, tier, grade: gradeNum, chapterId, chapterTitle, items });
   }
 
   // STAGE 3: Tháp Thử Thách 3 Tim (6 Progressive Easy -> Medium -> Hard Mixed Questions)
@@ -3321,7 +3337,7 @@ app.get('/api/game/campaign/stage', async (c) => {
             image_url: q.image_url || null,
           }
     );
-    return jsonRes(c, { ok: true, stageNum: 3, grade: gradeNum, chapterId, chapterTitle, items });
+    return jsonRes(c, { ok: true, stageNum: 3, tier, grade: gradeNum, chapterId, chapterTitle, items });
   }
 
   // STAGE 4: Đại Chiến Boss Chương (10 Mixed Theory + TF + MCQ Practice)
@@ -3345,7 +3361,7 @@ app.get('/api/game/campaign/stage', async (c) => {
           image_url: q.image_url || null,
         }
   );
-  return jsonRes(c, { ok: true, stageNum: 4, grade: gradeNum, chapterId, chapterTitle, items });
+  return jsonRes(c, { ok: true, stageNum: 4, tier, grade: gradeNum, chapterId, chapterTitle, items });
 });
 
 app.post('/api/game/campaign/complete', async (c) => {
@@ -3356,7 +3372,9 @@ app.post('/api/game/campaign/complete', async (c) => {
   const chapterId = String(body.chapterId || '').trim();
   const grade = Number(body.grade || 6);
   const stageNum = Number(body.stageNum || 1);
+  const tier = [1, 2, 3].includes(Number(body.tier || 1)) ? Number(body.tier || 1) : 1;
   const passed = Boolean(body.passed);
+  const heartsLeft = Math.max(0, Math.round(Number(body.heartsLeft ?? 3)));
   const correctCount = Math.max(0, Math.round(Number(body.correctCount || 0)));
   const totalCount = Math.max(1, Math.round(Number(body.totalCount || 1)));
   const timeMs = Math.min(3600000, Math.max(1000, Math.round(Number(body.timeMs || 1000))));
@@ -3374,7 +3392,7 @@ app.post('/api/game/campaign/complete', async (c) => {
 
   const [prog, wData] = await Promise.all([
     db
-      .prepare('SELECT stage1_done, stage2_done, stage3_done, stage4_done, medal_earned FROM game_campaign_progress WHERE user_id = ? AND chapter_id = ?')
+      .prepare('SELECT stage1_done, stage2_done, stage3_done, stage4_done, medal_earned, tier_unlocked, crown_earned, secret_quests_done FROM game_campaign_progress WHERE user_id = ? AND chapter_id = ?')
       .bind(auth.user.id, chapterId)
       .first(),
     db
@@ -3383,9 +3401,13 @@ app.post('/api/game/campaign/complete', async (c) => {
       .first(),
   ]);
 
-  if (stageNum === 2 && !prog?.stage1_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 2.' }, 403);
-  if (stageNum === 3 && !prog?.stage2_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 3.' }, 403);
-  if (stageNum === 4 && !prog?.stage3_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 4.' }, 403);
+  const curTierUnlocked = Math.max(1, Number(prog?.tier_unlocked || 1));
+  if (tier > curTierUnlocked) return jsonRes(c, { ok: false, error: `Chưa mở khóa Cấp ${tier}.` }, 403);
+  if (tier === 1) {
+    if (stageNum === 2 && !prog?.stage1_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 2.' }, 403);
+    if (stageNum === 3 && !prog?.stage2_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 3.' }, 403);
+    if (stageNum === 4 && !prog?.stage3_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 4.' }, 403);
+  }
 
   const todayYmd = getVietnamYmd(0);
   const yesterdayYmd = getVietnamYmd(-1);
@@ -3407,7 +3429,34 @@ app.post('/api/game/campaign/complete', async (c) => {
   };
   const prevTotalXp = Number(wData?.total_xp || 0);
   const prevLevel = Math.min(100, Math.floor(prevTotalXp / 300) + 1);
-  const xpEarned = passed ? (alreadyDone ? 10 : STAGE_REWARDS[stageNum].xp) : 0;
+  const tierXpBonus = tier === 3 ? 80 : tier === 2 ? 40 : 0;
+  const tierDiaBonus = tier === 3 ? 35 : tier === 2 ? 20 : 0;
+
+  let xpEarned = 0;
+  if (passed) {
+    if (tier === 1) xpEarned = alreadyDone ? 10 : STAGE_REWARDS[stageNum].xp;
+    else xpEarned = stageNum === 4 ? tierXpBonus : 20 * tier;
+  }
+
+  // Secret Quests in Chapter (+15 diamonds each, once per chapter)
+  let prevQuests = [];
+  try { prevQuests = JSON.parse(prog?.secret_quests_done || '[]'); } catch {}
+  const questSet = new Set(Array.isArray(prevQuests) ? prevQuests : []);
+  const newlyCompletedQuests = [];
+  if (passed && maxCombo >= 4 && !questSet.has('combo_4')) {
+    questSet.add('combo_4');
+    newlyCompletedQuests.push({ id: 'combo_4', name: 'Chuỗi Chuẩn Xác x4', reward: 15 });
+  }
+  if (passed && (stageNum === 3 || stageNum === 4) && heartsLeft >= 3 && !questSet.has('full_hearts')) {
+    questSet.add('full_hearts');
+    newlyCompletedQuests.push({ id: 'full_hearts', name: 'Bất Khả Chiến Bại (Nguyên 3 Tim)', reward: 15 });
+  }
+  if (passed && stageNum === 2 && timeMs <= 35000 && !questSet.has('speed_runner')) {
+    questSet.add('speed_runner');
+    newlyCompletedQuests.push({ id: 'speed_runner', name: 'Tia Chớp Dưới 35 Giây', reward: 15 });
+  }
+  const questDia = newlyCompletedQuests.reduce((s, q) => s + q.reward, 0);
+
   const newLevel = Math.min(100, Math.floor((prevTotalXp + xpEarned) / 300) + 1);
 
   // Weekly Tournament 1.5x diamond bonus
@@ -3416,9 +3465,22 @@ app.post('/api/game/campaign/complete', async (c) => {
   const weekNum = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
   const isWeeklyBonus = chList.length > 0 && chList[weekNum % chList.length]?.chapter_id === chapterId;
 
-  const baseDia = passed && !alreadyDone ? STAGE_REWARDS[stageNum].diamonds : 0;
-  const diamondsEarned = isWeeklyBonus ? Math.round(baseDia * 1.5) : baseDia;
+  const baseDia = passed
+    ? tier === 1
+      ? alreadyDone
+        ? 0
+        : STAGE_REWARDS[stageNum].diamonds
+      : stageNum === 4
+        ? tierDiaBonus
+        : 10 * tier
+    : 0;
+  const diamondsEarned = (isWeeklyBonus ? Math.round(baseDia * 1.5) : baseDia) + questDia;
   const earnedNewMedal = passed && stageNum === 4 && !prog?.medal_earned;
+  const earnedCrown = passed && stageNum === 4 && tier === 3 && !prog?.crown_earned;
+  const nextTierUnlocked =
+    passed && stageNum === 4
+      ? Math.max(curTierUnlocked, Math.min(3, tier + 1))
+      : curTierUnlocked;
 
   const nextBestCombo = Math.max(Number(wData?.best_combo || 0), maxCombo);
   const nextBestBlitz = stageNum === 2 ? Math.max(Number(wData?.best_blitz_score || 0), correctCount * 10) : Number(wData?.best_blitz_score || 0);
@@ -3449,12 +3511,14 @@ app.post('/api/game/campaign/complete', async (c) => {
       .bind(xpEarned, diamondsEarned, nextBestBlitz, nextBestCombo, nextBestTower, nextBosses, nextStreak, todayYmd, JSON.stringify(nextBadges), nextMedals, auth.user.id),
   ];
 
-  if (passed) {
-    const medalVal = stageNum === 4 ? 1 : Number(prog?.medal_earned || 0);
+  if (passed || newlyCompletedQuests.length > 0) {
+    const medalVal = passed && stageNum === 4 ? 1 : Number(prog?.medal_earned || 0);
+    const crownVal = earnedCrown ? 1 : Number(prog?.crown_earned || 0);
+    const nextStageFlag = passed ? 1 : Number(prog?.[colKey] || 0);
     stmts.push(
       db
-        .prepare(`UPDATE game_campaign_progress SET ${colKey} = 1, medal_earned = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND chapter_id = ?`)
-        .bind(medalVal, auth.user.id, chapterId)
+        .prepare(`UPDATE game_campaign_progress SET ${colKey} = ?, medal_earned = ?, tier_unlocked = ?, crown_earned = ?, secret_quests_done = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND chapter_id = ?`)
+        .bind(nextStageFlag, medalVal, nextTierUnlocked, crownVal, JSON.stringify(Array.from(questSet)), auth.user.id, chapterId)
     );
   }
 
@@ -3487,6 +3551,7 @@ app.post('/api/game/campaign/complete', async (c) => {
     passed,
     alreadyDone,
     stageNum,
+    tier,
     xpEarned,
     diamondsEarned,
     isWeeklyBonus,
@@ -3494,6 +3559,9 @@ app.post('/api/game/campaign/complete', async (c) => {
     newLevel,
     leveledUp: newLevel > prevLevel,
     earnedNewMedal,
+    earnedCrown,
+    nextTierUnlocked,
+    newlyCompletedQuests,
     totalMedals: nextMedals,
     unlockedNextStage: passed && stageNum < 4 ? stageNum + 1 : null,
   });

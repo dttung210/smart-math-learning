@@ -553,6 +553,48 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
+      {/* ACADEMY METRICS BAR — DẢI SỐ LIỆU STUDIO CAO CẤP (v14.0)              */}
+      {/* ===================================================================== */}
+      <section aria-label="Thống kê học liệu" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="flex items-center gap-3 rounded-2xl border border-[#DCE6EC] bg-white px-4 py-3.5 shadow-sm dark:border-[#27364F] dark:bg-[#121E31]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+            <Gamepad2 className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-lg font-extrabold leading-none text-slate-900 dark:text-white">2.073+</p>
+            <p className="mt-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">Câu hỏi Đấu trường</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 rounded-2xl border border-[#DCE6EC] bg-white px-4 py-3.5 shadow-sm dark:border-[#27364F] dark:bg-[#121E31]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+            <BookOpen className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-lg font-extrabold leading-none text-slate-900 dark:text-white">39 Chương</p>
+            <p className="mt-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">Chuẩn SGK Kết nối tri thức</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 rounded-2xl border border-[#DCE6EC] bg-white px-4 py-3.5 shadow-sm dark:border-[#27364F] dark:bg-[#121E31]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+            <Layers className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-lg font-extrabold leading-none text-slate-900 dark:text-white">160+ Trang</p>
+            <p className="mt-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">Infographic Tóm tắt</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 rounded-2xl border border-[#DCE6EC] bg-white px-4 py-3.5 shadow-sm dark:border-[#27364F] dark:bg-[#121E31]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-lg font-extrabold leading-none text-slate-900 dark:text-white">100% Miễn phí</p>
+            <p className="mt-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">Dành riêng học sinh lớp Thầy Tùng</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
       {/* VÙNG 2: LỘ TRÌNH 6 KHỐI LỚP — DẢI TIÊU ĐỀ MÀU ĐẬM RÕ RỆT            */}
       {/* ===================================================================== */}
       <section className="overflow-hidden rounded-[2rem] border-2 border-slate-300 bg-white shadow-md dark:border-slate-600 dark:bg-[#162033]">
