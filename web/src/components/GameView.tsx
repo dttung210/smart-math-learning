@@ -329,9 +329,9 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const [selectedTier, setSelectedTier] = useState<1 | 2 | 3>(1);
   const [activeCampaignPayload, setActiveCampaignPayload] = useState<CampaignStagePayload | null>(null);
 
-  // Full Web Game Engine state (Arena Stage, Speed Blitz, Survival Tower, Boss Battle, Mock Exam 15m)
+  // Full Web Game Engine state (4 modes: Arena Stage, Speed Blitz, Survival Tower, Boss Battle)
   const [activeStage, setActiveStage] = useState<GameStageInfo | null>(null);
-  const [activeMode, setActiveMode] = useState<'arena' | 'practice' | 'blitz' | 'tower' | 'boss' | 'mock_exam'>('arena');
+  const [activeMode, setActiveMode] = useState<'arena' | 'practice' | 'blitz' | 'tower' | 'boss'>('arena');
   const [questions, setQuestions] = useState<GameQuestionPublic[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [pickedAnswers, setPickedAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
@@ -501,11 +501,11 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     }
   }
 
-  async function startArcadeMode(mode: 'blitz' | 'tower' | 'boss' | 'mock_exam') {
+  async function startArcadeMode(mode: 'blitz' | 'tower' | 'boss') {
     setLoadingRound(true);
     setErrorMsg('');
     try {
-      const count = mode === 'mock_exam' ? 15 : mode === 'boss' ? 10 : 25;
+      const count = mode === 'boss' ? 10 : 25;
       const res = await apiRequest<GameRoundResponse>(
         `/api/game/round?grade=${selectedGrade}&mode=${mode}&count=${count}`
       );
@@ -515,13 +515,11 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         return;
       }
       const modeTitle =
-        mode === 'mock_exam'
-          ? `📝 Đề Thi Thử 15 Phút Toàn Khối — Toán ${selectedGrade}`
-          : mode === 'blitz'
-            ? `⚡ Siêu Tốc 3 Phút — Toán ${selectedGrade}`
-            : mode === 'tower'
-              ? `🏰 Leo Tháp Sinh Tồn (3 Tim) — Toán ${selectedGrade}`
-              : `🐉 Đấu Boss Toán ${selectedGrade} — Trận Chiến Sinh Tử`;
+        mode === 'blitz'
+          ? `⚡ Siêu Tốc 3 Phút — Toán ${selectedGrade}`
+          : mode === 'tower'
+            ? `🏰 Leo Tháp Sinh Tồn (3 Tim) — Toán ${selectedGrade}`
+            : `🐉 Đấu Boss Toán ${selectedGrade} — Trận Chiến Sinh Tử`;
       setActiveStage({
         grade: selectedGrade,
         chapter_id: 'ALL',
@@ -536,7 +534,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       setPickedAnswers({});
       setMaxCombo(0);
       setLiveCombo(0);
-      setBlitzSecondsLeft(mode === 'mock_exam' ? 900 : 180);
+      setBlitzSecondsLeft(180);
       setTowerHearts(3);
       setBossHp(100);
       setInstantFeedback(null);
@@ -559,8 +557,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     const nextPicked = { ...pickedAnswers, [qId]: opt };
     setPickedAnswers(nextPicked);
 
-    // Classic Arena/Practice/Mock Exam: pick freely and submit at the end
-    if (activeMode === 'arena' || activeMode === 'practice' || activeMode === 'mock_exam') {
+    // Classic Arena/Practice: pick freely and submit at the end
+    if (activeMode === 'arena' || activeMode === 'practice') {
       playGameTone('tick', soundEnabled);
       setBattleFx('clear');
       window.setTimeout(() => setBattleFx('idle'), 650);
@@ -767,7 +765,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       const finalTime = Math.max(1000, Date.now() - startTimestampRef.current);
       const sourcePicked = overridePicked || pickedAnswers;
       const answeredSubset =
-        activeMode === 'arena' || activeMode === 'practice' || activeMode === 'mock_exam'
+        activeMode === 'arena' || activeMode === 'practice'
           ? questions
           : questions.filter((q) => Boolean(sourcePicked[q.id]));
       const listToGrade = answeredSubset.length > 0 ? answeredSubset : questions.slice(0, 1);
@@ -1610,7 +1608,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             {/* RIGHT COLUMN: STICKY 2D OBSTACLE & BATTLE STAGE */}
             <div className="order-first lg:order-last lg:sticky lg:top-24">
               <GameBattleStage
-                mode={activeMode === 'mock_exam' ? 'arena' : activeMode}
+                mode={activeMode}
                 grade={activeStage.grade}
                 heroName={hub?.student?.full_name || 'Chiến Binh'}
                 heroEmoji={activeFrame.emoji}
@@ -2199,90 +2197,61 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             );
           })()}
 
-          {/* RƯƠNG KHO BÁU ĐIỂM DANH 7 NGÀY & ĐỀ THI THỬ 15 PHÚT TOÀN KHỐI (v20.0) */}
-          <div className="grid gap-4 lg:grid-cols-12">
-            {/* Điểm danh 7 ngày */}
-            <div className="rounded-3xl border-2 border-amber-400/80 bg-card p-4 shadow-sm sm:p-5 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className="rounded-xl bg-amber-500 px-2.5 py-1 text-[11px] font-black text-slate-950">
-                    🎁 Điểm Danh 7 Ngày Nhận Rương
-                  </span>
-                  <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                    Chuỗi hiện tại: <strong className="text-foreground">{hub?.wallet?.checkin_streak || 0}/7 ngày</strong> — Ngày 7 mở Rương Vàng +60 💎 &amp; +50 XP!
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={checkingIn || Boolean(hub?.wallet?.checked_in_today)}
-                  onClick={() => void handleCheckin()}
-                  className={`rounded-xl px-4 py-2 text-xs font-extrabold shadow-sm transition ${
-                    hub?.wallet?.checked_in_today
-                      ? 'cursor-not-allowed bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                  }`}
-                >
-                  {hub?.wallet?.checked_in_today
-                    ? '✅ Đã điểm danh hôm nay'
-                    : checkingIn
-                      ? 'Đang nhận...'
-                      : 'Điểm danh nhận 💎'}
-                </button>
-              </div>
-              {checkinMsg && (
-                <div className="mt-2.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
-                  {checkinMsg}
-                </div>
-              )}
-              <div className="mt-3 grid grid-cols-7 gap-1.5">
-                {[5, 10, 15, 20, 25, 30, 60].map((dia, i) => {
-                  const dayNum = i + 1;
-                  const streak = hub?.wallet?.checkin_streak || 0;
-                  const done = dayNum <= streak;
-                  return (
-                    <div
-                      key={dayNum}
-                      className={`flex flex-col items-center justify-center rounded-xl border px-1 py-2 text-center ${
-                        done
-                          ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
-                          : dayNum === 7
-                            ? 'border-amber-400 bg-amber-50/70 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200'
-                            : 'border-border bg-muted/50 text-foreground'
-                      }`}
-                    >
-                      <span className="text-[10px] font-bold opacity-80">N{dayNum}</span>
-                      <span className="text-xs font-black">{dayNum === 7 ? '👑' : done ? '✅' : '💎'}</span>
-                      <span className="text-[10px] font-extrabold">+{dia}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Chế độ mới: Đề Thi Thử 15 Phút Toàn Khối */}
-            <div className="flex flex-col justify-between rounded-3xl border-2 border-primary/80 bg-card p-4 shadow-sm sm:p-5 lg:col-span-5">
+          {/* RƯƠNG KHO BÁU ĐIỂM DANH 7 NGÀY */}
+          <div className="rounded-3xl border-2 border-amber-400/80 bg-card p-4 shadow-sm sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-xl bg-primary px-2.5 py-1 text-[11px] font-black text-primary-foreground">
-                    📝 CHẾ ĐỘ MỚI • 15 PHÚT
-                  </span>
-                  <span className="text-xs font-extrabold text-amber-600 dark:text-amber-300">+30 XP • +15 💎</span>
-                </div>
-                <h3 className="mt-2 text-base font-extrabold text-foreground">
-                  Đề Thi Thử 15 Phút Toàn Khối Toán {selectedGrade}
-                </h3>
-                <p className="mt-1 text-xs font-medium leading-relaxed text-muted-foreground">
-                  Trộn ngẫu nhiên <strong>15 câu hỏi</strong> từ tất cả các chương Toán {selectedGrade} (từ Dễ → Khó), đồng hồ đếm ngược <strong>15:00</strong> &amp; chấm thang điểm 10 kèm lời giải chi tiết.
+                <span className="rounded-xl bg-amber-500 px-2.5 py-1 text-[11px] font-black text-slate-950">
+                  🎁 Điểm Danh 7 Ngày Nhận Rương
+                </span>
+                <p className="mt-1 text-xs font-semibold text-muted-foreground">
+                  Chuỗi hiện tại: <strong className="text-foreground">{hub?.wallet?.checkin_streak || 0}/7 ngày</strong> — Ngày 7 mở Rương Vàng +60 💎 &amp; +50 XP!
                 </p>
               </div>
               <button
                 type="button"
-                disabled={loadingRound}
-                onClick={() => void startArcadeMode('mock_exam')}
-                className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground shadow transition hover:brightness-110"
+                disabled={checkingIn || Boolean(hub?.wallet?.checked_in_today)}
+                onClick={() => void handleCheckin()}
+                className={`rounded-xl px-4 py-2 text-xs font-extrabold shadow-sm transition ${
+                  hub?.wallet?.checked_in_today
+                    ? 'cursor-not-allowed bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                }`}
               >
-                <Play className="h-3.5 w-3.5" /> Bắt đầu Đề Thi Thử 15 Phút ngay
+                {hub?.wallet?.checked_in_today
+                  ? '✅ Đã điểm danh hôm nay'
+                  : checkingIn
+                    ? 'Đang nhận...'
+                    : 'Điểm danh nhận 💎'}
               </button>
+            </div>
+            {checkinMsg && (
+              <div className="mt-2.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+                {checkinMsg}
+              </div>
+            )}
+            <div className="mt-3 grid grid-cols-7 gap-2">
+              {[5, 10, 15, 20, 25, 30, 60].map((dia, i) => {
+                const dayNum = i + 1;
+                const streak = hub?.wallet?.checkin_streak || 0;
+                const done = dayNum <= streak;
+                return (
+                  <div
+                    key={dayNum}
+                    className={`flex flex-col items-center justify-center rounded-xl border px-1 py-2 text-center ${
+                      done
+                        ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
+                        : dayNum === 7
+                          ? 'border-amber-400 bg-amber-50/70 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200'
+                          : 'border-border bg-muted/50 text-foreground'
+                    }`}
+                  >
+                    <span className="text-[10px] font-bold opacity-80">Ngày {dayNum}</span>
+                    <span className="text-sm font-black">{dayNum === 7 ? '👑' : done ? '✅' : '💎'}</span>
+                    <span className="text-[11px] font-extrabold">+{dia} 💎</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

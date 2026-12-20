@@ -2831,8 +2831,8 @@ app.get('/api/game/round', async (c) => {
   const chapterId = String(c.req.query('chapterId') || '').trim();
   const mode = String(c.req.query('mode') || 'arena').trim();
   const gradeParam = Number(c.req.query('grade') || 0);
-  const maxDefault = mode === 'blitz' || mode === 'tower' ? 25 : mode === 'mock_exam' ? 15 : 12;
-  const count = Math.min(25, Math.max(5, Number(c.req.query('count')) || (mode === 'blitz' || mode === 'tower' ? 25 : mode === 'mock_exam' ? 15 : 12)));
+  const maxDefault = mode === 'blitz' || mode === 'tower' ? 25 : 12;
+  const count = Math.min(25, Math.max(5, Number(c.req.query('count')) || (mode === 'blitz' || mode === 'tower' ? 25 : 12)));
 
   if (!chapterId && mode !== 'mistakes' && !(gradeParam >= 6 && gradeParam <= 10)) {
     return jsonRes(c, { ok: false, error: 'Thiếu mã Chương.' }, 400);
@@ -2945,7 +2945,7 @@ app.get('/api/game/round', async (c) => {
   );
   return jsonRes(c, {
     ok: true,
-    timeLimitSec: mode === 'mock_exam' ? 900 : 180,
+    timeLimitSec: 180,
     questions: finalQuestions,
     existingAttempt: attemptRes || null,
   });
@@ -3208,21 +3208,19 @@ app.post('/api/game/submit', async (c) => {
     )
     .run();
 
-  // 1st Arena attempt awards leaderboard rank & high XP; Practice/Replay awards +10 XP (+5 diamonds up to 5x/day); Mock Exam awards +30 XP (+15 diamonds) when passing >= 50%!
+  // 1st Arena attempt awards leaderboard rank & high XP; Practice/Replay awards +10 XP (+5 diamonds up to 5x/day) when passing >= 50%!
   if (!isOfficialArena) {
-    const passedHalf = correctCount >= Math.max(1, Math.ceil(totalCount / 2));
-    const practiceXpEarned = passedHalf ? (mode === 'mock_exam' ? 30 : 10) : 0;
-    const targetFarmDia = mode === 'mock_exam' ? 15 : 5;
+    const practiceXpEarned = correctCount >= Math.max(1, Math.ceil(totalCount / 2)) ? 10 : 0;
     let farmDia = 0;
     if (practiceXpEarned > 0) {
       const todayYmd = getVietnamYmd(0);
       const fw = await db.prepare('SELECT daily_farm_date, daily_farm_count FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
       const farmCount = fw?.daily_farm_date === todayYmd ? Number(fw?.daily_farm_count || 0) : 0;
       if (farmCount < 5) {
-        farmDia = targetFarmDia;
+        farmDia = 5;
         await db
-          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, diamonds = diamonds + ?, daily_farm_date = ?, daily_farm_count = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
-          .bind(practiceXpEarned, farmDia, todayYmd, farmCount + 1, auth.user.id)
+          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, diamonds = diamonds + 5, daily_farm_date = ?, daily_farm_count = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .bind(practiceXpEarned, todayYmd, farmCount + 1, auth.user.id)
           .run();
       } else {
         await db
