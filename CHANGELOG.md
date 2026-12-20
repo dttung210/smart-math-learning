@@ -1,5 +1,10 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v19.2 — Sửa Lỗi Không Qua Được Ải 4 Khi Hạ Boss Sớm (Stale Closure Fix) — 2026-12-20
+- **Sửa lỗi gốc rễ ở Ải 4 & Ải 3 (`GameCampaignPlayer.tsx`)**:
+  - Truyền trực tiếp `nextBossHp` và `nextHearts` vào `finishStage(...)` thay vì đọc state cũ từ closure — khắc phục hoàn toàn lỗi học sinh đánh Boss tụt về `0 HP` trong 5–7 câu vẫn bị chấm `passed = false` ("Chưa qua Ải 4").
+  - Sửa hiển thị tên Nhiệm vụ ẩn (`q.name || q.title`) trên màn hình tổng kết.
+
 ## v19.1 — Rà Soát 100% Đáp Án 2.496 Câu Hỏi & Dọn Sạch 78 Lỗi Phương Án — 2026-12-20
 - **Kiểm định toàn bộ 2.496 câu hỏi `published`** trên D1 Production: xác nhận **0 câu sai đáp án**, **0 câu thiếu hình vẽ**.
 - **Áp dụng migration `0028_game_questions_v20_clean_opts.sql`** lên D1 `--local` & `--remote`: sửa câu trùng giá trị phương án `GQ_K8_VII_06` (`-0 → -2`) và dọn sạch 77 câu sót đuôi `\item[]` / `\end{itemize}\vspace{2pt}` trong `opt_a..d`.

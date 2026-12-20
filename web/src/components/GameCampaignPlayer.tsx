@@ -72,7 +72,7 @@ interface CampaignCompleteRes {
   leveledUp?: boolean;
   earnedNewMedal: boolean;
   earnedCrown?: boolean;
-  newlyCompletedQuests?: { id: string; title: string; reward: number }[];
+  newlyCompletedQuests?: { id: string; name?: string; title?: string; reward: number }[];
   totalMedals: number;
   unlockedNextStage: number | null;
 }
@@ -181,16 +181,23 @@ export function GameCampaignPlayer({
       setSecondsLeft((s) => {
         if (s <= 1) {
           window.clearInterval(t);
-          void finishStage(correctCount, items.length, maxCombo, true);
+          void finishStage(correctCount, items.length, maxCombo, true, bossHp, hearts);
           return 0;
         }
         return s - 1;
       });
     }, 1000);
     return () => window.clearInterval(t);
-  }, [stageNum, result, phase, correctCount, items.length, maxCombo]);
+  }, [stageNum, result, phase, correctCount, items.length, maxCombo, bossHp, hearts]);
 
-  async function finishStage(finalCorrect: number, total: number, bestCombo: number, timeUp = false) {
+  async function finishStage(
+    finalCorrect: number,
+    total: number,
+    bestCombo: number,
+    timeUp = false,
+    finalBossHp = bossHp,
+    finalHearts = hearts
+  ) {
     if (finishedRef.current) return;
     finishedRef.current = true;
     setBusy(true);
@@ -198,8 +205,8 @@ export function GameCampaignPlayer({
       let passed = false;
       if (stageNum === 1) passed = finalCorrect >= Math.ceil(total * 0.5);
       else if (stageNum === 2) passed = finalCorrect >= Math.min(8, total);
-      else if (stageNum === 3) passed = hearts > 0 && finalCorrect >= Math.min(6, total);
-      else if (stageNum === 4) passed = bossHp <= 0 || (hearts > 0 && finalCorrect >= Math.ceil(total * 0.6));
+      else if (stageNum === 3) passed = finalHearts > 0 && finalCorrect >= Math.min(6, total);
+      else if (stageNum === 4) passed = finalBossHp <= 0 || (finalHearts > 0 && finalCorrect >= Math.ceil(total * 0.6));
       if (timeUp && stageNum === 2) passed = finalCorrect >= Math.min(8, total);
 
       const res = await apiRequest<CampaignCompleteRes>('/api/game/campaign/complete', 'POST', {
@@ -207,7 +214,7 @@ export function GameCampaignPlayer({
         grade: payload.grade,
         stageNum,
         tier: payload.tier || 1,
-        heartsLeft: hearts,
+        heartsLeft: finalHearts,
         passed,
         correctCount: finalCorrect,
         totalCount: total,
@@ -347,7 +354,7 @@ export function GameCampaignPlayer({
     window.setTimeout(() => {
       setFeedback(null);
       if (shouldFinishNow || isLast) {
-        void finishStage(nextCorrect, items.length, nextMaxCombo);
+        void finishStage(nextCorrect, items.length, nextMaxCombo, false, nextBossHp, nextHearts);
       } else {
         setIdx((i) => i + 1);
         setBusy(false);
@@ -506,7 +513,7 @@ export function GameCampaignPlayer({
                 key={q.id}
                 className="inline-flex items-center gap-1 rounded-2xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white shadow"
               >
-                🎁 Nhiệm vụ ẩn: {q.title} (+{q.reward} 💎)
+                🎁 Nhiệm vụ ẩn: {q.name || q.title} (+{q.reward} 💎)
               </span>
             ))}
             {result.passed && result.alreadyDone && (
