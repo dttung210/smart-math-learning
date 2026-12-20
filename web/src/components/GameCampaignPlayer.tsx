@@ -90,7 +90,7 @@ interface GameCampaignPlayerProps {
 }
 
 const STAGE_TITLES: Record<number, { title: string; badge: string; tone: string }> = {
-  1: { title: 'Ải 1 • Khai Phá Lý Thuyết (5 Phút)', badge: '8 cặp thẻ (2 đợt) + 8 Đúng/Sai', tone: 'bg-teal-600' },
+  1: { title: 'Ải 1 • Khai Phá Lý Thuyết (3 Phút)', badge: '8 cặp thẻ (2 đợt) + 8 Đúng/Sai', tone: 'bg-teal-600' },
   2: { title: 'Ải 2 • Đường Đua Tia Chớp (3 Phút)', badge: '18 câu trộn • Combo +5s', tone: 'bg-amber-600' },
   3: { title: 'Ải 3 • Tháp Thử Thách 3 Tim (3 Phút)', badge: '10 Tầng tăng độ khó', tone: 'bg-sky-600' },
   4: { title: 'Ải 4 • Đại Chiến Boss Chương (3 Phút)', badge: '12 câu Sân khấu 2D Boss', tone: 'bg-rose-600' },

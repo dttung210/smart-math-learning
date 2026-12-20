@@ -51,9 +51,9 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2">
               <div className="rounded-xl border border-teal-300 bg-white p-3 dark:border-teal-500/50 dark:bg-[#0F172A]">
-                <div className="text-xs font-extrabold text-teal-700 dark:text-teal-300">Ải 1 • Khai Phá Lý Thuyết — 5 Phút (Mở sẵn)</div>
+                <div className="text-xs font-extrabold text-teal-700 dark:text-teal-300">Ải 1 • Khai Phá Lý Thuyết — 3 Phút (Mở sẵn)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Ghép <strong>8 cặp thẻ lý thuyết (chia 2 đợt, mỗi đợt 4 cặp)</strong> + <strong>8 câu Đúng/Sai</strong> trong 5 phút → Thưởng <strong>+30 XP, +10 💎</strong> &amp; mở <strong>Ải 2</strong>.
+                  Ghép <strong>8 cặp thẻ lý thuyết (chia 2 đợt, mỗi đợt 4 cặp)</strong> + <strong>8 câu Đúng/Sai</strong> trong 3 phút → Thưởng <strong>+30 XP, +10 💎</strong> &amp; mở <strong>Ải 2</strong>.
                 </p>
               </div>
               <div className="rounded-xl border border-amber-300 bg-white p-3 dark:border-amber-500/50 dark:bg-[#0F172A]">

@@ -1950,7 +1950,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               {
                 num: 1 as const,
                 name: 'Ải 1 • Khai Phá Lý Thuyết',
-                desc: '8 cặp ghép thẻ (2 đợt) + 8 câu Đúng/Sai (5 phút)',
+                desc: '8 cặp ghép thẻ (2 đợt) + 8 câu Đúng/Sai (3 phút)',
                 reward: '+30 XP • +10 💎',
                 done: s1,
                 unlocked: true,

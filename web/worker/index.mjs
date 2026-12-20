@@ -3483,7 +3483,7 @@ app.get('/api/game/campaign/stage', async (c) => {
       ok: true,
       stageNum: 1,
       tier,
-      timeLimitSec: 300,
+      timeLimitSec: 180,
       grade: gradeNum,
       chapterId,
       chapterTitle,
