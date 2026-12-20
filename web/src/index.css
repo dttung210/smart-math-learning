@@ -1,111 +1,144 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ========================================================================= */
+/* TAILWIND v4 DYNAMIC THEME MAPPING (fixes Dark Mode text/card inversion!)  */
+/* ========================================================================= */
 @theme inline {
-  --color-background: #eff6f9;
-  --color-foreground: #091a22;
-  --color-primary: #0891b2;
-  --color-primary-foreground: #ffffff;
-  --color-muted: #e1eff5;
-  --color-muted-foreground: #334e5c;
-  --color-border: #bfd6e2;
-  --color-card: rgba(255, 255, 255, 0.86);
-  --color-card-foreground: #091a22;
-  --color-input: #7ea1b2;
-  --color-ring: #06b6d4;
-  --color-secondary: #cffafe;
-  --color-secondary-foreground: #155e75;
-  --color-accent: #ecfeff;
-  --color-accent-foreground: #0e7490;
-  --color-popover: #ffffff;
-  --color-popover-foreground: #091a22;
-  --color-destructive: #e11d48;
+  --color-background: var(--theme-background);
+  --color-foreground: var(--theme-foreground);
+  --color-primary: var(--theme-primary);
+  --color-primary-foreground: var(--theme-primary-foreground);
+  --color-muted: var(--theme-muted);
+  --color-muted-foreground: var(--theme-muted-foreground);
+  --color-border: var(--theme-border);
+  --color-card: var(--theme-card);
+  --color-card-foreground: var(--theme-card-foreground);
+  --color-input: var(--theme-input);
+  --color-ring: var(--theme-ring);
+  --color-secondary: var(--theme-secondary);
+  --color-secondary-foreground: var(--theme-secondary-foreground);
+  --color-accent: var(--theme-accent);
+  --color-accent-foreground: var(--theme-accent-foreground);
+  --color-popover: var(--theme-popover);
+  --color-popover-foreground: var(--theme-popover-foreground);
+  --color-destructive: var(--theme-destructive);
   --radius-lg: 1rem;
 }
 
 /* ========================================================================= */
-/* GÓI 1 (MẶC ĐỊNH): XANH CYAN NEXUS (Obsidian Glass Dark + Frost Glass Light) */
+/* GÓI 1 (MẶC ĐỊNH): XANH CYAN NEXUS (Light Frost Glass + Dark Obsidian)     */
 /* ========================================================================= */
 :root {
+  --theme-background: #eef6fa;
+  --theme-foreground: #071923;
+  --theme-primary: #0891b2;
+  --theme-primary-foreground: #ffffff;
+  --theme-muted: rgba(219, 236, 245, 0.78);
+  --theme-muted-foreground: #324f5e;
+  --theme-border: rgba(14, 116, 144, 0.22);
+  --theme-card: rgba(255, 255, 255, 0.78);
+  --theme-card-foreground: #071923;
+  --theme-input: #7ea1b2;
+  --theme-ring: #06b6d4;
+  --theme-secondary: #cffafe;
+  --theme-secondary-foreground: #155e75;
+  --theme-accent: #ecfeff;
+  --theme-accent-foreground: #0e7490;
+  --theme-popover: rgba(255, 255, 255, 0.96);
+  --theme-popover-foreground: #071923;
+  --theme-destructive: #e11d48;
+
   --hero-gradient: linear-gradient(135deg, #062835 0%, #0b4f64 52%, #071e2b 100%);
   --zone-surface: rgba(226, 241, 248, 0.72);
-  --aurora-1: rgba(6, 182, 212, 0.22);
-  --aurora-2: rgba(20, 184, 166, 0.16);
+  --aurora-1: rgba(6, 182, 212, 0.28);
+  --aurora-2: rgba(20, 184, 166, 0.22);
   --aurora-stroke: #0891b2;
   --aurora-stroke-2: #0d9488;
-  --spotlight-color: rgba(8, 145, 178, 0.12);
-  --glow-shadow: 0 0 28px -4px rgba(8, 145, 178, 0.45);
+  --morph-1: rgba(6, 182, 212, 0.52);
+  --morph-2: rgba(45, 212, 191, 0.35);
+  --spotlight-color: rgba(8, 145, 178, 0.14);
+  --glow-shadow: 0 0 28px -4px rgba(8, 145, 178, 0.48);
 }
 
 .dark {
-  --color-background: #040b0e;
-  --color-foreground: #f0f9fc;
-  --color-primary: #22d3ee;
-  --color-primary-foreground: #032028;
-  --color-muted: rgba(14, 34, 44, 0.85);
-  --color-muted-foreground: #a5c4cf;
-  --color-border: rgba(56, 189, 248, 0.24);
-  --color-card: rgba(10, 24, 32, 0.74);
-  --color-card-foreground: #f0f9fc;
-  --color-input: rgba(56, 189, 248, 0.35);
-  --color-ring: #22d3ee;
-  --color-secondary: rgba(14, 116, 144, 0.42);
-  --color-secondary-foreground: #cffafe;
-  --color-accent: rgba(15, 42, 54, 0.88);
-  --color-accent-foreground: #67e8f9;
-  --color-popover: #09171f;
-  --color-popover-foreground: #f0f9fc;
-  --color-destructive: #fb7185;
-  --hero-gradient: linear-gradient(135deg, #041923 0%, #093746 52%, #041118 100%);
-  --zone-surface: rgba(7, 19, 26, 0.72);
-  --aurora-1: rgba(34, 211, 238, 0.42);
-  --aurora-2: rgba(20, 184, 166, 0.28);
+  --theme-background: #040c10;
+  --theme-foreground: #f2fafd;
+  --theme-primary: #22d3ee;
+  --theme-primary-foreground: #032028;
+  --theme-muted: rgba(13, 35, 48, 0.78);
+  --theme-muted-foreground: #a9c8d5;
+  --theme-border: rgba(56, 189, 248, 0.26);
+  --theme-card: rgba(10, 26, 36, 0.62);
+  --theme-card-foreground: #f2fafd;
+  --theme-input: rgba(56, 189, 248, 0.38);
+  --theme-ring: #22d3ee;
+  --theme-secondary: rgba(14, 116, 144, 0.42);
+  --theme-secondary-foreground: #cffafe;
+  --theme-accent: rgba(15, 44, 58, 0.88);
+  --theme-accent-foreground: #67e8f9;
+  --theme-popover: rgba(8, 22, 31, 0.96);
+  --theme-popover-foreground: #f2fafd;
+  --theme-destructive: #fb7185;
+
+  --hero-gradient: linear-gradient(135deg, #05202c 0%, #0a3f50 52%, #05151e 100%);
+  --zone-surface: rgba(7, 20, 28, 0.72);
+  --aurora-1: rgba(34, 211, 238, 0.46);
+  --aurora-2: rgba(20, 184, 166, 0.34);
   --aurora-stroke: #22d3ee;
   --aurora-stroke-2: #2dd4bf;
-  --spotlight-color: rgba(34, 211, 238, 0.16);
-  --glow-shadow: 0 0 32px -4px rgba(34, 211, 238, 0.55);
+  --morph-1: rgba(34, 211, 238, 0.65);
+  --morph-2: rgba(45, 212, 191, 0.42);
+  --spotlight-color: rgba(34, 211, 238, 0.2);
+  --glow-shadow: 0 0 34px -4px rgba(34, 211, 238, 0.58);
 }
 
 /* ========================================================================= */
 /* GÓI 2: NGỌC LỤC BẢO                                                       */
 /* ========================================================================= */
 :root[data-palette='emerald'] {
-  --color-background: #eef7f4;
-  --color-primary: #0f766e;
-  --color-primary-foreground: #ffffff;
-  --color-ring: #14b8a6;
-  --color-secondary: #ccfbf1;
-  --color-secondary-foreground: #115e59;
-  --color-accent: #f0fdfa;
-  --color-accent-foreground: #0f766e;
+  --theme-background: #edf8f4;
+  --theme-primary: #0f766e;
+  --theme-primary-foreground: #ffffff;
+  --theme-ring: #14b8a6;
+  --theme-border: rgba(15, 118, 110, 0.22);
+  --theme-secondary: #ccfbf1;
+  --theme-secondary-foreground: #115e59;
+  --theme-accent: #f0fdfa;
+  --theme-accent-foreground: #0f766e;
   --hero-gradient: linear-gradient(135deg, #063437 0%, #0b4f50 55%, #08242c 100%);
   --zone-surface: rgba(220, 245, 238, 0.72);
-  --aurora-1: rgba(16, 185, 129, 0.22);
-  --aurora-2: rgba(20, 184, 166, 0.16);
+  --aurora-1: rgba(16, 185, 129, 0.28);
+  --aurora-2: rgba(20, 184, 166, 0.2);
   --aurora-stroke: #0f766e;
   --aurora-stroke-2: #10b981;
-  --spotlight-color: rgba(15, 118, 110, 0.12);
+  --morph-1: rgba(16, 185, 129, 0.52);
+  --morph-2: rgba(20, 184, 166, 0.35);
+  --spotlight-color: rgba(15, 118, 110, 0.14);
   --glow-shadow: 0 0 28px -4px rgba(15, 118, 110, 0.45);
 }
 .dark[data-palette='emerald'] {
-  --color-background: #04100e;
-  --color-primary: #2dd4bf;
-  --color-primary-foreground: #03221f;
-  --color-ring: #2dd4bf;
-  --color-border: rgba(45, 212, 191, 0.24);
-  --color-card: rgba(9, 28, 25, 0.76);
-  --color-popover: #081c19;
-  --color-secondary: rgba(17, 94, 89, 0.48);
-  --color-secondary-foreground: #ccfbf1;
-  --color-accent: rgba(14, 44, 39, 0.88);
-  --color-accent-foreground: #5eead4;
+  --theme-background: #04110f;
+  --theme-primary: #2dd4bf;
+  --theme-primary-foreground: #03221f;
+  --theme-ring: #2dd4bf;
+  --theme-border: rgba(45, 212, 191, 0.26);
+  --theme-card: rgba(9, 30, 26, 0.64);
+  --theme-muted: rgba(12, 40, 35, 0.78);
+  --theme-popover: rgba(8, 26, 23, 0.96);
+  --theme-secondary: rgba(17, 94, 89, 0.48);
+  --theme-secondary-foreground: #ccfbf1;
+  --theme-accent: rgba(14, 44, 39, 0.88);
+  --theme-accent-foreground: #5eead4;
   --hero-gradient: linear-gradient(135deg, #04221e 0%, #0c4a42 55%, #041412 100%);
   --zone-surface: rgba(6, 22, 19, 0.72);
-  --aurora-1: rgba(45, 212, 191, 0.38);
-  --aurora-2: rgba(16, 185, 129, 0.26);
+  --aurora-1: rgba(45, 212, 191, 0.44);
+  --aurora-2: rgba(16, 185, 129, 0.32);
   --aurora-stroke: #2dd4bf;
   --aurora-stroke-2: #34d399;
-  --spotlight-color: rgba(45, 212, 191, 0.16);
+  --morph-1: rgba(45, 212, 191, 0.62);
+  --morph-2: rgba(52, 211, 153, 0.4);
+  --spotlight-color: rgba(45, 212, 191, 0.18);
   --glow-shadow: 0 0 32px -4px rgba(45, 212, 191, 0.55);
 }
 
@@ -113,42 +146,48 @@
 /* GÓI 3: XANH ĐẠI DƯƠNG                                                     */
 /* ========================================================================= */
 :root[data-palette='ocean'] {
-  --color-background: #edf4fc;
-  --color-primary: #1d4ed8;
-  --color-primary-foreground: #ffffff;
-  --color-ring: #2563eb;
-  --color-secondary: #dbeafe;
-  --color-secondary-foreground: #1e40af;
-  --color-accent: #eff6ff;
-  --color-accent-foreground: #1d4ed8;
+  --theme-background: #edf4fc;
+  --theme-primary: #1d4ed8;
+  --theme-primary-foreground: #ffffff;
+  --theme-ring: #2563eb;
+  --theme-border: rgba(37, 99, 235, 0.22);
+  --theme-secondary: #dbeafe;
+  --theme-secondary-foreground: #1e40af;
+  --theme-accent: #eff6ff;
+  --theme-accent-foreground: #1d4ed8;
   --hero-gradient: linear-gradient(135deg, #0f172a 0%, #1e40af 55%, #0c4a6e 100%);
   --zone-surface: rgba(226, 236, 249, 0.74);
-  --aurora-1: rgba(59, 130, 246, 0.22);
-  --aurora-2: rgba(14, 165, 233, 0.16);
+  --aurora-1: rgba(59, 130, 246, 0.26);
+  --aurora-2: rgba(14, 165, 233, 0.2);
   --aurora-stroke: #2563eb;
   --aurora-stroke-2: #0284c7;
-  --spotlight-color: rgba(37, 99, 235, 0.12);
+  --morph-1: rgba(59, 130, 246, 0.52);
+  --morph-2: rgba(14, 165, 233, 0.35);
+  --spotlight-color: rgba(37, 99, 235, 0.14);
   --glow-shadow: 0 0 28px -4px rgba(37, 99, 235, 0.45);
 }
 .dark[data-palette='ocean'] {
-  --color-background: #050b18;
-  --color-primary: #60a5fa;
-  --color-primary-foreground: #071329;
-  --color-ring: #60a5fa;
-  --color-border: rgba(96, 165, 250, 0.25);
-  --color-card: rgba(11, 22, 46, 0.76);
-  --color-popover: #09142b;
-  --color-secondary: rgba(30, 58, 138, 0.48);
-  --color-secondary-foreground: #dbeafe;
-  --color-accent: rgba(23, 37, 84, 0.85);
-  --color-accent-foreground: #93c5fd;
+  --theme-background: #050c1a;
+  --theme-primary: #60a5fa;
+  --theme-primary-foreground: #071329;
+  --theme-ring: #60a5fa;
+  --theme-border: rgba(96, 165, 250, 0.28);
+  --theme-card: rgba(11, 24, 48, 0.64);
+  --theme-muted: rgba(16, 34, 68, 0.78);
+  --theme-popover: rgba(9, 20, 43, 0.96);
+  --theme-secondary: rgba(30, 58, 138, 0.48);
+  --theme-secondary-foreground: #dbeafe;
+  --theme-accent: rgba(23, 37, 84, 0.85);
+  --theme-accent-foreground: #93c5fd;
   --hero-gradient: linear-gradient(135deg, #081229 0%, #1e3a8a 55%, #0c4a6e 100%);
   --zone-surface: rgba(9, 18, 38, 0.72);
-  --aurora-1: rgba(96, 165, 250, 0.38);
-  --aurora-2: rgba(56, 189, 248, 0.26);
+  --aurora-1: rgba(96, 165, 250, 0.44);
+  --aurora-2: rgba(56, 189, 248, 0.32);
   --aurora-stroke: #60a5fa;
   --aurora-stroke-2: #38bdf8;
-  --spotlight-color: rgba(96, 165, 250, 0.16);
+  --morph-1: rgba(96, 165, 250, 0.62);
+  --morph-2: rgba(56, 189, 248, 0.4);
+  --spotlight-color: rgba(96, 165, 250, 0.18);
   --glow-shadow: 0 0 32px -4px rgba(96, 165, 250, 0.55);
 }
 
@@ -156,42 +195,48 @@
 /* GÓI 4: TÍM VŨ TRỤ                                                         */
 /* ========================================================================= */
 :root[data-palette='royal'] {
-  --color-background: #f4f1fc;
-  --color-primary: #6d28d9;
-  --color-primary-foreground: #ffffff;
-  --color-ring: #7c3aed;
-  --color-secondary: #ede9fe;
-  --color-secondary-foreground: #5b21b6;
-  --color-accent: #f5f3ff;
-  --color-accent-foreground: #6d28d9;
+  --theme-background: #f4f1fc;
+  --theme-primary: #6d28d9;
+  --theme-primary-foreground: #ffffff;
+  --theme-ring: #7c3aed;
+  --theme-border: rgba(124, 58, 237, 0.22);
+  --theme-secondary: #ede9fe;
+  --theme-secondary-foreground: #5b21b6;
+  --theme-accent: #f5f3ff;
+  --theme-accent-foreground: #6d28d9;
   --hero-gradient: linear-gradient(135deg, #1e1b4b 0%, #5b21b6 55%, #831843 100%);
   --zone-surface: rgba(234, 228, 248, 0.74);
-  --aurora-1: rgba(139, 92, 246, 0.22);
-  --aurora-2: rgba(217, 70, 239, 0.16);
+  --aurora-1: rgba(139, 92, 246, 0.26);
+  --aurora-2: rgba(217, 70, 239, 0.2);
   --aurora-stroke: #7c3aed;
   --aurora-stroke-2: #c026d3;
-  --spotlight-color: rgba(124, 58, 237, 0.12);
+  --morph-1: rgba(139, 92, 246, 0.52);
+  --morph-2: rgba(217, 70, 239, 0.35);
+  --spotlight-color: rgba(124, 58, 237, 0.14);
   --glow-shadow: 0 0 28px -4px rgba(124, 58, 237, 0.45);
 }
 .dark[data-palette='royal'] {
-  --color-background: #0a0718;
-  --color-primary: #a78bfa;
-  --color-primary-foreground: #16092b;
-  --color-ring: #a78bfa;
-  --color-border: rgba(167, 139, 250, 0.26);
-  --color-card: rgba(20, 14, 42, 0.76);
-  --color-popover: #140d2b;
-  --color-secondary: rgba(76, 29, 149, 0.48);
-  --color-secondary-foreground: #ede9fe;
-  --color-accent: rgba(46, 16, 101, 0.85);
-  --color-accent-foreground: #c4b5fd;
+  --theme-background: #0b071a;
+  --theme-primary: #a78bfa;
+  --theme-primary-foreground: #16092b;
+  --theme-ring: #a78bfa;
+  --theme-border: rgba(167, 139, 250, 0.28);
+  --theme-card: rgba(22, 15, 46, 0.66);
+  --theme-muted: rgba(34, 22, 68, 0.78);
+  --theme-popover: rgba(18, 12, 38, 0.96);
+  --theme-secondary: rgba(76, 29, 149, 0.48);
+  --theme-secondary-foreground: #ede9fe;
+  --theme-accent: rgba(46, 16, 101, 0.85);
+  --theme-accent-foreground: #c4b5fd;
   --hero-gradient: linear-gradient(135deg, #160c30 0%, #4c1d95 55%, #701a75 100%);
   --zone-surface: rgba(16, 11, 34, 0.72);
-  --aurora-1: rgba(167, 139, 250, 0.38);
-  --aurora-2: rgba(232, 121, 249, 0.24);
+  --aurora-1: rgba(167, 139, 250, 0.44);
+  --aurora-2: rgba(232, 121, 249, 0.3);
   --aurora-stroke: #a78bfa;
   --aurora-stroke-2: #e879f9;
-  --spotlight-color: rgba(167, 139, 250, 0.16);
+  --morph-1: rgba(167, 139, 250, 0.62);
+  --morph-2: rgba(232, 121, 249, 0.38);
+  --spotlight-color: rgba(167, 139, 250, 0.18);
   --glow-shadow: 0 0 32px -4px rgba(167, 139, 250, 0.55);
 }
 
@@ -199,42 +244,48 @@
 /* GÓI 5: VÀNG KIM NĂNG LƯỢNG                                                */
 /* ========================================================================= */
 :root[data-palette='amber'] {
-  --color-background: #fbf5ee;
-  --color-primary: #c2410c;
-  --color-primary-foreground: #ffffff;
-  --color-ring: #ea580c;
-  --color-secondary: #ffedd5;
-  --color-secondary-foreground: #9a3412;
-  --color-accent: #fff7ed;
-  --color-accent-foreground: #c2410c;
+  --theme-background: #fbf5ee;
+  --theme-primary: #c2410c;
+  --theme-primary-foreground: #ffffff;
+  --theme-ring: #ea580c;
+  --theme-border: rgba(217, 119, 6, 0.24);
+  --theme-secondary: #ffedd5;
+  --theme-secondary-foreground: #9a3412;
+  --theme-accent: #fff7ed;
+  --theme-accent-foreground: #c2410c;
   --hero-gradient: linear-gradient(135deg, #271206 0%, #9a3412 55%, #7c2d12 100%);
   --zone-surface: rgba(246, 231, 216, 0.74);
-  --aurora-1: rgba(245, 158, 11, 0.22);
-  --aurora-2: rgba(249, 115, 22, 0.16);
+  --aurora-1: rgba(245, 158, 11, 0.26);
+  --aurora-2: rgba(249, 115, 22, 0.2);
   --aurora-stroke: #d97706;
   --aurora-stroke-2: #ea580c;
-  --spotlight-color: rgba(234, 88, 12, 0.12);
+  --morph-1: rgba(245, 158, 11, 0.5);
+  --morph-2: rgba(249, 115, 22, 0.34);
+  --spotlight-color: rgba(234, 88, 12, 0.14);
   --glow-shadow: 0 0 28px -4px rgba(234, 88, 12, 0.45);
 }
 .dark[data-palette='amber'] {
-  --color-background: #120b05;
-  --color-primary: #fbbf24;
-  --color-primary-foreground: #211004;
-  --color-ring: #fbbf24;
-  --color-border: rgba(251, 191, 36, 0.25);
-  --color-card: rgba(30, 18, 10, 0.76);
-  --color-popover: #1c1109;
-  --color-secondary: rgba(124, 45, 18, 0.48);
-  --color-secondary-foreground: #ffedd5;
-  --color-accent: rgba(67, 20, 7, 0.85);
-  --color-accent-foreground: #fde68a;
+  --theme-background: #130b05;
+  --theme-primary: #fbbf24;
+  --theme-primary-foreground: #211004;
+  --theme-ring: #fbbf24;
+  --theme-border: rgba(251, 191, 36, 0.28);
+  --theme-card: rgba(32, 20, 10, 0.66);
+  --theme-muted: rgba(48, 28, 14, 0.78);
+  --theme-popover: rgba(26, 16, 8, 0.96);
+  --theme-secondary: rgba(124, 45, 18, 0.48);
+  --theme-secondary-foreground: #ffedd5;
+  --theme-accent: rgba(67, 20, 7, 0.85);
+  --theme-accent-foreground: #fde68a;
   --hero-gradient: linear-gradient(135deg, #1f0e06 0%, #7c2d12 55%, #713f12 100%);
   --zone-surface: rgba(24, 15, 8, 0.72);
-  --aurora-1: rgba(251, 191, 36, 0.34);
-  --aurora-2: rgba(251, 146, 60, 0.24);
+  --aurora-1: rgba(251, 191, 36, 0.4);
+  --aurora-2: rgba(251, 146, 60, 0.28);
   --aurora-stroke: #fbbf24;
   --aurora-stroke-2: #fb923c;
-  --spotlight-color: rgba(251, 191, 36, 0.16);
+  --morph-1: rgba(251, 191, 36, 0.58);
+  --morph-2: rgba(251, 146, 60, 0.36);
+  --spotlight-color: rgba(251, 191, 36, 0.18);
   --glow-shadow: 0 0 32px -4px rgba(251, 191, 36, 0.55);
 }
 
@@ -242,49 +293,55 @@
 /* GÓI 6: HỒNG RUBY CỰC QUANG                                                */
 /* ========================================================================= */
 :root[data-palette='ruby'] {
-  --color-background: #fdf2f6;
-  --color-primary: #be123c;
-  --color-primary-foreground: #ffffff;
-  --color-ring: #e11d48;
-  --color-secondary: #ffe4e6;
-  --color-secondary-foreground: #9f1239;
-  --color-accent: #fff1f2;
-  --color-accent-foreground: #be123c;
+  --theme-background: #fdf2f6;
+  --theme-primary: #be123c;
+  --theme-primary-foreground: #ffffff;
+  --theme-ring: #e11d48;
+  --theme-border: rgba(225, 29, 72, 0.22);
+  --theme-secondary: #ffe4e6;
+  --theme-secondary-foreground: #9f1239;
+  --theme-accent: #fff1f2;
+  --theme-accent-foreground: #be123c;
   --hero-gradient: linear-gradient(135deg, #3b0718 0%, #9f1239 55%, #9a3412 100%);
   --zone-surface: rgba(252, 231, 239, 0.74);
-  --aurora-1: rgba(244, 63, 94, 0.22);
-  --aurora-2: rgba(236, 72, 153, 0.16);
+  --aurora-1: rgba(244, 63, 94, 0.26);
+  --aurora-2: rgba(236, 72, 153, 0.2);
   --aurora-stroke: #e11d48;
   --aurora-stroke-2: #db2777;
-  --spotlight-color: rgba(225, 29, 72, 0.12);
+  --morph-1: rgba(244, 63, 94, 0.5);
+  --morph-2: rgba(236, 72, 153, 0.34);
+  --spotlight-color: rgba(225, 29, 72, 0.14);
   --glow-shadow: 0 0 28px -4px rgba(225, 29, 72, 0.45);
 }
 .dark[data-palette='ruby'] {
-  --color-background: #14060d;
-  --color-primary: #fb7185;
-  --color-primary-foreground: #2a0613;
-  --color-ring: #fb7185;
-  --color-border: rgba(251, 113, 133, 0.25);
-  --color-card: rgba(34, 11, 22, 0.76);
-  --color-popover: #200a15;
-  --color-secondary: rgba(136, 19, 55, 0.48);
-  --color-secondary-foreground: #ffe4e6;
-  --color-accent: rgba(76, 5, 25, 0.85);
-  --color-accent-foreground: #fda4af;
+  --theme-background: #14060d;
+  --theme-primary: #fb7185;
+  --theme-primary-foreground: #2a0613;
+  --theme-ring: #fb7185;
+  --theme-border: rgba(251, 113, 133, 0.28);
+  --theme-card: rgba(36, 12, 24, 0.66);
+  --theme-muted: rgba(54, 16, 36, 0.78);
+  --theme-popover: rgba(28, 10, 19, 0.96);
+  --theme-secondary: rgba(136, 19, 55, 0.48);
+  --theme-secondary-foreground: #ffe4e6;
+  --theme-accent: rgba(76, 5, 25, 0.85);
+  --theme-accent-foreground: #fda4af;
   --hero-gradient: linear-gradient(135deg, #2b0614 0%, #881337 55%, #7c2d12 100%);
   --zone-surface: rgba(26, 9, 18, 0.72);
-  --aurora-1: rgba(251, 113, 133, 0.36);
-  --aurora-2: rgba(244, 114, 182, 0.24);
+  --aurora-1: rgba(251, 113, 133, 0.42);
+  --aurora-2: rgba(244, 114, 182, 0.28);
   --aurora-stroke: #fb7185;
   --aurora-stroke-2: #f472b6;
-  --spotlight-color: rgba(251, 113, 133, 0.16);
+  --morph-1: rgba(251, 113, 133, 0.58);
+  --morph-2: rgba(244, 114, 182, 0.36);
+  --spotlight-color: rgba(251, 113, 133, 0.18);
   --glow-shadow: 0 0 32px -4px rgba(251, 113, 133, 0.55);
 }
 
 :root {
   font-family: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif;
-  color: var(--color-foreground);
-  background: var(--color-background);
+  color: var(--theme-foreground);
+  background: var(--theme-background);
   font-synthesis: none;
   scroll-behavior: smooth;
 }
@@ -294,56 +351,83 @@ body {
   min-width: 320px;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  background-color: var(--color-background);
-  color: var(--color-foreground);
+  background-color: var(--theme-background);
+  color: var(--theme-foreground);
 }
 
 /* ========================================================================= */
-/* NEXUS GLASSMORPHISM, BORDER BEAM & AURORA MOTION UTILITIES                */
+/* REAL GLASSMORPHISM, LIQUID MORPH ORB & BORDER BEAM                        */
 /* ========================================================================= */
 .nexus-grid-veil {
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(8, 145, 178, 0.14) 1px, transparent 0);
+    radial-gradient(circle at 1px 1px, rgba(8, 145, 178, 0.15) 1px, transparent 0);
   background-size: 28px 28px;
 }
 
 .dark .nexus-grid-veil {
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(34, 211, 238, 0.11) 1px, transparent 0);
+    radial-gradient(circle at 1px 1px, rgba(34, 211, 238, 0.13) 1px, transparent 0);
   background-size: 32px 32px;
 }
 
 .nexus-glass {
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid var(--color-border);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(240, 249, 253, 0.68) 100%);
+  border: 1px solid var(--theme-border);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
   box-shadow:
-    0 4px 20px -4px rgba(9, 26, 34, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 8px 28px -8px rgba(7, 25, 35, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .dark .nexus-glass {
-  background: linear-gradient(160deg, rgba(13, 33, 44, 0.78) 0%, rgba(7, 19, 26, 0.72) 100%);
-  border: 1px solid var(--color-border);
+  background: linear-gradient(155deg, rgba(14, 38, 52, 0.62) 0%, rgba(6, 20, 29, 0.52) 100%);
+  border: 1px solid var(--theme-border);
   box-shadow:
-    0 12px 40px -12px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(103, 232, 249, 0.14);
+    0 16px 44px -14px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(165, 243, 252, 0.2),
+    inset 0 -1px 0 rgba(34, 211, 238, 0.08);
 }
 
 .nexus-featured-card {
   box-shadow:
     0 0 0 1px rgba(8, 145, 178, 0.35),
-    0 16px 48px -12px rgba(8, 145, 178, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 18px 48px -12px rgba(8, 145, 178, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 .dark .nexus-featured-card {
-  background: linear-gradient(180deg, rgba(11, 46, 58, 0.88) 0%, rgba(6, 22, 30, 0.88) 100%);
+  background: linear-gradient(165deg, rgba(13, 52, 66, 0.68) 0%, rgba(6, 22, 32, 0.64) 100%);
   box-shadow:
     0 0 0 1px rgba(34, 211, 238, 0.45),
-    0 0 42px -10px rgba(34, 211, 238, 0.45),
-    inset 0 1px 0 rgba(165, 243, 252, 0.25);
+    0 0 46px -10px rgba(34, 211, 238, 0.42),
+    inset 0 1px 0 rgba(207, 250, 254, 0.28);
+}
+
+/* Liquid Morphing 3D Blob Animation (GPU-composited border-radius + transform) */
+@keyframes liquidMorph {
+  0%, 100% {
+    border-radius: 58% 42% 64% 36% / 44% 58% 42% 56%;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  33% {
+    border-radius: 42% 58% 38% 62% / 58% 42% 58% 42%;
+    transform: translate3d(8px, -10px, 0) rotate(6deg) scale(1.04);
+  }
+  66% {
+    border-radius: 64% 36% 52% 48% / 38% 64% 36% 62%;
+    transform: translate3d(-8px, 6px, 0) rotate(-5deg) scale(0.97);
+  }
+}
+
+.liquid-morph-orb {
+  animation: liquidMorph 11s ease-in-out infinite;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.14) 24%, transparent 52%),
+    radial-gradient(circle at 72% 72%, var(--morph-1, rgba(34, 211, 238, 0.65)) 0%, var(--morph-2, rgba(45, 212, 191, 0.4)) 55%, transparent 100%);
+  box-shadow:
+    inset 0 0 28px rgba(255, 255, 255, 0.35),
+    0 0 48px -6px var(--morph-1, rgba(34, 211, 238, 0.55));
 }
 
 .nexus-border-beam {
@@ -415,32 +499,34 @@ body {
 }
 
 .app-glass {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
 }
 
 .dark .app-glass {
-  background: rgba(8, 21, 29, 0.82);
+  background: rgba(8, 24, 34, 0.72);
+  box-shadow: inset 0 1px 0 rgba(165, 243, 252, 0.16);
 }
 
 .app-surface {
-  background: var(--color-card);
-  border-color: var(--color-border);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  background: var(--theme-card);
+  border-color: var(--theme-border);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
   box-shadow:
-    0 2px 10px rgba(9, 26, 34, 0.06),
-    0 12px 32px -12px rgba(9, 26, 34, 0.12);
+    0 4px 14px rgba(7, 25, 35, 0.07),
+    0 12px 32px -12px rgba(7, 25, 35, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 .dark .app-surface {
-  background: var(--color-card);
-  border-color: var(--color-border);
+  background: var(--theme-card);
+  border-color: var(--theme-border);
   box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.45),
-    0 16px 40px -14px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(103, 232, 249, 0.1);
+    0 6px 20px rgba(0, 0, 0, 0.45),
+    0 16px 40px -14px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(165, 243, 252, 0.14);
 }
 
 .studio-header {

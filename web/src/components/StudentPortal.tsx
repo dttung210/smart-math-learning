@@ -56,6 +56,7 @@ import { FlashcardMatchModal, formatTimeMs } from '@/components/FlashcardMatchMo
 import { ArenaModal } from '@/components/ArenaModal';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { LiquidMorphOrb } from '@/components/ui/nexus-primitives';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -572,7 +573,8 @@ export function StudentPortal() {
 
   if (!student) {
     return (
-      <div className="mx-auto max-w-3xl py-4 sm:py-8">
+      <div className="relative mx-auto max-w-3xl py-4 sm:py-8">
+        <LiquidMorphOrb size="md" className="absolute -right-8 -top-6 -z-10" />
         <Card className="nexus-glass overflow-hidden rounded-3xl border border-border">
           <div className="grid md:grid-cols-[1fr_1.15fr]">
             <div className="studio-header relative hidden flex-col justify-between overflow-hidden p-8 text-white md:flex">

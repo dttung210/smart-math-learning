@@ -1108,8 +1108,8 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* COMMAND CONSOLE HEADER + COMPACT KPI STRIP (EDTECH STUDIO) */}
-      <div className="overflow-hidden rounded-3xl border-2 border-border bg-card shadow-md">
+      {/* COMMAND CONSOLE HEADER + COMPACT KPI STRIP (NEXUS GLASS) */}
+      <div className="nexus-glass overflow-hidden rounded-3xl">
         <div className="studio-header flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-white">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-amber-300 shadow-md backdrop-blur-sm">

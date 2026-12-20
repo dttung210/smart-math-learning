@@ -498,8 +498,8 @@ export function ForumView({
 
       {/* RIGHT MAIN STUDY FEED */}
       <div className="min-w-0 space-y-4">
-        {/* Post Composer Card — Viền đỉnh Chàm-Ngọc nổi bật */}
-        <div className="rounded-3xl border-2 border-indigo-200/80 border-t-4 border-t-indigo-600 bg-white p-4 shadow-sm dark:border-indigo-900/60 dark:border-t-indigo-400 dark:bg-[#0B1721] sm:p-5">
+        {/* Post Composer Card — NEXUS Glassmorphism */}
+        <div className="nexus-glass rounded-3xl border-t-4 border-t-indigo-500 p-4 sm:p-5">
           <form onSubmit={handleCreatePost} className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">

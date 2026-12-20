@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import mathverseHeroUrl from '@/assets/mathverse-hero.jpg';
 import { Button } from '@/components/ui/button';
+import { LiquidMorphOrb } from '@/components/ui/nexus-primitives';
 
 const MATHVERSE_URL = 'https://dttung210.github.io/tungmathverse/';
 
@@ -30,10 +31,7 @@ export function MathVerseView({
       {/* ===================================================================== */}
       <section className="studio-header nexus-featured-card relative overflow-hidden rounded-[2rem] border border-cyan-400/35 p-5 text-white shadow-[0_24px_60px_-20px_rgba(4,11,14,0.65)] sm:p-8 lg:p-10">
         <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-65" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-amber-400/15 blur-3xl"
-        />
+        <LiquidMorphOrb size="lg" className="absolute -right-16 -top-16 opacity-60" />
 
         <div className="relative grid items-center gap-7 lg:grid-cols-12 lg:gap-9">
           {/* Left copy + CTA */}
@@ -119,7 +117,7 @@ export function MathVerseView({
       {/* ===================================================================== */}
       {/* TẦNG 2: BÀI REVIEW CHI TIẾT 4 ĐIỂM NỔI BẬT (BENTO 2x2 ĐA SẮC)         */}
       {/* ===================================================================== */}
-      <section className="studio-zone space-y-5 rounded-[2rem] border-2 border-border p-5 shadow-md sm:p-7">
+      <section className="nexus-glass space-y-5 rounded-[2rem] p-5 sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-primary-foreground">

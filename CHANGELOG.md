@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v23.0 — Sửa Triệt Để Lỗi Dark Mode Tối Chữ (Tailwind v4), Hiệu Ứng Liquid Morph & Glassmorphism 5 Tab — 2026-12-21
+- **Sửa lỗi gốc rễ Dark Mode tối chữ (`web/src/index.css`)**:
+  - Chuyển toàn bộ biến màu trong `@theme inline` sang ánh xạ động `var(--theme-*)` cho cả `:root` (Light Frost Glass) và `.dark` (Dark Obsidian Glass) cùng **6 Sắc Cực Quang**, giúp chữ trắng sáng rõ (`#F2FAFD`) và mặt kính mờ trong suốt thật trên Dark Mode, đồng thời sắc nét 100% khi chuyển sang Light Mode.
+- **Hiệu ứng Liquid Morph & Real Glassmorphism (`web/src/components/ui/nexus-primitives.tsx`, `web/src/App.tsx`)**:
+  - Bổ sung component **`LiquidMorphOrb`** (khối cầu chất lỏng 3D biến hình mượt tăng tốc GPU) trên Hero, Tâm điểm Bento, trang Đăng nhập Học sinh và MathVerse 3D.
+  - Bổ sung hiệu ứng **Morph chuyển tab** mượt mà trong `App.tsx` và nâng cấp đồng bộ kính mờ `.nexus-glass` cho toàn bộ 5 tab (`StudentPortal`, `GameView`, `MathVerseView`, `ForumView`, `AdminDashboard`).
+- **Kiểm thử tự động độ tương phản (`web/tests/e2e-cloudflare-fullstack.mjs`)**:
+  - Bổ sung assertion đo độ sáng chữ `h1` trên Dark Mode (`luminance > 200`), xác minh không bao giờ tái phát lỗi chữ tối trên nền tối.
+
 ## v22.0 — Big Update Giao Diện NEXUS Obsidian Glass & Frost Light Glass (MIT Magic UI / React Bits) — 2026-12-21
 - **Hệ Thống Kính Mờ & Sóng Cực Quang (`web/src/components/ui/nexus-primitives.tsx`, `web/src/index.css`)**:
   - Tạo bộ primitive mã nguồn mở theo tư duy **Magic UI** & **React Bits** (MIT): `AuroraFluidBackground` (2 dải sóng cực quang mềm mượt tăng tốc GPU), `MagicGlassCard` (thẻ kính mờ có ánh sáng spotlight theo con trỏ chuột & tùy chọn `BorderBeam` viền sáng chạy), `GlowPillButton`.

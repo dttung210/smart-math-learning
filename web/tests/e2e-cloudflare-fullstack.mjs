@@ -133,6 +133,17 @@ async function main() {
     assert(homeVisualAudit.flColor && homeVisualAudit.flColor !== 'rgba(0, 0, 0, 0)' && homeVisualAudit.flColor !== 'transparent', `KaTeX frac-line invisible: ${homeVisualAudit.flColor}`);
     assert(homeVisualAudit.sqrtW > 4 && homeVisualAudit.sqrtH > 4, `KaTeX sqrt SVG collapsed: ${JSON.stringify(homeVisualAudit)}`);
 
+    // Verify Dark Mode default contrast: h1 text must be bright (RGB > 200), never dark-on-dark!
+    const darkContrast = await page.evaluate(() => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const h1 = document.querySelector('h1');
+      const color = h1 ? getComputedStyle(h1).color : '';
+      const m = color.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+      const lum = m ? (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3 : 0;
+      return { isDark, color, lum };
+    });
+    assert(darkContrast.isDark && darkContrast.lum > 200, `Dark mode h1 contrast failed (too dark): ${JSON.stringify(darkContrast)}`);
+
     // Verify Homepage Interactive Mini-Challenge & 3D Flashcard Flip
     await page.click('button:has-text("A"):has-text("1")');
     await page.waitForSelector('text=Chính xác! Rất vững kiến thức.');

@@ -30,7 +30,7 @@ import {
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import mathverseHeroUrl from '@/assets/mathverse-hero.jpg';
 import { Button } from '@/components/ui/button';
-import { GlowPillButton, MagicGlassCard } from '@/components/ui/nexus-primitives';
+import { GlowPillButton, LiquidMorphOrb, MagicGlassCard } from '@/components/ui/nexus-primitives';
 import { MathFormula, RichMathText } from '@/components/MathText';
 import { getGameLevelInfo } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -445,15 +445,19 @@ export function HomeLanding({
             )}
           </motion.div>
 
-          {/* Cột Phải (6/12): NEXUS Floating Glass Workspace Window + Hộp Học Thử 3-trong-1 */}
+          {/* Cột Phải (6/12): NEXUS Floating Glass Workspace Window + Liquid Morph Orb */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.08 }}
             className="relative min-w-0 lg:col-span-6"
           >
+            {/* Khối cầu Liquid Morph 3D lơ lửng phía sau lớp kính mờ */}
+            <LiquidMorphOrb size="lg" className="absolute -left-10 -top-10 -z-10" />
+            <LiquidMorphOrb size="sm" className="absolute -bottom-8 right-6 -z-10" />
+
             {/* Vệ tinh nổi trên phải giống thẻ Sarah/Kealen trong ảnh NEXUS */}
-            <div className="pointer-events-none absolute -right-2 -top-4 z-20 hidden items-center gap-1.5 rounded-full border border-cyan-400/45 bg-card/90 px-3 py-1 text-[11px] font-extrabold text-primary shadow-lg backdrop-blur-md sm:inline-flex">
+            <div className="nexus-glass pointer-events-none absolute -right-2 -top-4 z-20 hidden items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold text-primary sm:inline-flex">
               <Sparkles className="h-3.5 w-3.5" /> KaTeX Chuẩn SGK
             </div>
 
@@ -738,6 +742,7 @@ export function HomeLanding({
 
           {/* CỘT GIỮA (4/12): Ô TÂM ĐIỂM PHÁT SÁNG VIỀN NEON (giống Quantum AI Engine trong NEXUS) */}
           <MagicGlassCard featured className="flex flex-col justify-between p-5 lg:col-span-4">
+            <LiquidMorphOrb size="md" className="absolute -right-12 top-16 -z-10 opacity-50" />
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div>

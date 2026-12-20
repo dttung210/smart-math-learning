@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v23.0 (Sửa dứt điểm lỗi Dark Mode tối chữ Tailwind v4 + Liquid Morph & Glassmorphism 5 Tab)**:
+  - Chuyển `@theme inline` trong `web/src/index.css` sang `var(--theme-*)` cho toàn bộ 6 Sắc Cực Quang ở cả Light & Dark Mode; thêm `LiquidMorphOrb` (`nexus-primitives.tsx`), hiệu ứng Morph chuyển tab (`App.tsx`) và đồng bộ `.nexus-glass` cho 5 tab (`StudentPortal`, `GameView`, `MathVerseView`, `ForumView`, `AdminDashboard`).
+  - Bổ sung kiểm tra tự động độ sáng chữ `h1` Dark Mode (`luminance > 200`) vào `tests/e2e-cloudflare-fullstack.mjs` — `npm run check` & E2E đạt **PASS**.
+
 - [x] **Big Update v22.0 (Thiết kế lại toàn bộ Website theo phong cách NEXUS Obsidian Glass & Frost Light Glass)**:
   - Xây dựng `web/src/components/ui/nexus-primitives.tsx` (`AuroraFluidBackground`, `MagicGlassCard` spotlight + `BorderBeam`, `GlowPillButton`) theo tư duy mã nguồn mở MIT (`magicui` / `reactbits`).
   - Nâng cấp `web/src/index.css` & `web/src/App.tsx`: mặc định Chế độ Tối Kính Mờ Cực Quang + Chế độ Sáng Kính Mờ (nút chuyển Sáng/Tối rõ ràng), 6 Sắc Cực Quang, Floating Glass Pill Navbar.

@@ -413,6 +413,12 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
       </div>
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-28 pt-5 sm:px-6 sm:pt-6 md:pb-12">
+        <motion.div
+          key={view}
+          initial={{ opacity: 0, y: 10, scale: 0.992 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
+        >
         {view === 'home' && (
           <HomeLanding
             isAuthenticated={isAuthenticated}
@@ -425,8 +431,8 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
         )}
         {isProtectedView(view) && !authChecked && <PageSkeleton />}
         {isProtectedView(view) && authChecked && !isAuthenticated && (
-          <section className="mx-auto max-w-xl rounded-[2rem] border-2 border-border bg-card p-6 text-center shadow-lg sm:p-10">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+          <section className="nexus-glass mx-auto max-w-xl rounded-[2rem] p-6 text-center sm:p-10">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
               <Lock className="h-7 w-7" />
             </div>
             <h1 className="mt-4 text-xl font-extrabold text-foreground sm:text-2xl">
@@ -439,14 +445,14 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
               <button
                 type="button"
                 onClick={() => navigate('student')}
-                className="inline-flex h-11 items-center gap-2 rounded-2xl bg-primary px-6 text-sm font-extrabold text-primary-foreground shadow transition hover:brightness-110"
+                className="nexus-glow-btn inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-extrabold text-primary-foreground transition hover:brightness-110"
               >
                 Đăng nhập Học sinh ngay <ArrowRight className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => navigate('admin')}
-                className="inline-flex h-11 items-center gap-2 rounded-2xl border border-border bg-muted px-5 text-xs font-bold text-foreground transition hover:bg-muted/80"
+                className="nexus-glass inline-flex h-11 items-center gap-2 rounded-full px-5 text-xs font-bold text-foreground transition hover:border-primary/60"
               >
                 <Settings className="h-4 w-4" /> Khu vực Giáo viên
               </button>
@@ -478,6 +484,7 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
             <AdminDashboard />
           </Suspense>
         )}
+        </motion.div>
       </main>
 
       {/* MOBILE PWA INSTALL GUIDE MODAL (iPhone Safari & Android Chrome) */}
