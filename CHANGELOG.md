@@ -1,5 +1,12 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v17.0 — Bổ Sung `+5 💎` Tự Cày & Tăng Gấp Đôi (`x2`) Giá Đổi Phần Thưởng — 2026-12-20
+- **Thưởng `+5 💎` cho học tập & tự cày (`0025_daily_farm_diamonds.sql`, `worker/index.mjs`)**:
+  - **Xem xong Video lần đầu**: nhận **`+10 XP` + `+5 💎`** (không giới hạn).
+  - **Ôn tập Thẻ lật Lý thuyết / Chơi lại Chặng & Ải Cấp 1 (đạt ≥ 50%)**: nhận **`+10 XP` + `+5 💎`** tối đa **5 lượt/ngày** (các lượt sau vẫn nhận `+10 XP`).
+- **Tăng độ khó đổi phần thưởng (`worker/index.mjs`, `api.ts`)**:
+  - Tăng gấp 2 lần (`x2`) toàn bộ giá Kim cương trong cửa hàng: Khung Avatar (`300 – 5.000 💎`), Danh hiệu VIP (`800 – 4.000 💎`), Linh vật (`1.000 – 3.600 💎`), Nền Hồ Sơ (`1.600 – 6.000 💎`), Bảo Vật Huyền Thoại (`2.000 – 7.000 💎`).
+
 ## v16.0 — Big Update: Hệ Thống 4 Gói Màu Sắc & Phân Khu Tương Phản Cao Toàn Web — 2026-12-19
 - **4 Gói Màu Sắc đồng bộ toàn 5 Tab (`index.css`, `App.tsx`)**:
   - Bổ sung nút **`Gói màu`** ngay cạnh nút Sáng/Tối trên thanh điều hướng cho phép chọn **Ngọc Lục Bảo (mặc định), Xanh Đại Dương, Tím Hoàng Gia, Cam Năng Lượng** — tự động đổi màu chủ đạo, nút bấm, thanh tiến độ và Hero Gradient trên cả Light & Dark Mode.

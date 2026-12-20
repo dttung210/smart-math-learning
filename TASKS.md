@@ -1,6 +1,11 @@
 # Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-Cập nhật lần cuối: 2026-12-19
+Cập nhật lần cuối: 2026-12-20
+
+- [x] **v17.0 (Thưởng `+5 💎` Tự Cày & Tăng `x2` Giá Phần Thưởng)**:
+  - Áp dụng migration `0025_daily_farm_diamonds.sql` (`daily_farm_date`, `daily_farm_count`) lên D1 `--local` & `--remote`.
+  - Cập nhật `worker/index.mjs` & `api.ts`: cộng `+5 💎` xem video lần đầu, `+5 💎` tự cày tối đa 5 lượt/ngày, và tăng `x2` toàn bộ giá đổi phần thưởng.
+  - Kiểm thử `npm run check` (`5/5` unit test + `tsc` + `vite build`) và `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, kỳ vọng `50 Kim cương`).
 
 - [x] **Big Update v16.0 (4 Gói Màu Sắc & Phân Khu Tương Phản Cao Toàn Web)**:
   - Cấu hình 4 Gói Màu (`emerald`, `ocean`, `royal`, `amber`) qua CSS variables trong `index.css` và bộ chọn `Gói màu` trên Top Studio Bar (`App.tsx`).

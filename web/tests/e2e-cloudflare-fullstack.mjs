@@ -277,7 +277,7 @@ async function main() {
     await page.click('button:has-text("Khối Toán 9")');
     await page.waitForSelector('text=Học Sinh Test 1');
     await page.click('button:has-text("Đổi Khung Avatar")');
-    await page.waitForSelector('text=Đang có: 45 Kim cương');
+    await page.waitForSelector('text=Đang có: 50 Kim cương');
     await page.waitForSelector('text=✨ LẤP LÁNH');
     await page.waitForSelector('text=Linh Vật Đồng Hành');
 

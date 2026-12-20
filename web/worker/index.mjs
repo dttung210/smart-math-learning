@@ -572,10 +572,23 @@ app.post('/api/student/flashcards/score', async (c) => {
     db.prepare('UPDATE game_student_wallet SET total_xp = total_xp + 10, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?').bind(auth.user.id),
   ]);
 
+  const todayYmd = getVietnamYmd(0);
+  const fw = await db.prepare('SELECT daily_farm_date, daily_farm_count FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
+  const farmCount = fw?.daily_farm_date === todayYmd ? Number(fw?.daily_farm_count || 0) : 0;
+  let diamondsAwarded = 0;
+  if (farmCount < 5) {
+    diamondsAwarded = 5;
+    await db
+      .prepare('UPDATE game_student_wallet SET diamonds = diamonds + 5, daily_farm_date = ?, daily_farm_count = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+      .bind(todayYmd, farmCount + 1, auth.user.id)
+      .run();
+  }
+
   return jsonRes(c, {
     ok: true,
     isNewRecord,
     xpAwarded: 10,
+    diamondsAwarded,
     score: { chapter_id: chapterId, best_time_ms: nextBestTime, best_flips: nextBestFlips, attempts: nextAttempts },
   });
 });
@@ -806,7 +819,7 @@ app.post('/api/student/progress', async (c) => {
           .bind(auth.user.id, videoId),
         db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(auth.user.id),
         db
-          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + 10, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + 10, diamonds = diamonds + 5, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
           .bind(auth.user.id),
       ]);
     } else {
@@ -3088,14 +3101,26 @@ app.post('/api/game/submit', async (c) => {
     )
     .run();
 
-  // 1st Arena attempt awards leaderboard rank & high XP; Practice/Replay awards +10 XP when passing >= 50%!
+  // 1st Arena attempt awards leaderboard rank & high XP; Practice/Replay awards +10 XP (+5 diamonds up to 5x/day) when passing >= 50%!
   if (!isOfficialArena) {
     const practiceXpEarned = correctCount >= Math.max(1, Math.ceil(totalCount / 2)) ? 10 : 0;
+    let farmDia = 0;
     if (practiceXpEarned > 0) {
-      await db
-        .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
-        .bind(practiceXpEarned, auth.user.id)
-        .run();
+      const todayYmd = getVietnamYmd(0);
+      const fw = await db.prepare('SELECT daily_farm_date, daily_farm_count FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
+      const farmCount = fw?.daily_farm_date === todayYmd ? Number(fw?.daily_farm_count || 0) : 0;
+      if (farmCount < 5) {
+        farmDia = 5;
+        await db
+          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, diamonds = diamonds + 5, daily_farm_date = ?, daily_farm_count = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .bind(practiceXpEarned, todayYmd, farmCount + 1, auth.user.id)
+          .run();
+      } else {
+        await db
+          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .bind(practiceXpEarned, auth.user.id)
+          .run();
+      }
     }
     return jsonRes(c, {
       ok: true,
@@ -3109,7 +3134,7 @@ app.post('/api/game/submit', async (c) => {
       totalCount,
       timeMs,
       xpEarned: practiceXpEarned,
-      diamondsEarned: bonusDiamonds,
+      diamondsEarned: bonusDiamonds + farmDia,
       officialAttempt: existing || null,
       graded,
     });
@@ -3503,10 +3528,23 @@ app.post('/api/game/campaign/complete', async (c) => {
   const weekNum = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
   const isWeeklyBonus = chList.length > 0 && chList[weekNum % chList.length]?.chapter_id === chapterId;
 
+  let farmReplayDia = 0;
+  if (passed && tier === 1 && alreadyDone) {
+    const todayFarm = getVietnamYmd(0);
+    const fw = await db.prepare('SELECT daily_farm_date, daily_farm_count FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
+    const fc = fw?.daily_farm_date === todayFarm ? Number(fw?.daily_farm_count || 0) : 0;
+    if (fc < 5) {
+      farmReplayDia = 5;
+      await db
+        .prepare('UPDATE game_student_wallet SET daily_farm_date = ?, daily_farm_count = ? WHERE user_id = ?')
+        .bind(todayFarm, fc + 1, auth.user.id)
+        .run();
+    }
+  }
   const baseDia = passed
     ? tier === 1
       ? alreadyDone
-        ? 0
+        ? farmReplayDia
         : STAGE_REWARDS[stageNum].diamonds
       : stageNum === 4
         ? tierDiaBonus
@@ -3612,17 +3650,17 @@ app.post('/api/game/shop/equip', async (c) => {
   const { frameId } = await c.req.json();
   const COSTS = {
     default: 0,
-    emerald: 150,
-    gold: 300,
-    ice: 450,
-    fire: 650,
-    galaxy: 850,
-    crown_gold: 1000,
-    dragon_star: 1300,
-    phoenix: 1600,
-    nebula: 1900,
-    diamond: 2200,
-    cosmic: 2500,
+    emerald: 300,
+    gold: 600,
+    ice: 900,
+    fire: 1300,
+    galaxy: 1700,
+    crown_gold: 2000,
+    dragon_star: 2600,
+    phoenix: 3200,
+    nebula: 3800,
+    diamond: 4400,
+    cosmic: 5000,
   };
   if (!Object.prototype.hasOwnProperty.call(COSTS, frameId)) {
     return jsonRes(c, { ok: false, error: 'Khung Avatar không hợp lệ.' }, 400);
@@ -3661,12 +3699,12 @@ app.post('/api/game/shop/title', async (c) => {
   const { titleId } = await c.req.json();
   const TITLES = {
     '': 0,
-    diligent_warrior: 400,
-    boss_hunter: 700,
-    mind_master: 1000,
-    speed_prodigy: 1350,
-    unbeatable_legend: 1700,
-    thay_tung_legend: 2000,
+    diligent_warrior: 800,
+    boss_hunter: 1400,
+    mind_master: 2000,
+    speed_prodigy: 2700,
+    unbeatable_legend: 3400,
+    thay_tung_legend: 4000,
   };
   if (!Object.prototype.hasOwnProperty.call(TITLES, titleId)) {
     return jsonRes(c, { ok: false, error: 'Danh hiệu VIP không hợp lệ.' }, 400);
@@ -3703,10 +3741,10 @@ app.post('/api/game/shop/pet', async (c) => {
   const { petId } = await c.req.json();
   const PETS = {
     '': 0,
-    pet_cat: 500,
-    pet_owl: 900,
-    pet_dragon: 1400,
-    pet_unicorn: 1800,
+    pet_cat: 1000,
+    pet_owl: 1800,
+    pet_dragon: 2800,
+    pet_unicorn: 3600,
   };
   if (!Object.prototype.hasOwnProperty.call(PETS, petId)) {
     return jsonRes(c, { ok: false, error: 'Linh vật đồng hành không hợp lệ.' }, 400);
@@ -3743,11 +3781,11 @@ app.post('/api/game/shop/banner', async (c) => {
   const { bannerId } = await c.req.json();
   const BANNERS = {
     default: 0,
-    thunder_storm: 800,
-    phoenix_lava: 1200,
-    aurora_galaxy: 1600,
-    royal_gold: 2200,
-    supreme_diamond: 3000,
+    thunder_storm: 1600,
+    phoenix_lava: 2400,
+    aurora_galaxy: 3200,
+    royal_gold: 4400,
+    supreme_diamond: 6000,
   };
   if (!Object.prototype.hasOwnProperty.call(BANNERS, bannerId)) {
     return jsonRes(c, { ok: false, error: 'Giao diện nền hồ sơ không hợp lệ.' }, 400);
@@ -3783,11 +3821,11 @@ app.post('/api/game/shop/redeem', async (c) => {
   const db = c.env.DB;
   const { rewardId } = await c.req.json();
   const ARTIFACTS = {
-    pythagore_compass: { name: '🧭 La Bàn Pythagore Hoàng Kim', cost: 1000 },
-    geometry_orb: { name: '🔮 Quả Cầu Pha Lê Hình Học', cost: 1500 },
-    equation_sword: { name: '⚔️ Thánh Kiếm Phương Trình', cost: 2000 },
-    dragon_gem: { name: '🐉 Ngọc Rồng Thủ Khoa', cost: 2800 },
-    math_emperor_crown: { name: '👑 Vương Miện Đế Vương Toán Học', cost: 3500 },
+    pythagore_compass: { name: '🧭 La Bàn Pythagore Hoàng Kim', cost: 2000 },
+    geometry_orb: { name: '🔮 Quả Cầu Pha Lê Hình Học', cost: 3000 },
+    equation_sword: { name: '⚔️ Thánh Kiếm Phương Trình', cost: 4000 },
+    dragon_gem: { name: '🐉 Ngọc Rồng Thủ Khoa', cost: 5600 },
+    math_emperor_crown: { name: '👑 Vương Miện Đế Vương Toán Học', cost: 7000 },
   };
   const item = ARTIFACTS[rewardId];
   if (!item) return jsonRes(c, { ok: false, error: 'Bảo vật không hợp lệ.' }, 400);
