@@ -1,6 +1,12 @@
 # Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-Cập nhật lần cuối: 2026-12-20
+Cập nhật lần cuối: 2026-12-21
+
+- [x] **Big Update v22.0 (Thiết kế lại toàn bộ Website theo phong cách NEXUS Obsidian Glass & Frost Light Glass)**:
+  - Xây dựng `web/src/components/ui/nexus-primitives.tsx` (`AuroraFluidBackground`, `MagicGlassCard` spotlight + `BorderBeam`, `GlowPillButton`) theo tư duy mã nguồn mở MIT (`magicui` / `reactbits`).
+  - Nâng cấp `web/src/index.css` & `web/src/App.tsx`: mặc định Chế độ Tối Kính Mờ Cực Quang + Chế độ Sáng Kính Mờ (nút chuyển Sáng/Tối rõ ràng), 6 Sắc Cực Quang, Floating Glass Pill Navbar.
+  - Thiết kế lại `HomeLanding.tsx` (Hero khí quyển + Cửa sổ Kính Mờ 3D + Lưới Bento 5 ô bất đối xứng có ô tâm điểm phát sáng MathVerse 3D & Kho Game) và đồng bộ kính mờ cho toàn bộ 6 tab.
+  - Kiểm thử `npm run check` (`5/5` unit tests + `tsc` + `vite build`) và `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`).
 
 - [x] **v21.1 (Khóa hiển thị các tab Trò chơi / MathVerse / Diễn đàn khi chưa đăng nhập)**:
   - Cập nhật `/api/home/summary` hỗ trợ cả phiên Học sinh & Giáo viên; cập nhật `App.tsx`, `HomeLanding.tsx`, `StudentPortal.tsx`, `AdminDashboard.tsx` ẩn tab `Trò chơi`, `MathVerse`, `Diễn đàn` và chặn URL trực tiếp khi chưa đăng nhập, tự động mở khóa đủ 6 tab ngay sau khi đăng nhập.

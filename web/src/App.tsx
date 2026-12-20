@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, BookOpen, Box, Download, Gamepad2, Home, Lock, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
+import { AuroraFluidBackground } from '@/components/ui/nexus-primitives';
 import { cn } from '@/lib/utils';
 
 function lazyWithRetry<T extends React.ComponentType<any>>(importer: () => Promise<{ default: T }>) {
@@ -81,30 +82,33 @@ export default function App() {
     return 'home';
   });
 
-type PaletteId = 'emerald' | 'ocean' | 'royal' | 'amber' | 'ruby' | 'aurora';
+type PaletteId = 'nexus' | 'emerald' | 'ocean' | 'royal' | 'amber' | 'ruby';
 
 const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
-  { id: 'emerald', label: 'Ngọc Lục Bảo', dot: 'bg-[#0B4F50] dark:bg-teal-400' },
+  { id: 'nexus', label: 'Xanh Cyan NEXUS', dot: 'bg-[#0891B2] dark:bg-cyan-400' },
+  { id: 'emerald', label: 'Ngọc Lục Bảo', dot: 'bg-[#0F766E] dark:bg-teal-400' },
   { id: 'ocean', label: 'Xanh Đại Dương', dot: 'bg-[#1D4ED8] dark:bg-blue-400' },
-  { id: 'royal', label: 'Tím Hoàng Gia', dot: 'bg-[#6D28D9] dark:bg-violet-400' },
-  { id: 'amber', label: 'Cam Năng Lượng', dot: 'bg-[#C2410C] dark:bg-orange-400' },
-  { id: 'ruby', label: 'Hồng Ruby Rực Rỡ', dot: 'bg-[#BE123C] dark:bg-rose-400' },
-  { id: 'aurora', label: 'Cực Quang Neon', dot: 'bg-[#047857] dark:bg-emerald-400' },
+  { id: 'royal', label: 'Tím Vũ Trụ', dot: 'bg-[#6D28D9] dark:bg-violet-400' },
+  { id: 'amber', label: 'Vàng Kim Năng Lượng', dot: 'bg-[#C2410C] dark:bg-amber-400' },
+  { id: 'ruby', label: 'Hồng Ruby Cực Quang', dot: 'bg-[#BE123C] dark:bg-rose-400' },
 ];
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
-      return window.localStorage.getItem('sml_theme') === 'dark';
+      const saved = window.localStorage.getItem('sml_theme');
+      if (saved === 'light') return false;
+      if (saved === 'dark') return true;
+      return true;
     } catch {
-      return false;
+      return true;
     }
   });
   const [palette, setPalette] = useState<PaletteId>(() => {
     try {
       const saved = window.localStorage.getItem('sml_palette') as PaletteId | null;
-      return saved && ['emerald', 'ocean', 'royal', 'amber', 'ruby', 'aurora'].includes(saved) ? saved : 'emerald';
+      return saved && ['nexus', 'emerald', 'ocean', 'royal', 'amber', 'ruby'].includes(saved) ? saved : 'nexus';
     } catch {
-      return 'emerald';
+      return 'nexus';
     }
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -248,18 +252,20 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
   }
 
   return (
-    <div className="flex min-h-screen flex-col text-slate-900 transition-colors dark:text-slate-100">
-      {/* Top Studio Bar mảnh, rộng toàn màn hình EdTech Studio v14.0 */}
-      <header className="pwa-safe-top app-glass sticky top-0 z-40 border-b border-[#DCE6EC] dark:border-[#27364F]">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-3 py-2 sm:px-6 sm:py-2.5">
+    <div className="relative flex min-h-screen flex-col text-foreground transition-colors">
+      <AuroraFluidBackground />
+
+      {/* NEXUS Floating Obsidian/Frost Glass Pill Navbar (v22.0) */}
+      <div className="pwa-safe-top sticky top-0 z-40 px-2 pt-2.5 sm:px-6 sm:pt-3">
+        <header className="app-glass mx-auto flex max-w-[1380px] items-center justify-between gap-2.5 rounded-2xl border border-border/90 px-3 py-2 shadow-[0_12px_36px_-14px_rgba(4,11,14,0.38)] dark:border-cyan-400/20 dark:shadow-[0_16px_44px_-16px_rgba(0,0,0,0.85)] sm:rounded-full sm:px-4 sm:py-2">
           <button
             type="button"
             onClick={() => navigate('home')}
-            className="group flex min-w-0 items-center gap-3 text-left"
+            className="group flex min-w-0 items-center gap-2.5 text-left"
           >
             <div className="relative shrink-0">
               {logoFailed ? (
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-emerald-600 text-xs font-extrabold tracking-tight text-white shadow-sm ring-2 ring-teal-500/30">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-teal-500 text-xs font-extrabold tracking-tight text-slate-950 shadow-sm ring-2 ring-cyan-400/40">
                   TT
                 </div>
               ) : (
@@ -267,15 +273,15 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
                   src={brandLogoUrl}
                   alt="Toán Thầy Tùng"
                   onError={() => setLogoFailed(true)}
-                  className="h-10 w-10 rounded-full bg-[#FCF9EC] object-cover shadow-sm ring-2 ring-teal-600/25 transition-transform duration-200 group-hover:scale-105"
+                  className="h-9 w-9 rounded-full bg-[#FCF9EC] object-cover shadow-sm ring-2 ring-cyan-500/40 transition-transform duration-200 group-hover:scale-105"
                 />
               )}
             </div>
             <div className="min-w-0">
-              <strong className="block truncate text-sm font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-base">
-                TOÁN <span className="text-teal-700 dark:text-teal-400">THẦY TÙNG</span>
+              <strong className="block truncate text-sm font-extrabold tracking-tight text-foreground sm:text-[15px]">
+                TOÁN <span className="text-primary">THẦY TÙNG</span>
               </strong>
-              <small className="block truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <small className="hidden truncate text-[10.5px] font-medium text-muted-foreground sm:block">
                 Học Toán THCS &amp; Ôn thi vào 10
               </small>
             </div>
@@ -285,7 +291,7 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
           <nav
             aria-label="Điều hướng chính"
             className={cn(
-              'app-glass pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 grid rounded-2xl border-2 border-slate-300 p-1 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.32)] dark:border-slate-500 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-slate-300 md:bg-slate-200/80 md:p-1 md:shadow-none dark:md:border-slate-600 dark:md:bg-[#0F172A]',
+              'app-glass pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 grid rounded-2xl border border-border p-1 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.45)] dark:border-cyan-400/25 md:static md:flex md:items-center md:gap-1 md:rounded-full md:border md:border-border/80 md:bg-muted/70 md:p-1 md:shadow-none dark:md:border-cyan-400/15 dark:md:bg-white/[0.04]',
               isAuthenticated ? 'grid-cols-6' : 'grid-cols-3'
             )}
           >
@@ -294,15 +300,15 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
               const isActive = view === item.id;
               const activeBg =
                 item.id === 'student'
-                  ? 'bg-sky-600'
+                  ? 'bg-sky-600 dark:bg-sky-500/90'
                   : item.id === 'game'
-                    ? 'bg-amber-600'
+                    ? 'bg-amber-600 dark:bg-amber-500/90'
                     : item.id === 'mathverse'
-                      ? 'bg-cyan-600'
+                      ? 'bg-cyan-600 dark:bg-cyan-500/90'
                       : item.id === 'forum'
-                        ? 'bg-indigo-600'
+                        ? 'bg-indigo-600 dark:bg-indigo-500/90'
                         : item.id === 'admin'
-                          ? 'bg-slate-900 dark:bg-slate-700'
+                          ? 'bg-slate-800 dark:bg-slate-700'
                           : 'bg-primary';
               return (
                 <button
@@ -312,17 +318,19 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
                   onFocus={() => prefetchView(item.id)}
                   onClick={() => navigate(item.id)}
                   className={cn(
-                    'relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9.5px] font-bold transition-colors md:flex-row md:gap-1.5 md:px-3 md:py-2 md:text-xs lg:text-[13px]',
+                    'relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9.5px] font-bold transition-colors md:flex-row md:gap-1.5 md:rounded-full md:px-3.5 md:py-1.5 md:text-xs lg:text-[13px]',
                     isActive
-                      ? 'text-white'
-                      : 'text-slate-600 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300'
+                      ? item.id === 'home'
+                        ? 'text-primary-foreground'
+                        : 'text-white'
+                      : 'text-muted-foreground hover:text-primary'
                   )}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="appNavPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className={cn('absolute inset-0 -z-10 rounded-xl shadow-xs', activeBg)}
+                      className={cn('absolute inset-0 -z-10 rounded-xl shadow-xs md:rounded-full', activeBg)}
                     />
                   )}
                   <Icon className="h-4 w-4 shrink-0" />
@@ -337,20 +345,11 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
               <button
                 type="button"
                 onClick={() => void handleInstallAppClick()}
-                className="inline-flex h-10 items-center gap-1 rounded-xl border border-teal-500/70 bg-teal-50 px-2.5 text-xs font-extrabold text-teal-800 shadow-2xs transition hover:bg-teal-100 dark:border-teal-400/60 dark:bg-teal-950/70 dark:text-teal-200"
+                className="inline-flex h-9 items-center gap-1 rounded-full border border-primary/45 bg-primary/10 px-2.5 text-xs font-extrabold text-primary shadow-2xs transition hover:bg-primary/20"
                 title="Cài ứng dụng Toán Thầy Tùng lên điện thoại / máy tính"
               >
                 <Download className="h-3.5 w-3.5 shrink-0" />
-                <span>Cài App</span>
-              </button>
-            )}
-            {view === 'home' && (
-              <button
-                type="button"
-                onClick={() => navigate('student')}
-                className="hidden items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs transition hover:brightness-110 lg:inline-flex"
-              >
-                Vào học <ArrowRight className="h-3.5 w-3.5" />
+                <span className="hidden xs:inline sm:inline">Cài App</span>
               </button>
             )}
             <div className="relative">
@@ -358,16 +357,16 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
                 type="button"
                 onClick={() => setPaletteOpen((v) => !v)}
                 aria-label="Chọn gói màu sắc"
-                title="Đổi gói màu sắc giao diện"
-                className="flex h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 text-xs font-extrabold text-foreground shadow-xs transition hover:border-primary"
+                title="Đổi gói màu sắc cực quang"
+                className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-card/80 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition hover:border-primary"
               >
                 <Palette className="h-4 w-4 text-primary" />
-                <span className="hidden sm:inline">Gói màu</span>
+                <span className="hidden xl:inline">Gói màu</span>
               </button>
               {paletteOpen && (
-                <div className="absolute right-0 top-12 z-50 w-48 rounded-2xl border-2 border-border bg-popover p-2 text-popover-foreground shadow-xl">
+                <div className="absolute right-0 top-12 z-50 w-52 rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl backdrop-blur-xl">
                   <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                    Chọn gói màu sắc
+                    6 Sắc Cực Quang
                   </div>
                   <div className="mt-1 space-y-1">
                     {COLOR_PALETTES.map((p) => (
@@ -382,7 +381,7 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
                             : 'hover:bg-muted text-foreground'
                         )}
                       >
-                        <span className={cn('h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white/80', p.dot)} />
+                        <span className={cn('h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white/70', p.dot)} />
                         <span>{p.label}</span>
                       </button>
                     ))}
@@ -393,15 +392,25 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
             <button
               type="button"
               onClick={toggleDarkMode}
-              aria-label={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ ban đêm'}
-              title={darkMode ? 'Chế độ sáng' : 'Chế độ ban đêm dịu mắt'}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground shadow-xs transition-all hover:scale-105 hover:border-primary dark:text-amber-300"
+              aria-label={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
+              title={darkMode ? 'Đang ở Chế độ Tối • Bấm để chuyển sang Chế độ Sáng' : 'Đang ở Chế độ Sáng • Bấm để chuyển sang Chế độ Tối'}
+              className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-card/80 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition-all hover:border-primary dark:text-amber-300"
             >
-              {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {darkMode ? <Sun className="h-4 w-4 shrink-0" /> : <Moon className="h-4 w-4 shrink-0" />}
+              <span className="hidden lg:inline">{darkMode ? 'Sáng' : 'Tối'}</span>
             </button>
+            {view === 'home' && (
+              <button
+                type="button"
+                onClick={() => navigate('student')}
+                className="nexus-glow-btn hidden items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-extrabold text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110 lg:inline-flex"
+              >
+                Vào học <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-28 pt-5 sm:px-6 sm:pt-6 md:pb-12">
         {view === 'home' && (

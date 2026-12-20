@@ -28,7 +28,7 @@ export function MathVerseView({
       {/* ===================================================================== */}
       {/* TẦNG 1: HERO SHOWCASE VŨ TRỤ TOÁN HỌC 3D                              */}
       {/* ===================================================================== */}
-      <section className="studio-header relative overflow-hidden rounded-[2rem] border-2 border-white/15 p-5 text-white shadow-[0_24px_60px_-20px_rgba(11,79,80,0.45)] sm:p-8 lg:p-10">
+      <section className="studio-header nexus-featured-card relative overflow-hidden rounded-[2rem] border border-cyan-400/35 p-5 text-white shadow-[0_24px_60px_-20px_rgba(4,11,14,0.65)] sm:p-8 lg:p-10">
         <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-65" />
         <div
           aria-hidden="true"

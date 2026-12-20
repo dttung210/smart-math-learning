@@ -573,9 +573,9 @@ export function StudentPortal() {
   if (!student) {
     return (
       <div className="mx-auto max-w-3xl py-4 sm:py-8">
-        <Card className="overflow-hidden border-[#DCE7E5] shadow-lg shadow-teal-950/5 dark:border-[#163838] dark:bg-[#0B2223]">
+        <Card className="nexus-glass overflow-hidden rounded-3xl border border-border">
           <div className="grid md:grid-cols-[1fr_1.15fr]">
-            <div className="relative hidden flex-col justify-between overflow-hidden bg-teal-950 bg-gradient-to-br from-teal-950 via-teal-900 to-teal-800 p-8 text-white md:flex">
+            <div className="studio-header relative hidden flex-col justify-between overflow-hidden p-8 text-white md:flex">
               <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
               <div className="relative">
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-teal-200 backdrop-blur-sm">
@@ -647,7 +647,7 @@ export function StudentPortal() {
                 )}
                 <Button
                   type="submit"
-                  className="w-full bg-teal-600 font-semibold text-white hover:bg-teal-700"
+                  className="nexus-glow-btn h-11 w-full rounded-full bg-primary font-extrabold text-primary-foreground hover:brightness-110"
                   disabled={loginLoading}
                 >
                   {loginLoading ? (

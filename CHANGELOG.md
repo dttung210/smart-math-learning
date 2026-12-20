@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v22.0 — Big Update Giao Diện NEXUS Obsidian Glass & Frost Light Glass (MIT Magic UI / React Bits) — 2026-12-21
+- **Hệ Thống Kính Mờ & Sóng Cực Quang (`web/src/components/ui/nexus-primitives.tsx`, `web/src/index.css`)**:
+  - Tạo bộ primitive mã nguồn mở theo tư duy **Magic UI** & **React Bits** (MIT): `AuroraFluidBackground` (2 dải sóng cực quang mềm mượt tăng tốc GPU), `MagicGlassCard` (thẻ kính mờ có ánh sáng spotlight theo con trỏ chuột & tùy chọn `BorderBeam` viền sáng chạy), `GlowPillButton`.
+  - Hỗ trợ song song **Chế độ Tối Kính Mờ Cực Quang (mặc định `#040B0E` + Cyan Glow)** và **Chế độ Sáng Kính Mờ Tương Phản Cao (`#EFF6F9`)** kèm nút chuyển Sáng/Tối rõ ràng trên thanh điều hướng.
+  - Nâng cấp bộ màu thành **6 Sắc Cực Quang**: *Xanh Cyan NEXUS (mặc định)*, *Ngọc Lục Bảo*, *Xanh Đại Dương*, *Tím Vũ Trụ*, *Vàng Kim Năng Lượng*, *Hồng Ruby Cực Quang*.
+- **Floating Glass Pill Navbar & Trang Chủ Bento 5 Ô NEXUS (`web/src/App.tsx`, `web/src/components/HomeLanding.tsx`)**:
+  - Nâng cấp thanh điều hướng thành **Floating Obsidian/Frost Glass Pill** nổi thanh thoát, giữ nguyên cơ chế khóa 3 tab / 6 tab (v21.1).
+  - Thiết kế lại Trang chủ chuẩn bố cục NEXUS: Hero khí quyển 2 cột + Cửa sổ Kính Mờ nổi 3D (chứa Hộp Học Thử 3-trong-1) và **Lưới Bento 5 Ô bất đối xứng** với ô tâm điểm **MathVerse 3D & Kho Game 4 Ải** phát sáng `BorderBeam` ở trung tâm, sơ đồ nối mạch phát sáng và biểu đồ tiến độ XP.
+  - Đồng bộ bề mặt kính mờ `.nexus-glass` / `.app-surface` cho toàn bộ 6 tab (`StudentPortal.tsx`, `MathVerseView.tsx`, `GameView.tsx`, `ForumView.tsx`, `AdminDashboard.tsx`).
+
 ## v21.1 — Khóa Hiển Thị Các Tab Nâng Cao Khi Chưa Đăng Nhập — 2026-12-20
 - **Ẩn & Khóa Tab Trước Đăng Nhập (`App.tsx`, `HomeLanding.tsx`, `StudentPortal.tsx`, `AdminDashboard.tsx`, `worker/index.mjs`)**:
   - Khi chưa đăng nhập, thanh điều hướng (Desktop & Mobile `grid-cols-3`) chỉ hiển thị và cho phép hoạt động 3 tab: **Trang chủ**, **Học sinh** (đăng nhập) và **Giáo viên**.

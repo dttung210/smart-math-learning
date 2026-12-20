@@ -2,55 +2,116 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: #eef3f8;
-  --color-foreground: #0f172a;
-  --color-primary: #0b4f50;
+  --color-background: #eff6f9;
+  --color-foreground: #091a22;
+  --color-primary: #0891b2;
   --color-primary-foreground: #ffffff;
-  --color-muted: #e2eaf2;
-  --color-muted-foreground: #334155;
-  --color-border: #cbd5e1;
-  --color-card: #ffffff;
-  --color-card-foreground: #0f172a;
-  --color-input: #94a3b8;
-  --color-ring: #0f766e;
-  --color-secondary: #ccfbf1;
-  --color-secondary-foreground: #115e59;
-  --color-accent: #f0fdfa;
-  --color-accent-foreground: #0f766e;
+  --color-muted: #e1eff5;
+  --color-muted-foreground: #334e5c;
+  --color-border: #bfd6e2;
+  --color-card: rgba(255, 255, 255, 0.86);
+  --color-card-foreground: #091a22;
+  --color-input: #7ea1b2;
+  --color-ring: #06b6d4;
+  --color-secondary: #cffafe;
+  --color-secondary-foreground: #155e75;
+  --color-accent: #ecfeff;
+  --color-accent-foreground: #0e7490;
   --color-popover: #ffffff;
-  --color-popover-foreground: #0f172a;
+  --color-popover-foreground: #091a22;
   --color-destructive: #e11d48;
   --radius-lg: 1rem;
 }
 
+/* ========================================================================= */
+/* GÓI 1 (MẶC ĐỊNH): XANH CYAN NEXUS (Obsidian Glass Dark + Frost Glass Light) */
+/* ========================================================================= */
 :root {
-  --hero-gradient: linear-gradient(135deg, #063437 0%, #0b4f50 55%, #08242c 100%);
-  --zone-surface: #e6eef5;
+  --hero-gradient: linear-gradient(135deg, #062835 0%, #0b4f64 52%, #071e2b 100%);
+  --zone-surface: rgba(226, 241, 248, 0.72);
+  --aurora-1: rgba(6, 182, 212, 0.22);
+  --aurora-2: rgba(20, 184, 166, 0.16);
+  --aurora-stroke: #0891b2;
+  --aurora-stroke-2: #0d9488;
+  --spotlight-color: rgba(8, 145, 178, 0.12);
+  --glow-shadow: 0 0 28px -4px rgba(8, 145, 178, 0.45);
 }
 
 .dark {
-  --color-background: #070d19;
-  --color-foreground: #f8fafc;
-  --color-primary: #2dd4bf;
-  --color-primary-foreground: #042f2e;
-  --color-muted: #142238;
-  --color-muted-foreground: #e2e8f0;
-  --color-border: #3b4d6b;
-  --color-card: #111c30;
-  --color-card-foreground: #f8fafc;
-  --color-input: #64748b;
-  --color-ring: #2dd4bf;
-  --color-secondary: #134e4a;
-  --color-secondary-foreground: #ccfbf1;
-  --color-accent: #1e293b;
-  --color-accent-foreground: #5eead4;
-  --color-popover: #162033;
-  --color-popover-foreground: #f8fafc;
+  --color-background: #040b0e;
+  --color-foreground: #f0f9fc;
+  --color-primary: #22d3ee;
+  --color-primary-foreground: #032028;
+  --color-muted: rgba(14, 34, 44, 0.85);
+  --color-muted-foreground: #a5c4cf;
+  --color-border: rgba(56, 189, 248, 0.24);
+  --color-card: rgba(10, 24, 32, 0.74);
+  --color-card-foreground: #f0f9fc;
+  --color-input: rgba(56, 189, 248, 0.35);
+  --color-ring: #22d3ee;
+  --color-secondary: rgba(14, 116, 144, 0.42);
+  --color-secondary-foreground: #cffafe;
+  --color-accent: rgba(15, 42, 54, 0.88);
+  --color-accent-foreground: #67e8f9;
+  --color-popover: #09171f;
+  --color-popover-foreground: #f0f9fc;
   --color-destructive: #fb7185;
-  --zone-surface: #0c1526;
+  --hero-gradient: linear-gradient(135deg, #041923 0%, #093746 52%, #041118 100%);
+  --zone-surface: rgba(7, 19, 26, 0.72);
+  --aurora-1: rgba(34, 211, 238, 0.42);
+  --aurora-2: rgba(20, 184, 166, 0.28);
+  --aurora-stroke: #22d3ee;
+  --aurora-stroke-2: #2dd4bf;
+  --spotlight-color: rgba(34, 211, 238, 0.16);
+  --glow-shadow: 0 0 32px -4px rgba(34, 211, 238, 0.55);
 }
 
-/* Gói 2: Xanh Dương Đại Dương */
+/* ========================================================================= */
+/* GÓI 2: NGỌC LỤC BẢO                                                       */
+/* ========================================================================= */
+:root[data-palette='emerald'] {
+  --color-background: #eef7f4;
+  --color-primary: #0f766e;
+  --color-primary-foreground: #ffffff;
+  --color-ring: #14b8a6;
+  --color-secondary: #ccfbf1;
+  --color-secondary-foreground: #115e59;
+  --color-accent: #f0fdfa;
+  --color-accent-foreground: #0f766e;
+  --hero-gradient: linear-gradient(135deg, #063437 0%, #0b4f50 55%, #08242c 100%);
+  --zone-surface: rgba(220, 245, 238, 0.72);
+  --aurora-1: rgba(16, 185, 129, 0.22);
+  --aurora-2: rgba(20, 184, 166, 0.16);
+  --aurora-stroke: #0f766e;
+  --aurora-stroke-2: #10b981;
+  --spotlight-color: rgba(15, 118, 110, 0.12);
+  --glow-shadow: 0 0 28px -4px rgba(15, 118, 110, 0.45);
+}
+.dark[data-palette='emerald'] {
+  --color-background: #04100e;
+  --color-primary: #2dd4bf;
+  --color-primary-foreground: #03221f;
+  --color-ring: #2dd4bf;
+  --color-border: rgba(45, 212, 191, 0.24);
+  --color-card: rgba(9, 28, 25, 0.76);
+  --color-popover: #081c19;
+  --color-secondary: rgba(17, 94, 89, 0.48);
+  --color-secondary-foreground: #ccfbf1;
+  --color-accent: rgba(14, 44, 39, 0.88);
+  --color-accent-foreground: #5eead4;
+  --hero-gradient: linear-gradient(135deg, #04221e 0%, #0c4a42 55%, #041412 100%);
+  --zone-surface: rgba(6, 22, 19, 0.72);
+  --aurora-1: rgba(45, 212, 191, 0.38);
+  --aurora-2: rgba(16, 185, 129, 0.26);
+  --aurora-stroke: #2dd4bf;
+  --aurora-stroke-2: #34d399;
+  --spotlight-color: rgba(45, 212, 191, 0.16);
+  --glow-shadow: 0 0 32px -4px rgba(45, 212, 191, 0.55);
+}
+
+/* ========================================================================= */
+/* GÓI 3: XANH ĐẠI DƯƠNG                                                     */
+/* ========================================================================= */
 :root[data-palette='ocean'] {
   --color-background: #edf4fc;
   --color-primary: #1d4ed8;
@@ -61,22 +122,39 @@
   --color-accent: #eff6ff;
   --color-accent-foreground: #1d4ed8;
   --hero-gradient: linear-gradient(135deg, #0f172a 0%, #1e40af 55%, #0c4a6e 100%);
-  --zone-surface: #e2ecf9;
+  --zone-surface: rgba(226, 236, 249, 0.74);
+  --aurora-1: rgba(59, 130, 246, 0.22);
+  --aurora-2: rgba(14, 165, 233, 0.16);
+  --aurora-stroke: #2563eb;
+  --aurora-stroke-2: #0284c7;
+  --spotlight-color: rgba(37, 99, 235, 0.12);
+  --glow-shadow: 0 0 28px -4px rgba(37, 99, 235, 0.45);
 }
 .dark[data-palette='ocean'] {
-  --color-background: #070f20;
+  --color-background: #050b18;
   --color-primary: #60a5fa;
-  --color-primary-foreground: #081226;
+  --color-primary-foreground: #071329;
   --color-ring: #60a5fa;
-  --color-secondary: #1e3a8a;
+  --color-border: rgba(96, 165, 250, 0.25);
+  --color-card: rgba(11, 22, 46, 0.76);
+  --color-popover: #09142b;
+  --color-secondary: rgba(30, 58, 138, 0.48);
   --color-secondary-foreground: #dbeafe;
-  --color-accent: #172554;
+  --color-accent: rgba(23, 37, 84, 0.85);
   --color-accent-foreground: #93c5fd;
-  --hero-gradient: linear-gradient(135deg, #09132c 0%, #1e3a8a 55%, #0c4a6e 100%);
-  --zone-surface: #0b162e;
+  --hero-gradient: linear-gradient(135deg, #081229 0%, #1e3a8a 55%, #0c4a6e 100%);
+  --zone-surface: rgba(9, 18, 38, 0.72);
+  --aurora-1: rgba(96, 165, 250, 0.38);
+  --aurora-2: rgba(56, 189, 248, 0.26);
+  --aurora-stroke: #60a5fa;
+  --aurora-stroke-2: #38bdf8;
+  --spotlight-color: rgba(96, 165, 250, 0.16);
+  --glow-shadow: 0 0 32px -4px rgba(96, 165, 250, 0.55);
 }
 
-/* Gói 3: Tím Hoàng Gia */
+/* ========================================================================= */
+/* GÓI 4: TÍM VŨ TRỤ                                                         */
+/* ========================================================================= */
 :root[data-palette='royal'] {
   --color-background: #f4f1fc;
   --color-primary: #6d28d9;
@@ -87,24 +165,41 @@
   --color-accent: #f5f3ff;
   --color-accent-foreground: #6d28d9;
   --hero-gradient: linear-gradient(135deg, #1e1b4b 0%, #5b21b6 55%, #831843 100%);
-  --zone-surface: #eae4f8;
+  --zone-surface: rgba(234, 228, 248, 0.74);
+  --aurora-1: rgba(139, 92, 246, 0.22);
+  --aurora-2: rgba(217, 70, 239, 0.16);
+  --aurora-stroke: #7c3aed;
+  --aurora-stroke-2: #c026d3;
+  --spotlight-color: rgba(124, 58, 237, 0.12);
+  --glow-shadow: 0 0 28px -4px rgba(124, 58, 237, 0.45);
 }
 .dark[data-palette='royal'] {
-  --color-background: #0e0a1d;
+  --color-background: #0a0718;
   --color-primary: #a78bfa;
-  --color-primary-foreground: #180c2e;
+  --color-primary-foreground: #16092b;
   --color-ring: #a78bfa;
-  --color-secondary: #4c1d95;
+  --color-border: rgba(167, 139, 250, 0.26);
+  --color-card: rgba(20, 14, 42, 0.76);
+  --color-popover: #140d2b;
+  --color-secondary: rgba(76, 29, 149, 0.48);
   --color-secondary-foreground: #ede9fe;
-  --color-accent: #2e1065;
+  --color-accent: rgba(46, 16, 101, 0.85);
   --color-accent-foreground: #c4b5fd;
   --hero-gradient: linear-gradient(135deg, #160c30 0%, #4c1d95 55%, #701a75 100%);
-  --zone-surface: #140f29;
+  --zone-surface: rgba(16, 11, 34, 0.72);
+  --aurora-1: rgba(167, 139, 250, 0.38);
+  --aurora-2: rgba(232, 121, 249, 0.24);
+  --aurora-stroke: #a78bfa;
+  --aurora-stroke-2: #e879f9;
+  --spotlight-color: rgba(167, 139, 250, 0.16);
+  --glow-shadow: 0 0 32px -4px rgba(167, 139, 250, 0.55);
 }
 
-/* Gói 4: Cam Năng Lượng */
+/* ========================================================================= */
+/* GÓI 5: VÀNG KIM NĂNG LƯỢNG                                                */
+/* ========================================================================= */
 :root[data-palette='amber'] {
-  --color-background: #fbf3eb;
+  --color-background: #fbf5ee;
   --color-primary: #c2410c;
   --color-primary-foreground: #ffffff;
   --color-ring: #ea580c;
@@ -113,22 +208,39 @@
   --color-accent: #fff7ed;
   --color-accent-foreground: #c2410c;
   --hero-gradient: linear-gradient(135deg, #271206 0%, #9a3412 55%, #7c2d12 100%);
-  --zone-surface: #f6e7d8;
+  --zone-surface: rgba(246, 231, 216, 0.74);
+  --aurora-1: rgba(245, 158, 11, 0.22);
+  --aurora-2: rgba(249, 115, 22, 0.16);
+  --aurora-stroke: #d97706;
+  --aurora-stroke-2: #ea580c;
+  --spotlight-color: rgba(234, 88, 12, 0.12);
+  --glow-shadow: 0 0 28px -4px rgba(234, 88, 12, 0.45);
 }
 .dark[data-palette='amber'] {
-  --color-background: #140c07;
-  --color-primary: #fb923c;
-  --color-primary-foreground: #210e05;
-  --color-ring: #fb923c;
-  --color-secondary: #7c2d12;
+  --color-background: #120b05;
+  --color-primary: #fbbf24;
+  --color-primary-foreground: #211004;
+  --color-ring: #fbbf24;
+  --color-border: rgba(251, 191, 36, 0.25);
+  --color-card: rgba(30, 18, 10, 0.76);
+  --color-popover: #1c1109;
+  --color-secondary: rgba(124, 45, 18, 0.48);
   --color-secondary-foreground: #ffedd5;
-  --color-accent: #431407;
-  --color-accent-foreground: #fdba74;
+  --color-accent: rgba(67, 20, 7, 0.85);
+  --color-accent-foreground: #fde68a;
   --hero-gradient: linear-gradient(135deg, #1f0e06 0%, #7c2d12 55%, #713f12 100%);
-  --zone-surface: #1d120b;
+  --zone-surface: rgba(24, 15, 8, 0.72);
+  --aurora-1: rgba(251, 191, 36, 0.34);
+  --aurora-2: rgba(251, 146, 60, 0.24);
+  --aurora-stroke: #fbbf24;
+  --aurora-stroke-2: #fb923c;
+  --spotlight-color: rgba(251, 191, 36, 0.16);
+  --glow-shadow: 0 0 32px -4px rgba(251, 191, 36, 0.55);
 }
 
-/* Gói 5: Hồng Ruby Rực Rỡ */
+/* ========================================================================= */
+/* GÓI 6: HỒNG RUBY CỰC QUANG                                                */
+/* ========================================================================= */
 :root[data-palette='ruby'] {
   --color-background: #fdf2f6;
   --color-primary: #be123c;
@@ -139,45 +251,34 @@
   --color-accent: #fff1f2;
   --color-accent-foreground: #be123c;
   --hero-gradient: linear-gradient(135deg, #3b0718 0%, #9f1239 55%, #9a3412 100%);
-  --zone-surface: #fce7ef;
+  --zone-surface: rgba(252, 231, 239, 0.74);
+  --aurora-1: rgba(244, 63, 94, 0.22);
+  --aurora-2: rgba(236, 72, 153, 0.16);
+  --aurora-stroke: #e11d48;
+  --aurora-stroke-2: #db2777;
+  --spotlight-color: rgba(225, 29, 72, 0.12);
+  --glow-shadow: 0 0 28px -4px rgba(225, 29, 72, 0.45);
 }
 .dark[data-palette='ruby'] {
-  --color-background: #180811;
+  --color-background: #14060d;
   --color-primary: #fb7185;
   --color-primary-foreground: #2a0613;
   --color-ring: #fb7185;
-  --color-secondary: #881337;
+  --color-border: rgba(251, 113, 133, 0.25);
+  --color-card: rgba(34, 11, 22, 0.76);
+  --color-popover: #200a15;
+  --color-secondary: rgba(136, 19, 55, 0.48);
   --color-secondary-foreground: #ffe4e6;
-  --color-accent: #4c0519;
+  --color-accent: rgba(76, 5, 25, 0.85);
   --color-accent-foreground: #fda4af;
   --hero-gradient: linear-gradient(135deg, #2b0614 0%, #881337 55%, #7c2d12 100%);
-  --zone-surface: #220b18;
-}
-
-/* Gói 6: Cực Quang Neon */
-:root[data-palette='aurora'] {
-  --color-background: #ecfdf5;
-  --color-primary: #047857;
-  --color-primary-foreground: #ffffff;
-  --color-ring: #10b981;
-  --color-secondary: #d1fae5;
-  --color-secondary-foreground: #065f46;
-  --color-accent: #ecfdf5;
-  --color-accent-foreground: #047857;
-  --hero-gradient: linear-gradient(135deg, #022c22 0%, #047857 50%, #4c1d95 100%);
-  --zone-surface: #dcfce7;
-}
-.dark[data-palette='aurora'] {
-  --color-background: #041714;
-  --color-primary: #34d399;
-  --color-primary-foreground: #022c22;
-  --color-ring: #34d399;
-  --color-secondary: #065f46;
-  --color-secondary-foreground: #d1fae5;
-  --color-accent: #064e3b;
-  --color-accent-foreground: #6ee7b7;
-  --hero-gradient: linear-gradient(135deg, #02201a 0%, #065f46 50%, #4c1d95 100%);
-  --zone-surface: #07221c;
+  --zone-surface: rgba(26, 9, 18, 0.72);
+  --aurora-1: rgba(251, 113, 133, 0.36);
+  --aurora-2: rgba(244, 114, 182, 0.24);
+  --aurora-stroke: #fb7185;
+  --aurora-stroke-2: #f472b6;
+  --spotlight-color: rgba(251, 113, 133, 0.16);
+  --glow-shadow: 0 0 32px -4px rgba(251, 113, 133, 0.55);
 }
 
 :root {
@@ -194,42 +295,152 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   background-color: var(--color-background);
-  background-image:
-    radial-gradient(960px 440px at 8% -4%, rgba(15, 118, 110, 0.08), transparent 62%),
-    radial-gradient(760px 400px at 94% 2%, rgba(245, 158, 11, 0.07), transparent 58%);
+  color: var(--color-foreground);
 }
 
-.dark body {
-  background-color: #09111e;
+/* ========================================================================= */
+/* NEXUS GLASSMORPHISM, BORDER BEAM & AURORA MOTION UTILITIES                */
+/* ========================================================================= */
+.nexus-grid-veil {
   background-image:
-    radial-gradient(960px 480px at 10% -6%, rgba(45, 212, 191, 0.14), transparent 64%),
-    radial-gradient(760px 420px at 92% 0%, rgba(56, 189, 248, 0.1), transparent 60%);
+    radial-gradient(circle at 1px 1px, rgba(8, 145, 178, 0.14) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+.dark .nexus-grid-veil {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(34, 211, 238, 0.11) 1px, transparent 0);
+  background-size: 32px 32px;
+}
+
+.nexus-glass {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow:
+    0 4px 20px -4px rgba(9, 26, 34, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.dark .nexus-glass {
+  background: linear-gradient(160deg, rgba(13, 33, 44, 0.78) 0%, rgba(7, 19, 26, 0.72) 100%);
+  border: 1px solid var(--color-border);
+  box-shadow:
+    0 12px 40px -12px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(103, 232, 249, 0.14);
+}
+
+.nexus-featured-card {
+  box-shadow:
+    0 0 0 1px rgba(8, 145, 178, 0.35),
+    0 16px 48px -12px rgba(8, 145, 178, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .nexus-featured-card {
+  background: linear-gradient(180deg, rgba(11, 46, 58, 0.88) 0%, rgba(6, 22, 30, 0.88) 100%);
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.45),
+    0 0 42px -10px rgba(34, 211, 238, 0.45),
+    inset 0 1px 0 rgba(165, 243, 252, 0.25);
+}
+
+.nexus-border-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle, 0deg),
+    transparent 0%,
+    transparent 68%,
+    var(--aurora-stroke, #22d3ee) 82%,
+    var(--aurora-stroke-2, #2dd4bf) 92%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: nexusBeamSpin 5.5s linear infinite;
+}
+
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes nexusBeamSpin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.nexus-glow-btn {
+  box-shadow: var(--glow-shadow);
+}
+
+@keyframes auroraDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 18px, 0) scale(1.06);
+  }
+}
+
+.aurora-drift-slow {
+  animation: auroraDrift 16s ease-in-out infinite;
+}
+
+.aurora-drift-reverse {
+  animation: auroraDrift 20s ease-in-out infinite reverse;
+}
+
+@keyframes nexusPulseLine {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.nexus-beam-dash {
+  stroke-dasharray: 6 6;
+  animation: nexusPulseLine 1.8s linear infinite;
 }
 
 .app-glass {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
 }
 
 .dark .app-glass {
-  background: rgba(22, 32, 51, 0.94);
+  background: rgba(8, 21, 29, 0.82);
 }
 
 .app-surface {
   background: var(--color-card);
   border-color: var(--color-border);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
   box-shadow:
-    0 2px 8px rgba(15, 23, 42, 0.06),
-    0 12px 32px -12px rgba(15, 23, 42, 0.12);
+    0 2px 10px rgba(9, 26, 34, 0.06),
+    0 12px 32px -12px rgba(9, 26, 34, 0.12);
 }
 
 .dark .app-surface {
   background: var(--color-card);
   border-color: var(--color-border);
   box-shadow:
-    0 2px 10px rgba(0, 0, 0, 0.45),
-    0 14px 36px -12px rgba(0, 0, 0, 0.75);
+    0 4px 16px rgba(0, 0, 0, 0.45),
+    0 16px 40px -14px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(103, 232, 249, 0.1);
 }
 
 .studio-header {
@@ -242,15 +453,15 @@ body {
 
 .studio-grid-light {
   background-image:
-    linear-gradient(to right, rgba(15, 118, 110, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 118, 110, 0.065) 1px, transparent 1px);
+    linear-gradient(to right, rgba(8, 145, 178, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8, 145, 178, 0.07) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 .dark .studio-grid-light {
   background-image:
-    linear-gradient(to right, rgba(45, 212, 191, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(45, 212, 191, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(34, 211, 238, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
@@ -291,14 +502,14 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2.5px solid #14b8a6;
+  outline: 2.5px solid #22d3ee;
   outline-offset: 2px;
 }
 
 /* Custom slim scrollbars for desktop & panels */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(15, 118, 110, 0.28) transparent;
+  scrollbar-color: rgba(8, 145, 178, 0.3) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -311,16 +522,16 @@ textarea:focus-visible {
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: rgba(15, 118, 110, 0.26);
+  background-color: rgba(8, 145, 178, 0.28);
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(15, 118, 110, 0.5);
+  background-color: rgba(8, 145, 178, 0.52);
 }
 
 .dark *::-webkit-scrollbar-thumb {
-  background-color: rgba(45, 212, 191, 0.28);
+  background-color: rgba(34, 211, 238, 0.28);
 }
 
 .no-scrollbar::-webkit-scrollbar {
