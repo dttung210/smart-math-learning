@@ -350,6 +350,7 @@ export function AdminDashboard() {
               });
               setAdminEmail(loginRes.email);
               await loadDashboard();
+              window.dispatchEvent(new Event('sml-auth-changed'));
             } catch (err: any) {
               setAuthError(err.message || 'Đăng nhập thất bại.');
             }
@@ -371,6 +372,7 @@ export function AdminDashboard() {
     await apiRequest('/api/admin/logout', 'POST', {}).catch(() => {});
     setAdminEmail('');
     setData(null);
+    window.dispatchEvent(new Event('sml-auth-changed'));
   }
 
   function getDriveAccessToken(): Promise<string> {

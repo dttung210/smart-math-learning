@@ -1,5 +1,11 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v21.1 — Khóa Hiển Thị Các Tab Nâng Cao Khi Chưa Đăng Nhập — 2026-12-20
+- **Ẩn & Khóa Tab Trước Đăng Nhập (`App.tsx`, `HomeLanding.tsx`, `StudentPortal.tsx`, `AdminDashboard.tsx`, `worker/index.mjs`)**:
+  - Khi chưa đăng nhập, thanh điều hướng (Desktop & Mobile `grid-cols-3`) chỉ hiển thị và cho phép hoạt động 3 tab: **Trang chủ**, **Học sinh** (đăng nhập) và **Giáo viên**.
+  - Các tab **Trò chơi**, **MathVerse 3D** và **Diễn đàn** tự động ẩn và bị chặn truy cập trực tiếp qua URL (`/game`, `/mathverse`, `/forum`) cho đến khi Học sinh hoặc Giáo viên đăng nhập thành công (tự động mở khóa ngay lập tức đủ 6 tab mà không cần tải lại trang).
+  - Trên Trang chủ, link ngoài dẫn sang Vũ Trụ 3D MathVerse cũng được ẩn thay bằng nút **`Đăng nhập Học sinh để mở MathVerse 3D`** khi chưa đăng nhập.
+
 ## v21.0 — Tab MathVerse 3D: Trang Review Vũ Trụ Toán Học 3D & Thẻ Nổi Bật Trên Trang Chủ — 2026-12-20
 - **Trang Review Vũ Trụ Toán Học 3D (`web/src/components/MathVerseView.tsx`, `web/src/assets/mathverse-hero.jpg`)**:
   - Tạo trang công khai `/mathverse` (không yêu cầu đăng nhập) trình bày theo 4 tầng EdTech Studio:

@@ -300,12 +300,14 @@ interface HomeSummary {
 }
 
 export function HomeLanding({
+  isAuthenticated = false,
   onGoStudent,
   onGoAdmin,
   onGoGame,
   onGoForum,
   onGoMathVerse,
 }: {
+  isAuthenticated?: boolean;
   onGoStudent: () => void;
   onGoAdmin: () => void;
   onGoGame?: () => void;
@@ -1143,22 +1145,34 @@ export function HomeLanding({
               Bước vào Bảo tàng Ngôi sao 3D sống động, điều khiển nhân vật đi dạo tự do khám phá <strong>Phòng A (35 Kỳ Quan 3D)</strong> và <strong>Phòng B (5 Sa Bàn Tương Tác)</strong> ngay trên trình duyệt — hoàn toàn miễn phí!
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                href="https://dttung210.github.io/tungmathverse/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-2xl bg-cyan-600 px-5 text-sm font-extrabold text-white shadow transition hover:bg-cyan-500"
-              >
-                🚀 Mở Vũ Trụ 3D ngay <ExternalLink className="h-4 w-4" />
-              </a>
-              {onGoMathVerse && (
+              {isAuthenticated ? (
+                <>
+                  <a
+                    href="https://dttung210.github.io/tungmathverse/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 items-center gap-2 rounded-2xl bg-cyan-600 px-5 text-sm font-extrabold text-white shadow transition hover:bg-cyan-500"
+                  >
+                    🚀 Mở Vũ Trụ 3D ngay <ExternalLink className="h-4 w-4" />
+                  </a>
+                  {onGoMathVerse && (
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="h-11 rounded-2xl border-2 border-cyan-500/60 px-5 text-xs font-extrabold"
+                      onClick={onGoMathVerse}
+                    >
+                      Xem bài Review chi tiết <ArrowRight className="ml-1.5 h-4 w-4" />
+                    </Button>
+                  )}
+                </>
+              ) : (
                 <Button
                   size="lg"
-                  variant="outline"
-                  className="h-11 rounded-2xl border-2 border-cyan-500/60 px-5 text-xs font-extrabold"
-                  onClick={onGoMathVerse}
+                  className="h-11 rounded-2xl bg-cyan-600 px-5 text-sm font-extrabold text-white shadow transition hover:bg-cyan-500"
+                  onClick={onGoStudent}
                 >
-                  Xem bài Review chi tiết <ArrowRight className="ml-1.5 h-4 w-4" />
+                  🔒 Đăng nhập Học sinh để mở MathVerse 3D <ArrowRight className="ml-1.5 h-4 w-4" />
                 </Button>
               )}
             </div>

@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-20
 
+- [x] **v21.1 (Khóa hiển thị các tab Trò chơi / MathVerse / Diễn đàn khi chưa đăng nhập)**:
+  - Cập nhật `/api/home/summary` hỗ trợ cả phiên Học sinh & Giáo viên; cập nhật `App.tsx`, `HomeLanding.tsx`, `StudentPortal.tsx`, `AdminDashboard.tsx` ẩn tab `Trò chơi`, `MathVerse`, `Diễn đàn` và chặn URL trực tiếp khi chưa đăng nhập, tự động mở khóa đủ 6 tab ngay sau khi đăng nhập.
+  - Bổ sung kiểm chứng 3 tab trước đăng nhập / 6 tab sau đăng nhập vào `tests/e2e-cloudflare-fullstack.mjs` — `npm run check` & E2E đạt **PASS**.
+
 - [x] **v21.0 (Tab MathVerse 3D — Trang Review Vũ Trụ Toán Học 3D & Thẻ Giới Thiệu Trang Chủ)**:
   - Lưu ảnh MathVerse 3D vào `web/src/assets/mathverse-hero.jpg` và tạo trang review 4 tầng `web/src/components/MathVerseView.tsx` (Hero Showcase 16:9, Bento 2×2 Review Phòng A 35 Kỳ Quan / Phòng B 5 Sa Bàn & 63 Bài học / Điều khiển PC & Mobile, Hướng dẫn 3 bước, CTA mở `https://dttung210.github.io/tungmathverse/` sang tab mới).
   - Tích hợp route `/mathverse` & nút `MathVerse` vào `web/src/App.tsx` (Top Studio Bar + Mobile Bottom Bar `grid-cols-6`) và thêm thẻ giới thiệu nổi bật vào `web/src/components/HomeLanding.tsx`.

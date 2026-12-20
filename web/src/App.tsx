@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpen, Box, Download, Gamepad2, Home, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Box, Download, Gamepad2, Home, Lock, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { cn } from '@/lib/utils';
@@ -109,6 +109,37 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const checkAuth = () => {
+      fetch('/api/home/summary', { credentials: 'include' })
+        .then((r) => r.json())
+        .then((d) => {
+          if (!active) return;
+          setIsAuthenticated(Boolean(d?.ok && d?.authenticated));
+          setAuthChecked(true);
+        })
+        .catch(() => {
+          if (!active) return;
+          setIsAuthenticated(false);
+          setAuthChecked(true);
+        });
+    };
+    checkAuth();
+    window.addEventListener('sml-auth-changed', checkAuth);
+    return () => {
+      active = false;
+      window.removeEventListener('sml-auth-changed', checkAuth);
+    };
+  }, []);
+
+  const isProtectedView = (v: AppView) => v === 'game' || v === 'mathverse' || v === 'forum';
+  const visibleNavItems = isAuthenticated
+    ? NAV_ITEMS
+    : NAV_ITEMS.filter((item) => item.id === 'home' || item.id === 'student' || item.id === 'admin');
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -196,17 +227,18 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
   }
 
   function navigate(next: AppView) {
-    setView(next);
+    const target: AppView = !isAuthenticated && isProtectedView(next) ? 'student' : next;
+    setView(target);
     const path =
-      next === 'admin'
+      target === 'admin'
         ? '/admin'
-        : next === 'forum'
+        : target === 'forum'
           ? '/forum'
-          : next === 'mathverse'
+          : target === 'mathverse'
             ? '/mathverse'
-            : next === 'game'
+            : target === 'game'
               ? '/game'
-              : next === 'student'
+              : target === 'student'
                 ? '/student'
                 : '/';
     if (window.location.pathname !== path) {
@@ -252,9 +284,12 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
           {/* Adaptive Navigation: Desktop Centered Pill Rail <-> Mobile Floating Bottom Dock */}
           <nav
             aria-label="Điều hướng chính"
-            className="app-glass pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 grid grid-cols-6 rounded-2xl border-2 border-slate-300 p-1 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.32)] dark:border-slate-500 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-slate-300 md:bg-slate-200/80 md:p-1 md:shadow-none dark:md:border-slate-600 dark:md:bg-[#0F172A]"
+            className={cn(
+              'app-glass pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 grid rounded-2xl border-2 border-slate-300 p-1 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.32)] dark:border-slate-500 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-slate-300 md:bg-slate-200/80 md:p-1 md:shadow-none dark:md:border-slate-600 dark:md:bg-[#0F172A]',
+              isAuthenticated ? 'grid-cols-6' : 'grid-cols-3'
+            )}
           >
-            {NAV_ITEMS.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = view === item.id;
               const activeBg =
@@ -371,6 +406,7 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-28 pt-5 sm:px-6 sm:pt-6 md:pb-12">
         {view === 'home' && (
           <HomeLanding
+            isAuthenticated={isAuthenticated}
             onGoStudent={() => navigate('student')}
             onGoAdmin={() => navigate('admin')}
             onGoGame={() => navigate('game')}
@@ -378,7 +414,37 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
             onGoMathVerse={() => navigate('mathverse')}
           />
         )}
-        {view === 'mathverse' && (
+        {isProtectedView(view) && !authChecked && <PageSkeleton />}
+        {isProtectedView(view) && authChecked && !isAuthenticated && (
+          <section className="mx-auto max-w-xl rounded-[2rem] border-2 border-border bg-card p-6 text-center shadow-lg sm:p-10">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+              <Lock className="h-7 w-7" />
+            </div>
+            <h1 className="mt-4 text-xl font-extrabold text-foreground sm:text-2xl">
+              Khu vực dành riêng cho thành viên lớp học
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Em vui lòng đăng nhập bằng <strong>Mã Học sinh</strong> do Thầy Tùng cấp để mở khóa đầy đủ <strong>Kho Trò chơi</strong>, <strong>Vũ Trụ 3D MathVerse</strong> và <strong>Diễn đàn Hỏi bài</strong>.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('student')}
+                className="inline-flex h-11 items-center gap-2 rounded-2xl bg-primary px-6 text-sm font-extrabold text-primary-foreground shadow transition hover:brightness-110"
+              >
+                Đăng nhập Học sinh ngay <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('admin')}
+                className="inline-flex h-11 items-center gap-2 rounded-2xl border border-border bg-muted px-5 text-xs font-bold text-foreground transition hover:bg-muted/80"
+              >
+                <Settings className="h-4 w-4" /> Khu vực Giáo viên
+              </button>
+            </div>
+          </section>
+        )}
+        {view === 'mathverse' && isAuthenticated && (
           <Suspense fallback={<PageSkeleton />}>
             <MathVerseView onGoGame={() => navigate('game')} onGoStudent={() => navigate('student')} />
           </Suspense>
@@ -388,12 +454,12 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
             <StudentPortal />
           </Suspense>
         )}
-        {view === 'forum' && (
+        {view === 'forum' && isAuthenticated && (
           <Suspense fallback={<PageSkeleton />}>
             <ForumView onGoStudent={() => navigate('student')} onGoAdmin={() => navigate('admin')} />
           </Suspense>
         )}
-        {view === 'game' && (
+        {view === 'game' && isAuthenticated && (
           <Suspense fallback={<PageSkeleton />}>
             <GameView onGoStudent={() => navigate('student')} />
           </Suspense>

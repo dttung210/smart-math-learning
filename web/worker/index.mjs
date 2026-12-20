@@ -421,7 +421,11 @@ app.get('/api/announcements/active', async (c) => {
 app.get('/api/home/summary', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) {
-    return jsonRes(c, { ok: true, authenticated: false });
+    const adminAuth = await requireAdminSession(c);
+    if (!adminAuth.errorRes) {
+      return jsonRes(c, { ok: true, authenticated: true, role: 'admin' });
+    }
+    return jsonRes(c, { ok: true, authenticated: false, role: null });
   }
   const db = c.env.DB;
   const wallet = await db
@@ -441,6 +445,7 @@ app.get('/api/home/summary', async (c) => {
   return jsonRes(c, {
     ok: true,
     authenticated: true,
+    role: 'student',
     student: {
       fullName: auth.user.full_name || auth.user.username || 'Học sinh',
       gradeLevel: auth.user.grade_level || 9,

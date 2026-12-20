@@ -413,6 +413,7 @@ export function StudentPortal() {
       setSecret('');
       setShowPassword(false);
       await loadStudentCatalog();
+      window.dispatchEvent(new Event('sml-auth-changed'));
     } catch (err: any) {
       setSecret('');
       setLoginError(err.message || 'Đăng nhập thất bại.');
@@ -437,6 +438,7 @@ export function StudentPortal() {
   async function handleLogout() {
     await apiRequest('/api/student/logout', 'POST', {}).catch(() => {});
     setStudent(null);
+    window.dispatchEvent(new Event('sml-auth-changed'));
     setRows([]);
     setEnrolledCourses([]);
     setStudentView('library');
