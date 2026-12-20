@@ -2,6 +2,9 @@
 
 Cập nhật lần cuối: 2026-12-20
 
+- [x] **v19.1 (Rà soát 100% đáp án 2.496 câu & Dọn sạch 78 lỗi phương án)**:
+  - Xác nhận 0 câu sai đáp án, 0 câu thiếu ảnh; áp dụng `0028_game_questions_v20_clean_opts.sql` (78 queries) lên D1 `--local` & `--remote`, xác minh `remaining_raw_latex = 0` và `GQ_K8_VII_06` có `opt_d = '-2'`.
+
 - [x] **Big Update v19.0 (Đồng hồ 3 Phút, Điều phối 3 Cấp độ, Khóa Đúng Khối Lớp, +391 Câu Hỏi & 6 Gói Màu Tương Phản)**:
   - Bổ sung +391 câu `medium`/`hard` Toán 6–9 (`0027_game_questions_v19_tiered_bank.sql`, tổng **2.496 câu sạch**, cân bằng ~25% A/B/C/D) lên D1 `--local` & `--remote`.
   - Cập nhật `worker/index.mjs`: `selectTieredQuestions` (3 cấp độ), `avoidConsecutiveSameCorrectOpt`, `getStudentAllowedGameGrades` (khóa chặt đúng khối lớp học sinh), tăng số câu mỗi màn.

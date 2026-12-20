@@ -1,5 +1,9 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v19.1 — Rà Soát 100% Đáp Án 2.496 Câu Hỏi & Dọn Sạch 78 Lỗi Phương Án — 2026-12-20
+- **Kiểm định toàn bộ 2.496 câu hỏi `published`** trên D1 Production: xác nhận **0 câu sai đáp án**, **0 câu thiếu hình vẽ**.
+- **Áp dụng migration `0028_game_questions_v20_clean_opts.sql`** lên D1 `--local` & `--remote`: sửa câu trùng giá trị phương án `GQ_K8_VII_06` (`-0 → -2`) và dọn sạch 77 câu sót đuôi `\item[]` / `\end{itemize}\vspace{2pt}` trong `opt_a..d`.
+
 ## v19.0 — Big Update: Đồng Hồ 3 Phút Toàn Diện, Điều Phối 3 Cấp Độ, Khóa Đúng Khối Lớp, +391 Câu Hỏi & 6 Gói Màu Sắc Tương Phản — 2026-12-20
 - **Bổ sung +391 câu hỏi Toán 6–9 & Cân bằng A/B/C/D (`0027_game_questions_v19_tiered_bank.sql`, `generate-v19-tiered-questions.mjs`)**:
   - Bổ sung 391 câu `medium` & `hard` kiểm chứng đáp số 100% phủ khắp 39 chương KNTT Toán 6–9 (tổng **2.496 câu sạch**).
