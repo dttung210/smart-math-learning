@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-20
 
+- [x] **Big Update v20.0 (Kho Game: Ải 1 Ghép Cặp 8 Thẻ 2 Đợt 5 Phút, Hướng Dẫn Kiếm Sao, Điểm Danh 7 Ngày & Đề Thi Thử 15 Phút)**:
+  - Áp dụng migration `0029_game_v20_checkin.sql` (`checkin_streak`, `last_checkin_date`) lên D1 `--local` & `--remote`.
+  - Nâng cấp Ải 1 lên 8 cặp thẻ (2 đợt × 4 cặp) + 8 Đúng/Sai trong 5 phút (`300s`), đồng bộ Sao Ải 4, thêm `POST /api/game/checkin` và `mode = 'mock_exam'` (`15 câu / 15 phút`).
+  - Thêm nút `?` Hướng dẫn Kiếm Sao trên HUD, bảng Sao trong `GameGuideModal`, thanh Điểm Danh 7 Ngày và thẻ Đề Thi Thử 15 Phút trong `GameView.tsx`.
+  - Kiểm thử `npm run check` (`5/5` unit tests + `tsc` + `vite build`) và `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`).
+
 - [x] **v19.1 (Rà soát 100% đáp án 2.496 câu & Dọn sạch 78 lỗi phương án)**:
   - Xác nhận 0 câu sai đáp án, 0 câu thiếu ảnh; áp dụng `0028_game_questions_v20_clean_opts.sql` (78 queries) lên D1 `--local` & `--remote`, xác minh `remaining_raw_latex = 0` và `GQ_K8_VII_06` có `opt_d = '-2'`.
 

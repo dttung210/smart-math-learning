@@ -51,9 +51,9 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2">
               <div className="rounded-xl border border-teal-300 bg-white p-3 dark:border-teal-500/50 dark:bg-[#0F172A]">
-                <div className="text-xs font-extrabold text-teal-700 dark:text-teal-300">Ải 1 • Khai Phá Lý Thuyết — 3 Phút (Mở sẵn)</div>
+                <div className="text-xs font-extrabold text-teal-700 dark:text-teal-300">Ải 1 • Khai Phá Lý Thuyết — 5 Phút (Mở sẵn)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Ghép 4 cặp công thức lý thuyết + <strong>8 câu Đúng/Sai</strong> trong 3 phút → Thưởng <strong>+30 XP, +10 💎</strong> &amp; mở <strong>Ải 2</strong>.
+                  Ghép <strong>8 cặp thẻ lý thuyết (chia 2 đợt, mỗi đợt 4 cặp)</strong> + <strong>8 câu Đúng/Sai</strong> trong 5 phút → Thưởng <strong>+30 XP, +10 💎</strong> &amp; mở <strong>Ải 2</strong>.
                 </p>
               </div>
               <div className="rounded-xl border border-amber-300 bg-white p-3 dark:border-amber-500/50 dark:bg-[#0F172A]">
@@ -73,6 +73,30 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                   <strong>12 câu</strong> tổng hợp 3 dạng trong 3 phút → Hạ Boss nhận <strong>+100 XP, +40 💎 &amp; 🏅 Huy Chương Chương</strong>!
                 </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Cách Kiếm Sao (⭐) & Quy Đổi Điểm */}
+          <div className="rounded-2xl border-2 border-yellow-400/90 bg-yellow-50 p-4 dark:border-yellow-500/60 dark:bg-yellow-950/30">
+            <div className="mb-2 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-900 dark:text-yellow-300">
+              ⭐ Làm Sao Để Kiếm Sao (TỔNG SAO)?
+            </div>
+            <p className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200">
+              Học sinh nhận tối đa <strong>3 Sao (⭐⭐⭐)</strong> cho mỗi Chương khi hoàn thành <strong>Đấu trường Chặng Lần 1</strong> hoặc <strong>Hạ gục Boss Ải 4</strong> của chương đó:
+            </p>
+            <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+              <div className="rounded-xl border border-amber-300 bg-white p-2.5 text-xs dark:border-amber-600/50 dark:bg-[#0F172A]">
+                <div className="font-extrabold text-amber-600">⭐ 1 Sao</div>
+                <p className="mt-0.5 text-slate-600 dark:text-slate-300">Đạt từ <strong>50% – 79%</strong> số câu đúng.</p>
+              </div>
+              <div className="rounded-xl border border-amber-400 bg-white p-2.5 text-xs dark:border-amber-500/60 dark:bg-[#0F172A]">
+                <div className="font-extrabold text-amber-600">⭐⭐ 2 Sao</div>
+                <p className="mt-0.5 text-slate-600 dark:text-slate-300">Đạt từ <strong>80% – 99%</strong> số câu đúng.</p>
+              </div>
+              <div className="rounded-xl border border-yellow-500 bg-white p-2.5 text-xs dark:border-yellow-400/70 dark:bg-[#0F172A]">
+                <div className="font-extrabold text-amber-600">⭐⭐⭐ 3 Sao (Hoàn hảo)</div>
+                <p className="mt-0.5 text-slate-600 dark:text-slate-300">Đạt <strong>100%</strong> hoặc hạ Boss Ải 4 còn nguyên 3 Tim!</p>
               </div>
             </div>
           </div>

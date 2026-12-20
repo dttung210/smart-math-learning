@@ -457,6 +457,9 @@ export interface GameWallet {
   last_play_date?: string;
   daily_claimed_today?: string[];
   unlocked_badges?: string[];
+  checkin_streak?: number;
+  last_checkin_date?: string;
+  checked_in_today?: boolean;
 }
 
 export const GAME_BADGES = [

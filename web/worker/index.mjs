@@ -2674,7 +2674,7 @@ app.get('/api/game/hub', async (c) => {
       );
 
   const [walletRow, stagesRes, myAttemptsRes, lbRes, campRes, redRes, allRedemptionsRes] = await db.batch([
-    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json, vip_title, unlocked_titles, active_pet, unlocked_pets, active_banner, unlocked_banners, chapter_medals FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
+    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json, vip_title, unlocked_titles, active_pet, unlocked_pets, active_banner, unlocked_banners, chapter_medals, checkin_streak, last_checkin_date FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
     db.prepare(
       `SELECT grade, chapter_id, chapter_title,
               COUNT(*) AS total_questions,
@@ -2792,6 +2792,9 @@ app.get('/api/game/hub', async (c) => {
       last_play_date: String(w.last_play_date || ''),
       daily_claimed_today: dailyClaimedToday,
       unlocked_badges: Array.isArray(badges) ? badges : [],
+      checkin_streak: Number(w.checkin_streak || 0),
+      last_checkin_date: String(w.last_checkin_date || ''),
+      checked_in_today: String(w.last_checkin_date || '') === todayYmd,
     },
     grades,
     stages,
@@ -2828,8 +2831,8 @@ app.get('/api/game/round', async (c) => {
   const chapterId = String(c.req.query('chapterId') || '').trim();
   const mode = String(c.req.query('mode') || 'arena').trim();
   const gradeParam = Number(c.req.query('grade') || 0);
-  const maxDefault = mode === 'blitz' || mode === 'tower' ? 25 : 12;
-  const count = Math.min(25, Math.max(5, Number(c.req.query('count')) || (mode === 'blitz' || mode === 'tower' ? 25 : 12)));
+  const maxDefault = mode === 'blitz' || mode === 'tower' ? 25 : mode === 'mock_exam' ? 15 : 12;
+  const count = Math.min(25, Math.max(5, Number(c.req.query('count')) || (mode === 'blitz' || mode === 'tower' ? 25 : mode === 'mock_exam' ? 15 : 12)));
 
   if (!chapterId && mode !== 'mistakes' && !(gradeParam >= 6 && gradeParam <= 10)) {
     return jsonRes(c, { ok: false, error: 'Thiếu mã Chương.' }, 400);
@@ -2942,7 +2945,7 @@ app.get('/api/game/round', async (c) => {
   );
   return jsonRes(c, {
     ok: true,
-    timeLimitSec: 180,
+    timeLimitSec: mode === 'mock_exam' ? 900 : 180,
     questions: finalQuestions,
     existingAttempt: attemptRes || null,
   });
@@ -3205,19 +3208,21 @@ app.post('/api/game/submit', async (c) => {
     )
     .run();
 
-  // 1st Arena attempt awards leaderboard rank & high XP; Practice/Replay awards +10 XP (+5 diamonds up to 5x/day) when passing >= 50%!
+  // 1st Arena attempt awards leaderboard rank & high XP; Practice/Replay awards +10 XP (+5 diamonds up to 5x/day); Mock Exam awards +30 XP (+15 diamonds) when passing >= 50%!
   if (!isOfficialArena) {
-    const practiceXpEarned = correctCount >= Math.max(1, Math.ceil(totalCount / 2)) ? 10 : 0;
+    const passedHalf = correctCount >= Math.max(1, Math.ceil(totalCount / 2));
+    const practiceXpEarned = passedHalf ? (mode === 'mock_exam' ? 30 : 10) : 0;
+    const targetFarmDia = mode === 'mock_exam' ? 15 : 5;
     let farmDia = 0;
     if (practiceXpEarned > 0) {
       const todayYmd = getVietnamYmd(0);
       const fw = await db.prepare('SELECT daily_farm_date, daily_farm_count FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
       const farmCount = fw?.daily_farm_date === todayYmd ? Number(fw?.daily_farm_count || 0) : 0;
       if (farmCount < 5) {
-        farmDia = 5;
+        farmDia = targetFarmDia;
         await db
-          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, diamonds = diamonds + 5, daily_farm_date = ?, daily_farm_count = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
-          .bind(practiceXpEarned, todayYmd, farmCount + 1, auth.user.id)
+          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, diamonds = diamonds + ?, daily_farm_date = ?, daily_farm_count = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .bind(practiceXpEarned, farmDia, todayYmd, farmCount + 1, auth.user.id)
           .run();
       } else {
         await db
@@ -3290,6 +3295,41 @@ app.post('/api/game/submit', async (c) => {
       created_at: new Date().toISOString(),
     },
     graded,
+  });
+});
+
+app.post('/api/game/checkin', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const todayYmd = getVietnamYmd(0);
+  const yesterdayYmd = getVietnamYmd(-1);
+  await db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(auth.user.id).run();
+  const w = await db
+    .prepare('SELECT total_xp, diamonds, checkin_streak, last_checkin_date FROM game_student_wallet WHERE user_id = ?')
+    .bind(auth.user.id)
+    .first();
+  if (String(w?.last_checkin_date || '') === todayYmd) {
+    return jsonRes(c, { ok: false, error: 'Hôm nay em đã điểm danh nhận Rương rồi! Hẹn gặp em ngày mai nhé.' }, 400);
+  }
+  const prevStreak = Number(w?.checkin_streak || 0);
+  const nextDay = String(w?.last_checkin_date || '') === yesterdayYmd ? (prevStreak >= 7 ? 1 : prevStreak + 1) : 1;
+  const CHECKIN_DIAMONDS = [5, 10, 15, 20, 25, 30, 60];
+  const rewardDia = CHECKIN_DIAMONDS[nextDay - 1] || 5;
+  const rewardXp = nextDay === 7 ? 50 : 0;
+  await db
+    .prepare('UPDATE game_student_wallet SET diamonds = diamonds + ?, total_xp = total_xp + ?, checkin_streak = ?, last_checkin_date = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+    .bind(rewardDia, rewardXp, nextDay, todayYmd, auth.user.id)
+    .run();
+  return jsonRes(c, {
+    ok: true,
+    day: nextDay,
+    diamondsEarned: rewardDia,
+    xpEarned: rewardXp,
+    diamonds: Number(w?.diamonds || 0) + rewardDia,
+    total_xp: Number(w?.total_xp || 0) + rewardXp,
+    checkin_streak: nextDay,
+    checked_in_today: true,
   });
 });
 
@@ -3417,31 +3457,35 @@ app.get('/api/game/campaign/stage', async (c) => {
   }
   const chapterTitle = String(rawQs[0].chapter_title || '');
 
-  // STAGE 1: Khai Phá Lý Thuyết (4 Flashcard Pairs + 8 True/False, 3 phút)
+  // STAGE 1: Khai Phá Lý Thuyết (8 Flashcard Pairs in 2 waves + 8 True/False, 5 phút = 300s)
   if (stageNum === 1) {
     const allQs = selectTieredQuestions(rawQs, tier, Math.min(8, rawQs.length));
     let pairs = [];
     const fcRes = await db
-      .prepare('SELECT id, card_a, card_b FROM chapter_flashcards WHERE chapter_id = ? ORDER BY sort_order ASC LIMIT 12')
+      .prepare('SELECT id, card_a, card_b FROM chapter_flashcards WHERE chapter_id = ? ORDER BY sort_order ASC LIMIT 16')
       .bind(chapterId)
       .all();
     const fcRows = shuffleArray(fcRes.results || []);
-    if (fcRows.length >= 4) {
-      pairs = fcRows.slice(0, 4).map((r) => ({ id: r.id, card_a: r.card_a, card_b: r.card_b }));
-    } else {
+    pairs = fcRows.slice(0, 8).map((r) => ({ id: r.id, card_a: r.card_a, card_b: r.card_b }));
+    if (pairs.length < 8) {
       const theoryPool = rawQs.filter((q) => q.question_type === 'theory');
-      const source = theoryPool.length >= 4 ? theoryPool : allQs;
-      pairs = source.slice(0, Math.min(4, source.length)).map((q) => {
+      const fallbackPool = [...theoryPool, ...rawQs];
+      const usedA = new Set(pairs.map((p) => String(p.card_a || '').trim().toLowerCase()));
+      for (const q of fallbackPool) {
+        if (pairs.length >= 8) break;
+        const keyA = String(q.stem || '').trim().toLowerCase();
+        if (usedA.has(keyA)) continue;
+        usedA.add(keyA);
         const optMap = { A: q.opt_a, B: q.opt_b, C: q.opt_c, D: q.opt_d };
-        return { id: `PAIR_${q.id}`, card_a: q.stem, card_b: optMap[q.correct_opt] || q.opt_a };
-      });
+        pairs.push({ id: `PAIR_${q.id}`, card_a: q.stem, card_b: optMap[q.correct_opt] || q.opt_a });
+      }
     }
     const tfPool = allQs.map((q, idx) => makeTfFromQuestion(q, idx % 2 === 0));
     return jsonRes(c, {
       ok: true,
       stageNum: 1,
       tier,
-      timeLimitSec: 180,
+      timeLimitSec: 300,
       grade: gradeNum,
       chapterId,
       chapterTitle,
@@ -3695,15 +3739,15 @@ app.post('/api/game/campaign/complete', async (c) => {
     );
   }
 
-  // If Stage 4 Boss completed for the 1st time, also insert into game_stage_attempts for official Leaderboard sync
+  // If Stage 4 Boss completed, sync/upgrade Stars into game_stage_attempts for official Leaderboard & HUD Total Stars
   if (passed && stageNum === 4) {
+    const score = Math.round((correctCount / totalCount) * 100);
+    const stars = score >= 90 || heartsLeft >= 3 ? 3 : score >= 70 ? 2 : 1;
     const existingAtt = await db
-      .prepare('SELECT id FROM game_stage_attempts WHERE user_id = ? AND chapter_id = ?')
+      .prepare('SELECT id, stars FROM game_stage_attempts WHERE user_id = ? AND chapter_id = ?')
       .bind(auth.user.id, chapterId)
       .first();
     if (!existingAtt) {
-      const score = Math.round((correctCount / totalCount) * 100);
-      const stars = score >= 90 ? 3 : score >= 70 ? 2 : 1;
       const ordRow = await db
         .prepare('SELECT COALESCE(MAX(join_order), 0) AS mx FROM game_stage_attempts WHERE chapter_id = ?')
         .bind(chapterId)
@@ -3713,6 +3757,12 @@ app.post('/api/game/campaign/complete', async (c) => {
         db
           .prepare('INSERT INTO game_stage_attempts (id, user_id, grade, chapter_id, score, stars, correct_count, total_count, time_ms, xp_earned, diamonds_earned, join_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .bind(makeId('GMA'), auth.user.id, grade, chapterId, score, stars, correctCount, totalCount, timeMs, xpEarned, diamondsEarned, joinOrder)
+      );
+    } else if (stars > Number(existingAtt.stars || 0)) {
+      stmts.push(
+        db
+          .prepare('UPDATE game_stage_attempts SET stars = ? WHERE id = ?')
+          .bind(stars, existingAtt.id)
       );
     }
   }

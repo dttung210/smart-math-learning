@@ -90,7 +90,7 @@ interface GameCampaignPlayerProps {
 }
 
 const STAGE_TITLES: Record<number, { title: string; badge: string; tone: string }> = {
-  1: { title: 'Ải 1 • Khai Phá Lý Thuyết (3 Phút)', badge: '4 cặp thẻ + 8 Đúng/Sai', tone: 'bg-teal-600' },
+  1: { title: 'Ải 1 • Khai Phá Lý Thuyết (5 Phút)', badge: '8 cặp thẻ (2 đợt) + 8 Đúng/Sai', tone: 'bg-teal-600' },
   2: { title: 'Ải 2 • Đường Đua Tia Chớp (3 Phút)', badge: '18 câu trộn • Combo +5s', tone: 'bg-amber-600' },
   3: { title: 'Ải 3 • Tháp Thử Thách 3 Tim (3 Phút)', badge: '10 Tầng tăng độ khó', tone: 'bg-sky-600' },
   4: { title: 'Ải 4 • Đại Chiến Boss Chương (3 Phút)', badge: '12 câu Sân khấu 2D Boss', tone: 'bg-rose-600' },
@@ -113,18 +113,26 @@ export function GameCampaignPlayer({
   // Stage 1 Matching Phase State
   const pairs = payload.pairs || [];
   const [phase, setPhase] = useState<'match' | 'quiz'>(stageNum === 1 && pairs.length > 0 ? 'match' : 'quiz');
+  const [matchWave, setMatchWave] = useState(0);
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matchedPairIds, setMatchedPairIds] = useState<string[]>([]);
   const [wrongMatchFlash, setWrongMatchFlash] = useState(false);
 
+  const waveSize = 4;
+  const totalWaves = Math.max(1, Math.ceil(pairs.length / waveSize));
+  const wavePairs = useMemo(
+    () => pairs.slice(matchWave * waveSize, (matchWave + 1) * waveSize),
+    [pairs, matchWave]
+  );
+
   const shuffledRight = useMemo(() => {
-    const arr = pairs.map((p) => ({ id: p.id, text: p.card_b }));
+    const arr = wavePairs.map((p) => ({ id: p.id, text: p.card_b }));
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
-  }, [payload.chapterId, payload.stageNum]);
+  }, [payload.chapterId, payload.stageNum, matchWave, wavePairs.length]);
 
   // Quiz & Combat State
   const items = payload.items || [];
@@ -153,6 +161,7 @@ export function GameCampaignPlayer({
   // Reset cleanly when payload changes (advancing to next stage!)
   useEffect(() => {
     setPhase(payload.stageNum === 1 && (payload.pairs || []).length > 0 ? 'match' : 'quiz');
+    setMatchWave(0);
     setSelectedLeft(null);
     setMatchedPairIds([]);
     setIdx(0);
@@ -241,6 +250,8 @@ export function GameCampaignPlayer({
       window.setTimeout(() => setBattleFx('idle'), 720);
       if (nextMatched.length >= pairs.length) {
         window.setTimeout(() => setPhase('quiz'), 750);
+      } else if (wavePairs.every((wp) => nextMatched.includes(wp.id))) {
+        window.setTimeout(() => setMatchWave((w) => w + 1), 650);
       }
     } else {
       setWrongMatchFlash(true);
@@ -561,7 +572,7 @@ export function GameCampaignPlayer({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="rounded-full bg-teal-600 px-3 py-0.5 text-[11px] font-extrabold text-white">
-                      Phần 1/2 • Ghép Cặp Lý Thuyết ({matchedPairIds.length}/{pairs.length})
+                      Phần 1/2 • Ghép Cặp Lý Thuyết — Đợt {matchWave + 1}/{totalWaves} ({matchedPairIds.length}/{pairs.length} cặp)
                     </span>
                     <h3 className="mt-1.5 text-base font-extrabold text-slate-950 dark:text-white">
                       Chạm 1 ô bên Trái rồi chạm ô tương ứng bên Phải để xe vượt rào chắn!
@@ -581,7 +592,7 @@ export function GameCampaignPlayer({
 
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="space-y-2.5">
-                    {pairs.map((p) => {
+                    {wavePairs.map((p) => {
                       const done = matchedPairIds.includes(p.id);
                       const sel = selectedLeft === p.id;
                       return (

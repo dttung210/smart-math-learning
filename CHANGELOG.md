@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v20.0 — Big Update Kho Game: Ải 1 Ghép Cặp 8 Thẻ (2 Đợt • 5 Phút), Hướng Dẫn Kiếm Sao, Điểm Danh 7 Ngày & Đề Thi Thử 15 Phút — 2026-12-20
+- **Nâng cấp Ải 1 — Ghép Cặp Lý Thuyết (`worker/index.mjs`, `GameCampaignPlayer.tsx`)**:
+  - Tăng từ `4` → **`8 cặp thẻ`** (tự động chia thành **2 đợt, mỗi đợt 4 cặp** để giữ màn hình thoáng & dễ chạm trên điện thoại) + `8 câu Đúng/Sai`, nâng thời gian lên **`5 phút (300s)`**.
+- **Hệ thống Sao (`⭐`) & Hướng dẫn Kiếm Sao (`GameView.tsx`, `GameGuideModal.tsx`, `worker/index.mjs`)**:
+  - Bổ sung bảng **Hướng dẫn Cách Kiếm Sao (`1⭐ / 2⭐ / 3⭐`)** trong `Sổ Tay Hướng Dẫn` và nút `?` mở nhanh ngay trên ô **`TỔNG SAO`** của HUD.
+  - Tự động đồng bộ & nâng mức Sao (`1–3⭐`) khi học sinh hạ Boss Ải 4 thành công.
+- **2 Chế độ mới trong Kho Game (`0029_game_v20_checkin.sql`, `worker/index.mjs`, `GameView.tsx`, `api.ts`)**:
+  - **Rương Kho Báu Điểm Danh 7 Ngày (`POST /api/game/checkin`)**: Điểm danh 1 chạm nhận thưởng tăng dần (`+5 → +10 → +15 → +20 → +25 → +30 💎`, Ngày 7 mở Rương Vàng **`+60 💎 & +50 XP`**).
+  - **Đề Thi Thử 15 Phút Toàn Khối (`mode = 'mock_exam'`)**: 15 câu hỏi trộn từ Dễ → Khó trên toàn bộ các chương đúng khối lớp học sinh, đồng hồ `15:00`, thưởng `+30 XP, +15 💎`.
+
 ## v19.2 — Sửa Lỗi Không Qua Được Ải 4 Khi Hạ Boss Sớm (Stale Closure Fix) — 2026-12-20
 - **Sửa lỗi gốc rễ ở Ải 4 & Ải 3 (`GameCampaignPlayer.tsx`)**:
   - Truyền trực tiếp `nextBossHp` và `nextHearts` vào `finishStage(...)` thay vì đọc state cũ từ closure — khắc phục hoàn toàn lỗi học sinh đánh Boss tụt về `0 HP` trong 5–7 câu vẫn bị chấm `passed = false` ("Chưa qua Ải 4").
