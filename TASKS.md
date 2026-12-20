@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-20
 
+- [x] **Big Update v18.0 (Kho Game 120s, Lộ Trình 3 Cấp Độ, Rà Soát & +222 Câu Hỏi, Đồng Bộ Thiết Kế 5 Tab)**:
+  - Rà soát 1.975 câu hiện có (làm sạch 77 lỗi LaTeX thô, ẩn 92 câu trùng) và bổ sung 222 câu Toán 6–9 chuẩn SGK qua `0026_game_questions_v18_expansion.sql` lên D1 `--local` & `--remote`.
+  - Tăng thời gian vượt ải `60s → 120s`, combo `+5s`, Tia chớp `75s`, thêm chỉ dẫn mở khóa Tân Binh → Cao Thủ → Huyền Thoại trên Bản đồ 4 Ải & Luật 4 Ải.
+  - Đồng bộ Hệ thống Thiết kế EdTech Studio (`.studio-header`, `.app-surface`, `.studio-zone`) cho cả 5 Tab ăn theo 4 Gói Màu Sắc.
+  - Kiểm thử `npm run check` (`5/5` unit tests + `tsc` + `vite build`) và `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`).
+
 - [x] **v17.0 (Thưởng `+5 💎` Tự Cày & Tăng `x2` Giá Phần Thưởng)**:
   - Áp dụng migration `0025_daily_farm_diamonds.sql` (`daily_farm_date`, `daily_farm_count`) lên D1 `--local` & `--remote`.
   - Cập nhật `worker/index.mjs` & `api.ts`: cộng `+5 💎` xem video lần đầu, `+5 💎` tự cày tối đa 5 lượt/ngày, và tăng `x2` toàn bộ giá đổi phần thưởng.

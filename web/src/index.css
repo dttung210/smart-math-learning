@@ -165,17 +165,27 @@ body {
 }
 
 .app-surface {
-  background: #ffffff;
+  background: var(--color-card);
+  border-color: var(--color-border);
   box-shadow:
-    0 2px 6px rgba(15, 23, 42, 0.06),
+    0 2px 8px rgba(15, 23, 42, 0.06),
     0 12px 32px -12px rgba(15, 23, 42, 0.12);
 }
 
 .dark .app-surface {
-  background: #162033;
+  background: var(--color-card);
+  border-color: var(--color-border);
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.4),
-    0 14px 36px -12px rgba(0, 0, 0, 0.7);
+    0 2px 10px rgba(0, 0, 0, 0.45),
+    0 14px 36px -12px rgba(0, 0, 0, 0.75);
+}
+
+.studio-header {
+  background: var(--hero-gradient);
+}
+
+.studio-zone {
+  background: var(--zone-surface);
 }
 
 .studio-grid-light {

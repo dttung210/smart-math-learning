@@ -1106,37 +1106,37 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* COMMAND CONSOLE HEADER + COMPACT KPI STRIP */}
-      <div className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:px-5 dark:border-teal-300/15">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* COMMAND CONSOLE HEADER + COMPACT KPI STRIP (EDTECH STUDIO) */}
+      <div className="overflow-hidden rounded-3xl border-2 border-border bg-card shadow-md">
+        <div className="studio-header flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-white">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white shadow-md">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-amber-300 shadow-md backdrop-blur-sm">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">Quản trị SMART MATH LEARNING</h1>
-                <span className="rounded-md bg-teal-600/10 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
+                <h1 className="text-lg font-extrabold text-white">Quản trị SMART MATH LEARNING</h1>
+                <span className="rounded-md bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
                   CONSOLE
                 </span>
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
-                Giáo viên: <span className="font-semibold text-teal-700 dark:text-teal-300">{adminEmail}</span>
+              <div className="text-xs text-white/80">
+                Giáo viên: <span className="font-bold text-amber-200">{adminEmail}</span>
               </div>
             </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="rounded-xl border-teal-200 hover:bg-teal-50 hover:text-teal-700 dark:border-teal-800" onClick={() => loadDashboard()}>
+            <Button variant="outline" size="sm" className="rounded-xl border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white" onClick={() => loadDashboard()}>
               <RefreshCw className="mr-1.5 h-4 w-4" /> Làm mới
             </Button>
-            <Button variant="outline" size="sm" className="rounded-xl border-slate-200 hover:border-rose-300 hover:text-rose-600 dark:border-teal-800/60" onClick={handleLogout}>
+            <Button variant="outline" size="sm" className="rounded-xl border-rose-300/60 bg-rose-500/20 text-white hover:bg-rose-500/40 hover:text-white" onClick={handleLogout}>
               <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
             </Button>
           </div>
         </div>
 
         {/* Sleek Micro KPI Strip */}
-        <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3.5 lg:grid-cols-4 dark:border-teal-900/50">
+        <div className="grid grid-cols-2 gap-2.5 p-4 lg:grid-cols-4">
           <button
             type="button"
             onClick={() => setActiveSection('content')}

@@ -424,41 +424,45 @@ export function ForumView({
         : posts.filter((p) => p.grade_tag === gradeFilter);
 
   return (
-    <div className="mx-auto grid max-w-6xl items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
-      {/* LEFT STICKY APP SIDEBAR — VÙNG LỌC TÍM CHÀM DỊU */}
-      <aside className="space-y-4 lg:sticky lg:top-24">
-        <div className="rounded-3xl border-2 border-indigo-200/90 bg-gradient-to-b from-[#EEF2FF] via-[#F4F6FF] to-white p-4 shadow-sm dark:border-indigo-800/60 dark:from-[#10172C] dark:via-[#0C1424] dark:to-[#0A131E]">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-600 text-white shadow-sm">
-                <Users className="h-5 w-5" />
-              </div>
-              <div>
-                <h1 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                  Diễn đàn Hỏi bài &amp; Giải đáp
-                </h1>
-                <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-                  {posts.length} bài đang hoạt động
-                </span>
-              </div>
+    <div className="mx-auto max-w-6xl space-y-5">
+      {/* STUDIO FORUM HEADER BANNER (ĐỒNG BỘ 4 GÓI MÀU) */}
+      <div className="studio-header relative overflow-hidden rounded-3xl border-2 border-white/15 px-5 py-4 text-white shadow-lg sm:px-6">
+        <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-60" />
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-amber-300 backdrop-blur-sm">
+              <Users className="h-5 w-5" />
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 rounded-xl p-0 text-indigo-700 hover:bg-indigo-100 dark:text-indigo-300"
-              onClick={() => loadForum()}
-              title="Làm mới"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-            </Button>
+            <div>
+              <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
+                Cộng đồng lớp học • Hỗ trợ dán ảnh Ctrl+V
+              </span>
+              <h1 className="mt-1 text-lg font-extrabold text-white sm:text-xl">
+                Diễn đàn Hỏi bài &amp; Giải đáp ({posts.length} bài đang hoạt động)
+              </h1>
+            </div>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-xl border-white/25 bg-white/10 text-xs font-extrabold text-white hover:bg-white/20 hover:text-white"
+            onClick={() => loadForum()}
+          >
+            <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Làm mới
+          </Button>
+        </div>
+      </div>
 
-          <div className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200">
+      <div className="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
+      {/* LEFT STICKY APP SIDEBAR */}
+      <aside className="space-y-4 lg:sticky lg:top-24">
+        <div className="rounded-3xl border-2 border-border bg-card p-4 shadow-sm">
+          <div className="flex items-start gap-2 rounded-2xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
             <span>Bài đăng &amp; ảnh tự động xóa sau 10 ngày để bảng tin luôn gọn nhẹ.</span>
           </div>
 
-          <div className="mt-4 hidden text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 lg:block">
+          <div className="mt-4 hidden text-[11px] font-extrabold uppercase tracking-wider text-primary lg:block">
             Chủ đề thảo luận
           </div>
           <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
@@ -472,7 +476,7 @@ export function ForumView({
                   className={cn(
                     'flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all',
                     active
-                      ? 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-primary text-primary-foreground shadow-sm'
                       : 'bg-white/90 text-slate-700 ring-1 ring-indigo-100 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-[#0A1424] dark:text-slate-300 dark:ring-indigo-900/50'
                   )}
                 >
@@ -1104,6 +1108,7 @@ export function ForumView({
             })}
           </div>
         )}
+      </div>
       </div>
 
       {/* Zoom Image Modal */}

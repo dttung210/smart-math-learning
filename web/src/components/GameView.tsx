@@ -335,7 +335,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const [pickedAnswers, setPickedAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const [maxCombo, setMaxCombo] = useState(0);
   const [liveCombo, setLiveCombo] = useState(0);
-  const [blitzSecondsLeft, setBlitzSecondsLeft] = useState(60);
+  const [blitzSecondsLeft, setBlitzSecondsLeft] = useState(120);
   const [towerHearts, setTowerHearts] = useState(3);
   const [bossHp, setBossHp] = useState(100);
   const [instantBusy, setInstantBusy] = useState(false);
@@ -534,7 +534,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       setPickedAnswers({});
       setMaxCombo(0);
       setLiveCombo(0);
-      setBlitzSecondsLeft(60);
+      setBlitzSecondsLeft(120);
       setTowerHearts(3);
       setBossHp(100);
       setInstantFeedback(null);
@@ -589,7 +589,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         setLiveCombo(nextCombo);
         setMaxCombo((m) => Math.max(m, nextCombo));
         if (activeMode === 'blitz' && nextCombo % 3 === 0) {
-          setBlitzSecondsLeft((s) => s + 3);
+          setBlitzSecondsLeft((s) => s + 5);
           setFloatingTimeBonus(true);
           window.setTimeout(() => setFloatingTimeBonus(false), 950);
         }
@@ -1136,7 +1136,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             )}
             <div
               className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold tabular-nums ${
-                activeMode === 'blitz' && blitzSecondsLeft <= 15
+                activeMode === 'blitz' && blitzSecondsLeft <= 20
                   ? 'animate-pulse bg-rose-600 text-white'
                   : 'bg-teal-600 text-white'
               }`}
@@ -1893,7 +1893,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             const secretQuests = [
               { id: 'combo_4', title: 'Đạt chuỗi Combo x4', reward: 15, done: secretQuestsDone.includes('combo_4') },
               { id: 'full_hearts', title: 'Giữ nguyên 3 Tim ở Ải 3/4', reward: 15, done: secretQuestsDone.includes('full_hearts') },
-              { id: 'speed_runner', title: 'Vượt Ải 2 dưới 35 giây', reward: 15, done: secretQuestsDone.includes('speed_runner') },
+              { id: 'speed_runner', title: 'Vượt Ải 2 dưới 75 giây', reward: 15, done: secretQuestsDone.includes('speed_runner') },
             ];
 
             const campaignStages = [
@@ -1911,7 +1911,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               {
                 num: 2 as const,
                 name: 'Ải 2 • Đường Đua Tia Chớp',
-                desc: 'Siêu tốc 60s trộn Trắc nghiệm + Đúng/Sai (Combo +3s)',
+                desc: 'Siêu tốc 120s (2 phút) trộn Trắc nghiệm + Đúng/Sai (Combo +5s)',
                 reward: '+40 XP • +15 💎',
                 done: s2,
                 unlocked: s1,
@@ -2000,50 +2000,61 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   </div>
                 </div>
 
-                {/* 3-TIER CHALLENGE SELECTOR & SECRET QUESTS STRIP */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-[#F5F8FA] px-4 py-3 dark:border-slate-700 dark:bg-[#0F172A] sm:px-5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Cấp độ thử thách:
-                    </span>
-                    {[
-                      { t: 1 as const, label: '🌱 Cấp 1: Tân Binh', unlocked: true },
-                      { t: 2 as const, label: '⚡ Cấp 2: Cao Thủ', unlocked: tierUnlocked >= 2 },
-                      { t: 3 as const, label: '🔥 Cấp 3: Huyền Thoại', unlocked: tierUnlocked >= 3 },
-                    ].map((item) => (
-                      <button
-                        key={item.t}
-                        type="button"
-                        disabled={!item.unlocked}
-                        onClick={() => setSelectedTier(item.t)}
-                        className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
-                          !item.unlocked
-                            ? 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500'
-                            : effectiveTier === item.t
-                              ? 'bg-[#0B4F50] text-white shadow-sm dark:bg-teal-600'
-                              : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-200'
-                        }`}
-                      >
-                        {!item.unlocked && <Lock className="h-3 w-3" />}
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {secretQuests.map((sq) => (
-                      <span
-                        key={sq.id}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                          sq.done
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
-                            : 'bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                        }`}
-                      >
-                        {sq.done ? '✅' : '🎁'} {sq.title} (+{sq.reward}💎)
+                {/* 3-TIER CHALLENGE SELECTOR & UNLOCK ROADMAP */}
+                <div className="space-y-2.5 border-b border-border bg-muted/60 px-4 py-3.5 sm:px-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                        Cấp độ thử thách:
                       </span>
-                    ))}
+                      {[
+                        { t: 1 as const, label: '🌱 Cấp 1: Tân Binh', unlocked: true, hint: 'Đã mở sẵn' },
+                        { t: 2 as const, label: '⚡ Cấp 2: Cao Thủ', unlocked: tierUnlocked >= 2, hint: 'Hạ Boss Ải 4 Tân Binh để mở' },
+                        { t: 3 as const, label: '🔥 Cấp 3: Huyền Thoại', unlocked: tierUnlocked >= 3, hint: 'Hạ Boss Ải 4 Cao Thủ để mở' },
+                      ].map((item) => (
+                        <button
+                          key={item.t}
+                          type="button"
+                          disabled={!item.unlocked}
+                          title={item.unlocked ? `Chọn ${item.label}` : item.hint}
+                          onClick={() => setSelectedTier(item.t)}
+                          className={`inline-flex flex-col items-start rounded-xl px-3 py-1.5 text-left transition sm:flex-row sm:items-center sm:gap-1.5 ${
+                            !item.unlocked
+                              ? 'cursor-not-allowed border border-border bg-muted text-muted-foreground opacity-80'
+                              : effectiveTier === item.t
+                                ? 'bg-primary text-primary-foreground shadow-sm'
+                                : 'border border-border bg-card text-foreground hover:bg-muted'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-1 text-xs font-extrabold">
+                            {!item.unlocked && <Lock className="h-3 w-3 shrink-0" />}
+                            {item.label}
+                          </span>
+                          {!item.unlocked && (
+                            <span className="text-[10px] font-semibold opacity-80">({item.hint})</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {secretQuests.map((sq) => (
+                        <span
+                          key={sq.id}
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                            sq.done
+                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                              : 'bg-card text-foreground ring-1 ring-border'
+                          }`}
+                        >
+                          {sq.done ? '✅' : '🎁'} {sq.title} (+{sq.reward}💎)
+                        </span>
+                      ))}
+                    </div>
                   </div>
+                  <p className="text-[11px] font-semibold text-muted-foreground">
+                    💡 <strong className="text-foreground">Lộ trình mở khóa:</strong> Hoàn thành Ải 1 → Ải 4 ở <strong>Tân Binh</strong> để mở <strong>Cao Thủ</strong> (ưu tiên câu Trung bình/Khó, thưởng +40 XP, +20 💎) → Hạ Boss Ải 4 <strong>Cao Thủ</strong> để mở <strong>Huyền Thoại</strong> (+80 XP, +35 💎 &amp; 👑 Vương Miện Chương).
+                  </p>
                 </div>
 
                 {/* ADVENTURE WINDING PATH SVG */}

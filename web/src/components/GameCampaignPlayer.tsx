@@ -90,7 +90,7 @@ interface GameCampaignPlayerProps {
 
 const STAGE_TITLES: Record<number, { title: string; badge: string; tone: string }> = {
   1: { title: 'Ải 1 • Khai Phá Lý Thuyết', badge: 'Ghép cặp + Đúng/Sai', tone: 'bg-teal-600' },
-  2: { title: 'Ải 2 • Đường Đua Tia Chớp 60s', badge: 'Siêu tốc trộn dạng', tone: 'bg-amber-600' },
+  2: { title: 'Ải 2 • Đường Đua Tia Chớp 120s', badge: 'Siêu tốc 2 phút • Combo +5s', tone: 'bg-amber-600' },
   3: { title: 'Ải 3 • Tháp Thử Thách 3 Tim', badge: '6 Tầng tăng độ khó', tone: 'bg-sky-600' },
   4: { title: 'Ải 4 • Đại Chiến Boss Chương', badge: 'Sân khấu 2D Boss', tone: 'bg-rose-600' },
 };
@@ -131,7 +131,7 @@ export function GameCampaignPlayer({
   const [correctCount, setCorrectCount] = useState(0);
   const [liveCombo, setLiveCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
-  const [secondsLeft, setSecondsLeft] = useState(60);
+  const [secondsLeft, setSecondsLeft] = useState(120);
   const [hearts, setHearts] = useState(3);
   const [bossHp, setBossHp] = useState(100);
   const [shieldCharges, setShieldCharges] = useState(0);
@@ -158,7 +158,7 @@ export function GameCampaignPlayer({
     setCorrectCount(0);
     setLiveCombo(0);
     setMaxCombo(0);
-    setSecondsLeft(60);
+    setSecondsLeft(120);
     setHearts(3);
     setBossHp(100);
     setShieldCharges(0);
@@ -289,7 +289,7 @@ export function GameCampaignPlayer({
 
     if (isCorrect) {
       if (stageNum === 2 && nextCombo % 3 === 0) {
-        setSecondsLeft((s) => s + 3);
+        setSecondsLeft((s) => s + 5);
         setFloatingTimeBonus(true);
         window.setTimeout(() => setFloatingTimeBonus(false), 900);
       }

@@ -57,9 +57,9 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
                 </p>
               </div>
               <div className="rounded-xl border border-amber-300 bg-white p-3 dark:border-amber-500/50 dark:bg-[#0F172A]">
-                <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">Ải 2 • Đường Đua Tia Chớp 60s (Mở sau Ải 1)</div>
+                <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">Ải 2 • Đường Đua Tia Chớp 120s (Mở sau Ải 1)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Trộn Trắc nghiệm &amp; Đúng/Sai trong 60s (đúng chuỗi 3 câu +3s) → Thưởng <strong>+40 XP, +15 💎</strong> &amp; mở <strong>Ải 3</strong>.
+                  Trộn Trắc nghiệm &amp; Đúng/Sai trong <strong>2 phút (120s)</strong>, đúng chuỗi 3 câu <strong>+5s</strong> → Thưởng <strong>+40 XP, +15 💎</strong> &amp; mở <strong>Ải 3</strong>.
                 </p>
               </div>
               <div className="rounded-xl border border-sky-300 bg-white p-3 dark:border-sky-500/50 dark:bg-[#0F172A]">
@@ -72,6 +72,34 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
                 <div className="text-xs font-extrabold text-rose-700 dark:text-rose-300">Ải 4 • Đại Chiến Boss Chương (Mở sau Ải 3)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                   Sân khấu 2D tổng hợp 3 dạng câu hỏi → Hạ Boss nhận <strong>+100 XP, +40 💎 &amp; 🏅 Huy Chương Chương</strong>!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Cách mở khóa 3 Cấp độ Tân Binh -> Cao Thủ -> Huyền Thoại */}
+          <div className="rounded-2xl border-2 border-amber-400/80 bg-amber-50 p-4 dark:border-amber-500/60 dark:bg-amber-950/30">
+            <div className="mb-2.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-900 dark:text-amber-300">
+              <Trophy className="h-4 w-4 text-amber-500" />
+              Cách Mở Khóa 3 Cấp Độ Thử Thách Trong Mỗi Chương
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              <div className="rounded-xl border border-emerald-300 bg-white p-3 dark:border-emerald-600/60 dark:bg-[#0F172A]">
+                <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">1. 🌱 Cấp 1: Tân Binh</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  <strong>Mở sẵn</strong> cho mọi chương. Vượt lần lượt Ải 1 → Ải 4 và <strong>hạ gục Boss Ải 4</strong> để nhận Huy chương Vàng &amp; mở khóa Cấp 2.
+                </p>
+              </div>
+              <div className="rounded-xl border border-sky-300 bg-white p-3 dark:border-sky-600/60 dark:bg-[#0F172A]">
+                <div className="text-xs font-extrabold text-sky-700 dark:text-sky-300">2. ⚡ Cấp 2: Cao Thủ</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  <strong>Điều kiện mở:</strong> Hạ Boss Ải 4 ở Cấp 1 Tân Binh. Câu hỏi nâng độ khó (Trung bình &amp; Khó), thưởng thêm <strong>+40 XP, +20 💎</strong> ở Ải 4.
+                </p>
+              </div>
+              <div className="rounded-xl border border-rose-300 bg-white p-3 dark:border-rose-600/60 dark:bg-[#0F172A]">
+                <div className="text-xs font-extrabold text-rose-700 dark:text-rose-300">3. 🔥 Cấp 3: Huyền Thoại</div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  <strong>Điều kiện mở:</strong> Hạ Boss Ải 4 ở Cấp 2 Cao Thủ. Thưởng lớn <strong>+80 XP, +35 💎</strong> và trao <strong>👑 Vương Miện Chương</strong>!
                 </p>
               </div>
             </div>

@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v18.0 — Big Update: Kho Game 120s, Lộ Trình 3 Cấp Độ, Rà Soát & Bổ Sung +222 Câu Hỏi & Đồng Bộ Thiết Kế 5 Tab — 2026-12-20
+- **Rà soát & Bổ sung Kho câu hỏi Toán 6–9 (`0026_game_questions_v18_expansion.sql`, `audit-and-fix-game-questions.mjs`, `generate-v18-questions.mjs`)**:
+  - Rà soát 100% 1.975 câu hiện có: tự động làm sạch **77 câu** bị sót mã `\begin{itemize}...`, ẩn **92 câu** trùng lặp đề trong cùng chương, xác nhận 0 lỗi KaTeX & 0 trùng đáp án.
+  - Bổ sung **222 câu hỏi mới** chuẩn SGK KNTT Toán 6–9 tính toán kiểm chứng tự động (`Toán 6`: +90 lấp đầy Chương II Tính chia hết, Chương VII Số thập phân & Chương VI Phân số; `Toán 7`: +42; `Toán 8`: +44; `Toán 9`: +46) → tổng **2.105 câu hỏi sạch**.
+- **Kho Game (`GameCampaignPlayer.tsx`, `GameView.tsx`, `GameGuideModal.tsx`, `worker/index.mjs`)**:
+  - Tăng thời gian `Ải 2 • Đường Đua Tia Chớp` & chế độ `Siêu tốc` từ **60s → 120s (2 phút)**, thưởng chuỗi 3 câu đúng **`+5s`**, nới Nhiệm vụ ẩn Tia Chớp từ **35s → 75s**.
+  - Bổ sung **Thanh lộ trình chỉ dẫn mở khóa 3 Cấp độ** (`🌱 Tân Binh → ⚡ Cao Thủ → 🔥 Huyền Thoại`) ngay trên Bản đồ 4 Ải & mục hướng dẫn chi tiết trong `Luật 4 Ải`.
+- **Hệ thống Thiết kế EdTech Studio Thống Nhất 5 Tab (`index.css`, `StudentPortal.tsx`, `GameView.tsx`, `ForumView.tsx`, `AdminDashboard.tsx`)**:
+  - Chuẩn hóa đồng bộ `.studio-header` (`var(--hero-gradient)`), `.app-surface` (`var(--color-card)` + `var(--color-border)`) và `.studio-zone` giúp cả 5 Tab đồng bộ màu sắc theo 4 Gói Màu Sắc trên Light Mode, Dark Mode và Mobile PWA.
+
 ## v17.0 — Bổ Sung `+5 💎` Tự Cày & Tăng Gấp Đôi (`x2`) Giá Đổi Phần Thưởng — 2026-12-20
 - **Thưởng `+5 💎` cho học tập & tự cày (`0025_daily_farm_diamonds.sql`, `worker/index.mjs`)**:
   - **Xem xong Video lần đầu**: nhận **`+10 XP` + `+5 💎`** (không giới hạn).

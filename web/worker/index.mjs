@@ -3514,9 +3514,9 @@ app.post('/api/game/campaign/complete', async (c) => {
     questSet.add('full_hearts');
     newlyCompletedQuests.push({ id: 'full_hearts', name: 'Bất Khả Chiến Bại (Nguyên 3 Tim)', reward: 15 });
   }
-  if (passed && stageNum === 2 && timeMs <= 35000 && !questSet.has('speed_runner')) {
+  if (passed && stageNum === 2 && timeMs <= 75000 && !questSet.has('speed_runner')) {
     questSet.add('speed_runner');
-    newlyCompletedQuests.push({ id: 'speed_runner', name: 'Tia Chớp Dưới 35 Giây', reward: 15 });
+    newlyCompletedQuests.push({ id: 'speed_runner', name: 'Tia Chớp Dưới 75 Giây', reward: 15 });
   }
   const questDia = newlyCompletedQuests.reduce((s, q) => s + q.reward, 0);
 

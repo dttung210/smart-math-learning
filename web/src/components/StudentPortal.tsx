@@ -695,7 +695,7 @@ export function StudentPortal() {
           ))}
         </div>
       )}
-      <div className="app-surface rounded-3xl border border-teal-900/10 p-4 sm:px-5 dark:border-teal-300/15">
+      <div className="app-surface rounded-3xl border-2 border-border p-4 shadow-sm sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {studentView === 'classroom' && (
@@ -801,7 +801,7 @@ export function StudentPortal() {
           className="space-y-4"
         >
           {resumeRow && (
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#062E30] via-[#0B5050] to-[#0D1E26] p-5 text-white shadow-xl">
+            <div className="studio-header relative overflow-hidden rounded-3xl border-2 border-white/15 p-5 text-white shadow-xl">
               <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-60" />
               <div className="relative flex flex-wrap items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3.5">
