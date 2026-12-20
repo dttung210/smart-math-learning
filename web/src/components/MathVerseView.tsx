@@ -117,7 +117,7 @@ export function MathVerseView({
       {/* ===================================================================== */}
       {/* TẦNG 2: BÀI REVIEW CHI TIẾT 4 ĐIỂM NỔI BẬT (BENTO 2x2 ĐA SẮC)         */}
       {/* ===================================================================== */}
-      <section className="nexus-glass space-y-5 rounded-[2rem] p-5 sm:p-7">
+      <section className="nexus-glass zone-violet space-y-5 rounded-[2rem] p-5 sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-primary-foreground">

@@ -575,7 +575,7 @@ export function StudentPortal() {
     return (
       <div className="relative mx-auto max-w-3xl py-4 sm:py-8">
         <LiquidMorphOrb size="md" className="absolute -right-8 -top-6 -z-10" />
-        <Card className="nexus-glass overflow-hidden rounded-3xl border border-border">
+        <Card className="nexus-glass zone-cyan overflow-hidden rounded-3xl">
           <div className="grid md:grid-cols-[1fr_1.15fr]">
             <div className="studio-header relative hidden flex-col justify-between overflow-hidden p-8 text-white md:flex">
               <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />

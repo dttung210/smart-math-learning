@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v24.0 (10 Gói Màu Đa Sắc & Đường Viền Đậm 2px Phân Khu Rõ Ràng)**:
+  - Thêm 4 Gói Màu Đa Sắc (`prism` mặc định, `sunset`, `tropical`, `cyber`) với 3 dải cực quang & `BorderBeam` đa sắc (`index.css`, `nexus-primitives.tsx`, `App.tsx`).
+  - Nâng độ đậm đường viền toàn hệ thống lên `2px` + thanh nhấn đỉnh `border-t-4` phân màu riêng cho từng khu vực trên Trang chủ & 5 tab (`HomeLanding`, `StudentPortal`, `MathVerseView`, `ForumView`, `AdminDashboard`).
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, `darkContrast > 200`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`).
+
 - [x] **v23.0 (Sửa dứt điểm lỗi Dark Mode tối chữ Tailwind v4 + Liquid Morph & Glassmorphism 5 Tab)**:
   - Chuyển `@theme inline` trong `web/src/index.css` sang `var(--theme-*)` cho toàn bộ 6 Sắc Cực Quang ở cả Light & Dark Mode; thêm `LiquidMorphOrb` (`nexus-primitives.tsx`), hiệu ứng Morph chuyển tab (`App.tsx`) và đồng bộ `.nexus-glass` cho 5 tab (`StudentPortal`, `GameView`, `MathVerseView`, `ForumView`, `AdminDashboard`).
   - Bổ sung kiểm tra tự động độ sáng chữ `h1` Dark Mode (`luminance > 200`) vào `tests/e2e-cloudflare-fullstack.mjs` — `npm run check` & E2E đạt **PASS**.

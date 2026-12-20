@@ -1,5 +1,12 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v24.0 — 10 Gói Màu (4 Đa Sắc Nổi Bật) & Đường Viền Đậm 2px Phân Khu Rõ Ràng — 2026-12-21
+- **Bổ sung 4 Gói Màu Đa Sắc (tổng 10 gói màu — `web/src/index.css`, `web/src/App.tsx`, `nexus-primitives.tsx`)**:
+  - Thêm 4 gói phối 3 màu cực quang rực rỡ: **Cực Quang Đa Sắc (`prism` — mặc định: Cyan × Violet × Rose)**, **Hoàng Hôn Nhiệt Đới (`sunset`)**, **Rừng Ngọc Ánh Kim (`tropical`)**, **Cyber Neon Đa Sắc (`cyber`)**, nâng cấp `AuroraFluidBackground` lên 3 dải cực quang & `BorderBeam` 3 sắc chuyển màu.
+  - Tổ chức menu `Gói màu` thành 2 nhóm trực quan (**4 Gói Đa Sắc Nổi Bật** + **6 Gói Đơn Sắc**), hoạt động đầy đủ trên cả **Chế độ Tối** và **Chế độ Sáng**.
+- **Đường Viền Đậm `2px` & Thanh Đỉnh Phân Khu Đa Sắc (`HomeLanding`, `StudentPortal`, `MathVerseView`, `ForumView`, `AdminDashboard`)**:
+  - Tăng đường viền `.nexus-glass`, `.app-surface` và thanh điều hướng lên **`2px`** rõ nét, bổ sung bộ class `.zone-cyan`, `.zone-emerald`, `.zone-violet`, `.zone-amber`, `.zone-indigo`, `.zone-rose` (`border-2` + `border-t-4`) giúp phân biệt từng khu vực và thẻ Bento rõ ràng tức thì.
+
 ## v23.0 — Sửa Triệt Để Lỗi Dark Mode Tối Chữ (Tailwind v4), Hiệu Ứng Liquid Morph & Glassmorphism 5 Tab — 2026-12-21
 - **Sửa lỗi gốc rễ Dark Mode tối chữ (`web/src/index.css`)**:
   - Chuyển toàn bộ biến màu trong `@theme inline` sang ánh xạ động `var(--theme-*)` cho cả `:root` (Light Frost Glass) và `.dark` (Dark Obsidian Glass) cùng **6 Sắc Cực Quang**, giúp chữ trắng sáng rõ (`#F2FAFD`) và mặt kính mờ trong suốt thật trên Dark Mode, đồng thời sắc nét 100% khi chuyển sang Light Mode.

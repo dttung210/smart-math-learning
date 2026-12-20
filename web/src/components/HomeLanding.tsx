@@ -665,7 +665,7 @@ export function HomeLanding({
           {/* CỘT TRÁI (4/12): 2 Ô xếp dọc */}
           <div className="flex flex-col gap-4 lg:col-span-4">
             {/* Bento 1: Phòng học Video 16:9 + Infographic */}
-            <MagicGlassCard className="flex-1 p-5">
+            <MagicGlassCard tone="cyan" className="flex-1 p-5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-extrabold text-foreground">Phòng học Video + Infographic</h3>
                 <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-extrabold text-primary">
@@ -700,7 +700,7 @@ export function HomeLanding({
             </MagicGlassCard>
 
             {/* Bento 2: Lộ trình nối mạch tự động (giống Automated Pipelines trong NEXUS) */}
-            <MagicGlassCard className="p-5">
+            <MagicGlassCard tone="emerald" className="p-5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-extrabold text-foreground">Chu trình Nắm Chắc Kiến Thức</h3>
                 <span className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-300">Tự động</span>
@@ -830,7 +830,7 @@ export function HomeLanding({
           {/* CỘT PHẢI (4/12): 2 Ô xếp dọc */}
           <div className="flex flex-col gap-4 lg:col-span-4">
             {/* Bento 4: Biểu đồ Tiến độ & XP (giống Live Telemetry +382% trong NEXUS) */}
-            <MagicGlassCard className="flex-1 p-5">
+            <MagicGlassCard tone="amber" className="flex-1 p-5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-extrabold text-foreground">Tiến Độ &amp; Cày XP 100 Cấp</h3>
                 <TrendingUp className="h-4 w-4 text-primary" />
@@ -874,7 +874,7 @@ export function HomeLanding({
             </MagicGlassCard>
 
             {/* Bento 5: Hệ sinh thái 6 Khối & Diễn đàn (giống Unified Ecosystem trong NEXUS) */}
-            <MagicGlassCard className="p-5">
+            <MagicGlassCard tone="indigo" className="p-5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-extrabold text-foreground">Hệ Sinh Thái &amp; Diễn Đàn</h3>
                 <button
@@ -953,7 +953,7 @@ export function HomeLanding({
 
         <div className="grid gap-5 lg:grid-cols-12">
           {/* Chi tiết chương trình khối lớp đang chọn */}
-          <MagicGlassCard className="p-5 sm:p-6 lg:col-span-7">
+          <MagicGlassCard tone="violet" className="p-5 sm:p-6 lg:col-span-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <span className={cn('inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold', currentTrack.accentPill)}>
@@ -1000,7 +1000,7 @@ export function HomeLanding({
           </MagicGlassCard>
 
           {/* Thẻ lật Lý thuyết 3D tương tác */}
-          <MagicGlassCard className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
+          <MagicGlassCard tone="emerald" className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary">
                 Ôn trí nhớ 4 chế độ
@@ -1061,7 +1061,7 @@ export function HomeLanding({
       {/* ===================================================================== */}
       {/* TẦNG 4: GÓC THẦY TÙNG & QUY TRÌNH 3 BƯỚC BẮT ĐẦU                      */}
       {/* ===================================================================== */}
-      <MagicGlassCard className="p-6 sm:p-8 lg:p-10">
+      <MagicGlassCard tone="rose" className="p-6 sm:p-8 lg:p-10">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             <div className="flex items-center gap-3.5">

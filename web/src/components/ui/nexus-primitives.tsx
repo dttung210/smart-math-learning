@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 
+export type GlassZoneTone = 'default' | 'cyan' | 'emerald' | 'violet' | 'amber' | 'indigo' | 'rose';
+
 /**
- * NEXUS Atmospheric Fluid Aurora Background
+ * NEXUS Atmospheric Polychromatic Aurora Background
  * Inspired by React Bits Aurora & Magic UI (MIT License)
- * Ultra-light GPU-accelerated SVG/CSS aurora ribbons for both Dark Obsidian & Light Frost modes.
+ * 3-color GPU-accelerated aurora ribbons for both Dark Obsidian & Light Frost modes.
  */
 export function AuroraFluidBackground() {
   return (
@@ -12,35 +14,45 @@ export function AuroraFluidBackground() {
       {/* Subtle coordinate dot/grid veil */}
       <div className="nexus-grid-veil absolute inset-0 opacity-65 dark:opacity-100" />
 
-      {/* Top-Right Flowing Cyan/Teal Aurora Ribbon (matching NEXUS hero wave) */}
+      {/* Top-Right Flowing Aurora Ribbon 1 */}
       <div
         className="aurora-drift-slow absolute -right-[10%] -top-[16%] h-[640px] w-[780px] rounded-full opacity-55 blur-[105px] dark:opacity-65"
         style={{
           background:
-            'radial-gradient(ellipse at 60% 40%, var(--aurora-1, rgba(34, 211, 238, 0.46)) 0%, var(--aurora-2, rgba(20, 184, 166, 0.22)) 48%, transparent 74%)',
+            'radial-gradient(ellipse at 60% 40%, var(--aurora-1, rgba(34, 211, 238, 0.5)) 0%, var(--aurora-2, rgba(168, 85, 247, 0.28)) 48%, transparent 74%)',
         }}
       />
 
-      {/* Bottom-Left Flowing Fluid Silk Wave */}
+      {/* Mid-Center Polychromatic Accent Ribbon 3 */}
+      <div
+        className="aurora-drift-slow absolute left-[28%] top-[28%] h-[480px] w-[620px] rounded-full opacity-35 blur-[125px] dark:opacity-45"
+        style={{
+          background:
+            'radial-gradient(ellipse at 50% 50%, var(--aurora-3, rgba(244, 63, 94, 0.34)) 0%, var(--aurora-2, rgba(168, 85, 247, 0.22)) 52%, transparent 76%)',
+        }}
+      />
+
+      {/* Bottom-Left Flowing Fluid Silk Wave 2 */}
       <div
         className="aurora-drift-reverse absolute -bottom-[20%] -left-[12%] h-[600px] w-[800px] rounded-full opacity-50 blur-[115px] dark:opacity-60"
         style={{
           background:
-            'radial-gradient(ellipse at 35% 60%, var(--aurora-2, rgba(20, 184, 166, 0.36)) 0%, var(--aurora-1, rgba(56, 189, 248, 0.2)) 52%, transparent 76%)',
+            'radial-gradient(ellipse at 35% 60%, var(--aurora-2, rgba(168, 85, 247, 0.42)) 0%, var(--aurora-1, rgba(34, 211, 238, 0.24)) 52%, transparent 76%)',
         }}
       />
 
-      {/* Crisp SVG silk contour lines for the atmospheric fluid depth */}
+      {/* Crisp SVG silk contour lines for atmospheric fluid depth */}
       <svg
-        className="absolute right-0 top-0 h-[520px] w-[640px] opacity-30 dark:opacity-50"
+        className="absolute right-0 top-0 h-[520px] w-[640px] opacity-35 dark:opacity-55"
         viewBox="0 0 640 520"
         fill="none"
       >
         <defs>
           <linearGradient id="nexusWaveTop" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="var(--aurora-stroke, #22d3ee)" stopOpacity="0" />
-            <stop offset="50%" stopColor="var(--aurora-stroke, #22d3ee)" stopOpacity="0.72" />
-            <stop offset="100%" stopColor="var(--aurora-stroke-2, #2dd4bf)" stopOpacity="0" />
+            <stop offset="45%" stopColor="var(--aurora-stroke, #22d3ee)" stopOpacity="0.75" />
+            <stop offset="75%" stopColor="var(--aurora-stroke-2, #c084fc)" stopOpacity="0.72" />
+            <stop offset="100%" stopColor="var(--aurora-stroke-3, #fb7185)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path
@@ -57,14 +69,15 @@ export function AuroraFluidBackground() {
       </svg>
 
       <svg
-        className="absolute bottom-0 left-0 h-[420px] w-[580px] opacity-25 dark:opacity-45"
+        className="absolute bottom-0 left-0 h-[420px] w-[580px] opacity-30 dark:opacity-50"
         viewBox="0 0 580 420"
         fill="none"
       >
         <defs>
           <linearGradient id="nexusWaveBottom" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="var(--aurora-stroke-2, #2dd4bf)" stopOpacity="0" />
-            <stop offset="45%" stopColor="var(--aurora-stroke, #22d3ee)" stopOpacity="0.68" />
+            <stop offset="0%" stopColor="var(--aurora-stroke-3, #fb7185)" stopOpacity="0" />
+            <stop offset="45%" stopColor="var(--aurora-stroke-2, #c084fc)" stopOpacity="0.72" />
+            <stop offset="80%" stopColor="var(--aurora-stroke, #22d3ee)" stopOpacity="0.65" />
             <stop offset="100%" stopColor="var(--aurora-stroke, #22d3ee)" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -109,19 +122,31 @@ export function LiquidMorphOrb({
   );
 }
 
+const ZONE_TONE_CLASS: Record<GlassZoneTone, string> = {
+  default: '',
+  cyan: 'zone-cyan',
+  emerald: 'zone-emerald',
+  violet: 'zone-violet',
+  amber: 'zone-amber',
+  indigo: 'zone-indigo',
+  rose: 'zone-rose',
+};
+
 /**
  * MagicGlassCard
  * Inspired by Magic UI MagicCard + BorderBeam (MIT License)
- * Real frosted glass card with smooth cursor-following spotlight & optional Neon BorderBeam.
+ * Bold 2px frosted glass card with color-coded top accent bar, cursor spotlight & optional Neon BorderBeam.
  */
 export function MagicGlassCard({
   children,
   className,
   featured = false,
+  tone = 'default',
 }: {
   children: React.ReactNode;
   className?: string;
   featured?: boolean;
+  tone?: GlassZoneTone;
 }) {
   const [spot, setSpot] = useState<{ x: number; y: number; active: boolean }>({
     x: 0,
@@ -140,13 +165,12 @@ export function MagicGlassCard({
       onMouseLeave={() => setSpot((prev) => ({ ...prev, active: false }))}
       className={cn(
         'nexus-glass relative overflow-hidden rounded-3xl transition-all duration-300',
-        featured
-          ? 'nexus-featured-card ring-1 ring-cyan-400/50 dark:ring-cyan-300/60'
-          : 'hover:border-primary/50',
+        ZONE_TONE_CLASS[tone],
+        featured ? 'nexus-featured-card' : 'hover:brightness-[1.02]',
         className
       )}
     >
-      {/* Animated Border Beam for featured center card */}
+      {/* Animated Polychromatic Border Beam for featured center card */}
       {featured && <div aria-hidden="true" className="nexus-border-beam pointer-events-none" />}
 
       {/* Interactive cursor spotlight */}
@@ -155,7 +179,7 @@ export function MagicGlassCard({
         className="pointer-events-none absolute -inset-px rounded-3xl transition-opacity duration-300"
         style={{
           opacity: spot.active ? 1 : 0,
-          background: `radial-gradient(360px circle at ${spot.x}px ${spot.y}px, var(--spotlight-color, rgba(34, 211, 238, 0.2)), transparent 65%)`,
+          background: `radial-gradient(360px circle at ${spot.x}px ${spot.y}px, var(--spotlight-color, rgba(192, 132, 252, 0.22)), transparent 65%)`,
         }}
       />
 
@@ -184,7 +208,7 @@ export function GlowPillButton({
         'inline-flex items-center justify-center gap-2 rounded-full font-extrabold transition-all duration-200 active:scale-[0.98]',
         variant === 'primary'
           ? 'nexus-glow-btn bg-primary text-primary-foreground hover:-translate-y-0.5 hover:brightness-110'
-          : 'nexus-glass text-foreground hover:-translate-y-0.5 hover:border-primary/60',
+          : 'nexus-glass text-foreground hover:-translate-y-0.5 hover:border-primary',
         className
       )}
     >
