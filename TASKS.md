@@ -2,6 +2,13 @@
 
 Cập nhật lần cuối: 2026-12-20
 
+- [x] **Big Update v19.0 (Đồng hồ 3 Phút, Điều phối 3 Cấp độ, Khóa Đúng Khối Lớp, +391 Câu Hỏi & 6 Gói Màu Tương Phản)**:
+  - Bổ sung +391 câu `medium`/`hard` Toán 6–9 (`0027_game_questions_v19_tiered_bank.sql`, tổng **2.496 câu sạch**, cân bằng ~25% A/B/C/D) lên D1 `--local` & `--remote`.
+  - Cập nhật `worker/index.mjs`: `selectTieredQuestions` (3 cấp độ), `avoidConsecutiveSameCorrectOpt`, `getStudentAllowedGameGrades` (khóa chặt đúng khối lớp học sinh), tăng số câu mỗi màn.
+  - Đặt đồng hồ đếm ngược 3 phút (`03:00`) cho mọi Ải & mọi chế độ (`GameCampaignPlayer.tsx`, `GameView.tsx`, `GameGuideModal.tsx`).
+  - Mở rộng 6 Gói Màu Sắc tương phản cao (`index.css`, `App.tsx`) trên cả Light & Dark Mode cho cả 5 Tab.
+  - Kiểm thử `npm run check` (`5/5` unit tests + `tsc` + `vite build`) và `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`).
+
 - [x] **Big Update v18.0 (Kho Game 120s, Lộ Trình 3 Cấp Độ, Rà Soát & +222 Câu Hỏi, Đồng Bộ Thiết Kế 5 Tab)**:
   - Rà soát 1.975 câu hiện có (làm sạch 77 lỗi LaTeX thô, ẩn 92 câu trùng) và bổ sung 222 câu Toán 6–9 chuẩn SGK qua `0026_game_questions_v18_expansion.sql` lên D1 `--local` & `--remote`.
   - Tăng thời gian vượt ải `60s → 120s`, combo `+5s`, Tia chớp `75s`, thêm chỉ dẫn mở khóa Tân Binh → Cao Thủ → Huyền Thoại trên Bản đồ 4 Ải & Luật 4 Ải.

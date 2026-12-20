@@ -51,27 +51,27 @@ export function GameGuideModal({ open, onClose }: GameGuideModalProps) {
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2">
               <div className="rounded-xl border border-teal-300 bg-white p-3 dark:border-teal-500/50 dark:bg-[#0F172A]">
-                <div className="text-xs font-extrabold text-teal-700 dark:text-teal-300">Ải 1 • Khai Phá Lý Thuyết (Mở sẵn)</div>
+                <div className="text-xs font-extrabold text-teal-700 dark:text-teal-300">Ải 1 • Khai Phá Lý Thuyết — 3 Phút (Mở sẵn)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Ghép 4 cặp công thức lý thuyết + 4 câu Đúng/Sai → Thưởng <strong>+30 XP, +10 💎</strong> &amp; mở <strong>Ải 2</strong>.
+                  Ghép 4 cặp công thức lý thuyết + <strong>8 câu Đúng/Sai</strong> trong 3 phút → Thưởng <strong>+30 XP, +10 💎</strong> &amp; mở <strong>Ải 2</strong>.
                 </p>
               </div>
               <div className="rounded-xl border border-amber-300 bg-white p-3 dark:border-amber-500/50 dark:bg-[#0F172A]">
-                <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">Ải 2 • Đường Đua Tia Chớp 120s (Mở sau Ải 1)</div>
+                <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300">Ải 2 • Đường Đua Tia Chớp — 3 Phút (Mở sau Ải 1)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Trộn Trắc nghiệm &amp; Đúng/Sai trong <strong>2 phút (120s)</strong>, đúng chuỗi 3 câu <strong>+5s</strong> → Thưởng <strong>+40 XP, +15 💎</strong> &amp; mở <strong>Ải 3</strong>.
+                  <strong>18 câu</strong> trộn Trắc nghiệm &amp; Đúng/Sai trong <strong>3 phút (180s)</strong>, đúng chuỗi 3 câu <strong>+5s</strong> → Thưởng <strong>+40 XP, +15 💎</strong> &amp; mở <strong>Ải 3</strong>.
                 </p>
               </div>
               <div className="rounded-xl border border-sky-300 bg-white p-3 dark:border-sky-500/50 dark:bg-[#0F172A]">
-                <div className="text-xs font-extrabold text-sky-700 dark:text-sky-300">Ải 3 • Tháp Thử Thách 3 Tim (Mở sau Ải 2)</div>
+                <div className="text-xs font-extrabold text-sky-700 dark:text-sky-300">Ải 3 • Tháp Thử Thách 3 Tim — 3 Phút (Mở sau Ải 2)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Leo 6 tầng tháp tăng dần độ khó với 3 tim → Thưởng <strong>+50 XP, +20 💎</strong> &amp; <strong>🗝️ Khóa Boss</strong> mở <strong>Ải 4</strong>.
+                  Leo <strong>10 tầng</strong> tháp tăng dần độ khó trong 3 phút với 3 tim → Thưởng <strong>+50 XP, +20 💎</strong> &amp; <strong>🗝️ Khóa Boss</strong> mở <strong>Ải 4</strong>.
                 </p>
               </div>
               <div className="rounded-xl border border-rose-300 bg-white p-3 dark:border-rose-500/50 dark:bg-[#0F172A]">
-                <div className="text-xs font-extrabold text-rose-700 dark:text-rose-300">Ải 4 • Đại Chiến Boss Chương (Mở sau Ải 3)</div>
+                <div className="text-xs font-extrabold text-rose-700 dark:text-rose-300">Ải 4 • Đại Chiến Boss Chương — 3 Phút (Mở sau Ải 3)</div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Sân khấu 2D tổng hợp 3 dạng câu hỏi → Hạ Boss nhận <strong>+100 XP, +40 💎 &amp; 🏅 Huy Chương Chương</strong>!
+                  <strong>12 câu</strong> tổng hợp 3 dạng trong 3 phút → Hạ Boss nhận <strong>+100 XP, +40 💎 &amp; 🏅 Huy Chương Chương</strong>!
                 </p>
               </div>
             </div>

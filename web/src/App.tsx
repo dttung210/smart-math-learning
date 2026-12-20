@@ -76,13 +76,15 @@ export default function App() {
     return 'home';
   });
 
-type PaletteId = 'emerald' | 'ocean' | 'royal' | 'amber';
+type PaletteId = 'emerald' | 'ocean' | 'royal' | 'amber' | 'ruby' | 'aurora';
 
 const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
   { id: 'emerald', label: 'Ngọc Lục Bảo', dot: 'bg-[#0B4F50] dark:bg-teal-400' },
   { id: 'ocean', label: 'Xanh Đại Dương', dot: 'bg-[#1D4ED8] dark:bg-blue-400' },
   { id: 'royal', label: 'Tím Hoàng Gia', dot: 'bg-[#6D28D9] dark:bg-violet-400' },
   { id: 'amber', label: 'Cam Năng Lượng', dot: 'bg-[#C2410C] dark:bg-orange-400' },
+  { id: 'ruby', label: 'Hồng Ruby Rực Rỡ', dot: 'bg-[#BE123C] dark:bg-rose-400' },
+  { id: 'aurora', label: 'Cực Quang Neon', dot: 'bg-[#047857] dark:bg-emerald-400' },
 ];
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -95,7 +97,7 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
   const [palette, setPalette] = useState<PaletteId>(() => {
     try {
       const saved = window.localStorage.getItem('sml_palette') as PaletteId | null;
-      return saved && ['emerald', 'ocean', 'royal', 'amber'].includes(saved) ? saved : 'emerald';
+      return saved && ['emerald', 'ocean', 'royal', 'amber', 'ruby', 'aurora'].includes(saved) ? saved : 'emerald';
     } catch {
       return 'emerald';
     }

@@ -49,6 +49,7 @@ export interface CampaignStagePayload {
   ok: boolean;
   stageNum: 1 | 2 | 3 | 4;
   tier?: 1 | 2 | 3;
+  timeLimitSec?: number;
   grade: number;
   chapterId: string;
   chapterTitle: string;
@@ -89,10 +90,10 @@ interface GameCampaignPlayerProps {
 }
 
 const STAGE_TITLES: Record<number, { title: string; badge: string; tone: string }> = {
-  1: { title: 'Ải 1 • Khai Phá Lý Thuyết', badge: 'Ghép cặp + Đúng/Sai', tone: 'bg-teal-600' },
-  2: { title: 'Ải 2 • Đường Đua Tia Chớp 120s', badge: 'Siêu tốc 2 phút • Combo +5s', tone: 'bg-amber-600' },
-  3: { title: 'Ải 3 • Tháp Thử Thách 3 Tim', badge: '6 Tầng tăng độ khó', tone: 'bg-sky-600' },
-  4: { title: 'Ải 4 • Đại Chiến Boss Chương', badge: 'Sân khấu 2D Boss', tone: 'bg-rose-600' },
+  1: { title: 'Ải 1 • Khai Phá Lý Thuyết (3 Phút)', badge: '4 cặp thẻ + 8 Đúng/Sai', tone: 'bg-teal-600' },
+  2: { title: 'Ải 2 • Đường Đua Tia Chớp (3 Phút)', badge: '18 câu trộn • Combo +5s', tone: 'bg-amber-600' },
+  3: { title: 'Ải 3 • Tháp Thử Thách 3 Tim (3 Phút)', badge: '10 Tầng tăng độ khó', tone: 'bg-sky-600' },
+  4: { title: 'Ải 4 • Đại Chiến Boss Chương (3 Phút)', badge: '12 câu Sân khấu 2D Boss', tone: 'bg-rose-600' },
 };
 
 export function GameCampaignPlayer({
@@ -131,7 +132,7 @@ export function GameCampaignPlayer({
   const [correctCount, setCorrectCount] = useState(0);
   const [liveCombo, setLiveCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
-  const [secondsLeft, setSecondsLeft] = useState(120);
+  const [secondsLeft, setSecondsLeft] = useState(payload.timeLimitSec || 180);
   const [hearts, setHearts] = useState(3);
   const [bossHp, setBossHp] = useState(100);
   const [shieldCharges, setShieldCharges] = useState(0);
@@ -158,7 +159,7 @@ export function GameCampaignPlayer({
     setCorrectCount(0);
     setLiveCombo(0);
     setMaxCombo(0);
-    setSecondsLeft(120);
+    setSecondsLeft(payload.timeLimitSec || 180);
     setHearts(3);
     setBossHp(100);
     setShieldCharges(0);
@@ -173,9 +174,9 @@ export function GameCampaignPlayer({
     finishedRef.current = false;
   }, [payload]);
 
-  // Countdown for Stage 2 (60s Blitz)
+  // Countdown 3 phút (180s) cho TẤT CẢ 4 Ải
   useEffect(() => {
-    if (stageNum !== 2 || result || phase !== 'quiz') return;
+    if (result) return;
     const t = window.setInterval(() => {
       setSecondsLeft((s) => {
         if (s <= 1) {
@@ -196,10 +197,10 @@ export function GameCampaignPlayer({
     try {
       let passed = false;
       if (stageNum === 1) passed = finalCorrect >= Math.ceil(total * 0.5);
-      else if (stageNum === 2) passed = finalCorrect >= Math.min(5, total);
-      else if (stageNum === 3) passed = hearts > 0 && finalCorrect >= Math.min(4, total);
+      else if (stageNum === 2) passed = finalCorrect >= Math.min(8, total);
+      else if (stageNum === 3) passed = hearts > 0 && finalCorrect >= Math.min(6, total);
       else if (stageNum === 4) passed = bossHp <= 0 || (hearts > 0 && finalCorrect >= Math.ceil(total * 0.6));
-      if (timeUp && stageNum === 2) passed = finalCorrect >= Math.min(5, total);
+      if (timeUp && stageNum === 2) passed = finalCorrect >= Math.min(8, total);
 
       const res = await apiRequest<CampaignCompleteRes>('/api/game/campaign/complete', 'POST', {
         chapterId: payload.chapterId,
@@ -418,11 +419,15 @@ export function GameCampaignPlayer({
         </div>
 
         <div className="flex items-center gap-2">
-          {stageNum === 2 && (
-            <span className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950">
-              <Clock className="h-3.5 w-3.5" /> {secondsLeft}s
-            </span>
-          )}
+          <span
+            className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold tabular-nums ${
+              secondsLeft <= 30
+                ? 'animate-pulse bg-rose-600 text-white'
+                : 'bg-amber-400 text-slate-950'
+            }`}
+          >
+            <Clock className="h-3.5 w-3.5" /> {String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:{String(secondsLeft % 60).padStart(2, '0')}
+          </span>
           <span className="inline-flex items-center gap-1 rounded-xl bg-cyan-600 px-3 py-1.5 text-xs font-extrabold text-white">
             <Gem className="h-3.5 w-3.5" /> {diamonds} 💎
           </span>

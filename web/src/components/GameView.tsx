@@ -335,7 +335,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const [pickedAnswers, setPickedAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const [maxCombo, setMaxCombo] = useState(0);
   const [liveCombo, setLiveCombo] = useState(0);
-  const [blitzSecondsLeft, setBlitzSecondsLeft] = useState(120);
+  const [blitzSecondsLeft, setBlitzSecondsLeft] = useState(180);
   const [towerHearts, setTowerHearts] = useState(3);
   const [bossHp, setBossHp] = useState(100);
   const [instantBusy, setInstantBusy] = useState(false);
@@ -394,22 +394,20 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     void loadHub(false, 0);
   }, []);
 
-  // Stopwatch + Speed Blitz 60s countdown
+  // Stopwatch + 3-minute (180s) countdown for ALL game modes
   useEffect(() => {
     if (!activeStage || roundResult || questions.length === 0) return;
     startTimestampRef.current = Date.now() - elapsedMs;
     const timer = window.setInterval(() => {
       setElapsedMs(Date.now() - startTimestampRef.current);
-      if (activeMode === 'blitz') {
-        setBlitzSecondsLeft((prev) => {
-          if (prev <= 1) {
-            window.clearInterval(timer);
-            void handleFinishRound();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }
+      setBlitzSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          void handleFinishRound();
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
     return () => window.clearInterval(timer);
   }, [activeStage, activeMode, roundResult, questions.length]);
@@ -534,7 +532,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       setPickedAnswers({});
       setMaxCombo(0);
       setLiveCombo(0);
-      setBlitzSecondsLeft(120);
+      setBlitzSecondsLeft(180);
       setTowerHearts(3);
       setBossHp(100);
       setInstantFeedback(null);
@@ -1136,15 +1134,14 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             )}
             <div
               className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold tabular-nums ${
-                activeMode === 'blitz' && blitzSecondsLeft <= 20
+                blitzSecondsLeft <= 30
                   ? 'animate-pulse bg-rose-600 text-white'
-                  : 'bg-teal-600 text-white'
+                  : 'bg-primary text-primary-foreground'
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
-              {activeMode === 'blitz'
-                ? `${blitzSecondsLeft}s`
-                : `${Math.floor((roundResult ? roundResult.timeMs : elapsedMs) / 1000)}s`}
+              {String(Math.floor(blitzSecondsLeft / 60)).padStart(2, '0')}:
+              {String(blitzSecondsLeft % 60).padStart(2, '0')}
             </div>
             <button
               type="button"
@@ -1893,14 +1890,14 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             const secretQuests = [
               { id: 'combo_4', title: 'Đạt chuỗi Combo x4', reward: 15, done: secretQuestsDone.includes('combo_4') },
               { id: 'full_hearts', title: 'Giữ nguyên 3 Tim ở Ải 3/4', reward: 15, done: secretQuestsDone.includes('full_hearts') },
-              { id: 'speed_runner', title: 'Vượt Ải 2 dưới 75 giây', reward: 15, done: secretQuestsDone.includes('speed_runner') },
+              { id: 'speed_runner', title: 'Vượt Ải 2 dưới 90 giây', reward: 15, done: secretQuestsDone.includes('speed_runner') },
             ];
 
             const campaignStages = [
               {
                 num: 1 as const,
                 name: 'Ải 1 • Khai Phá Lý Thuyết',
-                desc: 'Ghép 4 cặp công thức lý thuyết + 4 câu Đúng/Sai',
+                desc: '4 cặp ghép thẻ lý thuyết + 8 câu Đúng/Sai (3 phút)',
                 reward: '+30 XP • +10 💎',
                 done: s1,
                 unlocked: true,
@@ -1911,7 +1908,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               {
                 num: 2 as const,
                 name: 'Ải 2 • Đường Đua Tia Chớp',
-                desc: 'Siêu tốc 120s (2 phút) trộn Trắc nghiệm + Đúng/Sai (Combo +5s)',
+                desc: '18 câu trộn Trắc nghiệm + Đúng/Sai trong 3 phút (Combo +5s)',
                 reward: '+40 XP • +15 💎',
                 done: s2,
                 unlocked: s1,
@@ -1922,7 +1919,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               {
                 num: 3 as const,
                 name: 'Ải 3 • Tháp Thử Thách 3 Tim',
-                desc: 'Leo 6 tầng tăng độ khó với 3 tim → Lấy Chìa khóa Boss',
+                desc: 'Leo 10 tầng tăng độ khó trong 3 phút với 3 tim → Chìa khóa Boss',
                 reward: '+50 XP • +20 💎 • 🗝️',
                 done: s3,
                 unlocked: s2,
@@ -1933,7 +1930,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               {
                 num: 4 as const,
                 name: 'Ải 4 • Đại Chiến Boss Chương',
-                desc: 'Sân khấu 2D tổng hợp 3 dạng câu hỏi — Hạ gục Boss!',
+                desc: '12 câu Sân khấu 2D tổng hợp 3 dạng (3 phút) — Hạ gục Boss!',
                 reward:
                   effectiveTier === 3
                     ? '+80 XP • +35 💎 • 👑'

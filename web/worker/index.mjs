@@ -2525,6 +2525,93 @@ function getVietnamYmd(offsetDays = 0) {
   return now.toISOString().slice(0, 10);
 }
 
+async function getStudentAllowedGameGrades(db, userId) {
+  const res = await db
+    .prepare(
+      `SELECT e.course_id, e.expires_at, c.title
+       FROM enrollments e
+       JOIN courses c ON c.id = e.course_id
+       WHERE e.user_id = ? AND e.status = 'active'`
+    )
+    .bind(userId)
+    .all();
+  const gradeSet = new Set();
+  for (const row of res.results || []) {
+    if (isExpiredDate(row.expires_at)) continue;
+    const cid = String(row.course_id || '').toUpperCase();
+    const ttl = String(row.title || '').toLowerCase();
+    if (cid.includes('_6') || ttl.includes('toán 6') || ttl.includes('lớp 6')) gradeSet.add(6);
+    if (cid.includes('_7') || ttl.includes('toán 7') || ttl.includes('lớp 7')) gradeSet.add(7);
+    if (cid.includes('_8') || ttl.includes('toán 8') || ttl.includes('lớp 8')) gradeSet.add(8);
+    if (cid.includes('_9') || cid.includes('ONTHI10') || ttl.includes('toán 9') || ttl.includes('lớp 9') || ttl.includes('vào 10')) {
+      gradeSet.add(9);
+    }
+  }
+  return Array.from(gradeSet).sort((a, b) => a - b);
+}
+
+function avoidConsecutiveSameCorrectOpt(list) {
+  const arr = [...list];
+  for (let i = 2; i < arr.length; i++) {
+    const c0 = arr[i - 2]?.correct_opt;
+    const c1 = arr[i - 1]?.correct_opt;
+    const c2 = arr[i]?.correct_opt;
+    if (c0 && c0 === c1 && c1 === c2) {
+      for (let j = i + 1; j < arr.length; j++) {
+        if (arr[j]?.correct_opt !== c1) {
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+          break;
+        }
+      }
+    }
+  }
+  return arr;
+}
+
+function selectTieredQuestions(rawQs, tier, count) {
+  const easy = shuffleArray(rawQs.filter((q) => q.difficulty === 'easy'));
+  const med = shuffleArray(rawQs.filter((q) => q.difficulty === 'medium'));
+  const hard = shuffleArray(rawQs.filter((q) => q.difficulty === 'hard'));
+  const picked = [];
+  const usedIds = new Set();
+  const takeFrom = (pool, limit) => {
+    let taken = 0;
+    for (const q of pool) {
+      if (taken >= limit || picked.length >= count) break;
+      if (!usedIds.has(q.id)) {
+        picked.push(q);
+        usedIds.add(q.id);
+        taken++;
+      }
+    }
+  };
+  if (tier === 1) {
+    // Cấp 1 Tân Binh: 70% Dễ + 30% Trung bình
+    const easyTarget = Math.round(count * 0.7);
+    takeFrom(easy, easyTarget);
+    takeFrom(med, count - picked.length);
+    takeFrom(easy, count - picked.length);
+    takeFrom(hard, count - picked.length);
+  } else if (tier === 2) {
+    // Cấp 2 Cao Thủ: 65% Trung bình + 35% Khó
+    const medTarget = Math.round(count * 0.65);
+    takeFrom(med, medTarget);
+    takeFrom(hard, count - picked.length);
+    takeFrom(med, count - picked.length);
+    takeFrom(easy, count - picked.length);
+  } else {
+    // Cấp 3 Huyền Thoại: 70% Khó + 30% Trung bình
+    const hardTarget = Math.round(count * 0.7);
+    takeFrom(hard, hardTarget);
+    takeFrom(med, count - picked.length);
+    takeFrom(hard, count - picked.length);
+    takeFrom(easy, count - picked.length);
+  }
+  const rankDiff = (d) => (d === 'easy' ? 1 : d === 'hard' ? 3 : 2);
+  picked.sort((a, b) => rankDiff(a.difficulty) - rankDiff(b.difficulty));
+  return avoidConsecutiveSameCorrectOpt(picked);
+}
+
 app.get('/api/game/hub', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
@@ -2652,13 +2739,19 @@ app.get('/api/game/hub', async (c) => {
   } catch {}
   const dailyClaimedToday = Array.isArray(dailyClaimedMap[todayYmd]) ? dailyClaimedMap[todayYmd] : [];
 
-  const stages = (stagesRes.results || []).slice().sort((a, b) => {
-    if (Number(a.grade) !== Number(b.grade)) return Number(a.grade) - Number(b.grade);
-    const ra = romanChapterRank(a.chapter_title);
-    const rb = romanChapterRank(b.chapter_title);
-    if (ra !== rb) return ra - rb;
-    return String(a.chapter_title).localeCompare(String(b.chapter_title), 'vi');
-  });
+  const allowedGrades = await getStudentAllowedGameGrades(db, auth.user.id);
+  const allowedGradeSet = new Set(allowedGrades);
+
+  const stages = (stagesRes.results || [])
+    .filter((s) => allowedGradeSet.has(Number(s.grade)))
+    .slice()
+    .sort((a, b) => {
+      if (Number(a.grade) !== Number(b.grade)) return Number(a.grade) - Number(b.grade);
+      const ra = romanChapterRank(a.chapter_title);
+      const rb = romanChapterRank(b.chapter_title);
+      if (ra !== rb) return ra - rb;
+      return String(a.chapter_title).localeCompare(String(b.chapter_title), 'vi');
+    });
   const grades = Array.from(new Set(stages.map((s) => Number(s.grade)))).sort((a, b) => a - b);
 
   const artifactsByUser = {};
@@ -2736,10 +2829,15 @@ app.get('/api/game/round', async (c) => {
   const mode = String(c.req.query('mode') || 'arena').trim();
   const gradeParam = Number(c.req.query('grade') || 0);
   const maxDefault = mode === 'blitz' || mode === 'tower' ? 25 : 12;
-  const count = Math.min(25, Math.max(5, Number(c.req.query('count')) || (mode === 'blitz' || mode === 'tower' ? 25 : 10)));
+  const count = Math.min(25, Math.max(5, Number(c.req.query('count')) || (mode === 'blitz' || mode === 'tower' ? 25 : 12)));
 
   if (!chapterId && mode !== 'mistakes' && !(gradeParam >= 6 && gradeParam <= 10)) {
     return jsonRes(c, { ok: false, error: 'Thiếu mã Chương.' }, 400);
+  }
+
+  const allowedGrades = await getStudentAllowedGameGrades(db, auth.user.id);
+  if (mode !== 'mistakes' && gradeParam >= 6 && gradeParam <= 10 && !allowedGrades.includes(gradeParam)) {
+    return jsonRes(c, { ok: false, error: 'Em chỉ được làm bài tập thuộc khối lớp giáo viên đã phân quyền!' }, 403);
   }
 
   const walletRow = await db
@@ -2775,7 +2873,7 @@ app.get('/api/game/round', async (c) => {
   }
 
   let poolQuery =
-    "SELECT id, grade, chapter_id, chapter_title, question_type, difficulty, pattern_key, stem, opt_a, opt_b, opt_c, opt_d, image_url FROM game_questions WHERE status = 'published'";
+    "SELECT id, grade, chapter_id, chapter_title, question_type, difficulty, pattern_key, stem, opt_a, opt_b, opt_c, opt_d, correct_opt, image_url FROM game_questions WHERE status = 'published'";
   const binds = [];
   if (chapterId && chapterId !== 'ALL') {
     poolQuery += ' AND chapter_id = ?';
@@ -2800,6 +2898,9 @@ app.get('/api/game/round', async (c) => {
 
   const pool = poolRes.results || [];
   if (pool.length === 0) return jsonRes(c, { ok: false, error: 'Chặng hoặc chế độ này chưa có câu hỏi phù hợp.' }, 404);
+  if (chapterId && chapterId !== 'ALL' && !allowedGrades.includes(Number(pool[0].grade))) {
+    return jsonRes(c, { ok: false, error: 'Em chỉ được làm bài tập thuộc khối lớp giáo viên đã phân quyền!' }, 403);
+  }
 
   const unseen = shuffleArray(pool.filter((q) => !recentSet.has(q.id)));
   const seen = shuffleArray(pool.filter((q) => recentSet.has(q.id)));
@@ -2836,9 +2937,12 @@ app.get('/api/game/round', async (c) => {
     }
   }
 
-  const finalQuestions = shuffleArray(picked).map(({ pattern_key: _pk, ...pub }) => pub);
+  const finalQuestions = avoidConsecutiveSameCorrectOpt(shuffleArray(picked)).map(
+    ({ pattern_key: _pk, correct_opt: _co, ...pub }) => pub
+  );
   return jsonRes(c, {
     ok: true,
+    timeLimitSec: 180,
     questions: finalQuestions,
     existingAttempt: attemptRes || null,
   });
@@ -3306,20 +3410,16 @@ app.get('/api/game/campaign/stage', async (c) => {
   if (rawQs.length === 0) {
     return jsonRes(c, { ok: false, error: 'Chương này chưa có câu hỏi trong kho.' }, 404);
   }
-  // Tier 2 & 3 prioritize medium/hard questions first while keeping full pool available
-  const allQs =
-    tier >= 2
-      ? [
-          ...rawQs.filter((q) => q.difficulty === 'hard' || q.difficulty === 'medium'),
-          ...rawQs.filter((q) => q.difficulty === 'easy'),
-        ]
-      : rawQs;
+  const gradeNum = Number(rawQs[0].grade || 6);
+  const allowedGrades = await getStudentAllowedGameGrades(db, auth.user.id);
+  if (!allowedGrades.includes(gradeNum)) {
+    return jsonRes(c, { ok: false, error: 'Em chỉ được chinh phục Ải thuộc khối lớp giáo viên đã phân quyền!' }, 403);
+  }
+  const chapterTitle = String(rawQs[0].chapter_title || '');
 
-  const gradeNum = Number(allQs[0].grade || 6);
-  const chapterTitle = String(allQs[0].chapter_title || '');
-
-  // STAGE 1: Khai Phá Lý Thuyết (4 Flashcard Pairs + 4 True/False)
+  // STAGE 1: Khai Phá Lý Thuyết (4 Flashcard Pairs + 8 True/False, 3 phút)
   if (stageNum === 1) {
+    const allQs = selectTieredQuestions(rawQs, tier, Math.min(8, rawQs.length));
     let pairs = [];
     const fcRes = await db
       .prepare('SELECT id, card_a, card_b FROM chapter_flashcards WHERE chapter_id = ? ORDER BY sort_order ASC LIMIT 12')
@@ -3329,30 +3429,30 @@ app.get('/api/game/campaign/stage', async (c) => {
     if (fcRows.length >= 4) {
       pairs = fcRows.slice(0, 4).map((r) => ({ id: r.id, card_a: r.card_a, card_b: r.card_b }));
     } else {
-      // Fallback: build crisp theory pairs from theory questions of this chapter
-      const theoryPool = allQs.filter((q) => q.question_type === 'theory');
+      const theoryPool = rawQs.filter((q) => q.question_type === 'theory');
       const source = theoryPool.length >= 4 ? theoryPool : allQs;
       pairs = source.slice(0, Math.min(4, source.length)).map((q) => {
         const optMap = { A: q.opt_a, B: q.opt_b, C: q.opt_c, D: q.opt_d };
         return { id: `PAIR_${q.id}`, card_a: q.stem, card_b: optMap[q.correct_opt] || q.opt_a };
       });
     }
-    const tfPool = allQs.slice(0, Math.min(4, allQs.length)).map((q, idx) => makeTfFromQuestion(q, idx % 2 === 0));
+    const tfPool = allQs.map((q, idx) => makeTfFromQuestion(q, idx % 2 === 0));
     return jsonRes(c, {
       ok: true,
       stageNum: 1,
       tier,
+      timeLimitSec: 180,
       grade: gradeNum,
       chapterId,
       chapterTitle,
       pairs,
-      items: shuffleArray(tfPool),
+      items: tfPool,
     });
   }
 
-  // STAGE 2: Đường Đua Tia Chớp 60s (15 Mixed MCQ + TF)
+  // STAGE 2: Đường Đua Tia Chớp 3 Phút (18 Mixed MCQ + TF, phân tầng 3 cấp)
   if (stageNum === 2) {
-    const subset = allQs.slice(0, Math.min(15, allQs.length));
+    const subset = selectTieredQuestions(rawQs, tier, Math.min(18, rawQs.length));
     const items = subset.map((q, idx) =>
       idx % 3 === 1
         ? makeTfFromQuestion(q, idx % 2 === 0)
@@ -3372,17 +3472,14 @@ app.get('/api/game/campaign/stage', async (c) => {
             image_url: q.image_url || null,
           }
     );
-    return jsonRes(c, { ok: true, stageNum: 2, tier, grade: gradeNum, chapterId, chapterTitle, items });
+    return jsonRes(c, { ok: true, stageNum: 2, tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
   }
 
-  // STAGE 3: Tháp Thử Thách 3 Tim (6 Progressive Easy -> Medium -> Hard Mixed Questions)
+  // STAGE 3: Tháp Thử Thách 3 Tim (10 Progressive Questions, 3 phút)
   if (stageNum === 3) {
-    const rankDiff = (d) => (d === 'easy' ? 1 : d === 'hard' ? 3 : 2);
-    const ordered = allQs
-      .slice(0, Math.min(6, allQs.length))
-      .sort((a, b) => rankDiff(a.difficulty) - rankDiff(b.difficulty));
+    const ordered = selectTieredQuestions(rawQs, tier, Math.min(10, rawQs.length));
     const items = ordered.map((q, idx) =>
-      idx === 1 || idx === 4
+      idx === 1 || idx === 4 || idx === 7
         ? makeTfFromQuestion(q, idx % 2 === 1)
         : {
             id: q.id,
@@ -3400,13 +3497,13 @@ app.get('/api/game/campaign/stage', async (c) => {
             image_url: q.image_url || null,
           }
     );
-    return jsonRes(c, { ok: true, stageNum: 3, tier, grade: gradeNum, chapterId, chapterTitle, items });
+    return jsonRes(c, { ok: true, stageNum: 3, tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
   }
 
-  // STAGE 4: Đại Chiến Boss Chương (10 Mixed Theory + TF + MCQ Practice)
-  const subset = allQs.slice(0, Math.min(10, allQs.length));
+  // STAGE 4: Đại Chiến Boss Chương (12 Mixed Theory + TF + MCQ Practice, 3 phút)
+  const subset = selectTieredQuestions(rawQs, tier, Math.min(12, rawQs.length));
   const items = subset.map((q, idx) =>
-    idx === 2 || idx === 5 || idx === 8
+    idx === 2 || idx === 5 || idx === 8 || idx === 11
       ? makeTfFromQuestion(q, idx % 2 === 0)
       : {
           id: q.id,
@@ -3424,7 +3521,7 @@ app.get('/api/game/campaign/stage', async (c) => {
           image_url: q.image_url || null,
         }
   );
-  return jsonRes(c, { ok: true, stageNum: 4, tier, grade: gradeNum, chapterId, chapterTitle, items });
+  return jsonRes(c, { ok: true, stageNum: 4, tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
 });
 
 app.post('/api/game/campaign/complete', async (c) => {
@@ -3514,9 +3611,9 @@ app.post('/api/game/campaign/complete', async (c) => {
     questSet.add('full_hearts');
     newlyCompletedQuests.push({ id: 'full_hearts', name: 'Bất Khả Chiến Bại (Nguyên 3 Tim)', reward: 15 });
   }
-  if (passed && stageNum === 2 && timeMs <= 75000 && !questSet.has('speed_runner')) {
+  if (passed && stageNum === 2 && timeMs <= 90000 && !questSet.has('speed_runner')) {
     questSet.add('speed_runner');
-    newlyCompletedQuests.push({ id: 'speed_runner', name: 'Tia Chớp Dưới 75 Giây', reward: 15 });
+    newlyCompletedQuests.push({ id: 'speed_runner', name: 'Tia Chớp Dưới 90 Giây', reward: 15 });
   }
   const questDia = newlyCompletedQuests.reduce((s, q) => s + q.reward, 0);
 

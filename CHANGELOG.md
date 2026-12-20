@@ -1,5 +1,18 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v19.0 — Big Update: Đồng Hồ 3 Phút Toàn Diện, Điều Phối 3 Cấp Độ, Khóa Đúng Khối Lớp, +391 Câu Hỏi & 6 Gói Màu Sắc Tương Phản — 2026-12-20
+- **Bổ sung +391 câu hỏi Toán 6–9 & Cân bằng A/B/C/D (`0027_game_questions_v19_tiered_bank.sql`, `generate-v19-tiered-questions.mjs`)**:
+  - Bổ sung 391 câu `medium` & `hard` kiểm chứng đáp số 100% phủ khắp 39 chương KNTT Toán 6–9 (tổng **2.496 câu sạch**).
+  - Cân bằng tỉ lệ đáp án đúng trên toàn kho về **~25% mỗi chữ cái (`A: 632, B: 624, C: 609, D: 631`)** và bổ sung `avoidConsecutiveSameCorrectOpt` trên Server chống lặp quá 2 câu liên tiếp trùng 1 đáp án.
+- **Điều phối 3 Cấp độ, Đồng hồ 3 Phút (`180s`) & Tăng Số Câu (`worker/index.mjs`, `GameCampaignPlayer.tsx`, `GameView.tsx`, `GameGuideModal.tsx`)**:
+  - **Đồng hồ đếm ngược 3 phút (`03:00`)** áp dụng cho **MỌI Ải (1–4)** và **MỌI chế độ** (`Đấu trường Chặng`, `Siêu tốc`, `Leo Tháp`, `Đấu Boss`), tự động nộp bài khi hết giờ.
+  - Tăng số lượng câu mỗi màn: **Ải 1** (`4 cặp + 8 câu Đúng/Sai`), **Ải 2** (`18 câu`), **Ải 3** (`10 tầng`), **Ải 4 Boss** (`12 câu`), **Đấu trường Chặng** (`12 câu`).
+  - Điều phối độ khó chuẩn 3 cấp (`selectTieredQuestions`): **Tân Binh** (`70% Dễ + 30% TB`), **Cao Thủ** (`65% TB + 35% Khó`), **Huyền Thoại** (`70% Khó + 30% TB`).
+- **Khóa quyền Kho Game đúng khối lớp của học sinh (`worker/index.mjs`)**:
+  - Hàm `getStudentAllowedGameGrades` lọc `/api/game/hub` và chặn cứng `403 Forbidden` trên `/api/game/round` & `/api/game/campaign/stage` nếu học sinh cố mở bài tập thuộc khối lớp chưa được phân quyền.
+- **6 Gói Màu Sắc Sặc Sỡ Tương Phản Chữ Tối Đa (`index.css`, `App.tsx`)**:
+  - Bổ sung thêm 2 gói màu rực rỡ (**Hồng Ruby Rực Rỡ** & **Cực Quang Neon**) nâng tổng lên **6 Gói Màu** đồng bộ cả 5 Tab, nâng tương phản chữ & viền Dark Mode (`#F8FAFC` / `#E2E8F0` / `#3B4D6B`).
+
 ## v18.0 — Big Update: Kho Game 120s, Lộ Trình 3 Cấp Độ, Rà Soát & Bổ Sung +222 Câu Hỏi & Đồng Bộ Thiết Kế 5 Tab — 2026-12-20
 - **Rà soát & Bổ sung Kho câu hỏi Toán 6–9 (`0026_game_questions_v18_expansion.sql`, `audit-and-fix-game-questions.mjs`, `generate-v18-questions.mjs`)**:
   - Rà soát 100% 1.975 câu hiện có: tự động làm sạch **77 câu** bị sót mã `\begin{itemize}...`, ẩn **92 câu** trùng lặp đề trong cùng chương, xác nhận 0 lỗi KaTeX & 0 trùng đáp án.

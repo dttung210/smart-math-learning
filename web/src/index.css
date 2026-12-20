@@ -29,16 +29,16 @@
 }
 
 .dark {
-  --color-background: #070e1a;
+  --color-background: #070d19;
   --color-foreground: #f8fafc;
   --color-primary: #2dd4bf;
   --color-primary-foreground: #042f2e;
-  --color-muted: #132036;
-  --color-muted-foreground: #cbd5e1;
-  --color-border: #334155;
-  --color-card: #121e31;
+  --color-muted: #142238;
+  --color-muted-foreground: #e2e8f0;
+  --color-border: #3b4d6b;
+  --color-card: #111c30;
   --color-card-foreground: #f8fafc;
-  --color-input: #475569;
+  --color-input: #64748b;
   --color-ring: #2dd4bf;
   --color-secondary: #134e4a;
   --color-secondary-foreground: #ccfbf1;
@@ -126,6 +126,58 @@
   --color-accent-foreground: #fdba74;
   --hero-gradient: linear-gradient(135deg, #1f0e06 0%, #7c2d12 55%, #713f12 100%);
   --zone-surface: #1d120b;
+}
+
+/* Gói 5: Hồng Ruby Rực Rỡ */
+:root[data-palette='ruby'] {
+  --color-background: #fdf2f6;
+  --color-primary: #be123c;
+  --color-primary-foreground: #ffffff;
+  --color-ring: #e11d48;
+  --color-secondary: #ffe4e6;
+  --color-secondary-foreground: #9f1239;
+  --color-accent: #fff1f2;
+  --color-accent-foreground: #be123c;
+  --hero-gradient: linear-gradient(135deg, #3b0718 0%, #9f1239 55%, #9a3412 100%);
+  --zone-surface: #fce7ef;
+}
+.dark[data-palette='ruby'] {
+  --color-background: #180811;
+  --color-primary: #fb7185;
+  --color-primary-foreground: #2a0613;
+  --color-ring: #fb7185;
+  --color-secondary: #881337;
+  --color-secondary-foreground: #ffe4e6;
+  --color-accent: #4c0519;
+  --color-accent-foreground: #fda4af;
+  --hero-gradient: linear-gradient(135deg, #2b0614 0%, #881337 55%, #7c2d12 100%);
+  --zone-surface: #220b18;
+}
+
+/* Gói 6: Cực Quang Neon */
+:root[data-palette='aurora'] {
+  --color-background: #ecfdf5;
+  --color-primary: #047857;
+  --color-primary-foreground: #ffffff;
+  --color-ring: #10b981;
+  --color-secondary: #d1fae5;
+  --color-secondary-foreground: #065f46;
+  --color-accent: #ecfdf5;
+  --color-accent-foreground: #047857;
+  --hero-gradient: linear-gradient(135deg, #022c22 0%, #047857 50%, #4c1d95 100%);
+  --zone-surface: #dcfce7;
+}
+.dark[data-palette='aurora'] {
+  --color-background: #041714;
+  --color-primary: #34d399;
+  --color-primary-foreground: #022c22;
+  --color-ring: #34d399;
+  --color-secondary: #065f46;
+  --color-secondary-foreground: #d1fae5;
+  --color-accent: #064e3b;
+  --color-accent-foreground: #6ee7b7;
+  --hero-gradient: linear-gradient(135deg, #02201a 0%, #065f46 50%, #4c1d95 100%);
+  --zone-surface: #07221c;
 }
 
 :root {
