@@ -4,9 +4,11 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  Box,
   CheckCircle2,
   Compass,
   Crown,
+  ExternalLink,
   EyeOff,
   Gamepad2,
   Gem,
@@ -23,6 +25,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
+import mathverseHeroUrl from '@/assets/mathverse-hero.jpg';
 import { Button } from '@/components/ui/button';
 import { MathFormula, RichMathText } from '@/components/MathText';
 import { getGameLevelInfo } from '@/lib/api';
@@ -301,11 +304,13 @@ export function HomeLanding({
   onGoAdmin,
   onGoGame,
   onGoForum,
+  onGoMathVerse,
 }: {
   onGoStudent: () => void;
   onGoAdmin: () => void;
   onGoGame?: () => void;
   onGoForum?: () => void;
+  onGoMathVerse?: () => void;
 }) {
   const [challengeGrade, setChallengeGrade] = useState('9');
   const [heroDemoTab, setHeroDemoTab] = useState<'quiz' | 'infographic' | 'flashcard'>('quiz');
@@ -1102,6 +1107,60 @@ export function HomeLanding({
                 <RichMathText text="Đúng rồi em! Khi $b = 2b'$, dùng $\Delta' = (b')^2 - ac$ giúp số gọn hơn hẳn nhé." />
               </div>
             </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* KHỐI NỔI BẬT: VŨ TRỤ TOÁN HỌC 3D — TÙNG MATHVERSE                     */}
+      {/* ===================================================================== */}
+      <section className="overflow-hidden rounded-[2rem] border-2 border-cyan-500/80 bg-card shadow-md">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-cyan-700 via-sky-700 to-indigo-700 px-5 py-3.5 text-white sm:px-7">
+          <div className="flex items-center gap-2">
+            <Box className="h-5 w-5 text-amber-300" />
+            <span className="text-xs font-extrabold uppercase tracking-wider text-amber-200">
+              Trải nghiệm mới • Không gian 3D tương tác
+            </span>
+          </div>
+          <span className="rounded-full bg-black/25 px-3 py-0.5 text-[11px] font-extrabold">
+            35 Kỳ Quan • 5 Sa Bàn • 63 Bài Học
+          </span>
+        </div>
+        <div className="grid items-center gap-6 p-5 sm:p-7 lg:grid-cols-12">
+          <div className="overflow-hidden rounded-2xl border-2 border-border bg-slate-950 lg:col-span-5">
+            <img
+              src={mathverseHeroUrl}
+              alt="Bảo tàng Toán học 3D Tùng MathVerse"
+              className="aspect-[16/9] w-full object-cover"
+            />
+          </div>
+          <div className="space-y-3.5 lg:col-span-7">
+            <h2 className="text-xl font-extrabold text-foreground sm:text-2xl">
+              Tham Quan Vũ Trụ Toán Học 3D — Tùng MathVerse
+            </h2>
+            <p className="text-sm font-medium leading-relaxed text-muted-foreground">
+              Bước vào Bảo tàng Ngôi sao 3D sống động, điều khiển nhân vật đi dạo tự do khám phá <strong>Phòng A (35 Kỳ Quan 3D)</strong> và <strong>Phòng B (5 Sa Bàn Tương Tác)</strong> ngay trên trình duyệt — hoàn toàn miễn phí!
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href="https://dttung210.github.io/tungmathverse/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-2 rounded-2xl bg-cyan-600 px-5 text-sm font-extrabold text-white shadow transition hover:bg-cyan-500"
+              >
+                🚀 Mở Vũ Trụ 3D ngay <ExternalLink className="h-4 w-4" />
+              </a>
+              {onGoMathVerse && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="h-11 rounded-2xl border-2 border-cyan-500/60 px-5 text-xs font-extrabold"
+                  onClick={onGoMathVerse}
+                >
+                  Xem bài Review chi tiết <ArrowRight className="ml-1.5 h-4 w-4" />
+                </Button>
+              )}
             </div>
           </div>
         </div>

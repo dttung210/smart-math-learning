@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v21.0 — Tab MathVerse 3D: Trang Review Vũ Trụ Toán Học 3D & Thẻ Nổi Bật Trên Trang Chủ — 2026-12-20
+- **Trang Review Vũ Trụ Toán Học 3D (`web/src/components/MathVerseView.tsx`, `web/src/assets/mathverse-hero.jpg`)**:
+  - Tạo trang công khai `/mathverse` (không yêu cầu đăng nhập) trình bày theo 4 tầng EdTech Studio:
+    1. **Hero Showcase 16:9**: Hiển thị hình ảnh Bảo tàng Ngôi Sao 3D & nhân vật hướng dẫn kèm nút CTA mở toàn màn hình `https://dttung210.github.io/tungmathverse/` trong tab mới (`target="_blank" rel="noopener noreferrer"`).
+    2. **Review Nổi Bật (Bento 2×2)**: Bảo tàng Ngôi Sao 3D, **Phòng A • 35 Kỳ Quan Toán Học**, **Phòng B • 5 Sa Bàn & 63 Bài Học**, và **Điều Khiển Mượt Trên PC & Mobile**.
+    3. **Hướng Dẫn Tham Quan Nhanh 3 Bước** + **Banner CTA Cuối Trang**.
+- **Thanh Điều Hướng & Trang Chủ (`web/src/App.tsx`, `web/src/components/HomeLanding.tsx`)**:
+  - Thêm mục **`MathVerse`** (icon khối 3D `Box`, pill `bg-cyan-600`) ngay cạnh `Trò chơi` trên Top Studio Bar và Mobile Bottom Navigation (`grid-cols-6`, kiểm thử `mobileNoOverflow: true` tại `390×844`).
+  - Thêm khối **Tham Quan Vũ Trụ Toán Học 3D — Tùng MathVerse** kèm ảnh preview & 2 nút hành động (`Vào MathVerse 3D` + `Xem Review & Hướng dẫn`) ngay trên Trang chủ.
+
 ## v20.0 — Big Update Kho Game: Ải 1 Ghép Cặp 8 Thẻ (2 Đợt • 5 Phút), Hướng Dẫn Kiếm Sao, Điểm Danh 7 Ngày & Đề Thi Thử 15 Phút — 2026-12-20
 - **Nâng cấp Ải 1 — Ghép Cặp Lý Thuyết (`worker/index.mjs`, `GameCampaignPlayer.tsx`)**:
   - Tăng từ `4` → **`8 cặp thẻ`** (tự động chia thành **2 đợt, mỗi đợt 4 cặp** để giữ màn hình thoáng & dễ chạm trên điện thoại) + `8 câu Đúng/Sai`, nâng thời gian lên **`5 phút (300s)`**.

@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-20
 
+- [x] **v21.0 (Tab MathVerse 3D — Trang Review Vũ Trụ Toán Học 3D & Thẻ Giới Thiệu Trang Chủ)**:
+  - Lưu ảnh MathVerse 3D vào `web/src/assets/mathverse-hero.jpg` và tạo trang review 4 tầng `web/src/components/MathVerseView.tsx` (Hero Showcase 16:9, Bento 2×2 Review Phòng A 35 Kỳ Quan / Phòng B 5 Sa Bàn & 63 Bài học / Điều khiển PC & Mobile, Hướng dẫn 3 bước, CTA mở `https://dttung210.github.io/tungmathverse/` sang tab mới).
+  - Tích hợp route `/mathverse` & nút `MathVerse` vào `web/src/App.tsx` (Top Studio Bar + Mobile Bottom Bar `grid-cols-6`) và thêm thẻ giới thiệu nổi bật vào `web/src/components/HomeLanding.tsx`.
+  - Kiểm thử `npm run check` (`5/5` unit tests + `tsc` + `vite build`) và `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`).
+
 - [x] **Big Update v20.0 (Kho Game: Ải 1 Ghép Cặp 8 Thẻ 2 Đợt 5 Phút, Hướng Dẫn Kiếm Sao, Điểm Danh 7 Ngày & Đề Thi Thử 15 Phút)**:
   - Áp dụng migration `0029_game_v20_checkin.sql` (`checkin_streak`, `last_checkin_date`) lên D1 `--local` & `--remote`.
   - Nâng cấp Ải 1 lên 8 cặp thẻ (2 đợt × 4 cặp) + 8 Đúng/Sai trong 5 phút (`300s`), đồng bộ Sao Ải 4, thêm `POST /api/game/checkin` và `mode = 'mock_exam'` (`15 câu / 15 phút`).

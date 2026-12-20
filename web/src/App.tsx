@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpen, Download, Gamepad2, Home, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Box, Download, Gamepad2, Home, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { cn } from '@/lib/utils';
@@ -26,20 +26,23 @@ const loadStudentPortal = () => import('@/components/StudentPortal').then((m) =>
 const loadAdminDashboard = () => import('@/components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }));
 const loadForumView = () => import('@/components/ForumView').then((m) => ({ default: m.ForumView }));
 const loadGameView = () => import('@/components/GameView').then((m) => ({ default: m.GameView }));
+const loadMathVerseView = () => import('@/components/MathVerseView').then((m) => ({ default: m.MathVerseView }));
 
 const StudentPortal = lazyWithRetry(loadStudentPortal);
 const AdminDashboard = lazyWithRetry(loadAdminDashboard);
 const ForumView = lazyWithRetry(loadForumView);
 const GameView = lazyWithRetry(loadGameView);
+const MathVerseView = lazyWithRetry(loadMathVerseView);
 
 function prefetchView(v: AppView) {
   if (v === 'student') void loadStudentPortal();
   else if (v === 'admin') void loadAdminDashboard();
   else if (v === 'forum') void loadForumView();
   else if (v === 'game') void loadGameView();
+  else if (v === 'mathverse') void loadMathVerseView();
 }
 
-type AppView = 'home' | 'student' | 'forum' | 'game' | 'admin';
+type AppView = 'home' | 'student' | 'forum' | 'game' | 'mathverse' | 'admin';
 
 const NAV_ITEMS: Array<{
   id: AppView;
@@ -50,6 +53,7 @@ const NAV_ITEMS: Array<{
   { id: 'home', label: 'Trang chủ', mobileLabel: 'Trang chủ', icon: Home },
   { id: 'student', label: 'Học sinh', mobileLabel: 'Học sinh', icon: BookOpen },
   { id: 'game', label: 'Trò chơi', mobileLabel: 'Trò chơi', icon: Gamepad2 },
+  { id: 'mathverse', label: 'MathVerse', mobileLabel: '3D', icon: Box },
   { id: 'forum', label: 'Diễn đàn', mobileLabel: 'Diễn đàn', icon: Users },
   { id: 'admin', label: 'Giáo viên', mobileLabel: 'Giáo viên', icon: Settings },
 ];
@@ -71,6 +75,7 @@ export default function App() {
     const p = window.location.pathname;
     if (p.startsWith('/admin')) return 'admin';
     if (p.startsWith('/forum')) return 'forum';
+    if (p.startsWith('/mathverse')) return 'mathverse';
     if (p.startsWith('/game')) return 'game';
     if (p.startsWith('/student')) return 'student';
     return 'home';
@@ -126,6 +131,7 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
       const p = window.location.pathname;
       if (p.startsWith('/admin')) setView('admin');
       else if (p.startsWith('/forum')) setView('forum');
+      else if (p.startsWith('/mathverse')) setView('mathverse');
       else if (p.startsWith('/game')) setView('game');
       else if (p.startsWith('/student')) setView('student');
       else setView('home');
@@ -196,11 +202,13 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
         ? '/admin'
         : next === 'forum'
           ? '/forum'
-          : next === 'game'
-            ? '/game'
-            : next === 'student'
-              ? '/student'
-              : '/';
+          : next === 'mathverse'
+            ? '/mathverse'
+            : next === 'game'
+              ? '/game'
+              : next === 'student'
+                ? '/student'
+                : '/';
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
@@ -244,7 +252,7 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
           {/* Adaptive Navigation: Desktop Centered Pill Rail <-> Mobile Floating Bottom Dock */}
           <nav
             aria-label="Điều hướng chính"
-            className="app-glass pwa-safe-bottom fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-2xl border-2 border-slate-300 p-1.5 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.32)] dark:border-slate-500 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-slate-300 md:bg-slate-200/80 md:p-1 md:shadow-none dark:md:border-slate-600 dark:md:bg-[#0F172A]"
+            className="app-glass pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 grid grid-cols-6 rounded-2xl border-2 border-slate-300 p-1 shadow-[0_16px_40px_-10px_rgba(15,23,42,0.32)] dark:border-slate-500 md:static md:flex md:items-center md:gap-1 md:rounded-2xl md:border md:border-slate-300 md:bg-slate-200/80 md:p-1 md:shadow-none dark:md:border-slate-600 dark:md:bg-[#0F172A]"
           >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -254,11 +262,13 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
                   ? 'bg-sky-600'
                   : item.id === 'game'
                     ? 'bg-amber-600'
-                    : item.id === 'forum'
-                      ? 'bg-indigo-600'
-                      : item.id === 'admin'
-                        ? 'bg-slate-900 dark:bg-slate-700'
-                        : 'bg-primary';
+                    : item.id === 'mathverse'
+                      ? 'bg-cyan-600'
+                      : item.id === 'forum'
+                        ? 'bg-indigo-600'
+                        : item.id === 'admin'
+                          ? 'bg-slate-900 dark:bg-slate-700'
+                          : 'bg-primary';
               return (
                 <button
                   key={item.id}
@@ -267,7 +277,7 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
                   onFocus={() => prefetchView(item.id)}
                   onClick={() => navigate(item.id)}
                   className={cn(
-                    'relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-bold transition-colors md:flex-row md:gap-1.5 md:px-3.5 md:py-2 md:text-xs lg:text-[13px]',
+                    'relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9.5px] font-bold transition-colors md:flex-row md:gap-1.5 md:px-3 md:py-2 md:text-xs lg:text-[13px]',
                     isActive
                       ? 'text-white'
                       : 'text-slate-600 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300'
@@ -365,7 +375,13 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
             onGoAdmin={() => navigate('admin')}
             onGoGame={() => navigate('game')}
             onGoForum={() => navigate('forum')}
+            onGoMathVerse={() => navigate('mathverse')}
           />
+        )}
+        {view === 'mathverse' && (
+          <Suspense fallback={<PageSkeleton />}>
+            <MathVerseView onGoGame={() => navigate('game')} onGoStudent={() => navigate('student')} />
+          </Suspense>
         )}
         {view === 'student' && (
           <Suspense fallback={<PageSkeleton />}>
