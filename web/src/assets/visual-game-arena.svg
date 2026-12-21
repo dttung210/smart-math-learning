@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1200" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F3FF"/>
+      <stop offset="55%" stop-color="#EDE9FE"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <radialGradient id="gOrb1" cx="0.25" cy="0.25" r="0.55">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gOrb2" cx="0.8" cy="0.75" r="0.55">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldCup" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="gemGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <filter id="sh2" x="-12%" y="-12%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#312E81" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="750" fill="url(#bg2)"/>
+  <rect width="1200" height="750" fill="url(#gOrb1)"/>
+  <rect width="1200" height="750" fill="url(#gOrb2)"/>
+
+  <!-- Left Diagnostic Progress Ring Card -->
+  <g filter="url(#sh2)">
+    <rect x="96" y="138" width="440" height="474" rx="36" fill="#FFFFFF" fill-opacity="0.94" stroke="#FFFFFF" stroke-width="2"/>
+    <rect x="136" y="178" width="150" height="22" rx="11" fill="#EDE9FE"/>
+    <rect x="136" y="214" width="230" height="14" rx="7" fill="#CBD5E1"/>
+
+    <!-- Clean Progress Ring -->
+    <circle cx="316" cy="378" r="102" stroke="#E2E8F0" stroke-width="22"/>
+    <circle cx="316" cy="378" r="102" stroke="#7C3AED" stroke-width="22" stroke-linecap="round" stroke-dasharray="540 640" transform="rotate(-90 316 378)"/>
+    <circle cx="316" cy="378" r="68" fill="#F5F3FF"/>
+    <path d="M292 378 L308 394 L344 358" stroke="#7C3AED" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Bottom bar pills -->
+    <rect x="136" y="528" width="170" height="44" rx="16" fill="#DCFCE7"/>
+    <rect x="326" y="528" width="170" height="44" rx="16" fill="#E0F2FE"/>
+  </g>
+
+  <!-- Right 3D Trophy & Ascending Chart Card -->
+  <g filter="url(#sh2)">
+    <rect x="580" y="114" width="524" height="522" rx="36" fill="#FFFFFF" fill-opacity="0.94" stroke="#FFFFFF" stroke-width="2"/>
+
+    <!-- Glowing Trophy Podium -->
+    <rect x="618" y="152" width="448" height="270" rx="26" fill="#FFFBEB" stroke="#FDE68A" stroke-width="2"/>
+    <!-- Trophy Handles -->
+    <path d="M778 214 C736 214 736 286 786 286" stroke="#F59E0B" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M906 214 C948 214 948 286 898 286" stroke="#F59E0B" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <!-- Trophy Cup Body -->
+    <path d="M776 192 H908 V262 C908 308 876 336 842 336 C808 336 776 308 776 262 Z" fill="url(#goldCup)"/>
+    <rect x="826" y="332" width="32" height="36" rx="8" fill="#D97706"/>
+    <rect x="786" y="364" width="112" height="24" rx="12" fill="#B45309"/>
+    <!-- Star inside cup -->
+    <polygon points="842,226 850,248 874,248 855,262 862,284 842,270 822,284 829,262 810,248 834,248" fill="#FFFFFF" fill-opacity="0.9"/>
+
+    <!-- Floating Diamond Gems -->
+    <polygon points="690,220 718,248 690,286 662,248" fill="url(#gemGrad)"/>
+    <polygon points="996,246 1018,268 996,298 974,268" fill="url(#gemGrad)" opacity="0.88"/>
+
+    <!-- Ascending XP Curve -->
+    <path d="M642 560 C710 555 752 496 822 504 C892 512 936 446 1038 456" stroke="#0D9488" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <circle cx="822" cy="504" r="10" fill="#7C3AED" stroke="#FFFFFF" stroke-width="4"/>
+    <circle cx="1038" cy="456" r="12" fill="#0D9488" stroke="#FFFFFF" stroke-width="4"/>
+    <rect x="642" y="582" width="160" height="14" rx="7" fill="#CBD5E1"/>
+  </g>
+</svg>

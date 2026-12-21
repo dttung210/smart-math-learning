@@ -10,9 +10,9 @@ import {
   Minimize2,
   Sparkles,
 } from 'lucide-react';
-import visualGeogebra3dUrl from '@/assets/visual-geogebra-3d.jpg';
-import visualClassroomUrl from '@/assets/visual-classroom.jpg';
-import visualCalculatorUrl from '@/assets/visual-calculator.jpg';
+import visualGeogebra3dUrl from '@/assets/visual-geogebra-3d.svg';
+import visualClassroomUrl from '@/assets/visual-classroom.svg';
+import visualCalculatorUrl from '@/assets/visual-calculator.svg';
 import { LiquidMorphOrb, MagicGlassCard, type GlassZoneTone } from '@/components/ui/nexus-primitives';
 import { cn } from '@/lib/utils';
 

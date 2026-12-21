@@ -1,5 +1,19 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v30.0 — Bố Cục Editorial Zig-Zag 4 Màn Hình, Chữ Plus Jakarta Sans + Be Vietnam Pro, Morph Mượt & Hình Minh Họa Sáng Chuẩn Apple/Brilliant.org — 2026-12-21
+- **Hệ Thống Font Chữ Hiện Đại (`index.html`, `index.css`)**:
+  - Ghép cặp **`Plus Jakarta Sans`** (`600;700;800`, `letter-spacing: -0.025em`) cho toàn bộ tiêu đề `h1–h3` và **`Be Vietnam Pro`** (`400–800`) cho nội dung tiếng Việt sắc nét, giàu độ tương phản thị giác.
+- **Chuyển Động Morph Vật Lý & Nền Sống 60fps (`index.css`, `nexus-primitives.tsx`)**:
+  - Nâng cấp `AuroraFluidBackground` thành nền macOS Sequoia Mesh 3 cụm ánh sáng di chuyển chậm mượt (`appleMeshFloat` 60fps, tôn trọng `prefers-reduced-motion`).
+  - Bổ sung component **`MorphReveal`** (`whileInView` xuất hiện theo nhịp cuộn trang) và nút chọn **`layoutId` Spring Morph** trượt dẻo trên Trang chủ (`sandboxGradePill`, `sandboxModePill`, `curriculumTrackPill`).
+- **Thay 4 Hình Minh Họa Sáng Nét Chuẩn Apple Keynote / Brilliant.org (`visual-classroom.svg`, `visual-game-arena.svg`, `visual-geogebra-3d.svg`, `visual-calculator.svg`, `MathToolsView.tsx`)**:
+  - Loại bỏ toàn bộ ảnh minh họa tối nặng cũ, thay bằng 4 bản vẽ vector studio sáng nét 4K (`1200×750`, chỉ `4–6 KB`/ảnh) cho Phòng học Video+Infographic, Đấu trường Game 4 Ải, GeoGebra 3D và Máy tính Vinacal. **Giữ nguyên 100% 3 ảnh thật MathVerse 3D**.
+- **Tái Thiết Kế Trang Chủ Theo Nhịp Editorial Zig-Zag 4 Màn Hình (`HomeLanding.tsx`)**:
+  - Màn 1: Editorial Hero căn giữa thoáng rộng, tiêu đề lớn và 2 nút hành động chính.
+  - Màn 2: Phòng Học Thử Tương Tác toàn chiều ngang với thanh chọn khối & 3 chế độ trượt Spring Morph.
+  - Màn 3: 3 khối giới thiệu Zig-Zag Trái–Phải luân phiên (Video + Infographic • Phòng Lý Thuyết 20–30 câu & Game 4 Ải • Trình chiếu tự động 3 ảnh MathVerse 3D).
+  - Màn 4: Lộ trình 6 Khối lớp KNTT + Thẻ lật 3D tương tác & khối kết cuối Góc Thầy Tùng nền tối Obsidian.
+
 ## v29.0 — Apple Liquid Glassmorphism & Phân Vùng Màu Tinh Tế Rõ Rệt — 2026-12-21
 - **Nền Apple macOS Mesh Cực Quang & Kính Mờ Xuyên Sáng Thật (`index.css`, `nexus-primitives.tsx`)**:
   - Đặt 3 cụm ánh sáng cực quang dịu phía sau nền xám lam (`#E6EEF6` Light / `#060B14` Dark) để mọi thẻ kính mờ (`backdrop-blur-2xl saturate-185`) hiển thị rõ độ trong suốt, ánh sáng khúc xạ mép trên và viền pha lê `1.5px` sắc nét.

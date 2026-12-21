@@ -26,10 +26,10 @@ import brandLogoUrl from '@/assets/brand-logo.jpg';
 import mathverseHeroUrl from '@/assets/mathverse-hero.jpg';
 import mathverseParkUrl from '@/assets/mathverse-park.jpg';
 import mathverseGalleryUrl from '@/assets/mathverse-gallery.jpg';
-import visualClassroomUrl from '@/assets/visual-classroom.jpg';
-import visualGameArenaUrl from '@/assets/visual-game-arena.jpg';
+import visualClassroomUrl from '@/assets/visual-classroom.svg';
+import visualGameArenaUrl from '@/assets/visual-game-arena.svg';
 import { Button } from '@/components/ui/button';
-import { GlowPillButton } from '@/components/ui/nexus-primitives';
+import { GlowPillButton, MagicGlassCard, MorphReveal } from '@/components/ui/nexus-primitives';
 import { MathFormula, RichMathText } from '@/components/MathText';
 import { getGameLevelInfo } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -311,14 +311,14 @@ export function HomeLanding({
       : null;
 
   return (
-    <div className="mx-auto max-w-[1220px] space-y-16 pb-10 sm:space-y-24">
+    <div className="mx-auto max-w-[1180px] space-y-20 pb-12 sm:space-y-28">
       {/* THÔNG BÁO GHIM CỦA THẦY TÙNG */}
       {announcements.length > 0 && (
         <div className="space-y-2">
           {announcements.map((ann) => (
             <div
               key={ann.id}
-              className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs font-medium text-foreground shadow-2xs sm:text-sm"
+              className="nexus-glass flex items-center gap-3 rounded-2xl px-4 py-3 text-xs font-medium text-foreground sm:text-sm"
             >
               <span className="rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground">
                 Thông báo
@@ -330,119 +330,124 @@ export function HomeLanding({
       )}
 
       {/* ===================================================================== */}
-      {/* TẦNG 1: APPLE / BRILLIANT.ORG EDITORIAL HERO (SẠCH, THOÁNG, SANG)     */}
+      {/* MÀN HÌNH 1: APPLE KEYNOTE CENTERED EDITORIAL HERO                     */}
       {/* ===================================================================== */}
-      <section className="pt-4 sm:pt-8">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Cột Trái (6/12): Clean Typography & Minimal Actions */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="min-w-0 space-y-6 lg:col-span-6"
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1.5 pr-3.5 text-xs font-semibold text-muted-foreground shadow-2xs">
-              {!logoBroken ? (
-                <img
-                  src={brandLogoUrl}
-                  alt="Logo Toán Thầy Tùng"
-                  onError={() => setLogoBroken(true)}
-                  className="h-5 w-5 rounded-full object-cover"
-                />
-              ) : (
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
-                  TT
-                </span>
-              )}
-              <span>Toán Thầy Tùng • Chuẩn SGK KNTT</span>
-            </div>
+      <section className="mx-auto max-w-4xl pt-4 text-center sm:pt-10">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="space-y-6"
+        >
+          <div className="nexus-glass mx-auto inline-flex items-center gap-2 rounded-full py-1.5 pl-2 pr-4 text-xs font-semibold text-foreground">
+            {!logoBroken ? (
+              <img
+                src={brandLogoUrl}
+                alt="Logo Toán Thầy Tùng"
+                onError={() => setLogoBroken(true)}
+                className="h-6 w-6 rounded-full object-cover"
+              />
+            ) : (
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
+                TT
+              </span>
+            )}
+            <span>Học viện Toán Thầy Tùng • Chuẩn SGK KNTT</span>
+          </div>
 
-            <div className="space-y-4">
-              <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem]">
-                Hiểu bản chất Toán.
-                <br />
-                <span className="text-primary">Tự tin mọi kỳ thi.</span>
-              </h1>
-              <p className="max-w-lg text-base leading-relaxed text-muted-foreground">
-                Nền tảng học Toán THCS &amp; Ôn thi vào 10 bài bản: kết hợp Video 16:9 song song Infographic, Phòng Lý Thuyết chẩn đoán 20–30 câu, Kho Game 4 Ải và Vũ trụ 3D MathVerse.
-              </p>
-            </div>
+          <h1 className="font-display text-4xl font-extrabold leading-[1.05] text-foreground sm:text-6xl lg:text-[4.15rem]">
+            Hiểu bản chất Toán học.
+            <br />
+            <span className="text-primary">Chinh phục mọi kỳ thi.</span>
+          </h1>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <GlowPillButton variant="primary" onClick={onGoStudent} className="h-12 px-7 text-sm">
-                {isAuthenticated ? 'Tiếp tục học ngay' : 'Đăng nhập Học sinh'}
-                <ArrowRight className="h-4 w-4" />
+          <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Không gian học Toán THCS &amp; Ôn thi vào 10 thế hệ mới: kết hợp Video 16:9 song song Infographic, Phòng Lý Thuyết chẩn đoán 20–30 câu, Đấu trường Game 4 Ải và Vũ trụ 3D MathVerse.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <GlowPillButton variant="primary" onClick={onGoStudent} className="h-12 px-8 text-sm">
+              {isAuthenticated ? 'Tiếp tục học ngay' : 'Đăng nhập Học sinh'}
+              <ArrowRight className="h-4 w-4" />
+            </GlowPillButton>
+
+            {isAuthenticated ? (
+              <GlowPillButton variant="glass" onClick={onGoGame || onGoStudent} className="h-12 px-6 text-sm">
+                <Gamepad2 className="h-4 w-4 text-primary" /> Đấu trường Game
               </GlowPillButton>
+            ) : (
+              <GlowPillButton variant="glass" onClick={onGoAdmin} className="h-12 px-6 text-sm">
+                <GraduationCap className="h-4 w-4 text-primary" /> Khu vực Giáo viên
+              </GlowPillButton>
+            )}
+          </div>
 
-              {isAuthenticated ? (
-                <GlowPillButton variant="glass" onClick={onGoGame || onGoStudent} className="h-12 px-6 text-sm">
-                  <Gamepad2 className="h-4 w-4 text-primary" /> Đấu trường Game
-                </GlowPillButton>
-              ) : (
-                <GlowPillButton variant="glass" onClick={onGoAdmin} className="h-12 px-6 text-sm">
-                  <GraduationCap className="h-4 w-4 text-primary" /> Khu vực Giáo viên
-                </GlowPillButton>
-              )}
+          {/* Compact 3-Metric Editorial Strip */}
+          <div className="mx-auto grid max-w-lg grid-cols-3 gap-4 pt-6">
+            <div className="nexus-glass rounded-2xl px-3 py-3">
+              <div className="font-display text-xl font-extrabold text-foreground sm:text-2xl">6 Khối</div>
+              <div className="text-[11px] font-medium text-muted-foreground">Toán 6–9 &amp; Vào 10</div>
             </div>
-
-            {/* Clean Apple-style Key Metrics */}
-            <div className="grid max-w-md grid-cols-3 gap-4 border-t border-border pt-6">
-              <div>
-                <div className="text-xl font-extrabold tracking-tight text-foreground">6 Khối</div>
-                <div className="text-xs text-muted-foreground">Toán 6–9 &amp; Vào 10</div>
-              </div>
-              <div>
-                <div className="text-xl font-extrabold tracking-tight text-foreground">2.546+</div>
-                <div className="text-xs text-muted-foreground">Câu hỏi &amp; Thẻ SGK</div>
-              </div>
-              <div>
-                <div className="text-xl font-extrabold tracking-tight text-foreground">100%</div>
-                <div className="text-xs text-muted-foreground">Miễn phí lớp học</div>
-              </div>
+            <div className="nexus-glass rounded-2xl px-3 py-3">
+              <div className="font-display text-xl font-extrabold text-foreground sm:text-2xl">2.546+</div>
+              <div className="text-[11px] font-medium text-muted-foreground">Câu hỏi &amp; Thẻ SGK</div>
             </div>
+            <div className="nexus-glass rounded-2xl px-3 py-3">
+              <div className="font-display text-xl font-extrabold text-primary sm:text-2xl">100%</div>
+              <div className="text-[11px] font-medium text-muted-foreground">Miễn phí lớp học</div>
+            </div>
+          </div>
 
-            {homeSummary?.authenticated && homeSummary.student && studentLevel && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-2xs">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Crown className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <div className="text-xs font-bold text-foreground">
-                      Xin chào, {homeSummary.student.fullName}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">
-                      Cấp {studentLevel.level} • {studentLevel.title}
-                    </div>
+          {/* Personalized Student Bar when logged in */}
+          {homeSummary?.authenticated && homeSummary.student && studentLevel && (
+            <div className="nexus-glass mx-auto flex max-w-lg flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3 text-left">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  <Crown className="h-4 w-4" />
+                </span>
+                <div>
+                  <div className="text-xs font-bold text-foreground">
+                    Chào mừng trở lại, {homeSummary.student.fullName}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    Cấp {studentLevel.level} • {studentLevel.title}
                   </div>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-bold">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-foreground">
-                    <Zap className="h-3.5 w-3.5 text-amber-500" /> {homeSummary.wallet?.totalXp || 0} XP
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-foreground">
-                    <Gem className="h-3.5 w-3.5 text-primary" /> {homeSummary.wallet?.diamonds || 0}
-                  </span>
-                </div>
               </div>
-            )}
-          </motion.div>
+              <div className="flex items-center gap-2 text-xs font-bold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-foreground">
+                  <Zap className="h-3.5 w-3.5 text-amber-500" /> {homeSummary.wallet?.totalXp || 0} XP
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-foreground">
+                  <Gem className="h-3.5 w-3.5 text-primary" /> {homeSummary.wallet?.diamonds || 0}
+                </span>
+              </div>
+            </div>
+          )}
+        </motion.div>
+      </section>
 
-          {/* Cột Phải (6/12): Apple Liquid Glass Interactive Preview Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.06 }}
-            className="min-w-0 lg:col-span-6"
-          >
-            <div className="nexus-glass zone-cyan nexus-featured-card rounded-[1.75rem] p-5 sm:p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
-                <div>
-                  <div className="text-xs font-bold text-foreground">Trải nghiệm học thử</div>
-                  <div className="text-[11px] text-muted-foreground">Chọn khối lớp để thử ngay</div>
-                </div>
-                <div className="flex items-center gap-1 rounded-full bg-muted p-1">
-                  {MINI_CHALLENGES.map((item) => (
+      {/* ===================================================================== */}
+      {/* MÀN HÌNH 2: SÂN KHẤU HỌC THỬ TƯƠNG TÁC (SPRING LAYOUTID MORPH)        */}
+      {/* ===================================================================== */}
+      <MorphReveal>
+        <section className="mx-auto max-w-4xl">
+          <MagicGlassCard tone="cyan" featured className="p-6 sm:p-8">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border/70 pb-4">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-widest text-primary">
+                  Trải nghiệm tương tác
+                </span>
+                <h2 className="font-display mt-0.5 text-xl font-extrabold text-foreground sm:text-2xl">
+                  Học thử 1 chạm theo đúng khối lớp
+                </h2>
+              </div>
+
+              {/* Morphing Grade Selector */}
+              <div className="flex items-center gap-1 rounded-full bg-background/70 p-1 ring-1 ring-border">
+                {MINI_CHALLENGES.map((item) => {
+                  const active = challengeGrade === item.id;
+                  return (
                     <button
                       key={item.id}
                       type="button"
@@ -452,51 +457,73 @@ export function HomeLanding({
                         setHeroCardFlipped(false);
                       }}
                       className={cn(
-                        'rounded-full px-2.5 py-1 text-[11px] font-bold transition',
-                        challengeGrade === item.id
-                          ? 'bg-card text-foreground shadow-xs'
-                          : 'text-muted-foreground hover:text-foreground'
+                        'relative rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors',
+                        active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                       )}
                     >
+                      {active && (
+                        <motion.span
+                          layoutId="sandboxGradePill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 -z-10 rounded-full bg-primary shadow-xs"
+                        />
+                      )}
                       {item.gradeLabel}
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
+            </div>
 
-              {/* Clean Segmented Tabs */}
-              <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
-                {[
-                  { id: 'quiz' as const, label: 'Giải nhanh' },
-                  { id: 'infographic' as const, label: 'Infographic' },
-                  { id: 'flashcard' as const, label: 'Thẻ lật 3D' },
-                ].map((tab) => (
+            {/* Morphing Mode Tabs */}
+            <div className="mb-6 grid grid-cols-3 gap-1.5 rounded-2xl bg-background/65 p-1.5 ring-1 ring-border">
+              {[
+                { id: 'quiz' as const, label: 'Giải nhanh' },
+                { id: 'infographic' as const, label: 'Infographic' },
+                { id: 'flashcard' as const, label: 'Thẻ lật 3D' },
+              ].map((tab) => {
+                const active = heroDemoTab === tab.id;
+                return (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => setHeroDemoTab(tab.id)}
                     className={cn(
-                      'rounded-lg py-1.5 text-xs font-bold transition',
-                      heroDemoTab === tab.id
-                        ? 'bg-card text-primary shadow-2xs'
-                        : 'text-muted-foreground hover:text-foreground'
+                      'relative rounded-xl py-2 text-xs font-bold transition-colors sm:text-sm',
+                      active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
+                    {active && (
+                      <motion.span
+                        layoutId="sandboxModePill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 -z-10 rounded-xl bg-card shadow-xs ring-1 ring-border"
+                      />
+                    )}
                     {tab.label}
                   </button>
-                ))}
-              </div>
+                );
+              })}
+            </div>
 
+            <AnimatePresence mode="wait">
               {heroDemoTab === 'quiz' && (
-                <div className="space-y-3.5">
-                  <div className="rounded-2xl bg-muted/60 p-4">
-                    <div className="mb-1 text-[11px] font-semibold text-primary">{currentChallenge.topic}</div>
-                    <p className="text-sm font-semibold leading-relaxed text-foreground">
+                <motion.div
+                  key={`quiz-${challengeGrade}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                  className="space-y-4"
+                >
+                  <div className="rounded-2xl bg-card/90 p-5 ring-1 ring-border/70">
+                    <div className="mb-1.5 text-xs font-bold text-primary">{currentChallenge.topic}</div>
+                    <p className="text-base font-semibold leading-relaxed text-foreground">
                       <RichMathText text={currentChallenge.prompt} />
                     </p>
                   </div>
 
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     {currentChallenge.options.map((opt) => {
                       const chosen = pickedOption === opt.key;
                       const showRight = pickedOption && opt.key === currentChallenge.correctKey;
@@ -507,17 +534,17 @@ export function HomeLanding({
                           type="button"
                           onClick={() => setPickedOption(opt.key)}
                           className={cn(
-                            'flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-left text-xs font-semibold transition',
+                            'flex items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition',
                             showRight
-                              ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200'
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:bg-emerald-950/70 dark:text-emerald-200'
                               : showWrong
-                                ? 'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
-                                : 'border-border bg-card text-foreground hover:border-primary/50 hover:bg-muted/40'
+                                ? 'border-rose-500 bg-rose-50 text-rose-950 dark:bg-rose-950/70 dark:text-rose-200'
+                                : 'border-border bg-card/90 text-foreground hover:-translate-y-0.5 hover:border-primary/60'
                           )}
                         >
                           <span
                             className={cn(
-                              'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold',
+                              'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold',
                               showRight
                                 ? 'bg-emerald-600 text-white'
                                 : showWrong
@@ -538,414 +565,459 @@ export function HomeLanding({
                   {pickedOption && (
                     <div
                       className={cn(
-                        'rounded-2xl border p-3.5 text-xs leading-relaxed',
+                        'rounded-2xl border p-4 text-sm leading-relaxed',
                         isCorrect
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
-                          : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200'
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200'
+                          : 'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200'
                       )}
                     >
                       <div className="font-bold">
                         {isCorrect ? 'Chính xác! Rất vững kiến thức.' : 'Chưa đúng rồi, xem gợi ý bên dưới nhé:'}
                       </div>
-                      <div className="mt-1">
+                      <div className="mt-1 text-xs sm:text-sm">
                         <RichMathText text={currentChallenge.explanation} />
                       </div>
                     </div>
                   )}
-                </div>
+                </motion.div>
               )}
 
               {heroDemoTab === 'infographic' && (
-                <div className="space-y-3 rounded-2xl bg-muted/60 p-5 text-center">
+                <motion.div
+                  key={`info-${challengeGrade}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                  className="space-y-4 rounded-2xl bg-card/90 p-6 text-center ring-1 ring-border/70"
+                >
                   <div className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
-                    <ZoomIn className="h-3.5 w-3.5" /> {currentChallenge.infographicTitle}
+                    <ZoomIn className="h-4 w-4" /> {currentChallenge.infographicTitle}
                   </div>
-                  <div className="rounded-xl border border-border bg-card px-4 py-5 text-lg font-bold text-foreground">
+                  <div className="rounded-2xl bg-muted/70 px-5 py-6 text-xl font-bold text-foreground">
                     <MathFormula tex={currentChallenge.infographicFormula} />
                   </div>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     <RichMathText text={currentChallenge.infographicTip} />
                   </p>
-                </div>
+                </motion.div>
               )}
 
               {heroDemoTab === 'flashcard' && (
-                <button
-                  type="button"
-                  onClick={() => setHeroCardFlipped((v) => !v)}
-                  className="perspective-1000 block h-44 w-full text-left"
+                <motion.div
+                  key={`fc-${challengeGrade}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
                 >
-                  <div
-                    className={cn(
-                      'preserve-3d relative h-full w-full transition-transform duration-500',
-                      heroCardFlipped ? 'rotate-y-180' : ''
-                    )}
+                  <button
+                    type="button"
+                    onClick={() => setHeroCardFlipped((v) => !v)}
+                    className="perspective-1000 block h-48 w-full text-left"
                   >
-                    <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-slate-900 p-5 text-center text-white">
-                      <span className="text-[11px] font-semibold text-slate-400">Chạm để lật xem đáp án</span>
-                      <div className="mt-3 text-base font-bold">
-                        <RichMathText text={currentChallenge.flashcardFront} />
+                    <div
+                      className={cn(
+                        'preserve-3d relative h-full w-full transition-transform duration-500',
+                        heroCardFlipped ? 'rotate-y-180' : ''
+                      )}
+                    >
+                      <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-slate-900 p-6 text-center text-white shadow-lg">
+                        <span className="text-xs font-semibold text-slate-400">Chạm để lật xem đáp án</span>
+                        <div className="mt-3 text-lg font-bold">
+                          <RichMathText text={currentChallenge.flashcardFront} />
+                        </div>
+                      </div>
+                      <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-emerald-300 bg-emerald-50 p-6 text-center text-emerald-950 shadow-lg dark:border-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-100">
+                        <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                          Đáp án chuẩn SGK
+                        </span>
+                        <div className="mt-3 text-lg font-bold">
+                          <RichMathText text={currentChallenge.flashcardBack} />
+                        </div>
                       </div>
                     </div>
-                    <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-100">
-                      <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                        Đáp án chuẩn SGK
-                      </span>
-                      <div className="mt-3 text-base font-bold">
-                        <RichMathText text={currentChallenge.flashcardBack} />
-                      </div>
-                    </div>
-                  </div>
-                </button>
+                  </button>
+                </motion.div>
               )}
+            </AnimatePresence>
+          </MagicGlassCard>
+        </section>
+      </MorphReveal>
+
+      {/* ===================================================================== */}
+      {/* MÀN HÌNH 3: 3 KHỐI EDITORIAL ZIG-ZAG TRÁI–PHẢI (KHOA HỌC, RỘNG THOÁNG) */}
+      {/* ===================================================================== */}
+      <section className="space-y-8">
+        <MorphReveal className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">Phương pháp toàn diện</p>
+          <h2 className="font-display mt-2 text-3xl font-extrabold text-foreground sm:text-4xl">
+            Học sâu từ lý thuyết đến thực chiến 3D.
+          </h2>
+        </MorphReveal>
+
+        {/* Zig-Zag 1: Ảnh Trái • Chữ Phải (Video 16:9 + Infographic) */}
+        <MorphReveal>
+          <MagicGlassCard tone="cyan" className="p-6 sm:p-8 lg:p-10">
+            <div className="grid items-center gap-8 lg:grid-cols-12">
+              <div className="overflow-hidden rounded-2xl shadow-lg ring-1 ring-black/5 lg:col-span-6">
+                <img
+                  src={visualClassroomUrl}
+                  alt="Phòng học Video 16:9 và Infographic Toán học 3D Studio"
+                  className="aspect-[16/10] w-full object-cover transition duration-500 hover:scale-[1.03]"
+                />
+              </div>
+              <div className="space-y-4 lg:col-span-6 lg:pl-4">
+                <span className="inline-flex rounded-full bg-primary/12 px-3 py-1 text-xs font-bold text-primary">
+                  01 • Phòng học 2 trong 1
+                </span>
+                <h3 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+                  Video bài giảng 16:9 song song Infographic công thức
+                </h3>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Học sinh không cần chuyển qua lại nhiều tab: vừa nghe thầy giảng trực quan vừa phóng to sơ đồ tóm tắt ngay bên cạnh, hệ thống tự động đánh dấu tiến độ và cộng điểm thưởng XP.
+                </p>
+                <ul className="space-y-2 text-sm font-medium text-foreground">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> Đồng bộ tiến độ mượt mà giữa máy tính &amp; điện thoại PWA
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> Phóng to Infographic 200% xem rõ từng ký hiệu hình học
+                  </li>
+                </ul>
+                <div className="pt-2">
+                  <GlowPillButton variant="primary" onClick={onGoStudent} className="h-11 px-6 text-xs">
+                    Vào phòng học ngay <ArrowRight className="h-4 w-4" />
+                  </GlowPillButton>
+                </div>
+              </div>
             </div>
-          </motion.div>
-        </div>
+          </MagicGlassCard>
+        </MorphReveal>
+
+        {/* Zig-Zag 2: Chữ Trái • Ảnh Phải (Phòng Lý Thuyết 20-30 câu & Game 4 Ải) */}
+        <MorphReveal>
+          <MagicGlassCard tone="violet" className="p-6 sm:p-8 lg:p-10">
+            <div className="grid items-center gap-8 lg:grid-cols-12">
+              <div className="order-2 space-y-4 lg:order-1 lg:col-span-6 lg:pr-4">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-600/12 px-3 py-1 text-xs font-bold text-violet-700 dark:text-violet-300">
+                  <Brain className="h-3.5 w-3.5" /> 02 • Chẩn đoán &amp; Luyện tập
+                </span>
+                <h3 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+                  Phòng Lý Thuyết 20–30 câu &amp; Kho Game 4 Ải
+                </h3>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Làm bài kiểm tra lý thuyết tổng hợp cho từng Chương (bao gồm đầy đủ <strong>Ôn thi vào 10</strong>) — hệ thống tự chỉ ra lỗ hổng và đề xuất ngay Video bài giảng liên quan để học lại, sau đó thực chiến qua 4 Ải leo cấp!
+                </p>
+                <ul className="space-y-2 text-sm font-medium text-foreground">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" /> Chẩn đoán chính xác 20 / 25 / 30 câu + Thẻ lật 3D câu làm sai
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" /> Kho Game 3 cấp độ Tân Binh → Cao Thủ → Huyền Thoại
+                  </li>
+                </ul>
+                <div className="pt-2">
+                  <GlowPillButton variant="primary" onClick={onGoGame || onGoStudent} className="h-11 px-6 text-xs">
+                    Khám phá Đấu trường <ArrowRight className="h-4 w-4" />
+                  </GlowPillButton>
+                </div>
+              </div>
+              <div className="order-1 overflow-hidden rounded-2xl shadow-lg ring-1 ring-black/5 lg:order-2 lg:col-span-6">
+                <img
+                  src={visualGameArenaUrl}
+                  alt="Phòng Lý Thuyết Chẩn Đoán và Đấu Trường Toán Học 3D Studio"
+                  className="aspect-[16/10] w-full object-cover transition duration-500 hover:scale-[1.03]"
+                />
+              </div>
+            </div>
+          </MagicGlassCard>
+        </MorphReveal>
+
+        {/* Zig-Zag 3: Ảnh Trái • Chữ Phải (Vũ Trụ MathVerse 3D — giữ nguyên 3 ảnh thật!) */}
+        <MorphReveal>
+          <MagicGlassCard tone="amber" className="p-6 sm:p-8 lg:p-10">
+            <div className="grid items-center gap-8 lg:grid-cols-12">
+              <div className="relative overflow-hidden rounded-2xl bg-slate-950 shadow-lg ring-1 ring-black/10 lg:col-span-6">
+                <div className="relative aspect-[16/10] w-full overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={HOME_MV_SLIDES[mvSlide].src}
+                      src={HOME_MV_SLIDES[mvSlide].src}
+                      alt={HOME_MV_SLIDES[mvSlide].alt}
+                      initial={{ opacity: 0, scale: 1.03 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.45 }}
+                      className="h-full w-full object-cover"
+                    />
+                  </AnimatePresence>
+                </div>
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-slate-950/90 to-transparent px-4 py-3">
+                  <span className="text-xs font-bold text-white">{HOME_MV_SLIDES[mvSlide].tag}</span>
+                  <div className="flex items-center gap-1.5">
+                    {HOME_MV_SLIDES.map((s, idx) => (
+                      <button
+                        key={s.tag}
+                        type="button"
+                        onClick={() => setMvSlide(idx)}
+                        aria-label={`Chuyển ảnh ${idx + 1}`}
+                        className={cn(
+                          'h-2 rounded-full transition-all',
+                          idx === mvSlide ? 'w-5 bg-white' : 'w-2 bg-white/45'
+                        )}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-4 lg:col-span-6 lg:pl-4">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-600/12 px-3 py-1 text-xs font-bold text-amber-800 dark:text-amber-300">
+                  <Box className="h-3.5 w-3.5" /> 03 • Không gian 3D tương tác
+                </span>
+                <h3 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+                  Tham quan Vũ Trụ Toán Học 3D — Tùng MathVerse
+                </h3>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Bước thẳng vào Bảo tàng Ngôi Sao 3D sống động, điều khiển nhân vật đi dạo tự do qua <strong>35 Kỳ Quan 3D</strong>, <strong>5 Sa Bàn Tương Tác</strong>, <strong>63 Bài học trực quan</strong> và Công viên Kéo Co Tri Thức!
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  {isAuthenticated ? (
+                    <>
+                      <a
+                        href="https://dttung210.github.io/tungmathverse/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="nexus-glow-btn inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-xs font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110"
+                      >
+                        Mở Vũ Trụ 3D ngay <ExternalLink className="h-4 w-4" />
+                      </a>
+                      {onGoMathVerse && (
+                        <GlowPillButton variant="glass" onClick={onGoMathVerse} className="h-11 px-5 text-xs">
+                          Xem bài Review 3D
+                        </GlowPillButton>
+                      )}
+                    </>
+                  ) : (
+                    <GlowPillButton variant="primary" onClick={onGoStudent} className="h-11 px-6 text-xs">
+                      <Lock className="h-3.5 w-3.5" /> Đăng nhập Học sinh để mở 3D
+                    </GlowPillButton>
+                  )}
+                </div>
+              </div>
+            </div>
+          </MagicGlassCard>
+        </MorphReveal>
       </section>
 
       {/* ===================================================================== */}
-      {/* TẦNG 2: 3 TRỤ CỘT HỌC TẬP — KHUNG PHÂN VÙNG KÍNH MỜ PHA MÀU          */}
+      {/* MÀN HÌNH 4: LỘ TRÌNH 6 KHỐI LỚP KNTT & THẺ LẬT 3D                     */}
       {/* ===================================================================== */}
-      <section className="section-band space-y-7 rounded-[2rem] p-5 sm:p-8">
-        <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">Hệ sinh thái học tập</p>
-          <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Mọi công cụ cần thiết trên một không gian tinh gọn.
-          </h2>
-        </div>
+      <MorphReveal>
+        <section className="section-band space-y-6 rounded-[2rem] p-5 sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-widest text-primary">Chương trình chuẩn</p>
+              <h2 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+                Lộ trình 6 Khối lớp THCS &amp; Ôn thi vào 10
+              </h2>
+            </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          {/* Card 1: Video + Infographic (Liquid Glass Cyan) */}
-          <div className="nexus-glass zone-cyan flex flex-col overflow-hidden rounded-3xl">
-            <div className="overflow-hidden bg-slate-950">
-              <img
-                src={visualClassroomUrl}
-                alt="Phòng học Video 16:9 và Infographic Toán học"
-                className="aspect-[16/10] w-full object-cover transition duration-500 hover:scale-[1.03]"
-              />
-            </div>
-            <div className="flex flex-1 flex-col justify-between p-6">
-              <div className="space-y-2">
-                <div className="text-xs font-bold text-primary">Phòng học 2 trong 1</div>
-                <h3 className="text-lg font-bold text-foreground">Video 16:9 &amp; Infographic</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  Xem bài giảng song song sơ đồ công thức phóng to sắc nét, tự động lưu tiến độ từng bài học.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onGoStudent}
-                className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-              >
-                Vào phòng học <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Card 2: Phòng Lý Thuyết 20-30 câu + Game (Liquid Glass Violet) */}
-          <div className="nexus-glass zone-violet flex flex-col overflow-hidden rounded-3xl">
-            <div className="overflow-hidden bg-slate-950">
-              <img
-                src={visualGameArenaUrl}
-                alt="Phòng Lý Thuyết chẩn đoán và Kho Game Toán học 4 Ải"
-                className="aspect-[16/10] w-full object-cover transition duration-500 hover:scale-[1.03]"
-              />
-            </div>
-            <div className="flex flex-1 flex-col justify-between p-6">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1 text-xs font-bold text-primary">
-                  <Brain className="h-3.5 w-3.5" /> Chẩn đoán &amp; Luyện tập
-                </div>
-                <h3 className="text-lg font-bold text-foreground">Phòng Lý Thuyết &amp; Game 4 Ải</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  Kiểm tra 20–30 câu lý thuyết tự đề xuất Video học lại, kết hợp đấu trường Game 3 cấp độ.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onGoGame || onGoStudent}
-                className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-              >
-                Khám phá ngay <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Card 3: MathVerse 3D Auto-Carousel (Liquid Glass Amber) */}
-          <div className="nexus-glass zone-amber flex flex-col overflow-hidden rounded-3xl">
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={HOME_MV_SLIDES[mvSlide].src}
-                  src={HOME_MV_SLIDES[mvSlide].src}
-                  alt={HOME_MV_SLIDES[mvSlide].alt}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.45 }}
-                  className="h-full w-full object-cover"
-                />
-              </AnimatePresence>
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-slate-950/85 to-transparent px-4 py-2.5">
-                <span className="text-[11px] font-semibold text-white">{HOME_MV_SLIDES[mvSlide].tag}</span>
-                <div className="flex items-center gap-1">
-                  {HOME_MV_SLIDES.map((s, idx) => (
-                    <button
-                      key={s.tag}
-                      type="button"
-                      onClick={() => setMvSlide(idx)}
-                      aria-label={`Chuyển ảnh ${idx + 1}`}
-                      className={cn(
-                        'h-1.5 rounded-full transition-all',
-                        idx === mvSlide ? 'w-4 bg-white' : 'w-1.5 bg-white/45'
-                      )}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-1 flex-col justify-between p-6">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1 text-xs font-bold text-primary">
-                  <Box className="h-3.5 w-3.5" /> Không gian 3D trực quan
-                </div>
-                <h3 className="text-lg font-bold text-foreground">Tùng MathVerse 3D</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  Tham quan Bảo tàng Ngôi Sao, 35 Kỳ Quan 3D, 5 Sa Bàn và Công viên Kéo Co Tri Thức.
-                </p>
-              </div>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                {isAuthenticated ? (
-                  <>
-                    <a
-                      href="https://dttung210.github.io/tungmathverse/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-                    >
-                      Mở Vũ Trụ 3D <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                    {onGoMathVerse && (
-                      <button
-                        type="button"
-                        onClick={onGoMathVerse}
-                        className="text-xs font-semibold text-muted-foreground hover:text-foreground"
-                      >
-                        Xem review
-                      </button>
-                    )}
-                  </>
-                ) : (
+            <div className="flex flex-wrap gap-1 rounded-2xl bg-background/75 p-1 ring-1 ring-border">
+              {CURRICULUM_TRACKS.map((track) => {
+                const active = activeTrackId === track.id;
+                return (
                   <button
+                    key={track.id}
                     type="button"
-                    onClick={onGoStudent}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                    onClick={() => setActiveTrackId(track.id)}
+                    className={cn(
+                      'relative rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors',
+                      active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                    )}
                   >
-                    <Lock className="h-3.5 w-3.5" /> Đăng nhập để mở 3D
+                    {active && (
+                      <motion.span
+                        layoutId="curriculumTrackPill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 -z-10 rounded-xl bg-primary shadow-xs"
+                      />
+                    )}
+                    {track.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            <MagicGlassCard tone="indigo" className="p-6 sm:p-8 lg:col-span-7">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                    {currentTrack.formulaBadge}
+                  </span>
+                  <h3 className="font-display mt-1 text-xl font-bold text-foreground">{currentTrack.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{currentTrack.subtitle}</p>
+                </div>
+                <Button size="sm" className="rounded-full px-4 text-xs font-bold" onClick={onGoStudent}>
+                  Vào lớp <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                </Button>
+              </div>
+
+              <div className="my-6 rounded-2xl bg-card/85 px-5 py-5 text-center ring-1 ring-border/70">
+                <div className="text-xl font-bold text-foreground">
+                  <MathFormula tex={currentTrack.formula} />
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  <RichMathText text={currentTrack.recallNote} />
+                </p>
+              </div>
+
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {currentTrack.chapters.map((ch, idx) => (
+                  <div
+                    key={ch}
+                    className="flex items-start gap-2.5 rounded-2xl bg-card/80 p-3 text-xs font-medium text-foreground ring-1 ring-border/70"
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary/15 text-[11px] font-bold text-primary">
+                      {idx + 1}
+                    </span>
+                    <span className="leading-snug">
+                      <RichMathText text={ch} />
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </MagicGlassCard>
+
+            <MagicGlassCard tone="emerald" className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Ghi nhớ sâu</span>
+                <h3 className="font-display mt-1 text-xl font-bold text-foreground">Thẻ lật Lý thuyết 3D</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Chạm vào tấm thẻ bên dưới để thử hiệu ứng lật 3D kiểm tra công thức chuẩn SGK.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCardFlipped((v) => !v)}
+                className="perspective-1000 group my-6 block h-44 w-full text-left"
+                aria-label="Chạm để lật thử thẻ lý thuyết"
+              >
+                <div
+                  className={cn(
+                    'preserve-3d relative h-full w-full transition-transform duration-500',
+                    cardFlipped ? 'rotate-y-180' : ''
+                  )}
+                >
+                  <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-slate-900 p-5 text-center text-white shadow-md">
+                    <span className="text-[11px] font-medium text-slate-400">Mặt trước • Chạm để lật</span>
+                    <div className="mt-2.5 text-xl font-bold text-white">
+                      <MathFormula tex="(A + B)^2 = \; ?" />
+                    </div>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs text-slate-300">
+                      <RotateCw className="h-3.5 w-3.5" /> Lật xem đáp án
+                    </span>
+                  </div>
+                  <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center text-emerald-950 shadow-md dark:border-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-100">
+                    <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      Đáp án chuẩn SGK
+                    </span>
+                    <div className="mt-2.5 text-xl font-bold">
+                      <MathFormula tex="A^2 + 2AB + B^2" />
+                    </div>
+                    <span className="mt-3 text-xs opacity-75">Chạm lần nữa để lật lại</span>
+                  </div>
+                </div>
+              </button>
+
+              <div className="flex items-center justify-between border-t border-border/70 pt-4 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" /> 459+ Thẻ lý thuyết
+                </span>
+                {onGoForum && (
+                  <button type="button" onClick={onGoForum} className="font-semibold text-primary hover:underline">
+                    Hỏi đáp Diễn đàn →
                   </button>
                 )}
               </div>
-            </div>
+            </MagicGlassCard>
           </div>
-        </div>
-      </section>
+        </section>
+      </MorphReveal>
 
       {/* ===================================================================== */}
-      {/* TẦNG 3: LỘ TRÌNH 6 KHỐI LỚP KNTT & THẺ LẬT 3D TINH GỌN               */}
+      {/* KHỐI KẾT CUỐI: GÓC THẦY TÙNG — NỀN TỐI OBSIDIAN TƯƠNG PHẢN SANG TRỌNG */}
       {/* ===================================================================== */}
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <p className="text-xs font-bold uppercase tracking-widest text-primary">Chương trình chuẩn</p>
-            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-              Lộ trình 6 Khối lớp THCS &amp; Ôn thi vào 10
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 rounded-2xl bg-muted p-1">
-            {CURRICULUM_TRACKS.map((track) => (
-              <button
-                key={track.id}
-                type="button"
-                onClick={() => setActiveTrackId(track.id)}
-                className={cn(
-                  'rounded-xl px-3.5 py-1.5 text-xs font-bold transition',
-                  activeTrackId === track.id
-                    ? 'bg-card text-foreground shadow-2xs'
-                    : 'text-muted-foreground hover:text-foreground'
+      <MorphReveal>
+        <section className="overflow-hidden rounded-[2rem] border border-slate-700/80 bg-gradient-to-br from-slate-900 via-[#0d2233] to-slate-950 p-6 text-white shadow-2xl sm:p-10">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="space-y-4 lg:col-span-5">
+              <div className="flex items-center gap-3.5">
+                {!logoBroken ? (
+                  <img
+                    src={brandLogoUrl}
+                    alt="Huy hiệu Toán Thầy Tùng"
+                    onError={() => setLogoBroken(true)}
+                    className="h-12 w-12 rounded-full object-cover ring-2 ring-teal-400/50"
+                  />
+                ) : (
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-500 text-sm font-bold text-slate-950">
+                    TT
+                  </span>
                 )}
-              >
-                {track.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="nexus-glass zone-indigo rounded-3xl p-6 sm:p-8 lg:col-span-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                  {currentTrack.formulaBadge}
-                </span>
-                <h3 className="mt-1 text-xl font-bold text-foreground">{currentTrack.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{currentTrack.subtitle}</p>
+                <div>
+                  <div className="font-display text-base font-extrabold text-white">TOÁN THẦY TÙNG</div>
+                  <div className="text-xs text-teal-200/85">Hiểu bản chất — Nhớ lâu — Thi chắc</div>
+                </div>
               </div>
-              <Button size="sm" className="rounded-full px-4 text-xs font-bold" onClick={onGoStudent}>
-                Vào lớp <ArrowRight className="ml-1 h-3.5 w-3.5" />
-              </Button>
-            </div>
-
-            <div className="my-6 rounded-2xl bg-muted/60 px-5 py-5 text-center">
-              <div className="text-xl font-bold text-foreground">
-                <MathFormula tex={currentTrack.formula} />
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                <RichMathText text={currentTrack.recallNote} />
+              <p className="text-sm leading-relaxed text-slate-300">
+                Không quảng cáo, không xao nhãng — thiết kế dành riêng cho học sinh lớp học Thầy Tùng trên máy tính lẫn điện thoại PWA.
               </p>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={onGoStudent}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-xs font-extrabold text-slate-950 shadow transition hover:bg-slate-100"
+                >
+                  Vào lớp học của em <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onGoAdmin}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-xs font-bold text-white transition hover:bg-white/20"
+                >
+                  Khu vực Giáo viên
+                </button>
+              </div>
             </div>
 
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {currentTrack.chapters.map((ch, idx) => (
-                <div
-                  key={ch}
-                  className="flex items-start gap-2.5 rounded-2xl border border-border bg-background/60 p-3 text-xs font-medium text-foreground"
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[11px] font-bold text-primary">
-                    {idx + 1}
-                  </span>
-                  <span className="leading-snug">
-                    <RichMathText text={ch} />
-                  </span>
+            <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7">
+              {[
+                { num: '01', title: 'Nhận mã HS', desc: 'Đăng nhập bằng mã học sinh (HS001...) do thầy cấp.' },
+                { num: '02', title: 'Học & Chẩn đoán', desc: 'Xem Video + Infographic và làm bài chẩn đoán lý thuyết 20–30 câu.' },
+                { num: '03', title: 'Thực chiến & 3D', desc: 'Chinh phục Game 4 Ải, khám phá MathVerse 3D và hỏi bài trên Diễn đàn.' },
+              ].map((step) => (
+                <div key={step.num} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+                  <span className="font-display text-xs font-extrabold text-teal-300">{step.num}</span>
+                  <h3 className="font-display mt-2 text-sm font-bold text-white">{step.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300">{step.desc}</p>
                 </div>
               ))}
             </div>
           </div>
-
-          <div className="nexus-glass zone-emerald flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Ghi nhớ sâu</span>
-              <h3 className="mt-1 text-xl font-bold text-foreground">Thẻ lật Lý thuyết 3D</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Chạm vào tấm thẻ bên dưới để thử cảm giác lật kiểm tra công thức chuẩn SGK.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setCardFlipped((v) => !v)}
-              className="perspective-1000 group my-6 block h-44 w-full text-left"
-              aria-label="Chạm để lật thử thẻ lý thuyết"
-            >
-              <div
-                className={cn(
-                  'preserve-3d relative h-full w-full transition-transform duration-500',
-                  cardFlipped ? 'rotate-y-180' : ''
-                )}
-              >
-                <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-slate-900 p-5 text-center text-white shadow-md">
-                  <span className="text-[11px] font-medium text-slate-400">Mặt trước • Chạm để lật</span>
-                  <div className="mt-2.5 text-xl font-bold text-white">
-                    <MathFormula tex="(A + B)^2 = \; ?" />
-                  </div>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs text-slate-300">
-                    <RotateCw className="h-3.5 w-3.5" /> Lật xem đáp án
-                  </span>
-                </div>
-                <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center text-emerald-950 shadow-md dark:border-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-100">
-                  <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                    Đáp án chuẩn SGK
-                  </span>
-                  <div className="mt-2.5 text-xl font-bold">
-                    <MathFormula tex="A^2 + 2AB + B^2" />
-                  </div>
-                  <span className="mt-3 text-xs opacity-75">Chạm lần nữa để lật lại</span>
-                </div>
-              </div>
-            </button>
-
-            <div className="flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" /> 459+ Thẻ lý thuyết
-              </span>
-              {onGoForum && (
-                <button type="button" onClick={onGoForum} className="font-semibold text-primary hover:underline">
-                  Hỏi đáp Diễn đàn →
-                </button>
-              )}
-            </div>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-300">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Bảo mật phiên học sinh • Đúng khối lớp được cấp quyền
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <MessageSquareHeart className="h-3.5 w-3.5 text-teal-300" /> Diễn đàn tự dọn sau 10 ngày • Chat 1–1 tự dọn sau 48h
+            </span>
           </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* TẦNG 4: GÓC THẦY TÙNG — KHỐI NỀN TỐI OBSIDIAN TƯƠNG PHẢN SANG TRỌNG  */}
-      {/* ===================================================================== */}
-      <section className="overflow-hidden rounded-[2rem] border border-slate-700/80 bg-gradient-to-br from-slate-900 via-[#0d2233] to-slate-950 p-6 text-white shadow-2xl sm:p-10">
-        <div className="grid items-center gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
-            <div className="flex items-center gap-3.5">
-              {!logoBroken ? (
-                <img
-                  src={brandLogoUrl}
-                  alt="Huy hiệu Toán Thầy Tùng"
-                  onError={() => setLogoBroken(true)}
-                  className="h-12 w-12 rounded-full object-cover ring-2 ring-teal-400/50"
-                />
-              ) : (
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-500 text-sm font-bold text-slate-950">
-                  TT
-                </span>
-              )}
-              <div>
-                <div className="text-base font-extrabold text-white">TOÁN THẦY TÙNG</div>
-                <div className="text-xs text-teal-200/85">Hiểu bản chất — Nhớ lâu — Thi chắc</div>
-              </div>
-            </div>
-            <p className="text-sm leading-relaxed text-slate-300">
-              Không quảng cáo, không xao nhãng — thiết kế dành riêng cho học sinh lớp học Thầy Tùng trên máy tính lẫn điện thoại PWA.
-            </p>
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={onGoStudent}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-xs font-extrabold text-slate-950 shadow transition hover:bg-slate-100"
-              >
-                Vào lớp học của em <ArrowRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={onGoAdmin}
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-xs font-bold text-white transition hover:bg-white/20"
-              >
-                Khu vực Giáo viên
-              </button>
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7">
-            {[
-              { num: '01', title: 'Nhận mã HS', desc: 'Đăng nhập bằng mã học sinh (HS001...) do thầy cấp.' },
-              { num: '02', title: 'Học & Chẩn đoán', desc: 'Xem Video + Infographic và làm bài chẩn đoán lý thuyết 20–30 câu.' },
-              { num: '03', title: 'Thực chiến & 3D', desc: 'Chinh phục Game 4 Ải, khám phá MathVerse 3D và hỏi bài trên Diễn đàn.' },
-            ].map((step) => (
-              <div key={step.num} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-                <span className="text-xs font-extrabold text-teal-300">{step.num}</span>
-                <h3 className="mt-2 text-sm font-bold text-white">{step.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-300">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-300">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Bảo mật phiên học sinh • Đúng khối lớp được cấp quyền
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <MessageSquareHeart className="h-3.5 w-3.5 text-teal-300" /> Diễn đàn tự dọn sau 10 ngày • Chat 1–1 tự dọn sau 48h
-          </span>
-        </div>
-      </section>
+        </section>
+      </MorphReveal>
     </div>
   );
 }

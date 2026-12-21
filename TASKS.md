@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v30.0 (Bố cục Editorial Zig-Zag 4 màn hình, Font Plus Jakarta Sans + Be Vietnam Pro, Morph mượt & Hình minh họa sáng chuẩn Apple/Brilliant.org)**:
+  - Nâng cấp cặp font `Plus Jakarta Sans` + `Be Vietnam Pro` (`web/index.html`, `web/src/index.css`) và nền sống 60fps `appleMeshFloat` + `MorphReveal` (`web/src/components/ui/nexus-primitives.tsx`).
+  - Thay 4 hình minh họa tối cũ bằng 4 bản vẽ vector studio sáng nét 4K (`visual-classroom.svg`, `visual-game-arena.svg`, `visual-geogebra-3d.svg`, `visual-calculator.svg`) trên `HomeLanding.tsx` và `MathToolsView.tsx`; giữ nguyên 100% 3 ảnh thật MathVerse 3D.
+  - Tái thiết kế `HomeLanding.tsx` thành 4 màn hình Editorial Zig-Zag (Hero căn giữa → Phòng Học Thử toàn chiều ngang với Spring `layoutId` Morph → 3 khối Zig-Zag Trái–Phải → Lộ trình 6 khối + Thẻ lật 3D & Góc Thầy Tùng Obsidian).
+  - Kiểm thử `npm run check` (5/5 unit test + `tsc --noEmit` + `vite build`) & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`).
+
 - [x] **v29.0 (Apple Liquid Glassmorphism & Phân Vùng Màu Tinh Tế Rõ Rệt)**:
   - Nâng cấp `index.css` & `nexus-primitives.tsx` với nền Apple Mesh 3 cụm ánh sáng dịu, kính mờ xuyên sáng thật (`backdrop-blur-2xl saturate-185`), viền pha lê `1.5px` và 6 tông kính pha màu tinh tế trên cả Sáng & Tối.
   - Phân tách rõ 4 tầng Trang chủ trong `HomeLanding.tsx` (kính mờ Cyan • khung `.section-band` 3 thẻ Cyan/Violet/Amber • Lộ trình Indigo + Thẻ lật Emerald • khối kết cuối nền tối Obsidian sang trọng).

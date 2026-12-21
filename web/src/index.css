@@ -249,6 +249,33 @@
   scroll-behavior: smooth;
 }
 
+h1,
+h2,
+h3,
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+@keyframes appleMeshFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    border-radius: 56% 44% 62% 38% / 46% 56% 44% 54%;
+  }
+  50% {
+    transform: translate3d(28px, -22px, 0) scale(1.07);
+    border-radius: 42% 58% 40% 60% / 58% 42% 58% 42%;
+  }
+}
+
+.apple-mesh-morph {
+  animation: appleMeshFloat 16s ease-in-out infinite;
+}
+
+.apple-mesh-morph-reverse {
+  animation: appleMeshFloat 20s ease-in-out infinite reverse;
+}
+
 body {
   margin: 0;
   min-width: 320px;
