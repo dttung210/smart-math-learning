@@ -2,6 +2,13 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v32.0 (Xây lại hoàn toàn kiến trúc giao diện 3 Tab cốt lõi: Học sinh • Lý thuyết • Trò chơi + Sửa độ mờ Navbar)**:
+  - Sửa `.vision-pill-nav` trong `web/src/index.css` để không còn bị xuyên/lẫn chữ khi cuộn trang.
+  - Xây lại `StudentPortal.tsx` sang **Dashboard Học Tập 2 Cột** (Hero học tiếp + Thẻ khóa học ngang kèm `VisionProgressRing` + Cột phải Bảng Điều Khiển Học Tập cố định).
+  - Xây lại `TheoryLabView.tsx` sang **Bản Đồ Lộ Trình 2 Cột + Focus Quiz Studio** (hiển thị từng câu một trên sân khấu lớn kèm Bảng Lưới điều hướng `1–30` cố định bên phải).
+  - Xây lại `GameView.tsx` sang **Đấu Trường Game Studio 2 Cột** (Danh sách Chương bên trái thay dropdown cũ + Tuyến Đường 4 Ải phát sáng dọc bên phải).
+  - Kiểm thử `npm run check` (5/5 unit test + `tsc --noEmit` + `vite build`) & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`).
+
 - [x] **v31.0 (Apple VisionOS & Brilliant Studio Đồng Bộ Toàn Ứng Dụng)**:
   - Nâng cấp quang học VisionOS (`index.css`) + đồng bộ cực quang cho cả 6 gói màu; thêm `VisionTabBanner` & `VisionProgressRing` (`nexus-primitives.tsx`); nâng cấp `App.tsx` sang **Floating Glass Pill Navbar**.
   - Tạo & tích hợp 2 ảnh 3D sáng chuẩn Apple Keynote (`visual-classroom-3d.jpg`, `visual-game-arena-3d.jpg`) vào `HomeLanding.tsx` (giữ nguyên 3 ảnh thật MathVerse 3D); đồng bộ VisionOS cho toàn bộ 6 Tab bên trong (`StudentPortal`, `TheoryLabView`, `GameView`, `MathToolsView`, `MathVerseView`, `ForumView`).

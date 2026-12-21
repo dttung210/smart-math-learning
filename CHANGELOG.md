@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v32.0 — Xây Lại Hoàn Toàn Kiến Trúc Giao Diện 3 Tab Cốt Lõi (Học Sinh • Phòng Lý Thuyết • Kho Trò Chơi) — 2026-12-21
+- **Sửa triệt để lỗi Navbar bị xuyên chữ khi cuộn trang (`index.css`)**:
+  - Nâng độ đục thông minh lớp kính `.vision-pill-nav` (`0.95/0.92` Light & `0.93/0.90` Dark) giúp chữ trên thanh điều hướng luôn sắc nét tuyệt đối khi cuộn qua nội dung bên dưới.
+- **Xây lại hoàn toàn Tab Học Sinh (`StudentPortal.tsx`) — Dashboard Học Tập 2 Cột (Brilliant / Coursera Pro)**:
+  - Loại bỏ lưới 4 thẻ vuông cũ; chuyển sang bố cục 2 cột `8/12 + 4/12`: Cột trái hiển thị Hero học tiếp nổi bật + **Danh sách Khóa học dạng Thẻ Ngang giàu thông tin** (ô công thức KaTeX bên trái, mô tả & thanh tiến độ ở giữa, vòng tròn `VisionProgressRing` & nút pill bên phải); Cột phải cố định **Bảng Điều Khiển Học Tập** (vòng tổng tiến độ, thống kê nhanh, nút BXH XP & Hỏi Thầy Tùng).
+- **Xây lại hoàn toàn Tab Phòng Lý Thuyết (`TheoryLabView.tsx`) — Bản Đồ Lộ Trình 2 Cột & Focus Quiz Studio**:
+  - Màn chọn chương chuyển sang bố cục 2 cột: Cột trái hiển thị Vòng Thành thạo Lý thuyết + danh sách Khối dọc + chọn 20/25/30 câu; Cột phải là **Lộ trình Chương dạng thẻ ngang** sắc nét.
+  - Màn làm bài chuyển sang **Focus Quiz Studio**: hiển thị **từng câu một** trên sân khấu lớn KaTeX sắc nét (nút Câu trước / Câu tiếp theo) kèm **Bảng Lưới nhảy nhanh 1–30** cố định ở cột phải và nút Nộp bài tức thì.
+- **Xây lại hoàn toàn Tab Kho Trò Chơi (`GameView.tsx`) — Đấu Trường Game Studio 2 Cột**:
+  - Xóa dropdown chọn chương nhỏ cũ; chuyển sang bố cục 2 cột `4/12 + 8/12`: Cột trái là **Danh sách Chương Nhiệm Vụ** có thanh tiến độ `x/4 Ải` & huy chương; Cột phải là **Đấu Trường Boss + Tuyến Đường Chinh Phục 4 Ải nối nhau bằng trục phát sáng** (`Ải 1 → Ải 2 → Ải 3 → 👑 Boss Ải 4`).
+
 ## v31.0 — Apple VisionOS & Brilliant Studio Đồng Bộ Toàn Ứng Dụng — 2026-12-21
 - **Hệ Thống Quang Học VisionOS & Đồng Bộ 6 Gói Màu Cực Quang (`index.css`, `nexus-primitives.tsx`)**:
   - Nâng cấp `.nexus-glass` với ánh sáng khúc xạ mép trên (top specular rim), bóng nổi đa tầng và `.vision-card-hover`; đồng bộ cường độ cực quang `--aurora-1/2/3` sống động cho **cả 6 gói màu** (*Ngọc Lục Bảo, Apple Blue, Linear Indigo, Emerald, Amber, Rose*) trên cả Sáng & Tối.

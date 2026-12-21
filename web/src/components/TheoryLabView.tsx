@@ -97,6 +97,7 @@ export function TheoryLabView({
   const [quizLoading, setQuizLoading] = useState(false);
   const [activeChapter, setActiveChapter] = useState<{ id: string; title: string; course_title: string } | null>(null);
   const [questions, setQuestions] = useState<TheoryQuizQuestion[]>([]);
+  const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
@@ -128,6 +129,7 @@ export function TheoryLabView({
     setErrorMsg('');
     setResult(null);
     setAnswers({});
+    setCurrentIdx(0);
     setFlippedMap({});
     try {
       const res = await apiRequest<{
@@ -369,66 +371,94 @@ export function TheoryLabView({
   }
 
   // =========================================================================
-  // MÀN HÌNH 2: LÀM BÀI KIỂM TRA LÝ THUYẾT TỔNG HỢP
+  // MÀN HÌNH 2: PHÒNG THI TẬP TRUNG (FOCUS QUIZ STUDIO — TỪNG CÂU MỘT + LƯỚI 1-30)
   // =========================================================================
   if (activeChapter && questions.length > 0) {
+    const safeIdx = Math.min(currentIdx, questions.length - 1);
+    const activeQ = questions[safeIdx];
+    const progressPct = Math.round((answeredCount / questions.length) * 100);
+
     return (
-      <div className="mx-auto max-w-4xl space-y-5 pb-8">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveChapter(null);
-              setQuestions([]);
-            }}
-            className="nexus-glass inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" /> Đổi Chương khác
-          </button>
-          <span className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-extrabold text-primary-foreground shadow">
-            Đã chọn {answeredCount}/{questions.length} câu
-          </span>
+      <div className="mx-auto max-w-6xl space-y-5 pb-8">
+        {/* Top Focus Bar */}
+        <div className="nexus-glass flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] px-4 py-3 sm:px-5">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveChapter(null);
+                setQuestions([]);
+                setCurrentIdx(0);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-extrabold text-foreground transition hover:border-primary"
+            >
+              <ArrowLeft className="h-4 w-4" /> Đổi Chương
+            </button>
+            <div className="min-w-0">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-primary">
+                {activeChapter.course_title} • Focus Quiz Studio
+              </div>
+              <h2 className="truncate font-display text-sm font-extrabold text-foreground sm:text-base">
+                {activeChapter.title}
+              </h2>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden w-36 sm:block">
+              <div className="mb-1 flex justify-between text-[10px] font-bold text-muted-foreground">
+                <span>Tiến độ</span>
+                <span>{progressPct}%</span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-foreground/10">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-violet-500 to-teal-500 transition-all duration-300"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+            <span className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-extrabold text-primary-foreground shadow-sm">
+              Đã chọn {answeredCount}/{questions.length}
+            </span>
+          </div>
         </div>
 
-        <MagicGlassCard tone="violet" className="p-5 sm:p-6">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-primary">
-            {activeChapter.course_title} • Kiểm tra Lý thuyết Tổng hợp
-          </div>
-          <h2 className="mt-1 text-xl font-extrabold text-foreground sm:text-2xl">{activeChapter.title}</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Hoàn thành toàn bộ {questions.length} câu hỏi lý thuyết bên dưới rồi bấm <strong>Nộp bài &amp; Chẩn đoán</strong> để nhận gợi ý Video ôn tập chính xác nhất!
-          </p>
-        </MagicGlassCard>
-
-        <div className="space-y-4">
-          {questions.map((q, idx) => (
-            <MagicGlassCard key={q.id} tone={idx % 2 === 0 ? 'cyan' : 'indigo'} className="p-5">
-              <div className="mb-3 flex items-start gap-2.5">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-black text-primary-foreground">
-                  {idx + 1}
+        {/* 2-Column Focus Quiz Workspace */}
+        <div className="grid items-start gap-5 lg:grid-cols-12">
+          {/* LEFT STAGE (8/12): SINGLE FOCUSED QUESTION */}
+          <div className="space-y-4 lg:col-span-8">
+            <MagicGlassCard tone="violet" featured className="p-6 sm:p-8">
+              <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-4">
+                <span className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-3.5 py-1 text-xs font-extrabold text-white shadow-sm">
+                  Câu {safeIdx + 1} / {questions.length}
                 </span>
-                <div className="text-sm font-bold leading-relaxed text-foreground sm:text-base">
-                  <RichMathText text={q.prompt} />
-                </div>
+                <span className="text-xs font-bold text-muted-foreground">
+                  {answers[activeQ.id] ? `Đã chọn đáp án ${answers[activeQ.id]}` : 'Chạm chọn 1 đáp án đúng nhất'}
+                </span>
               </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {q.options.map((opt) => {
-                  const picked = answers[q.id] === opt.key;
+
+              <div className="my-6 font-display text-base font-bold leading-relaxed text-foreground sm:text-xl">
+                <RichMathText text={activeQ.prompt} />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {activeQ.options.map((opt) => {
+                  const picked = answers[activeQ.id] === opt.key;
                   return (
                     <button
                       key={opt.key}
                       type="button"
-                      onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.key }))}
+                      onClick={() => setAnswers((prev) => ({ ...prev, [activeQ.id]: opt.key }))}
                       className={cn(
-                        'flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-left text-xs font-bold transition sm:text-sm',
+                        'flex items-center gap-3 rounded-2xl border-2 p-4 text-left text-sm font-bold transition-all',
                         picked
-                          ? 'border-primary bg-primary/15 text-foreground shadow-sm'
-                          : 'border-border/80 bg-card/85 text-foreground hover:border-primary/60'
+                          ? 'border-primary bg-primary/15 text-foreground shadow-md ring-2 ring-primary/25'
+                          : 'border-border/80 bg-card/90 text-foreground hover:-translate-y-0.5 hover:border-primary/60'
                       )}
                     >
                       <span
                         className={cn(
-                          'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-black',
+                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black transition-colors',
                           picked ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
                         )}
                       >
@@ -441,27 +471,97 @@ export function TheoryLabView({
                   );
                 })}
               </div>
-            </MagicGlassCard>
-          ))}
-        </div>
 
-        <div className="flex justify-center pt-2">
-          <GlowPillButton
-            variant="primary"
-            disabled={submitting || answeredCount === 0}
-            onClick={() => void handleSubmitQuiz()}
-            className="h-12 px-8 text-sm"
-          >
-            {submitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Đang chấm &amp; tìm Video ôn lại...
-              </>
-            ) : (
-              <>
-                <BookCheck className="h-4 w-4" /> Nộp bài &amp; Chẩn đoán Lỗ hổng ({answeredCount}/{questions.length})
-              </>
-            )}
-          </GlowPillButton>
+              {/* Prev / Next Navigation */}
+              <div className="mt-7 flex items-center justify-between gap-3 border-t border-border/60 pt-5">
+                <button
+                  type="button"
+                  disabled={safeIdx === 0}
+                  onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+                  className="nexus-glass inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-xs font-extrabold text-foreground transition hover:border-primary disabled:opacity-40"
+                >
+                  <ArrowLeft className="h-4 w-4" /> Câu trước
+                </button>
+                <button
+                  type="button"
+                  disabled={safeIdx >= questions.length - 1}
+                  onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
+                  className="nexus-glow-btn inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-6 text-xs font-extrabold text-primary-foreground transition hover:brightness-110 disabled:opacity-40"
+                >
+                  Câu tiếp theo <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </MagicGlassCard>
+          </div>
+
+          {/* RIGHT STICKY PANEL (4/12): 1-30 QUESTION NAVIGATOR GRID + SUBMIT */}
+          <aside className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
+            <MagicGlassCard tone="indigo" className="p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                  Bảng Câu Hỏi (1–{questions.length})
+                </span>
+                <span className="text-[11px] font-bold text-muted-foreground">
+                  {answeredCount}/{questions.length} đã làm
+                </span>
+              </div>
+
+              <div className="mt-4 grid grid-cols-5 gap-2">
+                {questions.map((q, idx) => {
+                  const isCurrent = idx === safeIdx;
+                  const isAnswered = Boolean(answers[q.id]);
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => setCurrentIdx(idx)}
+                      className={cn(
+                        'flex h-10 items-center justify-center rounded-xl text-xs font-extrabold transition-all',
+                        isCurrent
+                          ? 'bg-violet-600 text-white shadow-md ring-2 ring-violet-400/60'
+                          : isAnswered
+                            ? 'bg-emerald-500/20 text-emerald-800 ring-1 ring-emerald-500/40 dark:text-emerald-200'
+                            : 'bg-card/85 text-muted-foreground ring-1 ring-border/70 hover:text-foreground'
+                      )}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-[10px] font-bold text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full bg-violet-600" /> Đang xem
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Đã chọn
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" /> Chưa làm
+                </span>
+              </div>
+
+              <div className="mt-5 border-t border-border/60 pt-4">
+                <GlowPillButton
+                  variant="primary"
+                  disabled={submitting || answeredCount === 0}
+                  onClick={() => void handleSubmitQuiz()}
+                  className="h-12 w-full px-5 text-xs sm:text-sm"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" /> Đang chấm &amp; tìm Video...
+                    </>
+                  ) : (
+                    <>
+                      <BookCheck className="h-4 w-4" /> Nộp bài &amp; Chẩn đoán Lỗ hổng ({answeredCount}/{questions.length})
+                    </>
+                  )}
+                </GlowPillButton>
+              </div>
+            </MagicGlassCard>
+          </aside>
         </div>
       </div>
     );
@@ -517,109 +617,192 @@ export function TheoryLabView({
             Em vui lòng liên hệ Thầy Tùng để được phân quyền khóa học hoặc kiểm tra lại tài khoản nhé.
           </p>
         </MagicGlassCard>
-      ) : (
-        <>
-          {/* Bộ chọn Khối lớp + Số câu chẩn đoán (20 / 25 / 30 câu) */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5 rounded-2xl bg-muted p-1">
-              {courses.map((cr) => (
-                <button
-                  key={cr.id}
-                  type="button"
-                  onClick={() => setSelectedCourseId(cr.id)}
-                  className={cn(
-                    'rounded-xl px-3.5 py-1.5 text-xs font-bold transition',
-                    currentCourse?.id === cr.id
-                      ? 'bg-card text-foreground shadow-2xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {cr.title} ({cr.chapters.length} chương)
-                </button>
-              ))}
-            </div>
+      ) : (() => {
+        const courseChapters = currentCourse?.chapters || [];
+        const passedChapters = courseChapters.filter((ch) => ch.lastResult?.passed).length;
+        const attemptedChapters = courseChapters.filter((ch) => Boolean(ch.lastResult)).length;
+        const masteryPct = courseChapters.length > 0 ? Math.round((passedChapters / courseChapters.length) * 100) : 0;
 
-            <div className="flex items-center gap-1.5 rounded-2xl border border-border bg-card px-3 py-1.5 text-xs">
-              <span className="font-semibold text-muted-foreground">Số câu chẩn đoán:</span>
-              {([20, 25, 30] as const).map((cnt) => (
-                <button
-                  key={cnt}
-                  type="button"
-                  onClick={() => setQuizCount(cnt)}
-                  className={cn(
-                    'rounded-lg px-2.5 py-1 font-bold transition',
-                    quizCount === cnt
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                  )}
-                >
-                  {cnt} câu
-                </button>
-              ))}
-            </div>
-          </div>
+        return (
+          <div className="grid items-start gap-6 lg:grid-cols-12">
+            {/* LEFT STICKY CONTROL COLUMN (4/12) */}
+            <aside className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
+              {/* Mastery Overview Card */}
+              <MagicGlassCard tone="violet" className="p-5">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+                  Mức Độ Thành Thạo Lý Thuyết
+                </div>
+                <div className="mt-4 flex items-center gap-4">
+                  <VisionProgressRing
+                    percent={masteryPct}
+                    size={82}
+                    strokeWidth={7}
+                    tone={masteryPct >= 70 ? 'emerald' : 'violet'}
+                    label={`${masteryPct}%`}
+                    sublabel={`${passedChapters}/${courseChapters.length} vững`}
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="font-display text-sm font-extrabold text-foreground">
+                      {currentCourse?.title || 'Chọn khối lớp'}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Đã kiểm tra <strong>{attemptedChapters}/{courseChapters.length}</strong> chương.
+                    </p>
+                  </div>
+                </div>
+              </MagicGlassCard>
 
-          {/* Danh sách Chương của khóa đang chọn */}
-          {currentCourse && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {currentCourse.chapters.map((ch) => {
+              {/* Vertical Course Rail */}
+              <MagicGlassCard className="p-4">
+                <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                  Chọn Khối Lớp
+                </div>
+                <div className="space-y-1.5">
+                  {courses.map((cr) => {
+                    const active = currentCourse?.id === cr.id;
+                    const doneCnt = cr.chapters.filter((ch) => ch.lastResult?.passed).length;
+                    return (
+                      <button
+                        key={cr.id}
+                        type="button"
+                        onClick={() => setSelectedCourseId(cr.id)}
+                        className={cn(
+                          'flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-xs font-extrabold transition-all',
+                          active
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'bg-card/75 text-foreground ring-1 ring-border/60 hover:bg-muted'
+                        )}
+                      >
+                        <span className="truncate">{cr.title}</span>
+                        <span
+                          className={cn(
+                            'ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] tabular-nums',
+                            active ? 'bg-white/20 text-white' : 'bg-muted text-muted-foreground'
+                          )}
+                        >
+                          {doneCnt}/{cr.chapters.length}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Quiz Size Selector */}
+                <div className="mt-4 border-t border-border/60 pt-4">
+                  <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                    Số câu mỗi lần chẩn đoán
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-muted/80 p-1">
+                    {([20, 25, 30] as const).map((cnt) => (
+                      <button
+                        key={cnt}
+                        type="button"
+                        onClick={() => setQuizCount(cnt)}
+                        className={cn(
+                          'rounded-xl py-2 text-xs font-extrabold transition',
+                          quizCount === cnt
+                            ? 'bg-violet-600 text-white shadow-sm'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                      >
+                        {cnt} câu
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </MagicGlassCard>
+            </aside>
+
+            {/* RIGHT CHAPTER ROADMAP (8/12) */}
+            <div className="space-y-3.5 lg:col-span-8">
+              {courseChapters.map((ch, idx) => {
                 const statusTone = ch.lastResult
                   ? ch.lastResult.passed
                     ? 'emerald'
                     : 'amber'
-                  : 'violet';
+                  : 'default';
+                const pct = ch.lastResult ? ch.lastResult.pct : 0;
                 return (
-                  <MagicGlassCard key={ch.id} tone={statusTone} className="flex flex-col justify-between p-5">
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={cn(
-                            'rounded-full px-2.5 py-0.5 text-[10px] font-extrabold',
-                            ch.lastResult
-                              ? ch.lastResult.passed
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-amber-600 text-white'
-                              : 'bg-violet-600 text-white'
-                          )}
-                        >
-                          {ch.lastResult
+                  <MagicGlassCard
+                    key={ch.id}
+                    tone={statusTone}
+                    hoverLift
+                    className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex items-start gap-4">
+                      <div
+                        className={cn(
+                          'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-black shadow-sm',
+                          ch.lastResult
                             ? ch.lastResult.passed
-                              ? `✓ Đã vững • ${ch.lastResult.pct}%`
-                              : `⚠ Cần ôn lại • ${ch.lastResult.pct}%`
-                            : 'Chưa kiểm tra'}
-                        </span>
-                        <span className="text-[11px] font-bold text-muted-foreground">
-                          {ch.videoCount} video
-                        </span>
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-amber-500 text-slate-950'
+                            : 'bg-violet-600/15 text-violet-700 ring-1 ring-violet-500/30 dark:text-violet-200'
+                        )}
+                      >
+                        {String(idx + 1).padStart(2, '0')}
                       </div>
-                      <h3 className="text-base font-extrabold leading-snug text-foreground">{ch.title}</h3>
-                      <p className="text-xs font-semibold text-muted-foreground">
-                        Kho lý thuyết: <strong>{ch.totalPool}</strong> câu &amp; thẻ chuẩn SGK
-                      </p>
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={cn(
+                              'rounded-full px-2.5 py-0.5 text-[10px] font-extrabold',
+                              ch.lastResult
+                                ? ch.lastResult.passed
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-amber-600 text-white'
+                                : 'bg-violet-600/15 text-violet-800 dark:text-violet-200'
+                            )}
+                          >
+                            {ch.lastResult
+                              ? ch.lastResult.passed
+                                ? `✓ Đã vững • ${ch.lastResult.pct}%`
+                                : `⚠ Cần ôn lại • ${ch.lastResult.pct}%`
+                              : 'Chưa kiểm tra'}
+                          </span>
+                          <span className="text-[11px] font-bold text-muted-foreground">
+                            {ch.totalPool} câu lý thuyết • {ch.videoCount} video
+                          </span>
+                        </div>
+                        <h3 className="font-display text-base font-extrabold leading-snug text-foreground">
+                          {ch.title}
+                        </h3>
+                      </div>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={quizLoading}
-                      onClick={() => void startChapterQuiz(ch.id)}
-                      className="nexus-glow-btn mt-5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-extrabold text-primary-foreground transition hover:brightness-110"
-                    >
-                      {quizLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <>
-                          {ch.lastResult ? 'Kiểm tra lại Chương' : 'Kiểm tra Lý thuyết ngay'}{' '}
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </>
+                    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border/50 pt-3 sm:border-t-0 sm:pt-0">
+                      {ch.lastResult && (
+                        <VisionProgressRing
+                          percent={pct}
+                          size={50}
+                          strokeWidth={5}
+                          tone={ch.lastResult.passed ? 'emerald' : 'amber'}
+                          label={`${pct}%`}
+                        />
                       )}
-                    </button>
+                      <button
+                        type="button"
+                        disabled={quizLoading}
+                        onClick={() => void startChapterQuiz(ch.id)}
+                        className="nexus-glow-btn inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-primary px-5 text-xs font-extrabold text-primary-foreground transition hover:brightness-110"
+                      >
+                        {quizLoading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <>
+                            {ch.lastResult ? 'Kiểm tra lại Chương' : 'Kiểm tra Lý thuyết ngay'}{' '}
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </MagicGlassCard>
                 );
               })}
             </div>
-          )}
-        </>
-      )}
+          </div>
+        );
+      })()}
     </div>
   );
 }

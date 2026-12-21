@@ -1830,28 +1830,28 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </div>
       )}
 
-      {/* 3 Focused Navigation Tabs — 3 Màu Chủ Đạo Rõ Rệt */}
+      {/* VisionOS Floating Pill Sub-Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap rounded-2xl border-2 border-amber-200/80 bg-white/95 p-1.5 shadow-xs dark:border-amber-800/50 dark:bg-[#0B1B1F]">
+        <div className="nexus-glass inline-flex flex-wrap items-center gap-1 rounded-full p-1.5">
           <button
             type="button"
             onClick={() => setSubTab('map')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               subTab === 'map'
-                ? 'bg-teal-600 text-white shadow'
-                : 'text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:text-slate-300 dark:hover:bg-slate-800'
+                ? 'bg-teal-600 text-white shadow-md'
+                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
             }`}
           >
             <Sparkles className="h-4 w-4" />
-            Bản đồ Chặng
+            Bản đồ 4 Ải
           </button>
           <button
             type="button"
             onClick={() => setSubTab('leaderboard')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               subTab === 'leaderboard'
-                ? 'bg-amber-500 text-white shadow'
-                : 'text-slate-600 hover:bg-amber-50 hover:text-amber-700 dark:text-slate-300 dark:hover:bg-slate-800'
+                ? 'bg-amber-500 text-slate-950 shadow-md'
+                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
             }`}
           >
             <Trophy className="h-4 w-4" />
@@ -1860,10 +1860,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <button
             type="button"
             onClick={() => setSubTab('shop')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               subTab === 'shop'
-                ? 'bg-violet-600 text-white shadow'
-                : 'text-slate-700 hover:bg-violet-50 hover:text-violet-700 dark:text-slate-200 dark:hover:bg-slate-700'
+                ? 'bg-violet-600 text-white shadow-md'
+                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
             }`}
           >
             <ShoppingBag className="h-4 w-4" />
@@ -1872,10 +1872,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <button
             type="button"
             onClick={() => setSubTab('badges')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               subTab === 'badges'
-                ? 'bg-emerald-600 text-white shadow'
-                : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-200 dark:hover:bg-slate-700'
+                ? 'bg-emerald-600 text-white shadow-md'
+                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
             }`}
           >
             <Award className="h-4 w-4" />
@@ -1886,7 +1886,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         <button
           type="button"
           onClick={() => void loadHub(true, lbGradeFilter)}
-          className="app-surface inline-flex items-center gap-1.5 rounded-2xl border border-teal-900/10 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-teal-50 dark:border-teal-300/15 dark:text-slate-200"
+          className="nexus-glass inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold text-foreground transition hover:border-primary"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Làm mới
@@ -2003,199 +2003,238 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             ];
 
             return (
-              <div className="overflow-hidden rounded-3xl border-2 border-teal-500/80 bg-white shadow-lg dark:border-teal-400/70 dark:bg-[#162033]">
-                <div className="bg-gradient-to-r from-[#063437] via-[#0F3D5E] to-[#3B1237] px-5 py-4 text-white">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
-                          {lore.realm} • 4 Ải Liên Hoàn
-                        </span>
-                        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-extrabold text-teal-200">
-                          Tiến độ: {completedCount}/4 Ải {s4 ? '🏅 HUY CHƯƠNG' : ''} {crownEarned ? '👑 VƯƠNG MIỆN' : ''}
-                        </span>
+              <div className="grid items-start gap-6 lg:grid-cols-12">
+                {/* LEFT STICKY COLUMN (4/12): CHAPTER MISSION RAIL */}
+                <aside className="space-y-3 lg:sticky lg:top-24 lg:col-span-4">
+                  <div className="nexus-glass rounded-[1.75rem] p-4">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-primary">
+                          Bản Đồ Chiến Dịch
+                        </div>
+                        <h3 className="font-display text-sm font-extrabold text-foreground">
+                          Chọn Chương Chinh Phục ({gradeStages.length})
+                        </h3>
                       </div>
-                      <h2 className="mt-1.5 text-base font-extrabold sm:text-lg">
-                        {activeCampaignChapter.chapter_title} — Vượt 4 Ải để mở Đại Boss &amp; nhận Huy Chương Vàng!
-                      </h2>
-                      <p className="mt-1 text-xs font-semibold text-amber-200/95">
-                        {lore.bossEmoji} Boss Chương: <strong>{lore.bossName}</strong> — “{lore.taunt}”
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <select
-                        value={activeCampaignChapter.chapter_id}
-                        onChange={(e) => {
-                          setSelectedCampaignChapterId(e.target.value);
-                          setSelectedTier(1);
-                        }}
-                        aria-label="Chọn chương để chinh phục 4 Ải"
-                        className="max-w-[260px] rounded-xl border border-white/25 bg-slate-900/80 px-3 py-2 text-xs font-bold text-white"
-                      >
-                        {gradeStages.map((st) => {
-                          const p = campaignByChapter.get(st.chapter_id);
-                          const cnt = [p?.stage1_done, p?.stage2_done, p?.stage3_done, p?.stage4_done].filter(Boolean).length;
-                          return (
-                            <option key={st.chapter_id} value={st.chapter_id}>
-                              {st.chapter_title} ({cnt}/4 Ải)
-                            </option>
-                          );
-                        })}
-                      </select>
                       <button
                         type="button"
                         onClick={() => setGuideOpen(true)}
-                        className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300"
+                        className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1.5 text-[11px] font-extrabold text-slate-950 shadow-xs transition hover:bg-amber-300"
                       >
-                        <BookOpen className="h-3.5 w-3.5" /> Luật 4 Ải
+                        <BookOpen className="h-3 w-3" /> Luật 4 Ải
                       </button>
                     </div>
-                  </div>
-                </div>
 
-                {/* 3-TIER CHALLENGE SELECTOR & UNLOCK ROADMAP */}
-                <div className="space-y-2.5 border-b border-border bg-muted/60 px-4 py-3.5 sm:px-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                        Cấp độ thử thách:
-                      </span>
-                      {[
-                        { t: 1 as const, label: '🌱 Cấp 1: Tân Binh', unlocked: true, hint: 'Đã mở sẵn' },
-                        { t: 2 as const, label: '⚡ Cấp 2: Cao Thủ', unlocked: tierUnlocked >= 2, hint: 'Hạ Boss Ải 4 Tân Binh để mở' },
-                        { t: 3 as const, label: '🔥 Cấp 3: Huyền Thoại', unlocked: tierUnlocked >= 3, hint: 'Hạ Boss Ải 4 Cao Thủ để mở' },
-                      ].map((item) => (
-                        <button
-                          key={item.t}
-                          type="button"
-                          disabled={!item.unlocked}
-                          title={item.unlocked ? `Chọn ${item.label}` : item.hint}
-                          onClick={() => setSelectedTier(item.t)}
-                          className={`inline-flex flex-col items-start rounded-xl px-3 py-1.5 text-left transition sm:flex-row sm:items-center sm:gap-1.5 ${
-                            !item.unlocked
-                              ? 'cursor-not-allowed border border-border bg-muted text-muted-foreground opacity-80'
-                              : effectiveTier === item.t
-                                ? 'bg-primary text-primary-foreground shadow-sm'
-                                : 'border border-border bg-card text-foreground hover:bg-muted'
-                          }`}
-                        >
-                          <span className="inline-flex items-center gap-1 text-xs font-extrabold">
-                            {!item.unlocked && <Lock className="h-3 w-3 shrink-0" />}
-                            {item.label}
-                          </span>
-                          {!item.unlocked && (
-                            <span className="text-[10px] font-semibold opacity-80">({item.hint})</span>
-                          )}
-                        </button>
-                      ))}
+                    <div className="max-h-[460px] space-y-2 overflow-y-auto pr-1">
+                      {gradeStages.map((st, idx) => {
+                        const p = campaignByChapter.get(st.chapter_id);
+                        const cnt = [p?.stage1_done, p?.stage2_done, p?.stage3_done, p?.stage4_done].filter(Boolean).length;
+                        const active = st.chapter_id === activeCampaignChapter.chapter_id;
+                        return (
+                          <button
+                            key={st.chapter_id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedCampaignChapterId(st.chapter_id);
+                              setSelectedTier(1);
+                            }}
+                            className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-all ${
+                              active
+                                ? 'bg-primary text-primary-foreground shadow-md ring-2 ring-primary/30'
+                                : 'bg-card/80 text-foreground ring-1 ring-border/70 hover:bg-muted'
+                            }`}
+                          >
+                            <span
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-display text-xs font-black ${
+                                active
+                                  ? 'bg-white/20 text-white'
+                                  : cnt === 4
+                                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                                    : 'bg-muted text-muted-foreground'
+                              }`}
+                            >
+                              {cnt === 4 ? '🏅' : String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="truncate text-xs font-extrabold">{st.chapter_title}</div>
+                              <div className="mt-1.5 flex items-center gap-2">
+                                <div
+                                  className={`h-1.5 flex-1 overflow-hidden rounded-full ${
+                                    active ? 'bg-white/25' : 'bg-foreground/10'
+                                  }`}
+                                >
+                                  <div
+                                    className={`h-full rounded-full ${active ? 'bg-amber-300' : 'bg-teal-500'}`}
+                                    style={{ width: `${(cnt / 4) * 100}%` }}
+                                  />
+                                </div>
+                                <span className={`text-[10px] font-bold tabular-nums ${active ? 'text-white/90' : 'text-muted-foreground'}`}>
+                                  {cnt}/4 Ải {p?.crown_earned ? '👑' : ''}
+                                </span>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
+                  </div>
+                </aside>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {secretQuests.map((sq) => (
-                        <span
-                          key={sq.id}
-                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                            sq.done
-                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
-                              : 'bg-card text-foreground ring-1 ring-border'
-                          }`}
-                        >
-                          {sq.done ? '✅' : '🎁'} {sq.title} (+{sq.reward}💎)
-                        </span>
-                      ))}
+                {/* RIGHT MAIN ARENA (8/12): BOSS BANNER + GLOWING 4-STAGE QUEST TRAIL */}
+                <div className="space-y-5 lg:col-span-8">
+                  {/* Boss & Tier Header Card */}
+                  <div className="overflow-hidden rounded-[2rem] border-2 border-white/25 bg-gradient-to-br from-[#072C33] via-[#103456] to-[#341138] text-white shadow-[0_24px_56px_-18px_rgba(15,23,42,0.55)]">
+                    <div className="relative p-5 sm:p-6">
+                      <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-45" />
+                      <div className="relative space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full bg-amber-400 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
+                              {lore.realm} • 4 Ải Liên Hoàn
+                            </span>
+                            <span className="rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-extrabold text-teal-200">
+                              Tiến độ: {completedCount}/4 Ải {s4 ? '🏅 HUY CHƯƠNG' : ''} {crownEarned ? '👑 VƯƠNG MIỆN' : ''}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div>
+                          <h2 className="font-display text-lg font-extrabold leading-snug text-white sm:text-xl">
+                            {activeCampaignChapter.chapter_title}
+                          </h2>
+                          <p className="mt-1 text-xs font-semibold text-amber-200/95">
+                            {lore.bossEmoji} Trùm Cuối: <strong>{lore.bossName}</strong> — “{lore.taunt}”
+                          </p>
+                        </div>
+
+                        {/* 3-Tier Challenge Pills */}
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {[
+                            { t: 1 as const, label: '🌱 Tân Binh', unlocked: true, hint: 'Đã mở sẵn' },
+                            { t: 2 as const, label: '⚡ Cao Thủ', unlocked: tierUnlocked >= 2, hint: 'Hạ Boss Ải 4 Tân Binh để mở' },
+                            { t: 3 as const, label: '🔥 Huyền Thoại', unlocked: tierUnlocked >= 3, hint: 'Hạ Boss Ải 4 Cao Thủ để mở' },
+                          ].map((item) => (
+                            <button
+                              key={item.t}
+                              type="button"
+                              disabled={!item.unlocked}
+                              title={item.unlocked ? `Chọn ${item.label}` : item.hint}
+                              onClick={() => setSelectedTier(item.t)}
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                                !item.unlocked
+                                  ? 'cursor-not-allowed bg-white/10 text-white/50'
+                                  : effectiveTier === item.t
+                                    ? 'bg-amber-400 text-slate-950 shadow-md'
+                                    : 'bg-white/15 text-white hover:bg-white/25'
+                              }`}
+                            >
+                              {!item.unlocked && <Lock className="h-3 w-3 shrink-0" />}
+                              <span>{item.label}</span>
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Secret Quests Chips */}
+                        <div className="flex flex-wrap items-center gap-1.5 border-t border-white/15 pt-3">
+                          {secretQuests.map((sq) => (
+                            <span
+                              key={sq.id}
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                                sq.done
+                                  ? 'bg-emerald-400/25 text-emerald-200 ring-1 ring-emerald-400/40'
+                                  : 'bg-black/25 text-white/85 ring-1 ring-white/15'
+                              }`}
+                            >
+                              {sq.done ? '✅' : '🎁'} {sq.title} (+{sq.reward}💎)
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <p className="text-[11px] font-semibold text-muted-foreground">
-                    💡 <strong className="text-foreground">Lộ trình mở khóa:</strong> Hoàn thành Ải 1 → Ải 4 ở <strong>Tân Binh</strong> để mở <strong>Cao Thủ</strong> (ưu tiên câu Trung bình/Khó, thưởng +40 XP, +20 💎) → Hạ Boss Ải 4 <strong>Cao Thủ</strong> để mở <strong>Huyền Thoại</strong> (+80 XP, +35 💎 &amp; 👑 Vương Miện Chương).
-                  </p>
-                </div>
 
-                {/* ADVENTURE WINDING PATH SVG */}
-                <div className="hidden px-8 pt-4 lg:block">
-                  <div className="relative mx-auto flex max-w-4xl items-center justify-between">
-                    <svg
-                      viewBox="0 0 800 44"
-                      className="pointer-events-none absolute inset-x-8 top-1/2 h-11 w-[calc(100%-4rem)] -translate-y-1/2"
-                      preserveAspectRatio="none"
+                  {/* CONNECTED GLOWING 4-STAGE QUEST TRAIL */}
+                  <div className="relative space-y-4 pl-2 sm:pl-3">
+                    {/* Vertical Luminous Connector Line */}
+                    <div
                       aria-hidden="true"
-                    >
-                      <path
-                        d="M 10 22 Q 140 4, 265 22 T 535 22 T 790 22"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                        strokeDasharray="8 6"
-                        className="text-slate-300 dark:text-slate-600"
-                      />
-                    </svg>
+                      className="pointer-events-none absolute bottom-10 left-[25px] top-10 w-1 rounded-full bg-gradient-to-b from-teal-500 via-amber-400 to-rose-500 opacity-60 sm:left-[29px]"
+                    />
+
                     {campaignStages.map((st) => (
-                      <div key={`node-${st.num}`} className="relative z-10 flex flex-col items-center">
+                      <div key={st.num} className="relative flex items-stretch gap-3.5 sm:gap-4">
+                        {/* Glowing Node Circle */}
+                        <div className="relative z-10 flex flex-col items-center justify-center">
+                          <div
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 font-display text-sm font-black shadow-lg transition-transform sm:h-11 sm:w-11 ${
+                              st.done
+                                ? 'border-emerald-300 bg-emerald-500 text-white shadow-emerald-500/40'
+                                : st.unlocked
+                                  ? 'border-amber-200 bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-amber-500/45 ring-4 ring-amber-400/25'
+                                  : 'border-border bg-muted text-muted-foreground'
+                            }`}
+                          >
+                            {st.done ? '✓' : st.num === 4 ? '👑' : st.num}
+                          </div>
+                        </div>
+
+                        {/* Horizontal Stage Quest Card */}
                         <div
-                          className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-xs font-black shadow-sm ${
-                            st.done
-                              ? 'border-emerald-500 bg-emerald-500 text-white'
-                              : st.unlocked
-                                ? 'border-amber-500 bg-amber-400 text-slate-950'
-                                : 'border-slate-300 bg-slate-200 text-slate-500 dark:border-slate-600 dark:bg-slate-800'
+                          className={`nexus-glass flex flex-1 flex-col justify-between gap-3 rounded-[1.5rem] p-4 transition-all sm:flex-row sm:items-center sm:p-5 ${
+                            st.unlocked
+                              ? 'vision-card-hover'
+                              : 'opacity-70 grayscale-[0.25]'
                           }`}
                         >
-                          {st.done ? '✓' : st.num}
+                          <div className="min-w-0 flex-1 space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white ${
+                                  st.unlocked ? st.headerClass : 'bg-slate-500'
+                                }`}
+                              >
+                                {st.done ? '✅ Đã vượt qua' : st.unlocked ? '🔓 Sẵn sàng thi đấu' : '🔒 Chưa mở khóa'}
+                              </span>
+                              <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300">
+                                {st.reward}
+                              </span>
+                            </div>
+                            <h3 className="font-display text-sm font-extrabold text-foreground sm:text-base">
+                              {st.name}
+                            </h3>
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                              {st.desc}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={!st.unlocked || loadingRound}
+                            onClick={() => void startCampaignStage(activeCampaignChapter.chapter_id, st.num, effectiveTier)}
+                            className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-xs font-extrabold shadow-sm transition ${
+                              st.unlocked
+                                ? st.btnClass
+                                : 'cursor-not-allowed bg-muted text-muted-foreground'
+                            }`}
+                          >
+                            {!st.unlocked ? (
+                              <>
+                                <Lock className="h-3.5 w-3.5" /> Qua Ải {st.num - 1}
+                              </>
+                            ) : st.done ? (
+                              <>
+                                <RotateCcw className="h-3.5 w-3.5" /> Chơi lại Ải {st.num}
+                              </>
+                            ) : (
+                              <>
+                                <Play className="h-3.5 w-3.5" /> Vào Ải {st.num} ngay
+                              </>
+                            )}
+                          </button>
                         </div>
                       </div>
                     ))}
                   </div>
-                </div>
-
-                {/* 4 CONNECTED LOCK/UNLOCK STAGE CARDS */}
-                <div className="grid gap-3.5 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
-                  {campaignStages.map((st) => (
-                    <div
-                      key={st.num}
-                      className={`flex flex-col justify-between overflow-hidden rounded-2xl border-2 transition ${
-                        st.unlocked
-                          ? `${st.borderClass} bg-white shadow-sm dark:bg-[#1E293B]`
-                          : 'border-slate-300 bg-slate-100/90 opacity-75 dark:border-slate-700 dark:bg-[#0F172A]'
-                      }`}
-                    >
-                      <div className={`${st.unlocked ? st.headerClass : 'bg-slate-600'} px-3.5 py-2.5 text-white`}>
-                        <div className="flex items-center justify-between text-[10px] font-extrabold uppercase">
-                          <span>{st.done ? '✅ Đã hoàn thành' : st.unlocked ? '🔓 Đã mở khóa' : '🔒 Đang khóa'}</span>
-                          <span>{st.reward}</span>
-                        </div>
-                        <div className="mt-0.5 text-xs font-extrabold sm:text-sm">{st.name}</div>
-                      </div>
-                      <div className="flex flex-1 flex-col justify-between space-y-3 p-3.5">
-                        <p className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200">
-                          {st.desc}
-                        </p>
-                        <button
-                          type="button"
-                          disabled={!st.unlocked || loadingRound}
-                          onClick={() => void startCampaignStage(activeCampaignChapter.chapter_id, st.num, effectiveTier)}
-                          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
-                            st.unlocked
-                              ? st.btnClass
-                              : 'cursor-not-allowed bg-slate-300 text-slate-600 dark:bg-slate-700 dark:text-slate-400'
-                          }`}
-                        >
-                          {!st.unlocked ? (
-                            <>
-                              <Lock className="h-3.5 w-3.5" /> Qua Ải {st.num - 1} để mở
-                            </>
-                          ) : st.done ? (
-                            <>
-                              <RotateCcw className="h-3.5 w-3.5" /> Chơi lại Ải {st.num}
-                            </>
-                          ) : (
-                            <>
-                              <Play className="h-3.5 w-3.5" /> Vào Ải {st.num} ngay
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  ))}
                 </div>
               </div>
             );
