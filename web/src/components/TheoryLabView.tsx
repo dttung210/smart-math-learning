@@ -124,6 +124,35 @@ export function TheoryLabView({
     void loadChapters();
   }, []);
 
+  // Keyboard shortcuts for Focus Quiz Studio: 1-4 / A-D to answer, Left/Right arrows to navigate
+  useEffect(() => {
+    if (!activeChapter || questions.length === 0 || result) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const safeIdx = Math.min(currentIdx, questions.length - 1);
+      const q = questions[safeIdx];
+      if (!q) return;
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setCurrentIdx((i) => Math.min(questions.length - 1, i + 1));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setCurrentIdx((i) => Math.max(0, i - 1));
+      } else {
+        const keyMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+        const optIdx = keyMap[e.key.toLowerCase()];
+        if (optIdx !== undefined && q.options[optIdx]) {
+          e.preventDefault();
+          setAnswers((prev) => ({ ...prev, [q.id]: q.options[optIdx].key }));
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeChapter, questions, currentIdx, result]);
+
   async function startChapterQuiz(chapterId: string) {
     setQuizLoading(true);
     setErrorMsg('');
@@ -472,8 +501,8 @@ export function TheoryLabView({
                 })}
               </div>
 
-              {/* Prev / Next Navigation */}
-              <div className="mt-7 flex items-center justify-between gap-3 border-t border-border/60 pt-5">
+              {/* Prev / Next Navigation + Keyboard Hint */}
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5">
                 <button
                   type="button"
                   disabled={safeIdx === 0}
@@ -482,6 +511,9 @@ export function TheoryLabView({
                 >
                   <ArrowLeft className="h-4 w-4" /> Câu trước
                 </button>
+                <span className="hidden text-[11px] font-semibold text-muted-foreground sm:inline">
+                  Phím tắt: <strong>1–4</strong> chọn đáp án • <strong>← / →</strong> chuyển câu
+                </span>
                 <button
                   type="button"
                   disabled={safeIdx >= questions.length - 1}
@@ -542,7 +574,21 @@ export function TheoryLabView({
                 </span>
               </div>
 
-              <div className="mt-5 border-t border-border/60 pt-4">
+              <div className="mt-5 space-y-2.5 border-t border-border/60 pt-4">
+                {answeredCount < questions.length && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextUnanswered = questions.findIndex((q, i) => i > safeIdx && !answers[q.id]);
+                      const firstUnanswered = questions.findIndex((q) => !answers[q.id]);
+                      const target = nextUnanswered >= 0 ? nextUnanswered : firstUnanswered;
+                      if (target >= 0) setCurrentIdx(target);
+                    }}
+                    className="nexus-glass flex h-10 w-full items-center justify-center gap-1.5 rounded-full text-xs font-extrabold text-foreground transition hover:border-primary hover:text-primary"
+                  >
+                    Chuyển sang câu chưa làm ({questions.length - answeredCount}) →
+                  </button>
+                )}
                 <GlowPillButton
                   variant="primary"
                   disabled={submitting || answeredCount === 0}

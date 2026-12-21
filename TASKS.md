@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v36.0 (Master Plan — Giai đoạn 4: Phòng Lý Thuyết Focus Quiz Studio Phím Tắt & Nhảy Câu Chưa Làm)**:
+  - Bổ sung phím tắt bàn phím (`1–4` / `A–D`, `←/→`) và nút nhảy nhanh câu chưa làm trong `TheoryLabView.tsx`.
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `mobileNoOverflow: true`).
+
 - [x] **v35.0 (Master Plan — Giai đoạn 3: Phòng Học Video Tập Trung & Thanh Điều Khiển Studio)**:
   - Nâng cấp thanh điều khiển dưới video 16:9, nút phần thưởng `+10 XP • +5 💎`, đường dẫn bài học dạng pill và khu bình luận trong `StudentPortal.tsx`.
   - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `mobileNoOverflow: true`).

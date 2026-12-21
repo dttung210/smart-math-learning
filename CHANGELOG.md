@@ -1,5 +1,10 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v36.0 — Master Plan Giai Đoạn 4: Phòng Lý Thuyết Focus Quiz Studio Phím Tắt 1–4 / ← → & Nhảy Câu Chưa Làm — 2026-12-21
+- **Nâng cấp Phòng Lý Thuyết (`TheoryLabView.tsx`)**:
+  - Bổ sung phím tắt bàn phím cho Focus Quiz Studio (`1–4` / `A–D` chọn đáp án, `← / →` chuyển câu) kèm dòng gợi ý phím tắt tinh tế.
+  - Bổ sung nút **"Chuyển sang câu chưa làm (N) →"** trên Bảng Lưới câu hỏi `1–30` cố định bên phải, giúp học sinh rà soát 100% câu hỏi trước khi nộp bài chẩn đoán & mở Video học lại.
+
 ## v35.0 — Master Plan Giai Đoạn 3: Phòng Học Video Tập Trung & Thanh Điều Khiển Studio — 2026-12-21
 - **Nâng cấp Phòng Học Video (`StudentPortal.tsx`)**:
   - Hiện đại hóa thanh điều khiển dưới Video 16:9 thành cụm nút pill tròn sắc nét (*Trước / Bài tiếp*, *Thích*, *Đánh dấu đã xem +10 XP • +5 💎*, *Rạp chiếu*, *Infographic*, *Ôn tập Chương*).
