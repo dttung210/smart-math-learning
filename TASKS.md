@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v29.0 (Apple Liquid Glassmorphism & Phân Vùng Màu Tinh Tế Rõ Rệt)**:
+  - Nâng cấp `index.css` & `nexus-primitives.tsx` với nền Apple Mesh 3 cụm ánh sáng dịu, kính mờ xuyên sáng thật (`backdrop-blur-2xl saturate-185`), viền pha lê `1.5px` và 6 tông kính pha màu tinh tế trên cả Sáng & Tối.
+  - Phân tách rõ 4 tầng Trang chủ trong `HomeLanding.tsx` (kính mờ Cyan • khung `.section-band` 3 thẻ Cyan/Violet/Amber • Lộ trình Indigo + Thẻ lật Emerald • khối kết cuối nền tối Obsidian sang trọng).
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, `lightContrast`, `navClipAudit 1280px`, `Theory Lab`, `mobileNoOverflow: true`).
+
 - [x] **v28.0 (Lột xác giao diện chuẩn Apple / Brilliant.org & Nâng cấp Phòng Lý Thuyết 20–30 câu + 50 câu Ôn thi vào 10)**:
   - Áp dụng migration `0031_theory_lab_grade10_and_expansion.sql` (+50 câu lý thuyết Ôn thi vào 10 cho cả 2 chương) lên D1 `--local` & `--remote`.
   - Nâng cấp `GET /api/theory-lab/quiz` & `TheoryLabView.tsx` hỗ trợ chọn **20 / 25 / 30 câu** chẩn đoán cho mọi Chương Toán 6–9 & Ôn thi vào 10.

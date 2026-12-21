@@ -1,5 +1,12 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v29.0 — Apple Liquid Glassmorphism & Phân Vùng Màu Tinh Tế Rõ Rệt — 2026-12-21
+- **Nền Apple macOS Mesh Cực Quang & Kính Mờ Xuyên Sáng Thật (`index.css`, `nexus-primitives.tsx`)**:
+  - Đặt 3 cụm ánh sáng cực quang dịu phía sau nền xám lam (`#E6EEF6` Light / `#060B14` Dark) để mọi thẻ kính mờ (`backdrop-blur-2xl saturate-185`) hiển thị rõ độ trong suốt, ánh sáng khúc xạ mép trên và viền pha lê `1.5px` sắc nét.
+  - Khôi phục phân màu tinh tế cho 6 tông kính pha màu (`.zone-cyan`, `.zone-violet`, `.zone-amber`, `.zone-emerald`, `.zone-indigo`, `.zone-rose`) và khung vùng phân tách `.section-band` — sang trọng, không chói gắt, phân biệt rõ từng vùng trên cả Sáng lẫn Tối.
+- **Trang Chủ 4 Tầng Phân Vùng Rõ Ràng (`HomeLanding.tsx`)**:
+  - Hộp Học Thử dùng kính mờ Xanh Ngọc nổi bật; 3 Trụ cột Học tập đặt trong khung `.section-band` với 3 thẻ pha màu riêng (Cyan • Violet • Amber); Lộ trình 6 Khối lớp (Indigo) & Thẻ lật 3D (Emerald); Vùng kết cuối Góc Thầy Tùng dùng khối nền tối Obsidian sang trọng tạo tương phản mạnh mẽ.
+
 ## v28.0 — Lột Xác Giao Diện Chuẩn Apple / Brilliant.org & Nâng Cấp Phòng Lý Thuyết 20–30 Câu (+50 Câu Ôn Thi Vào 10) — 2026-12-21
 - **Lột xác giao diện chuẩn Apple / Brilliant.org (`index.css`, `nexus-primitives.tsx`, `App.tsx`, `HomeLanding.tsx`)**:
   - Loại bỏ hoàn toàn viền cầu vồng dày `2px` / thanh đỉnh `5px` rối mắt, chuyển sang hệ thống **60–30–10 tinh tế**: Chế độ Sáng tinh khiết (`#F8FAFC` / `#FFFFFF`) làm mặc định + Chế độ Tối mượt mà (`#090D16` / `#111827`), viền siêu mảnh `1px`, đổ bóng mềm tự nhiên và **6 Gói Màu chủ đạo sang trọng**.

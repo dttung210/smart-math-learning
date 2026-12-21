@@ -428,14 +428,14 @@ export function HomeLanding({
             )}
           </motion.div>
 
-          {/* Cột Phải (6/12): Brilliant.org Clean Interactive Preview Card */}
+          {/* Cột Phải (6/12): Apple Liquid Glass Interactive Preview Card */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: 0.06 }}
             className="min-w-0 lg:col-span-6"
           >
-            <div className="nexus-glass nexus-featured-card rounded-[1.75rem] p-5 sm:p-6">
+            <div className="nexus-glass zone-cyan nexus-featured-card rounded-[1.75rem] p-5 sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
                 <div>
                   <div className="text-xs font-bold text-foreground">Trải nghiệm học thử</div>
@@ -604,9 +604,9 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* TẦNG 2: 3 TRỤ CỘT HỌC TẬP — CLEAN APPLE 3-COLUMN SHOWCASE             */}
+      {/* TẦNG 2: 3 TRỤ CỘT HỌC TẬP — KHUNG PHÂN VÙNG KÍNH MỜ PHA MÀU          */}
       {/* ===================================================================== */}
-      <section className="space-y-8">
+      <section className="section-band space-y-7 rounded-[2rem] p-5 sm:p-8">
         <div className="max-w-2xl space-y-2">
           <p className="text-xs font-bold uppercase tracking-widest text-primary">Hệ sinh thái học tập</p>
           <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
@@ -615,8 +615,8 @@ export function HomeLanding({
         </div>
 
         <div className="grid gap-6 md:grid-cols-3">
-          {/* Card 1: Video + Infographic */}
-          <div className="nexus-glass flex flex-col overflow-hidden rounded-3xl">
+          {/* Card 1: Video + Infographic (Liquid Glass Cyan) */}
+          <div className="nexus-glass zone-cyan flex flex-col overflow-hidden rounded-3xl">
             <div className="overflow-hidden bg-slate-950">
               <img
                 src={visualClassroomUrl}
@@ -642,8 +642,8 @@ export function HomeLanding({
             </div>
           </div>
 
-          {/* Card 2: Phòng Lý Thuyết 20-30 câu + Game */}
-          <div className="nexus-glass flex flex-col overflow-hidden rounded-3xl">
+          {/* Card 2: Phòng Lý Thuyết 20-30 câu + Game (Liquid Glass Violet) */}
+          <div className="nexus-glass zone-violet flex flex-col overflow-hidden rounded-3xl">
             <div className="overflow-hidden bg-slate-950">
               <img
                 src={visualGameArenaUrl}
@@ -671,8 +671,8 @@ export function HomeLanding({
             </div>
           </div>
 
-          {/* Card 3: MathVerse 3D Auto-Carousel */}
-          <div className="nexus-glass flex flex-col overflow-hidden rounded-3xl">
+          {/* Card 3: MathVerse 3D Auto-Carousel (Liquid Glass Amber) */}
+          <div className="nexus-glass zone-amber flex flex-col overflow-hidden rounded-3xl">
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
               <AnimatePresence mode="wait">
                 <motion.img
@@ -782,7 +782,7 @@ export function HomeLanding({
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="nexus-glass rounded-3xl p-6 sm:p-8 lg:col-span-7">
+          <div className="nexus-glass zone-indigo rounded-3xl p-6 sm:p-8 lg:col-span-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
@@ -822,7 +822,7 @@ export function HomeLanding({
             </div>
           </div>
 
-          <div className="nexus-glass flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5">
+          <div className="nexus-glass zone-emerald flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Ghi nhớ sâu</span>
               <h3 className="mt-1 text-xl font-bold text-foreground">Thẻ lật Lý thuyết 3D</h3>
@@ -879,9 +879,9 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* TẦNG 4: GÓC THẦY TÙNG — TỐI GIẢN, LỊCH THIỆP                          */}
+      {/* TẦNG 4: GÓC THẦY TÙNG — KHỐI NỀN TỐI OBSIDIAN TƯƠNG PHẢN SANG TRỌNG  */}
       {/* ===================================================================== */}
-      <section className="nexus-glass rounded-3xl p-6 sm:p-10">
+      <section className="overflow-hidden rounded-[2rem] border border-slate-700/80 bg-gradient-to-br from-slate-900 via-[#0d2233] to-slate-950 p-6 text-white shadow-2xl sm:p-10">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             <div className="flex items-center gap-3.5">
@@ -890,28 +890,36 @@ export function HomeLanding({
                   src={brandLogoUrl}
                   alt="Huy hiệu Toán Thầy Tùng"
                   onError={() => setLogoBroken(true)}
-                  className="h-12 w-12 rounded-full object-cover ring-1 ring-border"
+                  className="h-12 w-12 rounded-full object-cover ring-2 ring-teal-400/50"
                 />
               ) : (
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-500 text-sm font-bold text-slate-950">
                   TT
                 </span>
               )}
               <div>
-                <div className="text-base font-extrabold text-foreground">TOÁN THẦY TÙNG</div>
-                <div className="text-xs text-muted-foreground">Hiểu bản chất — Nhớ lâu — Thi chắc</div>
+                <div className="text-base font-extrabold text-white">TOÁN THẦY TÙNG</div>
+                <div className="text-xs text-teal-200/85">Hiểu bản chất — Nhớ lâu — Thi chắc</div>
               </div>
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed text-slate-300">
               Không quảng cáo, không xao nhãng — thiết kế dành riêng cho học sinh lớp học Thầy Tùng trên máy tính lẫn điện thoại PWA.
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <GlowPillButton variant="primary" onClick={onGoStudent} className="h-11 px-6 text-xs">
+              <button
+                type="button"
+                onClick={onGoStudent}
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-xs font-extrabold text-slate-950 shadow transition hover:bg-slate-100"
+              >
                 Vào lớp học của em <ArrowRight className="h-4 w-4" />
-              </GlowPillButton>
-              <GlowPillButton variant="glass" onClick={onGoAdmin} className="h-11 px-5 text-xs">
+              </button>
+              <button
+                type="button"
+                onClick={onGoAdmin}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-xs font-bold text-white transition hover:bg-white/20"
+              >
                 Khu vực Giáo viên
-              </GlowPillButton>
+              </button>
             </div>
           </div>
 
@@ -921,20 +929,20 @@ export function HomeLanding({
               { num: '02', title: 'Học & Chẩn đoán', desc: 'Xem Video + Infographic và làm bài chẩn đoán lý thuyết 20–30 câu.' },
               { num: '03', title: 'Thực chiến & 3D', desc: 'Chinh phục Game 4 Ải, khám phá MathVerse 3D và hỏi bài trên Diễn đàn.' },
             ].map((step) => (
-              <div key={step.num} className="rounded-2xl bg-muted/60 p-4">
-                <span className="text-xs font-extrabold text-primary">{step.num}</span>
-                <h3 className="mt-2 text-sm font-bold text-foreground">{step.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.desc}</p>
+              <div key={step.num} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+                <span className="text-xs font-extrabold text-teal-300">{step.num}</span>
+                <h3 className="mt-2 text-sm font-bold text-white">{step.title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-300">{step.desc}</p>
               </div>
             ))}
           </div>
         </div>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-300">
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Bảo mật phiên học sinh • Đúng khối lớp được cấp quyền
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Bảo mật phiên học sinh • Đúng khối lớp được cấp quyền
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <MessageSquareHeart className="h-3.5 w-3.5 text-primary" /> Diễn đàn tự dọn sau 10 ngày • Chat 1–1 tự dọn sau 48h
+            <MessageSquareHeart className="h-3.5 w-3.5 text-teal-300" /> Diễn đàn tự dọn sau 10 ngày • Chat 1–1 tự dọn sau 48h
           </span>
         </div>
       </section>
