@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v37.0 (Master Plan — Giai đoạn 5: Kho Trò Chơi Podium Top 3, Cửa Hàng VIP Độ Hiếm & Rương 7 Ngày)**:
+  - Nâng cấp Bục Vinh Quang Top 3 Podium, Cửa Hàng Khung Avatar VIP phân hạng độ hiếm và Rương Điểm Danh 7 Ngày kính mờ trong `GameView.tsx`.
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `vioEduGameTested: true`, `mobileNoOverflow: true`).
+
 - [x] **v36.0 (Master Plan — Giai đoạn 4: Phòng Lý Thuyết Focus Quiz Studio Phím Tắt & Nhảy Câu Chưa Làm)**:
   - Bổ sung phím tắt bàn phím (`1–4` / `A–D`, `←/→`) và nút nhảy nhanh câu chưa làm trong `TheoryLabView.tsx`.
   - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `mobileNoOverflow: true`).

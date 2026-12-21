@@ -1,5 +1,11 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v37.0 — Master Plan Giai Đoạn 5: Kho Trò Chơi — Bục Vinh Quang Top 3 Podium, Cửa Hàng VIP Phân Hạng Độ Hiếm & Rương 7 Ngày Kính Mờ — 2026-12-21
+- **Nâng cấp Kho Trò Chơi (`GameView.tsx`)**:
+  - Nâng cấp **Bục Vinh Quang Top 3 Podium** kính mờ nổi khối (Vàng–Bạc–Đồng, hạng 1 nâng cao kèm hào quang vàng & Avatar lấp lánh của học sinh) + thanh lọc BXH dạng pill tròn hiện đại.
+  - Nâng cấp **Cửa Hàng Khung Avatar VIP** với huy hiệu độ hiếm rõ ràng (*Cơ bản • 💎 Hiếm • ✨ Truyền Thuyết ≥1.000 💎*), `.vision-card-hover` và nút mở khóa/trang bị Tactile 3D.
+  - Đồng bộ **Rương Điểm Danh 7 Ngày** sang thẻ kính mờ `zone-amber` với Ngày 7 phát sáng vàng rực rỡ.
+
 ## v36.0 — Master Plan Giai Đoạn 4: Phòng Lý Thuyết Focus Quiz Studio Phím Tắt 1–4 / ← → & Nhảy Câu Chưa Làm — 2026-12-21
 - **Nâng cấp Phòng Lý Thuyết (`TheoryLabView.tsx`)**:
   - Bổ sung phím tắt bàn phím cho Focus Quiz Studio (`1–4` / `A–D` chọn đáp án, `← / →` chuyển câu) kèm dòng gợi ý phím tắt tinh tế.

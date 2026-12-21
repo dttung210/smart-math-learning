@@ -2240,14 +2240,14 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             );
           })()}
 
-          {/* RƯƠNG KHO BÁU ĐIỂM DANH 7 NGÀY */}
-          <div className="rounded-3xl border-2 border-amber-400/80 bg-card p-4 shadow-sm sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* RƯƠNG KHO BÁU ĐIỂM DANH 7 NGÀY — VISIONOS GLASS */}
+          <div className="nexus-glass zone-amber rounded-[1.75rem] p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="rounded-xl bg-amber-500 px-2.5 py-1 text-[11px] font-black text-slate-950">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-black text-slate-950 shadow-xs">
                   🎁 Điểm Danh 7 Ngày Nhận Rương
                 </span>
-                <p className="mt-1 text-xs font-semibold text-muted-foreground">
+                <p className="mt-1.5 text-xs font-semibold text-muted-foreground">
                   Chuỗi hiện tại: <strong className="text-foreground">{hub?.wallet?.checkin_streak || 0}/7 ngày</strong> — Ngày 7 mở Rương Vàng +60 💎 &amp; +50 XP!
                 </p>
               </div>
@@ -2255,10 +2255,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 type="button"
                 disabled={checkingIn || Boolean(hub?.wallet?.checked_in_today)}
                 onClick={() => void handleCheckin()}
-                className={`rounded-xl px-4 py-2 text-xs font-extrabold shadow-sm transition ${
+                className={`rounded-full px-5 py-2.5 text-xs font-extrabold transition ${
                   hub?.wallet?.checked_in_today
-                    ? 'cursor-not-allowed bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                    : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                    ? 'cursor-not-allowed bg-emerald-500/20 text-emerald-800 dark:text-emerald-200'
+                    : 'nexus-glow-btn bg-amber-500 text-slate-950 hover:bg-amber-400'
                 }`}
               >
                 {hub?.wallet?.checked_in_today
@@ -2269,11 +2269,11 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               </button>
             </div>
             {checkinMsg && (
-              <div className="mt-2.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+              <div className="mt-3 rounded-2xl bg-emerald-500/15 px-3.5 py-2 text-xs font-extrabold text-emerald-800 dark:text-emerald-200">
                 {checkinMsg}
               </div>
             )}
-            <div className="mt-3 grid grid-cols-7 gap-2">
+            <div className="mt-4 grid grid-cols-7 gap-2">
               {[5, 10, 15, 20, 25, 30, 60].map((dia, i) => {
                 const dayNum = i + 1;
                 const streak = hub?.wallet?.checkin_streak || 0;
@@ -2281,17 +2281,17 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 return (
                   <div
                     key={dayNum}
-                    className={`flex flex-col items-center justify-center rounded-xl border px-1 py-2 text-center ${
+                    className={`flex flex-col items-center justify-center rounded-2xl border px-1 py-2.5 text-center transition ${
                       done
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
+                        ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200'
                         : dayNum === 7
-                          ? 'border-amber-400 bg-amber-50/70 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200'
-                          : 'border-border bg-muted/50 text-foreground'
+                          ? 'border-amber-400 bg-gradient-to-b from-amber-400/25 to-amber-500/10 text-amber-950 shadow-md ring-1 ring-amber-400/50 dark:text-amber-200'
+                          : 'border-border/70 bg-card/85 text-foreground'
                     }`}
                   >
                     <span className="text-[10px] font-bold opacity-80">Ngày {dayNum}</span>
-                    <span className="text-sm font-black">{dayNum === 7 ? '👑' : done ? '✅' : '💎'}</span>
-                    <span className="text-[11px] font-extrabold">+{dia} 💎</span>
+                    <span className="my-0.5 text-base font-black">{dayNum === 7 ? '👑' : done ? '✅' : '💎'}</span>
+                    <span className="text-[11px] font-extrabold">+{dia}</span>
                   </div>
                 );
               })}
@@ -2480,7 +2480,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       {/* TAB 2: 3-CATEGORY LEADERBOARD + GRADE FILTER */}
       {subTab === 'leaderboard' && (
         <div className="space-y-4">
-          <div className="app-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-slate-300 px-5 py-3.5 dark:border-slate-600">
+          <div className="nexus-glass flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
@@ -2493,10 +2493,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   key={m.id}
                   type="button"
                   onClick={() => setLbMetric(m.id)}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition ${
+                  className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition ${
                     lbMetric === m.id
                       ? 'bg-amber-500 text-slate-950 shadow-sm'
-                      : 'bg-slate-100 text-slate-700 hover:bg-amber-50 dark:bg-[#1E293B] dark:text-slate-200'
+                      : 'bg-card/85 text-muted-foreground ring-1 ring-border/70 hover:text-foreground'
                   }`}
                 >
                   {m.label}
@@ -2512,10 +2512,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                     setLbGradeFilter(g);
                     void loadHub(true, g);
                   }}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                     lbGradeFilter === g
-                      ? 'bg-teal-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-700 hover:bg-teal-50 dark:bg-[#1E293B] dark:text-slate-200'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'bg-card/85 text-muted-foreground ring-1 ring-border/70 hover:text-foreground'
                   }`}
                 >
                   {g === 0 ? 'Toàn trường' : `Khối Toán ${g}`}
@@ -2525,25 +2525,33 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
 
           {topThree.length > 0 && (
-            <div className="rounded-3xl border-2 border-amber-300/90 border-t-4 border-t-amber-500 bg-gradient-to-b from-[#FEF6DF] via-[#FFFDF7] to-white p-6 shadow-sm dark:border-amber-700/60 dark:border-t-amber-400 dark:from-[#1E1709] dark:via-[#121619] dark:to-[#0A1619]">
-              <h2 className="mb-5 text-center text-lg font-extrabold text-slate-900 dark:text-white">
-                Bục Vinh Quang {lbGradeFilter === 0 ? 'Toàn Trường' : `Toán ${lbGradeFilter}`}
-              </h2>
-              <div className="grid items-end gap-3 sm:grid-cols-3">
+            <div className="nexus-glass zone-amber rounded-[2rem] p-6 sm:p-7">
+              <div className="mb-6 text-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                  🏆 Vinh Danh Xuất Sắc Nhất
+                </span>
+                <h2 className="font-display mt-1.5 text-xl font-extrabold text-foreground sm:text-2xl">
+                  Bục Vinh Quang {lbGradeFilter === 0 ? 'Toàn Trường' : `Toán ${lbGradeFilter}`}
+                </h2>
+              </div>
+              <div className="grid items-end gap-4 sm:grid-cols-3">
                 {[topThree[1], topThree[0], topThree[2]].map((podiumUser, pIdx) => {
                   if (!podiumUser) return <div key={pIdx} className="hidden sm:block" />;
                   const frame = GAME_AVATAR_FRAMES.find((f) => f.id === podiumUser.avatar_frame) || GAME_AVATAR_FRAMES[0];
                   const isFirst = podiumUser.rank === 1;
+                  const isSecond = podiumUser.rank === 2;
                   return (
                     <div
                       key={podiumUser.user_id}
-                      className={`flex flex-col items-center rounded-3xl border p-4 text-center ${
+                      className={`nexus-glass vision-card-hover flex flex-col items-center rounded-[1.75rem] p-5 text-center ${
                         isFirst
-                          ? 'border-amber-300 bg-gradient-to-b from-amber-50 to-white shadow-lg sm:pb-8 dark:border-amber-700 dark:from-amber-950/40 dark:to-[#091C1D]'
-                          : 'border-slate-200 bg-slate-50/70 dark:border-teal-900/50 dark:bg-[#071617]'
+                          ? 'border-2 border-amber-400 shadow-[0_20px_44px_-14px_rgba(245,158,11,0.35)] sm:-mt-4 sm:pb-9'
+                          : isSecond
+                            ? 'border border-slate-300/80 dark:border-slate-500/60 sm:pb-6'
+                            : 'border border-amber-700/35 sm:pb-5'
                       }`}
                     >
-                      <div className="mb-2 text-2xl">{podiumUser.rank === 1 ? '🥇' : podiumUser.rank === 2 ? '🥈' : '🥉'}</div>
+                      <div className="mb-2 text-3xl drop-shadow-xs">{isFirst ? '🥇' : isSecond ? '🥈' : '🥉'}</div>
                       <SparkleAvatarBox
                         emoji={frame.emoji}
                         ring={frame.ring}
@@ -2554,12 +2562,12 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                       <button
                         type="button"
                         onClick={() => setInspectWarrior(podiumUser)}
-                        className="mt-2 font-extrabold text-slate-900 underline decoration-teal-500/40 underline-offset-2 hover:text-teal-600 dark:text-white dark:hover:text-teal-300"
+                        className="font-display mt-3 text-sm font-extrabold text-foreground underline decoration-primary/40 underline-offset-2 hover:text-primary sm:text-base"
                       >
                         {podiumUser.full_name}
                       </button>
-                      <div className="font-mono text-xs text-slate-500">{podiumUser.code}</div>
-                      <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-teal-600 px-3 py-1 text-xs font-extrabold text-white">
+                      <div className="font-mono text-xs text-muted-foreground">{podiumUser.code}</div>
+                      <div className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-primary px-3.5 py-1 text-xs font-extrabold text-primary-foreground shadow-xs">
                         {podiumUser.total_xp} XP &bull; {podiumUser.total_stars} ⭐
                       </div>
                     </div>
@@ -2706,28 +2714,39 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 const unlocked = (hub?.wallet?.unlocked_frames || ['default']).includes(frame.id);
                 const equipped = hub?.wallet?.avatar_frame === frame.id;
                 const canAfford = myDiamonds >= frame.cost;
+                const rarityLabel =
+                  frame.cost >= 1000 ? '✨ TRUYỀN THUYẾT' : frame.cost >= 300 ? '💎 HIẾM' : 'CƠ BẢN';
+                const rarityClass =
+                  frame.cost >= 1000
+                    ? 'bg-gradient-to-r from-amber-400 to-fuchsia-500 text-white shadow-sm'
+                    : frame.cost >= 300
+                      ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+                      : 'bg-muted text-muted-foreground';
                 return (
                   <div
                     key={frame.id}
-                    className={`relative flex flex-col justify-between rounded-2xl border-2 p-4 ${
+                    className={`nexus-glass vision-card-hover relative flex flex-col justify-between rounded-[1.5rem] p-4 ${
                       equipped
-                        ? 'border-teal-500 bg-teal-50 dark:border-teal-400 dark:bg-teal-950/40'
+                        ? 'zone-emerald'
                         : frame.sparkle
-                          ? 'border-amber-400/90 bg-gradient-to-b from-amber-50/80 to-white dark:border-amber-400/75 dark:from-[#1E293B] dark:to-[#162033]'
-                          : 'border-slate-200 bg-slate-50 dark:border-slate-600 dark:bg-[#1E293B]'
+                          ? 'zone-amber'
+                          : ''
                     }`}
                   >
-                    {frame.sparkle && (
-                      <span className="absolute right-2.5 top-2.5 rounded-full bg-gradient-to-r from-amber-400 to-fuchsia-500 px-2 py-0.5 text-[10px] font-black text-white shadow">
-                        ✨ LẤP LÁNH
+                    <div className="flex items-center justify-between gap-2 pb-2">
+                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black ${rarityClass}`}>
+                        {rarityLabel}
                       </span>
-                    )}
+                      <span className="text-xs font-extrabold text-primary">
+                        {frame.cost === 0 ? 'Miễn phí' : `${frame.cost.toLocaleString('vi-VN')} 💎`}
+                      </span>
+                    </div>
                     <div className="flex items-center gap-3 pt-1">
                       <SparkleAvatarBox emoji={frame.emoji} ring={frame.ring} sparkle={frame.sparkle} size="md" />
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm font-extrabold text-slate-900 dark:text-white">{frame.name}</h3>
-                        <p className="mt-0.5 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
-                          {frame.cost === 0 ? 'Miễn phí' : `${frame.cost.toLocaleString('vi-VN')} 💎`}
+                        <h3 className="truncate font-display text-sm font-extrabold text-foreground">{frame.name}</h3>
+                        <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+                          {frame.sparkle ? 'Hào quang lấp lánh toàn web' : 'Khung hiển thị BXH & Hồ sơ'}
                         </p>
                       </div>
                     </div>
@@ -2736,14 +2755,14 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                       type="button"
                       disabled={equipped || buyingFrame === frame.id || (!unlocked && !canAfford)}
                       onClick={() => void handleEquipOrBuyFrame(frame.id)}
-                      className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+                      className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-extrabold transition ${
                         equipped
                           ? 'bg-emerald-600 text-white'
                           : unlocked
-                            ? 'bg-teal-600 text-white hover:bg-teal-500'
+                            ? 'nexus-glow-btn bg-primary text-primary-foreground hover:brightness-110'
                             : canAfford
-                              ? 'bg-cyan-600 text-white hover:bg-cyan-500'
-                              : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
+                              ? 'nexus-glow-btn bg-cyan-600 text-white hover:bg-cyan-500'
+                              : 'bg-muted text-muted-foreground'
                       }`}
                     >
                       {equipped ? '✓ Đang dùng' : unlocked ? 'Trang bị ngay' : canAfford ? `Mở khóa (${frame.cost} 💎)` : `Cần thêm ${(frame.cost - myDiamonds).toLocaleString('vi-VN')} 💎`}
