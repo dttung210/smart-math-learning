@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v31.0 (Apple VisionOS & Brilliant Studio Đồng Bộ Toàn Ứng Dụng)**:
+  - Nâng cấp quang học VisionOS (`index.css`) + đồng bộ cực quang cho cả 6 gói màu; thêm `VisionTabBanner` & `VisionProgressRing` (`nexus-primitives.tsx`); nâng cấp `App.tsx` sang **Floating Glass Pill Navbar**.
+  - Tạo & tích hợp 2 ảnh 3D sáng chuẩn Apple Keynote (`visual-classroom-3d.jpg`, `visual-game-arena-3d.jpg`) vào `HomeLanding.tsx` (giữ nguyên 3 ảnh thật MathVerse 3D); đồng bộ VisionOS cho toàn bộ 6 Tab bên trong (`StudentPortal`, `TheoryLabView`, `GameView`, `MathToolsView`, `MathVerseView`, `ForumView`).
+  - Kiểm thử `npm run check` (5/5 unit test + `tsc --noEmit` + `vite build`) & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`).
+
 - [x] **v30.0 (Bố cục Editorial Zig-Zag 4 màn hình, Font Plus Jakarta Sans + Be Vietnam Pro, Morph mượt & Hình minh họa sáng chuẩn Apple/Brilliant.org)**:
   - Nâng cấp cặp font `Plus Jakarta Sans` + `Be Vietnam Pro` (`web/index.html`, `web/src/index.css`) và nền sống 60fps `appleMeshFloat` + `MorphReveal` (`web/src/components/ui/nexus-primitives.tsx`).
   - Thay 4 hình minh họa tối cũ bằng 4 bản vẽ vector studio sáng nét 4K (`visual-classroom.svg`, `visual-game-arena.svg`, `visual-geogebra-3d.svg`, `visual-calculator.svg`) trên `HomeLanding.tsx` và `MathToolsView.tsx`; giữ nguyên 100% 3 ảnh thật MathVerse 3D.

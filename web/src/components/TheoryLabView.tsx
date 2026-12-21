@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { RichMathText } from '@/components/MathText';
 import { Button } from '@/components/ui/button';
-import { GlowPillButton, LiquidMorphOrb, MagicGlassCard } from '@/components/ui/nexus-primitives';
+import { GlowPillButton, MagicGlassCard, VisionProgressRing, VisionTabBanner } from '@/components/ui/nexus-primitives';
 import { apiRequest } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
@@ -204,19 +204,14 @@ export function TheoryLabView({
         <MagicGlassCard tone={result.passed ? 'emerald' : 'amber'} className="p-6 sm:p-8">
           <div className="grid items-center gap-6 md:grid-cols-12">
             <div className="flex flex-col items-center justify-center md:col-span-4">
-              <div
-                className={cn(
-                  'flex h-32 w-32 flex-col items-center justify-center rounded-full border-4 shadow-xl',
-                  result.passed
-                    ? 'border-emerald-500 bg-emerald-500/20 text-emerald-700 dark:text-emerald-200'
-                    : 'border-amber-500 bg-amber-500/20 text-amber-800 dark:text-amber-200'
-                )}
-              >
-                <span className="text-3xl font-black">{result.pct}%</span>
-                <span className="text-xs font-extrabold">
-                  {result.score}/{result.total} câu
-                </span>
-              </div>
+              <VisionProgressRing
+                percent={result.pct}
+                size={132}
+                strokeWidth={10}
+                tone={result.passed ? 'emerald' : 'amber'}
+                label={`${result.pct}%`}
+                sublabel={`${result.score}/${result.total} câu`}
+              />
             </div>
             <div className="space-y-3 md:col-span-8">
               <span
@@ -477,25 +472,32 @@ export function TheoryLabView({
   // =========================================================================
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-8">
-      <section className="studio-header nexus-featured-card relative overflow-hidden rounded-[2rem] border-2 border-cyan-400/50 p-5 text-white shadow-2xl sm:p-8">
-        <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-65" />
-        <LiquidMorphOrb size="lg" className="absolute -right-14 -top-14 opacity-60" />
-
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div className="max-w-2xl space-y-2.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-200 backdrop-blur-sm">
-              <Brain className="h-3.5 w-3.5 text-amber-300" />
-              <span>Phòng Lý Thuyết • Chẩn Đoán &amp; Đề Xuất Video Học Lại</span>
+      <VisionTabBanner
+        tone="violet"
+        badge="Phòng Lý Thuyết • Chẩn Đoán & Đề Xuất Video Học Lại"
+        title="Kiểm Tra Lý Thuyết Tổng Hợp Theo Chương"
+        description={
+          <>
+            Làm nhanh bài kiểm tra thuần lý thuyết của từng chương → Hệ thống tự phát hiện chính xác mảng kiến thức em còn hổng, tạo{' '}
+            <strong className="text-foreground">Thẻ lật 3D ôn câu sai</strong> và đề xuất ngay{' '}
+            <strong className="text-foreground">Video bài giảng liên quan</strong> để em học lại!
+          </>
+        }
+        icon={<Brain className="h-6 w-6 sm:h-7 sm:w-7" />}
+        rightSlot={
+          <div className="nexus-glass flex items-center gap-3 rounded-2xl px-4 py-2.5">
+            <div className="text-right">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                Mức chẩn đoán
+              </div>
+              <div className="font-display text-sm font-extrabold text-violet-700 dark:text-violet-300">
+                {quizCount} câu / chương
+              </div>
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
-              Kiểm Tra Lý Thuyết Tổng Hợp Theo Chương
-            </h1>
-            <p className="text-xs leading-relaxed text-white/85 sm:text-sm">
-              Làm nhanh bài kiểm tra thuần lý thuyết của từng chương → Hệ thống tự phát hiện chính xác mảng kiến thức em còn hổng, tạo <strong>Thẻ lật 3D ôn câu sai</strong> và đề xuất ngay <strong>Video bài giảng liên quan</strong> để em học lại!
-            </p>
+            <Sparkles className="h-5 w-5 text-violet-600 dark:text-violet-300" />
           </div>
-        </div>
-      </section>
+        }
+      />
 
       {errorMsg && (
         <div className="rounded-2xl border-2 border-rose-500/60 bg-rose-500/15 p-4 text-sm font-bold text-rose-700 dark:text-rose-200">

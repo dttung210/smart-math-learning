@@ -277,9 +277,9 @@ const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
     <div className="relative flex min-h-screen flex-col text-foreground transition-colors">
       <AuroraFluidBackground />
 
-      {/* Apple / Brilliant.org Clean Sticky Frosted Header (v28.0) */}
-      <header className="pwa-safe-top app-glass sticky top-0 z-40 border-b border-border/80">
-        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      {/* Apple VisionOS Floating Glass Pill Navbar (v31.0) */}
+      <header className="pwa-safe-top sticky top-0 z-40 px-2 pt-2 sm:px-4 md:pt-3">
+        <div className="vision-pill-nav mx-auto flex max-w-[1320px] items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2 sm:px-5 md:rounded-full">
           <button
             type="button"
             onClick={() => navigate('home')}

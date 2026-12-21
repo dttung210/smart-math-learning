@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { VisionProgressRing } from '@/components/ui/nexus-primitives';
 import {
   ArrowRight,
   ArrowUpDown,
@@ -718,7 +719,11 @@ export function StudentPortal({
           ))}
         </div>
       )}
-      <div className="app-surface rounded-3xl border-2 border-border p-4 shadow-sm sm:px-5">
+      <div className="nexus-glass zone-cyan relative overflow-hidden rounded-[1.75rem] p-4 sm:px-6 sm:py-5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/30"
+        />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {studentView === 'classroom' && (
@@ -796,20 +801,29 @@ export function StudentPortal({
         </div>
 
         {studentView === 'classroom' && courseRows.length > 0 && (
-          <div className="mt-3.5 border-t border-slate-100 pt-3 dark:border-teal-900/50">
-            <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-600 dark:text-slate-300">
-                Tiến độ khóa học đang xem
-              </span>
-              <span className="font-extrabold tabular-nums text-teal-700 dark:text-teal-300">
-                {courseWatchedCount}/{courseRows.length} video ({coursePct}%)
-              </span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-teal-100/70 dark:bg-slate-800">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-300"
-                style={{ width: `${coursePct}%` }}
-              />
+          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-border/50 pt-3.5">
+            <VisionProgressRing
+              percent={coursePct}
+              size={58}
+              strokeWidth={5}
+              tone="cyan"
+              label={`${coursePct}%`}
+            />
+            <div className="min-w-0 flex-1">
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <span className="font-bold text-foreground/80">
+                  Tiến độ khóa học đang xem
+                </span>
+                <span className="font-extrabold tabular-nums text-primary">
+                  {courseWatchedCount}/{courseRows.length} video ({coursePct}%)
+                </span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-foreground/10">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 transition-all duration-300"
+                  style={{ width: `${coursePct}%` }}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -859,7 +873,7 @@ export function StudentPortal({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-sky-200/90 bg-gradient-to-r from-[#EBF5FF] via-white to-[#EBF6F5] p-3.5 shadow-xs dark:border-sky-800/60 dark:from-[#0A1D2B] dark:via-[#0A181F] dark:to-[#081D20]">
+          <div className="nexus-glass flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] p-3.5">
             <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
               {(
                 [

@@ -13,7 +13,7 @@ import {
 import visualGeogebra3dUrl from '@/assets/visual-geogebra-3d.svg';
 import visualClassroomUrl from '@/assets/visual-classroom.svg';
 import visualCalculatorUrl from '@/assets/visual-calculator.svg';
-import { LiquidMorphOrb, MagicGlassCard, type GlassZoneTone } from '@/components/ui/nexus-primitives';
+import { MagicGlassCard, VisionTabBanner, type GlassZoneTone } from '@/components/ui/nexus-primitives';
 import { cn } from '@/lib/utils';
 
 interface MathToolItem {
@@ -91,36 +91,30 @@ export function MathToolsView() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-6">
-      {/* HERO HEADER */}
-      <section className="studio-header nexus-featured-card relative overflow-hidden rounded-[2rem] border-2 border-cyan-400/40 p-5 text-white shadow-2xl sm:p-8">
-        <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-65" />
-        <LiquidMorphOrb size="lg" className="absolute -right-14 -top-14 opacity-60" />
-
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div className="max-w-2xl space-y-2.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-200 backdrop-blur-sm">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              <span>Phòng Thực Hành Trực Quan • 3 Công Cụ Đỉnh Cao</span>
-            </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
-              Công Cụ Toán Học Trực Tuyến
-            </h1>
-            <p className="text-xs leading-relaxed text-white/85 sm:text-sm">
-              Vẽ hình không gian với <strong>GeoGebra 3D</strong>, dựng đồ thị &amp; hình phẳng với{' '}
-              <strong>GeoGebra 2D</strong> và bấm tính nhanh với <strong>Giả lập Máy tính Vinacal</strong> ngay trên một màn hình!
-            </p>
-          </div>
-
+      {/* VISIONOS HEADER */}
+      <VisionTabBanner
+        tone="indigo"
+        badge="Phòng Thực Hành Trực Quan • 3 Công Cụ Đỉnh Cao"
+        title="Công Cụ Toán Học Trực Tuyến"
+        description={
+          <>
+            Vẽ hình không gian với <strong className="text-foreground">GeoGebra 3D</strong>, dựng đồ thị &amp; hình phẳng với{' '}
+            <strong className="text-foreground">GeoGebra 2D</strong> và bấm tính nhanh với{' '}
+            <strong className="text-foreground">Giả lập Máy tính Vinacal</strong> ngay trên một màn hình!
+          </>
+        }
+        icon={<Compass className="h-6 w-6 sm:h-7 sm:w-7" />}
+        rightSlot={
           <a
             href={activeTool.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-yellow-400 px-5 text-xs font-extrabold text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-yellow-300"
+            className="nexus-glow-btn inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-xs font-extrabold text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110"
           >
             Mở {activeTool.shortLabel} toàn màn hình <ExternalLink className="h-4 w-4" />
           </a>
-        </div>
-      </section>
+        }
+      />
 
       {/* 3 VISUAL TOOL LAUNCHER CARDS */}
       <div className="grid gap-4 md:grid-cols-3">

@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v31.0 — Apple VisionOS & Brilliant Studio Đồng Bộ Toàn Ứng Dụng — 2026-12-21
+- **Hệ Thống Quang Học VisionOS & Đồng Bộ 6 Gói Màu Cực Quang (`index.css`, `nexus-primitives.tsx`)**:
+  - Nâng cấp `.nexus-glass` với ánh sáng khúc xạ mép trên (top specular rim), bóng nổi đa tầng và `.vision-card-hover`; đồng bộ cường độ cực quang `--aurora-1/2/3` sống động cho **cả 6 gói màu** (*Ngọc Lục Bảo, Apple Blue, Linear Indigo, Emerald, Amber, Rose*) trên cả Sáng & Tối.
+  - Bổ sung 2 component dùng chung toàn app: **`VisionTabBanner`** (banner kính mờ đặc trưng từng Tab với icon 3D nổi) và **`VisionProgressRing`** (vòng tròn tiến độ SVG động).
+- **Floating Glass Pill Navbar (`App.tsx`)**:
+  - Chuyển thanh điều hướng sang dạng **Floating Glass Pill** bo tròn nổi lơ lửng tinh tế phía trên (`.vision-pill-nav`), giữ 0px che chữ ở `1280×800` và Mobile Bottom Dock mượt mà.
+- **Đồng Bộ Trang Chủ & Toàn Bộ 6 Tab Bên Trong + 2 Ảnh 3D Studio Sáng Mới**:
+  - Tạo mới 2 ảnh minh họa 3D sáng chuẩn Apple Keynote (`visual-classroom-3d.jpg`, `visual-game-arena-3d.jpg`) cho Trang chủ (giữ nguyên 100% 3 ảnh chụp thực tế MathVerse 3D).
+  - Đồng bộ `VisionTabBanner`, `VisionProgressRing` và viền sáng pha lê VisionOS cho toàn bộ 6 tab bên trong: `StudentPortal.tsx`, `TheoryLabView.tsx`, `GameView.tsx`, `MathToolsView.tsx`, `MathVerseView.tsx` và `ForumView.tsx`.
+
 ## v30.0 — Bố Cục Editorial Zig-Zag 4 Màn Hình, Chữ Plus Jakarta Sans + Be Vietnam Pro, Morph Mượt & Hình Minh Họa Sáng Chuẩn Apple/Brilliant.org — 2026-12-21
 - **Hệ Thống Font Chữ Hiện Đại (`index.html`, `index.css`)**:
   - Ghép cặp **`Plus Jakarta Sans`** (`600;700;800`, `letter-spacing: -0.025em`) cho toàn bộ tiêu đề `h1–h3` và **`Be Vietnam Pro`** (`400–800`) cho nội dung tiếng Việt sắc nét, giàu độ tương phản thị giác.

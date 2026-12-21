@@ -1675,12 +1675,16 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       }
     >
     <div className="mx-auto max-w-6xl space-y-5">
-      {/* Compact Player HUD */}
+      {/* VisionOS Specular Player HUD */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`relative overflow-hidden rounded-3xl p-5 text-white shadow-xl sm:p-6 ${activeBanner.bgClass}`}
+        className={`relative overflow-hidden rounded-[2rem] border-2 border-white/30 p-5 text-white shadow-[0_24px_56px_-18px_rgba(15,23,42,0.55)] ring-1 ring-white/20 sm:p-6 ${activeBanner.bgClass}`}
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/75 to-transparent"
+        />
         <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-50" />
         {activeBanner.sparkle && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">

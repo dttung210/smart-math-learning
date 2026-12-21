@@ -69,7 +69,11 @@ export function MathVerseView({
       {/* ===================================================================== */}
       {/* TẦNG 1: HERO SHOWCASE VŨ TRỤ TOÁN HỌC 3D                              */}
       {/* ===================================================================== */}
-      <section className="studio-header nexus-featured-card relative overflow-hidden rounded-[2rem] border border-cyan-400/35 p-5 text-white shadow-[0_24px_60px_-20px_rgba(4,11,14,0.65)] sm:p-8 lg:p-10">
+      <section className="studio-header nexus-featured-card relative overflow-hidden rounded-[2rem] border-2 border-white/30 p-5 text-white shadow-[0_24px_60px_-20px_rgba(4,11,14,0.65)] ring-1 ring-cyan-300/25 sm:p-8 lg:p-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent"
+        />
         <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-65" />
         <LiquidMorphOrb size="lg" className="absolute -right-16 -top-16 opacity-60" />
 
