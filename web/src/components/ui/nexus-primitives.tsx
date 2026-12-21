@@ -10,7 +10,7 @@ export type GlassZoneTone = 'default' | 'cyan' | 'emerald' | 'violet' | 'amber' 
  */
 export function AuroraFluidBackground() {
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden opacity-80 select-none">
       {/* Top-Left Living Sky/Teal Morph Pool */}
       <div
         className="apple-mesh-morph absolute -left-[10%] -top-[14%] h-[620px] w-[760px] blur-[110px]"
@@ -320,10 +320,10 @@ export function GlowPillButton({
       type="button"
       {...props}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all duration-200 active:scale-[0.98]',
+        'inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all duration-150',
         variant === 'primary'
-          ? 'nexus-glow-btn bg-primary text-primary-foreground hover:-translate-y-0.5 hover:brightness-110'
-          : 'nexus-glass text-foreground hover:-translate-y-0.5',
+          ? 'nexus-glow-btn bg-primary text-primary-foreground hover:-translate-y-0.5 hover:brightness-110 active:translate-y-[2px]'
+          : 'nexus-glass text-foreground hover:-translate-y-0.5 active:scale-[0.98]',
         className
       )}
     >

@@ -1,5 +1,13 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v33.0 — Master Plan Giai Đoạn 1: Design System 60–30–10, Kính 92%, Nút Tactile 3D & App Shell (Navbar 6 Chấm Màu + Footer 3 Cột) — 2026-12-21
+- **Nền Sạch & Thẻ Kính 92% Nổi Khối (`index.css`, `nexus-primitives.tsx`)**:
+  - Tinh chỉnh nền `#F1F5F9` (Light) / `#070B14` (Dark) và thẻ `.nexus-glass` trắng tinh `92–94%` (Light) / xanh đen sâu `86–88%` (Dark), tối ưu độ tương phản chữ & công thức KaTeX.
+  - Nâng cấp `.nexus-glow-btn` và `GlowPillButton variant="primary"` theo chuẩn **Hybrid Tactile 3D** (cạnh đáy 3D nhẹ nhấn lún `active:translate-y-[2px]`, ánh sáng đỉnh bóng nhẹ).
+- **Floating Pill Navbar 96% & Chân Trang Học Thuật 3 Cột (`App.tsx`)**:
+  - Nâng độ đục `.vision-pill-nav` lên `97%/95%` chống lẫn chữ tuyệt đối khi cuộn trang; nâng cấp menu chọn màu thành **lưới 6 chấm tròn trực quan (`60–30–10`)**.
+  - Thay thanh footer 1 dòng cũ bằng **Chân trang Học thuật 3 Cột** (Thương hiệu Toán Thầy Tùng • Điều hướng nhanh • Trạng thái ổn định & nút Lên đầu trang ↑).
+
 ## v32.0 — Xây Lại Hoàn Toàn Kiến Trúc Giao Diện 3 Tab Cốt Lõi (Học Sinh • Phòng Lý Thuyết • Kho Trò Chơi) — 2026-12-21
 - **Sửa triệt để lỗi Navbar bị xuyên chữ khi cuộn trang (`index.css`)**:
   - Nâng độ đục thông minh lớp kính `.vision-pill-nav` (`0.95/0.92` Light & `0.93/0.90` Dark) giúp chữ trên thanh điều hướng luôn sắc nét tuyệt đối khi cuộn qua nội dung bên dưới.

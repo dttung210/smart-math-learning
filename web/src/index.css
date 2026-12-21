@@ -30,14 +30,14 @@
 /* GÓI 1 (MẶC ĐỊNH): NGỌC LỤC BẢO BRILLIANT (Clean Light + Pure Dark)       */
 /* ========================================================================= */
 :root {
-  --theme-background: #e6eef6;
+  --theme-background: #f1f5f9;
   --theme-foreground: #0f172a;
   --theme-primary: #0f766e;
   --theme-primary-foreground: #ffffff;
-  --theme-muted: rgba(241, 245, 249, 0.85);
+  --theme-muted: rgba(241, 245, 249, 0.9);
   --theme-muted-foreground: #475569;
-  --theme-border: rgba(148, 163, 184, 0.45);
-  --theme-card: rgba(255, 255, 255, 0.72);
+  --theme-border: rgba(148, 163, 184, 0.36);
+  --theme-card: rgba(255, 255, 255, 0.92);
   --theme-card-foreground: #0f172a;
   --theme-input: #cbd5e1;
   --theme-ring: #0f766e;
@@ -45,29 +45,29 @@
   --theme-secondary-foreground: #115e59;
   --theme-accent: #f0fdfa;
   --theme-accent-foreground: #0f766e;
-  --theme-popover: rgba(255, 255, 255, 0.94);
+  --theme-popover: rgba(255, 255, 255, 0.97);
   --theme-popover-foreground: #0f172a;
   --theme-destructive: #e11d48;
 
   --hero-gradient: linear-gradient(135deg, #0f172a 0%, #134e4a 60%, #0f766e 100%);
   --zone-surface: rgba(226, 236, 246, 0.72);
-  --aurora-1: rgba(14, 165, 233, 0.28);
-  --aurora-2: rgba(139, 92, 246, 0.22);
-  --aurora-3: rgba(20, 184, 166, 0.24);
+  --aurora-1: rgba(14, 165, 233, 0.22);
+  --aurora-2: rgba(139, 92, 246, 0.18);
+  --aurora-3: rgba(20, 184, 166, 0.2);
   --aurora-stroke: #0f766e;
-  --spotlight-color: rgba(15, 118, 110, 0.1);
-  --glow-shadow: 0 6px 20px -4px rgba(15, 118, 110, 0.36);
+  --spotlight-color: rgba(15, 118, 110, 0.09);
+  --glow-shadow: 0 6px 18px -4px rgba(15, 118, 110, 0.38);
 }
 
 .dark {
-  --theme-background: #060b14;
+  --theme-background: #070b14;
   --theme-foreground: #f8fafc;
   --theme-primary: #2dd4bf;
   --theme-primary-foreground: #042f2e;
-  --theme-muted: rgba(22, 33, 52, 0.78);
+  --theme-muted: rgba(22, 33, 52, 0.84);
   --theme-muted-foreground: #a5b4c8;
-  --theme-border: rgba(148, 163, 184, 0.26);
-  --theme-card: rgba(17, 25, 42, 0.64);
+  --theme-border: rgba(148, 163, 184, 0.24);
+  --theme-card: rgba(15, 23, 42, 0.88);
   --theme-card-foreground: #f8fafc;
   --theme-input: #334155;
   --theme-ring: #2dd4bf;
@@ -75,7 +75,7 @@
   --theme-secondary-foreground: #ccfbf1;
   --theme-accent: #132533;
   --theme-accent-foreground: #5eead4;
-  --theme-popover: rgba(15, 23, 42, 0.95);
+  --theme-popover: rgba(15, 23, 42, 0.97);
   --theme-popover-foreground: #f8fafc;
   --theme-destructive: #fb7185;
 
@@ -311,27 +311,27 @@ body {
 }
 
 /* ========================================================================= */
-/* APPLE VISIONOS SPECULAR GLASSMORPHISM (v31.0)                             */
+/* DESIGN SYSTEM v33.0: CRISP 92% GLASS + HYBRID TACTILE 3D BUTTONS          */
 /* ========================================================================= */
 .nexus-glass {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(26px) saturate(195%);
-  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.86) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 20px 44px -18px rgba(15, 23, 42, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 18px 40px -16px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
     inset 0 -1px 0 rgba(148, 163, 184, 0.14);
 }
 
 .dark .nexus-glass {
-  background: linear-gradient(155deg, rgba(22, 34, 56, 0.76) 0%, rgba(12, 19, 34, 0.62) 100%);
+  background: linear-gradient(155deg, rgba(17, 26, 44, 0.88) 0%, rgba(11, 18, 32, 0.8) 100%);
   border: 1.5px solid rgba(148, 163, 184, 0.26);
   box-shadow:
     0 2px 6px rgba(0, 0, 0, 0.45),
-    0 22px 48px -16px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 22px 46px -16px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -344,8 +344,8 @@ body {
 }
 
 .vision-pill-nav {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.92) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(248, 250, 252, 0.95) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(28px) saturate(200%);
   -webkit-backdrop-filter: blur(28px) saturate(200%);
   box-shadow:
@@ -355,7 +355,7 @@ body {
 }
 
 .dark .vision-pill-nav {
-  background: linear-gradient(180deg, rgba(11, 18, 32, 0.93) 0%, rgba(7, 12, 22, 0.9) 100%);
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0.95) 0%, rgba(7, 12, 22, 0.93) 100%);
   border: 1.5px solid rgba(148, 163, 184, 0.28);
   box-shadow:
     0 14px 38px -10px rgba(0, 0, 0, 0.72),
@@ -456,7 +456,19 @@ body {
 }
 
 .nexus-glow-btn {
-  box-shadow: var(--glow-shadow);
+  box-shadow:
+    var(--glow-shadow),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.18s ease;
+}
+
+.nexus-glow-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.99);
+  box-shadow:
+    0 2px 8px -2px rgba(15, 23, 42, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .app-glass {

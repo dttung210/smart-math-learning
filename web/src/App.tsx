@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpen, Box, Brain, Calculator, ChevronDown, Compass, Download, Gamepad2, Home, Lock, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, BookOpen, Box, Brain, Calculator, Check, ChevronDown, Compass, Download, Gamepad2, Home, Lock, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { AuroraFluidBackground } from '@/components/ui/nexus-primitives';
@@ -450,27 +450,42 @@ const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
                 <span className="hidden 2xl:inline">Gói màu</span>
               </button>
               {paletteOpen && (
-                <div className="absolute right-0 top-12 z-50 w-56 rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-xl">
-                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Màu chủ đạo
+                <div className="absolute right-0 top-12 z-50 w-64 rounded-3xl border border-border bg-popover p-3 text-popover-foreground shadow-2xl backdrop-blur-xl">
+                  <div className="flex items-center justify-between px-1 pb-2">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                      6 Gói Màu Chủ Đạo
+                    </span>
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                      60–30–10
+                    </span>
                   </div>
-                  <div className="mt-1 space-y-0.5">
-                    {COLOR_PALETTES.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => selectPalette(p.id)}
-                        className={cn(
-                          'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition',
-                          palette === p.id
-                            ? 'bg-primary text-primary-foreground'
-                            : 'text-foreground hover:bg-muted'
-                        )}
-                      >
-                        <span className={cn('h-3.5 w-3.5 shrink-0 rounded-full', p.dot)} />
-                        <span>{p.label}</span>
-                      </button>
-                    ))}
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {COLOR_PALETTES.map((p) => {
+                      const isPicked = palette === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => selectPalette(p.id)}
+                          className={cn(
+                            'flex items-center gap-2 rounded-2xl border px-2.5 py-2 text-left text-[11px] font-bold transition',
+                            isPicked
+                              ? 'border-primary bg-primary/12 text-foreground shadow-2xs ring-1 ring-primary/30'
+                              : 'border-border/70 bg-card/70 text-foreground hover:border-primary/50 hover:bg-muted'
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white shadow-xs',
+                              p.dot
+                            )}
+                          >
+                            {isPicked && <Check className="h-3 w-3 stroke-[3]" />}
+                          </span>
+                          <span className="truncate">{p.label.split(' (')[0]}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -692,12 +707,63 @@ const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
         </div>
       )}
 
-      <footer className="hidden border-t border-teal-900/10 bg-white/60 py-4 text-center text-xs text-slate-500 backdrop-blur-sm dark:border-teal-300/10 dark:bg-[#081A1B]/60 dark:text-slate-400 md:block">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-2 px-6">
-          <span className="inline-block h-2 w-2 rounded-full bg-teal-500" />
-          <span className="font-bold text-slate-700 dark:text-slate-200">TOÁN THẦY TÙNG</span>
-          <span>&bull;</span>
-          <span>Nền tảng học Toán bài bản, trực quan &amp; miễn phí hoàn toàn cho học sinh lớp học</span>
+      <footer className="mt-6 border-t border-border/70 bg-card/85 pb-24 pt-8 text-xs text-muted-foreground backdrop-blur-md md:pb-8">
+        <div className="mx-auto grid max-w-[1320px] gap-6 px-5 sm:px-6 md:grid-cols-3 md:items-start">
+          {/* Cột 1: Thương hiệu */}
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2.5">
+              <img
+                src={brandLogoUrl}
+                alt="Toán Thầy Tùng"
+                className="h-8 w-8 rounded-full bg-[#FCF9EC] object-cover ring-2 ring-primary/35"
+              />
+              <div>
+                <div className="font-display text-sm font-extrabold tracking-tight text-foreground">
+                  TOÁN <span className="text-primary">THẦY TÙNG</span>
+                </div>
+                <div className="text-[11px] font-medium text-muted-foreground">
+                  Toán THCS 6–9 &amp; Ôn thi vào 10 (SGK KNTT)
+                </div>
+              </div>
+            </div>
+            <p className="max-w-xs text-[11px] leading-relaxed text-muted-foreground">
+              Không gian học Toán trực quan kết hợp Video 16:9, Infographic, Phòng Lý thuyết chẩn đoán &amp; Đấu trường 4 Ải.
+            </p>
+          </div>
+
+          {/* Cột 2: Liên kết nhanh */}
+          <div className="space-y-2">
+            <div className="text-[10px] font-extrabold uppercase tracking-wider text-foreground">
+              Điều hướng nhanh
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {visibleNavItems.map((item) => (
+                <button
+                  key={`footer-${item.id}`}
+                  type="button"
+                  onClick={() => navigate(item.id)}
+                  className="rounded-full border border-border/80 bg-card px-3 py-1 text-[11px] font-bold text-foreground transition hover:border-primary hover:text-primary"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Cột 3: Trạng thái & Lên đầu trang */}
+          <div className="flex flex-col items-start gap-3 md:items-end">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              Hệ thống ổn định • Miễn phí 100% lớp học
+            </div>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-[11px] font-extrabold text-foreground transition hover:border-primary hover:text-primary"
+            >
+              <ArrowUp className="h-3.5 w-3.5" /> Lên đầu trang
+            </button>
+          </div>
         </div>
       </footer>
     </div>

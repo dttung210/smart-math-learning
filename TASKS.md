@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v33.0 (Master Plan — Giai đoạn 1: Design System 60–30–10, Kính 92%, Nút Tactile 3D & App Shell)**:
+  - Cập nhật token nền `#F1F5F9` / `#070B14`, thẻ kính 92% sắc nét và nút hành động chính **Hybrid Tactile 3D** (`web/src/index.css`, `web/src/components/ui/nexus-primitives.tsx`).
+  - Nâng cấp Floating Pill Navbar (`97%/95%` chống lẫn chữ) với lưới chọn **6 chấm màu trực quan** và **Chân trang Học thuật 3 Cột** (`web/src/App.tsx`).
+  - Kiểm thử `npm run check` (5/5 unit test + `tsc --noEmit` + `vite build`) & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`).
+
 - [x] **v32.0 (Xây lại hoàn toàn kiến trúc giao diện 3 Tab cốt lõi: Học sinh • Lý thuyết • Trò chơi + Sửa độ mờ Navbar)**:
   - Sửa `.vision-pill-nav` trong `web/src/index.css` để không còn bị xuyên/lẫn chữ khi cuộn trang.
   - Xây lại `StudentPortal.tsx` sang **Dashboard Học Tập 2 Cột** (Hero học tiếp + Thẻ khóa học ngang kèm `VisionProgressRing` + Cột phải Bảng Điều Khiển Học Tập cố định).
