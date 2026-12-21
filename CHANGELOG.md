@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v25.0 — Trình Chiếu Tự Động 3 Ảnh MathVerse 3D, Bộ 4 Ảnh Minh Họa 3D & Tab Mới "Công Cụ Toán" — 2026-12-21
+- **Trình chiếu tự động 3 ảnh MathVerse 3D (`MathVerseView.tsx`, `HomeLanding.tsx`, `mathverse-park.jpg`, `mathverse-gallery.jpg`)**:
+  - Bổ sung 2 ảnh thực tế mới (*Công viên 3D Vòng đu quay & Kéo Co Tri Thức* + *Phòng Trưng Bày 3D GPS Giao 3 Mặt Cầu / Trung Tâm Bayes / Phòng Tích Phân*) thành trình chiếu tự động chuyển cảnh mỗi 3.8 giây (tạm dừng khi di chuột, có nút Trái/Phải và dải 3 ảnh thu nhỏ) trên cả trang **MathVerse** lẫn Ô tâm điểm Trang chủ.
+- **Bộ 4 Ảnh Minh Họa 3D Kính Mờ (`visual-classroom.jpg`, `visual-game-arena.jpg`, `visual-geogebra-3d.jpg`, `visual-calculator.jpg`)**:
+  - Nâng cấp trực quan cho Bento 1 (Phòng học Video + Infographic), Bento 4 (Đấu trường XP & Kim Cương) trên Trang chủ và 3 thẻ công cụ Toán.
+- **Tab Mới `Công cụ Toán` (`/tools` — `MathToolsView.tsx`, `App.tsx`)**:
+  - Tích hợp 3 công cụ học Toán trực tiếp ngay trong khung tương tác (`iframe` + nút Phóng to + nút Mở tab mới): **GeoGebra 3D** (`geogebra.org/classic#3d`), **GeoGebra 2D** (`geogebra.org/classic`) và **Giả lập Máy tính Vinacal** (`vinacalapp.pages.dev`).
+  - Bảo toàn quy tắc khóa quyền v21.1 (chưa đăng nhập chỉ hiện 3 tab; đăng nhập mở đủ **7 tab**, tối ưu thanh Mobile trượt ngang gọn gàng `mobileNoOverflow: true`).
+
 ## v24.0 — 10 Gói Màu (4 Đa Sắc Nổi Bật) & Đường Viền Đậm 2px Phân Khu Rõ Ràng — 2026-12-21
 - **Bổ sung 4 Gói Màu Đa Sắc (tổng 10 gói màu — `web/src/index.css`, `web/src/App.tsx`, `nexus-primitives.tsx`)**:
   - Thêm 4 gói phối 3 màu cực quang rực rỡ: **Cực Quang Đa Sắc (`prism` — mặc định: Cyan × Violet × Rose)**, **Hoàng Hôn Nhiệt Đới (`sunset`)**, **Rừng Ngọc Ánh Kim (`tropical`)**, **Cyber Neon Đa Sắc (`cyber`)**, nâng cấp `AuroraFluidBackground` lên 3 dải cực quang & `BorderBeam` 3 sắc chuyển màu.

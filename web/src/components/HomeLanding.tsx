@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   Award,
@@ -29,6 +29,10 @@ import {
 } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import mathverseHeroUrl from '@/assets/mathverse-hero.jpg';
+import mathverseParkUrl from '@/assets/mathverse-park.jpg';
+import mathverseGalleryUrl from '@/assets/mathverse-gallery.jpg';
+import visualClassroomUrl from '@/assets/visual-classroom.jpg';
+import visualGameArenaUrl from '@/assets/visual-game-arena.jpg';
 import { Button } from '@/components/ui/button';
 import { GlowPillButton, LiquidMorphOrb, MagicGlassCard } from '@/components/ui/nexus-primitives';
 import { MathFormula, RichMathText } from '@/components/MathText';
@@ -277,8 +281,22 @@ export function HomeLanding({
   const [activeTrackId, setActiveTrackId] = useState('9');
   const [cardFlipped, setCardFlipped] = useState(false);
   const [logoBroken, setLogoBroken] = useState(false);
+  const [mvSlide, setMvSlide] = useState(0);
   const [announcements, setAnnouncements] = useState<Array<{ id: string; content: string; tone: string }>>([]);
   const [homeSummary, setHomeSummary] = useState<HomeSummary | null>(null);
+
+  const HOME_MV_SLIDES = [
+    { src: mathverseHeroUrl, alt: 'Bảo tàng Toán học 3D Tùng MathVerse', tag: 'Bảo Tàng Ngôi Sao 3D' },
+    { src: mathverseParkUrl, alt: 'Công viên 3D Vòng Đu Quay & Kéo Co Tri Thức', tag: 'Công Viên & Kéo Co Tri Thức' },
+    { src: mathverseGalleryUrl, alt: 'Phòng Trưng Bày 3D GPS Giao 3 Mặt Cầu & Bayes', tag: 'Phòng Trưng Bày 63 Bài 3D' },
+  ];
+
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      setMvSlide((prev) => (prev + 1) % 3);
+    }, 3800);
+    return () => window.clearInterval(t);
+  }, []);
 
   useEffect(() => {
     fetch('/api/announcements/active')
@@ -675,27 +693,16 @@ export function HomeLanding({
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 Xem bài giảng 16:9 song song sơ đồ công thức phóng to 200%, tích +10 XP &amp; +5 💎 mỗi bài.
               </p>
-              <div className="mt-4 grid grid-cols-5 gap-2.5 rounded-2xl border border-border/70 bg-muted/45 p-2.5">
-                <div className="col-span-3 flex flex-col justify-between rounded-xl bg-gradient-to-br from-[#06222c] to-[#041118] p-3 text-white">
-                  <div className="flex items-center justify-between text-[9px] font-bold text-cyan-200">
-                    <span>Bài giảng HD</span>
-                    <span>16:9</span>
-                  </div>
-                  <div className="my-2.5 flex justify-center">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-cyan-500 text-slate-950 shadow-md">
-                      <Play className="ml-0.5 h-4 w-4 fill-slate-950" />
-                    </span>
-                  </div>
-                  <div className="h-1 w-full overflow-hidden rounded-full bg-white/15">
-                    <div className="h-full w-2/3 rounded-full bg-cyan-400" />
-                  </div>
-                </div>
-                <div className="col-span-2 flex flex-col items-center justify-center rounded-xl border border-primary/30 bg-card/80 p-2 text-center">
-                  <span className="text-[9px] font-extrabold uppercase text-primary">Infographic</span>
-                  <div className="mt-1.5 text-sm font-extrabold text-foreground">
-                    <MathFormula tex="\sqrt{A^2}=|A|" />
-                  </div>
-                </div>
+              <div className="mt-3 overflow-hidden rounded-2xl border border-border/80 bg-slate-950">
+                <img
+                  src={visualClassroomUrl}
+                  alt="Phòng học Video 16:9 và Infographic Toán học 3D"
+                  className="aspect-[16/8] w-full object-cover transition duration-500 hover:scale-[1.03]"
+                />
+              </div>
+              <div className="mt-2.5 flex items-center justify-between rounded-xl border border-primary/30 bg-muted/45 px-3 py-2 text-xs font-extrabold text-foreground">
+                <span className="text-[10px] uppercase text-primary">Infographic trực quan</span>
+                <MathFormula tex="\sqrt{A^2}=|A|" />
               </div>
             </MagicGlassCard>
 
@@ -758,21 +765,39 @@ export function HomeLanding({
                 </span>
               </div>
 
-              {/* Khung ảnh MathVerse 3D có hào quang phát sáng trung tâm */}
-              <div className="relative mt-4 overflow-hidden rounded-2xl border border-cyan-400/35 bg-slate-950 shadow-[0_0_40px_-10px_rgba(34,211,238,0.45)]">
-                <img
-                  src={mathverseHeroUrl}
-                  alt="Bảo tàng Toán học 3D Tùng MathVerse"
-                  className="aspect-[16/10] w-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent p-3">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold text-cyan-200">
-                    <span className="rounded-full bg-cyan-500/25 px-2 py-0.5 ring-1 ring-cyan-400/40">
-                      35 Kỳ Quan 3D
-                    </span>
-                    <span className="rounded-full bg-emerald-500/25 px-2 py-0.5 ring-1 ring-emerald-400/40">
-                      5 Sa Bàn • 63 Bài
-                    </span>
+              {/* Khung trình chiếu tự động 3 ảnh MathVerse 3D có hào quang phát sáng trung tâm */}
+              <div className="relative mt-4 overflow-hidden rounded-2xl border-2 border-cyan-400/50 bg-slate-950 shadow-[0_0_40px_-10px_rgba(34,211,238,0.45)]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={HOME_MV_SLIDES[mvSlide].src}
+                      src={HOME_MV_SLIDES[mvSlide].src}
+                      alt={HOME_MV_SLIDES[mvSlide].alt}
+                      initial={{ opacity: 0, scale: 1.04 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.5 }}
+                      className="h-full w-full object-cover"
+                    />
+                  </AnimatePresence>
+                </div>
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-slate-950/95 via-slate-950/50 to-transparent p-3">
+                  <span className="rounded-full bg-cyan-500/25 px-2.5 py-0.5 text-[10px] font-extrabold text-cyan-200 ring-1 ring-cyan-400/40">
+                    {HOME_MV_SLIDES[mvSlide].tag}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {HOME_MV_SLIDES.map((s, idx) => (
+                      <button
+                        key={s.tag}
+                        type="button"
+                        onClick={() => setMvSlide(idx)}
+                        aria-label={`Chuyển ảnh ${idx + 1}`}
+                        className={cn(
+                          'h-2 rounded-full transition-all',
+                          idx === mvSlide ? 'w-5 bg-cyan-400' : 'w-2 bg-white/45 hover:bg-white/75'
+                        )}
+                      />
+                    ))}
                   </div>
                 </div>
               </div>
@@ -829,47 +854,34 @@ export function HomeLanding({
 
           {/* CỘT PHẢI (4/12): 2 Ô xếp dọc */}
           <div className="flex flex-col gap-4 lg:col-span-4">
-            {/* Bento 4: Biểu đồ Tiến độ & XP (giống Live Telemetry +382% trong NEXUS) */}
+            {/* Bento 4: Biểu đồ Tiến độ & XP + Ảnh 3D Cúp & Kim Cương */}
             <MagicGlassCard tone="amber" className="flex-1 p-5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-extrabold text-foreground">Tiến Độ &amp; Cày XP 100 Cấp</h3>
                 <TrendingUp className="h-4 w-4 text-primary" />
               </div>
-              <div className="mt-3 flex items-end justify-between gap-3">
+              <div className="mt-3 overflow-hidden rounded-2xl border border-border/80 bg-slate-950">
+                <img
+                  src={visualGameArenaUrl}
+                  alt="Đấu trường Toán học 4 Ải — Cúp Vàng, Vương Miện và Kim Cương"
+                  className="aspect-[16/8] w-full object-cover transition duration-500 hover:scale-[1.03]"
+                />
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-2">
                 <div>
-                  <div className="text-2xl font-black tracking-tight text-primary">
+                  <div className="text-xl font-black tracking-tight text-primary">
                     {homeSummary?.authenticated && homeSummary.wallet
                       ? `${homeSummary.wallet.totalXp} XP`
-                      : '+2.496'}
+                      : '+2.496 Câu'}
                   </div>
                   <div className="text-[11px] font-semibold text-muted-foreground">
-                    {homeSummary?.authenticated ? 'Điểm kinh nghiệm tích lũy' : 'Câu hỏi 3 cấp độ chuẩn SGK'}
+                    {homeSummary?.authenticated ? 'Điểm kinh nghiệm tích lũy' : '3 cấp độ chuẩn SGK KNTT'}
                   </div>
                 </div>
-                <svg className="h-16 w-36 overflow-visible" viewBox="0 0 150 64" fill="none">
-                  <defs>
-                    <linearGradient id="nexusSparkArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--aurora-stroke, #22d3ee)" stopOpacity="0.38" />
-                      <stop offset="100%" stopColor="var(--aurora-stroke, #22d3ee)" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M 4 54 C 28 52, 40 36, 62 38 C 84 40, 98 16, 120 18 C 132 19, 140 8, 146 6 L 146 62 L 4 62 Z"
-                    fill="url(#nexusSparkArea)"
-                  />
-                  <path
-                    d="M 4 54 C 28 52, 40 36, 62 38 C 84 40, 98 16, 120 18 C 132 19, 140 8, 146 6"
-                    stroke="var(--aurora-stroke, #22d3ee)"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="146" cy="6" r="3.5" fill="var(--aurora-stroke, #22d3ee)" />
-                </svg>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-bold text-muted-foreground">
-                <span className="rounded-full bg-muted/80 px-2.5 py-0.5">Điểm danh 7 ngày</span>
-                <span className="rounded-full bg-muted/80 px-2.5 py-0.5">Đổi Khung Avatar</span>
-                <span className="rounded-full bg-muted/80 px-2.5 py-0.5">Bảng Vàng Lớp</span>
+                <div className="flex flex-wrap justify-end gap-1 text-[10px] font-bold text-muted-foreground">
+                  <span className="rounded-full bg-muted/80 px-2 py-0.5">Điểm danh 7 ngày</span>
+                  <span className="rounded-full bg-muted/80 px-2 py-0.5">Khung Avatar</span>
+                </div>
               </div>
             </MagicGlassCard>
 

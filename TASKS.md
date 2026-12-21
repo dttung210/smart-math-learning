@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v25.0 (Trình chiếu tự động 3 ảnh MathVerse 3D, Bộ 4 ảnh 3D trực quan & Tab mới "Công cụ Toán")**:
+  - Bổ sung `mathverse-park.jpg`, `mathverse-gallery.jpg` vào trình chiếu tự động 3 cảnh trên `MathVerseView.tsx` và Ô tâm điểm `HomeLanding.tsx`.
+  - Tạo & tích hợp 4 ảnh minh họa 3D kính mờ (`visual-classroom.jpg`, `visual-game-arena.jpg`, `visual-geogebra-3d.jpg`, `visual-calculator.jpg`) cho Trang chủ & Tab Công cụ Toán.
+  - Xây dựng Tab mới `Công cụ Toán` (`/tools` — `MathToolsView.tsx`) tích hợp trực tiếp **GeoGebra 3D**, **GeoGebra 2D** và **Máy tính Vinacal** (khóa khi chưa đăng nhập, mở đủ 7 tab sau đăng nhập).
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, `homeVisualAuditOk: true`, `darkContrast > 200`, `mobileNoOverflow: true`).
+
 - [x] **v24.0 (10 Gói Màu Đa Sắc & Đường Viền Đậm 2px Phân Khu Rõ Ràng)**:
   - Thêm 4 Gói Màu Đa Sắc (`prism` mặc định, `sunset`, `tropical`, `cyber`) với 3 dải cực quang & `BorderBeam` đa sắc (`index.css`, `nexus-primitives.tsx`, `App.tsx`).
   - Nâng độ đậm đường viền toàn hệ thống lên `2px` + thanh nhấn đỉnh `border-t-4` phân màu riêng cho từng khu vực trên Trang chủ & 5 tab (`HomeLanding`, `StudentPortal`, `MathVerseView`, `ForumView`, `AdminDashboard`).

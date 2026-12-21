@@ -1,7 +1,10 @@
-import { motion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   Box,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   ExternalLink,
   Gamepad2,
@@ -12,10 +15,33 @@ import {
   Star,
 } from 'lucide-react';
 import mathverseHeroUrl from '@/assets/mathverse-hero.jpg';
+import mathverseParkUrl from '@/assets/mathverse-park.jpg';
+import mathverseGalleryUrl from '@/assets/mathverse-gallery.jpg';
 import { Button } from '@/components/ui/button';
 import { LiquidMorphOrb } from '@/components/ui/nexus-primitives';
 
 const MATHVERSE_URL = 'https://dttung210.github.io/tungmathverse/';
+
+const MATHVERSE_SLIDES = [
+  {
+    src: mathverseHeroUrl,
+    alt: 'Bảo tàng Ngôi Sao 3D Tùng MathVerse',
+    badge: '1/3 • Bảo Tàng Ngôi Sao 3D',
+    caption: 'Quảng trường chính dẫn vào Phòng A (35 Kỳ Quan) & Phòng B (5 Sa Bàn)',
+  },
+  {
+    src: mathverseParkUrl,
+    alt: 'Công viên Toán học 3D — Vòng Đu Quay & Kéo Co Tri Thức',
+    badge: '2/3 • Công Viên & Kéo Co Tri Thức',
+    caption: 'Vòng đu quay khổng lồ, Robot hướng dẫn & Đấu trường Kéo Co Tri Thức ngoài trời',
+  },
+  {
+    src: mathverseGalleryUrl,
+    alt: 'Phòng Trưng Bày 3D — GPS Giao 3 Mặt Cầu, Trung Tâm Bayes & Phòng Tích Phân',
+    badge: '3/3 • Phòng Trưng Bày 3D Tương Tác',
+    caption: 'Khám phá trực quan 63 bài học từ Lớp 6 đến Lớp 12: GPS 3 Mặt Cầu, Bayes, Tích Phân',
+  },
+];
 
 export function MathVerseView({
   onGoGame,
@@ -24,6 +50,20 @@ export function MathVerseView({
   onGoGame?: () => void;
   onGoStudent?: () => void;
 }) {
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % MATHVERSE_SLIDES.length);
+    }, 3800);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const activeSlide = MATHVERSE_SLIDES[slideIdx];
+  const goPrev = () => setSlideIdx((prev) => (prev - 1 + MATHVERSE_SLIDES.length) % MATHVERSE_SLIDES.length);
+  const goNext = () => setSlideIdx((prev) => (prev + 1) % MATHVERSE_SLIDES.length);
   return (
     <div className="mx-auto max-w-6xl space-y-8 pb-6">
       {/* ===================================================================== */}
@@ -83,33 +123,87 @@ export function MathVerseView({
             </div>
           </motion.div>
 
-          {/* Right 3D Hero Screenshot */}
+          {/* Right 3D Auto-Play Carousel Showcase (3 real MathVerse screenshots) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.35, delay: 0.05 }}
-            className="lg:col-span-6"
+            className="space-y-2.5 lg:col-span-6"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
           >
-            <a
-              href={MATHVERSE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative block overflow-hidden rounded-3xl border-2 border-amber-300/60 bg-slate-950 shadow-2xl transition hover:border-amber-300"
-            >
-              <img
-                src={mathverseHeroUrl}
-                alt="Bảo tàng Toán học 3D Tùng MathVerse"
-                className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent px-4 py-3 text-white">
-                <div className="text-xs font-bold">
-                  <span className="text-amber-300">Ảnh thực tế trong thế giới 3D</span> • Bấm để mở toàn màn hình
+            <div className="group relative overflow-hidden rounded-3xl border-2 border-amber-300/70 bg-slate-950 shadow-2xl">
+              <a
+                href={MATHVERSE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative block aspect-[16/9] w-full overflow-hidden"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={activeSlide.src}
+                    src={activeSlide.src}
+                    alt={activeSlide.alt}
+                    initial={{ opacity: 0, scale: 1.04 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.55, ease: 'easeInOut' }}
+                    className="h-full w-full object-cover"
+                  />
+                </AnimatePresence>
+
+                <div className="absolute left-3 top-3 rounded-full bg-slate-950/75 px-3 py-1 text-[11px] font-extrabold text-amber-300 ring-1 ring-amber-300/45 backdrop-blur-md">
+                  {activeSlide.badge}
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-yellow-400 px-3 py-1 text-[11px] font-black text-slate-950">
-                  Mở 3D <ExternalLink className="h-3 w-3" />
-                </span>
+
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent px-4 pb-3 pt-8 text-white">
+                  <div className="min-w-0 text-xs font-bold leading-snug">
+                    <span className="line-clamp-2 text-slate-100">{activeSlide.caption}</span>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-yellow-400 px-3 py-1 text-[11px] font-black text-slate-950 shadow">
+                    Mở 3D <ExternalLink className="h-3 w-3" />
+                  </span>
+                </div>
+              </a>
+
+              {/* Prev / Next Carousel Buttons */}
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Ảnh MathVerse trước"
+                className="absolute left-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/70 text-white ring-1 ring-white/30 backdrop-blur-md transition hover:bg-slate-900"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Ảnh MathVerse tiếp theo"
+                className="absolute right-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/70 text-white ring-1 ring-white/30 backdrop-blur-md transition hover:bg-slate-900"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Thumbnail Strip + Auto-play Status */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="grid flex-1 grid-cols-3 gap-2">
+                {MATHVERSE_SLIDES.map((s, idx) => (
+                  <button
+                    key={s.badge}
+                    type="button"
+                    onClick={() => setSlideIdx(idx)}
+                    className={`relative overflow-hidden rounded-xl border-2 transition ${
+                      idx === slideIdx
+                        ? 'border-amber-300 shadow-[0_0_16px_-2px_rgba(252,211,77,0.65)]'
+                        : 'border-white/20 opacity-65 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={s.src} alt={s.alt} className="aspect-[16/9] w-full object-cover" />
+                  </button>
+                ))}
               </div>
-            </a>
+            </div>
           </motion.div>
         </div>
       </section>

@@ -149,10 +149,11 @@ async function main() {
     await page.waitForSelector('text=Chính xác! Rất vững kiến thức.');
     await page.click('button[aria-label="Chạm để lật thử thẻ lý thuyết"]');
 
-    // Verify unauthenticated nav only shows Trang chủ, Học sinh, Giáo viên (hides Trò chơi, MathVerse, Diễn đàn)
+    // Verify unauthenticated nav only shows Trang chủ, Học sinh, Giáo viên (hides Trò chơi, Công cụ, MathVerse, Diễn đàn)
     const guestNavCount = await page.locator('nav[aria-label="Điều hướng chính"] button').count();
     assert(guestNavCount === 3, `Expected 3 nav buttons before login, got ${guestNavCount}`);
     assert((await page.locator('nav button:has-text("MathVerse")').count()) === 0, 'MathVerse tab must be hidden before login');
+    assert((await page.locator('nav button:has-text("Công cụ")').count()) === 0, 'Tools tab must be hidden before login');
     assert((await page.locator('nav button:has-text("Trò chơi")').count()) === 0, 'Game tab must be hidden before login');
     assert((await page.locator('nav button:has-text("Diễn đàn")').count()) === 0, 'Forum tab must be hidden before login');
 
@@ -166,10 +167,11 @@ async function main() {
     await page.click('button[type="submit"]');
     await page.waitForSelector('text=Tất cả lớp của em');
 
-    // Verify all 6 nav buttons unlock immediately after student login
+    // Verify all 7 nav buttons unlock immediately after student login
     await page.waitForSelector('nav button:has-text("MathVerse")');
+    await page.waitForSelector('nav button:has-text("Công cụ")');
     const authNavCount = await page.locator('nav[aria-label="Điều hướng chính"] button').count();
-    assert(authNavCount === 6, `Expected 6 nav buttons after login, got ${authNavCount}`);
+    assert(authNavCount === 7, `Expected 7 nav buttons after login, got ${authNavCount}`);
 
     const libraryText = await page.textContent('body');
     assert(libraryText?.includes('Toán 9 (Test)'), 'Missing allowed course card');
