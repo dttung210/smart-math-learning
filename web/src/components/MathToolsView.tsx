@@ -126,20 +126,21 @@ export function MathToolsView() {
               key={tool.id}
               tone={tool.tone}
               featured={selected}
+              hoverLift
               className="flex flex-col justify-between p-4"
             >
               <div>
-                <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-slate-950">
+                <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs">
                   <img
                     src={tool.image}
                     alt={tool.title}
                     className="aspect-[16/9] w-full object-cover transition duration-300 hover:scale-105"
                   />
-                  <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-0.5 text-[10px] font-extrabold text-cyan-200 ring-1 ring-white/25 backdrop-blur-md">
-                    <Icon className="h-3 w-3" /> {tool.badge}
+                  <span className="nexus-glass absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-foreground shadow-sm">
+                    <Icon className="h-3 w-3 text-primary" /> {tool.badge}
                   </span>
                 </div>
-                <h2 className="mt-3 text-base font-extrabold text-foreground">{tool.title}</h2>
+                <h2 className="font-display mt-3 text-base font-extrabold text-foreground">{tool.title}</h2>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{tool.desc}</p>
               </div>
 

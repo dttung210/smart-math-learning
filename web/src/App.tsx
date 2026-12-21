@@ -313,7 +313,7 @@ const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
           <nav
             aria-label="Điều hướng chính"
             className={cn(
-              'app-glass pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl border-2 border-border p-1 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.45)] md:static md:flex md:shrink-0 md:items-center md:gap-0.5 md:overflow-visible md:rounded-full md:border md:border-border/80 md:bg-muted/70 md:p-1 md:shadow-none dark:md:bg-white/[0.04] lg:gap-1',
+              'vision-pill-nav pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl p-1.5 md:static md:flex md:shrink-0 md:items-center md:gap-0.5 md:overflow-visible md:rounded-full md:border md:border-border/70 md:bg-muted/70 md:p-1 md:shadow-none dark:md:bg-white/[0.04] lg:gap-1',
               isAuthenticated ? 'flex items-center justify-between gap-0.5 overflow-x-auto no-scrollbar' : 'grid grid-cols-3'
             )}
           >

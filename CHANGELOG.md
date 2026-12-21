@@ -1,5 +1,11 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v38.0 — Master Plan Giai Đoạn 6 (Hoàn Tất 6/6 Giai Đoạn): Đồng Bộ Diễn Đàn, Công Cụ Toán, MathVerse & Mobile Bottom Dock — 2026-12-21
+- **Đồng bộ Design System v33 cho 3 Tab cuối (`ForumView.tsx`, `MathToolsView.tsx`, `App.tsx`)**:
+  - **Diễn đàn**: Nâng cấp thẻ bài đăng sang `.nexus-glass` phân màu rõ (*Giáo viên `zone-emerald`* • *Ẩn danh `zone-indigo`*).
+  - **Công cụ Toán**: Nâng cấp 3 thẻ GeoGebra 3D/2D & Vinacal với khung ảnh sáng + `.vision-card-hover` & nhãn kính nổi.
+  - **Mobile Bottom Dock (`App.tsx`)**: Nâng cấp thanh điều hướng đáy điện thoại sang `.vision-pill-nav` sắc nét 97%, đảm bảo 0px tràn ngang trên màn `390×844` (`mobileNoOverflow: true`).
+
 ## v37.0 — Master Plan Giai Đoạn 5: Kho Trò Chơi — Bục Vinh Quang Top 3 Podium, Cửa Hàng VIP Phân Hạng Độ Hiếm & Rương 7 Ngày Kính Mờ — 2026-12-21
 - **Nâng cấp Kho Trò Chơi (`GameView.tsx`)**:
   - Nâng cấp **Bục Vinh Quang Top 3 Podium** kính mờ nổi khối (Vàng–Bạc–Đồng, hạng 1 nâng cao kèm hào quang vàng & Avatar lấp lánh của học sinh) + thanh lọc BXH dạng pill tròn hiện đại.

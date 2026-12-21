@@ -678,12 +678,12 @@ export function ForumView({
                 <article
                   key={p.id}
                   className={cn(
-                    'rounded-3xl border-2 p-4 shadow-sm sm:p-5',
+                    'nexus-glass rounded-[1.75rem] p-4 sm:p-5',
                     p.author_role === 'admin'
-                      ? 'border-teal-300 bg-gradient-to-br from-teal-50/90 via-white to-emerald-50/60 dark:border-teal-700 dark:from-[#082524] dark:via-[#0A191C] dark:to-[#071E1C]'
+                      ? 'zone-emerald'
                       : p.is_anonymous
-                        ? 'border-indigo-200/90 border-l-4 border-l-indigo-600 bg-gradient-to-r from-indigo-50/50 to-white dark:border-indigo-800/70 dark:from-[#10172B] dark:to-[#0A1520]'
-                        : 'border-sky-200/80 bg-white dark:border-teal-900/60 dark:bg-[#0A191D]'
+                        ? 'zone-indigo'
+                        : ''
                   )}
                 >
                   {/* Author Header */}
