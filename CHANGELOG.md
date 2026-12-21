@@ -1,5 +1,10 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v34.0 — Master Plan Giai Đoạn 2: Trang Chủ Editorial 4 Chỉ Số & Thẻ Trạng Thái Kính Nổi Zig-Zag — 2026-12-21
+- **Nâng cấp Trang Chủ (`HomeLanding.tsx`)**:
+  - Mở rộng dải chỉ số Hero lên **4 thẻ kính nổi bật** (*6 Khối KNTT • 2.546+ Câu hỏi & Thẻ • 35 Kỳ Quan MathVerse 3D • 100% Miễn phí lớp học*).
+  - Hoàn thiện 3 khối Zig-Zag Trái–Phải (`01 • 02 • 03`) với thẻ trạng thái kính nổi trên khung ảnh 3D sáng, 3 gạch đầu dòng cân đối và hiệu ứng nâng nhẹ `.vision-card-hover` (giữ nguyên 3 ảnh thật MathVerse 3D).
+
 ## v33.0 — Master Plan Giai Đoạn 1: Design System 60–30–10, Kính 92%, Nút Tactile 3D & App Shell (Navbar 6 Chấm Màu + Footer 3 Cột) — 2026-12-21
 - **Nền Sạch & Thẻ Kính 92% Nổi Khối (`index.css`, `nexus-primitives.tsx`)**:
   - Tinh chỉnh nền `#F1F5F9` (Light) / `#070B14` (Dark) và thẻ `.nexus-glass` trắng tinh `92–94%` (Light) / xanh đen sâu `86–88%` (Dark), tối ưu độ tương phản chữ & công thức KaTeX.

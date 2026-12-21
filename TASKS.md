@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v34.0 (Master Plan — Giai đoạn 2: Trang Chủ Editorial 4 Chỉ Số & Zig-Zag Kính Nổi)**:
+  - Nâng cấp `HomeLanding.tsx` với dải 4 thẻ chỉ số Hero, thẻ trạng thái kính nổi trên ảnh 3D sáng và 3 khối Zig-Zag cân đối (giữ nguyên 3 ảnh thật MathVerse 3D).
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`).
+
 - [x] **v33.0 (Master Plan — Giai đoạn 1: Design System 60–30–10, Kính 92%, Nút Tactile 3D & App Shell)**:
   - Cập nhật token nền `#F1F5F9` / `#070B14`, thẻ kính 92% sắc nét và nút hành động chính **Hybrid Tactile 3D** (`web/src/index.css`, `web/src/components/ui/nexus-primitives.tsx`).
   - Nâng cấp Floating Pill Navbar (`97%/95%` chống lẫn chữ) với lưới chọn **6 chấm màu trực quan** và **Chân trang Học thuật 3 Cột** (`web/src/App.tsx`).

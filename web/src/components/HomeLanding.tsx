@@ -382,19 +382,23 @@ export function HomeLanding({
             )}
           </div>
 
-          {/* Compact 3-Metric Editorial Strip */}
-          <div className="mx-auto grid max-w-lg grid-cols-3 gap-4 pt-6">
-            <div className="nexus-glass rounded-2xl px-3 py-3">
+          {/* Crisp 4-Metric Editorial Strip */}
+          <div className="mx-auto grid max-w-2xl grid-cols-2 gap-3 pt-6 sm:grid-cols-4 sm:gap-4">
+            <div className="nexus-glass vision-card-hover rounded-2xl px-3.5 py-3.5">
               <div className="font-display text-xl font-extrabold text-foreground sm:text-2xl">6 Khối</div>
-              <div className="text-[11px] font-medium text-muted-foreground">Toán 6–9 &amp; Vào 10</div>
+              <div className="text-[11px] font-semibold text-muted-foreground">Toán 6–9 &amp; Vào 10</div>
             </div>
-            <div className="nexus-glass rounded-2xl px-3 py-3">
+            <div className="nexus-glass vision-card-hover rounded-2xl px-3.5 py-3.5">
               <div className="font-display text-xl font-extrabold text-foreground sm:text-2xl">2.546+</div>
-              <div className="text-[11px] font-medium text-muted-foreground">Câu hỏi &amp; Thẻ SGK</div>
+              <div className="text-[11px] font-semibold text-muted-foreground">Câu hỏi &amp; Thẻ SGK</div>
             </div>
-            <div className="nexus-glass rounded-2xl px-3 py-3">
+            <div className="nexus-glass vision-card-hover rounded-2xl px-3.5 py-3.5">
+              <div className="font-display text-xl font-extrabold text-amber-600 dark:text-amber-400 sm:text-2xl">35 Kỳ Quan</div>
+              <div className="text-[11px] font-semibold text-muted-foreground">Bảo tàng MathVerse 3D</div>
+            </div>
+            <div className="nexus-glass vision-card-hover rounded-2xl px-3.5 py-3.5">
               <div className="font-display text-xl font-extrabold text-primary sm:text-2xl">100%</div>
-              <div className="text-[11px] font-medium text-muted-foreground">Miễn phí lớp học</div>
+              <div className="text-[11px] font-semibold text-muted-foreground">Miễn phí lớp học</div>
             </div>
           </div>
 
@@ -658,17 +662,21 @@ export function HomeLanding({
 
         {/* Zig-Zag 1: Ảnh Trái • Chữ Phải (Video 16:9 + Infographic) */}
         <MorphReveal>
-          <MagicGlassCard tone="cyan" className="p-6 sm:p-8 lg:p-10">
+          <MagicGlassCard tone="cyan" hoverLift className="p-6 sm:p-8 lg:p-10">
             <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="overflow-hidden rounded-2xl shadow-lg ring-1 ring-black/5 lg:col-span-6">
+              <div className="group relative overflow-hidden rounded-2xl border border-white/60 shadow-xl ring-1 ring-black/5 lg:col-span-6">
                 <img
                   src={visualClassroomUrl}
                   alt="Phòng học Video 16:9 và Infographic Toán học 3D Studio"
-                  className="aspect-[16/10] w-full object-cover transition duration-500 hover:scale-[1.03]"
+                  className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                 />
+                <div className="nexus-glass absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold text-foreground shadow-md">
+                  <span className="h-2 w-2 rounded-full bg-teal-500" />
+                  Video 16:9 • Infographic 200%
+                </div>
               </div>
               <div className="space-y-4 lg:col-span-6 lg:pl-4">
-                <span className="inline-flex rounded-full bg-primary/12 px-3 py-1 text-xs font-bold text-primary">
+                <span className="inline-flex rounded-full bg-primary/12 px-3 py-1 text-xs font-extrabold text-primary">
                   01 • Phòng học 2 trong 1
                 </span>
                 <h3 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
@@ -684,6 +692,9 @@ export function HomeLanding({
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> Phóng to Infographic 200% xem rõ từng ký hiệu hình học
                   </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> Tự động cộng +10 XP &amp; +5 💎 khi xem xong mỗi video
+                  </li>
                 </ul>
                 <div className="pt-2">
                   <GlowPillButton variant="primary" onClick={onGoStudent} className="h-11 px-6 text-xs">
@@ -697,10 +708,10 @@ export function HomeLanding({
 
         {/* Zig-Zag 2: Chữ Trái • Ảnh Phải (Phòng Lý Thuyết 20-30 câu & Game 4 Ải) */}
         <MorphReveal>
-          <MagicGlassCard tone="violet" className="p-6 sm:p-8 lg:p-10">
+          <MagicGlassCard tone="violet" hoverLift className="p-6 sm:p-8 lg:p-10">
             <div className="grid items-center gap-8 lg:grid-cols-12">
               <div className="order-2 space-y-4 lg:order-1 lg:col-span-6 lg:pr-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-600/12 px-3 py-1 text-xs font-bold text-violet-700 dark:text-violet-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-600/12 px-3 py-1 text-xs font-extrabold text-violet-700 dark:text-violet-300">
                   <Brain className="h-3.5 w-3.5" /> 02 • Chẩn đoán &amp; Luyện tập
                 </span>
                 <h3 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
@@ -711,10 +722,13 @@ export function HomeLanding({
                 </p>
                 <ul className="space-y-2 text-sm font-medium text-foreground">
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" /> Chẩn đoán chính xác 20 / 25 / 30 câu + Thẻ lật 3D câu làm sai
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" /> Focus Quiz 20 / 25 / 30 câu + Thẻ lật 3D câu làm sai
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" /> Kho Game 3 cấp độ Tân Binh → Cao Thủ → Huyền Thoại
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" /> Đề xuất đúng Video bài giảng cần xem lại chỉ với 1 chạm
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" /> Kho Game 4 Ải 3 cấp độ Tân Binh → Cao Thủ → Huyền Thoại
                   </li>
                 </ul>
                 <div className="pt-2">
@@ -723,12 +737,16 @@ export function HomeLanding({
                   </GlowPillButton>
                 </div>
               </div>
-              <div className="order-1 overflow-hidden rounded-2xl shadow-lg ring-1 ring-black/5 lg:order-2 lg:col-span-6">
+              <div className="group relative order-1 overflow-hidden rounded-2xl border border-white/60 shadow-xl ring-1 ring-black/5 lg:order-2 lg:col-span-6">
                 <img
                   src={visualGameArenaUrl}
                   alt="Phòng Lý Thuyết Chẩn Đoán và Đấu Trường Toán Học 3D Studio"
-                  className="aspect-[16/10] w-full object-cover transition duration-500 hover:scale-[1.03]"
+                  className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                 />
+                <div className="nexus-glass absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold text-foreground shadow-md">
+                  <span className="h-2 w-2 rounded-full bg-violet-500" />
+                  Focus Quiz • Đấu Trường 4 Ải
+                </div>
               </div>
             </div>
           </MagicGlassCard>
@@ -736,7 +754,7 @@ export function HomeLanding({
 
         {/* Zig-Zag 3: Ảnh Trái • Chữ Phải (Vũ Trụ MathVerse 3D — giữ nguyên 3 ảnh thật!) */}
         <MorphReveal>
-          <MagicGlassCard tone="amber" className="p-6 sm:p-8 lg:p-10">
+          <MagicGlassCard tone="amber" hoverLift className="p-6 sm:p-8 lg:p-10">
             <div className="grid items-center gap-8 lg:grid-cols-12">
               <div className="relative overflow-hidden rounded-2xl bg-slate-950 shadow-lg ring-1 ring-black/10 lg:col-span-6">
                 <div className="relative aspect-[16/10] w-full overflow-hidden">
