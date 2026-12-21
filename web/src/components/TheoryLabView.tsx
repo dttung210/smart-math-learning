@@ -91,6 +91,7 @@ export function TheoryLabView({
   const [errorMsg, setErrorMsg] = useState('');
   const [courses, setCourses] = useState<TheoryCourseGroup[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string>('');
+  const [quizCount, setQuizCount] = useState<20 | 25 | 30>(20);
 
   // Active quiz state
   const [quizLoading, setQuizLoading] = useState(false);
@@ -133,7 +134,7 @@ export function TheoryLabView({
         ok: true;
         chapter: { id: string; title: string; course_title: string };
         questions: TheoryQuizQuestion[];
-      }>(`/api/theory-lab/quiz?chapterId=${encodeURIComponent(chapterId)}`);
+      }>(`/api/theory-lab/quiz?chapterId=${encodeURIComponent(chapterId)}&count=${quizCount}`);
       setActiveChapter(res.chapter);
       setQuestions(res.questions || []);
     } catch (err: any) {
@@ -516,23 +517,44 @@ export function TheoryLabView({
         </MagicGlassCard>
       ) : (
         <>
-          {/* Bộ chọn Khối lớp */}
-          <div className="flex flex-wrap gap-2">
-            {courses.map((cr) => (
-              <button
-                key={cr.id}
-                type="button"
-                onClick={() => setSelectedCourseId(cr.id)}
-                className={cn(
-                  'rounded-full border-2 px-4 py-2 text-xs font-extrabold transition',
-                  currentCourse?.id === cr.id
-                    ? 'nexus-glow-btn border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-card/85 text-foreground hover:border-primary'
-                )}
-              >
-                {cr.title} ({cr.chapters.length} chương)
-              </button>
-            ))}
+          {/* Bộ chọn Khối lớp + Số câu chẩn đoán (20 / 25 / 30 câu) */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-1.5 rounded-2xl bg-muted p-1">
+              {courses.map((cr) => (
+                <button
+                  key={cr.id}
+                  type="button"
+                  onClick={() => setSelectedCourseId(cr.id)}
+                  className={cn(
+                    'rounded-xl px-3.5 py-1.5 text-xs font-bold transition',
+                    currentCourse?.id === cr.id
+                      ? 'bg-card text-foreground shadow-2xs'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {cr.title} ({cr.chapters.length} chương)
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1.5 rounded-2xl border border-border bg-card px-3 py-1.5 text-xs">
+              <span className="font-semibold text-muted-foreground">Số câu chẩn đoán:</span>
+              {([20, 25, 30] as const).map((cnt) => (
+                <button
+                  key={cnt}
+                  type="button"
+                  onClick={() => setQuizCount(cnt)}
+                  className={cn(
+                    'rounded-lg px-2.5 py-1 font-bold transition',
+                    quizCount === cnt
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  )}
+                >
+                  {cnt} câu
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Danh sách Chương của khóa đang chọn */}

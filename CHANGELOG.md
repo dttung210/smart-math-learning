@@ -1,5 +1,13 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v28.0 — Lột Xác Giao Diện Chuẩn Apple / Brilliant.org & Nâng Cấp Phòng Lý Thuyết 20–30 Câu (+50 Câu Ôn Thi Vào 10) — 2026-12-21
+- **Lột xác giao diện chuẩn Apple / Brilliant.org (`index.css`, `nexus-primitives.tsx`, `App.tsx`, `HomeLanding.tsx`)**:
+  - Loại bỏ hoàn toàn viền cầu vồng dày `2px` / thanh đỉnh `5px` rối mắt, chuyển sang hệ thống **60–30–10 tinh tế**: Chế độ Sáng tinh khiết (`#F8FAFC` / `#FFFFFF`) làm mặc định + Chế độ Tối mượt mà (`#090D16` / `#111827`), viền siêu mảnh `1px`, đổ bóng mềm tự nhiên và **6 Gói Màu chủ đạo sang trọng**.
+  - Thiết kế lại **Trang chủ 4 tầng** gọn thoáng đẳng cấp: Editorial Hero + Hộp Học Thử 3-trong-1 sạch sẽ, 3 Trụ cột Học tập (Video+Infographic, Phòng Lý Thuyết & Game 4 Ải, Trình chiếu tự động 3 ảnh MathVerse 3D), Lộ trình 6 Khối lớp + Thẻ lật 3D và Góc Thầy Tùng tối giản.
+- **Nâng cấp Phòng Lý Thuyết 20 / 25 / 30 Câu & +50 Câu Ôn Thi Vào 10 (`0031_theory_lab_grade10_and_expansion.sql`, `worker/index.mjs`, `TheoryLabView.tsx`)**:
+  - Nạp **+25 câu lý thuyết** cho *Kiến thức vào 10 cơ bản* (`CHP_NC_ONTHI10_ROOT`) và **+25 câu lý thuyết** cho *Các chủ đề Ôn thi vào 10* (`CHP_NC_ONTHI10_EXAM`) lên D1 `--local` & `--remote`.
+  - Hỗ trợ chọn **20 / 25 / 30 câu** chẩn đoán cho mọi Chương (tự động tổng hợp câu lý thuyết + thẻ nhớ + câu nhận biết của đúng chương để luôn đủ 20+ câu chẩn đoán chính xác).
+
 ## v27.0 — Phòng Lý Thuyết Chẩn Đoán & Đề Xuất Video Học Lại, Khôi Phục Vinacal v25.1 & Tái Cấu Trúc Màu Sắc Mạnh Mẽ — 2026-12-21
 - **Tab Mới `Phòng Lý Thuyết` (`/theory-lab` — `0030_theory_lab_checks.sql`, `worker/index.mjs`, `TheoryLabView.tsx`, `StudentPortal.tsx`)**:
   - Cho phép học sinh chọn Chương đúng khối lớp được phân quyền → Làm **Bài Kiểm Tra Lý Thuyết Tổng Hợp (8–10 câu thuần lý thuyết)** → Tự động chẩn đoán tỉ lệ `%` nắm vững, tạo **Thẻ lật 3D ôn ngay các câu vừa làm sai**, và **tự động đề xuất Video bài giảng liên quan trong chính Chương đó** kèm nút 1 chạm **`Xem ngay bài giảng này`** nhảy thẳng vào phát đúng Video đó!

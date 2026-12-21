@@ -4246,7 +4246,7 @@ app.get('/api/theory-lab/chapters', async (c) => {
     .all();
   const fcCountsRes = await db.prepare('SELECT chapter_id, COUNT(*) AS cnt FROM chapter_flashcards GROUP BY chapter_id').all();
   const tqCountsRes = await db
-    .prepare("SELECT chapter_id, COUNT(*) AS cnt FROM game_questions WHERE status = 'published' AND question_type = 'theory' GROUP BY chapter_id")
+    .prepare("SELECT chapter_id, COUNT(*) AS cnt FROM game_questions WHERE status = 'published' AND (question_type = 'theory' OR difficulty = 'easy') GROUP BY chapter_id")
     .all();
   const vidCountsRes = await db
     .prepare(
@@ -4312,6 +4312,8 @@ app.get('/api/theory-lab/quiz', async (c) => {
   const actor = await getTheoryLabActor(c);
   if (!actor) return jsonRes(c, { ok: false, error: 'Vui lòng đăng nhập.' }, 401);
   const chapterId = String(c.req.query('chapterId') || '').trim();
+  const reqCount = Number(c.req.query('count') || 20);
+  const targetCount = [20, 25, 30].includes(reqCount) ? reqCount : 20;
   if (!chapterId) return jsonRes(c, { ok: false, error: 'Thiếu mã Chương.' }, 400);
 
   const db = c.env.DB;
@@ -4331,11 +4333,11 @@ app.get('/api/theory-lab/quiz', async (c) => {
 
   const tqRows = await db
     .prepare(
-      `SELECT id, stem, opt_a, opt_b, opt_c, opt_d, correct_opt, explanation
+      `SELECT id, stem, opt_a, opt_b, opt_c, opt_d, correct_opt, explanation, question_type, difficulty
        FROM game_questions
-       WHERE chapter_id = ? AND status = 'published' AND question_type = 'theory'
-       ORDER BY RANDOM()
-       LIMIT 6`
+       WHERE chapter_id = ? AND status = 'published'
+       ORDER BY CASE WHEN question_type = 'theory' THEN 0 WHEN difficulty = 'easy' THEN 1 ELSE 2 END ASC, RANDOM()
+       LIMIT 35`
     )
     .bind(chapterId)
     .all();
@@ -4349,7 +4351,9 @@ app.get('/api/theory-lab/quiz', async (c) => {
   const questions = [];
   const usedPrompts = new Set();
 
-  for (const q of tqRows.results || []) {
+  // 1. Prioritize pure theory questions from game_questions
+  for (const q of (tqRows.results || []).filter((r) => r.question_type === 'theory')) {
+    if (questions.length >= targetCount) break;
     const key = String(q.stem || '').trim().toLowerCase();
     if (!key || usedPrompts.has(key)) continue;
     usedPrompts.add(key);
@@ -4371,10 +4375,10 @@ app.get('/api/theory-lab/quiz', async (c) => {
     });
   }
 
-  // Fill remaining slots (up to 10 total) from chapter flashcards
+  // 2. Fill with chapter flashcards (MCQ & True/False)
   const shuffledFcs = [...allFcs].sort(() => Math.random() - 0.5);
   for (const fc of shuffledFcs) {
-    if (questions.length >= 10) break;
+    if (questions.length >= targetCount) break;
     const pKey = String(fc.card_a || '').trim().toLowerCase();
     if (!pKey || usedPrompts.has(pKey)) continue;
     usedPrompts.add(pKey);
@@ -4405,7 +4409,6 @@ app.get('/api/theory-lab/quiz', async (c) => {
       }
     }
 
-    // Fallback True/False from flashcard when < 4 flashcards in chapter
     const isTrue = Math.random() >= 0.45 || allFcs.length < 2;
     const wrongCard = allFcs.find((x) => x.id !== fc.id);
     const shownB = isTrue ? fc.card_b : wrongCard ? wrongCard.card_b : fc.card_b;
@@ -4423,6 +4426,30 @@ app.get('/api/theory-lab/quiz', async (c) => {
     });
   }
 
+  // 3. Top up to targetCount (20/25/30) with easy concept-recognition questions from the same chapter
+  for (const q of (tqRows.results || []).filter((r) => r.question_type !== 'theory')) {
+    if (questions.length >= targetCount) break;
+    const key = String(q.stem || '').trim().toLowerCase();
+    if (!key || usedPrompts.has(key)) continue;
+    usedPrompts.add(key);
+    const optMap = { A: q.opt_a, B: q.opt_b, C: q.opt_c, D: q.opt_d };
+    const corrKey = String(q.correct_opt || 'A').toUpperCase();
+    questions.push({
+      id: q.id,
+      prompt: q.stem,
+      options: [
+        { key: 'A', text: q.opt_a },
+        { key: 'B', text: q.opt_b },
+        { key: 'C', text: q.opt_c },
+        { key: 'D', text: q.opt_d },
+      ],
+      correctKey: corrKey,
+      explanation: q.explanation || `Đáp án đúng là ${optMap[corrKey] || ''}.`,
+      cardFront: q.stem,
+      cardBack: optMap[corrKey] || '',
+    });
+  }
+
   return jsonRes(c, {
     ok: true,
     chapter: { id: ch.id, title: ch.title, course_id: ch.course_id, course_title: ch.course_title },
@@ -4435,7 +4462,7 @@ app.post('/api/theory-lab/submit', async (c) => {
   if (!actor) return jsonRes(c, { ok: false, error: 'Vui lòng đăng nhập.' }, 401);
   const body = await c.req.json().catch(() => ({}));
   const chapterId = String(body.chapterId || '').trim();
-  const answers = Array.isArray(body.answers) ? body.answers.slice(0, 20) : [];
+  const answers = Array.isArray(body.answers) ? body.answers.slice(0, 35) : [];
   if (!chapterId || answers.length === 0) {
     return jsonRes(c, { ok: false, error: 'Dữ liệu bài kiểm tra không hợp lệ.' }, 400);
   }

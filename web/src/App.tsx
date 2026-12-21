@@ -92,55 +92,34 @@ export default function App() {
     return 'home';
   });
 
-type PaletteId =
-  | 'prism'
-  | 'sunset'
-  | 'tropical'
-  | 'cyber'
-  | 'nexus'
-  | 'emerald'
-  | 'ocean'
-  | 'royal'
-  | 'amber'
-  | 'ruby';
+type PaletteId = 'teal' | 'blue' | 'violet' | 'emerald' | 'amber' | 'rose';
 
-const MULTI_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
-  { id: 'prism', label: 'Cực Quang Đa Sắc', dot: 'bg-gradient-to-tr from-cyan-400 via-violet-500 to-rose-500' },
-  { id: 'sunset', label: 'Hoàng Hôn Nhiệt Đới', dot: 'bg-gradient-to-tr from-amber-400 via-rose-500 to-violet-600' },
-  { id: 'tropical', label: 'Rừng Ngọc Ánh Kim', dot: 'bg-gradient-to-tr from-emerald-400 via-cyan-400 to-yellow-400' },
-  { id: 'cyber', label: 'Cyber Neon Đa Sắc', dot: 'bg-gradient-to-tr from-sky-400 via-fuchsia-500 to-lime-400' },
+const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
+  { id: 'teal', label: 'Ngọc Lục Bảo (Mặc định)', dot: 'bg-[#0F766E] dark:bg-teal-400' },
+  { id: 'blue', label: 'Xanh Apple Blue', dot: 'bg-[#2563EB] dark:bg-blue-400' },
+  { id: 'violet', label: 'Tím Linear Indigo', dot: 'bg-[#6D28D9] dark:bg-violet-400' },
+  { id: 'emerald', label: 'Xanh Rừng Sâu', dot: 'bg-[#059669] dark:bg-emerald-400' },
+  { id: 'amber', label: 'Hổ Phách Ấm', dot: 'bg-[#D97706] dark:bg-amber-400' },
+  { id: 'rose', label: 'Hồng Đỏ Tinh Tế', dot: 'bg-[#E11D48] dark:bg-rose-400' },
 ];
 
-const SINGLE_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
-  { id: 'nexus', label: 'Xanh Cyan NEXUS', dot: 'bg-[#0891B2] dark:bg-cyan-400' },
-  { id: 'emerald', label: 'Ngọc Lục Bảo', dot: 'bg-[#0F766E] dark:bg-teal-400' },
-  { id: 'ocean', label: 'Xanh Đại Dương', dot: 'bg-[#1D4ED8] dark:bg-blue-400' },
-  { id: 'royal', label: 'Tím Vũ Trụ', dot: 'bg-[#6D28D9] dark:bg-violet-400' },
-  { id: 'amber', label: 'Vàng Kim Năng Lượng', dot: 'bg-[#C2410C] dark:bg-amber-400' },
-  { id: 'ruby', label: 'Hồng Ruby Cực Quang', dot: 'bg-[#BE123C] dark:bg-rose-400' },
-];
-
-const ALL_PALETTE_IDS: PaletteId[] = [
-  ...MULTI_PALETTES.map((p) => p.id),
-  ...SINGLE_PALETTES.map((p) => p.id),
-];
+const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
       const saved = window.localStorage.getItem('sml_theme');
-      if (saved === 'light') return false;
       if (saved === 'dark') return true;
-      return true;
+      return false;
     } catch {
-      return true;
+      return false;
     }
   });
   const [palette, setPalette] = useState<PaletteId>(() => {
     try {
       const saved = window.localStorage.getItem('sml_palette') as PaletteId | null;
-      return saved && ALL_PALETTE_IDS.includes(saved) ? saved : 'prism';
+      return saved && ALL_PALETTE_IDS.includes(saved) ? saved : 'teal';
     } catch {
-      return 'prism';
+      return 'teal';
     }
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -298,9 +277,9 @@ const ALL_PALETTE_IDS: PaletteId[] = [
     <div className="relative flex min-h-screen flex-col text-foreground transition-colors">
       <AuroraFluidBackground />
 
-      {/* NEXUS Floating Obsidian/Frost Glass Pill Navbar (v26.0 Zero-Clip 7-Tab Responsive) */}
-      <div className="pwa-safe-top sticky top-0 z-40 px-2 pt-2.5 sm:px-4 lg:px-6 sm:pt-3">
-        <header className="app-glass mx-auto flex max-w-[1440px] items-center justify-between gap-2 rounded-2xl border-2 border-border px-2.5 py-2 shadow-[0_12px_36px_-14px_rgba(4,11,14,0.42)] dark:shadow-[0_16px_44px_-16px_rgba(0,0,0,0.88)] sm:rounded-full sm:px-3.5 sm:py-2">
+      {/* Apple / Brilliant.org Clean Sticky Frosted Header (v28.0) */}
+      <header className="pwa-safe-top app-glass sticky top-0 z-40 border-b border-border/80">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -471,46 +450,24 @@ const ALL_PALETTE_IDS: PaletteId[] = [
                 <span className="hidden 2xl:inline">Gói màu</span>
               </button>
               {paletteOpen && (
-                <div className="absolute right-0 top-12 z-50 max-h-[75vh] w-60 overflow-y-auto rounded-2xl border-2 border-border bg-popover p-2.5 text-popover-foreground shadow-2xl backdrop-blur-xl">
-                  <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-primary">
-                    ✨ 4 Gói Đa Sắc Nổi Bật
+                <div className="absolute right-0 top-12 z-50 w-56 rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-xl">
+                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Màu chủ đạo
                   </div>
-                  <div className="mt-1 space-y-1">
-                    {MULTI_PALETTES.map((p) => (
+                  <div className="mt-1 space-y-0.5">
+                    {COLOR_PALETTES.map((p) => (
                       <button
                         key={p.id}
                         type="button"
                         onClick={() => selectPalette(p.id)}
                         className={cn(
-                          'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition',
+                          'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition',
                           palette === p.id
-                            ? 'bg-primary text-primary-foreground shadow-xs'
-                            : 'hover:bg-muted text-foreground'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'text-foreground hover:bg-muted'
                         )}
                       >
-                        <span className={cn('h-4 w-4 shrink-0 rounded-full ring-2 ring-white/80', p.dot)} />
-                        <span>{p.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="my-2 border-t border-border/80" />
-                  <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                    🎨 6 Gói Đơn Sắc
-                  </div>
-                  <div className="mt-1 space-y-1">
-                    {SINGLE_PALETTES.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => selectPalette(p.id)}
-                        className={cn(
-                          'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition',
-                          palette === p.id
-                            ? 'bg-primary text-primary-foreground shadow-xs'
-                            : 'hover:bg-muted text-foreground'
-                        )}
-                      >
-                        <span className={cn('h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white/70', p.dot)} />
+                        <span className={cn('h-3.5 w-3.5 shrink-0 rounded-full', p.dot)} />
                         <span>{p.label}</span>
                       </button>
                     ))}
@@ -538,8 +495,8 @@ const ALL_PALETTE_IDS: PaletteId[] = [
               </button>
             )}
           </div>
-        </header>
-      </div>
+        </div>
+      </header>
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-28 pt-5 sm:px-6 sm:pt-6 md:pb-12">
         <motion.div

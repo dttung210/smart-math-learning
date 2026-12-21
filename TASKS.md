@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v28.0 (Lột xác giao diện chuẩn Apple / Brilliant.org & Nâng cấp Phòng Lý Thuyết 20–30 câu + 50 câu Ôn thi vào 10)**:
+  - Áp dụng migration `0031_theory_lab_grade10_and_expansion.sql` (+50 câu lý thuyết Ôn thi vào 10 cho cả 2 chương) lên D1 `--local` & `--remote`.
+  - Nâng cấp `GET /api/theory-lab/quiz` & `TheoryLabView.tsx` hỗ trợ chọn **20 / 25 / 30 câu** chẩn đoán cho mọi Chương Toán 6–9 & Ôn thi vào 10.
+  - Tái thiết kế toàn diện `index.css`, `nexus-primitives.tsx`, `App.tsx` và `HomeLanding.tsx` theo phong cách **Apple / Brilliant.org** sạch thoáng (mặc định Sáng tinh khiết + hỗ trợ Tối mượt mà, 6 gói màu tinh tế, giảm 23 KB CSS & 12 KB JS).
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, `lightContrast`, `navClipAudit 1280px`, `Theory Lab`, `mobileNoOverflow: true`).
+
 - [x] **v27.0 (Phòng Lý Thuyết Chẩn Đoán & Đề Xuất Video, Khôi Phục Vinacal v25.1 & Màu Sắc Mạnh Mẽ Sáng/Tối)**:
   - Áp dụng migration `0030_theory_lab_checks.sql` lên D1 `--local` & `--remote`, bổ sung 3 API `/api/theory-lab/*` vào `worker/index.mjs`.
   - Tạo `TheoryLabView.tsx` (Bản đồ Chương → Bài Kiểm Tra Lý Thuyết Tổng Hợp → Chẩn đoán + Thẻ lật 3D câu sai + Đề xuất Video học lại 1 chạm mở thẳng bài giảng trong `StudentPortal.tsx`).
