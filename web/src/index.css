@@ -517,71 +517,85 @@ body {
     inset 0 -1px 0 rgba(56, 189, 248, 0.12);
 }
 
-/* Distinct Full-Card Tinted Color-Coded Zones (Rich pastel fill in Light + Deep tinted glass in Dark) */
+/* ========================================================================= */
+/* BOLD FULL-CARD COLOR RESTRUCTURE (v27.0: High-Saturation Light & Dark)    */
+/* ========================================================================= */
 .zone-cyan {
-  background: linear-gradient(155deg, rgba(236, 254, 255, 0.94) 0%, rgba(207, 250, 254, 0.88) 100%) !important;
-  border-color: rgba(8, 145, 178, 0.72) !important;
-  border-top: 4px solid #06b6d4 !important;
+  background: linear-gradient(155deg, rgba(207, 250, 254, 0.96) 0%, rgba(165, 243, 252, 0.88) 100%) !important;
+  border-color: #0891b2 !important;
+  border-top: 5px solid #06b6d4 !important;
+  box-shadow: 0 12px 30px -10px rgba(8, 145, 178, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 .dark .zone-cyan {
-  background: linear-gradient(155deg, rgba(10, 48, 66, 0.8) 0%, rgba(7, 28, 42, 0.74) 100%) !important;
-  border-color: rgba(34, 211, 238, 0.7) !important;
-  border-top: 4px solid #22d3ee !important;
+  background: linear-gradient(155deg, rgba(8, 56, 78, 0.88) 0%, rgba(6, 32, 48, 0.84) 100%) !important;
+  border-color: rgba(34, 211, 238, 0.82) !important;
+  border-top: 5px solid #22d3ee !important;
+  box-shadow: 0 16px 38px -12px rgba(34, 211, 238, 0.32), inset 0 1px 0 rgba(165, 243, 252, 0.25) !important;
 }
 
 .zone-emerald {
-  background: linear-gradient(155deg, rgba(236, 253, 245, 0.94) 0%, rgba(209, 250, 229, 0.88) 100%) !important;
-  border-color: rgba(5, 150, 105, 0.72) !important;
-  border-top: 4px solid #10b981 !important;
+  background: linear-gradient(155deg, rgba(209, 250, 229, 0.96) 0%, rgba(167, 243, 208, 0.88) 100%) !important;
+  border-color: #059669 !important;
+  border-top: 5px solid #10b981 !important;
+  box-shadow: 0 12px 30px -10px rgba(5, 150, 105, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 .dark .zone-emerald {
-  background: linear-gradient(155deg, rgba(8, 52, 40, 0.8) 0%, rgba(6, 30, 24, 0.74) 100%) !important;
-  border-color: rgba(52, 211, 153, 0.7) !important;
-  border-top: 4px solid #34d399 !important;
+  background: linear-gradient(155deg, rgba(6, 62, 46, 0.88) 0%, rgba(5, 36, 28, 0.84) 100%) !important;
+  border-color: rgba(52, 211, 153, 0.82) !important;
+  border-top: 5px solid #34d399 !important;
+  box-shadow: 0 16px 38px -12px rgba(52, 211, 153, 0.32), inset 0 1px 0 rgba(167, 243, 208, 0.25) !important;
 }
 
 .zone-violet {
-  background: linear-gradient(155deg, rgba(245, 243, 255, 0.95) 0%, rgba(233, 226, 255, 0.9) 100%) !important;
-  border-color: rgba(124, 58, 237, 0.74) !important;
-  border-top: 4px solid #8b5cf6 !important;
+  background: linear-gradient(155deg, rgba(237, 233, 254, 0.97) 0%, rgba(221, 214, 254, 0.9) 100%) !important;
+  border-color: #7c3aed !important;
+  border-top: 5px solid #8b5cf6 !important;
+  box-shadow: 0 12px 30px -10px rgba(124, 58, 237, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 .dark .zone-violet {
-  background: linear-gradient(155deg, rgba(44, 22, 82, 0.82) 0%, rgba(24, 14, 52, 0.76) 100%) !important;
-  border-color: rgba(167, 139, 250, 0.74) !important;
-  border-top: 4px solid #a78bfa !important;
+  background: linear-gradient(155deg, rgba(54, 26, 102, 0.88) 0%, rgba(30, 16, 64, 0.84) 100%) !important;
+  border-color: rgba(167, 139, 250, 0.85) !important;
+  border-top: 5px solid #a78bfa !important;
+  box-shadow: 0 16px 38px -12px rgba(167, 139, 250, 0.34), inset 0 1px 0 rgba(221, 214, 254, 0.25) !important;
 }
 
 .zone-amber {
-  background: linear-gradient(155deg, rgba(255, 251, 235, 0.95) 0%, rgba(254, 240, 199, 0.9) 100%) !important;
-  border-color: rgba(217, 119, 6, 0.76) !important;
-  border-top: 4px solid #f59e0b !important;
+  background: linear-gradient(155deg, rgba(254, 243, 199, 0.97) 0%, rgba(253, 230, 138, 0.88) 100%) !important;
+  border-color: #d97706 !important;
+  border-top: 5px solid #f59e0b !important;
+  box-shadow: 0 12px 30px -10px rgba(217, 119, 6, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 .dark .zone-amber {
-  background: linear-gradient(155deg, rgba(64, 38, 12, 0.82) 0%, rgba(38, 22, 8, 0.76) 100%) !important;
-  border-color: rgba(251, 191, 36, 0.74) !important;
-  border-top: 4px solid #fbbf24 !important;
+  background: linear-gradient(155deg, rgba(78, 44, 12, 0.88) 0%, rgba(46, 26, 8, 0.84) 100%) !important;
+  border-color: rgba(251, 191, 36, 0.85) !important;
+  border-top: 5px solid #fbbf24 !important;
+  box-shadow: 0 16px 38px -12px rgba(251, 191, 36, 0.32), inset 0 1px 0 rgba(253, 230, 138, 0.25) !important;
 }
 
 .zone-indigo {
-  background: linear-gradient(155deg, rgba(238, 242, 255, 0.95) 0%, rgba(224, 231, 255, 0.9) 100%) !important;
-  border-color: rgba(79, 70, 229, 0.74) !important;
-  border-top: 4px solid #6366f1 !important;
+  background: linear-gradient(155deg, rgba(224, 231, 255, 0.97) 0%, rgba(199, 210, 254, 0.9) 100%) !important;
+  border-color: #4f46e5 !important;
+  border-top: 5px solid #6366f1 !important;
+  box-shadow: 0 12px 30px -10px rgba(79, 70, 229, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 .dark .zone-indigo {
-  background: linear-gradient(155deg, rgba(28, 32, 82, 0.82) 0%, rgba(16, 20, 52, 0.76) 100%) !important;
-  border-color: rgba(129, 140, 248, 0.74) !important;
-  border-top: 4px solid #818cf8 !important;
+  background: linear-gradient(155deg, rgba(34, 38, 102, 0.88) 0%, rgba(18, 22, 64, 0.84) 100%) !important;
+  border-color: rgba(129, 140, 248, 0.85) !important;
+  border-top: 5px solid #818cf8 !important;
+  box-shadow: 0 16px 38px -12px rgba(129, 140, 248, 0.34), inset 0 1px 0 rgba(199, 210, 254, 0.25) !important;
 }
 
 .zone-rose {
-  background: linear-gradient(155deg, rgba(255, 241, 242, 0.95) 0%, rgba(255, 224, 230, 0.9) 100%) !important;
-  border-color: rgba(225, 29, 72, 0.74) !important;
-  border-top: 4px solid #f43f5e !important;
+  background: linear-gradient(155deg, rgba(255, 228, 230, 0.97) 0%, rgba(254, 205, 211, 0.9) 100%) !important;
+  border-color: #e11d48 !important;
+  border-top: 5px solid #f43f5e !important;
+  box-shadow: 0 12px 30px -10px rgba(225, 29, 72, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 .dark .zone-rose {
-  background: linear-gradient(155deg, rgba(68, 18, 40, 0.82) 0%, rgba(38, 10, 24, 0.76) 100%) !important;
-  border-color: rgba(251, 113, 133, 0.74) !important;
-  border-top: 4px solid #fb7185 !important;
+  background: linear-gradient(155deg, rgba(84, 20, 48, 0.88) 0%, rgba(48, 12, 28, 0.84) 100%) !important;
+  border-color: rgba(251, 113, 133, 0.85) !important;
+  border-top: 5px solid #fb7185 !important;
+  box-shadow: 0 16px 38px -12px rgba(251, 113, 133, 0.34), inset 0 1px 0 rgba(254, 205, 211, 0.25) !important;
 }
 
 .nexus-featured-card {

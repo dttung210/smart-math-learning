@@ -42,7 +42,7 @@ async function main() {
   const hash1 = sha256Hex(`${salt1}:${norm1}`);
 
   d1ExecLocal(`
-    DELETE FROM game_reward_redemptions; DELETE FROM game_campaign_progress; DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions;
+    DELETE FROM theory_lab_results; DELETE FROM game_reward_redemptions; DELETE FROM game_campaign_progress; DELETE FROM game_stage_attempts; DELETE FROM game_student_wallet; DELETE FROM game_questions;
     DELETE FROM chapter_arena_attempts; DELETE FROM student_flashcard_scores; DELETE FROM chapter_flashcards;
     DELETE FROM forum_comment_likes; DELETE FROM forum_comments; DELETE FROM forum_likes; DELETE FROM forum_posts;
     DELETE FROM enrollments; DELETE FROM sessions; DELETE FROM login_attempts; DELETE FROM users;
@@ -167,13 +167,14 @@ async function main() {
     await page.click('button[type="submit"]');
     await page.waitForSelector('text=Tất cả lớp của em');
 
-    // Verify all 7 nav buttons unlock immediately after student login
+    // Verify all 8 mobile nav buttons + Khám phá desktop dropdown unlock immediately after student login
+    await page.waitForSelector('nav button:has-text("Lý thuyết")');
     await page.waitForSelector('nav button:has-text("MathVerse")');
     await page.waitForSelector('nav button:has-text("Công cụ")');
-    const authNavCount = await page.locator('nav[aria-label="Điều hướng chính"] button').count();
-    assert(authNavCount === 7, `Expected 7 nav buttons after login, got ${authNavCount}`);
+    const mobileVisibleNavCount = await page.locator('nav[aria-label="Điều hướng chính"] > button').count();
+    assert(mobileVisibleNavCount === 8, `Expected 8 nav buttons on mobile after login, got ${mobileVisibleNavCount}`);
 
-    // Verify 1280px laptop Navbar has ZERO clipping on all 7 tabs (including Giáo viên)
+    // Verify 1280px laptop Navbar has ZERO clipping on all visible tabs (including Lý thuyết, Khám phá, Giáo viên)
     await page.setViewportSize({ width: 1280, height: 800 });
     const navClipAudit = await page.evaluate(() => {
       const header = document.querySelector('header');
@@ -181,14 +182,36 @@ async function main() {
       if (!header || !nav) return { ok: false, reason: 'missing header/nav' };
       const hRect = header.getBoundingClientRect();
       const nRect = nav.getBoundingClientRect();
-      const btns = Array.from(nav.querySelectorAll('button')).map((b) => {
-        const r = b.getBoundingClientRect();
-        return { text: b.textContent?.trim(), left: r.left, right: r.right, clipped: r.right > nRect.right + 1 || r.right > hRect.right + 1 };
-      });
-      return { ok: btns.every((b) => !b.clipped), btns };
+      const btns = Array.from(nav.querySelectorAll('button'))
+        .filter((b) => b.getBoundingClientRect().width > 0)
+        .map((b) => {
+          const r = b.getBoundingClientRect();
+          return { text: b.textContent?.trim(), left: r.left, right: r.right, clipped: r.right > nRect.right + 1 || r.right > hRect.right + 1 };
+        });
+      return { ok: btns.length === 7 && btns.every((b) => !b.clipped), btns };
     });
     assert(navClipAudit.ok, `Laptop 1280px Navbar clipped: ${JSON.stringify(navClipAudit)}`);
     await page.setViewportSize({ width: 390, height: 844 });
+
+    // Verify Phòng Lý Thuyết (/theory-lab) End-to-End: Synthesis Quiz -> Diagnostic -> Video Recommendation -> 1-Click Open Video
+    await page.click('nav button:has-text("Lý thuyết")');
+    await page.waitForSelector('text=Kiểm Tra Lý Thuyết Tổng Hợp Theo Chương');
+    await page.click('button:has-text("Kiểm tra Lý thuyết ngay")');
+    await page.waitForSelector('button:has-text("Nộp bài & Chẩn đoán Lỗ hổng")');
+    const firstOpt = page.locator('main button:has(span:text-is("A"))').first();
+    await firstOpt.click();
+    await page.click('button:has-text("Nộp bài & Chẩn đoán Lỗ hổng")');
+    await page.waitForSelector('text=Video Bài Giảng Đề Xuất Học Lại');
+    await page.waitForSelector('text=Video Công Khai Test');
+    await page.click('button:has-text("Xem ngay bài giảng này")');
+    await page.waitForSelector('text=Danh mục bài giảng');
+    await page.click('nav button:has-text("Học sinh")');
+    await page.click('button:has-text("Về thư viện lớp")').catch(() => {});
+    await page.waitForSelector('text=Tất cả lớp của em').catch(async () => {
+      // Already in classroom, click back to library button if present
+      const backBtn = page.locator('button:has-text("Tất cả lớp")').first();
+      if (await backBtn.count()) await backBtn.click();
+    });
 
     const libraryText = await page.textContent('body');
     assert(libraryText?.includes('Toán 9 (Test)'), 'Missing allowed course card');

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpen, Box, Calculator, Download, Gamepad2, Home, Lock, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Box, Brain, Calculator, ChevronDown, Compass, Download, Gamepad2, Home, Lock, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { AuroraFluidBackground } from '@/components/ui/nexus-primitives';
@@ -27,6 +27,7 @@ const loadStudentPortal = () => import('@/components/StudentPortal').then((m) =>
 const loadAdminDashboard = () => import('@/components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }));
 const loadForumView = () => import('@/components/ForumView').then((m) => ({ default: m.ForumView }));
 const loadGameView = () => import('@/components/GameView').then((m) => ({ default: m.GameView }));
+const loadTheoryLabView = () => import('@/components/TheoryLabView').then((m) => ({ default: m.TheoryLabView }));
 const loadMathToolsView = () => import('@/components/MathToolsView').then((m) => ({ default: m.MathToolsView }));
 const loadMathVerseView = () => import('@/components/MathVerseView').then((m) => ({ default: m.MathVerseView }));
 
@@ -34,6 +35,7 @@ const StudentPortal = lazyWithRetry(loadStudentPortal);
 const AdminDashboard = lazyWithRetry(loadAdminDashboard);
 const ForumView = lazyWithRetry(loadForumView);
 const GameView = lazyWithRetry(loadGameView);
+const TheoryLabView = lazyWithRetry(loadTheoryLabView);
 const MathToolsView = lazyWithRetry(loadMathToolsView);
 const MathVerseView = lazyWithRetry(loadMathVerseView);
 
@@ -42,11 +44,12 @@ function prefetchView(v: AppView) {
   else if (v === 'admin') void loadAdminDashboard();
   else if (v === 'forum') void loadForumView();
   else if (v === 'game') void loadGameView();
+  else if (v === 'theory') void loadTheoryLabView();
   else if (v === 'tools') void loadMathToolsView();
   else if (v === 'mathverse') void loadMathVerseView();
 }
 
-type AppView = 'home' | 'student' | 'forum' | 'game' | 'tools' | 'mathverse' | 'admin';
+type AppView = 'home' | 'student' | 'theory' | 'forum' | 'game' | 'tools' | 'mathverse' | 'admin';
 
 const NAV_ITEMS: Array<{
   id: AppView;
@@ -56,6 +59,7 @@ const NAV_ITEMS: Array<{
 }> = [
   { id: 'home', label: 'Trang chủ', mobileLabel: 'Trang chủ', icon: Home },
   { id: 'student', label: 'Học sinh', mobileLabel: 'Học sinh', icon: BookOpen },
+  { id: 'theory', label: 'Lý thuyết', mobileLabel: 'Lý thuyết', icon: Brain },
   { id: 'game', label: 'Trò chơi', mobileLabel: 'Trò chơi', icon: Gamepad2 },
   { id: 'tools', label: 'Công cụ', mobileLabel: 'Công cụ', icon: Calculator },
   { id: 'mathverse', label: 'MathVerse', mobileLabel: '3D', icon: Box },
@@ -80,6 +84,7 @@ export default function App() {
     const p = window.location.pathname;
     if (p.startsWith('/admin')) return 'admin';
     if (p.startsWith('/forum')) return 'forum';
+    if (p.startsWith('/theory-lab')) return 'theory';
     if (p.startsWith('/tools')) return 'tools';
     if (p.startsWith('/mathverse')) return 'mathverse';
     if (p.startsWith('/game')) return 'game';
@@ -139,6 +144,8 @@ const ALL_PALETTE_IDS: PaletteId[] = [
     }
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
+  const [pendingVideoId, setPendingVideoId] = useState<string | null>(null);
   const [logoFailed, setLogoFailed] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
@@ -167,10 +174,12 @@ const ALL_PALETTE_IDS: PaletteId[] = [
     };
   }, []);
 
-  const isProtectedView = (v: AppView) => v === 'game' || v === 'tools' || v === 'mathverse' || v === 'forum';
+  const isProtectedView = (v: AppView) =>
+    v === 'theory' || v === 'game' || v === 'tools' || v === 'mathverse' || v === 'forum';
   const visibleNavItems = isAuthenticated
     ? NAV_ITEMS
     : NAV_ITEMS.filter((item) => item.id === 'home' || item.id === 'student' || item.id === 'admin');
+  const desktopPrimaryNav = visibleNavItems.filter((item) => item.id !== 'tools' && item.id !== 'mathverse');
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -193,6 +202,7 @@ const ALL_PALETTE_IDS: PaletteId[] = [
       const p = window.location.pathname;
       if (p.startsWith('/admin')) setView('admin');
       else if (p.startsWith('/forum')) setView('forum');
+      else if (p.startsWith('/theory-lab')) setView('theory');
       else if (p.startsWith('/tools')) setView('tools');
       else if (p.startsWith('/mathverse')) setView('mathverse');
       else if (p.startsWith('/game')) setView('game');
@@ -259,6 +269,7 @@ const ALL_PALETTE_IDS: PaletteId[] = [
   }
 
   function navigate(next: AppView) {
+    setExploreOpen(false);
     const target: AppView = !isAuthenticated && isProtectedView(next) ? 'student' : next;
     setView(target);
     const path =
@@ -266,15 +277,17 @@ const ALL_PALETTE_IDS: PaletteId[] = [
         ? '/admin'
         : target === 'forum'
           ? '/forum'
-          : target === 'tools'
-            ? '/tools'
-            : target === 'mathverse'
-              ? '/mathverse'
-              : target === 'game'
-                ? '/game'
-                : target === 'student'
-                  ? '/student'
-                  : '/';
+          : target === 'theory'
+            ? '/theory-lab'
+            : target === 'tools'
+              ? '/tools'
+              : target === 'mathverse'
+                ? '/mathverse'
+                : target === 'game'
+                  ? '/game'
+                  : target === 'student'
+                    ? '/student'
+                    : '/';
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
@@ -317,7 +330,7 @@ const ALL_PALETTE_IDS: PaletteId[] = [
             </div>
           </button>
 
-          {/* Adaptive Navigation: Desktop Centered Pill Rail (zero clipping) <-> Mobile Floating Bottom Dock */}
+          {/* Adaptive Navigation: Desktop Centered Pill Rail (with Khám phá ▾ dropdown) <-> Mobile Floating Bottom Dock */}
           <nav
             aria-label="Điều hướng chính"
             className={cn(
@@ -328,20 +341,23 @@ const ALL_PALETTE_IDS: PaletteId[] = [
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = view === item.id;
+              const isInDesktopDropdown = item.id === 'tools' || item.id === 'mathverse';
               const activeBg =
                 item.id === 'student'
                   ? 'bg-sky-600 dark:bg-sky-500/90'
-                  : item.id === 'game'
-                    ? 'bg-amber-600 dark:bg-amber-500/90'
-                    : item.id === 'tools'
-                      ? 'bg-violet-600 dark:bg-violet-500/90'
-                      : item.id === 'mathverse'
-                        ? 'bg-cyan-600 dark:bg-cyan-500/90'
-                        : item.id === 'forum'
-                          ? 'bg-indigo-600 dark:bg-indigo-500/90'
-                          : item.id === 'admin'
-                            ? 'bg-slate-800 dark:bg-slate-700'
-                            : 'bg-primary';
+                  : item.id === 'theory'
+                    ? 'bg-emerald-600 dark:bg-emerald-500/90'
+                    : item.id === 'game'
+                      ? 'bg-amber-600 dark:bg-amber-500/90'
+                      : item.id === 'tools'
+                        ? 'bg-violet-600 dark:bg-violet-500/90'
+                        : item.id === 'mathverse'
+                          ? 'bg-cyan-600 dark:bg-cyan-500/90'
+                          : item.id === 'forum'
+                            ? 'bg-indigo-600 dark:bg-indigo-500/90'
+                            : item.id === 'admin'
+                              ? 'bg-slate-800 dark:bg-slate-700'
+                              : 'bg-primary';
               return (
                 <button
                   key={item.id}
@@ -350,7 +366,8 @@ const ALL_PALETTE_IDS: PaletteId[] = [
                   onFocus={() => prefetchView(item.id)}
                   onClick={() => navigate(item.id)}
                   className={cn(
-                    'relative flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1.5 py-1.5 text-[9.5px] font-bold transition-colors md:flex-row md:gap-1 md:rounded-full md:px-2.5 md:py-1.5 md:text-[11.5px] xl:gap-1.5 xl:px-3 xl:text-xs',
+                    'relative flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1.5 py-1.5 text-[9.5px] font-bold transition-colors md:flex-row md:gap-1.5 md:rounded-full md:px-3 md:py-1.5 md:text-xs xl:px-3.5',
+                    isInDesktopDropdown && 'md:hidden',
                     isAuthenticated && 'min-w-[50px] md:min-w-0',
                     isActive
                       ? item.id === 'home'
@@ -371,6 +388,62 @@ const ALL_PALETTE_IDS: PaletteId[] = [
                 </button>
               );
             })}
+
+            {/* Desktop "Khám phá ▾" dropdown for Công cụ & MathVerse (keeps Navbar super roomy on 1024-1280px) */}
+            {isAuthenticated && desktopPrimaryNav.length > 0 && (
+              <div className="relative hidden md:block">
+                <button
+                  type="button"
+                  onClick={() => setExploreOpen((v) => !v)}
+                  onMouseEnter={() => {
+                    prefetchView('tools');
+                    prefetchView('mathverse');
+                  }}
+                  className={cn(
+                    'relative flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors xl:px-3.5',
+                    view === 'tools' || view === 'mathverse'
+                      ? 'bg-violet-600 text-white shadow-xs'
+                      : 'text-muted-foreground hover:text-primary'
+                  )}
+                >
+                  <Compass className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
+                  <span>Khám phá</span>
+                  <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', exploreOpen && 'rotate-180')} />
+                </button>
+                {exploreOpen && (
+                  <div className="absolute left-0 top-11 z-50 w-56 rounded-2xl border-2 border-border bg-popover p-2 text-popover-foreground shadow-2xl backdrop-blur-xl">
+                    <button
+                      type="button"
+                      onClick={() => navigate('tools')}
+                      className={cn(
+                        'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
+                        view === 'tools' ? 'bg-violet-600 text-white' : 'hover:bg-muted text-foreground'
+                      )}
+                    >
+                      <Calculator className="h-4 w-4 shrink-0 text-violet-500" />
+                      <div>
+                        <div>Công cụ Toán</div>
+                        <div className="text-[10px] font-medium opacity-75">GeoGebra 3D/2D &amp; Vinacal</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('mathverse')}
+                      className={cn(
+                        'mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
+                        view === 'mathverse' ? 'bg-cyan-600 text-white' : 'hover:bg-muted text-foreground'
+                      )}
+                    >
+                      <Box className="h-4 w-4 shrink-0 text-cyan-500" />
+                      <div>
+                        <div>MathVerse 3D</div>
+                        <div className="text-[10px] font-medium opacity-75">Bảo tàng &amp; 35 Kỳ Quan 3D</div>
+                      </div>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -515,6 +588,17 @@ const ALL_PALETTE_IDS: PaletteId[] = [
             </div>
           </section>
         )}
+        {view === 'theory' && isAuthenticated && (
+          <Suspense fallback={<PageSkeleton />}>
+            <TheoryLabView
+              onWatchVideo={(videoId) => {
+                setPendingVideoId(videoId);
+                navigate('student');
+              }}
+              onGoStudent={() => navigate('student')}
+            />
+          </Suspense>
+        )}
         {view === 'tools' && isAuthenticated && (
           <Suspense fallback={<PageSkeleton />}>
             <MathToolsView />
@@ -527,7 +611,10 @@ const ALL_PALETTE_IDS: PaletteId[] = [
         )}
         {view === 'student' && (
           <Suspense fallback={<PageSkeleton />}>
-            <StudentPortal />
+            <StudentPortal
+              initialVideoId={pendingVideoId}
+              onConsumedInitialVideo={() => setPendingVideoId(null)}
+            />
           </Suspense>
         )}
         {view === 'forum' && isAuthenticated && (

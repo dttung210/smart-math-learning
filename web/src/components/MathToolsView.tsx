@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import {
+  AppWindow,
   Box,
   Calculator,
   Compass,
@@ -12,7 +13,6 @@ import {
 import visualGeogebra3dUrl from '@/assets/visual-geogebra-3d.jpg';
 import visualClassroomUrl from '@/assets/visual-classroom.jpg';
 import visualCalculatorUrl from '@/assets/visual-calculator.jpg';
-import { ScientificCalculator } from '@/components/ScientificCalculator';
 import { LiquidMorphOrb, MagicGlassCard, type GlassZoneTone } from '@/components/ui/nexus-primitives';
 import { cn } from '@/lib/utils';
 
@@ -230,21 +230,54 @@ export function MathToolsView() {
           </div>
         </div>
 
-        <div className={cn('relative w-full bg-white dark:bg-slate-950', fullscreen ? 'flex-1' : 'min-h-[560px] lg:h-[74vh]')}>
+        <div className={cn('relative w-full bg-white dark:bg-slate-950', fullscreen ? 'flex-1' : 'h-[74vh] min-h-[540px]')}>
           {activeTool.embeddable ? (
             <iframe
               key={activeTool.url}
               src={activeTool.url}
               title={activeTool.title}
-              className="h-[72vh] min-h-[540px] w-full border-0 lg:h-full"
+              className="h-full w-full border-0"
               allow="fullscreen; clipboard-read; clipboard-write"
               loading="lazy"
             />
           ) : (
-            <ScientificCalculator
-              vinacalUrl={activeTool.url}
-              onOpenPopup={() => openCalculatorPopup(activeTool.url)}
-            />
+            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-[#0a1c2a] to-slate-900 p-6 text-center text-white sm:p-10">
+              <div className="max-w-lg space-y-5">
+                <div className="mx-auto overflow-hidden rounded-3xl border-2 border-amber-400/60 shadow-[0_0_40px_-8px_rgba(251,191,36,0.45)]">
+                  <img
+                    src={activeTool.image}
+                    alt={activeTool.title}
+                    className="aspect-[16/9] w-full object-cover"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-extrabold text-amber-300 ring-1 ring-amber-400/40">
+                    <Calculator className="h-3.5 w-3.5" /> Máy tính Khoa học Trực tuyến
+                  </span>
+                  <h3 className="text-xl font-extrabold text-white sm:text-2xl">{activeTool.title}</h3>
+                  <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                    Ứng dụng <strong>Vinacal</strong> mở ở cửa sổ riêng để bàn phím máy tính hiển thị sắc nét và bấm mượt nhất. Em có thể mở dạng <strong>Cửa sổ nổi đặt cạnh bài học</strong> hoặc <strong>Tab mới toàn màn hình</strong>!
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => openCalculatorPopup(activeTool.url)}
+                    className="nexus-glow-btn inline-flex h-12 items-center gap-2 rounded-full bg-amber-400 px-6 text-sm font-extrabold text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300"
+                  >
+                    <AppWindow className="h-4 w-4" /> Mở Cửa sổ nổi cạnh bài học
+                  </button>
+                  <a
+                    href={activeTool.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-12 items-center gap-2 rounded-full border-2 border-white/30 bg-white/10 px-5 text-sm font-extrabold text-white transition hover:bg-white/20"
+                  >
+                    Mở Tab mới <ExternalLink className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </div>
           )}
         </div>
       </motion.section>

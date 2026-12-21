@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v27.0 (Phòng Lý Thuyết Chẩn Đoán & Đề Xuất Video, Khôi Phục Vinacal v25.1 & Màu Sắc Mạnh Mẽ Sáng/Tối)**:
+  - Áp dụng migration `0030_theory_lab_checks.sql` lên D1 `--local` & `--remote`, bổ sung 3 API `/api/theory-lab/*` vào `worker/index.mjs`.
+  - Tạo `TheoryLabView.tsx` (Bản đồ Chương → Bài Kiểm Tra Lý Thuyết Tổng Hợp → Chẩn đoán + Thẻ lật 3D câu sai + Đề xuất Video học lại 1 chạm mở thẳng bài giảng trong `StudentPortal.tsx`).
+  - Xóa `ScientificCalculator.tsx`, khôi phục Vinacal v25.1 trong `MathToolsView.tsx`; thêm menu `Khám phá ▾` trong `App.tsx` và tăng cường độ màu sắc + đổ bóng có màu trên cả Sáng & Tối trong `index.css`.
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, kiểm chứng đủ luồng Phòng Lý Thuyết → Đề xuất Video → Mở thẳng Video, `navClipAudit` 1280px PASS, `mobileNoOverflow: true`).
+
 - [x] **v26.0 (Sửa Navbar 1280px không che chữ, Máy tính Khoa học nhúng trực tiếp, Điền màu trọn ô & Thêm 2 ảnh 3D Trang chủ)**:
   - Sửa `App.tsx` để 7 tab (kể cả `Giáo viên`) không bao giờ bị che ở `1280×800`; bổ sung kiểm tra `navClipAudit` vào `tests/e2e-cloudflare-fullstack.mjs`.
   - Tạo `ScientificCalculator.tsx` (4 chế độ: Khoa học + `S⇔D`, Giải PT bậc 2 + Viète, Hệ 2 ẩn, ƯCLN/BCNN) nhúng trực tiếp vào `MathToolsView.tsx` kèm nút mở Vinacal cửa sổ nổi/tab mới.

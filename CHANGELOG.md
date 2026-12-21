@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v27.0 — Phòng Lý Thuyết Chẩn Đoán & Đề Xuất Video Học Lại, Khôi Phục Vinacal v25.1 & Tái Cấu Trúc Màu Sắc Mạnh Mẽ — 2026-12-21
+- **Tab Mới `Phòng Lý Thuyết` (`/theory-lab` — `0030_theory_lab_checks.sql`, `worker/index.mjs`, `TheoryLabView.tsx`, `StudentPortal.tsx`)**:
+  - Cho phép học sinh chọn Chương đúng khối lớp được phân quyền → Làm **Bài Kiểm Tra Lý Thuyết Tổng Hợp (8–10 câu thuần lý thuyết)** → Tự động chẩn đoán tỉ lệ `%` nắm vững, tạo **Thẻ lật 3D ôn ngay các câu vừa làm sai**, và **tự động đề xuất Video bài giảng liên quan trong chính Chương đó** kèm nút 1 chạm **`Xem ngay bài giảng này`** nhảy thẳng vào phát đúng Video đó!
+  - Áp dụng migration `0030_theory_lab_checks.sql` (`theory_lab_results`) lên D1 `--local` & `--remote`.
+- **Khôi Phục Máy Tính Vinacal Về Bản v25.1 (`MathToolsView.tsx`, xóa `ScientificCalculator.tsx`)**:
+  - Đưa mục Máy tính Vinacal về đúng giao diện v25.1 gọn đẹp (2 nút **Mở Cửa sổ nổi cạnh bài học `460×760`** và **Mở Tab mới** tới `vinacalapp.pages.dev`); giữ GeoGebra 3D & 2D chạy trực tiếp.
+- **Navbar Menu `Khám phá ▾` & Tái Cấu Trúc Màu Sắc Mạnh Mẽ (`App.tsx`, `index.css`)**:
+  - Gom `Công cụ` & `MathVerse` vào dropdown **`Khám phá ▾`** trên Desktop giúp thanh Navbar cực thoáng, 0px che chữ ở `1280×800`.
+  - Đẩy độ rực rỡ và đổ bóng có màu (colored shadow) cho cả 6 khu vực `.zone-*` ở cả **Chế độ Sáng** và **Chế độ Tối**.
+
 ## v26.0 — Sửa Navbar Không Che Chữ, Máy Tính Khoa Học Nhúng Trực Tiếp, Điền Màu Trọn Ô & Thêm 2 Ảnh 3D Trang Chủ — 2026-12-21
 - **Sửa triệt để Navbar bị che chữ (`web/src/App.tsx`)**:
   - Tinh gọn khoảng cách nút tab (`whitespace-nowrap`, `md:overflow-visible`), thu gọn nút phụ bên phải ở màn laptop và ẩn nút `Vào học` khi đã đăng nhập → cả **7 tab** (kể cả **"Giáo viên"**) hiển thị tròn vẹn 100% ở `1280×800` (đã xác minh tự động qua Playwright E2E).

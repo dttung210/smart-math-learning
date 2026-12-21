@@ -4189,6 +4189,367 @@ app.post('/api/admin/game/chapter/status', async (c) => {
   return jsonRes(c, { ok: true });
 });
 
+// ============================================================================
+// v27.0: PHÒNG LÝ THUYẾT CHẨN ĐOÁN & ĐỀ XUẤT VIDEO HỌC LẠI (/api/theory-lab/*)
+// ============================================================================
+function extractTheoryKeywords(text) {
+  const stop = new Set([
+    'cua', 'cho', 'voi', 'trong', 'la', 'bang', 'nao', 'sau', 'day', 'mot', 'hai', 'cac', 'khi',
+    'thi', 'duoc', 'khong', 'phai', 'dung', 'sai', 'hay', 'chon', 'cau', 'hoi', 'cong', 'thuc',
+    'dinh', 'ly', 'tinh', 'chat', 'ket', 'qua', 'gia', 'tri', 'bieu', 'theo', 'neu', 'va', 'hoac',
+  ]);
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\\[a-z]+/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 2 && !stop.has(w));
+}
+
+async function getTheoryLabActor(c) {
+  const stuAuth = await requireStudentSession(c);
+  if (!stuAuth.errorRes) {
+    const enrollRows = await c.env.DB.prepare(
+      "SELECT course_id, expires_at FROM enrollments WHERE user_id = ? AND status = 'active'"
+    )
+      .bind(stuAuth.user.id)
+      .all();
+    const allowedCourseIds = new Set(
+      (enrollRows.results || []).filter((e) => !isExpiredDate(e.expires_at)).map((e) => e.course_id)
+    );
+    return { role: 'student', userId: stuAuth.user.id, allowedCourseIds };
+  }
+  const admAuth = await requireAdminSession(c);
+  if (!admAuth.errorRes) {
+    return { role: 'admin', userId: 'admin', allowedCourseIds: null };
+  }
+  return null;
+}
+
+app.get('/api/theory-lab/chapters', async (c) => {
+  const actor = await getTheoryLabActor(c);
+  if (!actor) return jsonRes(c, { ok: false, error: 'Vui lòng đăng nhập để mở Phòng Lý Thuyết.' }, 401);
+  const db = c.env.DB;
+
+  const coursesRes = await db
+    .prepare("SELECT id, title, sort_order FROM courses WHERE status = 'published' ORDER BY sort_order ASC, title ASC")
+    .all();
+  const allowedCourses = (coursesRes.results || []).filter(
+    (cr) => actor.allowedCourseIds === null || actor.allowedCourseIds.has(cr.id)
+  );
+  if (allowedCourses.length === 0) return jsonRes(c, { ok: true, courses: [] });
+
+  const chaptersRes = await db
+    .prepare("SELECT id, course_id, title, sort_order FROM chapters WHERE status = 'published' ORDER BY sort_order ASC, title ASC")
+    .all();
+  const fcCountsRes = await db.prepare('SELECT chapter_id, COUNT(*) AS cnt FROM chapter_flashcards GROUP BY chapter_id').all();
+  const tqCountsRes = await db
+    .prepare("SELECT chapter_id, COUNT(*) AS cnt FROM game_questions WHERE status = 'published' AND question_type = 'theory' GROUP BY chapter_id")
+    .all();
+  const vidCountsRes = await db
+    .prepare(
+      `SELECT l.chapter_id, COUNT(v.id) AS cnt
+       FROM videos v
+       JOIN topics t ON t.id = v.topic_id AND t.status = 'published'
+       JOIN lessons l ON l.id = t.lesson_id AND l.status = 'published'
+       WHERE v.status = 'published'
+       GROUP BY l.chapter_id`
+    )
+    .all();
+
+  const resultsMap = new Map();
+  if (actor.role === 'student') {
+    const prevRes = await db
+      .prepare('SELECT chapter_id, score, total, pct, passed, wrong_count, updated_at FROM theory_lab_results WHERE user_id = ?')
+      .bind(actor.userId)
+      .all();
+    for (const r of prevRes.results || []) resultsMap.set(r.chapter_id, r);
+  }
+
+  const fcMap = new Map((fcCountsRes.results || []).map((r) => [r.chapter_id, Number(r.cnt || 0)]));
+  const tqMap = new Map((tqCountsRes.results || []).map((r) => [r.chapter_id, Number(r.cnt || 0)]));
+  const vidMap = new Map((vidCountsRes.results || []).map((r) => [r.chapter_id, Number(r.cnt || 0)]));
+
+  const courses = allowedCourses
+    .map((cr) => {
+      const chs = (chaptersRes.results || [])
+        .filter((ch) => ch.course_id === cr.id)
+        .map((ch) => {
+          const fcCnt = fcMap.get(ch.id) || 0;
+          const tqCnt = tqMap.get(ch.id) || 0;
+          const vidCnt = vidMap.get(ch.id) || 0;
+          const last = resultsMap.get(ch.id) || null;
+          return {
+            id: ch.id,
+            title: ch.title,
+            flashcardCount: fcCnt,
+            theoryQCount: tqCnt,
+            totalPool: fcCnt + tqCnt,
+            videoCount: vidCnt,
+            lastResult: last
+              ? {
+                  score: Number(last.score),
+                  total: Number(last.total),
+                  pct: Number(last.pct),
+                  passed: Boolean(last.passed),
+                  wrongCount: Number(last.wrong_count),
+                  updatedAt: last.updated_at,
+                }
+              : null,
+          };
+        })
+        .filter((ch) => ch.totalPool > 0);
+      return { id: cr.id, title: cr.title, chapters: chs };
+    })
+    .filter((cr) => cr.chapters.length > 0);
+
+  return jsonRes(c, { ok: true, courses });
+});
+
+app.get('/api/theory-lab/quiz', async (c) => {
+  const actor = await getTheoryLabActor(c);
+  if (!actor) return jsonRes(c, { ok: false, error: 'Vui lòng đăng nhập.' }, 401);
+  const chapterId = String(c.req.query('chapterId') || '').trim();
+  if (!chapterId) return jsonRes(c, { ok: false, error: 'Thiếu mã Chương.' }, 400);
+
+  const db = c.env.DB;
+  const ch = await db
+    .prepare(
+      `SELECT ch.id, ch.title, ch.course_id, cr.title AS course_title
+       FROM chapters ch
+       JOIN courses cr ON cr.id = ch.course_id
+       WHERE ch.id = ? AND ch.status = 'published' AND cr.status = 'published'`
+    )
+    .bind(chapterId)
+    .first();
+  if (!ch) return jsonRes(c, { ok: false, error: 'Không tìm thấy Chương.' }, 404);
+  if (actor.allowedCourseIds !== null && !actor.allowedCourseIds.has(ch.course_id)) {
+    return jsonRes(c, { ok: false, error: 'Em chưa được phân quyền học Chương này.' }, 403);
+  }
+
+  const tqRows = await db
+    .prepare(
+      `SELECT id, stem, opt_a, opt_b, opt_c, opt_d, correct_opt, explanation
+       FROM game_questions
+       WHERE chapter_id = ? AND status = 'published' AND question_type = 'theory'
+       ORDER BY RANDOM()
+       LIMIT 6`
+    )
+    .bind(chapterId)
+    .all();
+
+  const fcRows = await db
+    .prepare('SELECT id, card_a, card_b FROM chapter_flashcards WHERE chapter_id = ? ORDER BY sort_order ASC')
+    .bind(chapterId)
+    .all();
+  const allFcs = fcRows.results || [];
+
+  const questions = [];
+  const usedPrompts = new Set();
+
+  for (const q of tqRows.results || []) {
+    const key = String(q.stem || '').trim().toLowerCase();
+    if (!key || usedPrompts.has(key)) continue;
+    usedPrompts.add(key);
+    const optMap = { A: q.opt_a, B: q.opt_b, C: q.opt_c, D: q.opt_d };
+    const corrKey = String(q.correct_opt || 'A').toUpperCase();
+    questions.push({
+      id: q.id,
+      prompt: q.stem,
+      options: [
+        { key: 'A', text: q.opt_a },
+        { key: 'B', text: q.opt_b },
+        { key: 'C', text: q.opt_c },
+        { key: 'D', text: q.opt_d },
+      ],
+      correctKey: corrKey,
+      explanation: q.explanation || `Đáp án đúng là ${optMap[corrKey] || ''}.`,
+      cardFront: q.stem,
+      cardBack: optMap[corrKey] || '',
+    });
+  }
+
+  // Fill remaining slots (up to 10 total) from chapter flashcards
+  const shuffledFcs = [...allFcs].sort(() => Math.random() - 0.5);
+  for (const fc of shuffledFcs) {
+    if (questions.length >= 10) break;
+    const pKey = String(fc.card_a || '').trim().toLowerCase();
+    if (!pKey || usedPrompts.has(pKey)) continue;
+    usedPrompts.add(pKey);
+
+    if (allFcs.length >= 4) {
+      const distractors = allFcs
+        .filter((x) => x.id !== fc.id && String(x.card_b).trim() !== String(fc.card_b).trim())
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3)
+        .map((x) => String(x.card_b));
+      if (distractors.length === 3) {
+        const pool = [
+          { text: String(fc.card_b), ok: true },
+          ...distractors.map((d) => ({ text: d, ok: false })),
+        ].sort(() => Math.random() - 0.5);
+        const letters = ['A', 'B', 'C', 'D'];
+        const correctIdx = pool.findIndex((x) => x.ok);
+        questions.push({
+          id: `TL_FC_${fc.id}`,
+          prompt: `Chọn nội dung lý thuyết / công thức đúng tương ứng với: ${fc.card_a}`,
+          options: pool.map((p, i) => ({ key: letters[i], text: p.text })),
+          correctKey: letters[correctIdx] || 'A',
+          explanation: `${fc.card_a} $\\Longleftrightarrow$ ${fc.card_b}`,
+          cardFront: fc.card_a,
+          cardBack: fc.card_b,
+        });
+        continue;
+      }
+    }
+
+    // Fallback True/False from flashcard when < 4 flashcards in chapter
+    const isTrue = Math.random() >= 0.45 || allFcs.length < 2;
+    const wrongCard = allFcs.find((x) => x.id !== fc.id);
+    const shownB = isTrue ? fc.card_b : wrongCard ? wrongCard.card_b : fc.card_b;
+    questions.push({
+      id: `TL_TF_${fc.id}`,
+      prompt: `Phát biểu sau ĐÚNG hay SAI? "${fc.card_a}" tương ứng với "${shownB}"`,
+      options: [
+        { key: 'A', text: 'ĐÚNG — Chuẩn kiến thức SGK' },
+        { key: 'B', text: 'SAI — Ghép sai nội dung' },
+      ],
+      correctKey: isTrue ? 'A' : 'B',
+      explanation: `Lý thuyết đúng: ${fc.card_a} $\\Longleftrightarrow$ ${fc.card_b}`,
+      cardFront: fc.card_a,
+      cardBack: fc.card_b,
+    });
+  }
+
+  return jsonRes(c, {
+    ok: true,
+    chapter: { id: ch.id, title: ch.title, course_id: ch.course_id, course_title: ch.course_title },
+    questions,
+  });
+});
+
+app.post('/api/theory-lab/submit', async (c) => {
+  const actor = await getTheoryLabActor(c);
+  if (!actor) return jsonRes(c, { ok: false, error: 'Vui lòng đăng nhập.' }, 401);
+  const body = await c.req.json().catch(() => ({}));
+  const chapterId = String(body.chapterId || '').trim();
+  const answers = Array.isArray(body.answers) ? body.answers.slice(0, 20) : [];
+  if (!chapterId || answers.length === 0) {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu bài kiểm tra không hợp lệ.' }, 400);
+  }
+
+  const db = c.env.DB;
+  let score = 0;
+  const wrongItems = [];
+  for (const a of answers) {
+    const chosen = String(a.chosenKey || '').toUpperCase();
+    const correct = String(a.correctKey || '').toUpperCase();
+    if (chosen && chosen === correct) {
+      score++;
+    } else {
+      wrongItems.push({
+        id: String(a.id || ''),
+        prompt: String(a.prompt || ''),
+        chosenKey: chosen || '—',
+        correctKey: correct,
+        explanation: String(a.explanation || ''),
+        cardFront: String(a.cardFront || a.prompt || ''),
+        cardBack: String(a.cardBack || a.explanation || ''),
+      });
+    }
+  }
+  const total = answers.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = pct >= 80 ? 1 : 0;
+
+  if (actor.role === 'student') {
+    await db
+      .prepare(
+        `INSERT INTO theory_lab_results (id, user_id, chapter_id, score, total, pct, passed, wrong_count, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+         ON CONFLICT(user_id, chapter_id) DO UPDATE SET
+           score = excluded.score,
+           total = excluded.total,
+           pct = excluded.pct,
+           passed = MAX(theory_lab_results.passed, excluded.passed),
+           wrong_count = excluded.wrong_count,
+           updated_at = CURRENT_TIMESTAMP`
+      )
+      .bind(makeId('TLRES'), actor.userId, chapterId, score, total, pct, passed, wrongItems.length)
+      .run();
+  }
+
+  // Recommend related published videos from the same chapter
+  const vidsRes = await db
+    .prepare(
+      `SELECT v.id AS video_id, v.title AS video_title, t.title AS topic_title, l.title AS lesson_title,
+              l.sort_order AS l_ord, t.sort_order AS t_ord, v.sort_order AS v_ord
+       FROM videos v
+       JOIN topics t ON t.id = v.topic_id AND t.status = 'published'
+       JOIN lessons l ON l.id = t.lesson_id AND l.status = 'published'
+       WHERE l.chapter_id = ? AND v.status = 'published'
+       ORDER BY l.sort_order ASC, t.sort_order ASC, v.sort_order ASC`
+    )
+    .bind(chapterId)
+    .all();
+
+  const watchedSet = new Set();
+  if (actor.role === 'student') {
+    const wRes = await db
+      .prepare('SELECT video_id FROM video_progress WHERE user_id = ? AND watched = 1')
+      .bind(actor.userId)
+      .all();
+    for (const w of wRes.results || []) watchedSet.add(w.video_id);
+  }
+
+  const wrongKeywords = new Set();
+  for (const wi of wrongItems) {
+    for (const kw of extractTheoryKeywords(`${wi.prompt} ${wi.cardFront} ${wi.cardBack}`)) {
+      wrongKeywords.add(kw);
+    }
+  }
+
+  const scoredVideos = (vidsRes.results || []).map((v) => {
+    const vTokens = new Set(extractTheoryKeywords(`${v.lesson_title} ${v.topic_title} ${v.video_title}`));
+    let overlap = 0;
+    for (const kw of wrongKeywords) {
+      if (vTokens.has(kw)) overlap++;
+    }
+    const watched = watchedSet.has(v.video_id);
+    const rankScore = overlap * 10 + (watched ? 0 : 4);
+    const reason =
+      overlap > 0
+        ? 'Khớp trực tiếp kiến thức lý thuyết em vừa làm sai'
+        : !watched
+          ? 'Video trọng tâm trong chương em chưa xem'
+          : 'Video củng cố lý thuyết của chương';
+    return {
+      video_id: v.video_id,
+      video_title: v.video_title,
+      lesson_title: v.lesson_title,
+      topic_title: v.topic_title,
+      watched,
+      rankScore,
+      reason,
+    };
+  });
+
+  scoredVideos.sort((a, b) => b.rankScore - a.rankScore);
+  const recommendedVideos = scoredVideos.slice(0, wrongItems.length > 0 ? 4 : 2);
+
+  return jsonRes(c, {
+    ok: true,
+    score,
+    total,
+    pct,
+    passed: Boolean(passed),
+    wrongItems,
+    recommendedVideos,
+  });
+});
+
 app.all('/api/*', (c) => jsonRes(c, { ok: false, code: 'NOT_FOUND' }, 404));
 
 app.all('*', async (c) => {

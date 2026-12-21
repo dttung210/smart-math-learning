@@ -136,7 +136,13 @@ function GradeGeometrySvg({ grade }: { grade: string }) {
   );
 }
 
-export function StudentPortal() {
+export function StudentPortal({
+  initialVideoId = null,
+  onConsumedInitialVideo,
+}: {
+  initialVideoId?: string | null;
+  onConsumedInitialVideo?: () => void;
+} = {}) {
   const [checking, setChecking] = useState(true);
   const [student, setStudent] = useState<StudentInfo | null>(null);
   const [rows, setRows] = useState<PublicCatalogRow[]>([]);
@@ -435,6 +441,19 @@ export function StudentPortal() {
     }
     setStudentView('classroom');
   }
+
+  useEffect(() => {
+    if (!initialVideoId || rows.length === 0) return;
+    const target = rows.find((r) => r.video_id === initialVideoId);
+    if (target) {
+      setSelectedCourseId(target.course_id);
+      setSelectedChapterId('');
+      setCurrentVideo(target);
+      setExpandedChapters((prev) => ({ ...prev, [target.chapter_id]: true }));
+      setStudentView('classroom');
+    }
+    onConsumedInitialVideo?.();
+  }, [initialVideoId, rows, onConsumedInitialVideo]);
 
   async function handleLogout() {
     await apiRequest('/api/student/logout', 'POST', {}).catch(() => {});
