@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, ArrowUp, BookOpen, Box, Brain, Calculator, Check, ChevronDown, Compass, Download, Gamepad2, Home, Lock, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
@@ -79,19 +79,6 @@ function PageSkeleton() {
   );
 }
 
-export default function App() {
-  const [view, setView] = useState<AppView>(() => {
-    const p = window.location.pathname;
-    if (p.startsWith('/admin')) return 'admin';
-    if (p.startsWith('/forum')) return 'forum';
-    if (p.startsWith('/theory-lab')) return 'theory';
-    if (p.startsWith('/tools')) return 'tools';
-    if (p.startsWith('/mathverse')) return 'mathverse';
-    if (p.startsWith('/game')) return 'game';
-    if (p.startsWith('/student')) return 'student';
-    return 'home';
-  });
-
 type PaletteId = 'teal' | 'blue' | 'violet' | 'emerald' | 'amber' | 'rose';
 
 const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
@@ -104,6 +91,19 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
 ];
 
 const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
+
+export default function App() {
+  const [view, setView] = useState<AppView>(() => {
+    const p = window.location.pathname;
+    if (p.startsWith('/admin')) return 'admin';
+    if (p.startsWith('/forum')) return 'forum';
+    if (p.startsWith('/theory-lab')) return 'theory';
+    if (p.startsWith('/tools')) return 'tools';
+    if (p.startsWith('/mathverse')) return 'mathverse';
+    if (p.startsWith('/game')) return 'game';
+    if (p.startsWith('/student')) return 'student';
+    return 'home';
+  });
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
@@ -124,6 +124,33 @@ const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const exploreMenuRef = useRef<HTMLDivElement | null>(null);
+  const paletteMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!paletteOpen && !exploreOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (exploreOpen && exploreMenuRef.current && target && !exploreMenuRef.current.contains(target)) {
+        setExploreOpen(false);
+      }
+      if (paletteOpen && paletteMenuRef.current && target && !paletteMenuRef.current.contains(target)) {
+        setPaletteOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setExploreOpen(false);
+        setPaletteOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [paletteOpen, exploreOpen]);
   const [pendingVideoId, setPendingVideoId] = useState<string | null>(null);
   const [logoFailed, setLogoFailed] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -249,6 +276,7 @@ const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
 
   function navigate(next: AppView) {
     setExploreOpen(false);
+    setPaletteOpen(false);
     const target: AppView = !isAuthenticated && isProtectedView(next) ? 'student' : next;
     setView(target);
     const path =
@@ -370,10 +398,14 @@ const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
 
             {/* Desktop "Khám phá ▾" dropdown for Công cụ & MathVerse (keeps Navbar super roomy on 1024-1280px) */}
             {isAuthenticated && desktopPrimaryNav.length > 0 && (
-              <div className="relative hidden md:block">
+              <div ref={exploreMenuRef} className="relative hidden md:block">
                 <button
                   type="button"
-                  onClick={() => setExploreOpen((v) => !v)}
+                  aria-expanded={exploreOpen}
+                  onClick={() => {
+                    setExploreOpen((v) => !v);
+                    setPaletteOpen(false);
+                  }}
                   onMouseEnter={() => {
                     prefetchView('tools');
                     prefetchView('mathverse');
@@ -438,12 +470,16 @@ const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
                 <span className="inline md:hidden 2xl:inline">Cài App</span>
               </button>
             )}
-            <div className="relative">
+            <div ref={paletteMenuRef} className="relative">
               <button
                 type="button"
-                onClick={() => setPaletteOpen((v) => !v)}
+                aria-expanded={paletteOpen}
+                onClick={() => {
+                  setPaletteOpen((v) => !v);
+                  setExploreOpen(false);
+                }}
                 aria-label="Chọn gói màu sắc"
-                title="Đổi 10 gói màu sắc đa sắc"
+                title="Chọn 6 gói màu chủ đạo"
                 className="flex h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition hover:border-primary"
               >
                 <Palette className="h-4 w-4 text-primary" />

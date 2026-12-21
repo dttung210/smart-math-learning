@@ -56,12 +56,12 @@ import {
 import { FlashcardMatchModal, formatTimeMs } from '@/components/FlashcardMatchModal';
 import { ArenaModal } from '@/components/ArenaModal';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { LiquidMorphOrb } from '@/components/ui/nexus-primitives';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { MathFormula } from '@/components/MathText';
 import { cn } from '@/lib/utils';
 

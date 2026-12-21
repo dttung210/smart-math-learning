@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v38.1 (Vá lỗi tồn đọng: Dropdown click-outside/Esc, màu nền khởi tạo, dọn import dư & cập nhật TEST_STATUS)**:
+  - Sửa menu `Khám phá ▾` & `Gói màu` trong `App.tsx`, đồng bộ nền `index.html`, dọn import dư trong 4 component và cập nhật `TEST_STATUS.md`.
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`).
+
 - [x] **v38.0 (Master Plan — Giai đoạn 6/6 Hoàn Tất: Diễn Đàn, Công Cụ Toán, MathVerse & Mobile Bottom Dock)**:
   - Đồng bộ `.nexus-glass` cho thẻ bài đăng `ForumView.tsx`, thẻ sáng `.vision-card-hover` cho `MathToolsView.tsx` và `.vision-pill-nav` cho Mobile Bottom Dock trong `App.tsx`.
   - Tổng kiểm thử `npm run check` (5/5 unit test + `tsc --noEmit` + `vite build`) & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Award,
@@ -6,12 +6,10 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
-  Crown,
   Filter,
   Flame,
   Gem,
   Heart,
-  Keyboard,
   Lock,
   Maximize2,
   Medal,
@@ -24,7 +22,6 @@ import {
   Snowflake,
   Sparkles,
   Star,
-  Swords,
   Target,
   Trophy,
   Volume2,

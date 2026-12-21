@@ -5,7 +5,6 @@ import {
   ArrowUp,
   BookOpen,
   Check,
-  ChevronRight,
   Clock,
   Copy,
   DatabaseBackup,
@@ -13,7 +12,6 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
-  FileVideo,
   FolderOpen,
   Gamepad2,
   Heart,
@@ -34,7 +32,6 @@ import {
   ShieldCheck,
   Trash2,
   Trophy,
-  Upload,
   Users,
   Video,
   X,
@@ -43,7 +40,6 @@ import { SortableList } from '@/components/SortableList';
 import { AdminCourseTracksPanel } from '@/components/AdminCourseTracksPanel';
 import { AdminFlashcardsTab } from '@/components/AdminFlashcardsTab';
 import { AdminGameTab } from '@/components/AdminGameTab';
-import { RichMathText } from '@/components/MathText';
 import {
   AdminDashboardData,
   AdminNode,

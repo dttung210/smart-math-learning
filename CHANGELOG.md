@@ -1,5 +1,11 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v38.1 — Vá Toàn Bộ Lỗi Tồn Đọng (Dropdown Navbar, FOUC Màu Nền, Dọn Import Dư & Cập Nhật TEST_STATUS) — 2026-12-21
+- **Sửa lỗi Menu Thả Xuống (`App.tsx`)**:
+  - Bổ sung xử lý bấm ra ngoài (`pointerdown`) và phím `Esc` để menu **`Khám phá ▾`** & **`Gói màu`** tự đóng mượt, không bao giờ mở chồng lên nhau và tự đóng khi chuyển tab; đưa hằng `COLOR_PALETTES` ra ngoài render và sửa chú thích tooltip cũ (`10 gói màu` → `6 gói màu chủ đạo`).
+- **Đồng bộ màu nền khởi tạo (`index.html`)**: Cập nhật màu nền `<body>` sang `#F1F5F9` / `#070B14` khớp 100% Design System v33, loại bỏ chớp màu khi tải trang.
+- **Dọn mã thừa & Cập nhật tài liệu kiểm thử (`MathToolsView.tsx`, `StudentPortal.tsx`, `GameView.tsx`, `AdminDashboard.tsx`, `TEST_STATUS.md`)**: Xóa toàn bộ import không dùng tới và cập nhật `TEST_STATUS.md` phản ánh đúng trạng thái production hiện tại.
+
 ## v38.0 — Master Plan Giai Đoạn 6 (Hoàn Tất 6/6 Giai Đoạn): Đồng Bộ Diễn Đàn, Công Cụ Toán, MathVerse & Mobile Bottom Dock — 2026-12-21
 - **Đồng bộ Design System v33 cho 3 Tab cuối (`ForumView.tsx`, `MathToolsView.tsx`, `App.tsx`)**:
   - **Diễn đàn**: Nâng cấp thẻ bài đăng sang `.nexus-glass` phân màu rõ (*Giáo viên `zone-emerald`* • *Ẩn danh `zone-indigo`*).
