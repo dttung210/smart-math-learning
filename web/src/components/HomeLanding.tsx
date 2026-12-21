@@ -33,6 +33,8 @@ import mathverseParkUrl from '@/assets/mathverse-park.jpg';
 import mathverseGalleryUrl from '@/assets/mathverse-gallery.jpg';
 import visualClassroomUrl from '@/assets/visual-classroom.jpg';
 import visualGameArenaUrl from '@/assets/visual-game-arena.jpg';
+import visualCurriculumUrl from '@/assets/visual-curriculum.jpg';
+import visualCommunityUrl from '@/assets/visual-community.jpg';
 import { Button } from '@/components/ui/button';
 import { GlowPillButton, LiquidMorphOrb, MagicGlassCard } from '@/components/ui/nexus-primitives';
 import { MathFormula, RichMathText } from '@/components/MathText';
@@ -900,25 +902,14 @@ export function HomeLanding({
               <p className="mt-1 text-xs text-muted-foreground">
                 Hỏi bài ẩn danh, dán ảnh bài tập `Ctrl+V` và nhận lời giải ghim từ Thầy Tùng.
               </p>
-              <div className="mt-4 grid grid-cols-3 gap-2">
-                {[
-                  { label: 'Toán 6–7', icon: BookOpen },
-                  { label: 'Toán 8–9', icon: Layers },
-                  { label: 'Ôn vào 10', icon: Target },
-                ].map((eco) => {
-                  const EIcon = eco.icon;
-                  return (
-                    <div
-                      key={eco.label}
-                      className="flex flex-col items-center gap-1 rounded-2xl border border-border/80 bg-muted/50 py-2.5 text-center"
-                    >
-                      <EIcon className="h-4 w-4 text-primary" />
-                      <span className="text-[10.5px] font-extrabold text-foreground">{eco.label}</span>
-                    </div>
-                  );
-                })}
+              <div className="mt-3 overflow-hidden rounded-2xl border border-border/80 bg-slate-950">
+                <img
+                  src={visualCommunityUrl}
+                  alt="Cộng đồng học sinh và Diễn đàn hỏi đáp Toán học 3D"
+                  className="aspect-[16/7] w-full object-cover transition duration-500 hover:scale-[1.03]"
+                />
               </div>
-              <div className="mt-3 flex items-center justify-between rounded-xl border border-border/70 bg-muted/45 px-3 py-2 text-[11px] text-muted-foreground">
+              <div className="mt-3 flex items-center justify-between rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-[11px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5 font-bold text-foreground">
                   <EyeOff className="h-3.5 w-3.5 text-primary" /> Đăng ẩn danh an toàn
                 </span>
@@ -985,13 +976,22 @@ export function HomeLanding({
               </Button>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-primary/30 bg-muted/50 px-4 py-3.5 text-center">
-              <div className="text-lg font-extrabold text-foreground">
-                <MathFormula tex={currentTrack.formula} />
+            <div className="mt-4 grid items-center gap-3 sm:grid-cols-12">
+              <div className="overflow-hidden rounded-2xl border border-border/80 bg-slate-950 sm:col-span-5">
+                <img
+                  src={visualCurriculumUrl}
+                  alt="Lộ trình 6 khối lớp Toán THCS và Ôn thi vào 10"
+                  className="aspect-[16/10] w-full object-cover transition duration-500 hover:scale-[1.03]"
+                />
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">
-                <RichMathText text={currentTrack.recallNote} />
-              </p>
+              <div className="rounded-2xl border border-primary/30 bg-card/85 px-4 py-3.5 text-center sm:col-span-7">
+                <div className="text-lg font-extrabold text-foreground">
+                  <MathFormula tex={currentTrack.formula} />
+                </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  <RichMathText text={currentTrack.recallNote} />
+                </p>
+              </div>
             </div>
 
             <div className="mt-4 grid gap-2 sm:grid-cols-2">

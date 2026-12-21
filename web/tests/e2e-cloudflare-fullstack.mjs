@@ -173,6 +173,23 @@ async function main() {
     const authNavCount = await page.locator('nav[aria-label="Điều hướng chính"] button').count();
     assert(authNavCount === 7, `Expected 7 nav buttons after login, got ${authNavCount}`);
 
+    // Verify 1280px laptop Navbar has ZERO clipping on all 7 tabs (including Giáo viên)
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const navClipAudit = await page.evaluate(() => {
+      const header = document.querySelector('header');
+      const nav = document.querySelector('nav[aria-label="Điều hướng chính"]');
+      if (!header || !nav) return { ok: false, reason: 'missing header/nav' };
+      const hRect = header.getBoundingClientRect();
+      const nRect = nav.getBoundingClientRect();
+      const btns = Array.from(nav.querySelectorAll('button')).map((b) => {
+        const r = b.getBoundingClientRect();
+        return { text: b.textContent?.trim(), left: r.left, right: r.right, clipped: r.right > nRect.right + 1 || r.right > hRect.right + 1 };
+      });
+      return { ok: btns.every((b) => !b.clipped), btns };
+    });
+    assert(navClipAudit.ok, `Laptop 1280px Navbar clipped: ${JSON.stringify(navClipAudit)}`);
+    await page.setViewportSize({ width: 390, height: 844 });
+
     const libraryText = await page.textContent('body');
     assert(libraryText?.includes('Toán 9 (Test)'), 'Missing allowed course card');
     assert(!libraryText?.includes('Toán 12 (Chưa cấp)'), 'Leaked unenrolled course card');

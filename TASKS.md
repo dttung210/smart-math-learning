@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v26.0 (Sửa Navbar 1280px không che chữ, Máy tính Khoa học nhúng trực tiếp, Điền màu trọn ô & Thêm 2 ảnh 3D Trang chủ)**:
+  - Sửa `App.tsx` để 7 tab (kể cả `Giáo viên`) không bao giờ bị che ở `1280×800`; bổ sung kiểm tra `navClipAudit` vào `tests/e2e-cloudflare-fullstack.mjs`.
+  - Tạo `ScientificCalculator.tsx` (4 chế độ: Khoa học + `S⇔D`, Giải PT bậc 2 + Viète, Hệ 2 ẩn, ƯCLN/BCNN) nhúng trực tiếp vào `MathToolsView.tsx` kèm nút mở Vinacal cửa sổ nổi/tab mới.
+  - Nâng cấp 6 class `.zone-*` trong `index.css` điền màu nền chuyển sắc trọn cả ô ở cả Sáng & Tối; thêm `visual-curriculum.jpg` & `visual-community.jpg` vào `HomeLanding.tsx`.
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS** (`ok: true`, `navClipAudit: PASS`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`).
+
 - [x] **v25.0 (Trình chiếu tự động 3 ảnh MathVerse 3D, Bộ 4 ảnh 3D trực quan & Tab mới "Công cụ Toán")**:
   - Bổ sung `mathverse-park.jpg`, `mathverse-gallery.jpg` vào trình chiếu tự động 3 cảnh trên `MathVerseView.tsx` và Ô tâm điểm `HomeLanding.tsx`.
   - Tạo & tích hợp 4 ảnh minh họa 3D kính mờ (`visual-classroom.jpg`, `visual-game-arena.jpg`, `visual-geogebra-3d.jpg`, `visual-calculator.jpg`) cho Trang chủ & Tab Công cụ Toán.

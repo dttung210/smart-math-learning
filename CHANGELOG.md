@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v26.0 — Sửa Navbar Không Che Chữ, Máy Tính Khoa Học Nhúng Trực Tiếp, Điền Màu Trọn Ô & Thêm 2 Ảnh 3D Trang Chủ — 2026-12-21
+- **Sửa triệt để Navbar bị che chữ (`web/src/App.tsx`)**:
+  - Tinh gọn khoảng cách nút tab (`whitespace-nowrap`, `md:overflow-visible`), thu gọn nút phụ bên phải ở màn laptop và ẩn nút `Vào học` khi đã đăng nhập → cả **7 tab** (kể cả **"Giáo viên"**) hiển thị tròn vẹn 100% ở `1280×800` (đã xác minh tự động qua Playwright E2E).
+- **Máy Tính Khoa Học THCS Nhúng Trực Tiếp (`web/src/components/ScientificCalculator.tsx`, `MathToolsView.tsx`)**:
+  - Tích hợp máy tính khoa học chạy 100% trực tiếp ngay trong Tab **Công cụ** (không bao giờ lỗi từ chối kết nối) với 4 chế độ: *Tính cơ bản & Khoa học (`√`, `x²`, `xʸ`, `sin/cos/tan`, `DEG/RAD`, `S⇔D` đổi phân số tối giản, lịch sử)*, *Giải PT Bậc 2 + Viète*, *Giải Hệ 2 Ẩn* và *ƯCLN • BCNN • Phân tích thừa số nguyên tố*, kèm nút mở **Vinacal gốc** dạng Cửa sổ nổi / Tab mới.
+- **Điền Màu Nền Chuyển Sắc Trọn Cả Ô (`web/src/index.css`)**:
+  - Nâng cấp `.zone-cyan`, `.zone-emerald`, `.zone-violet`, `.zone-amber`, `.zone-indigo`, `.zone-rose` với nền chuyển sắc pastel dịu mắt trên Light Mode và kính màu sâu trên Dark Mode (không còn nền trắng trơn chỉ tô viền).
+- **Thêm 2 Ảnh Minh Họa 3D Trang Chủ (`visual-curriculum.jpg`, `visual-community.jpg`, `HomeLanding.tsx`)**:
+  - Bổ sung minh họa 3D cho khu vực **Lộ trình 6 Khối lớp KNTT** và **Bento 5 (Hệ Sinh Thái & Diễn Đàn)**.
+
 ## v25.0 — Trình Chiếu Tự Động 3 Ảnh MathVerse 3D, Bộ 4 Ảnh Minh Họa 3D & Tab Mới "Công Cụ Toán" — 2026-12-21
 - **Trình chiếu tự động 3 ảnh MathVerse 3D (`MathVerseView.tsx`, `HomeLanding.tsx`, `mathverse-park.jpg`, `mathverse-gallery.jpg`)**:
   - Bổ sung 2 ảnh thực tế mới (*Công viên 3D Vòng đu quay & Kéo Co Tri Thức* + *Phòng Trưng Bày 3D GPS Giao 3 Mặt Cầu / Trung Tâm Bayes / Phòng Tích Phân*) thành trình chiếu tự động chuyển cảnh mỗi 3.8 giây (tạm dừng khi di chuột, có nút Trái/Phải và dải 3 ảnh thu nhỏ) trên cả trang **MathVerse** lẫn Ô tâm điểm Trang chủ.

@@ -285,13 +285,13 @@ const ALL_PALETTE_IDS: PaletteId[] = [
     <div className="relative flex min-h-screen flex-col text-foreground transition-colors">
       <AuroraFluidBackground />
 
-      {/* NEXUS Floating Obsidian/Frost Glass Pill Navbar (v24.0 Bold 2px Border) */}
-      <div className="pwa-safe-top sticky top-0 z-40 px-2 pt-2.5 sm:px-6 sm:pt-3">
-        <header className="app-glass mx-auto flex max-w-[1380px] items-center justify-between gap-2.5 rounded-2xl border-2 border-border px-3 py-2 shadow-[0_12px_36px_-14px_rgba(4,11,14,0.42)] dark:shadow-[0_16px_44px_-16px_rgba(0,0,0,0.88)] sm:rounded-full sm:px-4 sm:py-2">
+      {/* NEXUS Floating Obsidian/Frost Glass Pill Navbar (v26.0 Zero-Clip 7-Tab Responsive) */}
+      <div className="pwa-safe-top sticky top-0 z-40 px-2 pt-2.5 sm:px-4 lg:px-6 sm:pt-3">
+        <header className="app-glass mx-auto flex max-w-[1440px] items-center justify-between gap-2 rounded-2xl border-2 border-border px-2.5 py-2 shadow-[0_12px_36px_-14px_rgba(4,11,14,0.42)] dark:shadow-[0_16px_44px_-16px_rgba(0,0,0,0.88)] sm:rounded-full sm:px-3.5 sm:py-2">
           <button
             type="button"
             onClick={() => navigate('home')}
-            className="group flex min-w-0 items-center gap-2.5 text-left"
+            className="group flex shrink-0 items-center gap-2 text-left"
           >
             <div className="relative shrink-0">
               {logoFailed ? (
@@ -308,20 +308,20 @@ const ALL_PALETTE_IDS: PaletteId[] = [
               )}
             </div>
             <div className="min-w-0">
-              <strong className="block truncate text-sm font-extrabold tracking-tight text-foreground sm:text-[15px]">
+              <strong className="block whitespace-nowrap text-xs font-extrabold tracking-tight text-foreground sm:text-sm">
                 TOÁN <span className="text-primary">THẦY TÙNG</span>
               </strong>
-              <small className="hidden truncate text-[10.5px] font-medium text-muted-foreground sm:block">
+              <small className="hidden truncate text-[10px] font-medium text-muted-foreground 2xl:block">
                 Học Toán THCS &amp; Ôn thi vào 10
               </small>
             </div>
           </button>
 
-          {/* Adaptive Navigation: Desktop Centered Pill Rail <-> Mobile Floating Bottom Dock */}
+          {/* Adaptive Navigation: Desktop Centered Pill Rail (zero clipping) <-> Mobile Floating Bottom Dock */}
           <nav
             aria-label="Điều hướng chính"
             className={cn(
-              'app-glass pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl border-2 border-border p-1 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.45)] md:static md:flex md:items-center md:gap-1 md:rounded-full md:border md:border-border/80 md:bg-muted/70 md:p-1 md:shadow-none dark:md:bg-white/[0.04]',
+              'app-glass pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl border-2 border-border p-1 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.45)] md:static md:flex md:shrink-0 md:items-center md:gap-0.5 md:overflow-visible md:rounded-full md:border md:border-border/80 md:bg-muted/70 md:p-1 md:shadow-none dark:md:bg-white/[0.04] lg:gap-1',
               isAuthenticated ? 'flex items-center justify-between gap-0.5 overflow-x-auto no-scrollbar' : 'grid grid-cols-3'
             )}
           >
@@ -350,7 +350,7 @@ const ALL_PALETTE_IDS: PaletteId[] = [
                   onFocus={() => prefetchView(item.id)}
                   onClick={() => navigate(item.id)}
                   className={cn(
-                    'relative flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[9.5px] font-bold transition-colors md:flex-row md:gap-1.5 md:rounded-full md:px-3 md:py-1.5 md:text-xs lg:text-[13px]',
+                    'relative flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1.5 py-1.5 text-[9.5px] font-bold transition-colors md:flex-row md:gap-1 md:rounded-full md:px-2.5 md:py-1.5 md:text-[11.5px] xl:gap-1.5 xl:px-3 xl:text-xs',
                     isAuthenticated && 'min-w-[50px] md:min-w-0',
                     isActive
                       ? item.id === 'home'
@@ -366,23 +366,24 @@ const ALL_PALETTE_IDS: PaletteId[] = [
                       className={cn('absolute inset-0 -z-10 rounded-xl shadow-xs md:rounded-full', activeBg)}
                     />
                   )}
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
+                  <Icon className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
+                  <span>{item.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             {!isStandalone && (
               <button
                 type="button"
                 onClick={() => void handleInstallAppClick()}
-                className="inline-flex h-9 items-center gap-1 rounded-full border border-primary/45 bg-primary/10 px-2.5 text-xs font-extrabold text-primary shadow-2xs transition hover:bg-primary/20"
+                className="inline-flex h-9 items-center justify-center gap-1 rounded-full border border-primary/45 bg-primary/10 px-2.5 text-xs font-extrabold text-primary shadow-2xs transition hover:bg-primary/20"
                 title="Cài ứng dụng Toán Thầy Tùng lên điện thoại / máy tính"
+                aria-label="Cài ứng dụng Toán Thầy Tùng"
               >
                 <Download className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden xs:inline sm:inline">Cài App</span>
+                <span className="inline md:hidden 2xl:inline">Cài App</span>
               </button>
             )}
             <div className="relative">
@@ -390,11 +391,11 @@ const ALL_PALETTE_IDS: PaletteId[] = [
                 type="button"
                 onClick={() => setPaletteOpen((v) => !v)}
                 aria-label="Chọn gói màu sắc"
-                title="Đổi gói màu sắc cực quang"
-                className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-card/80 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition hover:border-primary"
+                title="Đổi 10 gói màu sắc đa sắc"
+                className="flex h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition hover:border-primary"
               >
                 <Palette className="h-4 w-4 text-primary" />
-                <span className="hidden xl:inline">Gói màu</span>
+                <span className="hidden 2xl:inline">Gói màu</span>
               </button>
               {paletteOpen && (
                 <div className="absolute right-0 top-12 z-50 max-h-[75vh] w-60 overflow-y-auto rounded-2xl border-2 border-border bg-popover p-2.5 text-popover-foreground shadow-2xl backdrop-blur-xl">
@@ -449,16 +450,16 @@ const ALL_PALETTE_IDS: PaletteId[] = [
               onClick={toggleDarkMode}
               aria-label={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
               title={darkMode ? 'Đang ở Chế độ Tối • Bấm để chuyển sang Chế độ Sáng' : 'Đang ở Chế độ Sáng • Bấm để chuyển sang Chế độ Tối'}
-              className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-card/80 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition-all hover:border-primary dark:text-amber-300"
+              className="flex h-9 items-center justify-center gap-1 rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition-all hover:border-primary dark:text-amber-300"
             >
               {darkMode ? <Sun className="h-4 w-4 shrink-0" /> : <Moon className="h-4 w-4 shrink-0" />}
-              <span className="hidden lg:inline">{darkMode ? 'Sáng' : 'Tối'}</span>
+              <span className="hidden 2xl:inline">{darkMode ? 'Sáng' : 'Tối'}</span>
             </button>
-            {view === 'home' && (
+            {view === 'home' && !isAuthenticated && (
               <button
                 type="button"
                 onClick={() => navigate('student')}
-                className="nexus-glow-btn hidden items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-extrabold text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110 lg:inline-flex"
+                className="nexus-glow-btn hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-2 text-xs font-extrabold text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110 lg:inline-flex"
               >
                 Vào học <ArrowRight className="h-3.5 w-3.5" />
               </button>
