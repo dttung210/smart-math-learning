@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-21
 
+- [x] **v35.0 (Master Plan — Giai đoạn 3: Phòng Học Video Tập Trung & Thanh Điều Khiển Studio)**:
+  - Nâng cấp thanh điều khiển dưới video 16:9, nút phần thưởng `+10 XP • +5 💎`, đường dẫn bài học dạng pill và khu bình luận trong `StudentPortal.tsx`.
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `mobileNoOverflow: true`).
+
 - [x] **v34.0 (Master Plan — Giai đoạn 2: Trang Chủ Editorial 4 Chỉ Số & Zig-Zag Kính Nổi)**:
   - Nâng cấp `HomeLanding.tsx` với dải 4 thẻ chỉ số Hero, thẻ trạng thái kính nổi trên ảnh 3D sáng và 3 khối Zig-Zag cân đối (giữ nguyên 3 ảnh thật MathVerse 3D).
   - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`).

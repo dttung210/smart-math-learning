@@ -1194,30 +1194,30 @@ export function StudentPortal({
             )}
           </div>
 
-          {/* Unified Compact Control Bar directly under video */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE7E5] bg-[#F4F7F6]/70 px-4 py-2.5 dark:border-[#163838] dark:bg-[#071314]/60">
+          {/* Unified Modern Studio Control Bar directly under video */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border/70 bg-muted/60 px-4 py-3 backdrop-blur-sm">
             <div className="flex items-center gap-1.5">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs"
+                className="h-9 rounded-full px-3.5 text-xs font-bold"
                 disabled={currentIdx <= 0}
                 onClick={() => currentIdx > 0 && selectVideo(flatVideos[currentIdx - 1])}
               >
                 <ChevronLeft className="mr-1 h-3.5 w-3.5" /> Trước
               </Button>
-              <span className="px-1.5 text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+              <span className="rounded-full bg-card px-2.5 py-1 text-xs font-extrabold tabular-nums text-foreground ring-1 ring-border/70">
                 {currentIdx >= 0 ? `${currentIdx + 1} / ${flatVideos.length}` : '0 / 0'}
               </span>
               <Button
                 size="sm"
-                className="h-8 bg-teal-600 text-xs text-white hover:bg-teal-700"
+                className="nexus-glow-btn h-9 rounded-full bg-primary px-4 text-xs font-extrabold text-primary-foreground hover:brightness-110"
                 disabled={currentIdx === -1 || currentIdx >= flatVideos.length - 1}
                 onClick={() =>
                   currentIdx >= 0 && currentIdx < flatVideos.length - 1 && selectVideo(flatVideos[currentIdx + 1])
                 }
               >
-                Tiếp <ChevronRight className="ml-1 h-3.5 w-3.5" />
+                Bài tiếp <ChevronRight className="ml-1 h-3.5 w-3.5" />
               </Button>
             </div>
 
@@ -1228,10 +1228,10 @@ export function StudentPortal({
                   size="sm"
                   disabled={likeBusy}
                   className={cn(
-                    'h-8 text-xs tabular-nums',
+                    'h-9 rounded-full px-3 text-xs font-bold tabular-nums',
                     likedByMe
                       ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
-                      : 'border-slate-200 text-slate-600 hover:border-rose-300 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300'
+                      : 'border-border bg-card text-foreground hover:border-rose-300 hover:text-rose-600'
                   )}
                   onClick={handleToggleLike}
                 >
@@ -1243,27 +1243,27 @@ export function StudentPortal({
                   size="sm"
                   disabled={syncingProgress}
                   className={cn(
-                    'h-8 text-xs',
+                    'h-9 rounded-full px-3.5 text-xs font-extrabold',
                     isCurrentWatched
-                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
-                      : 'border-slate-200 text-slate-600 hover:border-teal-300 hover:text-teal-700 dark:border-slate-700 dark:text-slate-300'
+                      ? 'border-emerald-400 bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20 dark:border-emerald-700 dark:text-emerald-200'
+                      : 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15'
                   )}
                   onClick={() => toggleWatched(currentVideo.video_id)}
                 >
                   {isCurrentWatched ? (
                     <>
-                      <CheckCircle2 className="mr-1 h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> Đã xem
+                      <CheckCircle2 className="mr-1 h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> Đã xem (+10 XP • +5 💎)
                     </>
                   ) : (
                     <>
-                      <Circle className="mr-1 h-3.5 w-3.5" /> Đánh dấu đã xem
+                      <Circle className="mr-1 h-3.5 w-3.5" /> Đánh dấu đã xem (+10 XP)
                     </>
                   )}
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="hidden h-8 text-xs lg:inline-flex"
+                  className="hidden h-9 rounded-full px-3 text-xs font-bold lg:inline-flex"
                   onClick={() => setTheaterMode((v) => !v)}
                 >
                   {theaterMode ? (
@@ -1281,10 +1281,10 @@ export function StudentPortal({
                     variant="outline"
                     size="sm"
                     className={cn(
-                      'h-8 text-xs',
+                      'h-9 rounded-full px-3 text-xs font-extrabold',
                       rightTab === 'infographic' && !theaterMode
-                        ? 'border-amber-400 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200'
-                        : 'border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300'
+                        ? 'border-amber-400 bg-amber-500/15 text-amber-800 dark:border-amber-700 dark:text-amber-200'
+                        : 'border-amber-300/70 bg-card text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300'
                     )}
                     onClick={() => {
                       setTheaterMode(false);
@@ -1299,7 +1299,7 @@ export function StudentPortal({
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 border-teal-200 bg-teal-50/70 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200"
+                      className="h-9 rounded-full border-teal-300/80 bg-teal-500/10 px-3 text-xs font-extrabold text-teal-800 hover:bg-teal-500/20 dark:border-teal-800 dark:text-teal-200"
                       onClick={() => setGameChapter({ id: currentVideo.chapter_id, title: currentVideo.chapter_title })}
                     >
                       <Sparkles className="mr-1 h-3.5 w-3.5 text-amber-500" /> Ôn tập &amp; Trò chơi Chương
@@ -1307,7 +1307,7 @@ export function StudentPortal({
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 border-amber-300 bg-amber-50/80 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200"
+                      className="h-9 rounded-full border-amber-300/80 bg-amber-500/10 px-3 text-xs font-extrabold text-amber-800 hover:bg-amber-500/20 dark:border-amber-700 dark:text-amber-200"
                       onClick={() => {
                         setArenaChapterId(currentVideo.chapter_id);
                         setArenaOpen(true);
@@ -1322,7 +1322,7 @@ export function StudentPortal({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Button variant="outline" size="sm" className="h-8 text-xs text-teal-700 dark:text-teal-300">
+                  <Button variant="outline" size="sm" className="h-9 rounded-full px-3 text-xs font-bold text-primary">
                     {isCurrentYouTube ? 'Mở YouTube' : 'Mở Drive'} <ExternalLink className="ml-1 h-3 w-3" />
                   </Button>
                 </a>
@@ -1330,44 +1330,49 @@ export function StudentPortal({
             )}
           </div>
 
-          <CardContent className="p-4 sm:p-5">
+          <CardContent className="p-5 sm:p-6">
             {currentVideo ? (
               <>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  {currentVideo.course_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
+                <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-muted/80 px-3 py-1 text-[11px] font-semibold text-muted-foreground">
+                  <span>{currentVideo.course_title}</span>
+                  <span className="opacity-50">&rsaquo;</span>
                   {currentVideo.course_id.startsWith('CRS_NC_') ||
                   /nâng cao|vào 10|ôn thi/i.test(currentVideo.course_title) ? (
                     chaptersInCourse.length > 1 && currentVideo.chapter_title ? (
                       <>
-                        {currentVideo.chapter_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
+                        <span>{currentVideo.chapter_title}</span>
+                        <span className="opacity-50">&rsaquo;</span>
                       </>
                     ) : null
                   ) : (
                     <>
-                      {currentVideo.chapter_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
-                      {currentVideo.lesson_title} <span className="mx-1 text-slate-300 dark:text-slate-600">&rsaquo;</span>{' '}
+                      <span>{currentVideo.chapter_title}</span>
+                      <span className="opacity-50">&rsaquo;</span>
+                      <span>{currentVideo.lesson_title}</span>
+                      <span className="opacity-50">&rsaquo;</span>
                     </>
                   )}
-                  <span className="font-semibold text-teal-700 dark:text-teal-300">{currentVideo.topic_title}</span>
+                  <span className="font-extrabold text-primary">{currentVideo.topic_title}</span>
                 </div>
-                <h1 className="mt-1.5 text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">
+                <h1 className="font-display mt-2.5 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
                   {currentVideo.video_title}
                 </h1>
               </>
             ) : (
-              <p className="text-sm text-slate-500">Chưa có video được chọn.</p>
+              <p className="text-sm text-muted-foreground">Chưa có video được chọn.</p>
             )}
           </CardContent>
 
-          {/* Comments Section directly under the video info — Vùng Bình Luận Xanh Lam Dịu */}
+          {/* Comments Section directly under the video info */}
           {currentVideo && (
-            <div className="border-t-2 border-sky-200/80 bg-[#F2F8FF]/75 p-4 dark:border-sky-900/60 dark:bg-[#081622] sm:p-5">
-              <div className="mb-3 flex items-center gap-2 text-sm font-extrabold text-sky-900 dark:text-sky-200">
-                <MessageSquare className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <div className="border-t border-border/70 bg-muted/40 p-5 sm:p-6">
+              <div className="mb-3 flex items-center gap-2 font-display text-sm font-extrabold text-foreground">
+                <MessageSquare className="h-4 w-4 text-primary" />
                 Bình luận của lớp ({comments.length})
               </div>
               <form onSubmit={handleSendComment} className="mb-4 flex gap-2">
                 <Input
+                  className="rounded-full bg-card px-4"
                   placeholder="Viết bình luận hoặc nhận xét về bài giảng..."
                   value={commentInput}
                   onChange={(e) => setCommentInput(e.target.value)}
@@ -1376,7 +1381,7 @@ export function StudentPortal({
                 <Button
                   type="submit"
                   size="sm"
-                  className="shrink-0 bg-teal-600 text-white hover:bg-teal-700"
+                  className="nexus-glow-btn h-9 shrink-0 rounded-full bg-primary px-5 text-xs font-extrabold text-primary-foreground hover:brightness-110"
                   disabled={commentBusy || !commentInput.trim()}
                 >
                   <Send className="mr-1 h-3.5 w-3.5" /> Gửi

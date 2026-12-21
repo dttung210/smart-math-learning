@@ -1,5 +1,10 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v35.0 — Master Plan Giai Đoạn 3: Phòng Học Video Tập Trung & Thanh Điều Khiển Studio — 2026-12-21
+- **Nâng cấp Phòng Học Video (`StudentPortal.tsx`)**:
+  - Hiện đại hóa thanh điều khiển dưới Video 16:9 thành cụm nút pill tròn sắc nét (*Trước / Bài tiếp*, *Thích*, *Đánh dấu đã xem +10 XP • +5 💎*, *Rạp chiếu*, *Infographic*, *Ôn tập Chương*).
+  - Nâng cấp đường dẫn bài học dạng pill editorial (`Lớp › Chương › Bài`) + tiêu đề `font-display` cỡ lớn và khu bình luận lớp học thoáng sạch.
+
 ## v34.0 — Master Plan Giai Đoạn 2: Trang Chủ Editorial 4 Chỉ Số & Thẻ Trạng Thái Kính Nổi Zig-Zag — 2026-12-21
 - **Nâng cấp Trang Chủ (`HomeLanding.tsx`)**:
   - Mở rộng dải chỉ số Hero lên **4 thẻ kính nổi bật** (*6 Khối KNTT • 2.546+ Câu hỏi & Thẻ • 35 Kỳ Quan MathVerse 3D • 100% Miễn phí lớp học*).
