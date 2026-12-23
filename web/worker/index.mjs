@@ -4207,20 +4207,192 @@ app.post('/api/admin/game/chapter/status', async (c) => {
 // ============================================================================
 // v27.0: PHÒNG LÝ THUYẾT CHẨN ĐOÁN & ĐỀ XUẤT VIDEO HỌC LẠI (/api/theory-lab/*)
 // ============================================================================
-function extractTheoryKeywords(text) {
-  const stop = new Set([
-    'cua', 'cho', 'voi', 'trong', 'la', 'bang', 'nao', 'sau', 'day', 'mot', 'hai', 'cac', 'khi',
-    'thi', 'duoc', 'khong', 'phai', 'dung', 'sai', 'hay', 'chon', 'cau', 'hoi', 'cong', 'thuc',
-    'dinh', 'ly', 'tinh', 'chat', 'ket', 'qua', 'gia', 'tri', 'bieu', 'theo', 'neu', 'va', 'hoac',
-  ]);
+function normalizeMathVi(text) {
   return String(text || '')
+    .replace(/[đĐ]/g, 'd')
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function cleanUnitPrefix(text) {
+  return normalizeMathVi(text)
+    .replace(/^(?:bai\s*\d+\s*[:.\-]?|chuong\s*[ivx0-9]+\s*[:.\-]?|cb\d+\s+|b\d+\s+\d+\s+\d+\s+)/i, '')
+    .trim();
+}
+
+function extractTheoryKeywords(text) {
+  const rawLower = String(text || '').toLowerCase();
+  const bonus = [];
+  if (/\\sqrt\s*\[\s*3\s*\]|can bac ba/.test(rawLower)) bonus.push('can', 'bac', 'ba');
+  if (/\\sqrt/.test(rawLower)) bonus.push('can', 'bac', 'hai', 'can', 'thuc');
+  if (/\\delta/.test(rawLower)) bonus.push('delta', 'phuong', 'trinh', 'bac', 'hai');
+  if (/\\(?:sin|cos|tan|cot)\b/.test(rawLower)) bonus.push('ti', 'so', 'luong', 'giac', 'tam', 'giac', 'vuong');
+  if (/\\parallel/.test(rawLower)) bonus.push('song', 'song');
+  if (/\\perp/.test(rawLower)) bonus.push('vuong', 'goc');
+  if (/\\(?:widehat|angle)/.test(rawLower)) bonus.push('goc', 'tam', 'giac');
+  if (/\\pi\b/.test(rawLower)) bonus.push('duong', 'tron', 'hinh', 'tru', 'non', 'cau');
+  if (/viete|vi-?et|x_1\s*\+\s*x_2|x_1\s*\.?\s*x_2/.test(rawLower)) bonus.push('viete', 'phuong', 'trinh', 'bac', 'hai');
+  if (/ucln/.test(rawLower)) bonus.push('uoc', 'chung', 'lon', 'nhat');
+  if (/bcnn/.test(rawLower)) bonus.push('boi', 'chung', 'nho', 'nhat');
+  if (/y\s*=\s*ax\s*\+\s*b/.test(rawLower)) bonus.push('ham', 'so', 'bac', 'nhat', 'duong', 'thang');
+  if (/y\s*=\s*ax\^2/.test(rawLower)) bonus.push('parabol', 'ham', 'so');
+  if (/\(a\s*[+-]\s*b\)\^2|\(x\s*[+-]\s*\d+\)\^2|a\^2\s*-\s*b\^2/.test(rawLower)) {
+    bonus.push('hang', 'dang', 'thuc');
+  }
+  if (/\^[0mn]/.test(rawLower)) bonus.push('luy', 'thua', 'so', 'mu');
+
+  const stop = new Set([
+    'cua', 'cho', 'voi', 'trong', 'la', 'bang', 'nao', 'sau', 'day', 'mot', 'cac', 'khi',
+    'thi', 'duoc', 'khong', 'phai', 'dung', 'sai', 'hay', 'chon', 'cau', 'hoi', 'theo', 'neu',
+    'va', 'hoac', 'bai', 'ma', 'nhu', 'de', 'tu', 'den', 'co', 'khac', 'luon', 'moi', 'chi',
+    'tinh', 'chat', 'ket', 'qua', 'gia', 'tri', 'bieu', 'cong', 'thuc', 'dinh', 'ly', 'ket',
+  ]);
+  const baseWords = normalizeMathVi(text)
     .replace(/\\[a-z]+/g, ' ')
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 2 && !stop.has(w));
+    .filter((w) => w.length >= 2 && !/^\d+$/.test(w) && !stop.has(w));
+  return [...baseWords, ...bonus];
+}
+
+function buildMathConceptProfile(text, rawTitleForPhrase = '') {
+  const words = extractTheoryKeywords(text);
+  const unigrams = new Set(words);
+  const bigrams = new Set();
+  for (let i = 0; i < words.length - 1; i++) {
+    bigrams.add(`${words[i]} ${words[i + 1]}`);
+  }
+  const cleanPhrase = rawTitleForPhrase
+    ? cleanUnitPrefix(rawTitleForPhrase)
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    : '';
+  const normalizedFull = normalizeMathVi(text)
+    .replace(/\\[a-z]+/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return { unigrams, bigrams, cleanPhrase, normalizedFull };
+}
+
+async function getChapterDiagnosticUnits(db, chapterId) {
+  const [lessonsRes, topicsRes, videosRes] = await Promise.all([
+    db
+      .prepare("SELECT id, title, sort_order FROM lessons WHERE chapter_id = ? AND status = 'published' ORDER BY sort_order ASC, title ASC")
+      .bind(chapterId)
+      .all(),
+    db
+      .prepare(
+        `SELECT t.id, t.lesson_id, t.title, t.sort_order
+         FROM topics t
+         JOIN lessons l ON l.id = t.lesson_id AND l.status = 'published'
+         WHERE l.chapter_id = ? AND t.status = 'published'
+         ORDER BY l.sort_order ASC, t.sort_order ASC, t.title ASC`
+      )
+      .bind(chapterId)
+      .all(),
+    db
+      .prepare(
+        `SELECT v.id AS video_id, v.title AS video_title, v.topic_id, t.title AS topic_title,
+                l.id AS lesson_id, l.title AS lesson_title,
+                l.sort_order AS l_ord, t.sort_order AS t_ord, v.sort_order AS v_ord
+         FROM videos v
+         JOIN topics t ON t.id = v.topic_id AND t.status = 'published'
+         JOIN lessons l ON l.id = t.lesson_id AND l.status = 'published'
+         WHERE l.chapter_id = ? AND v.status = 'published'
+         ORDER BY l.sort_order ASC, t.sort_order ASC, v.sort_order ASC`
+      )
+      .bind(chapterId)
+      .all(),
+  ]);
+
+  const lessons = lessonsRes.results || [];
+  const topics = topicsRes.results || [];
+  const videos = videosRes.results || [];
+  const useTopicUnits = lessons.length <= 1 && topics.length > 1;
+  const videoToUnitId = new Map();
+  const units = [];
+
+  if (useTopicUnits) {
+    for (let i = 0; i < topics.length; i++) {
+      const tp = topics[i];
+      const unitVids = videos.filter((v) => v.topic_id === tp.id);
+      for (const v of unitVids) videoToUnitId.set(v.video_id, tp.id);
+      const searchCorpus = `${cleanUnitPrefix(tp.title)} ${unitVids.map((v) => cleanUnitPrefix(v.video_title)).join(' ')}`;
+      units.push({
+        unit_id: tp.id,
+        unit_title: tp.title,
+        sort_order: i,
+        videos: unitVids,
+        profile: buildMathConceptProfile(searchCorpus, tp.title),
+      });
+    }
+  } else {
+    for (let i = 0; i < lessons.length; i++) {
+      const ls = lessons[i];
+      const lsTopics = topics.filter((t) => t.lesson_id === ls.id);
+      const lsVids = videos.filter((v) => v.lesson_id === ls.id);
+      for (const v of lsVids) videoToUnitId.set(v.video_id, ls.id);
+      const searchCorpus = [
+        cleanUnitPrefix(ls.title),
+        ...lsTopics.map((t) => cleanUnitPrefix(t.title)),
+        ...lsVids.map((v) => cleanUnitPrefix(v.video_title)),
+      ].join(' ');
+      units.push({
+        unit_id: ls.id,
+        unit_title: ls.title,
+        sort_order: i,
+        videos: lsVids,
+        profile: buildMathConceptProfile(searchCorpus, ls.title),
+      });
+    }
+  }
+
+  return { useTopicUnits, units, videos, videoToUnitId };
+}
+
+function matchBestUnitForQuestion(questionText, unitContext) {
+  const units = unitContext?.units || [];
+  if (units.length === 0) {
+    return { unit_id: '__general__', unit_title: 'Kiến thức tổng hợp Chương', score: 0 };
+  }
+  if (units.length === 1) {
+    return { unit_id: units[0].unit_id, unit_title: units[0].unit_title, score: 10 };
+  }
+
+  const qProfile = buildMathConceptProfile(questionText);
+  let best = null;
+  let bestScore = 0;
+
+  for (const unit of units) {
+    let score = 0;
+    if (unit.profile.cleanPhrase.length >= 5 && qProfile.normalizedFull.includes(unit.profile.cleanPhrase)) {
+      score += 8;
+    }
+    for (const bg of qProfile.bigrams) {
+      if (unit.profile.bigrams.has(bg)) score += 5;
+    }
+    for (const ug of qProfile.unigrams) {
+      if (unit.profile.unigrams.has(ug)) score += 2;
+    }
+    if (
+      score > bestScore ||
+      (score === bestScore &&
+        score > 0 &&
+        best &&
+        unit.videos.length > best.videos.length)
+    ) {
+      bestScore = score;
+      best = unit;
+    }
+  }
+
+  if (!best || bestScore < 2) {
+    return { unit_id: '__general__', unit_title: 'Kiến thức tổng hợp Chương', score: 0 };
+  }
+  return { unit_id: best.unit_id, unit_title: best.unit_title, score: bestScore };
 }
 
 async function getTheoryLabActor(c) {
@@ -4346,35 +4518,39 @@ app.get('/api/theory-lab/quiz', async (c) => {
     return jsonRes(c, { ok: false, error: 'Em chưa được phân quyền học Chương này.' }, 403);
   }
 
-  const tqRows = await db
-    .prepare(
-      `SELECT id, stem, opt_a, opt_b, opt_c, opt_d, correct_opt, explanation, question_type, difficulty
-       FROM game_questions
-       WHERE chapter_id = ? AND status = 'published'
-       ORDER BY CASE WHEN question_type = 'theory' THEN 0 WHEN difficulty = 'easy' THEN 1 ELSE 2 END ASC, RANDOM()
-       LIMIT 35`
-    )
-    .bind(chapterId)
-    .all();
-
-  const fcRows = await db
-    .prepare('SELECT id, card_a, card_b FROM chapter_flashcards WHERE chapter_id = ? ORDER BY sort_order ASC')
-    .bind(chapterId)
-    .all();
+  const [tqRows, fcRows, unitContext] = await Promise.all([
+    db
+      .prepare(
+        `SELECT id, stem, opt_a, opt_b, opt_c, opt_d, correct_opt, explanation, question_type, difficulty
+         FROM game_questions
+         WHERE chapter_id = ? AND status = 'published'
+         ORDER BY CASE WHEN question_type = 'theory' THEN 0 WHEN difficulty = 'easy' THEN 1 ELSE 2 END ASC, RANDOM()
+         LIMIT 45`
+      )
+      .bind(chapterId)
+      .all(),
+    db
+      .prepare('SELECT id, card_a, card_b FROM chapter_flashcards WHERE chapter_id = ? ORDER BY sort_order ASC')
+      .bind(chapterId)
+      .all(),
+    getChapterDiagnosticUnits(db, chapterId),
+  ]);
   const allFcs = fcRows.results || [];
 
-  const questions = [];
+  const candidates = [];
   const usedPrompts = new Set();
 
   // 1. Prioritize pure theory questions from game_questions
   for (const q of (tqRows.results || []).filter((r) => r.question_type === 'theory')) {
-    if (questions.length >= targetCount) break;
+    if (candidates.length >= Math.max(targetCount * 2, 45)) break;
     const key = String(q.stem || '').trim().toLowerCase();
     if (!key || usedPrompts.has(key)) continue;
     usedPrompts.add(key);
     const optMap = { A: q.opt_a, B: q.opt_b, C: q.opt_c, D: q.opt_d };
     const corrKey = String(q.correct_opt || 'A').toUpperCase();
-    questions.push({
+    const expl = q.explanation || `Đáp án đúng là ${optMap[corrKey] || ''}.`;
+    const matchedUnit = matchBestUnitForQuestion(`${q.stem} ${optMap[corrKey] || ''} ${expl}`, unitContext);
+    candidates.push({
       id: q.id,
       prompt: q.stem,
       options: [
@@ -4384,19 +4560,23 @@ app.get('/api/theory-lab/quiz', async (c) => {
         { key: 'D', text: q.opt_d },
       ],
       correctKey: corrKey,
-      explanation: q.explanation || `Đáp án đúng là ${optMap[corrKey] || ''}.`,
+      explanation: expl,
       cardFront: q.stem,
       cardBack: optMap[corrKey] || '',
+      unitId: matchedUnit.unit_id,
+      unitTitle: matchedUnit.unit_title,
+      _priority: 0,
     });
   }
 
   // 2. Fill with chapter flashcards (MCQ & True/False)
   const shuffledFcs = [...allFcs].sort(() => Math.random() - 0.5);
   for (const fc of shuffledFcs) {
-    if (questions.length >= targetCount) break;
+    if (candidates.length >= Math.max(targetCount * 2, 45)) break;
     const pKey = String(fc.card_a || '').trim().toLowerCase();
     if (!pKey || usedPrompts.has(pKey)) continue;
     usedPrompts.add(pKey);
+    const matchedUnit = matchBestUnitForQuestion(`${fc.card_a} ${fc.card_b}`, unitContext);
 
     if (allFcs.length >= 4) {
       const distractors = allFcs
@@ -4411,7 +4591,7 @@ app.get('/api/theory-lab/quiz', async (c) => {
         ].sort(() => Math.random() - 0.5);
         const letters = ['A', 'B', 'C', 'D'];
         const correctIdx = pool.findIndex((x) => x.ok);
-        questions.push({
+        candidates.push({
           id: `TL_FC_${fc.id}`,
           prompt: `Chọn nội dung lý thuyết / công thức đúng tương ứng với: ${fc.card_a}`,
           options: pool.map((p, i) => ({ key: letters[i], text: p.text })),
@@ -4419,6 +4599,9 @@ app.get('/api/theory-lab/quiz', async (c) => {
           explanation: `${fc.card_a} $\\Longleftrightarrow$ ${fc.card_b}`,
           cardFront: fc.card_a,
           cardBack: fc.card_b,
+          unitId: matchedUnit.unit_id,
+          unitTitle: matchedUnit.unit_title,
+          _priority: 1,
         });
         continue;
       }
@@ -4427,7 +4610,7 @@ app.get('/api/theory-lab/quiz', async (c) => {
     const isTrue = Math.random() >= 0.45 || allFcs.length < 2;
     const wrongCard = allFcs.find((x) => x.id !== fc.id);
     const shownB = isTrue ? fc.card_b : wrongCard ? wrongCard.card_b : fc.card_b;
-    questions.push({
+    candidates.push({
       id: `TL_TF_${fc.id}`,
       prompt: `Phát biểu sau ĐÚNG hay SAI? "${fc.card_a}" tương ứng với "${shownB}"`,
       options: [
@@ -4438,18 +4621,23 @@ app.get('/api/theory-lab/quiz', async (c) => {
       explanation: `Lý thuyết đúng: ${fc.card_a} $\\Longleftrightarrow$ ${fc.card_b}`,
       cardFront: fc.card_a,
       cardBack: fc.card_b,
+      unitId: matchedUnit.unit_id,
+      unitTitle: matchedUnit.unit_title,
+      _priority: 1,
     });
   }
 
-  // 3. Top up to targetCount (20/25/30) with easy concept-recognition questions from the same chapter
+  // 3. Top up with easy/concept questions from the same chapter
   for (const q of (tqRows.results || []).filter((r) => r.question_type !== 'theory')) {
-    if (questions.length >= targetCount) break;
+    if (candidates.length >= Math.max(targetCount * 2, 45)) break;
     const key = String(q.stem || '').trim().toLowerCase();
     if (!key || usedPrompts.has(key)) continue;
     usedPrompts.add(key);
     const optMap = { A: q.opt_a, B: q.opt_b, C: q.opt_c, D: q.opt_d };
     const corrKey = String(q.correct_opt || 'A').toUpperCase();
-    questions.push({
+    const expl = q.explanation || `Đáp án đúng là ${optMap[corrKey] || ''}.`;
+    const matchedUnit = matchBestUnitForQuestion(`${q.stem} ${optMap[corrKey] || ''} ${expl}`, unitContext);
+    candidates.push({
       id: q.id,
       prompt: q.stem,
       options: [
@@ -4459,10 +4647,36 @@ app.get('/api/theory-lab/quiz', async (c) => {
         { key: 'D', text: q.opt_d },
       ],
       correctKey: corrKey,
-      explanation: q.explanation || `Đáp án đúng là ${optMap[corrKey] || ''}.`,
+      explanation: expl,
       cardFront: q.stem,
       cardBack: optMap[corrKey] || '',
+      unitId: matchedUnit.unit_id,
+      unitTitle: matchedUnit.unit_title,
+      _priority: 2,
     });
+  }
+
+  // Distribute questions evenly across all units in the chapter using round-robin
+  const buckets = new Map();
+  for (const cItem of candidates) {
+    if (!buckets.has(cItem.unitId)) buckets.set(cItem.unitId, []);
+    buckets.get(cItem.unitId).push(cItem);
+  }
+  const bucketQueues = Array.from(buckets.values());
+  const questions = [];
+  let roundIdx = 0;
+  while (questions.length < targetCount) {
+    let addedInRound = false;
+    for (const qList of bucketQueues) {
+      if (questions.length >= targetCount) break;
+      if (roundIdx < qList.length) {
+        const { _priority, ...cleanQ } = qList[roundIdx];
+        questions.push(cleanQ);
+        addedInRound = true;
+      }
+    }
+    if (!addedInRound) break;
+    roundIdx++;
   }
 
   return jsonRes(c, {
@@ -4483,14 +4697,46 @@ app.post('/api/theory-lab/submit', async (c) => {
   }
 
   const db = c.env.DB;
+  const unitContext = await getChapterDiagnosticUnits(db, chapterId);
+  const unitById = new Map(unitContext.units.map((u) => [u.unit_id, u]));
+  const unitStatsMap = new Map();
+
   let score = 0;
   const wrongItems = [];
   for (const a of answers) {
     const chosen = String(a.chosenKey || '').toUpperCase();
     const correct = String(a.correctKey || '').toUpperCase();
-    if (chosen && chosen === correct) {
+    const isRight = Boolean(chosen && chosen === correct);
+
+    const requestedUnitId = String(a.unitId || '').trim();
+    const validUnit = requestedUnitId ? unitById.get(requestedUnitId) : null;
+    const resolved = validUnit
+      ? { unit_id: validUnit.unit_id, unit_title: validUnit.unit_title }
+      : matchBestUnitForQuestion(
+          `${a.prompt || ''} ${a.cardFront || ''} ${a.cardBack || ''} ${a.explanation || ''}`,
+          unitContext
+        );
+
+    if (!unitStatsMap.has(resolved.unit_id)) {
+      const unitMeta = unitById.get(resolved.unit_id);
+      unitStatsMap.set(resolved.unit_id, {
+        unit_id: resolved.unit_id,
+        unit_title: resolved.unit_title,
+        sort_order: unitMeta ? unitMeta.sort_order : 9999,
+        correct: 0,
+        total: 0,
+        wrong: 0,
+        unitVideos: unitMeta ? unitMeta.videos : [],
+      });
+    }
+    const uStat = unitStatsMap.get(resolved.unit_id);
+    uStat.total++;
+
+    if (isRight) {
       score++;
+      uStat.correct++;
     } else {
+      uStat.wrong++;
       wrongItems.push({
         id: String(a.id || ''),
         prompt: String(a.prompt || ''),
@@ -4499,6 +4745,8 @@ app.post('/api/theory-lab/submit', async (c) => {
         explanation: String(a.explanation || ''),
         cardFront: String(a.cardFront || a.prompt || ''),
         cardBack: String(a.cardBack || a.explanation || ''),
+        unitId: resolved.unit_id,
+        unitTitle: resolved.unit_title,
       });
     }
   }
@@ -4506,7 +4754,24 @@ app.post('/api/theory-lab/submit', async (c) => {
   const pct = Math.round((score / total) * 100);
   const passed = pct >= 80 ? 1 : 0;
 
+  let prevPct = null;
+  let deltaPct = 0;
+  let improvementXp = 0;
+
   if (actor.role === 'student') {
+    const prevRow = await db
+      .prepare('SELECT pct FROM theory_lab_results WHERE user_id = ? AND chapter_id = ? LIMIT 1')
+      .bind(actor.userId, chapterId)
+      .first()
+      .catch(() => null);
+    if (prevRow && prevRow.pct !== undefined && prevRow.pct !== null) {
+      prevPct = Number(prevRow.pct);
+      deltaPct = pct - prevPct;
+      if (deltaPct > 0) {
+        improvementXp = 15;
+      }
+    }
+
     await db
       .prepare(
         `INSERT INTO theory_lab_results (id, user_id, chapter_id, score, total, pct, passed, wrong_count, updated_at)
@@ -4521,6 +4786,16 @@ app.post('/api/theory-lab/submit', async (c) => {
       )
       .bind(makeId('TLRES'), actor.userId, chapterId, score, total, pct, passed, wrongItems.length)
       .run();
+
+    if (improvementXp > 0) {
+      await db.batch([
+        db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(actor.userId),
+        db
+          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .bind(improvementXp, actor.userId),
+      ]);
+    }
+
     try {
       const chRow = await db.prepare('SELECT title FROM chapters WHERE id = ? LIMIT 1').bind(chapterId).first();
       await recordStudentActivity(
@@ -4536,20 +4811,6 @@ app.post('/api/theory-lab/submit', async (c) => {
     }
   }
 
-  // Recommend related published videos from the same chapter
-  const vidsRes = await db
-    .prepare(
-      `SELECT v.id AS video_id, v.title AS video_title, t.title AS topic_title, l.title AS lesson_title,
-              l.sort_order AS l_ord, t.sort_order AS t_ord, v.sort_order AS v_ord
-       FROM videos v
-       JOIN topics t ON t.id = v.topic_id AND t.status = 'published'
-       JOIN lessons l ON l.id = t.lesson_id AND l.status = 'published'
-       WHERE l.chapter_id = ? AND v.status = 'published'
-       ORDER BY l.sort_order ASC, t.sort_order ASC, v.sort_order ASC`
-    )
-    .bind(chapterId)
-    .all();
-
   const watchedSet = new Set();
   if (actor.role === 'student') {
     const wRes = await db
@@ -4559,6 +4820,39 @@ app.post('/api/theory-lab/submit', async (c) => {
     for (const w of wRes.results || []) watchedSet.add(w.video_id);
   }
 
+  // Per-lesson/topic mastery breakdown (sorted weakest first)
+  const lessonBreakdown = Array.from(unitStatsMap.values())
+    .map((u) => {
+      const uPct = u.total > 0 ? Math.round((u.correct / u.total) * 100) : 0;
+      const status = uPct < 50 ? 'weak' : uPct < 80 ? 'review' : 'mastered';
+      return {
+        unit_id: u.unit_id,
+        unit_title: u.unit_title,
+        sort_order: u.sort_order,
+        correct: u.correct,
+        total: u.total,
+        wrong: u.wrong,
+        pct: uPct,
+        status,
+        videos: (u.unitVideos || []).slice(0, 3).map((v) => ({
+          video_id: v.video_id,
+          video_title: v.video_title,
+          lesson_title: v.lesson_title,
+          topic_title: v.topic_title,
+          watched: watchedSet.has(v.video_id),
+        })),
+      };
+    })
+    .sort((a, b) => {
+      if (a.pct !== b.pct) return a.pct - b.pct;
+      if (a.wrong !== b.wrong) return b.wrong - a.wrong;
+      const aGen = a.unit_id === '__general__' ? 1 : 0;
+      const bGen = b.unit_id === '__general__' ? 1 : 0;
+      if (aGen !== bGen) return aGen - bGen;
+      return a.sort_order - b.sort_order;
+    });
+
+  const breakdownMap = new Map(lessonBreakdown.map((b) => [b.unit_id, b]));
   const wrongKeywords = new Set();
   for (const wi of wrongItems) {
     for (const kw of extractTheoryKeywords(`${wi.prompt} ${wi.cardFront} ${wi.cardBack}`)) {
@@ -4566,25 +4860,37 @@ app.post('/api/theory-lab/submit', async (c) => {
     }
   }
 
-  const scoredVideos = (vidsRes.results || []).map((v) => {
+  const scoredVideos = (unitContext.videos || []).map((v) => {
+    const vUnitId = unitContext.videoToUnitId.get(v.video_id) || v.lesson_id;
+    const unitStat = breakdownMap.get(vUnitId) || null;
     const vTokens = new Set(extractTheoryKeywords(`${v.lesson_title} ${v.topic_title} ${v.video_title}`));
     let overlap = 0;
     for (const kw of wrongKeywords) {
       if (vTokens.has(kw)) overlap++;
     }
     const watched = watchedSet.has(v.video_id);
-    const rankScore = overlap * 10 + (watched ? 0 : 4);
+    const unitWrong = unitStat ? unitStat.wrong : 0;
+    const unitPct = unitStat ? unitStat.pct : null;
+    const rankScore =
+      (unitWrong > 0 ? 50 + unitWrong * 100 + (100 - (unitPct ?? 100)) : 0) +
+      overlap * 10 +
+      (watched ? 0 : 6);
     const reason =
-      overlap > 0
-        ? 'Khớp trực tiếp kiến thức lý thuyết em vừa làm sai'
-        : !watched
-          ? 'Video trọng tâm trong chương em chưa xem'
-          : 'Video củng cố lý thuyết của chương';
+      unitWrong > 0 && unitStat
+        ? `Em sai ${unitStat.wrong}/${unitStat.total} câu (đạt ${unitStat.pct}%) ở "${unitStat.unit_title}" — nên xem lại ngay`
+        : overlap > 0
+          ? 'Khớp trực tiếp kiến thức lý thuyết em vừa làm sai'
+          : !watched
+            ? 'Video trọng tâm trong chương em chưa xem'
+            : 'Video củng cố lý thuyết của chương';
     return {
       video_id: v.video_id,
       video_title: v.video_title,
       lesson_title: v.lesson_title,
       topic_title: v.topic_title,
+      unit_title: unitStat?.unit_title || (unitContext.useTopicUnits ? v.topic_title : v.lesson_title),
+      lesson_pct: unitPct,
+      wrong_in_lesson: unitWrong,
       watched,
       rankScore,
       reason,
@@ -4599,7 +4905,11 @@ app.post('/api/theory-lab/submit', async (c) => {
     score,
     total,
     pct,
+    prevPct,
+    deltaPct,
+    improvementXp,
     passed: Boolean(passed),
+    lessonBreakdown,
     wrongItems,
     recommendedVideos,
   });

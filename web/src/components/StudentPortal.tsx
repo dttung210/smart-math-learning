@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { VisionProgressRing } from '@/components/ui/nexus-primitives';
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpDown,
   BookOpen,
+  Brain,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -140,9 +142,15 @@ function GradeGeometrySvg({ grade }: { grade: string }) {
 export function StudentPortal({
   initialVideoId = null,
   onConsumedInitialVideo,
+  remediationContext = null,
+  onDismissRemediation,
+  onBackToTheoryLab,
 }: {
   initialVideoId?: string | null;
   onConsumedInitialVideo?: () => void;
+  remediationContext?: { lessonTitle: string; chapterTitle: string } | null;
+  onDismissRemediation?: () => void;
+  onBackToTheoryLab?: () => void;
 } = {}) {
   const [checking, setChecking] = useState(true);
   const [student, setStudent] = useState<StudentInfo | null>(null);
@@ -1161,6 +1169,46 @@ export function StudentPortal({
           </motion.div>
         );
       })()}
+
+      {studentView === 'classroom' && remediationContext && (
+        <div className="nexus-glass zone-cyan flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-600 text-white shadow-xs">
+              <Brain className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 text-xs">
+              <div className="font-extrabold text-foreground">
+                Đang ôn lại lỗ hổng: {remediationContext.lessonTitle}
+              </div>
+              <div className="truncate text-[11px] font-medium text-muted-foreground">
+                {remediationContext.chapterTitle} • Xem xong nhớ quay lại Phòng Lý thuyết kiểm tra lại (+15 XP nếu tăng điểm)!
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {onBackToTheoryLab && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 rounded-full border-primary/40 bg-card px-3.5 text-xs font-extrabold text-primary hover:bg-primary/10"
+                onClick={onBackToTheoryLab}
+              >
+                <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Quay lại Phòng Lý thuyết kiểm tra lại
+              </Button>
+            )}
+            {onDismissRemediation && (
+              <button
+                type="button"
+                onClick={onDismissRemediation}
+                aria-label="Đóng thanh nhắc ôn tập"
+                className="rounded-full p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {studentView === 'classroom' && (
       <motion.div

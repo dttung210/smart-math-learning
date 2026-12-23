@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v40.0 — Plan Nhỏ A: Phòng Lý Thuyết Chẩn Đoán Chính Xác Tới Từng Bài Học / Chuyên Đề & Video Học Lại (+15 XP Tiến Bộ) — 2026-12-23
+- **Thuật toán chẩn đoán theo từng Bài/Chuyên đề (`worker/index.mjs`)**:
+  - Tự động ánh xạ câu hỏi về đúng **Bài học** (SGK KNTT) hoặc **Chuyên đề** (Ôn thi vào 10 chỉ có 1 lesson) nhờ chuẩn hóa tiếng Việt (`đ → d`), giải mã công thức LaTeX (`\sqrt`, `\Delta`, Viète, lượng giác, lũy thừa, ƯCLN/BCNN, Parabol...) và bigram/unigram khớp tiêu đề Bài & Video.
+  - Phân bổ đều câu hỏi phủ khắp các Bài/Chuyên đề khi thi 20–30 câu; tính `%` thành thạo riêng từng Bài theo 3 ngưỡng (**Đỏ `< 50%`** • **Vàng `50–79%`** • **Xanh `≥ 80%`**) và xếp từ yếu nhất lên đầu.
+  - Lưu so sánh tiến bộ (`prevPct` → `pct`) và tự động cộng **`+15 XP`** khi học sinh tăng điểm ở lần kiểm tra tiếp theo.
+- **Phiếu Chẩn Đoán & Thanh Nhắc Ôn Lại Video (`TheoryLabView.tsx`, `App.tsx`, `StudentPortal.tsx`)**:
+  - Hiển thị **Bản Đồ Lỗ Hổng Từng Bài Học / Chuyên Đề** với nút **`Xem lại đúng Video Bài này`** cho từng bài cần ôn.
+  - Khi bấm xem Video từ Phiếu Chẩn Đoán, tự động mở đúng Video đó trong `StudentPortal` kèm thanh nhắc ôn tập (`← Quay lại Phòng Lý thuyết kiểm tra lại`).
+
 ## v39.0 — Plan Nhỏ B: Quản Lý Lịch Sử Xem Video (2 Cột Đã/Chưa Xem) & Nhật Ký Truy Cập 10 Ngày Từng Học Sinh — 2026-12-23
 - **D1 & Worker (`0032_student_access_logs.sql`, `worker/index.mjs`)**:
   - Tạo bảng `student_access_logs` tự động dọn sau **10 ngày** (cả qua cron lẫn opportunistic cleanup), tự ghi nhận đăng nhập, mở/hoàn thành video và nộp bài Lý thuyết kèm tên thiết bị rút gọn (*iPhone • Safari*, *Android • Chrome*, *Windows • Edge*...).

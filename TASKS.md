@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-23
 
+- [x] **v40.0 (Plan Nhỏ A — Phòng Lý Thuyết Chẩn Đoán Chính Xác Tới Từng Bài Học/Chuyên Đề & Video Học Lại)**:
+  - Nâng cấp `GET /api/theory-lab/quiz` & `POST /api/theory-lab/submit` trong `worker/index.mjs` với bộ giải mã LaTeX + bigram tiếng Việt ánh xạ tự động theo Bài học/Chuyên đề, chia đều câu hỏi, chấm `%` 3 mức màu, so sánh tiến bộ & thưởng `+15 XP`.
+  - Bổ sung **Bản Đồ Lỗ Hổng Từng Bài Học / Chuyên Đề** trong `TheoryLabView.tsx` và **thanh nhắc ôn tập quay lại kiểm tra** trong `App.tsx` + `StudentPortal.tsx`.
+  - Kiểm thử `npm run check` (5/5 unit test + `tsc --noEmit` + `vite build`) & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`).
+
 - [x] **v39.0 (Plan Nhỏ B — Quản Lý Lịch Sử Xem Video & Nhật Ký Truy Cập 10 Ngày)**:
   - Áp dụng `0032_student_access_logs.sql` lên D1 `--local` & `--remote`; bổ sung tự ghi log 10 ngày + 2 API `/api/admin/analytics/video-watchers` & `/api/admin/students/:userId/activity` vào `worker/index.mjs`.
   - Tạo `AdminStudentTracking.tsx` & tích hợp vào `AdminDashboard.tsx` (kiểm tra 2 cột Đã/Chưa xem theo Video + cửa sổ Lịch sử truy cập 10 ngày từng học sinh + thời gian truy cập tự nhiên).

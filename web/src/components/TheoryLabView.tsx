@@ -50,6 +50,8 @@ interface TheoryQuizQuestion {
   explanation: string;
   cardFront: string;
   cardBack: string;
+  unitId?: string;
+  unitTitle?: string;
 }
 
 interface RecommendedVideo {
@@ -57,8 +59,28 @@ interface RecommendedVideo {
   video_title: string;
   lesson_title: string;
   topic_title: string;
+  unit_title?: string;
+  lesson_pct?: number | null;
+  wrong_in_lesson?: number;
   watched: boolean;
   reason: string;
+}
+
+interface LessonBreakdownItem {
+  unit_id: string;
+  unit_title: string;
+  correct: number;
+  total: number;
+  wrong: number;
+  pct: number;
+  status: 'weak' | 'review' | 'mastered';
+  videos: Array<{
+    video_id: string;
+    video_title: string;
+    lesson_title: string;
+    topic_title: string;
+    watched: boolean;
+  }>;
 }
 
 interface WrongTheoryItem {
@@ -69,22 +91,52 @@ interface WrongTheoryItem {
   explanation: string;
   cardFront: string;
   cardBack: string;
+  unitId?: string;
+  unitTitle?: string;
 }
 
 interface SubmitResult {
   score: number;
   total: number;
   pct: number;
+  prevPct?: number | null;
+  deltaPct?: number;
+  improvementXp?: number;
   passed: boolean;
+  lessonBreakdown?: LessonBreakdownItem[];
   wrongItems: WrongTheoryItem[];
   recommendedVideos: RecommendedVideo[];
 }
+
+const LESSON_STATUS_META: Record<
+  LessonBreakdownItem['status'],
+  { label: string; badgeClass: string; barClass: string; cardClass: string }
+> = {
+  weak: {
+    label: 'Hổng nặng — Cần xem lại Video',
+    badgeClass: 'bg-rose-600 text-white',
+    barClass: 'bg-rose-500',
+    cardClass: 'border-rose-400/50 bg-rose-500/5',
+  },
+  review: {
+    label: 'Cần củng cố thêm',
+    badgeClass: 'bg-amber-500 text-slate-950',
+    barClass: 'bg-amber-500',
+    cardClass: 'border-amber-400/50 bg-amber-500/5',
+  },
+  mastered: {
+    label: 'Đã vững kiến thức',
+    badgeClass: 'bg-emerald-600 text-white',
+    barClass: 'bg-emerald-500',
+    cardClass: 'border-emerald-400/45 bg-emerald-500/5',
+  },
+};
 
 export function TheoryLabView({
   onWatchVideo,
   onGoStudent,
 }: {
-  onWatchVideo: (videoId: string) => void;
+  onWatchVideo: (videoId: string, context?: { lessonTitle: string; chapterTitle: string }) => void;
   onGoStudent: () => void;
 }) {
   const [loading, setLoading] = useState(true);
@@ -187,6 +239,8 @@ export function TheoryLabView({
           prompt: q.prompt,
           cardFront: q.cardFront,
           cardBack: q.cardBack,
+          unitId: q.unitId || '',
+          unitTitle: q.unitTitle || '',
           chosenKey: answers[q.id] || '',
           correctKey: q.correctKey,
           explanation: q.explanation,
@@ -266,14 +320,97 @@ export function TheoryLabView({
               <h2 className="text-xl font-extrabold text-foreground sm:text-2xl">
                 Chẩn đoán: {activeChapter.title}
               </h2>
+              {result.prevPct !== null && result.prevPct !== undefined && (
+                <div
+                  className={cn(
+                    'inline-flex flex-wrap items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold',
+                    (result.deltaPct || 0) > 0
+                      ? 'bg-emerald-500/15 text-emerald-800 ring-1 ring-emerald-500/35 dark:text-emerald-200'
+                      : result.deltaPct === 0
+                        ? 'bg-muted text-foreground ring-1 ring-border'
+                        : 'bg-amber-500/15 text-amber-800 ring-1 ring-amber-500/35 dark:text-amber-200'
+                  )}
+                >
+                  {(result.deltaPct || 0) > 0
+                    ? `Tiến bộ +${result.deltaPct}% so với lần trước (${result.prevPct}% → ${result.pct}%)${result.improvementXp ? ` • +${result.improvementXp} XP thưởng` : ''}`
+                    : result.deltaPct === 0
+                      ? `Giữ vững mức ${result.pct}% so với lần trước`
+                      : `Lần trước: ${result.prevPct}% → Lần này: ${result.pct}% (${result.deltaPct}%)`}
+                </div>
+              )}
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {result.passed
-                  ? 'Tuyệt vời! Em đã nắm chắc phần lớn định lí và công thức cốt lõi của chương. Em có thể xem nhanh video củng cố bên dưới hoặc chuyển sang Chinh phục Kho Game 4 Ải!'
-                  : 'Hệ thống đã lọc ra chính xác những ý lý thuyết em vừa nhầm và tự động đề xuất các Video bài giảng liên quan nhất bên dưới để em xem lại ngay.'}
+                  ? 'Tuyệt vời! Em đã nắm chắc phần lớn định lí và công thức cốt lõi của chương. Em có thể xem nhanh bản đồ từng bài và video củng cố bên dưới hoặc chuyển sang Chinh phục Kho Game 4 Ải!'
+                  : 'Hệ thống đã phân tích chính xác tỉ lệ đúng theo từng Bài học / Chuyên đề bên dưới (xếp từ Bài hổng nhất lên đầu) để em bấm xem lại đúng Video đang thiếu!'}
               </p>
             </div>
           </div>
         </MagicGlassCard>
+
+        {/* BẢN ĐỒ THÀNH THẠO THEO TỪNG BÀI HỌC (ĐỎ / VÀNG / XANH) */}
+        {result.lessonBreakdown && result.lessonBreakdown.length > 0 && (
+          <MagicGlassCard tone="indigo" className="p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+              <div>
+                <h3 className="text-base font-extrabold text-foreground sm:text-lg">
+                  Bản Đồ Lỗ Hổng Từng Bài Học / Chuyên Đề
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Xếp từ phần kiến thức yếu nhất lên đầu — Đỏ (&lt; 50%) • Vàng (50–79%) • Xanh (≥ 80%)
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              {result.lessonBreakdown.map((item) => {
+                const meta = LESSON_STATUS_META[item.status];
+                const primaryVideo = item.videos[0] || null;
+                return (
+                  <div
+                    key={item.unit_id}
+                    className={cn(
+                      'flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center',
+                      meta.cardClass
+                    )}
+                  >
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={cn('rounded-full px-2.5 py-0.5 text-[10px] font-extrabold', meta.badgeClass)}>
+                          {meta.label}
+                        </span>
+                        <span className="text-xs font-extrabold tabular-nums text-foreground">
+                          {item.correct}/{item.total} câu đúng ({item.pct}%)
+                        </span>
+                      </div>
+                      <h4 className="font-display text-sm font-extrabold text-foreground">{item.unit_title}</h4>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-foreground/10">
+                        <div
+                          className={cn('h-full rounded-full transition-all duration-300', meta.barClass)}
+                          style={{ width: `${Math.max(4, item.pct)}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {primaryVideo && item.status !== 'mastered' && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onWatchVideo(primaryVideo.video_id, {
+                            lessonTitle: item.unit_title,
+                            chapterTitle: activeChapter.title,
+                          })
+                        }
+                        className="nexus-glow-btn inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-extrabold text-primary-foreground transition hover:brightness-110"
+                      >
+                        <Play className="h-3.5 w-3.5 fill-current" /> Xem lại đúng Video Bài này
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </MagicGlassCard>
+        )}
 
         {/* ĐỀ XUẤT VIDEO HỌC LẠI LIÊN QUAN */}
         <MagicGlassCard tone="cyan" className="p-5 sm:p-6">
@@ -310,8 +447,22 @@ export function TheoryLabView({
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
                       <span className="rounded-full bg-cyan-600 px-2 py-0.5 text-white">
-                        {vid.lesson_title}
+                        {vid.unit_title || vid.lesson_title}
                       </span>
+                      {typeof vid.lesson_pct === 'number' && (
+                        <span
+                          className={cn(
+                            'rounded-full px-2 py-0.5',
+                            vid.lesson_pct < 50
+                              ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
+                              : vid.lesson_pct < 80
+                                ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                                : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                          )}
+                        >
+                          Đạt {vid.lesson_pct}%
+                        </span>
+                      )}
                       {!vid.watched && (
                         <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-rose-700 dark:text-rose-300">
                           Chưa xem
@@ -323,7 +474,12 @@ export function TheoryLabView({
                   </div>
                   <button
                     type="button"
-                    onClick={() => onWatchVideo(vid.video_id)}
+                    onClick={() =>
+                      onWatchVideo(vid.video_id, {
+                        lessonTitle: vid.unit_title || vid.lesson_title,
+                        chapterTitle: activeChapter.title,
+                      })
+                    }
                     className="nexus-glow-btn inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-cyan-600 px-4 text-xs font-extrabold text-white transition hover:bg-cyan-500"
                   >
                     <Play className="h-3.5 w-3.5 fill-white" /> Xem ngay bài giảng này

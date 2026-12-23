@@ -152,6 +152,10 @@ export default function App() {
     };
   }, [paletteOpen, exploreOpen]);
   const [pendingVideoId, setPendingVideoId] = useState<string | null>(null);
+  const [remediationContext, setRemediationContext] = useState<{
+    lessonTitle: string;
+    chapterTitle: string;
+  } | null>(null);
   const [logoFailed, setLogoFailed] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
@@ -277,6 +281,9 @@ export default function App() {
   function navigate(next: AppView) {
     setExploreOpen(false);
     setPaletteOpen(false);
+    if (next !== 'student') {
+      setRemediationContext(null);
+    }
     const target: AppView = !isAuthenticated && isProtectedView(next) ? 'student' : next;
     setView(target);
     const path =
@@ -599,8 +606,9 @@ export default function App() {
         {view === 'theory' && isAuthenticated && (
           <Suspense fallback={<PageSkeleton />}>
             <TheoryLabView
-              onWatchVideo={(videoId) => {
+              onWatchVideo={(videoId, context) => {
                 setPendingVideoId(videoId);
+                setRemediationContext(context || null);
                 navigate('student');
               }}
               onGoStudent={() => navigate('student')}
@@ -622,6 +630,9 @@ export default function App() {
             <StudentPortal
               initialVideoId={pendingVideoId}
               onConsumedInitialVideo={() => setPendingVideoId(null)}
+              remediationContext={remediationContext}
+              onDismissRemediation={() => setRemediationContext(null)}
+              onBackToTheoryLab={() => navigate('theory')}
             />
           </Suspense>
         )}
