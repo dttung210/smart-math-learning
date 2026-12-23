@@ -1,6 +1,11 @@
 # Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-Cập nhật lần cuối: 2026-12-21
+Cập nhật lần cuối: 2026-12-23
+
+- [x] **v39.0 (Plan Nhỏ B — Quản Lý Lịch Sử Xem Video & Nhật Ký Truy Cập 10 Ngày)**:
+  - Áp dụng `0032_student_access_logs.sql` lên D1 `--local` & `--remote`; bổ sung tự ghi log 10 ngày + 2 API `/api/admin/analytics/video-watchers` & `/api/admin/students/:userId/activity` vào `worker/index.mjs`.
+  - Tạo `AdminStudentTracking.tsx` & tích hợp vào `AdminDashboard.tsx` (kiểm tra 2 cột Đã/Chưa xem theo Video + cửa sổ Lịch sử truy cập 10 ngày từng học sinh + thời gian truy cập tự nhiên).
+  - Kiểm thử `npm run check` & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `mobileNoOverflow: true`).
 
 - [x] **v38.1 (Vá lỗi tồn đọng: Dropdown click-outside/Esc, màu nền khởi tạo, dọn import dư & cập nhật TEST_STATUS)**:
   - Sửa menu `Khám phá ▾` & `Gói màu` trong `App.tsx`, đồng bộ nền `index.html`, dọn import dư trong 4 component và cập nhật `TEST_STATUS.md`.

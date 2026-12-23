@@ -391,6 +391,7 @@ app.post('/api/student/login', async (c) => {
   );
   await db.batch(stmts);
   await audit(db, user.id, 'student', 'LOGIN', user.id, 'OK', user.code);
+  await recordStudentActivity(db, user.id, 'login', user.id, 'Đăng nhập hệ thống', c.req.header('User-Agent') || '');
 
   return jsonRes(
     c,
@@ -851,6 +852,20 @@ app.post('/api/student/progress', async (c) => {
       )
       .bind(auth.user.id, videoId)
       .run();
+  }
+  try {
+    const vInfo = await db.prepare('SELECT title FROM videos WHERE id = ? LIMIT 1').bind(videoId).first();
+    const evType = hasWatchedFlag && body.watched ? 'complete_video' : 'open_video';
+    await recordStudentActivity(
+      db,
+      auth.user.id,
+      evType,
+      videoId,
+      vInfo?.title || videoId,
+      c.req.header('User-Agent') || ''
+    );
+  } catch {
+    // Non-blocking activity log
   }
   return jsonRes(c, { ok: true, videoId, watched: hasWatchedFlag ? body.watched : undefined, xpAwarded });
 });
@@ -4506,6 +4521,19 @@ app.post('/api/theory-lab/submit', async (c) => {
       )
       .bind(makeId('TLRES'), actor.userId, chapterId, score, total, pct, passed, wrongItems.length)
       .run();
+    try {
+      const chRow = await db.prepare('SELECT title FROM chapters WHERE id = ? LIMIT 1').bind(chapterId).first();
+      await recordStudentActivity(
+        db,
+        actor.userId,
+        'theory_submit',
+        chapterId,
+        `${chRow?.title || chapterId} (${pct}%)`,
+        c.req.header('User-Agent') || ''
+      );
+    } catch {
+      // Non-blocking activity log
+    }
   }
 
   // Recommend related published videos from the same chapter
@@ -4577,6 +4605,227 @@ app.post('/api/theory-lab/submit', async (c) => {
   });
 });
 
+// =========================================================================
+// PLAN B (v39.0): 10-DAY STUDENT ACCESS LOGS & VIDEO WATCHERS ANALYTICS
+// =========================================================================
+function parseDeviceLabel(uaRaw) {
+  const ua = String(uaRaw || '');
+  if (!ua) return 'Không rõ thiết bị';
+  const os = /iPhone/i.test(ua)
+    ? 'iPhone'
+    : /iPad/i.test(ua)
+      ? 'iPad'
+      : /Android/i.test(ua)
+        ? 'Android'
+        : /Windows/i.test(ua)
+          ? 'Windows'
+          : /Mac OS X|Macintosh/i.test(ua)
+            ? 'macOS'
+            : /Linux/i.test(ua)
+              ? 'Linux'
+              : 'Thiết bị';
+  const browser = /Edg\//i.test(ua)
+    ? 'Edge'
+    : /Chrome\//i.test(ua) && !/Edg\//i.test(ua)
+      ? 'Chrome'
+      : /Safari\//i.test(ua) && !/Chrome\//i.test(ua)
+        ? 'Safari'
+        : /Firefox\//i.test(ua)
+          ? 'Firefox'
+          : 'Web';
+  return `${os} • ${browser}`;
+}
+
+async function purgeExpiredAccessLogs(db) {
+  try {
+    await db
+      .prepare("DELETE FROM student_access_logs WHERE created_at < datetime('now', '-10 days')")
+      .run();
+  } catch {
+    // Table may not exist on older test DBs
+  }
+}
+
+async function recordStudentActivity(db, userId, eventType, targetId, targetTitle, uaRaw) {
+  if (!db || !userId) return;
+  try {
+    const deviceLabel = parseDeviceLabel(uaRaw);
+    await db
+      .prepare(
+        `INSERT INTO student_access_logs (id, user_id, event_type, target_id, target_title, device_label, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`
+      )
+      .bind(
+        makeId('ALOG'),
+        String(userId),
+        String(eventType || 'activity').slice(0, 32),
+        targetId ? String(targetId).slice(0, 80) : null,
+        targetTitle ? String(targetTitle).slice(0, 180) : null,
+        deviceLabel
+      )
+      .run();
+    // Opportunistic 10-day cleanup (~1 in 15 writes) to keep D1 lean
+    if (Math.random() < 0.07) {
+      await purgeExpiredAccessLogs(db);
+    }
+  } catch {
+    // Non-blocking
+  }
+}
+
+app.get('/api/admin/analytics/video-watchers', async (c) => {
+  const admin = await requireAdmin(c);
+  if (!admin.ok) return admin.res;
+  const db = c.env.DB;
+  const videoId = String(c.req.query('videoId') || '').trim();
+  if (!videoId) return jsonRes(c, { ok: false, error: 'Thiếu mã videoId.' }, 400);
+
+  const videoInfo = await db
+    .prepare(
+      `SELECT v.id AS video_id, v.title AS video_title, l.title AS lesson_title, ch.title AS chapter_title,
+              cr.id AS course_id, cr.title AS course_title
+       FROM videos v
+       JOIN topics t ON t.id = v.topic_id
+       JOIN lessons l ON l.id = t.lesson_id
+       JOIN chapters ch ON ch.id = l.chapter_id
+       JOIN courses cr ON cr.id = ch.course_id
+       WHERE v.id = ?
+       LIMIT 1`
+    )
+    .bind(videoId)
+    .first();
+
+  if (!videoInfo) return jsonRes(c, { ok: false, error: 'Không tìm thấy video.' }, 404);
+
+  const rowsRes = await db
+    .prepare(
+      `SELECT u.id AS user_id, u.code, u.full_name, u.note, u.last_login_at, u.last_seen_at,
+              COALESCE(vp.watched, 0) AS watched, vp.last_opened_at, vp.updated_at AS progress_updated_at
+       FROM enrollments e
+       JOIN users u ON u.id = e.user_id
+       LEFT JOIN video_progress vp ON vp.user_id = u.id AND vp.video_id = ?
+       WHERE e.course_id = ? AND e.status = 'active' AND u.role = 'student' AND u.status <> 'deleted'
+       ORDER BY COALESCE(vp.watched, 0) DESC, vp.last_opened_at DESC, u.code ASC`
+    )
+    .bind(videoId, videoInfo.course_id)
+    .all();
+
+  const watched = [];
+  const unwatched = [];
+  for (const r of rowsRes.results || []) {
+    const item = {
+      user_id: r.user_id,
+      code: r.code,
+      full_name: r.full_name,
+      note: r.note || '',
+      watched: Number(r.watched) === 1,
+      last_opened_at: r.last_opened_at || null,
+      progress_updated_at: r.progress_updated_at || null,
+      last_login_at: r.last_login_at || null,
+      last_seen_at: r.last_seen_at || null,
+    };
+    if (item.watched || item.last_opened_at) {
+      watched.push(item);
+    } else {
+      unwatched.push(item);
+    }
+  }
+
+  return jsonRes(c, {
+    ok: true,
+    video: videoInfo,
+    totalEnrolled: watched.length + unwatched.length,
+    watched,
+    unwatched,
+  });
+});
+
+app.get('/api/admin/students/:userId/activity', async (c) => {
+  const admin = await requireAdmin(c);
+  if (!admin.ok) return admin.res;
+  const db = c.env.DB;
+  const userId = String(c.req.param('userId') || '').trim();
+  if (!userId) return jsonRes(c, { ok: false, error: 'Thiếu mã học sinh.' }, 400);
+
+  const student = await db
+    .prepare(
+      `SELECT id, code, full_name, note, status, expires_at, last_login_at, last_seen_at, created_at
+       FROM users WHERE id = ? AND role = 'student' LIMIT 1`
+    )
+    .bind(userId)
+    .first();
+  if (!student) return jsonRes(c, { ok: false, error: 'Không tìm thấy tài khoản học sinh.' }, 404);
+
+  const [logsRes, videosRes, theoryRes, walletRow] = await Promise.all([
+    db
+      .prepare(
+        `SELECT id, event_type, target_id, target_title, device_label, created_at
+         FROM student_access_logs
+         WHERE user_id = ? AND created_at >= datetime('now', '-10 days')
+         ORDER BY created_at DESC
+         LIMIT 80`
+      )
+      .bind(userId)
+      .all()
+      .catch(() => ({ results: [] })),
+    db
+      .prepare(
+        `SELECT vp.video_id, vp.watched, vp.last_opened_at, vp.updated_at,
+                v.title AS video_title, l.title AS lesson_title, cr.title AS course_title
+         FROM video_progress vp
+         JOIN videos v ON v.id = vp.video_id
+         JOIN topics t ON t.id = v.topic_id
+         JOIN lessons l ON l.id = t.lesson_id
+         JOIN chapters ch ON ch.id = l.chapter_id
+         JOIN courses cr ON cr.id = ch.course_id
+         WHERE vp.user_id = ?
+         ORDER BY COALESCE(vp.last_opened_at, vp.updated_at) DESC
+         LIMIT 100`
+      )
+      .bind(userId)
+      .all()
+      .catch(() => ({ results: [] })),
+    db
+      .prepare(
+        `SELECT r.chapter_id, r.score, r.total, r.pct, r.passed, r.wrong_count, r.updated_at,
+                ch.title AS chapter_title, cr.title AS course_title
+         FROM theory_lab_results r
+         JOIN chapters ch ON ch.id = r.chapter_id
+         JOIN courses cr ON cr.id = ch.course_id
+         WHERE r.user_id = ?
+         ORDER BY r.updated_at DESC
+         LIMIT 50`
+      )
+      .bind(userId)
+      .all()
+      .catch(() => ({ results: [] })),
+    db
+      .prepare('SELECT total_xp, diamonds, checkin_streak FROM game_student_wallet WHERE user_id = ? LIMIT 1')
+      .bind(userId)
+      .first()
+      .catch(() => null),
+  ]);
+
+  return jsonRes(c, {
+    ok: true,
+    student,
+    wallet: {
+      totalXp: Number(walletRow?.total_xp || 0),
+      diamonds: Number(walletRow?.diamonds || 0),
+      checkinStreak: Number(walletRow?.checkin_streak || 0),
+    },
+    logs: logsRes.results || [],
+    videos: (videosRes.results || []).map((v) => ({
+      ...v,
+      watched: Number(v.watched) === 1,
+    })),
+    theoryResults: (theoryRes.results || []).map((r) => ({
+      ...r,
+      passed: Number(r.passed) === 1,
+    })),
+  });
+});
+
 app.all('/api/*', (c) => jsonRes(c, { ok: false, code: 'NOT_FOUND' }, 404));
 
 app.all('*', async (c) => {
@@ -4590,6 +4839,7 @@ export default {
     if (env?.DB) {
       await purgeExpiredQuestions(env.DB);
       await purgeExpiredForumPosts(env.DB);
+      await purgeExpiredAccessLogs(env.DB);
     }
   },
 };

@@ -1,5 +1,13 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v39.0 — Plan Nhỏ B: Quản Lý Lịch Sử Xem Video (2 Cột Đã/Chưa Xem) & Nhật Ký Truy Cập 10 Ngày Từng Học Sinh — 2026-12-23
+- **D1 & Worker (`0032_student_access_logs.sql`, `worker/index.mjs`)**:
+  - Tạo bảng `student_access_logs` tự động dọn sau **10 ngày** (cả qua cron lẫn opportunistic cleanup), tự ghi nhận đăng nhập, mở/hoàn thành video và nộp bài Lý thuyết kèm tên thiết bị rút gọn (*iPhone • Safari*, *Android • Chrome*, *Windows • Edge*...).
+  - Bổ sung 2 API quản trị bảo vệ bởi `requireAdmin`: `GET /api/admin/analytics/video-watchers?videoId=...` và `GET /api/admin/students/:userId/activity`.
+- **Tab Giáo Viên (`AdminStudentTracking.tsx`, `AdminDashboard.tsx`)**:
+  - Thêm thẻ **Kiểm tra nhanh theo Video** (chọn Lớp → Video xem ngay 2 cột **Đã xem** & **Chưa xem**).
+  - Thêm nút **`Lịch sử`** ở mỗi học sinh mở cửa sổ xem **Nhật ký 10 ngày (Timeline + Thiết bị)**, **Video đã mở** và **Kết quả Phòng Lý thuyết**, cùng hiển thị mốc truy cập gần nhất tự nhiên (*Vừa xong / 2 giờ trước / 5 ngày trước*).
+
 ## v38.1 — Vá Toàn Bộ Lỗi Tồn Đọng (Dropdown Navbar, FOUC Màu Nền, Dọn Import Dư & Cập Nhật TEST_STATUS) — 2026-12-21
 - **Sửa lỗi Menu Thả Xuống (`App.tsx`)**:
   - Bổ sung xử lý bấm ra ngoài (`pointerdown`) và phím `Esc` để menu **`Khám phá ▾`** & **`Gói màu`** tự đóng mượt, không bao giờ mở chồng lên nhau và tự đóng khi chuyển tab; đưa hằng `COLOR_PALETTES` ra ngoài render và sửa chú thích tooltip cũ (`10 gói màu` → `6 gói màu chủ đạo`).

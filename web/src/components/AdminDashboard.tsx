@@ -41,6 +41,11 @@ import { AdminCourseTracksPanel } from '@/components/AdminCourseTracksPanel';
 import { AdminFlashcardsTab } from '@/components/AdminFlashcardsTab';
 import { AdminGameTab } from '@/components/AdminGameTab';
 import {
+  AdminStudentActivityDialog,
+  AdminVideoWatchersCard,
+  formatRelativeTimeVi,
+} from '@/components/AdminStudentTracking';
+import {
   AdminDashboardData,
   AdminNode,
   apiRequest,
@@ -255,6 +260,7 @@ export function AdminDashboard() {
   const [studentCourseFilter, setStudentCourseFilter] = useState('');
   const [issuedModal, setIssuedModal] = useState<IssuedCredential[]>([]);
   const [editStudent, setEditStudent] = useState<StudentRecord | null>(null);
+  const [activityStudent, setActivityStudent] = useState<{ id: string; name: string } | null>(null);
   const [resetPwModal, setResetPwModal] = useState<{
     open: boolean;
     userId: string;
@@ -2408,6 +2414,14 @@ export function AdminDashboard() {
             );
           })()}
 
+          <AdminVideoWatchersCard catalog={data.catalog} />
+
+          <AdminStudentActivityDialog
+            userId={activityStudent?.id || null}
+            studentName={activityStudent?.name}
+            onClose={() => setActivityStudent(null)}
+          />
+
           <Card>
             <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2">
               <div>
@@ -2538,9 +2552,9 @@ export function AdminDashboard() {
                         <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                           <div className="h-full bg-teal-600" style={{ width: `${pct}%` }} />
                         </div>
-                        <div className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
-                          <Clock className="h-3 w-3" />
-                          {s.last_login_at ? s.last_login_at.slice(0, 16).replace('T', ' ') : 'Chưa đăng nhập'}
+                        <div className="mt-1 flex items-center gap-1 text-[11px] text-slate-500" title={s.last_login_at ? s.last_login_at.slice(0, 16).replace('T', ' ') : 'Chưa đăng nhập'}>
+                          <Clock className="h-3 w-3 shrink-0" />
+                          <span>{formatRelativeTimeVi(s.last_login_at)}</span>
                         </div>
                       </TableCell>
                       <TableCell className="max-w-[200px]">
@@ -2566,6 +2580,7 @@ export function AdminDashboard() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1.5">
+                          <Button variant="outline" size="sm" onClick={() => setActivityStudent({ id: s.id, name: s.full_name })}>Lịch sử</Button>
                           <Button variant="outline" size="sm" onClick={() => setEditStudent({ ...s })}>Sửa</Button>
                           <Button
                             variant="outline"
