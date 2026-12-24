@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v62.0 — Plan Nhỏ 3: Xây Dựng Lại Tab Lý Thuyết Dạng Lộ Trình Chinh Phục Neon & Tab Diễn Đàn Cộng Đồng Cyber-Arena Neon — 2026-12-25
+- **Tab Lý thuyết Lộ trình Chinh phục Neon (`web/src/components/TheoryLabView.tsx`)**:
+  - Nâng cấp **Bảng Chỉ huy Tổng quan Thành thạo Cyber-Violet** (`dark:bg-[#070b14]/90 border-2 border-violet-500/60 shadow-[0_0_24px_rgba(139,92,246,0.2)]`), thanh năng lượng gradient phát sáng và bộ chọn khóa học/số câu đồng bộ Sáng/Tối.
+  - Tái thiết kế danh sách Chương thành **Lộ trình Chinh phục Neon** với huy hiệu mốc số phát sáng (`01, 02...`), viền màu theo trạng thái thành thạo (emerald/amber/rose/violet), nút 3D xúc giác `Kiểm tra Lý thuyết ngay →` (`shadow-[0_3px_0_...] active:translate-y-[1px]`) và giữ nguyên khung flex chống dính chữ bên trong `MagicGlassCard`.
+  - Nâng cấp **Phòng Chẩn đoán Tập trung 4 Tầng** (thẻ câu hỏi, lưới đáp án 2×2, bảng điều hướng 1–30, thẻ kết quả 3 mức độ & đề xuất Video/Thẻ lật 3D) theo ngôn ngữ Gaming Arena Neon trong khi giữ hình vẽ SVG trên nền giấy trắng tinh (`bg-white dark:bg-slate-50`).
+- **Tab Diễn đàn Cộng đồng Cyber-Arena Neon (`web/src/components/ForumView.tsx`)**:
+  - Nâng cấp đầu trang, thanh bên lọc chủ đề và trình soạn bài theo phong cách **Cyber-Arena Neon** (`dark:bg-[#070b14]/90`, `border-2 border-cyan-400/50`), chip Hashtag cyan-teal phát sáng và nút đăng bài/ghim bài/làm mới 3D xúc giác.
+  - Nâng cấp bài ghim (`📌 Đã ghim bởi Thầy Tùng`) & bình luận ghim với viền vàng hổ phách phát sáng (`border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.22)]`), phản hồi của Giáo viên nổi bật với viền neon cyan-gold + huy hiệu phát sáng, giữ nguyên ảnh bài viết `max-h-[520px]`, Modal Zoom/Pan/Download Pro và `overflow-x-clip`.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `forumUpgradeTested: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v61.0 — Plan Nhỏ 2: Xây Dựng Lại Trang Chủ & Tab Học Sinh Phong Cách Gaming Arena Neon + Bảng Mục Tiêu Ngày & Chuỗi Streak Bùng Cháy — 2026-12-25
 - **Trang chủ Gaming Arena Neon (`web/src/components/HomeLanding.tsx`)**:
   - Nâng cấp khung Hero Cyber-Grid với dải sáng neon đỉnh, góc cắt `CyberCorners`, huy hiệu Hero phát sáng, nút CTA 3D nổi xúc giác (`shadow-[0_4px_0_...] active:translate-y-[2px]`) và thanh Cyber HUD 4 chỉ số (`4.134+ Câu hỏi SGK`, `350+ Hình SVG`, `4 Game 3D RPG`, `Xếp hạng 3 Cấp độ`).

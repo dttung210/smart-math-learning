@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v62.0 (Plan Nhỏ 3: Xây dựng lại Tab Lý thuyết dạng Lộ trình Chinh phục Neon & Tab Diễn đàn Cộng đồng Cyber-Arena Neon)**:
+  - Nâng cấp `web/src/components/TheoryLabView.tsx`: Bảng Tổng quan Thành thạo Cyber-Violet, Lộ trình Chinh phục Neon với huy hiệu mốc `01, 02...`, nút 3D xúc giác `Kiểm tra Lý thuyết ngay →`, Phòng Chẩn đoán 4 Tầng Neon & bảo toàn nền giấy trắng cho hình vẽ SVG + bố cục chống dính chữ.
+  - Nâng cấp `web/src/components/ForumView.tsx`: đầu trang/sidebar/trình soạn bài Cyber-Arena Neon, chip Hashtag phát sáng, bài ghim `📌 Đã ghim bởi Thầy Tùng` viền neon vàng hổ phách, phản hồi Giáo viên viền cyan-gold nổi bật & giữ nguyên ảnh lớn + Lightbox Zoom/Pan/Download.
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `forumUpgradeTested: true`, `mobileNoOverflow: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v61.0 (Plan Nhỏ 2: Xây dựng lại Trang chủ & Tab Học sinh phong cách Gaming Arena Neon + Bảng Mục tiêu ngày & Chuỗi Streak bùng cháy)**:
   - Nâng cấp `web/src/components/HomeLanding.tsx`: khung Hero Cyber-Grid + `CyberCorners`, thanh Cyber HUD 4 chỉ số (`4.134+ Câu hỏi SGK`, `350+ Hình SVG`, `4 Game 3D RPG`, `Xếp hạng 3 Cấp độ`), nút CTA 3D xúc giác và 4 Vùng Tính Năng Arena Neon (`cyan`/`violet`/`amber`/`emerald`) tương phản chuẩn Sáng/Tối.
   - Nâng cấp `web/src/components/StudentPortal.tsx`: Bảng Mục tiêu ngày & Chuỗi Streak bùng cháy (`🔥 Mục tiêu hôm nay: Xem 1 Video + Vượt 1 Ải 3D`, tiến độ tổng hợp, nút 3D `▶ Tiếp tục bài đang học` & `⚔️ Vào Đấu trường 3D RPG`), thẻ lớp học viền phát sáng neon + khung phòng học Video 16:9 & sidebar Gaming Arena Neon.

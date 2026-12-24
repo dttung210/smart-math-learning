@@ -116,26 +116,26 @@ const LESSON_STATUS_META: Record<
 > = {
   weak: {
     label: 'Hổng kiến thức — Cần học lại',
-    badgeClass: 'bg-rose-600 text-white shadow-sm',
-    barClass: 'bg-gradient-to-r from-rose-600 to-orange-500',
+    badgeClass: 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-[0_0_12px_rgba(244,63,94,0.45)]',
+    barClass: 'bg-gradient-to-r from-rose-500 via-pink-500 to-orange-400 shadow-[0_0_10px_rgba(244,63,94,0.6)]',
     cardClass:
-      'border-2 border-rose-300/90 bg-rose-50/80 dark:border-rose-500/45 dark:bg-rose-950/35 hover:border-rose-400 dark:hover:border-rose-400/70',
+      'border-2 border-rose-400/85 bg-rose-50/85 shadow-[0_0_18px_rgba(244,63,94,0.14)] dark:border-rose-500/60 dark:bg-[#190a12]/90 dark:shadow-[0_0_22px_rgba(244,63,94,0.22)] hover:border-rose-400 hover:shadow-[0_0_24px_rgba(244,63,94,0.28)] dark:hover:border-rose-400/85',
     pctClass: 'text-rose-700 dark:text-rose-300',
   },
   review: {
     label: 'Cần ôn thêm',
-    badgeClass: 'bg-amber-500 text-slate-950 shadow-sm',
-    barClass: 'bg-gradient-to-r from-amber-500 to-yellow-400',
+    badgeClass: 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-[0_0_12px_rgba(245,158,11,0.45)]',
+    barClass: 'bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 shadow-[0_0_10px_rgba(245,158,11,0.55)]',
     cardClass:
-      'border-2 border-amber-300/90 bg-amber-50/80 dark:border-amber-500/45 dark:bg-amber-950/30 hover:border-amber-400 dark:hover:border-amber-400/70',
+      'border-2 border-amber-400/85 bg-amber-50/85 shadow-[0_0_18px_rgba(245,158,11,0.14)] dark:border-amber-500/60 dark:bg-[#181206]/90 dark:shadow-[0_0_22px_rgba(245,158,11,0.22)] hover:border-amber-400 hover:shadow-[0_0_24px_rgba(245,158,11,0.28)] dark:hover:border-amber-400/85',
     pctClass: 'text-amber-800 dark:text-amber-300',
   },
   mastered: {
     label: 'Vững kiến thức',
-    badgeClass: 'bg-emerald-600 text-white shadow-sm',
-    barClass: 'bg-gradient-to-r from-emerald-600 to-teal-500',
+    badgeClass: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-[0_0_12px_rgba(16,185,129,0.45)]',
+    barClass: 'bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 shadow-[0_0_10px_rgba(16,185,129,0.55)]',
     cardClass:
-      'border-2 border-emerald-300/90 bg-emerald-50/75 dark:border-emerald-500/45 dark:bg-emerald-950/30 hover:border-emerald-400 dark:hover:border-emerald-400/70',
+      'border-2 border-emerald-400/85 bg-emerald-50/80 shadow-[0_0_18px_rgba(16,185,129,0.14)] dark:border-emerald-500/60 dark:bg-[#061812]/90 dark:shadow-[0_0_22px_rgba(16,185,129,0.22)] hover:border-emerald-400 hover:shadow-[0_0_24px_rgba(16,185,129,0.28)] dark:hover:border-emerald-400/85',
     pctClass: 'text-emerald-700 dark:text-emerald-300',
   },
 };
@@ -320,8 +320,16 @@ export function TheoryLabView({
           </GlowPillButton>
         </div>
 
-        {/* Summary Diagnostic Card */}
-        <MagicGlassCard tone={result.passed ? 'emerald' : 'amber'} className="p-6 sm:p-8">
+        {/* Summary Diagnostic Card — Gaming Arena Neon */}
+        <MagicGlassCard
+          tone={result.passed ? 'emerald' : 'amber'}
+          className={cn(
+            'bg-white/95 p-6 dark:bg-[#070b14]/90 sm:p-8',
+            result.passed
+              ? 'border-2 border-emerald-400/80 shadow-[0_0_26px_rgba(16,185,129,0.2)] dark:border-emerald-500/60 dark:shadow-[0_0_30px_rgba(16,185,129,0.28)]'
+              : 'border-2 border-amber-400/80 shadow-[0_0_26px_rgba(245,158,11,0.2)] dark:border-amber-500/60 dark:shadow-[0_0_30px_rgba(245,158,11,0.28)]'
+          )}
+        >
           <div className="grid items-center gap-6 md:grid-cols-12">
             <div className="flex flex-col items-center justify-center md:col-span-4">
               <VisionProgressRing
@@ -336,10 +344,10 @@ export function TheoryLabView({
             <div className="space-y-3 md:col-span-8">
               <span
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold',
+                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold',
                   result.passed
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-amber-600 text-white'
+                    ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-[0_0_14px_rgba(16,185,129,0.45)]'
+                    : 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-[0_0_14px_rgba(245,158,11,0.45)]'
                 )}
               >
                 {result.passed ? (
@@ -386,7 +394,7 @@ export function TheoryLabView({
         {result.lessonBreakdown && result.lessonBreakdown.length > 0 && (
           <MagicGlassCard
             tone="indigo"
-            className="border-2 border-indigo-200/90 p-5 shadow-md dark:border-indigo-500/35 sm:p-6"
+            className="border-2 border-indigo-400/75 bg-white/95 p-5 shadow-[0_0_24px_rgba(99,102,241,0.16)] dark:border-indigo-500/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_28px_rgba(99,102,241,0.24)] sm:p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-700/80 sm:gap-4">
               <div className="min-w-0 flex-1">
@@ -398,9 +406,9 @@ export function TheoryLabView({
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
-                <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-white">&lt; 50%</span>
-                <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-slate-950">50–79%</span>
-                <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-white">≥ 80%</span>
+                <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-white shadow-[0_0_10px_rgba(244,63,94,0.4)]">&lt; 50%</span>
+                <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-slate-950 shadow-[0_0_10px_rgba(245,158,11,0.4)]">50–79%</span>
+                <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-white shadow-[0_0_10px_rgba(16,185,129,0.4)]">≥ 80%</span>
               </div>
             </div>
 
@@ -413,7 +421,7 @@ export function TheoryLabView({
                   <div
                     key={item.unit_id}
                     className={cn(
-                      'flex flex-col justify-between gap-4 rounded-2xl p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center sm:p-5',
+                      'flex flex-col justify-between gap-4 rounded-2xl p-4 transition-all hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-5',
                       meta.cardClass
                     )}
                   >
@@ -429,7 +437,7 @@ export function TheoryLabView({
                       <h4 className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-50 sm:text-base">
                         {item.unit_title}
                       </h4>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-slate-800">
+                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/90 ring-1 ring-slate-300/60 dark:bg-slate-900/90 dark:ring-white/10">
                         <div
                           className={cn('h-full rounded-full transition-all duration-500', meta.barClass)}
                           style={{ width: `${Math.max(4, Math.min(100, item.pct))}%` }}
@@ -447,10 +455,10 @@ export function TheoryLabView({
                           })
                         }
                         className={cn(
-                          'inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg',
+                          'inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold transition-all active:translate-y-[1px]',
                           level === 'weak'
-                            ? 'bg-rose-600 text-white hover:bg-rose-500'
-                            : 'bg-violet-600 text-white hover:bg-violet-500'
+                            ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-[0_3px_0_rgba(136,19,55,0.85),0_0_14px_rgba(244,63,94,0.35)] hover:brightness-110 active:shadow-[0_1px_0_rgba(136,19,55,0.85)]'
+                            : 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-[0_3px_0_rgba(76,29,149,0.85),0_0_14px_rgba(139,92,246,0.35)] hover:brightness-110 active:shadow-[0_1px_0_rgba(76,29,149,0.85)]'
                         )}
                       >
                         <Play className="h-3.5 w-3.5 fill-current" /> Xem ngay Video bài này
@@ -464,10 +472,13 @@ export function TheoryLabView({
         )}
 
         {/* ĐỀ XUẤT VIDEO HỌC LẠI LIÊN QUAN */}
-        <MagicGlassCard tone="cyan" className="p-5 sm:p-6">
+        <MagicGlassCard
+          tone="cyan"
+          className="border-2 border-cyan-400/75 bg-white/95 p-5 shadow-[0_0_24px_rgba(6,182,212,0.16)] dark:border-cyan-500/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_28px_rgba(6,182,212,0.22)] sm:p-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
             <div className="flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-600 text-white shadow">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-[0_0_14px_rgba(6,182,212,0.5)]">
                 <Video className="h-4 w-4" />
               </span>
               <div>
@@ -493,7 +504,7 @@ export function TheoryLabView({
               {result.recommendedVideos.map((vid) => (
                 <div
                   key={vid.video_id}
-                  className="flex flex-col justify-between gap-3.5 rounded-2xl border-2 border-cyan-500/40 bg-card/90 p-5 shadow-sm transition hover:border-cyan-500"
+                  className="flex flex-col justify-between gap-3.5 rounded-2xl border-2 border-cyan-400/60 bg-white/95 p-5 shadow-[0_0_16px_rgba(6,182,212,0.12)] transition hover:border-cyan-400 hover:shadow-[0_0_22px_rgba(6,182,212,0.25)] dark:border-cyan-500/50 dark:bg-[#0b1324]/90"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
@@ -531,7 +542,7 @@ export function TheoryLabView({
                         chapterTitle: activeChapter.title,
                       })
                     }
-                    className="nexus-glow-btn inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-cyan-600 px-4 text-xs font-extrabold text-white transition hover:bg-cyan-500"
+                    className="nexus-glow-btn inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-600 to-sky-600 px-4 text-xs font-extrabold text-white shadow-[0_3px_0_rgba(14,116,144,0.85),0_0_14px_rgba(6,182,212,0.35)] transition hover:brightness-110 active:translate-y-[1px] active:shadow-[0_1px_0_rgba(14,116,144,0.85)]"
                   >
                     <Play className="h-3.5 w-3.5 fill-white" /> Xem ngay bài giảng này
                   </button>
@@ -543,9 +554,12 @@ export function TheoryLabView({
 
         {/* THẺ LẬT 3D ÔN NGAY CÁC CÂU LÝ THUYẾT VỪA LÀM SAI */}
         {result.wrongItems.length > 0 && (
-          <MagicGlassCard tone="violet" className="p-5 sm:p-6">
+          <MagicGlassCard
+            tone="violet"
+            className="border-2 border-violet-400/75 bg-white/95 p-5 shadow-[0_0_24px_rgba(139,92,246,0.16)] dark:border-violet-500/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_28px_rgba(139,92,246,0.24)] sm:p-6"
+          >
             <div className="mb-4 flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600 text-white shadow">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-[0_0_14px_rgba(139,92,246,0.5)]">
                 <RotateCw className="h-4 w-4" />
               </span>
               <div>
@@ -575,7 +589,7 @@ export function TheoryLabView({
                         flipped ? 'rotate-y-180' : ''
                       )}
                     >
-                      <div className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-violet-500/50 bg-card/95 p-4 shadow-md">
+                      <div className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-violet-400/75 bg-white/95 p-4 shadow-[0_0_16px_rgba(139,92,246,0.16)] dark:border-violet-500/60 dark:bg-[#0d1324]/95">
                         <span className="text-[10px] font-extrabold uppercase text-violet-600 dark:text-violet-300">
                           Câu nhầm #{idx + 1} • Chạm để lật xem chuẩn SGK
                         </span>
@@ -586,7 +600,7 @@ export function TheoryLabView({
                           Em đã chọn: {wi.chosenKey} • Đáp án đúng: {wi.correctKey}
                         </span>
                       </div>
-                      <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-4 text-emerald-950 shadow-md dark:bg-emerald-950/90 dark:text-emerald-100">
+                      <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-4 text-emerald-950 shadow-[0_0_18px_rgba(16,185,129,0.28)] dark:border-emerald-400/80 dark:bg-[#062016]/95 dark:text-emerald-100">
                         <span className="text-[10px] font-extrabold uppercase text-emerald-700 dark:text-emerald-300">
                           Kiến thức chuẩn SGK
                         </span>
@@ -617,8 +631,8 @@ export function TheoryLabView({
 
     return (
       <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-8">
-        {/* Top Focus Bar — EdTech Studio 3D Violet/Indigo Zone */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-violet-200/90 bg-white/95 px-4 py-3.5 shadow-sm backdrop-blur-md dark:border-violet-500/40 dark:bg-slate-900/90 sm:gap-4 sm:px-5">
+        {/* Top Focus Bar — Gaming Arena Neon Command Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-violet-400/75 bg-white/95 px-4 py-3.5 shadow-[0_0_22px_rgba(139,92,246,0.16)] backdrop-blur-md dark:border-violet-500/60 dark:bg-[#070b14]/90 dark:shadow-[0_0_26px_rgba(139,92,246,0.26)] sm:gap-4 sm:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
@@ -628,13 +642,13 @@ export function TheoryLabView({
                 setCurrentIdx(0);
                 setZoomImageUrl(null);
               }}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-extrabold text-slate-800 transition hover:border-violet-500 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-violet-400"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-extrabold text-slate-800 transition hover:border-violet-500 hover:text-violet-700 dark:border-violet-500/40 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-violet-400"
             >
               <ArrowLeft className="h-4 w-4" /> Đổi Chương
             </button>
             <div className="min-w-0 flex-1">
               <div className="text-[10px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
-                {activeChapter.course_title} • EdTech Studio 3D
+                {activeChapter.course_title} • Gaming Arena Neon
               </div>
               <h2 className="truncate font-display text-sm font-extrabold text-slate-900 dark:text-slate-50 sm:text-base">
                 {activeChapter.title}
@@ -646,16 +660,16 @@ export function TheoryLabView({
             <div className="hidden w-36 sm:block">
               <div className="mb-1 flex justify-between text-[10px] font-extrabold text-slate-600 dark:text-slate-300">
                 <span>Tiến độ</span>
-                <span className="tabular-nums">{progressPct}%</span>
+                <span className="tabular-nums text-violet-700 dark:text-violet-300">{progressPct}%</span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 ring-1 ring-violet-500/20 dark:bg-slate-900">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-violet-600 to-indigo-500 transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 shadow-[0_0_10px_rgba(139,92,246,0.65)] transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
             </div>
-            <span className="rounded-full bg-violet-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm tabular-nums">
+            <span className="rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-[0_0_14px_rgba(139,92,246,0.45)] tabular-nums">
               Đã chọn {answeredCount}/{questions.length}
             </span>
           </div>
@@ -668,38 +682,45 @@ export function TheoryLabView({
             <MagicGlassCard
               tone="violet"
               featured
-              className="border-2 border-violet-300/85 bg-white/95 p-5 shadow-lg dark:border-violet-500/45 dark:bg-slate-900/95 sm:p-7"
+              className="border-2 border-violet-400/80 bg-white/95 p-5 shadow-[0_0_26px_rgba(139,92,246,0.18)] dark:border-violet-500/60 dark:bg-[#070b14]/92 dark:shadow-[0_0_32px_rgba(139,92,246,0.28)] sm:p-7"
             >
               <div className="space-y-5">
               {/* TIER 1 (Header): Question index pill, lesson/topic badge, progress bar */}
-              <div className="space-y-3 border-b border-slate-200/85 pb-4 dark:border-slate-700/80">
+              <div className="space-y-3 border-b border-slate-200/85 pb-4 dark:border-violet-500/25">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-600 px-3.5 py-1 text-xs font-extrabold text-white shadow-sm tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-1 text-xs font-extrabold text-white shadow-[0_0_12px_rgba(139,92,246,0.45)] tabular-nums">
                       Câu {safeIdx + 1}/{questions.length}
                     </span>
-                    <span className="inline-flex max-w-full items-center truncate rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-[11px] font-extrabold text-indigo-800 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-200">
+                    <span className="inline-flex max-w-full items-center truncate rounded-full border border-indigo-300/80 bg-indigo-50 px-3 py-1 text-[11px] font-extrabold text-indigo-800 dark:border-indigo-400/45 dark:bg-indigo-950/70 dark:text-indigo-200">
                       {activeQ.unitTitle || activeChapter.title}
                     </span>
                   </div>
-                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                  <span
+                    className={cn(
+                      'text-xs font-bold',
+                      answers[activeQ.id]
+                        ? 'text-emerald-700 dark:text-emerald-300'
+                        : 'text-slate-600 dark:text-slate-300'
+                    )}
+                  >
                     {answers[activeQ.id] ? `✓ Đã chọn ${answers[activeQ.id]}` : 'Chọn 1 đáp án đúng nhất'}
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-slate-800">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/90 ring-1 ring-violet-500/20 dark:bg-slate-900">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-violet-600 via-indigo-500 to-cyan-500 transition-all duration-300"
+                    className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 shadow-[0_0_12px_rgba(139,92,246,0.65)] transition-all duration-300"
                     style={{ width: `${Math.max(4, Math.round(((safeIdx + 1) / questions.length) * 100))}%` }}
                   />
                 </div>
               </div>
 
               {/* TIER 2 (Stem): Large readable KaTeX stem */}
-              <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-slate-50/90 p-4 text-lg font-semibold leading-relaxed text-slate-900 dark:border-slate-700 dark:bg-slate-950/65 dark:text-slate-50 sm:p-5 sm:text-xl">
+              <div className="overflow-x-auto rounded-2xl border-2 border-slate-200/90 bg-slate-50/95 p-4 text-lg font-semibold leading-relaxed text-slate-900 shadow-inner dark:border-violet-500/30 dark:bg-[#0c1324]/90 dark:text-slate-50 sm:p-5 sm:text-xl">
                 <RichMathText text={activeQ.prompt} />
               </div>
 
-              {/* TIER 3 (Centered Image/SVG — STRICTLY BELOW STEM & ABOVE OPTIONS) */}
+              {/* TIER 3 (Centered Image/SVG — STRICTLY BELOW STEM & ABOVE OPTIONS, PAPER-WHITE FRAME) */}
               {activeImageUrl && (
                 <div className="rounded-2xl border-2 border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-300 dark:bg-slate-50">
                   <img
@@ -730,17 +751,17 @@ export function TheoryLabView({
                       type="button"
                       onClick={() => setAnswers((prev) => ({ ...prev, [activeQ.id]: opt.key }))}
                       className={cn(
-                        'group relative flex items-center gap-3 rounded-2xl border-2 p-4 text-left text-sm font-bold transition-all',
+                        'group relative flex items-center gap-3 rounded-2xl border-2 p-4 text-left text-sm font-bold transition-all active:translate-y-[1px]',
                         picked
-                          ? 'border-violet-600 bg-violet-50 text-slate-900 shadow-md ring-2 ring-violet-400/40 dark:border-violet-400 dark:bg-violet-950/60 dark:text-slate-50'
-                          : 'border-slate-200/90 bg-white text-slate-900 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-md dark:border-slate-700/80 dark:bg-slate-900/90 dark:text-slate-100 dark:hover:border-violet-400/80'
+                          ? 'border-violet-500 bg-violet-50/95 text-slate-900 shadow-[0_0_20px_rgba(139,92,246,0.28)] ring-2 ring-violet-400/50 dark:border-violet-400 dark:bg-violet-950/65 dark:text-slate-50 dark:shadow-[0_0_24px_rgba(139,92,246,0.4)]'
+                          : 'border-slate-200/90 bg-white text-slate-900 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-[0_0_16px_rgba(139,92,246,0.2)] dark:border-slate-700/80 dark:bg-[#0d1426]/90 dark:text-slate-100 dark:hover:border-violet-400/85 dark:hover:shadow-[0_0_18px_rgba(139,92,246,0.28)]'
                       )}
                     >
                       <span
                         className={cn(
-                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-black transition-colors',
+                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-black transition-all',
                           picked
-                            ? 'bg-violet-600 text-white shadow-sm'
+                            ? 'bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-[0_0_12px_rgba(139,92,246,0.55)]'
                             : 'bg-slate-100 text-slate-800 group-hover:bg-violet-100 group-hover:text-violet-800 dark:bg-slate-800 dark:text-slate-100 dark:group-hover:bg-violet-900/70 dark:group-hover:text-violet-200'
                         )}
                       >
@@ -761,12 +782,12 @@ export function TheoryLabView({
               </div>
 
               {/* Prev / Next Navigation + Keyboard Hint */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/85 pt-5 dark:border-slate-700/80">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/85 pt-5 dark:border-violet-500/25">
                 <button
                   type="button"
                   disabled={safeIdx === 0}
                   onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-slate-200 bg-white px-5 text-xs font-extrabold text-slate-800 transition hover:border-violet-500 hover:text-violet-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-slate-200 bg-white px-5 text-xs font-extrabold text-slate-800 transition hover:border-violet-500 hover:text-violet-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-violet-400"
                 >
                   <ArrowLeft className="h-4 w-4" /> Câu trước
                 </button>
@@ -777,7 +798,7 @@ export function TheoryLabView({
                   type="button"
                   disabled={safeIdx >= questions.length - 1}
                   onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-full bg-violet-600 px-6 text-xs font-extrabold text-white shadow-md transition hover:bg-violet-500 disabled:opacity-40"
+                  className="inline-flex h-11 items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-6 text-xs font-extrabold text-white shadow-[0_3px_0_rgba(76,29,149,0.85),0_0_14px_rgba(139,92,246,0.35)] transition hover:brightness-110 active:translate-y-[1px] active:shadow-[0_1px_0_rgba(76,29,149,0.85)] disabled:opacity-40"
                 >
                   Câu tiếp theo <ArrowRight className="h-4 w-4" />
                 </button>
@@ -790,7 +811,7 @@ export function TheoryLabView({
           <aside className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
             <MagicGlassCard
               tone="indigo"
-              className="border-2 border-indigo-200/90 p-5 shadow-md dark:border-indigo-500/35"
+              className="border-2 border-indigo-400/70 bg-white/95 p-5 shadow-[0_0_22px_rgba(99,102,241,0.16)] dark:border-indigo-500/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_26px_rgba(99,102,241,0.24)]"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
@@ -813,10 +834,10 @@ export function TheoryLabView({
                       className={cn(
                         'flex h-10 items-center justify-center rounded-xl text-xs font-extrabold transition-all',
                         isCurrent
-                          ? 'bg-violet-600 text-white shadow-md ring-2 ring-violet-400/60'
+                          ? 'bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-[0_0_14px_rgba(139,92,246,0.55)] ring-2 ring-violet-400/70'
                           : isAnswered
-                            ? 'border border-emerald-400/70 bg-emerald-500/15 text-emerald-800 dark:border-emerald-500/50 dark:text-emerald-200'
-                            : 'border border-slate-200 bg-white text-slate-600 hover:border-violet-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:text-white'
+                            ? 'border-2 border-emerald-400/80 bg-emerald-500/15 text-emerald-800 shadow-[0_0_10px_rgba(16,185,129,0.2)] dark:border-emerald-400/60 dark:bg-emerald-950/50 dark:text-emerald-200'
+                            : 'border border-slate-200 bg-white text-slate-600 hover:border-violet-400 hover:text-slate-900 dark:border-slate-700/80 dark:bg-[#0d1426]/85 dark:text-slate-300 dark:hover:border-violet-400 dark:hover:text-white'
                       )}
                     >
                       {idx + 1}
@@ -970,38 +991,63 @@ export function TheoryLabView({
 
         return (
           <div className="grid items-start gap-6 lg:grid-cols-12">
-            {/* LEFT STICKY CONTROL COLUMN (4/12) — EdTech Studio 3D Violet/Indigo */}
+            {/* LEFT STICKY CONTROL COLUMN (4/12) — Cyber-Violet Mastery Command Banner */}
             <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
-              {/* Mastery Overview Card */}
+              {/* Cyber-Violet Mastery Command Banner */}
               <MagicGlassCard
                 tone="violet"
-                className="border-2 border-violet-300/85 p-5 shadow-md dark:border-violet-500/45 sm:p-6"
+                className="border-2 border-violet-500/60 bg-white/95 p-5 shadow-[0_0_24px_rgba(139,92,246,0.2)] dark:bg-[#070b14]/90 dark:shadow-[0_0_28px_rgba(139,92,246,0.28)] sm:p-6"
               >
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
-                  Mức Độ Thành Thạo Lý Thuyết
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+                    <span className="h-2 w-2 rounded-full bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.9)]" />
+                    Mức Độ Thành Thạo Lý Thuyết
+                  </div>
+                  <span className="rounded-full border border-violet-400/50 bg-violet-500/10 px-2.5 py-0.5 text-[10px] font-black tabular-nums text-violet-700 dark:bg-violet-500/20 dark:text-violet-200">
+                    {masteryPct}%
+                  </span>
                 </div>
                 <div className="mt-4 flex items-center gap-4">
                   <VisionProgressRing
                     percent={masteryPct}
-                    size={82}
+                    size={84}
                     strokeWidth={7}
                     tone={masteryPct >= 70 ? 'emerald' : 'violet'}
                     label={`${masteryPct}%`}
                     sublabel={`${passedChapters}/${courseChapters.length} vững`}
                   />
-                  <div className="min-w-0 flex-1 space-y-1">
+                  <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-50">
                       {currentCourse?.title || 'Chọn khối lớp'}
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300">
-                      Đã kiểm tra <strong className="text-slate-900 dark:text-white">{attemptedChapters}/{courseChapters.length}</strong> chương.
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                      Đã kiểm tra{' '}
+                      <strong className="font-black text-slate-900 dark:text-white">
+                        {attemptedChapters}/{courseChapters.length}
+                      </strong>{' '}
+                      chương.
                     </p>
+                  </div>
+                </div>
+                {/* Luminous Gradient Energy Progress Bar */}
+                <div className="mt-4 space-y-1.5 border-t border-slate-200/80 pt-3.5 dark:border-violet-500/25">
+                  <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                    <span>Năng lượng Chinh phục</span>
+                    <span className="tabular-nums text-violet-700 dark:text-violet-300">
+                      {passedChapters}/{courseChapters.length} chương vững
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/90 ring-1 ring-violet-500/25 dark:bg-slate-900/90">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 shadow-[0_0_12px_rgba(139,92,246,0.7)] transition-all duration-500"
+                      style={{ width: `${Math.max(4, masteryPct)}%` }}
+                    />
                   </div>
                 </div>
               </MagicGlassCard>
 
               {/* Vertical Course Rail & Quiz Count Pills */}
-              <MagicGlassCard className="border-2 border-indigo-200/90 p-5 shadow-sm dark:border-indigo-500/35">
+              <MagicGlassCard className="border-2 border-indigo-400/60 bg-white/95 p-5 shadow-[0_0_20px_rgba(99,102,241,0.14)] dark:border-indigo-500/50 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(99,102,241,0.22)]">
                 <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                   Chọn Khối Lớp
                 </div>
@@ -1015,10 +1061,10 @@ export function TheoryLabView({
                         type="button"
                         onClick={() => setSelectedCourseId(cr.id)}
                         className={cn(
-                          'flex w-full items-center justify-between rounded-2xl border-2 px-3.5 py-2.5 text-left text-xs font-extrabold transition-all',
+                          'flex w-full items-center justify-between rounded-2xl border-2 px-3.5 py-2.5 text-left text-xs font-extrabold transition-all active:translate-y-[1px]',
                           active
-                            ? 'border-violet-600 bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md'
-                            : 'border-slate-200/90 bg-white text-slate-800 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-sm dark:border-slate-700/80 dark:bg-slate-900/85 dark:text-slate-100 dark:hover:border-violet-400/70'
+                            ? 'border-violet-400 bg-gradient-to-r from-violet-600 via-indigo-600 to-fuchsia-600 text-white shadow-[0_3px_0_rgba(76,29,149,0.85),0_0_16px_rgba(139,92,246,0.38)]'
+                            : 'border-slate-200/90 bg-white text-slate-800 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-[0_0_12px_rgba(139,92,246,0.18)] dark:border-slate-700/80 dark:bg-[#0d1426]/90 dark:text-slate-100 dark:hover:border-violet-400/80'
                         )}
                       >
                         <span className="truncate">{cr.title}</span>
@@ -1027,7 +1073,7 @@ export function TheoryLabView({
                             'ml-2 shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-black tabular-nums',
                             active
                               ? 'bg-white/20 text-white'
-                              : 'bg-violet-100 text-violet-800 dark:bg-violet-950/70 dark:text-violet-200'
+                              : 'bg-violet-100 text-violet-800 dark:bg-violet-950/80 dark:text-violet-200'
                           )}
                         >
                           {doneCnt}/{cr.chapters.length}
@@ -1038,11 +1084,11 @@ export function TheoryLabView({
                 </div>
 
                 {/* Quiz Size Selector */}
-                <div className="mt-4 border-t border-slate-200/80 pt-4 dark:border-slate-700/80">
+                <div className="mt-4 border-t border-slate-200/80 pt-4 dark:border-indigo-500/25">
                   <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                     Số câu mỗi lần chẩn đoán
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200/90 bg-slate-100/90 p-1 dark:border-slate-700 dark:bg-slate-800/80">
+                  <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200/90 bg-slate-100/90 p-1 dark:border-indigo-500/30 dark:bg-[#0d1426]/90">
                     {([20, 25, 30] as const).map((cnt) => (
                       <button
                         key={cnt}
@@ -1051,7 +1097,7 @@ export function TheoryLabView({
                         className={cn(
                           'rounded-xl py-2 text-xs font-extrabold transition-all',
                           quizCount === cnt
-                            ? 'bg-violet-600 text-white shadow-sm'
+                            ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-[0_0_12px_rgba(139,92,246,0.5)]'
                             : 'text-slate-700 hover:text-violet-700 dark:text-slate-300 dark:hover:text-white'
                         )}
                       >
@@ -1063,7 +1109,7 @@ export function TheoryLabView({
               </MagicGlassCard>
             </aside>
 
-            {/* RIGHT CHAPTER ROADMAP (8/12) */}
+            {/* RIGHT CONQUEST ROADMAP CHAPTER MILESTONES (8/12) */}
             <div className="min-w-0 space-y-4 lg:col-span-8">
               {courseChapters.map((ch, idx) => {
                 const pct = ch.lastResult ? ch.lastResult.pct : 0;
@@ -1082,12 +1128,12 @@ export function TheoryLabView({
                       : 'violet';
                 const cardBorderClass =
                   chapterLevel === 'mastered'
-                    ? 'border-2 border-emerald-300/90 dark:border-emerald-500/45 hover:border-emerald-400'
+                    ? 'border-2 border-emerald-400/80 bg-white/95 shadow-[0_0_20px_rgba(16,185,129,0.16)] dark:border-emerald-400/65 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(16,185,129,0.22)] hover:border-emerald-400 hover:shadow-[0_0_28px_rgba(16,185,129,0.3)]'
                     : chapterLevel === 'review'
-                      ? 'border-2 border-amber-300/90 dark:border-amber-500/45 hover:border-amber-400'
+                      ? 'border-2 border-amber-400/80 bg-white/95 shadow-[0_0_20px_rgba(245,158,11,0.16)] dark:border-amber-400/65 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(245,158,11,0.22)] hover:border-amber-400 hover:shadow-[0_0_28px_rgba(245,158,11,0.3)]'
                       : chapterLevel === 'weak'
-                        ? 'border-2 border-rose-300/90 dark:border-rose-500/45 hover:border-rose-400'
-                        : 'border-2 border-violet-200/90 dark:border-violet-500/35 hover:border-violet-400';
+                        ? 'border-2 border-rose-400/80 bg-white/95 shadow-[0_0_20px_rgba(244,63,94,0.16)] dark:border-rose-400/65 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(244,63,94,0.22)] hover:border-rose-400 hover:shadow-[0_0_28px_rgba(244,63,94,0.3)]'
+                        : 'border-2 border-violet-400/75 bg-white/95 shadow-[0_0_20px_rgba(139,92,246,0.15)] dark:border-violet-500/60 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(139,92,246,0.22)] hover:border-violet-400 hover:shadow-[0_0_28px_rgba(139,92,246,0.32)]';
 
                 return (
                   <MagicGlassCard
@@ -1095,7 +1141,7 @@ export function TheoryLabView({
                     tone={statusTone}
                     hoverLift
                     className={cn(
-                      'p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:p-6',
+                      'p-5 transition-all duration-200 hover:-translate-y-0.5 sm:p-6',
                       cardBorderClass
                     )}
                   >
@@ -1103,14 +1149,14 @@ export function TheoryLabView({
                       <div className="flex min-w-0 flex-1 items-start gap-3.5">
                         <div
                           className={cn(
-                            'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-black shadow-sm',
+                            'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-black tracking-wide',
                             chapterLevel === 'mastered'
-                              ? 'bg-emerald-600 text-white'
+                              ? 'bg-gradient-to-br from-emerald-500 to-teal-500 text-white ring-2 ring-emerald-300/60 shadow-[0_0_16px_rgba(16,185,129,0.55)]'
                               : chapterLevel === 'review'
-                                ? 'bg-amber-500 text-slate-950'
+                                ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 ring-2 ring-amber-300/70 shadow-[0_0_16px_rgba(245,158,11,0.5)]'
                                 : chapterLevel === 'weak'
-                                  ? 'bg-rose-600 text-white'
-                                  : 'bg-violet-600 text-white'
+                                  ? 'bg-gradient-to-br from-rose-500 to-pink-600 text-white ring-2 ring-rose-300/60 shadow-[0_0_16px_rgba(244,63,94,0.55)]'
+                                  : 'bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white ring-2 ring-violet-400/60 shadow-[0_0_16px_rgba(139,92,246,0.55)]'
                           )}
                         >
                           {String(idx + 1).padStart(2, '0')}
@@ -1119,14 +1165,14 @@ export function TheoryLabView({
                           <div className="flex flex-wrap items-center gap-2">
                             <span
                               className={cn(
-                                'rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shadow-xs',
+                                'rounded-full px-2.5 py-0.5 text-[10px] font-extrabold',
                                 chapterLevel === 'mastered'
-                                  ? 'bg-emerald-600 text-white'
+                                  ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-[0_0_10px_rgba(16,185,129,0.4)]'
                                   : chapterLevel === 'review'
-                                    ? 'bg-amber-500 text-slate-950'
+                                    ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-[0_0_10px_rgba(245,158,11,0.4)]'
                                     : chapterLevel === 'weak'
-                                      ? 'bg-rose-600 text-white'
-                                      : 'border border-violet-300 bg-violet-100 text-violet-800 dark:border-violet-500/50 dark:bg-violet-950/70 dark:text-violet-200'
+                                      ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-[0_0_10px_rgba(244,63,94,0.4)]'
+                                      : 'border border-violet-400/60 bg-violet-100/90 text-violet-800 dark:border-violet-400/50 dark:bg-violet-950/75 dark:text-violet-200'
                               )}
                             >
                               {chapterLevel === 'mastered'
@@ -1161,7 +1207,14 @@ export function TheoryLabView({
                           type="button"
                           disabled={quizLoading}
                           onClick={() => void startChapterQuiz(ch.id)}
-                          className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-5 text-xs font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg disabled:opacity-50"
+                          className={cn(
+                            'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-xs font-extrabold text-white transition-all hover:brightness-110 active:translate-y-[1px] disabled:opacity-50',
+                            chapterLevel === 'mastered'
+                              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 shadow-[0_3px_0_rgba(6,78,59,0.85),0_0_16px_rgba(16,185,129,0.35)] active:shadow-[0_1px_0_rgba(6,78,59,0.85)]'
+                              : chapterLevel === 'review'
+                                ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-[0_3px_0_rgba(146,64,14,0.85),0_0_16px_rgba(245,158,11,0.35)] active:shadow-[0_1px_0_rgba(146,64,14,0.85)]'
+                                : 'bg-gradient-to-r from-violet-600 via-indigo-600 to-fuchsia-600 shadow-[0_3px_0_rgba(76,29,149,0.85),0_0_18px_rgba(139,92,246,0.4)] active:shadow-[0_1px_0_rgba(76,29,149,0.85)]'
+                          )}
                         >
                           {quizLoading ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
