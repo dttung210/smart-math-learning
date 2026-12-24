@@ -1,5 +1,13 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v45.0 — Plan Nhỏ 2: Mở Rộng +200 Câu Hỏi SGK Toán 7 KNTT (120 Câu Khó, 20 Câu/Chương × 10 Chương, Tổng Kho 3.260 Câu) — 2026-12-24
+- **Ngân hàng câu hỏi Toán 7 KNTT HK1 (`web/migrations/0039_qbank_g7_hk1_v45.sql`)**:
+  - Bổ sung **+100 câu hỏi** (`status='published'`, ID `g7_v45_c01_01..c05_20`) trải đều 5 chương HK1 (`CHP_KNTT_7_01` → `CHP_KNTT_7_05`: Số hữu tỉ, Số thực, Góc & đường thẳng song song, Tam giác bằng nhau, Thu thập & biểu diễn dữ liệu), mỗi chương đúng **2 Dễ + 6 Trung bình + 12 Khó** (60 câu Khó), cân bằng `correct_opt` (25A/25B/25C/25D).
+- **Ngân hàng câu hỏi Toán 7 KNTT HK2 (`web/migrations/0040_qbank_g7_hk2_v45.sql`)**:
+  - Bổ sung **+100 câu hỏi** (`status='published'`, ID `g7_v45_c07_01..c11_20`) trải đều 5 chương HK2 (`CHP_KNTT_7_07` → `CHP_KNTT_7_11`: Tỉ lệ thức & đại lượng tỉ lệ, Biểu thức đại số & đa thức một biến, Biến cố & xác suất, Quan hệ giữa các yếu tố trong tam giác, Hình khối thực tiễn), mỗi chương đúng **2 Dễ + 6 Trung bình + 12 Khó** (60 câu Khó), cân bằng `correct_opt` (25A/25B/25C/25D), kiểm duyệt nghiêm ngặt không vượt chương/vượt lớp.
+- **Áp dụng D1 & Kiểm thử**:
+  - Thực thi sạch `0039` và `0040` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`), nâng **Toán 7** lên **943 câu xuất bản** (**335 Khó**) và tổng kho toàn hệ thống lên **3.260 câu xuất bản**; `npm run check` PASS (`7/7` unit test + `tsc --noEmit` + `vite build`).
+
 ## v44.0 — Plan Nhỏ 1: Mở Rộng +180 Câu Hỏi SGK Toán 6 KNTT (108 Câu Khó, 20 Câu/Chương × 9 Chương, Tổng Kho 3.060 Câu) — 2026-12-24
 - **Ngân hàng câu hỏi Toán 6 KNTT HK1 (`web/migrations/0037_qbank_g6_hk1_v44.sql`)**:
   - Bổ sung **+100 câu hỏi** (`status='published'`, ID `g6_v44_c01_01..c05_20`) trải đều 5 chương HK1 (`CHP_KNTT_6_01` → `CHP_KNTT_6_05`), mỗi chương đúng **2 Dễ + 6 Trung bình + 12 Khó** (60 câu Khó), cân bằng tuyệt đối `correct_opt` (25A/25B/25C/25D), kiểm duyệt nghiêm ngặt không vượt chương/vượt lớp.
