@@ -17,6 +17,7 @@ export interface Stage3DProps {
   shieldActive?: boolean;
   freezeActive?: boolean;
   doubleActive?: boolean;
+  heroClass?: 'knight' | 'mage' | 'ranger';
 }
 
 export interface SceneRenderState {

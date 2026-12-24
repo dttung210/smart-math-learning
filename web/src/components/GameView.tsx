@@ -53,6 +53,13 @@ import { GameGuideModal } from './GameGuideModal';
 import { GameBattleStage, GameVictoryCelebration, type BattleFxState } from './GameBattleStage';
 import { GameCampaignPlayer, type CampaignStagePayload } from './GameCampaignPlayer';
 import { GameSagaMap3D } from './GameSagaMap3D';
+import {
+  RPG_HEROES,
+  RPG_HERO_ORDER,
+  getSavedHeroClass,
+  saveHeroClass,
+  type RpgHeroClass,
+} from './game3d/rpgHero';
 
 interface GameHubResponse {
   ok: boolean;
@@ -325,7 +332,14 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
   const [checkinMsg, setCheckinMsg] = useState<string>('');
   const [selectedCampaignChapterId, setSelectedCampaignChapterId] = useState<string>('');
   const [selectedTier, setSelectedTier] = useState<1 | 2 | 3>(1);
+  const [selectedHeroClass, setSelectedHeroClass] = useState<RpgHeroClass>(() => getSavedHeroClass());
   const [activeCampaignPayload, setActiveCampaignPayload] = useState<CampaignStagePayload | null>(null);
+
+  function handleSelectHeroClass(cls: RpgHeroClass) {
+    setSelectedHeroClass(cls);
+    saveHeroClass(cls);
+    playGameTone('tick', soundEnabled);
+  }
 
   // Full Web Game Engine state (4 modes: Arena Stage, Speed Blitz, Survival Tower, Boss Battle)
   const [activeStage, setActiveStage] = useState<GameStageInfo | null>(null);
@@ -1171,6 +1185,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           heroName={hub?.student?.full_name || 'Chiến Binh'}
           heroEmoji={heroFrame.emoji}
           heroRing={heroFrame.ring}
+          heroClass={selectedHeroClass}
           diamonds={hub?.wallet?.diamonds || 0}
           onDiamondsChange={(nextD) =>
             setHub((prev) => (prev ? { ...prev, wallet: { ...prev.wallet, diamonds: nextD } } : prev))
@@ -2316,10 +2331,95 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                     </div>
                   </div>
 
+                  {/* 3-HERO RPG CLASS SELECTOR */}
+                  <div className="rounded-[1.75rem] border border-cyan-500/25 bg-gradient-to-br from-slate-950 via-[#0d1833] to-slate-950 p-4 text-white shadow-lg">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-cyan-500/20 text-sm ring-1 ring-cyan-400/40">
+                          {RPG_HEROES[selectedHeroClass].icon}
+                        </span>
+                        <div>
+                          <div className="text-[10px] font-black uppercase tracking-wider text-cyan-300">
+                            Hệ Anh Hùng RPG • Nội Tại Chiến Đấu Thật
+                          </div>
+                          <h3 className="font-display text-sm font-extrabold text-white">
+                            Chọn Chiến Binh Ra Trận
+                          </h3>
+                        </div>
+                      </div>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${RPG_HEROES[selectedHeroClass].badgeClass}`}
+                      >
+                        Đang chọn: {RPG_HEROES[selectedHeroClass].shortName}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {RPG_HERO_ORDER.map((cls) => {
+                        const hero = RPG_HEROES[cls];
+                        const isSelected = selectedHeroClass === cls;
+                        const statRows: Array<{ label: string; value: number }> = [
+                          { label: 'Phòng thủ', value: hero.stats.defense },
+                          { label: 'Phép thuật', value: hero.stats.magic },
+                          { label: 'Tốc độ', value: hero.stats.speed },
+                        ];
+                        return (
+                          <button
+                            key={cls}
+                            type="button"
+                            onClick={() => handleSelectHeroClass(cls)}
+                            aria-pressed={isSelected}
+                            className={`flex flex-col justify-between gap-2.5 rounded-2xl border bg-gradient-to-br p-3.5 text-left transition-all ${hero.accentGradient} ${
+                              isSelected
+                                ? hero.activeBorderClass
+                                : 'border-white/15 bg-slate-900/60 opacity-85 hover:border-white/35 hover:opacity-100'
+                            }`}
+                          >
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="font-display text-sm font-black leading-tight text-white">
+                                  {hero.name}
+                                </span>
+                                {isSelected && (
+                                  <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
+                                    Active
+                                  </span>
+                                )}
+                              </div>
+                              <div
+                                className={`inline-flex rounded-xl border px-2 py-1 text-[11px] font-bold leading-snug ${hero.badgeClass}`}
+                              >
+                                {hero.passive}
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5 pt-1">
+                              {statRows.map((stat) => (
+                                <div key={stat.label} className="space-y-0.5">
+                                  <div className="flex items-center justify-between text-[10px] font-bold text-slate-300">
+                                    <span>{stat.label}</span>
+                                    <span className="tabular-nums text-white">{stat.value}</span>
+                                  </div>
+                                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+                                    <div
+                                      className={`h-full rounded-full bg-gradient-to-r transition-all duration-300 ${hero.barColorClass}`}
+                                      style={{ width: `${stat.value}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   {/* INTERACTIVE 3D CAMPAIGN SAGA WORLD MAP */}
                   <GameSagaMap3D
                     chapterTitle={activeCampaignChapter.chapter_title}
                     tier={effectiveTier}
+                    heroClass={selectedHeroClass}
                     stages={campaignStages.map((st) => ({
                       stageNum: st.num,
                       title: st.name,

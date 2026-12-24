@@ -1,5 +1,11 @@
 import type { SceneRenderState } from './types';
-import { drawDynamicShadow, drawComboEvolutionAura, drawVictoryPortal3D } from './fx3dHelpers';
+import {
+  drawDynamicShadow,
+  drawComboEvolutionAura,
+  drawVictoryPortal3D,
+  drawRpgHeroAvatar3D,
+  drawRpgAttackBeam3D,
+} from './fx3dHelpers';
 
 interface BossParticle {
   x: number;
@@ -277,61 +283,6 @@ function drawJaggedMagmaBeam(
   ctx.strokeStyle = '#fef08a';
   ctx.lineWidth = 1.6;
   ctx.stroke();
-  ctx.restore();
-}
-
-function drawHeroLaserBeam(
-  ctx: CanvasRenderingContext2D,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  intensity: number,
-  time: number
-): void {
-  ctx.save();
-  ctx.globalAlpha = clamp(intensity, 0, 1);
-  ctx.lineCap = 'round';
-
-  // Outer golden-cyan aura beam
-  const beamW = 14 * intensity + Math.sin(time * 50) * 2;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-  ctx.lineWidth = beamW * 1.6;
-  ctx.shadowColor = '#38bdf8';
-  ctx.shadowBlur = 22;
-  ctx.stroke();
-
-  // Mid golden plasma beam
-  ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = beamW * 0.72;
-  ctx.shadowColor = '#fde047';
-  ctx.shadowBlur = 12;
-  ctx.stroke();
-
-  // White-cyan razor core
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = Math.max(2, beamW * 0.3);
-  ctx.stroke();
-
-  // Spiral energy ribbon around the laser
-  ctx.beginPath();
-  const steps = 18;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const bx = lerp(x1, x2, t);
-    const by = lerp(y1, y2, t);
-    const wave = Math.sin(t * 14 - time * 32) * (10 * intensity);
-    if (i === 0) ctx.moveTo(bx + wave, by);
-    else ctx.lineTo(bx + wave, by);
-  }
-  ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
-  ctx.lineWidth = 1.8;
-  ctx.stroke();
-
   ctx.restore();
 }
 
@@ -963,11 +914,12 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
     }
   }
 
-  // 5. Combat Beams (Hero Cyan-Gold Laser OR Boss Magma-Lightning Counter)
+  // 5. Combat Beams (Class-Specific Hero Attack Beam OR Boss Magma-Lightning Counter)
+  const heroClass = props.heroClass ?? 'knight';
   const heroFireY = heroY - 16 * heroScale;
   if (actionType === 'correct' && actionAge < 0.62) {
-    const beamIntensity = Math.sin(clamp(actionAge / 0.62, 0, 1) * Math.PI);
-    drawHeroLaserBeam(ctx, cx, heroFireY, bossX, bossY, beamIntensity, time);
+    const beamProgress = clamp(actionAge / 0.62, 0, 1);
+    drawRpgAttackBeam3D(ctx, cx, heroFireY, bossX, bossY, heroClass, beamProgress, time);
   }
 
   if (actionType === 'wrong' && actionAge < 0.68) {
@@ -1011,36 +963,32 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
   ctx.beginPath();
   ctx.ellipse(0, 11 * heroScale, 28 * heroScale, 8 * heroScale, 0, 0, Math.PI * 2);
   ctx.strokeStyle =
-    props.combo >= 3 ? 'rgba(253, 224, 71, 0.75)' : 'rgba(56, 189, 248, 0.6)';
+    props.combo >= 3
+      ? 'rgba(253, 224, 71, 0.78)'
+      : heroClass === 'mage'
+        ? 'rgba(192, 132, 252, 0.68)'
+        : heroClass === 'ranger'
+          ? 'rgba(52, 211, 153, 0.68)'
+          : 'rgba(56, 189, 248, 0.65)';
   ctx.lineWidth = 1.6;
   ctx.stroke();
 
-  // Guardian silhouette (3D shaded shoulders + armored core)
-  ctx.beginPath();
-  ctx.moveTo(0, -14 * heroScale);
-  ctx.lineTo(13 * heroScale, -3 * heroScale);
-  ctx.lineTo(9 * heroScale, 11 * heroScale);
-  ctx.lineTo(-9 * heroScale, 11 * heroScale);
-  ctx.lineTo(-13 * heroScale, -3 * heroScale);
-  ctx.closePath();
-  const armorG = ctx.createLinearGradient(0, -14 * heroScale, 0, 11 * heroScale);
-  armorG.addColorStop(0, '#38bdf8');
-  armorG.addColorStop(0.55, '#1d4ed8');
-  armorG.addColorStop(1, '#1e1b4b');
-  ctx.fillStyle = armorG;
-  ctx.fill();
-  ctx.strokeStyle = '#bae6fd';
-  ctx.lineWidth = 1.1;
-  ctx.stroke();
+  ctx.restore();
 
-  // Guardian helmet / radiant core
-  ctx.beginPath();
-  ctx.arc(0, -16 * heroScale, 5.2 * heroScale, 0, Math.PI * 2);
-  ctx.fillStyle = '#e0f2fe';
-  ctx.shadowColor = '#38bdf8';
-  ctx.shadowBlur = 10;
-  ctx.fill();
-  ctx.shadowBlur = 0;
+  // Distinct 3D RPG Hero Foreground Avatar (Knight / Mage / Ranger)
+  drawRpgHeroAvatar3D(
+    ctx,
+    cx,
+    hy - 5 * heroScale,
+    15.5 * heroScale,
+    heroClass,
+    time,
+    actionType,
+    actionAge
+  );
+
+  ctx.save();
+  ctx.translate(cx, hy);
 
   // Curved 3D Energy Shield arcing in front of Hero
   if (actionType !== 'defeat') {

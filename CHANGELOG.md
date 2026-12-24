@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v58.0 — Plan Nhỏ 3: 4 Game 3D Nhập Vai RPG — 3 Hệ Anh Hùng (`⚔️ Hiệp Sĩ` / `🧙 Pháp Sư` / `🏹 Thần Tốc`), Nội Tại Thực Chiến, Hội Thoại Cốt Truyện & Tạo Hình/Đòn Đánh 3D Riêng — 2026-12-25
+- **Hệ thống 3 Hệ Anh Hùng RPG, Nội tại thực chiến & Hội thoại cốt truyện (`web/src/components/game3d/rpgHero.ts`, `types.ts`, `GameView.tsx`, `GameCampaignPlayer.tsx`)**:
+  - Tạo `rpgHero.ts` định nghĩa 3 lớp Anh Hùng lưu bền vững qua `localStorage` (`sml_rpg_hero_class`):
+    1. **`⚔️ Hiệp Sĩ Đại Số` (`knight`)**: khởi đầu **2 Khiên** & **4 Tim** (Ải 3–4, trần hồi máu `maxHearts = 4`), chỉ số `{ Phòng thủ 95, Phép thuật 60, Tốc độ 65 }`.
+    2. **`🧙 Pháp Sư Hình Học` (`mage`)**: tự động nạp kỹ năng chiến thuật mỗi **Combo x2** (thay vì x3) & **+20% sát thương Boss** Ải 4, chỉ số `{ Phòng thủ 65, Phép thuật 98, Tốc độ 75 }`.
+    3. **`🏹 Thần Tốc Toán Học` (`ranger`)**: **+20 giây** thời gian khởi đầu mỗi ải, **×1.5 điểm Combo** Ải 1 khi `liveCombo >= 1` & thưởng **+8s** mỗi 3-combo Ải 2, chỉ số `{ Phòng thủ 65, Phép thuật 72, Tốc độ 98 }`.
+  - Bổ sung bộ chọn **3 Hệ Anh Hùng RPG** ngay phía trên `<GameSagaMap3D />` trong sảnh chương (`GameView.tsx`) và thanh **Hội thoại cốt truyện RPG** nhỏ gọn, không chặn thao tác (có nút `×` đóng) cho cả 4 Ải trong `GameCampaignPlayer.tsx`.
+- **Tạo hình Anh Hùng 3D & Đòn đánh Boss riêng theo hệ (`fx3dHelpers.ts`, `GameSagaMap3D.tsx`, `stage1Bridge3D.ts`, `stage2Race3D.ts`, `stage3Tower3D.ts`, `stage4Boss3D.ts`)**:
+  - Xây dựng `drawRpgHeroAvatar3D` (`knight`: mũ giáp xanh-vàng + khiên năng lượng + kiếm vàng vung chém khi trả lời đúng; `mage`: mũ phù thủy tím hoàng gia + gậy pha lê + cổ ngữ xoay quanh; `ranger`: áo choàng ngọc lục bảo + cung năng lượng neon + dải gió lướt) và `drawRpgAttackBeam3D` (`knight`: sóng trăng lưỡi liềm vàng-cyan; `mage`: tia sét phép thuật xoắn ốc + vòng tròn ma pháp; `ranger`: bộ 3 mũi tên năng lượng xanh-vàng), kèm bảo vệ chống `NaN`/tràn khung.
+  - Tích hợp tạo hình 3D theo hệ lên bản đồ `GameSagaMap3D`, Ải 1 (Cầu Pha Lê), Ải 2 (đồng bộ màu neon/Nitro/biểu tượng xe đua theo hệ), Ải 3 (Tháp Ánh Sáng) và Ải 4 (Đấu Boss + chùm đòn đánh riêng theo hệ).
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**13/13** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v57.0 — Plan Nhỏ 2: Diễn Đàn Pro — Ghim Bài, Hashtag Lọc Nhanh, Ảnh Bài Viết Lớn Sắc Nét, Modal Zoom +/- & Download Ảnh — 2026-12-25
 - **D1 Migration & API Ghim bài + Hashtag (`web/migrations/0052_forum_pin_hashtags_v57.sql`, `web/worker/index.mjs`, `web/tests/worker.test.mjs`)**:
   - Áp dụng đồng bộ `0052_forum_pin_hashtags_v57.sql` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): thêm `is_pinned INTEGER NOT NULL DEFAULT 0`, `hashtags TEXT NOT NULL DEFAULT ''` và chỉ mục `idx_forum_posts_pinned_created` cho bảng `forum_posts`.

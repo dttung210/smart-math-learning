@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Crown, Lock, Sparkles, Star } from 'lucide-react';
+import { drawRpgHeroAvatar3D } from './game3d/fx3dHelpers';
 
 export interface SagaStageNode {
   stageNum: 1 | 2 | 3 | 4;
@@ -13,6 +14,7 @@ export interface GameSagaMap3DProps {
   tier: 1 | 2 | 3;
   stages: SagaStageNode[];
   onSelectStage: (stageNum: 1 | 2 | 3 | 4) => void;
+  heroClass?: 'knight' | 'mage' | 'ranger';
 }
 
 type StageNum = 1 | 2 | 3 | 4;
@@ -834,64 +836,6 @@ function drawStage4BossCitadel(
   ctx.restore();
 }
 
-function drawHeroAvatarOrb(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  s: number,
-  t: number,
-): void {
-  // Bobbing glowing 3D Hero Avatar orb with orbiting halo ring
-  const orbY = y + Math.sin(t * 3.8) * 3.8 * s;
-  ctx.save();
-
-  // Outer cyan-gold energy aura
-  const aura = ctx.createRadialGradient(x, orbY, 1, x, orbY, 15 * s);
-  aura.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-  aura.addColorStop(0.35, 'rgba(34, 211, 238, 0.8)');
-  aura.addColorStop(0.7, 'rgba(56, 189, 248, 0.25)');
-  aura.addColorStop(1, 'rgba(34, 211, 238, 0)');
-  ctx.fillStyle = aura;
-  ctx.beginPath();
-  ctx.arc(x, orbY, 15 * s, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Orbiting 3D tilted halo ring
-  ctx.strokeStyle = 'rgba(250, 204, 21, 0.9)';
-  ctx.lineWidth = 1.5 * s;
-  ctx.beginPath();
-  ctx.ellipse(x, orbY, 10.5 * s, 3.6 * s, Math.sin(t * 2) * 0.35, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Inner radiant 3D sphere
-  const sphere = ctx.createRadialGradient(
-    x - 2 * s,
-    orbY - 2 * s,
-    0.8 * s,
-    x,
-    orbY,
-    6.2 * s,
-  );
-  sphere.addColorStop(0, '#ffffff');
-  sphere.addColorStop(0.45, '#67e8f9');
-  sphere.addColorStop(1, '#0284c7');
-  ctx.fillStyle = sphere;
-  ctx.beginPath();
-  ctx.arc(x, orbY, 6.2 * s, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Orbiting spark satellite
-  const ang = t * 4.4;
-  const sx = x + Math.cos(ang) * 10.5 * s;
-  const sy = orbY + Math.sin(ang) * 3.6 * s;
-  ctx.fillStyle = '#fef08a';
-  ctx.beginPath();
-  ctx.arc(sx, sy, 1.8 * s, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
-}
-
 function drawCompletedStarBanner(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -1032,6 +976,7 @@ export function GameSagaMap3D({
   tier,
   stages,
   onSelectStage,
+  heroClass = 'knight',
 }: GameSagaMap3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1078,11 +1023,13 @@ export function GameSagaMap3D({
   const stateRef = useRef({
     stages: normalizedStages,
     tier,
+    heroClass,
     activeStageNum,
     hoveredStage: null as StageNum | null,
   });
   stateRef.current.stages = normalizedStages;
   stateRef.current.tier = tier;
+  stateRef.current.heroClass = heroClass;
   stateRef.current.activeStageNum = activeStageNum;
   stateRef.current.hoveredStage = hoveredStage;
 
@@ -1193,8 +1140,13 @@ export function GameSagaMap3D({
 
     const renderFrame = (now: number) => {
       const t = (now - startTime) * 0.001;
-      const { stages: curStages, tier: curTier, activeStageNum: curActive, hoveredStage: curHover } =
-        stateRef.current;
+      const {
+        stages: curStages,
+        tier: curTier,
+        heroClass: curHeroClass,
+        activeStageNum: curActive,
+        hoveredStage: curHover,
+      } = stateRef.current;
 
       // Smooth pointer parallax
       pointerSmoothRef.current.x +=
@@ -1296,8 +1248,10 @@ export function GameSagaMap3D({
             drawCompletedStarBanner(ctx, pos.x + 14 * pos.scale, pos.y - bannerOffsetY, pos.scale, t);
           }
           if (isActive) {
-            const orbOffsetY = num === 4 ? 54 * pos.scale : 42 * pos.scale;
-            drawHeroAvatarOrb(ctx, pos.x - (stage.done ? 12 * pos.scale : 0), pos.y - orbOffsetY, pos.scale, t);
+            const avatarOffsetY = num === 4 ? 54 * pos.scale : 42 * pos.scale;
+            const avatarX = pos.x - (stage.done ? 13 * pos.scale : 0);
+            const avatarY = pos.y - avatarOffsetY + Math.sin(t * 3.8) * 3.6 * pos.scale;
+            drawRpgHeroAvatar3D(ctx, avatarX, avatarY, 10.5 * pos.scale, curHeroClass, t, 'idle', 999);
           }
         }
 

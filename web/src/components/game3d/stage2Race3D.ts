@@ -645,6 +645,91 @@ function drawLaserHurdle(
   ctx.restore();
 }
 
+interface CarClassTheme {
+  trimIdle: string;
+  trimNitro: string;
+  spoilerStroke: string;
+  canopyStroke: string;
+  canopyTop: string;
+  underglowIdle: string;
+  underglowNitro: string;
+  underglowFade: string;
+  headlightRgba: string;
+  flameMid: string;
+  flameOuterNitro: string;
+  flameOuterIdle: string;
+  flameTipFade: string;
+  emblemPrimary: string;
+  emblemGlow: string;
+  speedLineA: string;
+  speedLineB: string;
+}
+
+function getCarClassTheme(heroClass: 'knight' | 'mage' | 'ranger' = 'knight'): CarClassTheme {
+  if (heroClass === 'mage') {
+    return {
+      trimIdle: '#c084fc',
+      trimNitro: '#f0abfc',
+      spoilerStroke: '#e879f9',
+      canopyStroke: 'rgba(232, 121, 249, 0.85)',
+      canopyTop: '#d946ef',
+      underglowIdle: 'rgba(168, 85, 247, 0.68)',
+      underglowNitro: 'rgba(232, 121, 249, 0.9)',
+      underglowFade: 'rgba(168, 85, 247, 0)',
+      headlightRgba: 'rgba(216, 180, 254, 0.34)',
+      flameMid: '#e879f9',
+      flameOuterNitro: '#a855f7',
+      flameOuterIdle: '#7e22ce',
+      flameTipFade: 'rgba(192, 38, 211, 0)',
+      emblemPrimary: '#f5d0fe',
+      emblemGlow: '#d946ef',
+      speedLineA: '232, 121, 249',
+      speedLineB: '168, 85, 247',
+    };
+  }
+  if (heroClass === 'ranger') {
+    return {
+      trimIdle: '#34d399',
+      trimNitro: '#bef264',
+      spoilerStroke: '#a3e635',
+      canopyStroke: 'rgba(163, 230, 53, 0.85)',
+      canopyTop: '#10b981',
+      underglowIdle: 'rgba(16, 185, 129, 0.68)',
+      underglowNitro: 'rgba(163, 230, 53, 0.88)',
+      underglowFade: 'rgba(16, 185, 129, 0)',
+      headlightRgba: 'rgba(163, 230, 53, 0.32)',
+      flameMid: '#a3e635',
+      flameOuterNitro: '#10b981',
+      flameOuterIdle: '#059669',
+      flameTipFade: 'rgba(16, 185, 129, 0)',
+      emblemPrimary: '#ecfccb',
+      emblemGlow: '#84cc16',
+      speedLineA: '163, 230, 53',
+      speedLineB: '52, 211, 153',
+    };
+  }
+  // knight: gold-cyan
+  return {
+    trimIdle: '#38bdf8',
+    trimNitro: '#fde047',
+    spoilerStroke: '#facc15',
+    canopyStroke: 'rgba(253, 224, 71, 0.85)',
+    canopyTop: '#38bdf8',
+    underglowIdle: 'rgba(34, 211, 238, 0.68)',
+    underglowNitro: 'rgba(250, 204, 21, 0.88)',
+    underglowFade: 'rgba(34, 211, 238, 0)',
+    headlightRgba: 'rgba(103, 232, 249, 0.34)',
+    flameMid: '#38bdf8',
+    flameOuterNitro: '#facc15',
+    flameOuterIdle: '#0284c7',
+    flameTipFade: 'rgba(245, 158, 11, 0)',
+    emblemPrimary: '#fef08a',
+    emblemGlow: '#38bdf8',
+    speedLineA: '253, 224, 71',
+    speedLineB: '34, 211, 238',
+  };
+}
+
 function drawCyberCar(
   ctx: CanvasRenderingContext2D,
   carX: number,
@@ -655,13 +740,15 @@ function drawCyberCar(
   time: number,
   actionType: SceneRenderState['actionType'],
   actionAge: number,
-  combo: number
+  combo: number,
+  heroClass: 'knight' | 'mage' | 'ranger' = 'knight'
 ): void {
   const isNitro = actionType === 'correct' && actionAge < 0.85;
   const isWrong = actionType === 'wrong' && actionAge < 0.75;
   const carH = carW * 0.42;
   const x = carX;
   const y = groundY - vaultY + joltY;
+  const theme = getCarClassTheme(heroClass);
 
   ctx.save();
 
@@ -673,7 +760,7 @@ function drawCyberCar(
     const hy = y - carH * 0.35;
     const coneLen = carW * 1.15;
     const coneGrad = ctx.createLinearGradient(hx, hy, hx + side * carW * 0.14, hy - coneLen);
-    coneGrad.addColorStop(0, isWrong ? 'rgba(251, 113, 133, 0.32)' : 'rgba(103, 232, 249, 0.34)');
+    coneGrad.addColorStop(0, isWrong ? 'rgba(251, 113, 133, 0.32)' : theme.headlightRgba);
     coneGrad.addColorStop(1, 'rgba(103, 232, 249, 0)');
     ctx.fillStyle = coneGrad;
     ctx.beginPath();
@@ -702,17 +789,17 @@ function drawCyberCar(
     drawComboEvolutionAura(ctx, x, y - carH * 0.34, carW * 0.64, combo, time);
   }
 
-  // Neon underglow
+  // Class-themed Neon underglow
   const underGrad = ctx.createRadialGradient(x, y + carH * 0.05, carW * 0.08, x, y + carH * 0.05, carW * 0.68);
   underGrad.addColorStop(
     0,
     isWrong
       ? 'rgba(239, 68, 68, 0.75)'
       : isNitro
-      ? 'rgba(56, 189, 248, 0.85)'
-      : 'rgba(236, 72, 153, 0.6)'
+      ? theme.underglowNitro
+      : theme.underglowIdle
   );
-  underGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+  underGrad.addColorStop(1, theme.underglowFade);
   ctx.fillStyle = underGrad;
   ctx.beginPath();
   ctx.ellipse(x, y + carH * 0.06, carW * 0.68, carH * 0.34, 0, 0, Math.PI * 2);
@@ -764,13 +851,13 @@ function drawCyberCar(
   ctx.fillStyle = chassisGrad;
   ctx.fill();
 
-  ctx.strokeStyle = isNitro ? '#67e8f9' : isWrong ? '#fb7185' : '#38bdf8';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = isWrong ? '#fb7185' : isNitro ? theme.trimNitro : theme.trimIdle;
+  ctx.lineWidth = 1.6;
   ctx.stroke();
 
-  // Sloped tinted cyber canopy with sunset reflection
+  // Sloped tinted cyber canopy with class-themed reflection
   const glassGrad = ctx.createLinearGradient(x, y - carH * 1.02, x, y - carH * 0.62);
-  glassGrad.addColorStop(0, '#f472b6');
+  glassGrad.addColorStop(0, theme.canopyTop);
   glassGrad.addColorStop(0.45, '#312e81');
   glassGrad.addColorStop(1, '#0f172a');
 
@@ -782,14 +869,61 @@ function drawCyberCar(
   ctx.closePath();
   ctx.fillStyle = glassGrad;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(103, 232, 249, 0.75)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = theme.canopyStroke;
+  ctx.lineWidth = 1.1;
   ctx.stroke();
+
+  // Crisp glowing class emblem on the car canopy
+  ctx.save();
+  const emY = y - carH * 0.8;
+  const emR = Math.max(3.2, carW * 0.072);
+  ctx.translate(x, emY);
+  ctx.shadowColor = theme.emblemGlow;
+  ctx.shadowBlur = isNitro ? 12 : 7;
+  ctx.fillStyle = theme.emblemPrimary;
+  ctx.strokeStyle = theme.trimNitro;
+  ctx.lineWidth = 1;
+  if (heroClass === 'knight') {
+    // Golden shield crest
+    ctx.beginPath();
+    ctx.moveTo(0, -emR);
+    ctx.lineTo(emR * 0.85, -emR * 0.42);
+    ctx.lineTo(emR * 0.65, emR * 0.45);
+    ctx.lineTo(0, emR * 0.95);
+    ctx.lineTo(-emR * 0.65, emR * 0.45);
+    ctx.lineTo(-emR * 0.85, -emR * 0.42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (heroClass === 'mage') {
+    // 4-point arcane star
+    ctx.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      const rad = k % 2 === 0 ? emR * 1.12 : emR * 0.38;
+      if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // Twin wind-arrow chevron emblem
+    ctx.beginPath();
+    ctx.moveTo(0, -emR * 1.05);
+    ctx.lineTo(emR * 0.95, emR * 0.35);
+    ctx.lineTo(emR * 0.35, emR * 0.35);
+    ctx.lineTo(0, -emR * 0.25);
+    ctx.lineTo(-emR * 0.35, emR * 0.35);
+    ctx.lineTo(-emR * 0.95, emR * 0.35);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
 
   // Sleek rear cyber wing spoiler
   ctx.fillStyle = '#0f172a';
-  ctx.strokeStyle = '#ec4899';
-  ctx.lineWidth = 1.3;
+  ctx.strokeStyle = theme.spoilerStroke;
+  ctx.lineWidth = 1.4;
   drawRoundedRect(ctx, x - carW * 0.46, y - carH * 0.76, carW * 0.92, carH * 0.12, 2);
   ctx.fill();
   ctx.stroke();
@@ -797,7 +931,7 @@ function drawCyberCar(
   // Combo wingtip neon ribbons when combo >= 3
   if (combo >= 3) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+    ctx.strokeStyle = theme.trimNitro;
     ctx.lineWidth = 2;
     for (const side of [-1, 1]) {
       ctx.beginPath();
@@ -822,7 +956,7 @@ function drawCyberCar(
   ctx.fillRect(x - carW * 0.34, y - carH * 0.41, carW * 0.68, carH * 0.05);
   ctx.restore();
 
-  // Twin exhaust nozzles & Nitro blue/gold flame jets
+  // Twin exhaust nozzles & Class-themed Nitro flame jets
   for (const side of [-1, 1]) {
     const ex = x + side * carW * 0.2;
     const ey = y - carH * 0.06;
@@ -834,7 +968,7 @@ function drawCyberCar(
     ctx.fill();
     ctx.stroke();
 
-    // Idle subtle blue exhaust glow OR huge Nitro blue/gold flame jet
+    // Idle subtle class exhaust glow OR huge class-themed Nitro flame jet
     const flameLen = isNitro
       ? carH * (0.95 + 0.45 * Math.sin(time * 42 + side)) * (1 - actionAge * 0.45)
       : carH * (0.18 + 0.08 * Math.sin(time * 24 + side));
@@ -843,9 +977,9 @@ function drawCyberCar(
     if (flameLen > 2) {
       const fGrad = ctx.createLinearGradient(ex, ey, ex, ey + flameLen);
       fGrad.addColorStop(0, '#ffffff');
-      fGrad.addColorStop(0.3, '#38bdf8');
-      fGrad.addColorStop(0.7, isNitro ? '#facc15' : '#0284c7');
-      fGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      fGrad.addColorStop(0.3, theme.flameMid);
+      fGrad.addColorStop(0.7, isNitro ? theme.flameOuterNitro : theme.flameOuterIdle);
+      fGrad.addColorStop(1, theme.flameTipFade);
       ctx.fillStyle = fGrad;
       ctx.beginPath();
       ctx.moveTo(ex - flameW, ey);
@@ -865,11 +999,13 @@ function drawNitroSpeedLines(
   height: number,
   horizonY: number,
   time: number,
-  intensity: number
+  intensity: number,
+  heroClass: 'knight' | 'mage' | 'ranger' = 'knight'
 ): void {
   if (intensity <= 0.02) return;
   const cx = width * 0.5;
   const maxR = Math.hypot(width, height) * 0.65;
+  const theme = getCarClassTheme(heroClass);
 
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
@@ -881,8 +1017,8 @@ function drawNitroSpeedLines(
     const r1 = r0 + maxR * (0.18 + intensity * 0.16);
     ctx.strokeStyle =
       i % 3 === 0
-        ? `rgba(253, 224, 71, ${(intensity * 0.55).toFixed(3)})`
-        : `rgba(34, 211, 238, ${(intensity * 0.62).toFixed(3)})`;
+        ? `rgba(${theme.speedLineA}, ${(intensity * 0.55).toFixed(3)})`
+        : `rgba(${theme.speedLineB}, ${(intensity * 0.62).toFixed(3)})`;
     ctx.lineWidth = 1.4 + intensity * 1.4;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(ang) * r0, horizonY + Math.sin(ang) * r0);
@@ -1224,12 +1360,13 @@ export function renderStage2Race3D(state: SceneRenderState): void {
     time,
     actionType,
     actionAge,
-    props.combo
+    props.combo,
+    props.heroClass ?? 'knight'
   );
 
   // 7. Radial Nitro speed lines
   const nitroIntensity = isNitro ? clamp(1 - actionAge / 0.85, 0, 1) : 0;
-  drawNitroSpeedLines(ctx, width, height, horizonY, time, nitroIntensity);
+  drawNitroSpeedLines(ctx, width, height, horizonY, time, nitroIntensity, props.heroClass ?? 'knight');
 
   // 8. Red impact screen-edge flash on wrong
   if (isWrong && actionAge < 0.35) {

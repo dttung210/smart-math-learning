@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v58.0 (Plan Nhỏ 3: 4 Game 3D Nhập Vai RPG — 3 Hệ Anh Hùng `⚔️ Hiệp Sĩ` / `🧙 Pháp Sư` / `🏹 Thần Tốc`, Nội tại thực chiến, Hội thoại cốt truyện & Tạo hình/Đòn đánh 3D riêng)**:
+  - Tạo `web/src/components/game3d/rpgHero.ts` & tích hợp bộ chọn 3 Hệ Anh Hùng (`sml_rpg_hero_class`), nội tại thực chiến (`knight`: 2 Khiên + 4 Tim; `mage`: nạp skill mỗi Combo x2 + +20% DMG Boss; `ranger`: +20s/ải + ×1.5 Combo Ải 1 + +8s Ải 2) và thanh Hội thoại cốt truyện không chặn thao tác trong `GameView.tsx` & `GameCampaignPlayer.tsx`.
+  - Xây dựng `drawRpgHeroAvatar3D` & `drawRpgAttackBeam3D` (`fx3dHelpers.ts`) và tích hợp đồng bộ vào `GameSagaMap3D.tsx`, `stage1Bridge3D.ts`, `stage2Race3D.ts`, `stage3Tower3D.ts`, `stage4Boss3D.ts` (0 NaN/rò rỉ).
+  - Kiểm thử `npm run check` (**13/13** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v57.0 (Plan Nhỏ 2: Diễn đàn Pro — Ghim bài, Hashtag lọc nhanh, Ảnh bài viết lớn sắc nét, Modal Zoom +/- & Download ảnh)**:
   - Áp dụng `web/migrations/0052_forum_pin_hashtags_v57.sql` (`is_pinned`, `hashtags`, index `idx_forum_posts_pinned_created`) lên cả D1 `--local` & `--remote`.
   - Cập nhật `web/worker/index.mjs` & `web/tests/worker.test.mjs`: `extractAndNormalizeHashtags`, `GET /api/forum/posts` (`?tag=`, sắp xếp bài ghim lên đầu, `popularTags`), `POST /api/forum/posts` (lưu hashtags), `POST /api/forum/questions/:id/pin` (`requireAdminSession` + CSRF), **13/13** unit tests PASS.

@@ -1,5 +1,10 @@
 import type { SceneRenderState } from './types';
-import { drawDynamicShadow, drawComboEvolutionAura, drawVictoryPortal3D } from './fx3dHelpers';
+import {
+  drawDynamicShadow,
+  drawComboEvolutionAura,
+  drawVictoryPortal3D,
+  drawRpgHeroAvatar3D,
+} from './fx3dHelpers';
 
 interface CrystalParticle {
   x: number;
@@ -738,11 +743,12 @@ function drawHeroExplorer(
   time: number,
   actionType: SceneRenderState['actionType'],
   actionAge: number,
-  combo: number
+  combo: number,
+  heroClass: 'knight' | 'mage' | 'ranger' = 'knight'
 ): void {
   const hoverBob = Math.sin(time * 4.2) * radius * 0.14;
   const hx = x + wobbleX;
-  const hy = groundY - radius * 1.15 - hopHeight + hoverBob;
+  const hy = groundY - radius * 1.18 - hopHeight + hoverBob;
 
   ctx.save();
 
@@ -752,134 +758,18 @@ function drawHeroExplorer(
     ctx,
     hx,
     groundY + radius * 0.08,
-    radius * 1.08 * shadowScale,
-    radius * 0.34 * shadowScale,
+    radius * 1.12 * shadowScale,
+    radius * 0.36 * shadowScale,
     0.55 * shadowScale
   );
 
   // Combo Evolution Aura when combo >= 3 / >= 5
   if (combo >= 3) {
-    drawComboEvolutionAura(ctx, hx, hy, radius * 1.38, combo, time);
+    drawComboEvolutionAura(ctx, hx, hy, radius * 1.42, combo, time);
   }
 
-  // Outer orb glow halo
-  const isWrong = actionType === 'wrong' && actionAge < 0.75;
-  const isCorrect = actionType === 'correct' && actionAge < 0.8;
-  const haloGrad = ctx.createRadialGradient(hx, hy, radius * 0.3, hx, hy, radius * 1.9);
-  haloGrad.addColorStop(
-    0,
-    isWrong
-      ? 'rgba(251, 113, 133, 0.55)'
-      : isCorrect
-      ? 'rgba(110, 231, 183, 0.65)'
-      : 'rgba(34, 211, 238, 0.45)'
-  );
-  haloGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
-  ctx.fillStyle = haloGrad;
-  ctx.beginPath();
-  ctx.arc(hx, hy, radius * 1.9, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Floating crystal halo crown above explorer
-  ctx.strokeStyle = isWrong ? '#fda4af' : '#67e8f9';
-  ctx.lineWidth = Math.max(1.2, radius * 0.1);
-  ctx.beginPath();
-  ctx.ellipse(hx, hy - radius * 1.18, radius * 0.52, radius * 0.16, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // 3D shaded orb body
-  const bodyGrad = ctx.createRadialGradient(
-    hx - radius * 0.32,
-    hy - radius * 0.35,
-    radius * 0.12,
-    hx,
-    hy,
-    radius
-  );
-  if (isWrong) {
-    bodyGrad.addColorStop(0, '#fff1f2');
-    bodyGrad.addColorStop(0.45, '#fb7185');
-    bodyGrad.addColorStop(1, '#881337');
-  } else if (isCorrect) {
-    bodyGrad.addColorStop(0, '#ecfdf5');
-    bodyGrad.addColorStop(0.42, '#34d399');
-    bodyGrad.addColorStop(1, '#065f46');
-  } else {
-    bodyGrad.addColorStop(0, '#ecfeff');
-    bodyGrad.addColorStop(0.45, '#22d3ee');
-    bodyGrad.addColorStop(1, '#0e7490');
-  }
-
-  ctx.fillStyle = bodyGrad;
-  ctx.beginPath();
-  ctx.arc(hx, hy, radius, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Glossy specular highlight
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-  ctx.beginPath();
-  ctx.ellipse(
-    hx - radius * 0.34,
-    hy - radius * 0.38,
-    radius * 0.28,
-    radius * 0.16,
-    -0.55,
-    0,
-    Math.PI * 2
-  );
-  ctx.fill();
-
-  // Cute explorer visor faceplate
-  ctx.fillStyle = 'rgba(4, 24, 38, 0.82)';
-  ctx.beginPath();
-  ctx.ellipse(hx, hy + radius * 0.04, radius * 0.64, radius * 0.38, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Expressive glowing eyes
-  const eyeOffset = radius * 0.25;
-  const eyeY = hy + radius * 0.02;
-  ctx.strokeStyle = isWrong ? '#fda4af' : '#a5f3fc';
-  ctx.fillStyle = isWrong ? '#fda4af' : '#a5f3fc';
-  ctx.lineWidth = Math.max(1.3, radius * 0.11);
-  ctx.lineCap = 'round';
-
-  if (isCorrect || actionType === 'victory') {
-    // Happy crescent eyes
-    for (const dir of [-1, 1]) {
-      ctx.beginPath();
-      ctx.arc(hx + dir * eyeOffset, eyeY + radius * 0.06, radius * 0.14, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-    }
-  } else if (isWrong) {
-    // X-eyes on wrong wobble
-    const s = radius * 0.11;
-    for (const dir of [-1, 1]) {
-      const ex = hx + dir * eyeOffset;
-      ctx.beginPath();
-      ctx.moveTo(ex - s, eyeY - s);
-      ctx.lineTo(ex + s, eyeY + s);
-      ctx.moveTo(ex + s, eyeY - s);
-      ctx.lineTo(ex - s, eyeY + s);
-      ctx.stroke();
-    }
-  } else {
-    // Periodic cute blink
-    const blinkCycle = time % 3.6;
-    const blinking = blinkCycle > 3.46;
-    for (const dir of [-1, 1]) {
-      const ex = hx + dir * eyeOffset;
-      if (blinking) {
-        ctx.beginPath();
-        ctx.moveTo(ex - radius * 0.11, eyeY);
-        ctx.lineTo(ex + radius * 0.11, eyeY);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.ellipse(ex, eyeY, radius * 0.1, radius * 0.14, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
+  // Crisp 3D RPG Hero Avatar (Knight / Mage / Ranger)
+  drawRpgHeroAvatar3D(ctx, hx, hy, radius * 1.12, heroClass, time, actionType, actionAge);
 
   ctx.restore();
 }
@@ -1189,7 +1079,8 @@ export function renderStage1Bridge3D(state: SceneRenderState): void {
     time,
     actionType,
     actionAge,
-    props.combo
+    props.combo,
+    props.heroClass ?? 'knight'
   );
 
   // 6. Crystal sparkles, shards, fireworks & floating text

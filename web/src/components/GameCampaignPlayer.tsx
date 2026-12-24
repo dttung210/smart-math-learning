@@ -20,6 +20,12 @@ import { RichMathText } from './MathText';
 import { GameVictoryCelebration } from './GameBattleStage';
 import { GameStage3DCanvas } from './GameStage3DCanvas';
 import type { Stage3DAction } from './game3d/types';
+import {
+  RPG_HEROES,
+  getSavedHeroClass,
+  getStageRpgDialogue,
+  type RpgHeroClass,
+} from './game3d/rpgHero';
 
 export interface CampaignPair {
   id: string;
@@ -86,6 +92,7 @@ interface GameCampaignPlayerProps {
   heroName: string;
   heroEmoji: string;
   heroRing: string;
+  heroClass?: RpgHeroClass;
   diamonds: number;
   onDiamondsChange: (next: number) => void;
   onExit: () => void;
@@ -138,6 +145,7 @@ export function GameCampaignPlayer({
   heroName,
   heroEmoji,
   heroRing,
+  heroClass,
   diamonds,
   onDiamondsChange,
   onExit,
@@ -147,6 +155,11 @@ export function GameCampaignPlayer({
 }: GameCampaignPlayerProps) {
   const stageNum = payload.stageNum;
   const stageMeta = STAGE_TITLES[stageNum];
+  const activeHeroClass: RpgHeroClass = heroClass ?? getSavedHeroClass();
+  const heroConfig = RPG_HEROES[activeHeroClass];
+  const maxHearts = activeHeroClass === 'knight' ? 4 : 3;
+  const initialSeconds = (payload.timeLimitSec || 180) + (activeHeroClass === 'ranger' ? 20 : 0);
+  const initialShields = activeHeroClass === 'knight' ? 2 : 1;
 
   // Stage 1 Matching Phase State
   const pairs = payload.pairs || [];
@@ -186,10 +199,11 @@ export function GameCampaignPlayer({
   const [correctCount, setCorrectCount] = useState(0);
   const [liveCombo, setLiveCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
-  const [secondsLeft, setSecondsLeft] = useState(payload.timeLimitSec || 180);
-  const [hearts, setHearts] = useState(3);
+  const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+  const [hearts, setHearts] = useState(maxHearts);
   const [bossHp, setBossHp] = useState(100);
-  const [shieldCharges, setShieldCharges] = useState(1);
+  const [shieldCharges, setShieldCharges] = useState(initialShields);
+  const [dialogueDismissed, setDialogueDismissed] = useState(false);
   const [freezeCharges, setFreezeCharges] = useState(0);
   const [doubleCharges, setDoubleCharges] = useState(0);
   const [freezeSecondsLeft, setFreezeSecondsLeft] = useState(0);
@@ -232,10 +246,11 @@ export function GameCampaignPlayer({
     setCorrectCount(0);
     setLiveCombo(0);
     setMaxCombo(0);
-    setSecondsLeft(payload.timeLimitSec || 180);
-    setHearts(3);
+    setSecondsLeft((payload.timeLimitSec || 180) + (activeHeroClass === 'ranger' ? 20 : 0));
+    setHearts(activeHeroClass === 'knight' ? 4 : 3);
     setBossHp(100);
-    setShieldCharges(1);
+    setShieldCharges(activeHeroClass === 'knight' ? 2 : 1);
+    setDialogueDismissed(false);
     setFreezeCharges(0);
     setDoubleCharges(0);
     setFreezeSecondsLeft(0);
@@ -259,7 +274,7 @@ export function GameCampaignPlayer({
     setZoomImageUrl(null);
     startedAtRef.current = Date.now();
     finishedRef.current = false;
-  }, [payload, payload.chapterId, payload.stageNum]);
+  }, [payload, payload.chapterId, payload.stageNum, activeHeroClass]);
 
   useEffect(() => {
     setZoomImageUrl(null);
@@ -370,7 +385,8 @@ export function GameCampaignPlayer({
   }
 
   function awardComboSkillIfDue(nextCombo: number) {
-    if (nextCombo <= 0 || nextCombo % 3 !== 0) return;
+    const comboStep = activeHeroClass === 'mage' ? 2 : 3;
+    if (nextCombo <= 0 || nextCombo % comboStep !== 0) return;
     const slot = skillCycleIdxRef.current % 3;
     skillCycleIdxRef.current += 1;
     if (slot === 0) {
@@ -416,18 +432,25 @@ export function GameCampaignPlayer({
     if (!selectedLeft || matchedPairIds.includes(rightId)) return;
     if (selectedLeft === rightId) {
       const baseGained = 20 + Math.min(liveCombo, 5) * 5;
+      const rangerBoosted =
+        activeHeroClass === 'ranger' && liveCombo >= 1 ? Math.round(baseGained * 1.5) : baseGained;
       const usedDouble = doubleDmgActive;
-      const gained = usedDouble ? baseGained * 2 : baseGained;
+      const gained = usedDouble ? rangerBoosted * 2 : rangerBoosted;
       if (usedDouble) setDoubleDmgActive(false);
       const nextCombo = liveCombo + 1;
       const nextMatched = [...matchedPairIds, rightId];
       setLiveCombo(nextCombo);
       setMaxCombo((prev) => Math.max(prev, nextCombo));
       setMatchScore((prev) => prev + gained);
-      showMatchDelta('gain', usedDouble ? `⚡ +${gained} điểm (x2)` : `+${gained} điểm`);
+      const deltaLabel = usedDouble
+        ? `⚡ +${gained} điểm (x2)`
+        : activeHeroClass === 'ranger' && liveCombo >= 1
+          ? `🏹 +${gained} điểm (+50%)`
+          : `+${gained} điểm`;
+      showMatchDelta('gain', deltaLabel);
       setMatchedPairIds(nextMatched);
       setSelectedLeft(null);
-      triggerStage3DEvent('correct', usedDouble ? `⚡ +${gained} (x2)` : `+${gained} điểm`);
+      triggerStage3DEvent('correct', usedDouble ? `⚡ +${gained} (x2)` : deltaLabel);
       awardComboSkillIfDue(nextCombo);
       if (nextMatched.length >= pairs.length) {
         window.setTimeout(() => setPhase('quiz'), 750);
@@ -514,7 +537,7 @@ export function GameCampaignPlayer({
       if (usedDouble) setDoubleDmgActive(false);
 
       if (stageNum === 2) {
-        const comboBonusSec = nextCombo % 3 === 0 ? 5 : 0;
+        const comboBonusSec = nextCombo % 3 === 0 ? (activeHeroClass === 'ranger' ? 8 : 5) : 0;
         const doubleBonusSec = usedDouble ? 5 : 0;
         const totalBonusSec = comboBonusSec + doubleBonusSec;
         if (totalBonusSec > 0) {
@@ -528,13 +551,20 @@ export function GameCampaignPlayer({
         }
       } else if (stageNum === 4) {
         const baseDmg = nextCombo >= 3 ? 25 : 15;
-        const dmg = usedDouble ? baseDmg * 2 : baseDmg;
+        const rawDmg = usedDouble ? baseDmg * 2 : baseDmg;
+        const dmg = activeHeroClass === 'mage' ? Math.round(rawDmg * 1.2) : rawDmg;
         nextBossHp = Math.max(0, bossHp - dmg);
         setBossHp(nextBossHp);
         if (nextBossHp === 0) shouldFinishNow = true;
         triggerStage3DEvent(
           nextBossHp === 0 ? 'victory' : 'correct',
-          usedDouble ? `⚡ x2 -${dmg} HP` : dmg >= 25 ? `CRIT -${dmg} HP` : `-${dmg} HP`
+          usedDouble
+            ? `⚡ x2 -${dmg} HP`
+            : activeHeroClass === 'mage'
+              ? `🧙 -${dmg} HP`
+              : dmg >= 25
+                ? `CRIT -${dmg} HP`
+                : `-${dmg} HP`
         );
       } else if (stageNum === 3) {
         if (usedDouble) {
@@ -683,7 +713,7 @@ export function GameCampaignPlayer({
       }>('/api/game/lifeline', 'POST', { mode: 'campaign', action, questionId: cur.id });
       if (res.eliminated) setEliminatedMap((p) => ({ ...p, [cur.id]: res.eliminated! }));
       if (res.addSeconds) setSecondsLeft((s) => s + res.addSeconds!);
-      if (res.addHearts) setHearts((h) => Math.min(3, h + res.addHearts!));
+      if (res.addHearts) setHearts((h) => Math.min(maxHearts, h + res.addHearts!));
       if (res.shieldCharges) setShieldCharges((c) => c + res.shieldCharges!);
       if (res.dmgMultiplier) setDoubleDmgActive(true);
       onDiamondsChange(res.diamonds);
@@ -712,6 +742,10 @@ export function GameCampaignPlayer({
       ? Math.max(0, Math.min(1, (100 - bossHp) / 100))
       : Math.max(0, Math.min(1, stage3dCurrentStep / stage3dTotalSteps));
   const bossName = BOSS_NAMES_BY_GRADE[payload.grade] || `Boss Chương (Toán ${payload.grade})`;
+  const stageDialogue = useMemo(
+    () => getStageRpgDialogue(stageNum, payload.chapterTitle, bossName, activeHeroClass),
+    [stageNum, payload.chapterTitle, bossName, activeHeroClass]
+  );
 
   const resultStars = useMemo(() => {
     if (!result) return undefined;
@@ -788,6 +822,51 @@ export function GameCampaignPlayer({
         </div>
       </div>
 
+      {/* Compact RPG Story Dialogue Banner (Non-blocking & Dismissible) */}
+      <AnimatePresence>
+        {!result && !dialogueDismissed && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className={`relative overflow-hidden rounded-2xl border border-cyan-400/35 bg-gradient-to-r from-slate-950 via-[#101c3d] to-slate-950 px-4 py-3 text-white shadow-md`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-0.5 font-extrabold text-amber-200">
+                    <span>{stageDialogue.speakerIcon}</span>
+                    <span>{stageDialogue.speaker}</span>
+                  </span>
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${heroConfig.badgeClass}`}>
+                    {heroConfig.icon} {heroConfig.shortName} • {heroConfig.passiveShort}
+                  </span>
+                </div>
+                <p className="text-xs font-semibold leading-snug text-slate-200 sm:text-[13px]">
+                  “{stageDialogue.quote}”
+                </p>
+                <p className="flex items-start gap-1.5 text-xs font-bold leading-snug text-cyan-200">
+                  <span className="shrink-0">{heroConfig.icon}</span>
+                  <span>
+                    <span className="text-cyan-300">{heroConfig.shortName}:</span> “{stageDialogue.heroReply}”
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDialogueDismissed(true)}
+                aria-label="Đóng hội thoại cốt truyện"
+                title="Đóng hội thoại"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-slate-200 transition hover:bg-white/20 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Tactical 3-Skill Combo Bar (Active across all 4 stages) */}
       {!result && (
         <div className="app-surface flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border-2 border-slate-300/90 px-3.5 py-2.5 shadow-sm dark:border-slate-700">
@@ -796,7 +875,9 @@ export function GameCampaignPlayer({
               <Sparkles className="h-3.5 w-3.5" /> Kỹ năng Chiến thuật
             </span>
             <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-              Combo x3 tự nạp thêm lượt!
+              {activeHeroClass === 'mage'
+                ? 'Combo x2 tự nạp thêm lượt! (🧙 Pháp Sư)'
+                : 'Combo x3 tự nạp thêm lượt!'}
             </span>
           </div>
 
@@ -1244,7 +1325,7 @@ export function GameCampaignPlayer({
                           >
                             <Shield className="h-3.5 w-3.5" /> Khiên (-20💎)
                           </button>
-                          {hearts < 3 && (
+                          {hearts < maxHearts && (
                             <button
                               type="button"
                               disabled={lifelineBusy}
@@ -1545,7 +1626,7 @@ export function GameCampaignPlayer({
               totalSteps={stage3dTotalSteps}
               combo={liveCombo}
               hearts={hearts}
-              maxHearts={3}
+              maxHearts={maxHearts}
               bossHpPct={bossHp}
               bossName={bossName}
               lastEvent={stage3dEvent}
@@ -1555,6 +1636,7 @@ export function GameCampaignPlayer({
               shieldActive={shieldCharges > 0}
               freezeActive={freezeSecondsLeft > 0}
               doubleActive={doubleDmgActive}
+              heroClass={activeHeroClass}
             />
           </div>
         </div>

@@ -1,5 +1,10 @@
 import type { SceneRenderState } from './types';
-import { drawDynamicShadow, drawComboEvolutionAura, drawVictoryPortal3D } from './fx3dHelpers';
+import {
+  drawDynamicShadow,
+  drawComboEvolutionAura,
+  drawVictoryPortal3D,
+  drawRpgHeroAvatar3D,
+} from './fx3dHelpers';
 
 interface TowerParticle {
   x: number;
@@ -931,46 +936,17 @@ export function renderStage3Tower3D(state: SceneRenderState): void {
     drawComboEvolutionAura(ctx, heroX, heroY, 21 * heroScale, props.combo, time);
   }
 
-  ctx.save();
-  ctx.translate(heroX, heroY);
-
-  // Hero outer light halo
-  const hGlow = ctx.createRadialGradient(0, 0, 1, 0, 0, 20 * heroScale);
-  hGlow.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
-  hGlow.addColorStop(0.5, 'rgba(56, 189, 248, 0.35)');
-  hGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-  ctx.fillStyle = hGlow;
-  ctx.beginPath();
-  ctx.arc(0, 0, 20 * heroScale, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Stylized 3D faceted cloak body
-  ctx.beginPath();
-  ctx.moveTo(0, -10 * heroScale);
-  ctx.lineTo(7.5 * heroScale, 7 * heroScale);
-  ctx.lineTo(0, 4 * heroScale);
-  ctx.lineTo(-7.5 * heroScale, 7 * heroScale);
-  ctx.closePath();
-  const cloakGrad = ctx.createLinearGradient(0, -10 * heroScale, 0, 7 * heroScale);
-  cloakGrad.addColorStop(0, '#fde047');
-  cloakGrad.addColorStop(0.55, '#38bdf8');
-  cloakGrad.addColorStop(1, '#4f46e5');
-  ctx.fillStyle = cloakGrad;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  // Glowing head orb
-  ctx.beginPath();
-  ctx.arc(0, -11.5 * heroScale, 4.4 * heroScale, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
-  ctx.shadowColor = '#fde047';
-  ctx.shadowBlur = 10;
-  ctx.fill();
-  ctx.shadowBlur = 0;
-
-  ctx.restore();
+  // Distinct 3D RPG Hero Climber Avatar (Knight / Mage / Ranger)
+  drawRpgHeroAvatar3D(
+    ctx,
+    heroX,
+    heroY - 3 * heroScale,
+    12.5 * heroScale,
+    props.heroClass ?? 'knight',
+    time,
+    actionType,
+    actionAge
+  );
 
   // 6. Wrong Reaction: Purple-Red Lightning Strike + Edge Crimson Flash
   if (actionType === 'wrong' && actionAge < 0.65) {
