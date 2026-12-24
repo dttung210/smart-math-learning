@@ -1111,30 +1111,34 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* COMMAND CONSOLE HEADER + COMPACT KPI STRIP (EDTECH STUDIO 3D) */}
-      <div className="nexus-glass zone-cyan overflow-hidden rounded-3xl border-2 border-teal-300/80 shadow-md dark:border-teal-800/70">
-        <div className="studio-header flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-white">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-amber-300 shadow-md backdrop-blur-sm">
+      {/* COMMAND CONSOLE HEADER + COMPACT KPI STRIP (COMMAND CENTER NEON) */}
+      <div className="nexus-glass zone-cyan overflow-hidden rounded-3xl border-2 border-cyan-400/70 bg-white/95 shadow-[0_12px_32px_-14px_rgba(6,182,212,0.28)] dark:border-cyan-400/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_28px_rgba(34,211,238,0.2)]">
+        <div className="studio-header relative flex flex-wrap items-center justify-between gap-3 overflow-hidden border-b border-cyan-400/35 bg-gradient-to-r from-[#06111e] via-[#082130] to-[#061724] px-5 py-4 text-white">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/90 to-transparent"
+          />
+          <div className="relative flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/45 bg-cyan-500/15 text-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.3)] backdrop-blur-sm">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg font-extrabold text-white">Quản trị SMART MATH LEARNING</h1>
-                <span className="rounded-md bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
+                <span className="rounded-md bg-gradient-to-r from-amber-300 to-cyan-300 px-2 py-0.5 text-[10px] font-black text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.4)]">
                   CONSOLE
                 </span>
               </div>
               <div className="text-xs text-white/85">
-                Giáo viên: <span className="font-bold text-amber-200">{adminEmail}</span>
+                Giáo viên: <span className="font-bold text-cyan-200">{adminEmail}</span>
               </div>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="rounded-xl border-2 border-white/30 bg-white/10 font-bold text-white hover:bg-white/20 hover:text-white" onClick={() => loadDashboard()}>
+          <div className="relative flex gap-2">
+            <Button variant="outline" size="sm" className="rounded-xl border-2 border-cyan-300/40 bg-cyan-500/10 font-bold text-white hover:border-cyan-300/75 hover:bg-cyan-400/20 hover:text-white" onClick={() => loadDashboard()}>
               <RefreshCw className="mr-1.5 h-4 w-4" /> Làm mới
             </Button>
-            <Button variant="outline" size="sm" className="rounded-xl border-2 border-rose-300/70 bg-rose-500/25 font-bold text-white hover:bg-rose-500/45 hover:text-white" onClick={handleLogout}>
+            <Button variant="outline" size="sm" className="rounded-xl border-2 border-rose-400/70 bg-rose-500/20 font-bold text-white hover:border-rose-300 hover:bg-rose-500/40 hover:text-white" onClick={handleLogout}>
               <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
             </Button>
           </div>
@@ -1145,7 +1149,7 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setActiveSection('content')}
-            className="flex items-center gap-2.5 rounded-2xl border-2 border-teal-200/90 bg-white/95 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md dark:border-teal-800/70 dark:bg-[#071617]/95 dark:hover:border-teal-500"
+            className="flex items-center gap-2.5 rounded-2xl border-2 border-teal-300/80 bg-white/95 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-[0_10px_22px_-10px_rgba(20,184,166,0.4)] dark:border-teal-400/50 dark:bg-[#070b14]/90 dark:shadow-[0_0_16px_rgba(20,184,166,0.16)] dark:hover:border-teal-300/80 dark:hover:shadow-[0_0_22px_rgba(20,184,166,0.3)]"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-600/15 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300">
               <BookOpen className="h-4 w-4" />
@@ -1159,7 +1163,7 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setActiveSection('content')}
-            className="flex items-center gap-2.5 rounded-2xl border-2 border-emerald-200/90 bg-white/95 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md dark:border-emerald-800/70 dark:bg-[#071617]/95 dark:hover:border-emerald-500"
+            className="flex items-center gap-2.5 rounded-2xl border-2 border-emerald-300/80 bg-white/95 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-[0_10px_22px_-10px_rgba(16,185,129,0.4)] dark:border-emerald-400/50 dark:bg-[#070b14]/90 dark:shadow-[0_0_16px_rgba(16,185,129,0.16)] dark:hover:border-emerald-300/80 dark:hover:shadow-[0_0_22px_rgba(16,185,129,0.3)]"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
               <Video className="h-4 w-4" />
@@ -1175,9 +1179,9 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setActiveSection('students')}
-            className="flex items-center gap-2.5 rounded-2xl border-2 border-sky-200/90 bg-white/95 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md dark:border-sky-800/70 dark:bg-[#071617]/95 dark:hover:border-sky-500"
+            className="flex items-center gap-2.5 rounded-2xl border-2 border-sky-300/80 bg-white/95 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-[0_10px_22px_-10px_rgba(14,165,233,0.4)] dark:border-cyan-400/50 dark:bg-[#070b14]/90 dark:shadow-[0_0_16px_rgba(34,211,238,0.16)] dark:hover:border-cyan-300/80 dark:hover:shadow-[0_0_22px_rgba(34,211,238,0.3)]"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600/15 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600/15 text-sky-700 dark:bg-cyan-500/20 dark:text-cyan-300">
               <Users className="h-4 w-4" />
             </span>
             <div className="min-w-0">
@@ -1192,10 +1196,10 @@ export function AdminDashboard() {
             type="button"
             onClick={() => setActiveSection('qa')}
             className={cn(
-              'flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md',
+              'flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-10px_rgba(245,158,11,0.4)]',
               pendingQuestionsCount > 0
-                ? 'border-amber-400 bg-amber-50 hover:border-amber-500 dark:border-amber-600 dark:bg-amber-950/60'
-                : 'border-amber-200/90 bg-white/95 hover:border-amber-400 dark:border-amber-800/70 dark:bg-[#071617]/95'
+                ? 'border-amber-400 bg-amber-50 hover:border-amber-500 dark:border-amber-400/75 dark:bg-amber-950/60 dark:shadow-[0_0_20px_rgba(251,191,36,0.28)]'
+                : 'border-amber-300/80 bg-white/95 hover:border-amber-400 dark:border-amber-400/50 dark:bg-[#070b14]/90 dark:shadow-[0_0_16px_rgba(251,191,36,0.16)] dark:hover:border-amber-300/80 dark:hover:shadow-[0_0_22px_rgba(251,191,36,0.28)]'
             )}
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
@@ -1212,22 +1216,22 @@ export function AdminDashboard() {
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
-        {/* LEFT APP SIDEBAR NAVIGATION — XANH ĐÊM SÂU 8 MÀU CHỨC NĂNG */}
-        <aside className="rounded-3xl border-2 border-teal-700/80 bg-gradient-to-b from-[#072327] via-[#092C30] to-[#061A20] p-3 text-slate-100 shadow-lg lg:sticky lg:top-24">
-          <div className="mb-2.5 hidden px-2.5 pt-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-300/80 lg:block">
+        {/* LEFT APP SIDEBAR NAVIGATION — COMMAND CENTER NEON RAIL */}
+        <aside className="rounded-3xl border-2 border-cyan-500/60 bg-gradient-to-b from-[#060d18] via-[#071824] to-[#050b14] p-3 text-slate-100 shadow-[0_16px_38px_-14px_rgba(6,182,212,0.32)] ring-1 ring-cyan-400/20 lg:sticky lg:top-24 dark:border-cyan-400/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_26px_rgba(34,211,238,0.2)]">
+          <div className="mb-2.5 hidden px-2.5 pt-1 text-[11px] font-extrabold uppercase tracking-wider text-cyan-300/85 lg:block">
             Bảng điều khiển
           </div>
           <nav className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-1" aria-label="Menu quản trị">
             {(
               [
-                { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length, activeClass: 'bg-teal-400 text-slate-950 shadow-md' },
-                { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length, activeClass: 'bg-emerald-400 text-slate-950 shadow-md' },
-                { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2, activeClass: 'bg-amber-400 text-slate-950 shadow-md' },
-                { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0, activeClass: 'bg-sky-400 text-slate-950 shadow-md' },
-                { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length, activeClass: 'bg-indigo-500 text-white shadow-md' },
-                { id: 'arena', label: 'Đấu trường XP', icon: Trophy, activeClass: 'bg-orange-500 text-white shadow-md' },
-                { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup, activeClass: 'bg-rose-500 text-white shadow-md' },
-                { id: 'system', label: 'Hệ thống', icon: ShieldCheck, activeClass: 'bg-slate-600 text-white shadow-md' },
+                { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length, activeClass: 'bg-teal-400 text-slate-950 shadow-[0_0_16px_rgba(45,212,191,0.45)]' },
+                { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length, activeClass: 'bg-emerald-400 text-slate-950 shadow-[0_0_16px_rgba(52,211,153,0.45)]' },
+                { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2, activeClass: 'bg-amber-400 text-slate-950 shadow-[0_0_16px_rgba(251,191,36,0.45)]' },
+                { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0, activeClass: 'bg-cyan-400 text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.45)]' },
+                { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length, activeClass: 'bg-indigo-500 text-white shadow-[0_0_16px_rgba(99,102,241,0.45)]' },
+                { id: 'arena', label: 'Đấu trường XP', icon: Trophy, activeClass: 'bg-orange-500 text-white shadow-[0_0_16px_rgba(249,115,22,0.45)]' },
+                { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup, activeClass: 'bg-rose-500 text-white shadow-[0_0_16px_rgba(244,63,94,0.45)]' },
+                { id: 'system', label: 'Hệ thống', icon: ShieldCheck, activeClass: 'bg-slate-600 text-white shadow-[0_0_14px_rgba(148,163,184,0.35)]' },
               ] as const
             ).map((item) => {
               const Icon = item.icon;

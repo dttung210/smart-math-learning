@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v63.0 — Plan Nhỏ 4: MathVerse Cyber-Neon Portal, Tab Giáo Viên Command Center Neon & AppHeader + Nút 3D Neon Toàn Web — Hoàn Tất Master Plan v60–v63 — 2026-12-25
+- **MathVerse Cyber-Neon Portal (`web/src/components/MathVerseView.tsx`)**:
+  - Nâng cấp cổng không gian 3D sang phong cách **Cyber-Neon Portal** ngọc lục bảo (`dark:bg-[#070b14]/90`, `border-2 border-emerald-400/50`, `dark:shadow-[0_0_28px_rgba(16,185,129,0.22)]`), thẻ đánh giá Bento phát sáng emerald-cyan, 3 bước hướng dẫn & nút khởi chạy 3D xúc giác; bảo toàn 100% 3 ảnh minh họa, auto-carousel và đường dẫn `https://dttung210.github.io/tungmathverse/`.
+- **Tab Giáo viên Command Center Neon (`web/src/components/AdminDashboard.tsx`, `web/src/components/AdminStudentTracking.tsx`)**:
+  - Nâng cấp đầu trang Command Console, 4 thẻ KPI, thanh điều hướng trái, `AdminVideoWatchersCard`, `AdminLoginHistoryCard` và `AdminStudentActivityDialog` sang ngôn ngữ **Command Center Neon** (`dark:bg-[#070b14]/90`, viền phát sáng cyan/teal/emerald/amber/indigo) với tương phản Sáng/Tối sắc nét và `overflow-x-auto` chống tràn ngang trên mọi bảng.
+- **AppHeader Gaming Arena Neon & Hệ thống Tiện ích 3D Neon Toàn Web (`web/src/App.tsx`, `web/src/index.css`)**:
+  - Nâng cấp thanh điều hướng pill nổi & mobile bottom dock với viền neon cyan (`dark:bg-[#070b14]/90 dark:border-cyan-400/35 dark:shadow-[0_0_24px_rgba(34,211,238,0.16)]`), huy hiệu tab đang chọn phát sáng, 0px che chữ ở `1280px` (`navClipAudit`) và 0 tràn ngang trên mobile (`390×844`).
+  - Bổ sung bộ lớp tái sử dụng `.neon-card-glow`, `.neon-btn-3d` cùng ánh sáng nền tỏa mềm `html.dark body` trong `index.css`, tôn trọng tuyệt đối `@media (prefers-reduced-motion: reduce)` và giữ nền Light Mode sáng rõ.
+- **Tổng kiểm thử & Hoàn tất Master Plan v60–v63**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v62.0 — Plan Nhỏ 3: Xây Dựng Lại Tab Lý Thuyết Dạng Lộ Trình Chinh Phục Neon & Tab Diễn Đàn Cộng Đồng Cyber-Arena Neon — 2026-12-25
 - **Tab Lý thuyết Lộ trình Chinh phục Neon (`web/src/components/TheoryLabView.tsx`)**:
   - Nâng cấp **Bảng Chỉ huy Tổng quan Thành thạo Cyber-Violet** (`dark:bg-[#070b14]/90 border-2 border-violet-500/60 shadow-[0_0_24px_rgba(139,92,246,0.2)]`), thanh năng lượng gradient phát sáng và bộ chọn khóa học/số câu đồng bộ Sáng/Tối.

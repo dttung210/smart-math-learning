@@ -162,8 +162,8 @@ export function AdminLoginHistoryCard({
   const hasActiveFilter = Boolean(searchQuery.trim() || courseFilter !== 'all' || statusFilter !== 'all');
 
   return (
-    <Card className="overflow-hidden border-2 border-indigo-300/80 bg-white shadow-sm dark:border-indigo-700/70 dark:bg-slate-900/90">
-      <CardHeader className="flex flex-col gap-3 border-b border-indigo-200/70 bg-indigo-50/50 pb-3.5 dark:border-indigo-900/60 dark:bg-indigo-950/25 sm:flex-row sm:items-center sm:justify-between">
+    <Card className="overflow-hidden rounded-3xl border-2 border-indigo-400/70 bg-white shadow-[0_12px_30px_-14px_rgba(99,102,241,0.22)] dark:border-indigo-400/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_26px_rgba(99,102,241,0.22)]">
+      <CardHeader className="flex flex-col gap-3 border-b border-indigo-200/80 bg-indigo-50/65 pb-3.5 dark:border-indigo-400/35 dark:bg-[#0b1329]/85 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <CardTitle className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600/15 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
@@ -289,10 +289,10 @@ export function AdminLoginHistoryCard({
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-2xl border-2 border-slate-200/90 bg-white dark:border-slate-700/80 dark:bg-slate-950/50">
+            <div className="overflow-x-auto rounded-2xl border-2 border-slate-200/90 bg-white dark:border-indigo-500/35 dark:bg-[#070b14]/90">
               <Table>
                 <TableHeader>
-                  <TableRow className="border-b-2 border-slate-200 bg-slate-50/90 hover:bg-slate-50/90 dark:border-slate-700 dark:bg-slate-900/90">
+                  <TableRow className="border-b-2 border-slate-200 bg-slate-50/90 hover:bg-slate-50/90 dark:border-indigo-500/30 dark:bg-[#0c1428]/90">
                     <TableHead className="whitespace-nowrap text-[11px] font-extrabold uppercase tracking-wide text-slate-700 dark:text-slate-300">
                       Mã HS
                     </TableHead>
@@ -608,8 +608,8 @@ export function AdminVideoWatchersCard({
   }, [result, normalizedQuery]);
 
   return (
-    <Card className="overflow-hidden border-2 border-cyan-300/80 bg-white shadow-sm dark:border-cyan-700/70 dark:bg-slate-900/90">
-      <CardHeader className="flex flex-col gap-3 border-b border-cyan-200/70 bg-cyan-50/50 pb-3.5 dark:border-cyan-900/60 dark:bg-cyan-950/25 sm:flex-row sm:items-center sm:justify-between">
+    <Card className="overflow-hidden rounded-3xl border-2 border-cyan-400/70 bg-white shadow-[0_12px_30px_-14px_rgba(6,182,212,0.22)] dark:border-cyan-400/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_26px_rgba(34,211,238,0.22)]">
+      <CardHeader className="flex flex-col gap-3 border-b border-cyan-200/80 bg-cyan-50/65 pb-3.5 dark:border-cyan-400/35 dark:bg-[#081a24]/85 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <CardTitle className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-600/15 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300">
@@ -695,7 +695,7 @@ export function AdminVideoWatchersCard({
 
             <div className="grid gap-4 md:grid-cols-2">
               {/* Column 1: Watched (Emerald) */}
-              <div className="overflow-x-auto rounded-2xl border-2 border-emerald-300/80 bg-emerald-50/50 p-3.5 dark:border-emerald-800/70 dark:bg-emerald-950/25">
+              <div className="overflow-x-auto rounded-2xl border-2 border-emerald-300/85 bg-emerald-50/50 p-3.5 dark:border-emerald-400/50 dark:bg-[#070b14]/90 dark:shadow-[0_0_18px_rgba(16,185,129,0.14)]">
                 <div className="mb-2.5 flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
                     <CheckCircle2 className="h-4 w-4" /> Đã xem (
@@ -756,7 +756,7 @@ export function AdminVideoWatchersCard({
               </div>
 
               {/* Column 2: Unwatched (Amber) */}
-              <div className="overflow-x-auto rounded-2xl border-2 border-amber-300/80 bg-amber-50/50 p-3.5 dark:border-amber-800/70 dark:bg-amber-950/25">
+              <div className="overflow-x-auto rounded-2xl border-2 border-amber-300/85 bg-amber-50/50 p-3.5 dark:border-amber-400/50 dark:bg-[#070b14]/90 dark:shadow-[0_0_18px_rgba(251,191,36,0.14)]">
                 <div className="mb-2.5 flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-800 dark:text-amber-300">
                     <XCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" /> Chưa xem (
@@ -902,7 +902,7 @@ export function AdminStudentActivityDialog({
 
   return (
     <Dialog open={Boolean(userId)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto border-2 border-indigo-200 dark:border-indigo-800/80">
+      <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto border-2 border-indigo-300 dark:border-indigo-400/55 dark:bg-[#070b14]/95 dark:shadow-[0_0_28px_rgba(99,102,241,0.25)]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-600/15 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">

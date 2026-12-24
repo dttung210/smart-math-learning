@@ -310,6 +310,16 @@ body {
   color: var(--theme-foreground);
 }
 
+/* Deep Cyber-Obsidian Dark Canvas Radial Ambient Glow (v63.0 — Light Mode stays crisp) */
+html.dark body {
+  background-color: #070b14;
+  background-image:
+    radial-gradient(ellipse 75% 50% at 15% 0%, rgba(34, 211, 238, 0.11) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 45% at 85% 8%, rgba(129, 140, 248, 0.1) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 45% at 50% 100%, rgba(16, 185, 129, 0.07) 0%, transparent 65%);
+  background-attachment: fixed;
+}
+
 /* ========================================================================= */
 /* DESIGN SYSTEM v33.0: CRISP 92% GLASS + HYBRID TACTILE 3D BUTTONS          */
 /* ========================================================================= */
@@ -355,11 +365,98 @@ body {
 }
 
 .dark .vision-pill-nav {
-  background: linear-gradient(180deg, rgba(11, 18, 32, 0.95) 0%, rgba(7, 12, 22, 0.93) 100%);
-  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  background: rgba(7, 11, 20, 0.9);
+  border: 1.5px solid rgba(34, 211, 238, 0.35);
   box-shadow:
-    0 14px 38px -10px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    0 0 24px rgba(34, 211, 238, 0.16),
+    0 14px 36px -10px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(34, 211, 238, 0.24);
+}
+
+/* ========================================================================= */
+/* DESIGN SYSTEM v63.0: GAMING ARENA NEON CARDS & 3D TACTILE UTILITY CLASSES */
+/* ========================================================================= */
+.neon-card-glow {
+  border: 1.5px solid rgba(15, 118, 110, 0.18);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    0 14px 32px -14px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.neon-card-glow:hover {
+  transform: translateY(-2px);
+  border-color: rgba(15, 118, 110, 0.38);
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.07),
+    0 18px 38px -14px rgba(15, 118, 110, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.dark .neon-card-glow {
+  border: 1.5px solid rgba(34, 211, 238, 0.28);
+  box-shadow:
+    0 0 20px rgba(34, 211, 238, 0.1),
+    0 16px 36px -14px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(34, 211, 238, 0.22);
+}
+
+.dark .neon-card-glow:hover {
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow:
+    0 0 28px rgba(34, 211, 238, 0.22),
+    0 20px 42px -14px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(103, 232, 249, 0.35);
+}
+
+.neon-btn-3d {
+  box-shadow:
+    0 4px 14px -3px rgba(15, 118, 110, 0.36),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.neon-btn-3d:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 6px 18px -3px rgba(15, 118, 110, 0.44),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.neon-btn-3d:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+  box-shadow:
+    0 1px 6px -1px rgba(15, 23, 42, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.dark .neon-btn-3d {
+  box-shadow:
+    0 0 18px rgba(34, 211, 238, 0.32),
+    0 6px 16px -4px rgba(0, 0, 0, 0.65),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.dark .neon-btn-3d:hover:not(:disabled) {
+  box-shadow:
+    0 0 26px rgba(34, 211, 238, 0.5),
+    0 8px 20px -4px rgba(0, 0, 0, 0.72),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.dark .neon-btn-3d:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+  box-shadow:
+    0 0 10px rgba(34, 211, 238, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 /* Refined Apple Liquid Glass Tinted Zones (Distinct, Elegant, NEVER Garish!) */
@@ -589,6 +686,9 @@ textarea:focus-visible {
   }
 
   .vision-card-hover:hover,
+  .neon-card-glow:hover,
+  .neon-btn-3d:hover:not(:disabled),
+  .neon-btn-3d:active:not(:disabled),
   button:not(:disabled):active,
   .nexus-glow-btn:active:not(:disabled) {
     transform: none !important;

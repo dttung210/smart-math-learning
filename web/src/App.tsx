@@ -313,9 +313,9 @@ export default function App() {
     <div className="relative flex min-h-screen flex-col overflow-x-clip text-foreground transition-colors">
       <AuroraFluidBackground />
 
-      {/* Apple VisionOS Floating Glass Pill Navbar (v31.0) */}
+      {/* Gaming Arena Neon Floating Pill Navbar (v63.0) */}
       <header className="pwa-safe-top sticky top-0 z-40 px-2 pt-2 sm:px-4 md:pt-3">
-        <div className="vision-pill-nav mx-auto flex max-w-[1320px] items-center justify-between gap-2 rounded-2xl px-3 py-2 sm:gap-2.5 sm:px-5 md:rounded-full">
+        <div className="vision-pill-nav mx-auto flex max-w-[1320px] items-center justify-between gap-2 rounded-2xl px-3 py-2 transition-[border-color,box-shadow,background-color] duration-200 sm:gap-2.5 sm:px-5 md:rounded-full dark:border-cyan-400/35 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(34,211,238,0.16)]">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -323,7 +323,7 @@ export default function App() {
           >
             <div className="relative shrink-0">
               {logoFailed ? (
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-teal-500 text-xs font-extrabold tracking-tight text-slate-950 shadow-sm ring-2 ring-cyan-400/40">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-teal-500 text-xs font-extrabold tracking-tight text-slate-950 shadow-sm ring-2 ring-cyan-500/40 dark:ring-cyan-400/60 dark:shadow-[0_0_12px_rgba(34,211,238,0.35)]">
                   TT
                 </div>
               ) : (
@@ -331,13 +331,13 @@ export default function App() {
                   src={brandLogoUrl}
                   alt="Toán Thầy Tùng"
                   onError={() => setLogoFailed(true)}
-                  className="h-9 w-9 rounded-full bg-[#FCF9EC] object-cover shadow-sm ring-2 ring-cyan-500/40 transition-transform duration-200 group-hover:scale-105"
+                  className="h-9 w-9 rounded-full bg-[#FCF9EC] object-cover shadow-sm ring-2 ring-cyan-500/40 transition-transform duration-200 group-hover:scale-105 dark:ring-cyan-400/60 dark:shadow-[0_0_12px_rgba(34,211,238,0.35)]"
                 />
               )}
             </div>
             <div className="min-w-0">
               <strong className="block whitespace-nowrap text-xs font-extrabold tracking-tight text-foreground sm:text-sm">
-                TOÁN <span className="text-primary">THẦY TÙNG</span>
+                TOÁN <span className="text-primary dark:text-cyan-300">THẦY TÙNG</span>
               </strong>
               <small className="hidden truncate text-[10px] font-medium text-muted-foreground 2xl:block">
                 Học Toán THCS &amp; Ôn thi vào 10
@@ -349,7 +349,7 @@ export default function App() {
           <nav
             aria-label="Điều hướng chính"
             className={cn(
-              'vision-pill-nav pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl p-1.5 md:static md:flex md:shrink-0 md:items-center md:gap-0.5 md:overflow-visible md:rounded-full md:border md:border-border/70 md:bg-muted/70 md:p-1 md:shadow-none dark:md:bg-white/[0.04] lg:gap-1',
+              'vision-pill-nav pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl p-1.5 md:static md:flex md:shrink-0 md:items-center md:gap-0.5 md:overflow-visible md:rounded-full md:border md:border-slate-200/80 md:bg-slate-100/85 md:p-1 md:shadow-none dark:border-cyan-400/35 dark:bg-[#070b14]/92 dark:shadow-[0_0_24px_rgba(34,211,238,0.16)] dark:md:border-cyan-400/20 dark:md:bg-slate-900/70 dark:md:shadow-none lg:gap-1',
               isAuthenticated ? 'flex items-center justify-between gap-0.5 overflow-x-auto no-scrollbar' : 'grid grid-cols-3'
             )}
           >
@@ -359,20 +359,20 @@ export default function App() {
               const isInDesktopDropdown = item.id === 'tools' || item.id === 'mathverse';
               const activeBg =
                 item.id === 'student'
-                  ? 'bg-sky-600 dark:bg-sky-500/90'
+                  ? 'bg-sky-600 shadow-[0_2px_10px_rgba(2,132,199,0.35)] dark:bg-sky-500 dark:shadow-[0_0_16px_rgba(56,189,248,0.55)]'
                   : item.id === 'theory'
-                    ? 'bg-emerald-600 dark:bg-emerald-500/90'
+                    ? 'bg-emerald-600 shadow-[0_2px_10px_rgba(5,150,105,0.35)] dark:bg-emerald-500 dark:shadow-[0_0_16px_rgba(52,211,153,0.55)]'
                     : item.id === 'game'
-                      ? 'bg-amber-600 dark:bg-amber-500/90'
+                      ? 'bg-amber-600 shadow-[0_2px_10px_rgba(217,119,6,0.35)] dark:bg-amber-500 dark:shadow-[0_0_16px_rgba(251,191,36,0.55)]'
                       : item.id === 'tools'
-                        ? 'bg-violet-600 dark:bg-violet-500/90'
+                        ? 'bg-violet-600 shadow-[0_2px_10px_rgba(124,58,237,0.35)] dark:bg-violet-500 dark:shadow-[0_0_16px_rgba(167,139,250,0.55)]'
                         : item.id === 'mathverse'
-                          ? 'bg-cyan-600 dark:bg-cyan-500/90'
+                          ? 'bg-cyan-600 shadow-[0_2px_10px_rgba(8,145,178,0.35)] dark:bg-cyan-500 dark:shadow-[0_0_16px_rgba(34,211,238,0.6)]'
                           : item.id === 'forum'
-                            ? 'bg-indigo-600 dark:bg-indigo-500/90'
+                            ? 'bg-indigo-600 shadow-[0_2px_10px_rgba(79,70,229,0.35)] dark:bg-indigo-500 dark:shadow-[0_0_16px_rgba(129,140,248,0.55)]'
                             : item.id === 'admin'
-                              ? 'bg-slate-800 dark:bg-slate-700'
-                              : 'bg-primary';
+                              ? 'bg-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.3)] dark:bg-slate-700 dark:ring-1 dark:ring-cyan-400/40 dark:shadow-[0_0_14px_rgba(34,211,238,0.3)]'
+                              : 'bg-primary shadow-[0_2px_10px_rgba(15,118,110,0.32)] dark:shadow-[0_0_18px_rgba(34,211,238,0.5)]';
               return (
                 <button
                   key={item.id}
@@ -389,14 +389,14 @@ export default function App() {
                       ? item.id === 'home'
                         ? 'text-primary-foreground'
                         : 'text-white'
-                      : 'text-muted-foreground hover:bg-background/60 hover:text-primary dark:hover:bg-white/[0.06]'
+                      : 'text-slate-600 hover:bg-white/80 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-cyan-400/10 dark:hover:text-cyan-200'
                   )}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="appNavPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className={cn('absolute inset-0 -z-10 rounded-xl shadow-xs md:rounded-full', activeBg)}
+                      className={cn('absolute inset-0 -z-10 rounded-xl md:rounded-full', activeBg)}
                     />
                   )}
                   <Icon className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
@@ -425,7 +425,7 @@ export default function App() {
                     'relative z-0 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold transition-[color,background-color,transform] duration-150 lg:px-3 xl:px-3.5',
                     view === 'tools' || view === 'mathverse'
                       ? 'text-white'
-                      : 'text-muted-foreground hover:bg-background/60 hover:text-primary dark:hover:bg-white/[0.06]'
+                      : 'text-slate-600 hover:bg-white/80 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-cyan-400/10 dark:hover:text-cyan-200'
                   )}
                 >
                   {(view === 'tools' || view === 'mathverse') && (
@@ -433,10 +433,10 @@ export default function App() {
                       layoutId="appNavPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       className={cn(
-                        'absolute inset-0 -z-10 rounded-full shadow-xs',
+                        'absolute inset-0 -z-10 rounded-full',
                         view === 'mathverse'
-                          ? 'bg-cyan-600 dark:bg-cyan-500/90'
-                          : 'bg-violet-600 dark:bg-violet-500/90'
+                          ? 'bg-cyan-600 shadow-[0_2px_10px_rgba(8,145,178,0.35)] dark:bg-cyan-500 dark:shadow-[0_0_16px_rgba(34,211,238,0.6)]'
+                          : 'bg-violet-600 shadow-[0_2px_10px_rgba(124,58,237,0.35)] dark:bg-violet-500 dark:shadow-[0_0_16px_rgba(167,139,250,0.55)]'
                       )}
                     />
                   )}
@@ -451,7 +451,7 @@ export default function App() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.97 }}
                       transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute right-0 top-11 z-50 w-56 rounded-2xl border-2 border-border bg-popover p-2 text-popover-foreground shadow-2xl backdrop-blur-xl lg:left-0 lg:right-auto"
+                      className="absolute right-0 top-11 z-50 w-56 rounded-2xl border-2 border-border bg-popover p-2 text-popover-foreground shadow-2xl backdrop-blur-xl dark:border-cyan-400/30 dark:bg-[#0a1020]/95 dark:shadow-[0_12px_36px_rgba(0,0,0,0.75),0_0_20px_rgba(34,211,238,0.14)] lg:left-0 lg:right-auto"
                     >
                       <button
                         type="button"
@@ -493,7 +493,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => void handleInstallAppClick()}
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-primary/45 bg-primary/10 px-2.5 text-xs font-extrabold text-primary shadow-2xs transition hover:bg-primary/20"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-primary/45 bg-primary/10 px-2.5 text-xs font-extrabold text-primary shadow-2xs transition hover:bg-primary/20 dark:border-cyan-400/40 dark:bg-cyan-400/10 dark:text-cyan-300 dark:hover:bg-cyan-400/20 dark:hover:shadow-[0_0_12px_rgba(34,211,238,0.28)]"
                 title="Cài ứng dụng Toán Thầy Tùng lên điện thoại / máy tính"
                 aria-label="Cài ứng dụng Toán Thầy Tùng"
               >
@@ -511,7 +511,7 @@ export default function App() {
                 }}
                 aria-label="Chọn gói màu sắc"
                 title="Chọn 6 gói màu chủ đạo"
-                className="flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition hover:border-primary"
+                className="flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition hover:border-primary dark:border-cyan-400/25 dark:bg-slate-900/80 dark:hover:border-cyan-400/60 dark:hover:shadow-[0_0_12px_rgba(34,211,238,0.25)]"
               >
                 <Palette className="h-4 w-4 shrink-0 text-primary" />
                 <span className="hidden 2xl:inline">Gói màu</span>
@@ -523,7 +523,7 @@ export default function App() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.97 }}
                     transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute right-0 top-12 z-50 w-64 rounded-3xl border border-border bg-popover p-3 text-popover-foreground shadow-2xl backdrop-blur-xl"
+                    className="absolute right-0 top-12 z-50 w-64 rounded-3xl border border-border bg-popover p-3 text-popover-foreground shadow-2xl backdrop-blur-xl dark:border-cyan-400/30 dark:bg-[#0a1020]/95 dark:shadow-[0_12px_36px_rgba(0,0,0,0.75),0_0_20px_rgba(34,211,238,0.14)]"
                   >
                     <div className="flex items-center justify-between px-1 pb-2">
                       <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
@@ -570,7 +570,7 @@ export default function App() {
               onClick={toggleDarkMode}
               aria-label={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
               title={darkMode ? 'Đang ở Chế độ Tối • Bấm để chuyển sang Chế độ Sáng' : 'Đang ở Chế độ Sáng • Bấm để chuyển sang Chế độ Tối'}
-              className="flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition-all hover:border-primary dark:text-amber-300"
+              className="flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition-all hover:border-primary dark:border-cyan-400/25 dark:bg-slate-900/80 dark:text-amber-300 dark:hover:border-cyan-400/60 dark:hover:shadow-[0_0_12px_rgba(34,211,238,0.25)]"
             >
               {darkMode ? <Sun className="h-4 w-4 shrink-0" /> : <Moon className="h-4 w-4 shrink-0" />}
               <span className="hidden 2xl:inline">{darkMode ? 'Sáng' : 'Tối'}</span>
@@ -579,7 +579,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate('student')}
-                className="nexus-glow-btn hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-2 text-xs font-extrabold text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110 lg:inline-flex"
+                className="neon-btn-3d hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-2 text-xs font-extrabold text-primary-foreground lg:inline-flex"
               >
                 Vào học <ArrowRight className="h-3.5 w-3.5" />
               </button>

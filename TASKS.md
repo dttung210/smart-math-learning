@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v63.0 (Plan Nhỏ 4: MathVerse Cyber-Neon Portal, Tab Giáo viên Command Center Neon & AppHeader + Nút 3D Neon — Hoàn tất Master Plan v60–v63)**:
+  - Nâng cấp `web/src/components/MathVerseView.tsx` sang **Cyber-Neon Portal** ngọc lục bảo (bảo toàn 3 ảnh minh họa, auto-carousel & link `tungmathverse`).
+  - Nâng cấp `web/src/components/AdminDashboard.tsx` & `web/src/components/AdminStudentTracking.tsx` sang **Command Center Neon** (Command Console, 4 KPI, sidebar, `AdminVideoWatchersCard`, `AdminLoginHistoryCard`, `AdminStudentActivityDialog`).
+  - Nâng cấp `web/src/App.tsx` (`AppHeader` + mobile dock viền neon cyan, 0px che chữ ở `1280px`) & `web/src/index.css` (`.neon-card-glow`, `.neon-btn-3d`, `html.dark body` ambient glow, tôn trọng `prefers-reduced-motion`).
+  - Tổng kiểm thử cuối cùng Master Plan v60–v63: `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v62.0 (Plan Nhỏ 3: Xây dựng lại Tab Lý thuyết dạng Lộ trình Chinh phục Neon & Tab Diễn đàn Cộng đồng Cyber-Arena Neon)**:
   - Nâng cấp `web/src/components/TheoryLabView.tsx`: Bảng Tổng quan Thành thạo Cyber-Violet, Lộ trình Chinh phục Neon với huy hiệu mốc `01, 02...`, nút 3D xúc giác `Kiểm tra Lý thuyết ngay →`, Phòng Chẩn đoán 4 Tầng Neon & bảo toàn nền giấy trắng cho hình vẽ SVG + bố cục chống dính chữ.
   - Nâng cấp `web/src/components/ForumView.tsx`: đầu trang/sidebar/trình soạn bài Cyber-Arena Neon, chip Hashtag phát sáng, bài ghim `📌 Đã ghim bởi Thầy Tùng` viền neon vàng hổ phách, phản hồi Giáo viên viền cyan-gold nổi bật & giữ nguyên ảnh lớn + Lightbox Zoom/Pan/Download.
