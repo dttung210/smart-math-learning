@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-24
 
+- [x] **v44.0 (Plan Nhỏ 1: Mở rộng +180 câu hỏi SGK Toán 6 KNTT — 108 câu Khó, nâng Toán 6 lên 794 câu & tổng kho lên 3.060 câu)**:
+  - Tạo, kiểm duyệt & gộp 2 migration D1: `web/migrations/0037_qbank_g6_hk1_v44.sql` (+100 câu HK1: Chương I–V, 20 câu/chương) và `web/migrations/0038_qbank_g6_hk2_v44.sql` (+80 câu HK2: Chương VI–IX, 20 câu/chương); mỗi chương đúng `2 easy + 6 medium + 12 hard`, cân bằng `correct_opt` (45A/45B/45C/45D), 0 trùng ID, 0 lỗi KaTeX/vượt chương.
+  - Áp dụng thành công `0037` & `0038` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): Toán 6 đạt **794 câu xuất bản** (258 Dễ / 248 Trung bình / **288 Khó**), tổng kho toàn hệ thống đạt **3.060 câu xuất bản**.
+  - Kiểm thử `npm run check` (**7/7** unit test + `tsc --noEmit` + `vite build`) đạt **PASS 100%**.
+
 - [x] **v43.0 (Plan Nhỏ 3: Chống lặp câu hỏi theo chương `excludeIds` + Phân tầng độ khó chuẩn 3 cấp + Mở rộng +334 câu hỏi SGK KNTT Toán 6–9 lên 2.880 câu)**:
   - Nâng cấp `GET /api/game/campaign/stage` & `selectTieredQuestions` (`worker/index.mjs`) hỗ trợ `excludeIds` (cap 100), ưu tiên câu chưa gặp + tự xoay vòng khi hết kho, áp dụng tỷ lệ chuẩn 3 cấp (**Tân Binh** `80% easy + 20% medium`, **Cao Thủ** `75% medium + 25% hard`, **Huyền Thoại** `80% hard + 20% medium`), 0 trùng ID.
   - Lưu danh sách câu hỏi gần đây theo từng chương trong `localStorage` (`sml_recent_q_${chapterId}`, cap 80) và gửi `&excludeIds=...` trong `GameView.tsx`.

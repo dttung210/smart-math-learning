@@ -1,5 +1,13 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v44.0 — Plan Nhỏ 1: Mở Rộng +180 Câu Hỏi SGK Toán 6 KNTT (108 Câu Khó, 20 Câu/Chương × 9 Chương, Tổng Kho 3.060 Câu) — 2026-12-24
+- **Ngân hàng câu hỏi Toán 6 KNTT HK1 (`web/migrations/0037_qbank_g6_hk1_v44.sql`)**:
+  - Bổ sung **+100 câu hỏi** (`status='published'`, ID `g6_v44_c01_01..c05_20`) trải đều 5 chương HK1 (`CHP_KNTT_6_01` → `CHP_KNTT_6_05`), mỗi chương đúng **2 Dễ + 6 Trung bình + 12 Khó** (60 câu Khó), cân bằng tuyệt đối `correct_opt` (25A/25B/25C/25D), kiểm duyệt nghiêm ngặt không vượt chương/vượt lớp.
+- **Ngân hàng câu hỏi Toán 6 KNTT HK2 (`web/migrations/0038_qbank_g6_hk2_v44.sql`)**:
+  - Bổ sung **+80 câu hỏi** (`status='published'`, ID `g6_v44_c07_01..c10_20`) trải đều 4 chương HK2 (`CHP_KNTT_6_07` → `CHP_KNTT_6_10`: Phân số, Số thập phân, Những hình hình học cơ bản, Dữ liệu và xác suất thực nghiệm), mỗi chương đúng **2 Dễ + 6 Trung bình + 12 Khó** (48 câu Khó), cân bằng `correct_opt` (20A/20B/20C/20D), kiểm duyệt KaTeX & toán học 100%.
+- **Áp dụng D1 & Kiểm thử**:
+  - Thực thi sạch `0037` và `0038` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`), nâng **Toán 6** lên **794 câu xuất bản** (258 Dễ / 248 Trung bình / **288 Khó**) và tổng kho toàn hệ thống lên **3.060 câu xuất bản**; `npm run check` PASS (`7/7` unit test + `tsc --noEmit` + `vite build`).
+
 ## v43.0 — Plan Nhỏ 3: Chống Lặp Câu Hỏi Theo Chương `excludeIds` + Phân Tầng Độ Khó Chuẩn 3 Cấp + Mở Rộng +334 Câu Hỏi SGK KNTT Toán 6–9 (2.880 câu) — 2026-12-24
 - **Cơ chế Chống Lặp Câu Hỏi & Phân Tầng Độ Khó Chuẩn 3 Cấp (`worker/index.mjs`, `GameView.tsx`, `tests/worker.test.mjs`)**:
   - Nâng cấp `GET /api/game/campaign/stage` nhận tham số `excludeIds` (tối đa 100 ID), ưu tiên câu chưa gặp trong từng mức độ khó và tự động xoay vòng khi học sinh đã học hết kho câu hỏi của chương; bảo đảm 0 câu trùng ID và cân bằng phân bố đáp án đúng.
