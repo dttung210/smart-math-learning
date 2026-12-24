@@ -2588,44 +2588,65 @@ function avoidConsecutiveSameCorrectOpt(list) {
   return arr;
 }
 
-function selectTieredQuestions(rawQs, tier, count) {
-  const easy = shuffleArray(rawQs.filter((q) => q.difficulty === 'easy'));
-  const med = shuffleArray(rawQs.filter((q) => q.difficulty === 'medium'));
-  const hard = shuffleArray(rawQs.filter((q) => q.difficulty === 'hard'));
+function prioritizeUnseenQuestions(list, excludeIdSet) {
+  if (!excludeIdSet || excludeIdSet.size === 0) return shuffleArray(list);
+  const unseen = shuffleArray(list.filter((q) => !excludeIdSet.has(String(q.id))));
+  const seen = shuffleArray(list.filter((q) => excludeIdSet.has(String(q.id))));
+  return [...unseen, ...seen];
+}
+
+function selectTieredQuestions(rawQs, tier, count, excludeIdSet = new Set()) {
+  const easy = prioritizeUnseenQuestions(rawQs.filter((q) => q.difficulty === 'easy'), excludeIdSet);
+  const med = prioritizeUnseenQuestions(rawQs.filter((q) => q.difficulty === 'medium'), excludeIdSet);
+  const hard = prioritizeUnseenQuestions(rawQs.filter((q) => q.difficulty === 'hard'), excludeIdSet);
+  const other = prioritizeUnseenQuestions(
+    rawQs.filter((q) => !['easy', 'medium', 'hard'].includes(q.difficulty)),
+    excludeIdSet
+  );
   const picked = [];
   const usedIds = new Set();
   const takeFrom = (pool, limit) => {
     let taken = 0;
     for (const q of pool) {
       if (taken >= limit || picked.length >= count) break;
-      if (!usedIds.has(q.id)) {
+      const qid = String(q.id);
+      if (!usedIds.has(qid)) {
         picked.push(q);
-        usedIds.add(q.id);
+        usedIds.add(qid);
         taken++;
       }
     }
   };
   if (tier === 1) {
-    // Cấp 1 Tân Binh: 70% Dễ + 30% Trung bình
-    const easyTarget = Math.round(count * 0.7);
+    // Cấp 1 Tân Binh: 80% easy + 20% medium (fallback to medium/hard only if pool is short)
+    const easyTarget = Math.round(count * 0.8);
+    const medTarget = count - easyTarget;
     takeFrom(easy, easyTarget);
-    takeFrom(med, count - picked.length);
-    takeFrom(easy, count - picked.length);
-    takeFrom(hard, count - picked.length);
-  } else if (tier === 2) {
-    // Cấp 2 Cao Thủ: 65% Trung bình + 35% Khó
-    const medTarget = Math.round(count * 0.65);
     takeFrom(med, medTarget);
-    takeFrom(hard, count - picked.length);
-    takeFrom(med, count - picked.length);
     takeFrom(easy, count - picked.length);
-  } else {
-    // Cấp 3 Huyền Thoại: 70% Khó + 30% Trung bình
-    const hardTarget = Math.round(count * 0.7);
+    takeFrom(med, count - picked.length);
+    takeFrom(hard, count - picked.length);
+    takeFrom(other, count - picked.length);
+  } else if (tier === 2) {
+    // Cấp 2 Cao Thủ: 75% medium + 25% hard (fallback to easy only if pool is short)
+    const medTarget = Math.round(count * 0.75);
+    const hardTarget = count - medTarget;
+    takeFrom(med, medTarget);
     takeFrom(hard, hardTarget);
     takeFrom(med, count - picked.length);
     takeFrom(hard, count - picked.length);
     takeFrom(easy, count - picked.length);
+    takeFrom(other, count - picked.length);
+  } else {
+    // Cấp 3 Huyền Thoại: 80% hard + 20% medium (fallback to easy only if pool is short)
+    const hardTarget = Math.round(count * 0.8);
+    const medTarget = count - hardTarget;
+    takeFrom(hard, hardTarget);
+    takeFrom(med, medTarget);
+    takeFrom(hard, count - picked.length);
+    takeFrom(med, count - picked.length);
+    takeFrom(easy, count - picked.length);
+    takeFrom(other, count - picked.length);
   }
   const rankDiff = (d) => (d === 'easy' ? 1 : d === 'hard' ? 3 : 2);
   picked.sort((a, b) => rankDiff(a.difficulty) - rankDiff(b.difficulty));
@@ -3432,6 +3453,16 @@ app.get('/api/game/campaign/stage', async (c) => {
   const chapterId = String(c.req.query('chapterId') || '').trim();
   const stageNum = Number(c.req.query('stageNum') || 1);
   const tier = [1, 2, 3].includes(Number(c.req.query('tier') || 1)) ? Number(c.req.query('tier') || 1) : 1;
+  const rawExcludeIds = String(c.req.query('excludeIds') || '').trim();
+  const excludeIdSet = new Set(
+    rawExcludeIds
+      ? rawExcludeIds
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean)
+          .slice(0, 100)
+      : []
+  );
   if (!chapterId || ![1, 2, 3, 4].includes(stageNum)) {
     return jsonRes(c, { ok: false, error: 'Thiếu thông tin Chương hoặc Ải.' }, 400);
   }
@@ -3477,7 +3508,7 @@ app.get('/api/game/campaign/stage', async (c) => {
 
   // STAGE 1: Khai Phá Lý Thuyết (8 Flashcard Pairs in 2 waves + 8 True/False, 5 phút = 300s)
   if (stageNum === 1) {
-    const allQs = selectTieredQuestions(rawQs, tier, Math.min(8, rawQs.length));
+    const allQs = selectTieredQuestions(rawQs, tier, Math.min(8, rawQs.length), excludeIdSet);
     let pairs = [];
     const fcRes = await db
       .prepare('SELECT id, card_a, card_b FROM chapter_flashcards WHERE chapter_id = ? ORDER BY sort_order ASC LIMIT 16')
@@ -3514,7 +3545,7 @@ app.get('/api/game/campaign/stage', async (c) => {
 
   // STAGE 2: Đường Đua Tia Chớp 3 Phút (18 Mixed MCQ + TF, phân tầng 3 cấp)
   if (stageNum === 2) {
-    const subset = selectTieredQuestions(rawQs, tier, Math.min(18, rawQs.length));
+    const subset = selectTieredQuestions(rawQs, tier, Math.min(18, rawQs.length), excludeIdSet);
     const items = subset.map((q, idx) =>
       idx % 3 === 1
         ? makeTfFromQuestion(q, idx % 2 === 0)
@@ -3539,7 +3570,7 @@ app.get('/api/game/campaign/stage', async (c) => {
 
   // STAGE 3: Tháp Thử Thách 3 Tim (10 Progressive Questions, 3 phút)
   if (stageNum === 3) {
-    const ordered = selectTieredQuestions(rawQs, tier, Math.min(10, rawQs.length));
+    const ordered = selectTieredQuestions(rawQs, tier, Math.min(10, rawQs.length), excludeIdSet);
     const items = ordered.map((q, idx) =>
       idx === 1 || idx === 4 || idx === 7
         ? makeTfFromQuestion(q, idx % 2 === 1)
@@ -3563,7 +3594,7 @@ app.get('/api/game/campaign/stage', async (c) => {
   }
 
   // STAGE 4: Đại Chiến Boss Chương (12 Mixed Theory + TF + MCQ Practice, 3 phút)
-  const subset = selectTieredQuestions(rawQs, tier, Math.min(12, rawQs.length));
+  const subset = selectTieredQuestions(rawQs, tier, Math.min(12, rawQs.length), excludeIdSet);
   const items = subset.map((q, idx) =>
     idx === 2 || idx === 5 || idx === 8 || idx === 11
       ? makeTfFromQuestion(q, idx % 2 === 0)

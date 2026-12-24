@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-24
 
+- [x] **v43.0 (Plan Nhỏ 3: Chống lặp câu hỏi theo chương `excludeIds` + Phân tầng độ khó chuẩn 3 cấp + Mở rộng +334 câu hỏi SGK KNTT Toán 6–9 lên 2.880 câu)**:
+  - Nâng cấp `GET /api/game/campaign/stage` & `selectTieredQuestions` (`worker/index.mjs`) hỗ trợ `excludeIds` (cap 100), ưu tiên câu chưa gặp + tự xoay vòng khi hết kho, áp dụng tỷ lệ chuẩn 3 cấp (**Tân Binh** `80% easy + 20% medium`, **Cao Thủ** `75% medium + 25% hard`, **Huyền Thoại** `80% hard + 20% medium`), 0 trùng ID.
+  - Lưu danh sách câu hỏi gần đây theo từng chương trong `localStorage` (`sml_recent_q_${chapterId}`, cap 80) và gửi `&excludeIds=...` trong `GameView.tsx`.
+  - Áp dụng 4 migration D1 `0033`–`0036` lên cả `--local` & `--remote` (+54 Toán 6, +100 Toán 7, +100 Toán 8, +80 Toán 9 = +334 câu, tổng **2.880 câu** xuất bản).
+  - Kiểm thử `npm run check` (**7/7** unit test + `tsc --noEmit` + `vite build`) & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`).
+
 - [x] **v42.0 (Plan Nhỏ 2: 4 Sân Khấu Game 3D HTML5 Canvas 60fps — Cầu Pha Lê 3D, Đường Đua Outrun 3D, Tháp Ánh Sáng 3D, Đấu Trường Boss 3D + Âm thanh SFX)**:
   - Xây dựng giao diện chung `web/src/components/game3d/types.ts` và khung `<GameStage3DCanvas />` (`ResizeObserver`, `dpr ≤ 2`, 60fps RAF, camera shake khi sai, nút âm thanh Web Audio API `🔊 / 🔇` lưu `sml_game3d_sound`, huy hiệu tên Ải 3D + Cấp + Combo).
   - Xây dựng 4 cảnh 3D Canvas độc lập: `stage1Bridge3D.ts` (Cầu Pha Lê 3D), `stage2Race3D.ts` (Đường Đua Outrun 3D), `stage3Tower3D.ts` (Tháp Ánh Sáng 3D), `stage4Boss3D.ts` (Đấu Trường Boss 3D).

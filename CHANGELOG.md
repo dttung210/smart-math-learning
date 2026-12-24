@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v43.0 — Plan Nhỏ 3: Chống Lặp Câu Hỏi Theo Chương `excludeIds` + Phân Tầng Độ Khó Chuẩn 3 Cấp + Mở Rộng +334 Câu Hỏi SGK KNTT Toán 6–9 (2.880 câu) — 2026-12-24
+- **Cơ chế Chống Lặp Câu Hỏi & Phân Tầng Độ Khó Chuẩn 3 Cấp (`worker/index.mjs`, `GameView.tsx`, `tests/worker.test.mjs`)**:
+  - Nâng cấp `GET /api/game/campaign/stage` nhận tham số `excludeIds` (tối đa 100 ID), ưu tiên câu chưa gặp trong từng mức độ khó và tự động xoay vòng khi học sinh đã học hết kho câu hỏi của chương; bảo đảm 0 câu trùng ID và cân bằng phân bố đáp án đúng.
+  - Chuẩn hóa tỷ lệ độ khó 3 cấp trong `selectTieredQuestions`: **Cấp 1 Tân Binh** (`80% easy + 20% medium`), **Cấp 2 Cao Thủ** (`75% medium + 25% hard`), **Cấp 3 Huyền Thoại** (`80% hard + 20% medium`), chỉ fallback sang mức khác khi kho chương thiếu.
+  - Lưu lịch sử câu hỏi gần đây theo từng chương trong `localStorage` (`sml_recent_q_${chapterId}`, tối đa 80 ID, tự xoay vòng khi hoàn tất chu kỳ) và tự động gửi `&excludeIds=...` mỗi lần tải hoặc chơi lại Ải.
+- **Mở rộng +334 Câu Hỏi SGK KNTT Toán 6–9 (`0033`–`0036`)**:
+  - Áp dụng thành công 4 migration D1 (`--local` & `--remote`) nâng tổng kho `game_questions` (`status='published'`) lên **2.880 câu** (Toán 6: +54 → 614; Toán 7: +100 → 743; Toán 8: +100 → 747; Toán 9: +80 → 726; Toán 10: 50), mọi chương Toán 6–9 đều vượt sàn tối thiểu `12 easy + 12 medium + 10 hard`.
+- **Kiểm thử & Xác minh**: `npm run check` PASS (`7/7` unit test + `tsc --noEmit` + `vite build`), Playwright E2E `ok: true` (`mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`, `homeVisualAuditOk: true`).
+
 ## v42.0 — Plan Nhỏ 2: 4 Sân Khấu Game 3D HTML5 Canvas 60fps + Âm Thanh SFX — 2026-12-24
 - **Khung Canvas 3D 60fps & Âm thanh SFX (`game3d/types.ts`, `GameStage3DCanvas.tsx`)**:
   - Tạo lớp vỏ `<GameStage3DCanvas />` dùng `ResizeObserver`, `devicePixelRatio` (giới hạn `≤ 2`), vòng lặp `requestAnimationFrame` 60fps, rung camera mượt khi trả lời sai (`actionAge < 0.45s`), nút bật/tắt âm thanh Web Audio API (`🔊 / 🔇`, lưu `localStorage` `sml_game3d_sound`, mặc định BẬT) phát hiệu ứng âm thanh tổng hợp nhẹ (đúng, sai, chiến thắng, thất bại) và huy hiệu trạng thái 3D (Tên Ải + Cấp + Combo `≥ 3`).

@@ -821,13 +821,52 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     }
   }
 
+  function getRecentQuestionIds(chapterId: string): string[] {
+    try {
+      const raw = window.localStorage.getItem(`sml_recent_q_${chapterId}`);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .map((id) => String(id || '').trim())
+        .filter(Boolean)
+        .slice(-80);
+    } catch {
+      return [];
+    }
+  }
+
+  function recordRecentQuestionIds(chapterId: string, fetchedIds: string[]) {
+    const cleanFetched = Array.from(new Set(fetchedIds.map((id) => String(id || '').trim()).filter(Boolean)));
+    if (cleanFetched.length === 0) return;
+    try {
+      const prev = getRecentQuestionIds(chapterId);
+      const prevSet = new Set(prev);
+      const allAlreadySeen = cleanFetched.every((id) => prevSet.has(id));
+      const next = allAlreadySeen
+        ? cleanFetched.slice(-80)
+        : [...prev.filter((id) => !cleanFetched.includes(id)), ...cleanFetched].slice(-80);
+      window.localStorage.setItem(`sml_recent_q_${chapterId}`, JSON.stringify(next));
+    } catch {
+      // Ignore localStorage quota / private mode errors
+    }
+  }
+
   async function startCampaignStage(chapterId: string, stageNum: 1 | 2 | 3 | 4, tier: 1 | 2 | 3 = selectedTier) {
     setLoadingRound(true);
     setErrorMsg('');
     try {
+      const recentIds = getRecentQuestionIds(chapterId);
+      const excludeParam = recentIds.length > 0 ? `&excludeIds=${encodeURIComponent(recentIds.join(','))}` : '';
       const res = await apiRequest<CampaignStagePayload>(
-        `/api/game/campaign/stage?chapterId=${encodeURIComponent(chapterId)}&stageNum=${stageNum}&tier=${tier}`
+        `/api/game/campaign/stage?chapterId=${encodeURIComponent(chapterId)}&stageNum=${stageNum}&tier=${tier}${excludeParam}`
       );
+      if (Array.isArray(res.items) && res.items.length > 0) {
+        recordRecentQuestionIds(
+          chapterId,
+          res.items.map((item) => item.id)
+        );
+      }
       setActiveCampaignPayload(res);
       playGameTone('tick', soundEnabled);
     } catch (err) {

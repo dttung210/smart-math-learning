@@ -24,3 +24,132 @@ test('DB failures do not leak errors',async()=>{
  const r=await worker.fetch(req('/api/catalog'),{DB:{prepare(){throw Error('PRIVATE')}}});
  assert.equal(r.status,503);assert.ok(!(await r.text()).includes('PRIVATE'));
 });
+
+function makeCampaignMockDB(questions) {
+ const nowFuture = Math.floor(Date.now() / 1000) + 3600;
+ return {
+  prepare(sql) {
+   return {
+    bind() {
+     return {
+      async first() {
+       if (sql.includes('FROM sessions')) return { token_hash: 'h', user_id: 'u1', expires_at: nowFuture, revoked_at: null };
+       if (sql.includes('FROM users')) return { id: 'u1', code: 'HS01', full_name: 'Test', status: 'active', expires_at: null };
+       if (sql.includes('FROM game_campaign_progress')) {
+        return { stage1_done: 1, stage2_done: 1, stage3_done: 1, stage4_done: 1, medal_earned: 1, tier_unlocked: 3 };
+       }
+       return null;
+      },
+      async all() {
+       if (sql.includes('FROM enrollments')) return { results: [{ course_id: 'CRS_KNTT_6', expires_at: null, title: 'Toán 6' }] };
+       if (sql.includes('FROM game_questions')) return { results: questions };
+       if (sql.includes('FROM chapter_flashcards')) return { results: [] };
+       return { results: [] };
+      },
+     };
+    },
+   };
+  },
+ };
+}
+
+function makeQuestionBank(easyN, medN, hardN) {
+ const opts = ['A', 'B', 'C', 'D'];
+ const out = [];
+ const push = (diff, n) => {
+  for (let i = 1; i <= n; i++) {
+   out.push({
+    id: `${diff}_${i}`,
+    grade: 6,
+    chapter_id: 'CH6_1',
+    chapter_title: 'Chương I',
+    question_type: 'practice',
+    difficulty: diff,
+    stem: `Stem ${diff} ${i}`,
+    opt_a: '1',
+    opt_b: '2',
+    opt_c: '3',
+    opt_d: '4',
+    correct_opt: opts[i % 4],
+    explanation: 'ok',
+    image_url: null,
+   });
+  }
+ };
+ push('easy', easyN);
+ push('medium', medN);
+ push('hard', hardN);
+ return out;
+}
+
+const studentReq = (path) =>
+ new Request('https://example.test' + path, {
+  method: 'GET',
+  headers: { cookie: 'sml_student_sid=' + 'a'.repeat(40) },
+ });
+
+test('campaign stage enforces strict 3-tier difficulty mix', async () => {
+ const DB = makeCampaignMockDB(makeQuestionBank(16, 16, 16));
+
+ // Tier 1 Stage 3 (10 items): 80% easy (8) + 20% medium (2)
+ const r1 = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=3&tier=1'), { DB });
+ assert.equal(r1.status, 200);
+ const b1 = await r1.json();
+ assert.equal(b1.items.length, 10);
+ assert.equal(new Set(b1.items.map((x) => x.id)).size, 10);
+ assert.equal(b1.items.filter((x) => x.difficulty === 'easy').length, 8);
+ assert.equal(b1.items.filter((x) => x.difficulty === 'medium').length, 2);
+ assert.equal(b1.items.filter((x) => x.difficulty === 'hard').length, 0);
+
+ // Tier 2 Stage 4 (12 items): 75% medium (9) + 25% hard (3)
+ const r2 = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=4&tier=2'), { DB });
+ assert.equal(r2.status, 200);
+ const b2 = await r2.json();
+ assert.equal(b2.items.length, 12);
+ assert.equal(new Set(b2.items.map((x) => x.id)).size, 12);
+ assert.equal(b2.items.filter((x) => x.difficulty === 'medium').length, 9);
+ assert.equal(b2.items.filter((x) => x.difficulty === 'hard').length, 3);
+ assert.equal(b2.items.filter((x) => x.difficulty === 'easy').length, 0);
+
+ // Tier 3 Stage 3 (10 items): 80% hard (8) + 20% medium (2)
+ const r3 = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=3&tier=3'), { DB });
+ assert.equal(r3.status, 200);
+ const b3 = await r3.json();
+ assert.equal(b3.items.length, 10);
+ assert.equal(new Set(b3.items.map((x) => x.id)).size, 10);
+ assert.equal(b3.items.filter((x) => x.difficulty === 'hard').length, 8);
+ assert.equal(b3.items.filter((x) => x.difficulty === 'medium').length, 2);
+ assert.equal(b3.items.filter((x) => x.difficulty === 'easy').length, 0);
+});
+
+test('campaign stage excludeIds prioritizes unseen questions and falls back when exhausted', async () => {
+ const bank = makeQuestionBank(16, 16, 16);
+ const DB = makeCampaignMockDB(bank);
+
+ // Exclude first 8 easy + first 8 medium; Tier 1 Stage 3 should return ONLY unseen IDs
+ const excludeFirstBatch = [
+  ...Array.from({ length: 8 }, (_, i) => `easy_${i + 1}`),
+  ...Array.from({ length: 8 }, (_, i) => `medium_${i + 1}`),
+ ];
+ const r1 = await worker.fetch(
+  studentReq(`/api/game/campaign/stage?chapterId=CH6_1&stageNum=3&tier=1&excludeIds=${excludeFirstBatch.join(',')}`),
+  { DB }
+ );
+ assert.equal(r1.status, 200);
+ const b1 = await r1.json();
+ assert.equal(b1.items.length, 10);
+ for (const item of b1.items) {
+  assert.ok(!excludeFirstBatch.includes(item.id), `Expected unseen question, got ${item.id}`);
+ }
+
+ // Exclude ALL questions in the bank -> should still return 10 unique questions (cycle reset)
+ const allIds = bank.map((q) => q.id);
+ const r2 = await worker.fetch(
+  studentReq(`/api/game/campaign/stage?chapterId=CH6_1&stageNum=3&tier=1&excludeIds=${allIds.join(',')}`),
+  { DB }
+ );
+ assert.equal(r2.status, 200);
+ const b2 = await r2.json();
+ assert.equal(b2.items.length, 10);
+ assert.equal(new Set(b2.items.map((x) => x.id)).size, 10);
+});

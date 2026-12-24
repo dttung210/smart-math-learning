@@ -1,11 +1,12 @@
-# Trạng thái kiểm thử hệ thống — SMART MATH LEARNING (v42.0)
+# Trạng thái kiểm thử hệ thống — SMART MATH LEARNING (v43.0)
 
 Cập nhật lần cuối: 2026-12-24
 
-- **PASS — Unit tests Worker (`npm run test`)**: 5/5 test đạt (health check, fail-closed auth/mutation, D1 unavailable guard, parameterized SQL catalog pagination, safe error handling).
-- **PASS — Biên dịch & Kiểm tra kiểu (`tsc --noEmit && vite build`)**: 0 lỗi TypeScript, build production sạch cho toàn bộ React/Vite/Tailwind v4 + 4 Sân Khấu Game 3D HTML5 Canvas 60fps + Cloudflare Worker assets.
+- **PASS — Unit tests Worker (`npm run test`)**: 7/7 test đạt (health check, fail-closed auth/mutation, D1 unavailable guard, parameterized SQL catalog pagination, safe error handling, strict 3-tier difficulty mix 80/20 – 75/25 – 80/20, `excludeIds` anti-repeat unseen prioritization & cycle-reset fallback).
+- **PASS — Biên dịch & Kiểm tra kiểu (`tsc --noEmit && vite build`)**: 0 lỗi TypeScript, build production sạch cho toàn bộ React/Vite/Tailwind v4 + Anti-Repeat Campaign Engine + 4 Sân Khấu Game 3D HTML5 Canvas 60fps + Cloudflare Worker assets.
+- **PASS — D1 Migrations (`0033`–`0036`)**: Áp dụng sạch lên cả `--local` và `--remote` (`smart-math-learning-dev`), bổ sung **+334 câu hỏi** SGK KNTT Toán 6–9 (0 lỗi SQL/KaTeX/toán học), tổng kho xuất bản đạt **2.880 câu** (Toán 6: 614, Toán 7: 743, Toán 8: 747, Toán 9: 726, Toán 10: 50).
 - **PASS — Playwright E2E Full-Stack (`node tests/e2e-cloudflare-fullstack.mjs`)**:
   - Phân quyền & bảo mật: `adminUnauthStatus: 401`, `csrfBlockedStatus: 403`, `lockedUserStatus: 403`, `studentIsolationAndDraftFilter: true`, `noTokenInWebStorage: true`, `sessionRevokedOnLogout: true`.
   - Giao diện & Trải nghiệm: `homeVisualAuditOk: true`, `navClipAudit 1280px` (0px che chữ), `mobileNoOverflow: true` (`390×844`).
-  - Luồng học tập & tương tác: `Theory Lab` (20–30 câu Focus Quiz → chẩn đoán theo từng Bài/Chuyên đề → đề xuất đúng Video 1 chạm), Quản lý lịch sử xem Video & truy cập 10 ngày cho Giáo viên, `vioEduGameTested: true` (4 Sân Khấu Game 3D HTML5 Canvas 60fps: Cầu Pha Lê 3D, Đường Đua Outrun 3D, Tháp Ánh Sáng 3D, Đấu Trường Boss 3D + Âm thanh SFX + 3 Thẻ Cấp Độ Lớn + Thưởng phân cấp `x1/x1.5/x2.5` + Trừ 10 điểm Nối bảng Ải 1 + BXH + Đổi Khung Avatar), `forumUpgradeTested: true`.
+  - Luồng học tập & tương tác: `Theory Lab` (20–30 câu Focus Quiz → chẩn đoán theo từng Bài/Chuyên đề → đề xuất đúng Video 1 chạm), Quản lý lịch sử xem Video & truy cập 10 ngày cho Giáo viên, `vioEduGameTested: true` (Anti-Repeat `excludeIds` + Phân tầng độ khó 3 cấp + 4 Sân Khấu Game 3D HTML5 Canvas 60fps + Âm thanh SFX + 3 Thẻ Cấp Độ Lớn + Thưởng phân cấp `x1/x1.5/x2.5` + Trừ 10 điểm Nối bảng Ải 1 + BXH + Đổi Khung Avatar), `forumUpgradeTested: true`.
 - **PASS — Production Cloudflare Workers (`https://toan.thaytung.workers.dev/api/health`)**: `ok: true`, `mode: production-ready`, `adminReady: true`, `d1Bound: true`.
