@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-24
 
+- [x] **v50.0 (Plan Nhỏ 3: Cân bằng Dễ/TB/Khó đa bối cảnh Toán 8 +100 & Toán 9 +132 = +232 câu — 39/39 chương Lớp 6–9 đạt sàn ≥ 35E/35M/30H, tổng kho 4.134 câu)**:
+  - Kiểm duyệt, gộp & áp dụng `web/migrations/0048_qbank_g8_balance_v50.sql` (+100 câu Toán 8: `38E/44M/18H`, cân bằng `25A/25B/25C/25D`) lên cả D1 `--local` & `--remote`: **10/10 chương Toán 8** đạt `≥ 35E / ≥ 35M / ≥ 30H` (Toán 8 = **1.047 câu**, `1.047/1.047` `pattern_key` duy nhất).
+  - Kiểm duyệt, gộp & áp dụng `web/migrations/0049_qbank_g9_balance_v50.sql` (+132 câu Toán 9: `52E/48M/32H`, cân bằng `33A/33B/33C/33D`) lên cả D1 `--local` & `--remote`: **10/10 chương Toán 9** đạt `≥ 35E / ≥ 35M / ≥ 30H` (Toán 9 = **1.058 câu**, `1.058/1.058` `pattern_key` duy nhất).
+  - Xác nhận remote D1: **39/39 chương Lớp 6–9** đạt sàn `≥ 35E / ≥ 35M / ≥ 30H` (`chapters_below_floor = 0`), tổng kho toàn hệ thống đạt **4.134 câu xuất bản** (`4.134/4.134` `pattern_key` duy nhất); `npm run check` (**10/10** unit test + `tsc --noEmit` + `vite build`) đạt **PASS 100%**.
+
 - [x] **v49.0 (Plan Nhỏ 2: Cân bằng Dễ/TB/Khó đa bối cảnh Toán 6 +130 & Toán 7 +112 = +242 câu, tổng kho 3.902 câu)**:
   - Kiểm duyệt, gộp & áp dụng `web/migrations/0046_qbank_g6_balance_v49.sql` (+130 câu Toán 6: `42E/45M/43H`, cân bằng `33A/33B/32C/32D`) lên cả D1 `--local` & `--remote`: **9/9 chương Toán 6** đạt `≥ 35E / ≥ 35M / ≥ 30H` (Toán 6 = **924 câu**, `924/924` `pattern_key` duy nhất).
   - Kiểm duyệt, gộp & áp dụng `web/migrations/0047_qbank_g7_balance_v49.sql` (+112 câu Toán 7: `36E/52M/24H`, cân bằng `28A/28B/28C/28D`) lên cả D1 `--local` & `--remote`: **10/10 chương Toán 7** đạt `≥ 35E / ≥ 35M / ≥ 30H` (Toán 7 = **1.055 câu**, `1.055/1.055` `pattern_key` duy nhất).

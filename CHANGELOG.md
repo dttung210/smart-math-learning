@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v50.0 — Plan Nhỏ 3: Cân Bằng Dễ/TB/Khó Đa Bối Cảnh Toán 8 (+100) & Toán 9 (+132) = +232 Câu (39/39 Chương Lớp 6–9 Đạt Sàn ≥ 35E/35M/30H, Tổng Kho 4.134 Câu) — 2026-12-24
+- **Ngân hàng câu hỏi Toán 8 KNTT cân bằng 3 mức (`web/migrations/0048_qbank_g8_balance_v50.sql`)**:
+  - Bổ sung **+100 câu hỏi** (`status='published'`, `38 Dễ / 44 Trung bình / 18 Khó`, cân bằng `25A/25B/25C/25D`, 100 `pattern_key` duy nhất, đa dạng bối cảnh thực tiễn, kiểm duyệt không vượt chương/vượt lớp) cho đủ 10 chương Toán 8.
+  - Toàn bộ **10/10 chương Toán 8** đạt chuẩn `≥ 35 Dễ / ≥ 35 Trung bình / ≥ 30 Khó` (`≥ 101` câu/chương), nâng Toán 8 lên **1.047 câu xuất bản** (`358E/359M/330H`, `1.047/1.047` `pattern_key` duy nhất).
+- **Ngân hàng câu hỏi Toán 9 KNTT cân bằng 3 mức (`web/migrations/0049_qbank_g9_balance_v50.sql`)**:
+  - Bổ sung **+132 câu hỏi** (`status='published'`, `52 Dễ / 48 Trung bình / 32 Khó`, cân bằng `33A/33B/33C/33D`, 132 `pattern_key` duy nhất, bám sát cấu trúc ôn thi vào lớp 10, kiểm duyệt không vượt chương/vượt lớp) cho đủ 10 chương Toán 9.
+  - Toàn bộ **10/10 chương Toán 9** đạt chuẩn `≥ 35 Dễ / ≥ 35 Trung bình / ≥ 30 Khó` (`≥ 100` câu/chương), nâng Toán 9 lên **1.058 câu xuất bản** (`368E/375M/315H`, `1.058/1.058` `pattern_key` duy nhất).
+- **Hoàn tất cân bằng 39/39 chương Lớp 6–9 & Kiểm thử**: Áp dụng sạch `0048` & `0049` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): **0 chương dưới sàn** (`39/39` chương đạt `≥ 35E/35M/30H`), tổng kho toàn hệ thống đạt **4.134 câu xuất bản** (`4.134/4.134` `pattern_key` duy nhất); `npm run check` PASS (**10/10** unit tests + `tsc --noEmit` + `vite build`).
+
 ## v49.0 — Plan Nhỏ 2: Cân Bằng Dễ/TB/Khó Đa Bối Cảnh Toán 6 (+130) & Toán 7 (+112) = +242 Câu (Tổng Kho 3.902 Câu) — 2026-12-24
 - **Ngân hàng câu hỏi Toán 6 KNTT cân bằng 3 mức (`web/migrations/0046_qbank_g6_balance_v49.sql`)**:
   - Bổ sung **+130 câu hỏi** (`status='published'`, `42 Dễ / 45 Trung bình / 43 Khó`, cân bằng `33A/33B/32C/32D`, 130 `pattern_key` duy nhất, đa dạng bối cảnh thực tiễn, kiểm duyệt không vượt chương/vượt lớp) cho đủ 9 chương Toán 6.
