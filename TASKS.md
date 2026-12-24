@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-24
 
+- [x] **v51.0 (Plan Nhỏ 4: 350 Hình vẽ SVG Chuẩn SGK KNTT — Hoàn tất trọn bộ Master Plan v48–v51)**:
+  - Kiểm duyệt XML/bảo mật & áp dụng `web/migrations/0050_qbank_svg_required_v51.sql` (**150** hình SVG cho 100% câu bắt buộc có hình/biểu đồ; `visual_missing = 0`) lên cả D1 `--local` & `--remote`.
+  - Kiểm duyệt XML/bảo mật, gộp & áp dụng `web/migrations/0051_qbank_svg_geometry_v51.sql` (**200** hình SVG Hình học, Đường tròn & Hình khối 3D: 50 G6 + 50 G7 + 50 G8 + 50 G9) lên cả D1 `--local` & `--remote`.
+  - Xác nhận remote D1: **350 câu có hình SVG** (G6: 68, G7: 129, G8: 89, G9: 64), `visual_missing = 0`, `chapters_below_floor = 0` (**39/39 chương Lớp 6–9** đạt sàn `≥ 35E/35M/30H`), tổng kho **4.134 câu** (`4.134/4.134` `pattern_key` duy nhất).
+  - Tổng kiểm thử cuối cùng: `npm run check` (**10/10** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`) và Production `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v50.0 (Plan Nhỏ 3: Cân bằng Dễ/TB/Khó đa bối cảnh Toán 8 +100 & Toán 9 +132 = +232 câu — 39/39 chương Lớp 6–9 đạt sàn ≥ 35E/35M/30H, tổng kho 4.134 câu)**:
   - Kiểm duyệt, gộp & áp dụng `web/migrations/0048_qbank_g8_balance_v50.sql` (+100 câu Toán 8: `38E/44M/18H`, cân bằng `25A/25B/25C/25D`) lên cả D1 `--local` & `--remote`: **10/10 chương Toán 8** đạt `≥ 35E / ≥ 35M / ≥ 30H` (Toán 8 = **1.047 câu**, `1.047/1.047` `pattern_key` duy nhất).
   - Kiểm duyệt, gộp & áp dụng `web/migrations/0049_qbank_g9_balance_v50.sql` (+132 câu Toán 9: `52E/48M/32H`, cân bằng `33A/33B/33C/33D`) lên cả D1 `--local` & `--remote`: **10/10 chương Toán 9** đạt `≥ 35E / ≥ 35M / ≥ 30H` (Toán 9 = **1.058 câu**, `1.058/1.058` `pattern_key` duy nhất).

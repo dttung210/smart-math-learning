@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v51.0 — Plan Nhỏ 4: 350 Hình Vẽ SVG Chuẩn SGK KNTT (Hoàn Tất Master Plan v48–v51: 4.134 Câu Xuất Bản, 39/39 Chương Đạt Sàn, 350 SVG) — 2026-12-24
+- **150 Hình vẽ SVG bắt buộc theo đề bài (`web/migrations/0050_qbank_svg_required_v51.sql`)**:
+  - Sinh và gắn **150 sơ đồ SVG chuẩn SGK KNTT** (`data:image/svg+xml;utf8,...`) cho **100%** câu hỏi Lớp 6–9 có đề cập trực tiếp tới *"hình vẽ / hình bên / biểu đồ / hình dưới / như hình / trên hình"* (149 biểu đồ quạt tròn, cột, cột kép, đoạn thẳng, tranh + 1 hình khối ghép 3D; G6: 18, G7: 79, G8: 39, G9: 14), đưa số câu thiếu hình bắt buộc về **0**.
+- **200 Hình vẽ SVG Hình học, Đường tròn & Hình khối 3D (`web/migrations/0051_qbank_svg_geometry_v51.sql`)**:
+  - Sinh và gắn **200 sơ đồ SVG chuẩn SGK KNTT** khớp chính xác tên đỉnh, số đo, góc, bán kính, đường nét đứt 3D cho 4 khối lớp (**50** Toán 6 + **50** Toán 7 + **50** Toán 8 + **50** Toán 9), 0 trùng lặp với `0050`.
+- **Kiểm duyệt XML/Bảo mật, D1 & Tổng kiểm thử Master Plan v48–v51**:
+  - Xác thực `xml.etree.ElementTree.fromstring` đạt **350/350** (0 lỗi XML, 0 thẻ/thuộc tính không an toàn `<script>`/`<foreignObject>`/`on*=`/`javascript:`).
+  - Áp dụng sạch `0050` & `0051` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): tổng **350 câu có hình SVG** (Toán 6: 68, Toán 7: 129, Toán 8: 89, Toán 9: 64), `visual_missing = 0`, **39/39 chương Lớp 6–9** đạt sàn `≥ 35E/35M/30H`, tổng kho **4.134 câu** (`4.134/4.134` `pattern_key` duy nhất).
+  - Kiểm thử toàn diện `npm run check` (**10/10** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`ok: true`) và Production `/api/health` (`HTTP 200`, `mode: production-ready`) đều đạt **PASS 100%**.
+
 ## v50.0 — Plan Nhỏ 3: Cân Bằng Dễ/TB/Khó Đa Bối Cảnh Toán 8 (+100) & Toán 9 (+132) = +232 Câu (39/39 Chương Lớp 6–9 Đạt Sàn ≥ 35E/35M/30H, Tổng Kho 4.134 Câu) — 2026-12-24
 - **Ngân hàng câu hỏi Toán 8 KNTT cân bằng 3 mức (`web/migrations/0048_qbank_g8_balance_v50.sql`)**:
   - Bổ sung **+100 câu hỏi** (`status='published'`, `38 Dễ / 44 Trung bình / 18 Khó`, cân bằng `25A/25B/25C/25D`, 100 `pattern_key` duy nhất, đa dạng bối cảnh thực tiễn, kiểm duyệt không vượt chương/vượt lớp) cho đủ 10 chương Toán 8.

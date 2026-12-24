@@ -1,10 +1,10 @@
-# Trạng thái kiểm thử hệ thống — SMART MATH LEARNING (v50.0)
+# Trạng thái kiểm thử hệ thống — SMART MATH LEARNING (v51.0)
 
 Cập nhật lần cuối: 2026-12-24
 
 - **PASS — Unit tests Worker (`npm run test`)**: 10/10 test đạt (health check, fail-closed auth/mutation, D1 unavailable guard, parameterized SQL catalog pagination, safe error handling, strict 3-tier difficulty mix `80/20 – 75/25 – 80/20`, `excludeIds` anti-repeat unseen prioritization, single-stage pattern/context deduplication, cross-run `excludePatterns` freshness, và bảo toàn `image_url`/`pattern_key` trên MCQ & Đúng/Sai cả 4 Ải).
 - **PASS — Biên dịch & Kiểm tra kiểu (`tsc --noEmit && vite build`)**: 0 lỗi TypeScript, build production sạch cho toàn bộ React/Vite/Tailwind v4 + Engine bốc đề đa bối cảnh 2 tầng + Khung SVG phóng to (Lightbox) + 4 Sân Khấu Game 3D HTML5 Canvas 60fps + Cloudflare Worker assets.
-- **PASS — D1 Migrations `0046`–`0049` (Hoàn tất Plan Nhỏ 2 & 3: Cân bằng Dễ/TB/Khó Toán 6–9 +474 câu)**: Áp dụng sạch lên cả `--local` và `--remote` (`smart-math-learning-dev`), 0 lỗi SQL/KaTeX/vượt lớp, **4.134/4.134 `pattern_key` duy nhất**. Toàn bộ **39/39 chương Lớp 6–9** đạt sàn `≥ 35E / ≥ 35M / ≥ 30H` (`chapters_below_floor = 0`). Tổng kho xuất bản đạt **4.134 câu**: Toán 6 (**924** — 324E/329M/271H), Toán 7 (**1.055** — 366E/367M/322H), Toán 8 (**1.047** — 358E/359M/330H), Toán 9 (**1.058** — 368E/375M/315H), Toán 10 (**50** — 37E/13M).
+- **PASS — D1 Migrations `0045`–`0051` (Hoàn tất Master Plan v48–v51: Rà soát 3.610 câu + Cân bằng 39/39 chương + 350 Hình vẽ SVG Chuẩn SGK)**: Áp dụng sạch lên cả `--local` và `--remote` (`smart-math-learning-dev`), 0 lỗi SQL/KaTeX/XML/vượt lớp, **4.134/4.134 `pattern_key` duy nhất**, **39/39 chương Lớp 6–9** đạt sàn `≥ 35E / ≥ 35M / ≥ 30H` (`chapters_below_floor = 0`), **350/350 hình SVG** hợp lệ XML & an toàn (`visual_missing = 0`; Toán 6: 68, Toán 7: 129, Toán 8: 89, Toán 9: 64). Tổng kho xuất bản đạt **4.134 câu**: Toán 6 (**924** — 324E/329M/271H), Toán 7 (**1.055** — 366E/367M/322H), Toán 8 (**1.047** — 358E/359M/330H), Toán 9 (**1.058** — 368E/375M/315H), Toán 10 (**50** — 37E/13M).
 - **PASS — Playwright E2E Full-Stack (`node tests/e2e-cloudflare-fullstack.mjs`)**:
   - Phân quyền & bảo mật: `adminUnauthStatus: 401`, `csrfBlockedStatus: 403`, `lockedUserStatus: 403`, `studentIsolationAndDraftFilter: true`, `noTokenInWebStorage: true`, `sessionRevokedOnLogout: true`.
   - Giao diện & Trải nghiệm: `homeVisualAuditOk: true`, `navClipAudit 1280px` (0px che chữ), `mobileNoOverflow: true` (`390×844`).
