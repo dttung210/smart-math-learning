@@ -1947,12 +1947,34 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               { id: 'speed_runner', title: 'Vượt Ải 2 dưới 90 giây', reward: 15, done: secretQuestsDone.includes('speed_runner') },
             ];
 
+            const tierRewards =
+              effectiveTier === 3
+                ? {
+                    s1: '+75 XP • +25 💎',
+                    s2: '+100 XP • +35 💎',
+                    s3: '+125 XP • +50 💎',
+                    s4: '+250 XP • +100 💎 • 👑',
+                  }
+                : effectiveTier === 2
+                  ? {
+                      s1: '+45 XP • +15 💎',
+                      s2: '+60 XP • +22 💎',
+                      s3: '+75 XP • +30 💎',
+                      s4: '+150 XP • +60 💎',
+                    }
+                  : {
+                      s1: '+30 XP • +10 💎',
+                      s2: '+40 XP • +15 💎',
+                      s3: '+50 XP • +20 💎',
+                      s4: '+100 XP • +40 💎 • 🏅',
+                    };
+
             const campaignStages = [
               {
                 num: 1 as const,
                 name: 'Ải 1 • Khai Phá Lý Thuyết',
                 desc: '8 cặp ghép thẻ (2 đợt) + 8 câu Đúng/Sai (3 phút)',
-                reward: '+30 XP • +10 💎',
+                reward: tierRewards.s1,
                 done: s1,
                 unlocked: true,
                 headerClass: 'bg-teal-700',
@@ -1963,7 +1985,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 num: 2 as const,
                 name: 'Ải 2 • Đường Đua Tia Chớp',
                 desc: '18 câu trộn Trắc nghiệm + Đúng/Sai trong 3 phút (Combo +5s)',
-                reward: '+40 XP • +15 💎',
+                reward: tierRewards.s2,
                 done: s2,
                 unlocked: s1,
                 headerClass: 'bg-amber-600',
@@ -1974,7 +1996,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 num: 3 as const,
                 name: 'Ải 3 • Tháp Thử Thách 3 Tim',
                 desc: 'Leo 10 tầng tăng độ khó trong 3 phút với 3 tim → Chìa khóa Boss',
-                reward: '+50 XP • +20 💎 • 🗝️',
+                reward: tierRewards.s3,
                 done: s3,
                 unlocked: s2,
                 headerClass: 'bg-sky-700',
@@ -1985,12 +2007,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 num: 4 as const,
                 name: 'Ải 4 • Đại Chiến Boss Chương',
                 desc: '12 câu Sân khấu 2D tổng hợp 3 dạng (3 phút) — Hạ gục Boss!',
-                reward:
-                  effectiveTier === 3
-                    ? '+80 XP • +35 💎 • 👑'
-                    : effectiveTier === 2
-                      ? '+40 XP • +20 💎'
-                      : '+100 XP • +40 💎 • 🏅',
+                reward: tierRewards.s4,
                 done: s4,
                 unlocked: s3,
                 headerClass: 'bg-rose-700',
@@ -2104,31 +2121,95 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                           </p>
                         </div>
 
-                        {/* 3-Tier Challenge Pills */}
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {/* 3 Large Tier Cards */}
+                        <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-3">
                           {[
-                            { t: 1 as const, label: '🌱 Tân Binh', unlocked: true, hint: 'Đã mở sẵn' },
-                            { t: 2 as const, label: '⚡ Cao Thủ', unlocked: tierUnlocked >= 2, hint: 'Hạ Boss Ải 4 Tân Binh để mở' },
-                            { t: 3 as const, label: '🔥 Huyền Thoại', unlocked: tierUnlocked >= 3, hint: 'Hạ Boss Ải 4 Cao Thủ để mở' },
-                          ].map((item) => (
-                            <button
-                              key={item.t}
-                              type="button"
-                              disabled={!item.unlocked}
-                              title={item.unlocked ? `Chọn ${item.label}` : item.hint}
-                              onClick={() => setSelectedTier(item.t)}
-                              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
-                                !item.unlocked
-                                  ? 'cursor-not-allowed bg-white/10 text-white/50'
-                                  : effectiveTier === item.t
-                                    ? 'bg-amber-400 text-slate-950 shadow-md'
-                                    : 'bg-white/15 text-white hover:bg-white/25'
-                              }`}
-                            >
-                              {!item.unlocked && <Lock className="h-3 w-3 shrink-0" />}
-                              <span>{item.label}</span>
-                            </button>
-                          ))}
+                            {
+                              t: 1 as const,
+                              label: '🌱 Tân Binh',
+                              subtitle: 'Câu Dễ • Mở sẵn',
+                              multiplier: 'Thưởng x1',
+                              unlocked: true,
+                              hint: 'Đã mở sẵn',
+                              activeRing: 'border-emerald-300 bg-emerald-400/20 ring-2 ring-emerald-300 shadow-[0_0_24px_-4px_rgba(52,211,153,0.55)]',
+                              badgeActive: 'bg-emerald-300 text-slate-950',
+                            },
+                            {
+                              t: 2 as const,
+                              label: '⚡ Cao Thủ',
+                              subtitle: 'Câu Trung bình • Hạ Boss Tân Binh',
+                              multiplier: 'Thưởng x1.5',
+                              unlocked: tierUnlocked >= 2,
+                              hint: 'Hạ Boss Ải 4 Tân Binh để mở',
+                              activeRing: 'border-amber-300 bg-amber-400/20 ring-2 ring-amber-300 shadow-[0_0_24px_-4px_rgba(251,191,36,0.55)]',
+                              badgeActive: 'bg-amber-300 text-slate-950',
+                            },
+                            {
+                              t: 3 as const,
+                              label: '🔥 Huyền Thoại',
+                              subtitle: 'Câu Khó • Hạ Boss Cao Thủ',
+                              multiplier: 'Thưởng x2.5 + 👑',
+                              unlocked: tierUnlocked >= 3,
+                              hint: 'Hạ Boss Ải 4 Cao Thủ để mở',
+                              activeRing: 'border-rose-300 bg-rose-400/25 ring-2 ring-rose-300 shadow-[0_0_24px_-4px_rgba(251,113,133,0.6)]',
+                              badgeActive: 'bg-rose-300 text-slate-950',
+                            },
+                          ].map((item) => {
+                            const isActive = item.unlocked && effectiveTier === item.t;
+                            return (
+                              <button
+                                key={item.t}
+                                type="button"
+                                disabled={!item.unlocked}
+                                title={item.unlocked ? `Chọn ${item.label}` : item.hint}
+                                onClick={() => setSelectedTier(item.t)}
+                                className={`flex min-w-0 flex-col justify-between gap-2 rounded-2xl border p-3.5 text-left transition-all ${
+                                  !item.unlocked
+                                    ? 'cursor-not-allowed border-white/10 bg-black/25 text-white/60'
+                                    : isActive
+                                      ? `${item.activeRing} text-white`
+                                      : 'border-white/20 bg-white/10 text-white hover:border-white/40 hover:bg-white/15'
+                                }`}
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <span className="font-display text-sm font-black leading-tight">
+                                    {item.label}
+                                  </span>
+                                  {!item.unlocked ? (
+                                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300/80" />
+                                  ) : isActive ? (
+                                    <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
+                                      Đang chọn
+                                    </span>
+                                  ) : null}
+                                </div>
+
+                                <p className={`text-[11px] font-semibold leading-snug ${!item.unlocked ? 'text-white/50' : 'text-white/85'}`}>
+                                  {item.subtitle}
+                                </p>
+
+                                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+                                  <span
+                                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-black ${
+                                      !item.unlocked
+                                        ? 'bg-white/10 text-white/60'
+                                        : isActive
+                                          ? item.badgeActive
+                                          : 'bg-amber-400/20 text-amber-200 ring-1 ring-amber-300/30'
+                                    }`}
+                                  >
+                                    {item.multiplier}
+                                  </span>
+                                  {!item.unlocked && (
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-200/80">
+                                      <Lock className="h-2.5 w-2.5 shrink-0" />
+                                      <span>{item.hint}</span>
+                                    </span>
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })}
                         </div>
 
                         {/* Secret Quests Chips */}

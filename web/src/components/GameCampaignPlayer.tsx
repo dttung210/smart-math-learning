@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -72,6 +72,7 @@ interface CampaignCompleteRes {
   leveledUp?: boolean;
   earnedNewMedal: boolean;
   earnedCrown?: boolean;
+  stars?: number;
   newlyCompletedQuests?: { id: string; name?: string; title?: string; reward: number }[];
   totalMedals: number;
   unlockedNextStage: number | null;
@@ -117,6 +118,14 @@ export function GameCampaignPlayer({
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matchedPairIds, setMatchedPairIds] = useState<string[]>([]);
   const [wrongMatchFlash, setWrongMatchFlash] = useState(false);
+  const [matchScore, setMatchScore] = useState(0);
+  const [matchMistakes, setMatchMistakes] = useState(0);
+  const [matchDeltaBadge, setMatchDeltaBadge] = useState<{
+    id: number;
+    type: 'gain' | 'penalty';
+    text: string;
+  } | null>(null);
+  const matchBadgeTimerRef = useRef<number | null>(null);
 
   const waveSize = 4;
   const totalWaves = Math.max(1, Math.ceil(pairs.length / waveSize));
@@ -164,6 +173,14 @@ export function GameCampaignPlayer({
     setMatchWave(0);
     setSelectedLeft(null);
     setMatchedPairIds([]);
+    setWrongMatchFlash(false);
+    setMatchScore(0);
+    setMatchMistakes(0);
+    setMatchDeltaBadge(null);
+    if (matchBadgeTimerRef.current !== null) {
+      window.clearTimeout(matchBadgeTimerRef.current);
+      matchBadgeTimerRef.current = null;
+    }
     setIdx(0);
     setCorrectCount(0);
     setLiveCombo(0);
@@ -181,7 +198,15 @@ export function GameCampaignPlayer({
     setResult(null);
     startedAtRef.current = Date.now();
     finishedRef.current = false;
-  }, [payload]);
+  }, [payload, payload.chapterId, payload.stageNum]);
+
+  useEffect(() => {
+    return () => {
+      if (matchBadgeTimerRef.current !== null) {
+        window.clearTimeout(matchBadgeTimerRef.current);
+      }
+    };
+  }, []);
 
   // Countdown 3 phút (180s) cho TẤT CẢ 4 Ải
   useEffect(() => {
@@ -240,10 +265,27 @@ export function GameCampaignPlayer({
     }
   }
 
+  function showMatchDelta(type: 'gain' | 'penalty', text: string) {
+    if (matchBadgeTimerRef.current !== null) {
+      window.clearTimeout(matchBadgeTimerRef.current);
+    }
+    setMatchDeltaBadge({ id: Date.now() + Math.random(), type, text });
+    matchBadgeTimerRef.current = window.setTimeout(() => {
+      setMatchDeltaBadge(null);
+      matchBadgeTimerRef.current = null;
+    }, 950);
+  }
+
   function handleMatchPickRight(rightId: string) {
     if (!selectedLeft || matchedPairIds.includes(rightId)) return;
     if (selectedLeft === rightId) {
+      const gained = 20 + Math.min(liveCombo, 5) * 5;
+      const nextCombo = liveCombo + 1;
       const nextMatched = [...matchedPairIds, rightId];
+      setLiveCombo(nextCombo);
+      setMaxCombo((prev) => Math.max(prev, nextCombo));
+      setMatchScore((prev) => prev + gained);
+      showMatchDelta('gain', `+${gained} điểm`);
       setMatchedPairIds(nextMatched);
       setSelectedLeft(null);
       setBattleFx('clear');
@@ -254,7 +296,11 @@ export function GameCampaignPlayer({
         window.setTimeout(() => setMatchWave((w) => w + 1), 650);
       }
     } else {
+      setMatchScore((prev) => Math.max(0, prev - 10));
+      setMatchMistakes((prev) => prev + 1);
+      setLiveCombo(0);
       setWrongMatchFlash(true);
+      showMatchDelta('penalty', '-10 điểm');
       setSelectedLeft(null);
       setBattleFx('crash');
       window.setTimeout(() => {
@@ -404,6 +450,26 @@ export function GameCampaignPlayer({
   const curItem = items[idx];
   const battleMode = stageNum === 4 ? 'boss' : stageNum === 3 ? 'tower' : stageNum === 2 ? 'blitz' : 'arena';
 
+  const resultStars = useMemo(() => {
+    if (!result) return undefined;
+    if (!result.passed) return 0;
+    const ratio = items.length > 0 ? correctCount / items.length : 1;
+    let stars =
+      typeof result.stars === 'number'
+        ? result.stars
+        : ratio >= 0.85
+          ? 3
+          : ratio >= 0.65
+            ? 2
+            : 1;
+    if (stageNum === 1 && matchMistakes >= 7) {
+      stars = Math.min(stars, 1);
+    } else if (stageNum === 1 && matchMistakes >= 4) {
+      stars = Math.min(stars, 2);
+    }
+    return stars;
+  }, [result, items.length, correctCount, stageNum, matchMistakes]);
+
   return (
     <div className="mx-auto max-w-6xl space-y-4">
       {/* Top Bar */}
@@ -473,6 +539,7 @@ export function GameCampaignPlayer({
             modeLabel={stageMeta.title}
             stageNum={stageNum}
             bossDefeated={result.passed && stageNum === 4}
+            stars={resultStars}
             earnedMedal={result.earnedNewMedal}
             unlockedNextStage={result.unlockedNextStage}
           />
@@ -487,6 +554,27 @@ export function GameCampaignPlayer({
             Trả lời đúng <strong className="text-teal-700 dark:text-teal-300">{correctCount}/{items.length}</strong> câu
             {maxCombo >= 2 ? ` • Chuỗi Combo x${maxCombo}` : ''}
           </p>
+          {stageNum === 1 && (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+              <span className="inline-flex items-center gap-1 rounded-xl border border-teal-400/70 bg-teal-50 px-3 py-1.5 text-teal-800 dark:border-teal-500/50 dark:bg-teal-950/60 dark:text-teal-200">
+                Điểm nối bảng: {matchScore}
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 ${
+                  matchMistakes > 0
+                    ? 'border-rose-400 bg-rose-50 text-rose-700 dark:border-rose-500/60 dark:bg-rose-950/60 dark:text-rose-200'
+                    : 'border-emerald-400/70 bg-emerald-50 text-emerald-700 dark:border-emerald-500/50 dark:bg-emerald-950/60 dark:text-emerald-200'
+                }`}
+              >
+                Nối sai: {matchMistakes}
+                {matchMistakes >= 7
+                  ? ' (Tối đa 1⭐)'
+                  : matchMistakes >= 4
+                    ? ' (Tối đa 2⭐)'
+                    : ''}
+              </span>
+            </div>
+          )}
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
             {result.leveledUp && result.newLevel && (
@@ -569,7 +657,7 @@ export function GameCampaignPlayer({
           <div className="min-w-0 space-y-4">
             {phase === 'match' ? (
               <div className="app-surface space-y-4 rounded-3xl border-2 border-teal-500/80 p-5 dark:border-teal-400/70">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="relative flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="rounded-full bg-teal-600 px-3 py-0.5 text-[11px] font-extrabold text-white">
                       Phần 1/2 • Ghép Cặp Lý Thuyết — Đợt {matchWave + 1}/{totalWaves} ({matchedPairIds.length}/{pairs.length} cặp)
@@ -578,16 +666,48 @@ export function GameCampaignPlayer({
                       Chạm 1 ô bên Trái rồi chạm ô tương ứng bên Phải để xe vượt rào chắn!
                     </h3>
                   </div>
-                  {wrongMatchFlash && (
-                    <motion.span
-                      initial={{ x: -6 }}
-                      animate={{ x: [0, -6, 6, -4, 4, 0] }}
-                      transition={{ duration: 0.35 }}
-                      className="rounded-xl bg-rose-600 px-3 py-1 text-xs font-extrabold text-white"
+                  <div className="relative flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-xl border border-teal-400/80 bg-teal-50 px-3 py-1 text-xs font-extrabold text-teal-800 dark:border-teal-500/60 dark:bg-teal-950/60 dark:text-teal-200">
+                      Điểm nối bảng: {matchScore}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1 text-xs font-extrabold transition-colors ${
+                        matchMistakes > 0
+                          ? 'border-rose-500 bg-rose-100 text-rose-700 dark:border-rose-500 dark:bg-rose-950/70 dark:text-rose-200'
+                          : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200'
+                      }`}
                     >
-                      Chưa khớp — Đụng cột! 💥
-                    </motion.span>
-                  )}
+                      Nối sai: {matchMistakes}
+                    </span>
+                    <AnimatePresence>
+                      {matchDeltaBadge && (
+                        <motion.span
+                          key={matchDeltaBadge.id}
+                          initial={{ opacity: 0, y: 10, scale: 0.8 }}
+                          animate={{ opacity: 1, y: -12, scale: 1.05 }}
+                          exit={{ opacity: 0, y: -24, scale: 0.9 }}
+                          transition={{ duration: 0.35 }}
+                          className={`pointer-events-none absolute -top-3 right-0 z-20 rounded-xl px-2.5 py-1 text-xs font-black text-white shadow-lg ${
+                            matchDeltaBadge.type === 'penalty'
+                              ? 'bg-rose-600 ring-2 ring-rose-300'
+                              : 'bg-emerald-600 ring-2 ring-emerald-300'
+                          }`}
+                        >
+                          {matchDeltaBadge.text}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                    {wrongMatchFlash && (
+                      <motion.span
+                        initial={{ x: -6 }}
+                        animate={{ x: [0, -6, 6, -4, 4, 0] }}
+                        transition={{ duration: 0.35 }}
+                        className="rounded-xl bg-rose-600 px-3 py-1 text-xs font-extrabold text-white"
+                      >
+                        Chưa khớp — Đụng cột! 💥
+                      </motion.span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="grid gap-3 md:grid-cols-2">

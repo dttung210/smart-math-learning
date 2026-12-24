@@ -3642,23 +3642,33 @@ app.post('/api/game/campaign/complete', async (c) => {
         : 1;
 
   const colKey = `stage${stageNum}_done`;
-  const alreadyDone = Boolean(prog?.[colKey]);
-  const STAGE_REWARDS = {
-    1: { xp: 30, diamonds: 10 },
-    2: { xp: 40, diamonds: 15 },
-    3: { xp: 50, diamonds: 20 },
-    4: { xp: 100, diamonds: 40 },
+  const tierBit = 1 << (tier - 1);
+  const prevStageBits = Number(prog?.[colKey] || 0);
+  const alreadyDone = (prevStageBits & tierBit) !== 0;
+  const TIER_STAGE_REWARDS = {
+    1: {
+      1: { xp: 30, diamonds: 10 },
+      2: { xp: 40, diamonds: 15 },
+      3: { xp: 50, diamonds: 20 },
+      4: { xp: 100, diamonds: 40 },
+    },
+    2: {
+      1: { xp: 45, diamonds: 15 },
+      2: { xp: 60, diamonds: 22 },
+      3: { xp: 75, diamonds: 30 },
+      4: { xp: 150, diamonds: 60 },
+    },
+    3: {
+      1: { xp: 75, diamonds: 25 },
+      2: { xp: 100, diamonds: 35 },
+      3: { xp: 125, diamonds: 50 },
+      4: { xp: 250, diamonds: 100 },
+    },
   };
+  const stageReward = TIER_STAGE_REWARDS[tier][stageNum];
   const prevTotalXp = Number(wData?.total_xp || 0);
   const prevLevel = Math.min(100, Math.floor(prevTotalXp / 300) + 1);
-  const tierXpBonus = tier === 3 ? 80 : tier === 2 ? 40 : 0;
-  const tierDiaBonus = tier === 3 ? 35 : tier === 2 ? 20 : 0;
-
-  let xpEarned = 0;
-  if (passed) {
-    if (tier === 1) xpEarned = alreadyDone ? 10 : STAGE_REWARDS[stageNum].xp;
-    else xpEarned = stageNum === 4 ? tierXpBonus : 20 * tier;
-  }
+  const xpEarned = passed ? (alreadyDone ? 10 : stageReward.xp) : 0;
 
   // Secret Quests in Chapter (+15 diamonds each, once per chapter)
   let prevQuests = [];
@@ -3687,28 +3697,7 @@ app.post('/api/game/campaign/complete', async (c) => {
   const weekNum = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
   const isWeeklyBonus = chList.length > 0 && chList[weekNum % chList.length]?.chapter_id === chapterId;
 
-  let farmReplayDia = 0;
-  if (passed && tier === 1 && alreadyDone) {
-    const todayFarm = getVietnamYmd(0);
-    const fw = await db.prepare('SELECT daily_farm_date, daily_farm_count FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
-    const fc = fw?.daily_farm_date === todayFarm ? Number(fw?.daily_farm_count || 0) : 0;
-    if (fc < 5) {
-      farmReplayDia = 5;
-      await db
-        .prepare('UPDATE game_student_wallet SET daily_farm_date = ?, daily_farm_count = ? WHERE user_id = ?')
-        .bind(todayFarm, fc + 1, auth.user.id)
-        .run();
-    }
-  }
-  const baseDia = passed
-    ? tier === 1
-      ? alreadyDone
-        ? farmReplayDia
-        : STAGE_REWARDS[stageNum].diamonds
-      : stageNum === 4
-        ? tierDiaBonus
-        : 10 * tier
-    : 0;
+  const baseDia = passed ? (alreadyDone ? 0 : stageReward.diamonds) : 0;
   const diamondsEarned = (isWeeklyBonus ? Math.round(baseDia * 1.5) : baseDia) + questDia;
   const earnedNewMedal = passed && stageNum === 4 && !prog?.medal_earned;
   const earnedCrown = passed && stageNum === 4 && tier === 3 && !prog?.crown_earned;
@@ -3749,7 +3738,7 @@ app.post('/api/game/campaign/complete', async (c) => {
   if (passed || newlyCompletedQuests.length > 0) {
     const medalVal = passed && stageNum === 4 ? 1 : Number(prog?.medal_earned || 0);
     const crownVal = earnedCrown ? 1 : Number(prog?.crown_earned || 0);
-    const nextStageFlag = passed ? 1 : Number(prog?.[colKey] || 0);
+    const nextStageFlag = passed ? (prevStageBits | tierBit) : prevStageBits;
     stmts.push(
       db
         .prepare(`UPDATE game_campaign_progress SET ${colKey} = ?, medal_earned = ?, tier_unlocked = ?, crown_earned = ?, secret_quests_done = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND chapter_id = ?`)

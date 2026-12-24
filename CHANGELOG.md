@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v41.0 — Plan Nhỏ 1: 3 Thẻ Cấp Độ Lớn + Thưởng Phân Cấp x1/x1.5/x2.5 + Trừ 10 Điểm Nối Bảng Ải 1 — 2026-12-24
+- **3 Thẻ Cấp Độ Lớn & Thưởng động theo Cấp (`GameView.tsx`)**:
+  - Thay 3 nút pill nhỏ thành **3 Thẻ Cấp Độ Lớn** responsive (`grid-cols-1 sm:grid-cols-3`) hiển thị rõ biểu tượng, mô tả độ khó, hệ số thưởng (**🌱 Tân Binh `x1`**, **⚡ Cao Thủ `x1.5`**, **🔥 Huyền Thoại `x2.5 + 👑`**), viền nổi bật khi chọn và khóa kèm gợi ý mở khóa.
+  - Cập nhật nhãn phần thưởng XP & Kim cương trên cả 4 Ải hiển thị động khớp 100% bảng thưởng phân cấp theo Cấp đang chọn.
+- **Trừ 10 điểm khi Nối sai ở Ải 1 & Giới hạn Sao theo số lỗi (`GameCampaignPlayer.tsx`)**:
+  - Bổ sung điểm nối bảng trực tiếp (`+(20 + min(combo, 5) * 5)` khi nối đúng; `-10 điểm` chạm sàn `0` + reset combo + huy hiệu đỏ `-10 điểm` nổi động khi nối sai) và 2 thẻ theo dõi `Điểm nối bảng` & `Nối sai`.
+  - Áp dụng giới hạn Sao ở Ải 1 (`≥ 4` lỗi tối đa 2⭐, `≥ 7` lỗi tối đa 1⭐) trên màn chúc mừng và bảng tổng kết.
+- **API Thưởng Phân Cấp & Chống Farm Kim Cương (`worker/index.mjs`)**:
+  - Cập nhật `POST /api/game/campaign/complete` dùng bảng thưởng chuẩn 3 Cấp × 4 Ải (`x1 / x1.5 / x2.5`) và lưu trạng thái hoàn thành từng `(Ải, Cấp)` bằng bitmask tương thích ngược trong `stage1_done..stage4_done` (không cần migration D1).
+  - Áp dụng quy tắc chơi lại đồng nhất cho mọi Cấp (`+10 XP`, `0 💎`), giữ nguyên hệ số Giải Đấu Tuần `x1.5`, Huy chương Ải 4 Cấp 1, Vương miện Ải 4 Cấp 3 và Nhiệm vụ ẩn.
+
 ## v40.0 — Plan Nhỏ A: Phòng Lý Thuyết Chẩn Đoán Chính Xác Tới Từng Bài Học / Chuyên Đề & Video Học Lại (+15 XP Tiến Bộ) — 2026-12-23
 - **Thuật toán chẩn đoán theo từng Bài/Chuyên đề (`worker/index.mjs`)**:
   - Tự động ánh xạ câu hỏi về đúng **Bài học** (SGK KNTT) hoặc **Chuyên đề** (Ôn thi vào 10 chỉ có 1 lesson) nhờ chuẩn hóa tiếng Việt (`đ → d`), giải mã công thức LaTeX (`\sqrt`, `\Delta`, Viète, lượng giác, lũy thừa, ƯCLN/BCNN, Parabol...) và bigram/unigram khớp tiêu đề Bài & Video.

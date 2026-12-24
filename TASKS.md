@@ -1,6 +1,12 @@
 # Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-Cập nhật lần cuối: 2026-12-23
+Cập nhật lần cuối: 2026-12-24
+
+- [x] **v41.0 (Plan Nhỏ 1: 3 Thẻ Cấp Độ Lớn + Thưởng Phân Cấp x1/x1.5/x2.5 + Trừ 10 Điểm Nối Bảng Ải 1)**:
+  - Nâng cấp `GameView.tsx` với 3 Thẻ Cấp Độ Lớn (`🌱 Tân Binh`, `⚡ Cao Thủ`, `🔥 Huyền Thoại`) và nhãn phần thưởng động cho 4 Ải theo hệ số `x1 / x1.5 / x2.5`.
+  - Bổ sung cơ chế phạt `-10 điểm` (chạm sàn `0`), reset combo, huy hiệu nổi đỏ và giới hạn Sao theo số lỗi (`≥4` tối đa 2⭐, `≥7` tối đa 1⭐) cho Ải 1 Nối bảng trong `GameCampaignPlayer.tsx`.
+  - Cập nhật `POST /api/game/campaign/complete` trong `worker/index.mjs` với bảng thưởng 3 Cấp × 4 Ải, bitmask theo `(Ải, Cấp)` không đổi schema D1 và quy tắc chơi lại `+10 XP, 0 💎`.
+  - Kiểm thử `npm run check` (5/5 unit test + `tsc --noEmit` + `vite build`) & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `vioEduGameTested: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`).
 
 - [x] **v40.0 (Plan Nhỏ A — Phòng Lý Thuyết Chẩn Đoán Chính Xác Tới Từng Bài Học/Chuyên Đề & Video Học Lại)**:
   - Nâng cấp `GET /api/theory-lab/quiz` & `POST /api/theory-lab/submit` trong `worker/index.mjs` với bộ giải mã LaTeX + bigram tiếng Việt ánh xạ tự động theo Bài học/Chuyên đề, chia đều câu hỏi, chấm `%` 3 mức màu, so sánh tiến bộ & thưởng `+15 XP`.
