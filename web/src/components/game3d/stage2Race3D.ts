@@ -1,4 +1,5 @@
 import type { SceneRenderState } from './types';
+import { drawDynamicShadow, drawComboEvolutionAura, drawVictoryPortal3D } from './fx3dHelpers';
 
 interface RaceParticle {
   x: number;
@@ -182,7 +183,9 @@ function drawSynthwaveSkyAndSun(
   width: number,
   height: number,
   horizonY: number,
-  time: number
+  time: number,
+  parallaxX: number,
+  parallaxY: number
 ): void {
   // Vibrant Outrun sunset sky
   const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
@@ -191,7 +194,7 @@ function drawSynthwaveSkyAndSun(
   skyGrad.addColorStop(0.75, '#7e1758');
   skyGrad.addColorStop(1, '#f43f5e');
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(-16, -16, width + 32, horizonY + 20);
+  ctx.fillRect(-24, -24, width + 48, horizonY + 28);
 
   // Lower dark cyber terrain base
   const groundGrad = ctx.createLinearGradient(0, horizonY, 0, height);
@@ -199,13 +202,13 @@ function drawSynthwaveSkyAndSun(
   groundGrad.addColorStop(0.35, '#120624');
   groundGrad.addColorStop(1, '#070312');
   ctx.fillStyle = groundGrad;
-  ctx.fillRect(-16, horizonY, width + 32, height - horizonY + 20);
+  ctx.fillRect(-24, horizonY, width + 48, height - horizonY + 28);
 
-  // Subtle stars in upper purple sky
+  // Subtle stars in upper purple sky with gentle far parallax
   ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
   for (let i = 0; i < 24; i++) {
-    const sx = ((Math.sin(i * 91.7) * 0.5 + 0.5) * width);
-    const sy = ((Math.cos(i * 47.3) * 0.5 + 0.5) * horizonY * 0.58);
+    const sx = ((Math.sin(i * 91.7) * 0.5 + 0.5) * width) - parallaxX * 7;
+    const sy = ((Math.cos(i * 47.3) * 0.5 + 0.5) * horizonY * 0.58) - parallaxY * 4;
     const r = 0.7 + (i % 3) * 0.45;
     ctx.globalAlpha = 0.35 + 0.45 * Math.sin(time * 2.2 + i);
     ctx.beginPath();
@@ -214,10 +217,10 @@ function drawSynthwaveSkyAndSun(
   }
   ctx.globalAlpha = 1;
 
-  // Striped glowing Outrun sun sitting on the horizon
-  const sunX = width * 0.5;
+  // Striped glowing Outrun sun sitting on the horizon with depth parallax
+  const sunX = width * 0.5 + parallaxX * width * 0.025;
   const sunR = clamp(Math.min(width * 0.14, horizonY * 0.68), 22, 74);
-  const sunY = horizonY - sunR * 0.22;
+  const sunY = horizonY - sunR * 0.22 + parallaxY * height * 0.014;
 
   // Sun outer bloom
   const bloom = ctx.createRadialGradient(sunX, sunY, sunR * 0.3, sunX, sunY, sunR * 2.4);
@@ -266,9 +269,11 @@ function drawNeonGridHills(
   width: number,
   height: number,
   horizonY: number,
-  scroll: number
+  vpX: number,
+  scroll: number,
+  parallaxX: number
 ): void {
-  const cx = width * 0.5;
+  const cx = vpX;
 
   // Perspective neon grid flanking the highway
   ctx.save();
@@ -283,15 +288,15 @@ function drawNeonGridHills(
     const y = lerp(horizonY, height, p);
     ctx.strokeStyle = `rgba(217, 70, 239, ${(0.12 + p * 0.32).toFixed(3)})`;
     ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
+    ctx.moveTo(-24, y);
+    ctx.lineTo(width + 24, y);
     ctx.stroke();
   }
 
   // Radial perspective terrain lines outside road
   for (let k = -6; k <= 6; k++) {
     if (k === 0) continue;
-    const bottomX = cx + k * width * 0.24;
+    const bottomX = width * 0.5 + k * width * 0.24 - parallaxX * 10;
     ctx.strokeStyle = 'rgba(168, 85, 247, 0.22)';
     ctx.beginPath();
     ctx.moveTo(cx + k * width * 0.03, horizonY);
@@ -299,24 +304,54 @@ function drawNeonGridHills(
     ctx.stroke();
   }
 
-  // Left & right jagged wireframe synthwave mountain silhouettes on the horizon
+  // Far distant mountain silhouettes (slower parallax layer)
+  const farShift = parallaxX * 9;
+  const drawFarRange = (side: -1 | 1) => {
+    const peaks = [0.05, 0.16, 0.27, 0.38];
+    const heights = [0.34, 0.44, 0.3, 0.14];
+    ctx.beginPath();
+    if (side === -1) {
+      ctx.moveTo(-24, horizonY);
+      for (let i = 0; i < peaks.length; i++) {
+        ctx.lineTo(width * peaks[i] + farShift, horizonY - horizonY * heights[i]);
+      }
+      ctx.lineTo(width * 0.48 + farShift, horizonY);
+    } else {
+      ctx.moveTo(width + 24, horizonY);
+      for (let i = 0; i < peaks.length; i++) {
+        ctx.lineTo(width * (1 - peaks[i]) + farShift, horizonY - horizonY * heights[i]);
+      }
+      ctx.lineTo(width * 0.52 + farShift, horizonY);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(24, 10, 54, 0.72)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(192, 38, 211, 0.32)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  };
+  drawFarRange(-1);
+  drawFarRange(1);
+
+  // Near left & right jagged wireframe synthwave mountain silhouettes (stronger parallax layer)
+  const nearShift = parallaxX * 19;
   const drawRange = (side: -1 | 1) => {
     const peaks = [0.02, 0.12, 0.22, 0.32, 0.42];
     const heights = [0.22, 0.34, 0.25, 0.16, 0.04];
 
     ctx.beginPath();
     if (side === -1) {
-      ctx.moveTo(0, horizonY);
+      ctx.moveTo(-24, horizonY);
       for (let i = 0; i < peaks.length; i++) {
-        ctx.lineTo(width * peaks[i], horizonY - horizonY * heights[i]);
+        ctx.lineTo(width * peaks[i] + nearShift, horizonY - horizonY * heights[i]);
       }
-      ctx.lineTo(width * 0.46, horizonY);
+      ctx.lineTo(width * 0.46 + nearShift, horizonY);
     } else {
-      ctx.moveTo(width, horizonY);
+      ctx.moveTo(width + 24, horizonY);
       for (let i = 0; i < peaks.length; i++) {
-        ctx.lineTo(width * (1 - peaks[i]), horizonY - horizonY * heights[i]);
+        ctx.lineTo(width * (1 - peaks[i]) + nearShift, horizonY - horizonY * heights[i]);
       }
-      ctx.lineTo(width * 0.54, horizonY);
+      ctx.lineTo(width * 0.54 + nearShift, horizonY);
     }
     ctx.closePath();
 
@@ -340,8 +375,8 @@ function drawNeonGridHills(
   ctx.shadowBlur = 10;
   ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.moveTo(0, horizonY);
-  ctx.lineTo(width, horizonY);
+  ctx.moveTo(-24, horizonY);
+  ctx.lineTo(width + 24, horizonY);
   ctx.stroke();
   ctx.restore();
 }
@@ -355,10 +390,11 @@ function drawHighway(
   width: number,
   height: number,
   horizonY: number,
+  vpX: number,
   scroll: number,
   isNitro: boolean
 ): { topHalfW: number; botHalfW: number } {
-  const cx = width * 0.5;
+  const botCx = width * 0.5;
   const topHalfW = Math.max(12, width * 0.045);
   const botHalfW = Math.min(width * 0.44, height * 1.15);
 
@@ -369,27 +405,47 @@ function drawHighway(
   roadGrad.addColorStop(1, '#090616');
 
   ctx.beginPath();
-  ctx.moveTo(cx - topHalfW, horizonY);
-  ctx.lineTo(cx + topHalfW, horizonY);
-  ctx.lineTo(cx + botHalfW, height);
-  ctx.lineTo(cx - botHalfW, height);
+  ctx.moveTo(vpX - topHalfW, horizonY);
+  ctx.lineTo(vpX + topHalfW, horizonY);
+  ctx.lineTo(botCx + botHalfW, height);
+  ctx.lineTo(botCx - botHalfW, height);
   ctx.closePath();
   ctx.fillStyle = roadGrad;
   ctx.fill();
 
-  // Subtle sunset reflection strip down road center
+  // Volumetric glowing road reflections (wet cyber-asphalt sunset & neon rail reflections)
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
   const sheen = ctx.createLinearGradient(0, horizonY, 0, height);
-  sheen.addColorStop(0, 'rgba(244, 63, 94, 0.22)');
-  sheen.addColorStop(0.5, 'rgba(34, 211, 238, 0.06)');
+  sheen.addColorStop(0, 'rgba(244, 63, 94, 0.34)');
+  sheen.addColorStop(0.32, 'rgba(251, 146, 60, 0.14)');
+  sheen.addColorStop(0.65, isNitro ? 'rgba(34, 211, 238, 0.16)' : 'rgba(34, 211, 238, 0.08)');
   sheen.addColorStop(1, 'rgba(34, 211, 238, 0)');
   ctx.beginPath();
-  ctx.moveTo(cx - topHalfW * 0.45, horizonY);
-  ctx.lineTo(cx + topHalfW * 0.45, horizonY);
-  ctx.lineTo(cx + botHalfW * 0.28, height);
-  ctx.lineTo(cx - botHalfW * 0.28, height);
+  ctx.moveTo(vpX - topHalfW * 0.52, horizonY);
+  ctx.lineTo(vpX + topHalfW * 0.52, horizonY);
+  ctx.lineTo(botCx + botHalfW * 0.36, height);
+  ctx.lineTo(botCx - botHalfW * 0.36, height);
   ctx.closePath();
   ctx.fillStyle = sheen;
   ctx.fill();
+
+  // Inner edge neon-magenta & cyan wet asphalt reflections
+  for (const side of [-1, 1]) {
+    const edgeRefl = ctx.createLinearGradient(0, horizonY, 0, height);
+    edgeRefl.addColorStop(0, 'rgba(236, 72, 153, 0.18)');
+    edgeRefl.addColorStop(0.6, 'rgba(34, 211, 238, 0.12)');
+    edgeRefl.addColorStop(1, 'rgba(236, 72, 153, 0.03)');
+    ctx.beginPath();
+    ctx.moveTo(vpX + side * topHalfW * 0.92, horizonY);
+    ctx.lineTo(vpX + side * topHalfW * 0.62, horizonY);
+    ctx.lineTo(botCx + side * botHalfW * 0.68, height);
+    ctx.lineTo(botCx + side * botHalfW * 0.94, height);
+    ctx.closePath();
+    ctx.fillStyle = edgeRefl;
+    ctx.fill();
+  }
+  ctx.restore();
 
   // Scrolling dashed lane dividers (3-lane cyber highway)
   const segCount = 9;
@@ -402,6 +458,8 @@ function drawHighway(
     const p1 = t1 * t1;
     const y0 = lerp(horizonY, height, p0);
     const y1 = lerp(horizonY, height, p1);
+    const cx0 = lerp(vpX, botCx, p0);
+    const cx1 = lerp(vpX, botCx, p1);
     const hw0 = lerp(topHalfW, botHalfW, p0);
     const hw1 = lerp(topHalfW, botHalfW, p1);
 
@@ -411,8 +469,8 @@ function drawHighway(
         : `rgba(56, 189, 248, ${(0.25 + p1 * 0.6).toFixed(3)})`;
       ctx.lineWidth = Math.max(1, 1 + p1 * 2.5);
       ctx.beginPath();
-      ctx.moveTo(roadXAt(cx, hw0, lane), y0);
-      ctx.lineTo(roadXAt(cx, hw1, lane), y1);
+      ctx.moveTo(roadXAt(cx0, hw0, lane), y0);
+      ctx.lineTo(roadXAt(cx1, hw1, lane), y1);
       ctx.stroke();
     }
   }
@@ -424,8 +482,8 @@ function drawHighway(
     ctx.shadowBlur = isNitro ? 14 : 9;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(cx + side * topHalfW, horizonY);
-    ctx.lineTo(cx + side * botHalfW, height);
+    ctx.moveTo(vpX + side * topHalfW, horizonY);
+    ctx.lineTo(botCx + side * botHalfW, height);
     ctx.stroke();
 
     ctx.shadowBlur = 6;
@@ -433,8 +491,8 @@ function drawHighway(
     ctx.shadowColor = '#22d3ee';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(cx + side * topHalfW * 0.88, horizonY);
-    ctx.lineTo(cx + side * botHalfW * 0.93, height);
+    ctx.moveTo(vpX + side * topHalfW * 0.88, horizonY);
+    ctx.lineTo(botCx + side * botHalfW * 0.93, height);
     ctx.stroke();
   }
 
@@ -445,12 +503,13 @@ function drawHighway(
     const p = raw * raw * raw;
     if (p < 0.02) continue;
     const y = lerp(horizonY, height, p);
+    const rowCx = lerp(vpX, botCx, p);
     const hw = lerp(topHalfW, botHalfW, p);
     const postH = lerp(4, height * 0.16, p);
     const postW = Math.max(1.5, 1.5 + p * 3);
 
     for (const side of [-1, 1]) {
-      const px = cx + side * (hw + 6 + p * 18);
+      const px = rowCx + side * (hw + 6 + p * 18);
       ctx.fillStyle = `rgba(236, 72, 153, ${(0.25 + p * 0.7).toFixed(3)})`;
       ctx.fillRect(px - postW * 0.5, y - postH, postW, postH);
       ctx.fillStyle = '#67e8f9';
@@ -627,20 +686,21 @@ function drawCyberCar(
   }
   ctx.restore();
 
-  // Contact shadow on asphalt (shrinks during vault)
+  // Crisp 3D dynamic contact shadow on asphalt (shrinks as car vaults over hurdle!)
   const shadowScale = clamp(1 - vaultY / (carH * 2.2), 0.42, 1);
-  ctx.fillStyle = 'rgba(2, 4, 14, 0.72)';
-  ctx.beginPath();
-  ctx.ellipse(
+  drawDynamicShadow(
+    ctx,
     x,
     groundY + carH * 0.08,
-    carW * 0.56 * shadowScale,
-    carH * 0.22 * shadowScale,
-    0,
-    0,
-    Math.PI * 2
+    carW * 0.62 * shadowScale,
+    carH * 0.25 * shadowScale,
+    0.7 * shadowScale
   );
-  ctx.fill();
+
+  // Combo Evolution speed-aura around cyber car when combo >= 3 / >= 5
+  if (combo >= 3) {
+    drawComboEvolutionAura(ctx, x, y - carH * 0.34, carW * 0.64, combo, time);
+  }
 
   // Neon underglow
   const underGrad = ctx.createRadialGradient(x, y + carH * 0.05, carW * 0.08, x, y + carH * 0.05, carW * 0.68);
@@ -997,6 +1057,8 @@ export function renderStage2Race3D(state: SceneRenderState): void {
   if (width <= 0 || height <= 0) return;
 
   const safeDt = clamp(dt || 0.016, 0.001, 0.05);
+  const parallaxX = Number.isFinite(state.parallaxX) ? clamp(state.parallaxX!, -1, 1) : 0;
+  const parallaxY = Number.isFinite(state.parallaxY) ? clamp(state.parallaxY!, -1, 1) : 0;
   const targetProgress = clamp(
     Number.isFinite(props.progress)
       ? props.progress
@@ -1028,8 +1090,9 @@ export function renderStage2Race3D(state: SceneRenderState): void {
     : 2.6 + smoothProgress * 0.9;
   roadScroll = (roadScroll + safeDt * speed) % 1000;
 
-  const horizonY = height * 0.43;
+  const horizonY = height * 0.43 + parallaxY * height * 0.035;
   const cx = width * 0.5;
+  const vpX = cx + parallaxX * width * 0.045;
   const carGroundY = height * 0.87;
   const carW = clamp(Math.min(width * 0.22, height * 0.44), 52, 132);
 
@@ -1067,30 +1130,45 @@ export function renderStage2Race3D(state: SceneRenderState): void {
   ctx.save();
   ctx.translate(shakeX, shakeY);
 
-  // 1. Vibrant synthwave sunset sky & striped glowing sun
-  drawSynthwaveSkyAndSun(ctx, width, height, horizonY, time);
+  // 1. Vibrant synthwave sunset sky & striped glowing sun (with 3D depth parallax)
+  drawSynthwaveSkyAndSun(ctx, width, height, horizonY, time, parallaxX, parallaxY);
 
-  // 2. Perspective 3D neon grid hills
-  drawNeonGridHills(ctx, width, height, horizonY, roadScroll);
+  // 2. Perspective 3D neon grid hills & layered mountain silhouettes
+  drawNeonGridHills(ctx, width, height, horizonY, vpX, roadScroll, parallaxX);
 
-  // 3. Scrolling high-speed 3D highway & neon side rails
+  // 3. Scrolling high-speed 3D highway, volumetric road reflections & neon side rails
   const { topHalfW, botHalfW } = drawHighway(
     ctx,
     width,
     height,
     horizonY,
+    vpX,
     roadScroll,
     isNitro
   );
 
-  // 4. Checkered finish arch approaching as progress -> 1
+  // 4. Checkered finish arch approaching as progress -> 1 (+ 3D Victory Portal on victory)
   if (smoothProgress > 0.25 || isVictory) {
     const archDepth = isVictory
       ? clamp(0.78 + Math.sin(time * 2.2) * 0.04, 0.72, 0.86)
       : lerp(0.14, 0.82, clamp((smoothProgress - 0.25) / 0.75, 0, 1));
+    const archP = archDepth * archDepth;
+    const archCx = lerp(vpX, cx, archP);
+    if (isVictory) {
+      const archY = lerp(horizonY, height, archP);
+      const archH = lerp(14, height * 0.44, archP);
+      drawVictoryPortal3D(
+        ctx,
+        archCx,
+        archY - archH * 0.46,
+        clamp(archH * 0.56, 22, Math.min(width, height) * 0.24),
+        time,
+        actionAge
+      );
+    }
     drawCheckeredFinishArch(
       ctx,
-      cx,
+      archCx,
       horizonY,
       height,
       topHalfW,
@@ -1111,9 +1189,10 @@ export function renderStage2Race3D(state: SceneRenderState): void {
       // Hurdle flashes right in front of the car on impact
       hurdleDepth = lerp(0.74, 0.56, clamp(actionAge / 0.75, 0, 1));
     }
+    const hurdleCx = lerp(vpX, cx, clamp(hurdleDepth * hurdleDepth, 0, 1));
     drawLaserHurdle(
       ctx,
-      cx,
+      hurdleCx,
       horizonY,
       height,
       topHalfW,

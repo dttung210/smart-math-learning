@@ -1,4 +1,5 @@
 import type { SceneRenderState } from './types';
+import { drawDynamicShadow, drawComboEvolutionAura, drawVictoryPortal3D } from './fx3dHelpers';
 
 interface CrystalParticle {
   x: number;
@@ -73,9 +74,14 @@ interface BridgeProjection {
   project: (wx: number, wy: number, wz: number) => { x: number; y: number; scale: number };
 }
 
-function createProjection(width: number, height: number): BridgeProjection {
-  const cx = width * 0.5;
-  const horizonY = height * 0.36;
+function createProjection(
+  width: number,
+  height: number,
+  parallaxX = 0,
+  parallaxY = 0
+): BridgeProjection {
+  const cx = width * 0.5 + parallaxX * width * 0.045;
+  const horizonY = height * 0.36 + parallaxY * height * 0.035;
   const bottomY = height * 0.98;
   const fov = Math.min(width * 0.92, height * 2.15);
   const camY = 1.65;
@@ -233,7 +239,9 @@ function drawSkyAndAurora(
   width: number,
   height: number,
   horizonY: number,
-  time: number
+  time: number,
+  parallaxX: number,
+  parallaxY: number
 ): void {
   // Deep teal/navy atmospheric chasm sky
   const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
@@ -243,15 +251,17 @@ function drawSkyAndAurora(
   skyGrad.addColorStop(0.78, '#082636');
   skyGrad.addColorStop(1, '#020c14');
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(-16, -16, width + 32, height + 32);
+  ctx.fillRect(-24, -24, width + 48, height + 48);
 
-  // Horizon atmospheric glow
+  // Horizon atmospheric glow (shifts subtly with parallax)
+  const glowX = width * 0.5 + parallaxX * 14;
+  const glowY = horizonY + parallaxY * 6;
   const glowGrad = ctx.createRadialGradient(
-    width * 0.5,
-    horizonY,
+    glowX,
+    glowY,
     4,
-    width * 0.5,
-    horizonY,
+    glowX,
+    glowY,
     Math.max(width * 0.55, height * 0.7)
   );
   glowGrad.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
@@ -260,11 +270,13 @@ function drawSkyAndAurora(
   ctx.fillStyle = glowGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Drifting twinkling starlight
+  // Drifting twinkling starlight with far-layer parallax
+  const starShiftX = -parallaxX * 7;
+  const starShiftY = -parallaxY * 4;
   for (let i = 0; i < STARS.length; i++) {
     const st = STARS[i];
-    const sx = ((st.nx + time * 0.004 * (0.4 + st.size * 0.2)) % 1) * width;
-    const sy = st.ny * height;
+    const sx = (((st.nx + time * 0.004 * (0.4 + st.size * 0.2)) % 1) * width) + starShiftX;
+    const sy = st.ny * height + starShiftY;
     const alpha = 0.28 + 0.65 * (0.5 + 0.5 * Math.sin(time * st.speed + st.phase));
     ctx.fillStyle = `rgba(207, 250, 254, ${alpha.toFixed(3)})`;
     ctx.beginPath();
@@ -272,12 +284,14 @@ function drawSkyAndAurora(
     ctx.fill();
   }
 
-  // Flowing aurora ribbons
+  // Flowing aurora ribbons with sky-depth parallax
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
+  const auroraOffX = parallaxX * 16;
+  const auroraOffY = parallaxY * 8;
   const ribbons = [
-    { yBase: horizonY * 0.34, amp: height * 0.055, freq: 0.008, speed: 0.55, c1: 'rgba(16, 185, 129, 0.20)', c2: 'rgba(34, 211, 238, 0.0)' },
-    { yBase: horizonY * 0.56, amp: height * 0.045, freq: 0.011, speed: -0.42, c1: 'rgba(34, 211, 238, 0.17)', c2: 'rgba(129, 140, 248, 0.0)' },
+    { yBase: horizonY * 0.34 + auroraOffY * 0.7, amp: height * 0.055, freq: 0.008, speed: 0.55, c1: 'rgba(16, 185, 129, 0.22)', c2: 'rgba(34, 211, 238, 0.0)' },
+    { yBase: horizonY * 0.56 + auroraOffY, amp: height * 0.045, freq: 0.011, speed: -0.42, c1: 'rgba(34, 211, 238, 0.19)', c2: 'rgba(129, 140, 248, 0.0)' },
   ];
 
   for (let r = 0; r < ribbons.length; r++) {
@@ -292,22 +306,64 @@ function drawSkyAndAurora(
     ctx.beginPath();
     const steps = 20;
     for (let s = 0; s <= steps; s++) {
-      const px = (s / steps) * width;
+      const px = (s / steps) * (width + 40) - 20;
       const py =
         rb.yBase +
-        Math.sin(px * rb.freq + time * rb.speed + r * 1.7) * rb.amp +
-        Math.cos(px * rb.freq * 0.5 - time * rb.speed * 0.7) * (rb.amp * 0.45);
+        Math.sin((px - auroraOffX) * rb.freq + time * rb.speed + r * 1.7) * rb.amp +
+        Math.cos((px - auroraOffX) * rb.freq * 0.5 - time * rb.speed * 0.7) * (rb.amp * 0.45);
       if (s === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
     for (let s = steps; s >= 0; s--) {
-      const px = (s / steps) * width;
+      const px = (s / steps) * (width + 40) - 20;
       const py =
         rb.yBase +
         bandH +
-        Math.sin(px * rb.freq + time * rb.speed + r * 1.7 + 0.6) * (rb.amp * 0.7);
+        Math.sin((px - auroraOffX) * rb.freq + time * rb.speed + r * 1.7 + 0.6) * (rb.amp * 0.7);
       ctx.lineTo(px, py);
     }
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawVolumetricLightShafts(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  horizonY: number,
+  time: number,
+  parallaxX: number
+): void {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const shafts = [
+    { nx: 0.22, topW: 0.07, botW: 0.19, tilt: 0.12, phase: 0.4, color: '34, 211, 238' },
+    { nx: 0.46, topW: 0.09, botW: 0.24, tilt: 0.06, phase: 1.9, color: '16, 185, 129' },
+    { nx: 0.72, topW: 0.08, botW: 0.21, tilt: -0.09, phase: 3.3, color: '103, 232, 249' },
+  ];
+
+  for (let i = 0; i < shafts.length; i++) {
+    const sh = shafts[i];
+    const pulse = 0.055 + 0.035 * Math.sin(time * 0.9 + sh.phase);
+    const sway = Math.sin(time * 0.45 + sh.phase) * width * 0.015;
+    const topX = width * sh.nx + parallaxX * 18 + sway;
+    const botX = topX + width * sh.tilt + parallaxX * 8;
+    const topHalf = width * sh.topW * 0.5;
+    const botHalf = width * sh.botW * 0.5;
+
+    const grad = ctx.createLinearGradient(topX, 0, botX, height * 0.92);
+    grad.addColorStop(0, `rgba(${sh.color}, ${(pulse * 1.35).toFixed(3)})`);
+    grad.addColorStop(0.48, `rgba(${sh.color}, ${pulse.toFixed(3)})`);
+    grad.addColorStop(1, `rgba(${sh.color}, 0)`);
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(topX - topHalf, -10);
+    ctx.lineTo(topX + topHalf, -10);
+    ctx.lineTo(botX + botHalf, Math.max(horizonY * 1.9, height * 0.92));
+    ctx.lineTo(botX - botHalf, Math.max(horizonY * 1.9, height * 0.92));
     ctx.closePath();
     ctx.fill();
   }
@@ -319,31 +375,36 @@ function drawChasmCrystals(
   width: number,
   height: number,
   horizonY: number,
-  time: number
+  time: number,
+  parallaxX: number,
+  parallaxY: number
 ): void {
-  // Subtle flanking chasm canyon silhouettes & glowing crystal spires
+  // Subtle flanking chasm canyon silhouettes & glowing crystal spires with depth parallax
   const drawWall = (side: -1 | 1) => {
-    const baseX = side === -1 ? 0 : width;
+    const wallShiftX = parallaxX * 14;
+    const wallShiftY = parallaxY * 6;
+    const baseX = side === -1 ? -16 : width + 16;
     ctx.save();
     ctx.fillStyle = 'rgba(4, 22, 34, 0.85)';
     ctx.beginPath();
-    ctx.moveTo(baseX, height);
-    ctx.lineTo(baseX, horizonY * 0.65);
-    ctx.lineTo(baseX - side * width * 0.12, horizonY * 0.86);
-    ctx.lineTo(baseX - side * width * 0.22, horizonY * 1.02);
-    ctx.lineTo(baseX - side * width * 0.16, height);
+    ctx.moveTo(baseX, height + 16);
+    ctx.lineTo(baseX, horizonY * 0.65 + wallShiftY);
+    ctx.lineTo(baseX - side * width * 0.12 + wallShiftX, horizonY * 0.86 + wallShiftY);
+    ctx.lineTo(baseX - side * width * 0.22 + wallShiftX * 0.7, horizonY * 1.02 + wallShiftY * 0.7);
+    ctx.lineTo(baseX - side * width * 0.16 + wallShiftX, height + 16);
     ctx.closePath();
     ctx.fill();
 
-    // Glowing floating crystal shards along the canyon edges
+    // Glowing floating crystal shards along the canyon edges (closer shards have stronger parallax)
     for (let i = 0; i < 4; i++) {
       const t = (i + 0.6) / 4.2;
+      const depthFactor = 1.4 - t * 0.8;
       const cx =
-        side === -1
+        (side === -1
           ? width * (0.05 + t * 0.15)
-          : width * (0.95 - t * 0.15);
+          : width * (0.95 - t * 0.15)) + parallaxX * 16 * depthFactor;
       const bob = Math.sin(time * 1.6 + i * 1.9 + side) * 4;
-      const cy = lerp(height * 0.78, horizonY * 0.96, t) + bob;
+      const cy = lerp(height * 0.78, horizonY * 0.96, t) + bob + parallaxY * 8 * depthFactor;
       const h = lerp(height * 0.13, height * 0.045, t);
       const w = h * 0.36;
 
@@ -537,15 +598,44 @@ function drawCrystalTile(
   ctx.fillStyle = topGrad;
   ctx.fill();
 
-  // Inner crystalline facet highlight diagonal
+  // Inner crystalline facet highlight diagonal + animated crisp specular reflection
   ctx.beginPath();
   ctx.moveTo(bl.x, bl.y);
   ctx.lineTo(lerp(bl.x, br.x, 0.42), bl.y);
   ctx.lineTo(lerp(fl.x, fr.x, 0.25), fl.y);
   ctx.lineTo(fl.x, fl.y);
   ctx.closePath();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.fillStyle = tileState === 'current' || tileState === 'boosted' ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.09)';
   ctx.fill();
+
+  // Animated specular crystal glint ribbon sweeping across tile top
+  const glintPhase = 0.5 + 0.5 * Math.sin(time * 1.9 - zNear * 0.55);
+  const g0 = clamp(glintPhase * 0.72, 0.05, 0.72);
+  const g1 = clamp(g0 + 0.18, 0.15, 0.95);
+  ctx.beginPath();
+  ctx.moveTo(lerp(bl.x, br.x, g0), bl.y);
+  ctx.lineTo(lerp(bl.x, br.x, g1), bl.y);
+  ctx.lineTo(lerp(fl.x, fr.x, clamp(g1 - 0.08, 0.08, 0.95)), fl.y);
+  ctx.lineTo(lerp(fl.x, fr.x, clamp(g0 - 0.08, 0.02, 0.85)), fl.y);
+  ctx.closePath();
+  ctx.fillStyle =
+    tileState === 'boosted'
+      ? 'rgba(254, 240, 138, 0.24)'
+      : tileState === 'current' || tileState === 'completed'
+      ? 'rgba(224, 242, 254, 0.18)'
+      : 'rgba(186, 230, 253, 0.08)';
+  ctx.fill();
+
+  // Crisp front-top bevel specular highlight line
+  ctx.beginPath();
+  ctx.moveTo(fl.x + 1, fl.y + 0.5);
+  ctx.lineTo(fr.x - 1, fr.y + 0.5);
+  ctx.strokeStyle =
+    tileState === 'boosted' || tileState === 'current'
+      ? 'rgba(255, 255, 255, 0.55)'
+      : 'rgba(207, 250, 254, 0.24)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
 
   // Rim border glow
   ctx.beginPath();
@@ -656,51 +746,20 @@ function drawHeroExplorer(
 
   ctx.save();
 
-  // Projected contact shadow on tile (shrinks as hero hops)
+  // Projected 3D dynamic contact shadow on crystal tile (shrinks as hero hops)
   const shadowScale = clamp(1 - hopHeight / (radius * 4.5), 0.35, 1);
-  ctx.fillStyle = 'rgba(2, 12, 22, 0.48)';
-  ctx.beginPath();
-  ctx.ellipse(
+  drawDynamicShadow(
+    ctx,
     hx,
     groundY + radius * 0.08,
-    radius * 0.92 * shadowScale,
-    radius * 0.3 * shadowScale,
-    0,
-    0,
-    Math.PI * 2
+    radius * 1.08 * shadowScale,
+    radius * 0.34 * shadowScale,
+    0.55 * shadowScale
   );
-  ctx.fill();
 
-  // Combo Ring Aura when combo >= 3
+  // Combo Evolution Aura when combo >= 3 / >= 5
   if (combo >= 3) {
-    ctx.save();
-    ctx.translate(hx, hy);
-    const auraGrad = ctx.createRadialGradient(0, 0, radius * 0.8, 0, 0, radius * 2.1);
-    auraGrad.addColorStop(0, 'rgba(250, 204, 21, 0.32)');
-    auraGrad.addColorStop(0.5, 'rgba(34, 211, 238, 0.2)');
-    auraGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
-    ctx.fillStyle = auraGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 2.1, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Tilted orbiting golden-cyan ring
-    ctx.rotate(Math.sin(time * 2.4) * 0.25);
-    ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
-    ctx.lineWidth = Math.max(1.5, radius * 0.11);
-    ctx.beginPath();
-    ctx.ellipse(0, radius * 0.12, radius * 1.62, radius * 0.52, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Orbiting energy bead
-    const orbAng = time * 4.5;
-    const ox = Math.cos(orbAng) * radius * 1.62;
-    const oy = radius * 0.12 + Math.sin(orbAng) * radius * 0.52;
-    ctx.fillStyle = '#fef08a';
-    ctx.beginPath();
-    ctx.arc(ox, oy, Math.max(2, radius * 0.18), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    drawComboEvolutionAura(ctx, hx, hy, radius * 1.38, combo, time);
   }
 
   // Outer orb glow halo
@@ -969,6 +1028,8 @@ export function renderStage1Bridge3D(state: SceneRenderState): void {
   if (width <= 0 || height <= 0) return;
 
   const safeDt = clamp(dt || 0.016, 0.001, 0.05);
+  const parallaxX = Number.isFinite(state.parallaxX) ? clamp(state.parallaxX!, -1, 1) : 0;
+  const parallaxY = Number.isFinite(state.parallaxY) ? clamp(state.parallaxY!, -1, 1) : 0;
   const targetProgress = clamp(
     Number.isFinite(props.progress)
       ? props.progress
@@ -986,7 +1047,7 @@ export function renderStage1Bridge3D(state: SceneRenderState): void {
     smoothProgress = lerp(smoothProgress, targetProgress, 1 - Math.exp(-9 * safeDt));
   }
 
-  const proj = createProjection(width, height);
+  const proj = createProjection(width, height, parallaxX, parallaxY);
   const numTiles = clamp(props.totalSteps || 8, 5, 12);
   const zNearBridge = 2.05;
   const zFarBridge = 13.5;
@@ -1034,13 +1095,16 @@ export function renderStage1Bridge3D(state: SceneRenderState): void {
   ctx.save();
   ctx.translate(shakeX, shakeY);
 
-  // 1. Sky, stars & aurora ribbons
-  drawSkyAndAurora(ctx, width, height, proj.horizonY, time);
+  // 1. Sky, stars & aurora ribbons (with 3D depth parallax)
+  drawSkyAndAurora(ctx, width, height, proj.horizonY, time, parallaxX, parallaxY);
 
-  // 2. Chasm flanking cliffs & floating crystals
-  drawChasmCrystals(ctx, width, height, proj.horizonY, time);
+  // 2. Chasm flanking cliffs & floating crystals (with 3D depth parallax)
+  drawChasmCrystals(ctx, width, height, proj.horizonY, time, parallaxX, parallaxY);
 
-  // 3. Glowing portal at vanishing point
+  // 2.5 Volumetric god-ray light shafts descending over the chasm
+  drawVolumetricLightShafts(ctx, width, height, proj.horizonY, time, parallaxX);
+
+  // 3. Glowing portal at vanishing point (+ 3D Victory Portal vortex on victory)
   drawPortal(
     ctx,
     portalPos.x,
@@ -1050,6 +1114,9 @@ export function renderStage1Bridge3D(state: SceneRenderState): void {
     actionType === 'victory' || smoothProgress >= 0.99,
     smoothProgress
   );
+  if (actionType === 'victory') {
+    drawVictoryPortal3D(ctx, portalPos.x, portalPos.y, portalRadius * 1.48, time, actionAge);
+  }
 
   // 4. Perspective 3D glowing crystal bridge (draw back-to-front for proper painter's order)
   const activeTileIndex = clamp(

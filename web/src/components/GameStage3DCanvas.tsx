@@ -4,6 +4,7 @@ import { renderStage1Bridge3D } from './game3d/stage1Bridge3D';
 import { renderStage2Race3D } from './game3d/stage2Race3D';
 import { renderStage3Tower3D } from './game3d/stage3Tower3D';
 import { renderStage4Boss3D } from './game3d/stage4Boss3D';
+import { drawSkillOverlays3D } from './game3d/fx3dHelpers';
 import type { SceneRenderState, Stage3DAction, Stage3DProps } from './game3d/types';
 
 const SOUND_STORAGE_KEY = 'sml_game3d_sound';
@@ -164,6 +165,9 @@ export function GameStage3DCanvas(props: Stage3DProps) {
   const lastSeqRef = useRef<number>(props.eventSeq);
   const actionTypeRef = useRef<Stage3DAction>(props.lastEvent);
   const actionAgeRef = useRef<number>(props.eventSeq > 0 ? 0 : 99);
+  const cameraZoomRef = useRef<number>(1);
+  const pointerTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const pointerCurrentRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const sizeRef = useRef<{ width: number; height: number; dpr: number }>({
     width: 360,
     height: 220,
@@ -226,6 +230,24 @@ export function GameStage3DCanvas(props: Stage3DProps) {
     }
     window.addEventListener('resize', updateCanvasSize);
 
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      pointerTargetRef.current.x = Math.max(-1, Math.min(1, nx));
+      pointerTargetRef.current.y = Math.max(-1, Math.min(1, ny));
+    };
+
+    const handlePointerLeave = () => {
+      pointerTargetRef.current.x = 0;
+      pointerTargetRef.current.y = 0;
+    };
+
+    container.addEventListener('pointermove', handlePointerMove, { passive: true });
+    container.addEventListener('pointerleave', handlePointerLeave);
+
     let rafId = 0;
     let lastTs = performance.now();
     let elapsed = 0;
@@ -241,6 +263,26 @@ export function GameStage3DCanvas(props: Stage3DProps) {
       const currentProps = propsRef.current;
       const actionType = actionTypeRef.current;
       const actionAge = actionAgeRef.current;
+
+      // Smooth cinematic camera zoom (nudges to 1.045 on correct, 1.06 on victory, eases smoothly back to 1.0)
+      let targetZoom = 1.0;
+      if (actionType === 'correct' && actionAge < 0.35) {
+        targetZoom = 1.045;
+      } else if (actionType === 'victory' && actionAge < 1.15) {
+        targetZoom = 1.06;
+      }
+      const zoomSpeed = targetZoom > cameraZoomRef.current ? 14 : 4.2;
+      cameraZoomRef.current += (targetZoom - cameraZoomRef.current) * (1 - Math.exp(-dt * zoomSpeed));
+      const cameraZoom = cameraZoomRef.current;
+
+      // Smooth desktop pointer parallax + subtle organic 3D breathing sway
+      const parallaxLerp = 1 - Math.exp(-dt * 5.5);
+      pointerCurrentRef.current.x +=
+        (pointerTargetRef.current.x - pointerCurrentRef.current.x) * parallaxLerp;
+      pointerCurrentRef.current.y +=
+        (pointerTargetRef.current.y - pointerCurrentRef.current.y) * parallaxLerp;
+      const parallaxX = pointerCurrentRef.current.x * 0.85 + Math.sin(elapsed * 0.7) * 0.16;
+      const parallaxY = pointerCurrentRef.current.y * 0.85 + Math.cos(elapsed * 0.55) * 0.14;
 
       // Smooth camera shake on wrong action (decays smoothly to 0 over 0.45s)
       let shakeX = 0;
@@ -266,9 +308,17 @@ export function GameStage3DCanvas(props: Stage3DProps) {
         actionType,
         shakeX,
         shakeY,
+        cameraZoom,
+        parallaxX,
+        parallaxY,
       };
 
       ctx.save();
+      if (Math.abs(cameraZoom - 1) > 0.0004) {
+        ctx.translate(width / 2, height / 2);
+        ctx.scale(cameraZoom, cameraZoom);
+        ctx.translate(-width / 2, -height / 2);
+      }
       if (currentProps.stageNum === 1) {
         renderStage1Bridge3D(renderState);
       } else if (currentProps.stageNum === 2) {
@@ -280,6 +330,9 @@ export function GameStage3DCanvas(props: Stage3DProps) {
       }
       ctx.restore();
 
+      // Tactical skill overlays (Shield / Freeze / x2) rendered crisply on top of all 4 3D stages
+      drawSkillOverlays3D(ctx, width, height, elapsed, currentProps);
+
       rafId = window.requestAnimationFrame(renderFrame);
     };
 
@@ -288,6 +341,8 @@ export function GameStage3DCanvas(props: Stage3DProps) {
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', updateCanvasSize);
+      container.removeEventListener('pointermove', handlePointerMove);
+      container.removeEventListener('pointerleave', handlePointerLeave);
       if (ro) ro.disconnect();
     };
   }, []);

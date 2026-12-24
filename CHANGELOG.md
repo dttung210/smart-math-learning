@@ -1,5 +1,21 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v52.0 — Plan Nhỏ 1: Giao Diện Câu Hỏi 4 Tầng (Đề → Hình → Đáp Án 2×2) + Đồ Họa 4 Sân Khấu 3D Có Chiều Sâu — 2026-12-24
+- **Thiết kế lại Thẻ Câu Hỏi 4 Tầng & Bố cục 60%/40% (`web/src/components/GameCampaignPlayer.tsx`)**:
+  - Chuyển lưới gameplay desktop sang tỷ lệ vàng **60%/40%** (`lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start`) với sân khấu 3D ghim nổi (`order-first lg:order-last lg:sticky lg:top-24`).
+  - Chuẩn hóa **Thẻ Câu Hỏi 4 Tầng** cho cả Trắc nghiệm & Đúng/Sai:
+    1. **Tầng 1 (Trạng thái)**: số câu `Câu x/y`, huy hiệu độ khó (`Dễ` emerald / `Trung bình` amber / `Khó` rose-violet), huy hiệu `Combo xN` và thanh tiến độ mượt.
+    2. **Tầng 2 (Đề bài)**: cỡ chữ lớn rõ nét (`text-lg sm:text-xl leading-relaxed font-semibold`) hỗ trợ KaTeX trên nền tương phản cao Sáng/Tối.
+    3. **Tầng 3 (Hình vẽ SVG căn giữa)**: đặt cố định ngay **dưới đề bài và trên cụm đáp án** khi có `image_url`, khung giấy trắng (`bg-white dark:bg-slate-50`), ảnh căn giữa (`max-h-[220px] sm:max-h-[240px]`) kèm nút `🔍 Phóng to hình` nối Lightbox Modal.
+    4. **Tầng 4 (Lưới đáp án 2×2 & Phím tắt)**: thẻ A–D / ĐÚNG–SAI với gợi ý phím tắt desktop (`1`–`4`/`a`–`d`, `1/T`, `2/F`), phản hồi màu tức thì (`✓` xanh ngọc / `✗` đỏ san hô) và thẻ **Giải thích** KaTeX mượt mà (`AnimatePresence`) ngay dưới lưới đáp án.
+- **Engine Camera/Parallax 3D & Thư viện Hiệu ứng Chiều Sâu (`web/src/components/game3d/types.ts`, `fx3dHelpers.ts`, `GameStage3DCanvas.tsx`)**:
+  - Bổ sung `shieldActive?`, `freezeActive?`, `doubleActive?` vào `Stage3DProps` và `cameraZoom?`, `parallaxX?`, `parallaxY?` vào `SceneRenderState`.
+  - Tạo `fx3dHelpers.ts` với 4 hàm Canvas 60fps: `drawDynamicShadow` (bóng đổ 3D mềm), `drawComboEvolutionAura` (vòng năng lượng xoay kép ở `combo >= 3`, cánh năng lượng rực lửa vàng-lục ở `combo >= 5`), `drawVictoryPortal3D` (cổng xoáy chiến thắng 3D), và `drawSkillOverlays3D` (khiên lục giác cyan, viền băng tuyết rơi, tia sét vàng x2).
+  - Nâng cấp `GameStage3DCanvas.tsx` với `cameraZoom` mượt (`1.045` đúng / `1.06` chiến thắng → `1.0`), parallax theo chuột desktop + nhịp thở hữu cơ 3D, và lớp phủ kỹ năng tự động cho cả 4 sân khấu.
+- **Nâng cấp Chiều Sâu 3D cho cả 4 Sân Khấu (`stage1Bridge3D.ts`, `stage2Race3D.ts`, `stage3Tower3D.ts`, `stage4Boss3D.ts`)**:
+  - Tích hợp parallax đa tầng, ánh sáng khối/phản chiếu/viền sáng (`drawVolumetricLightShafts`, phản chiếu đường ướt neon, viền sáng tháp lục giác, ánh kim octahedron Boss), bóng đổ động `drawDynamicShadow`, hào quang tiến hóa `drawComboEvolutionAura`, và cổng chiến thắng `drawVictoryPortal3D` (0 NaN, giới hạn pool hạt chặt chẽ).
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**10/10** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v51.0 — Plan Nhỏ 4: 350 Hình Vẽ SVG Chuẩn SGK KNTT (Hoàn Tất Master Plan v48–v51: 4.134 Câu Xuất Bản, 39/39 Chương Đạt Sàn, 350 SVG) — 2026-12-24
 - **150 Hình vẽ SVG bắt buộc theo đề bài (`web/migrations/0050_qbank_svg_required_v51.sql`)**:
   - Sinh và gắn **150 sơ đồ SVG chuẩn SGK KNTT** (`data:image/svg+xml;utf8,...`) cho **100%** câu hỏi Lớp 6–9 có đề cập trực tiếp tới *"hình vẽ / hình bên / biểu đồ / hình dưới / như hình / trên hình"* (149 biểu đồ quạt tròn, cột, cột kép, đoạn thẳng, tranh + 1 hình khối ghép 3D; G6: 18, G7: 79, G8: 39, G9: 14), đưa số câu thiếu hình bắt buộc về **0**.

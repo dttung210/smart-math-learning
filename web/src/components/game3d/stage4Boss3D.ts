@@ -1,4 +1,5 @@
 import type { SceneRenderState } from './types';
+import { drawDynamicShadow, drawComboEvolutionAura, drawVictoryPortal3D } from './fx3dHelpers';
 
 interface BossParticle {
   x: number;
@@ -75,6 +76,20 @@ let fireworkCooldown = 0;
 const particles: BossParticle[] = [];
 const bossShards: BossShard[] = [];
 const popups: DamagePopup[] = [];
+
+// Deterministic ambient magma embers (zero per-frame allocations)
+const MAGMA_EMBERS = Array.from({ length: 22 }, (_, i) => {
+  const s1 = Math.sin(i * 57.3 + 11.7) * 43758.5453;
+  const s2 = Math.sin(i * 131.9 + 29.1) * 24634.6345;
+  const s3 = Math.sin(i * 83.1 + 7.3) * 19531.1234;
+  return {
+    nx: s1 - Math.floor(s1),
+    phase: s2 - Math.floor(s2),
+    speed: 0.14 + (s3 - Math.floor(s3)) * 0.22,
+    size: 1.2 + (s1 - Math.floor(s1)) * 2.1,
+    depth: 0.55 + (s2 - Math.floor(s2)) * 1.15,
+  };
+});
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -349,8 +364,11 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
   const dt = clamp(state.dt || 0.016, 0.001, 0.05);
 
   const isCompact = height < 260;
+  const parallaxX = Number.isFinite(state.parallaxX) ? clamp(state.parallaxX!, -1, 1) : 0;
+  const parallaxY = Number.isFinite(state.parallaxY) ? clamp(state.parallaxY!, -1, 1) : 0;
   const cx = width * 0.5;
-  const horizonY = height * (isCompact ? 0.5 : 0.46);
+  const vpX = cx + parallaxX * width * 0.04;
+  const horizonY = height * (isCompact ? 0.5 : 0.46) + parallaxY * height * 0.03;
 
   // Target HP tracking
   const targetHpPct = clamp(
@@ -370,13 +388,13 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
   const heroY = isCompact ? height * 0.77 : height * 0.8;
   const heroScale = isCompact ? 0.78 : 1.05;
 
-  // Boss recoil on correct hit
+  // Boss recoil on correct hit + 3D hover parallax perspective
   const isBossHit = actionType === 'correct' && actionAge < 0.75;
   const recoilY = isBossHit ? -Math.sin(clamp(actionAge / 0.45, 0, 1) * Math.PI) * (isCompact ? 10 : 18) : 0;
   const recoilX = isBossHit ? Math.sin(actionAge * 45) * (1 - actionAge / 0.75) * 6 : 0;
   const bossHover = Math.sin(time * 2.2) * (isCompact ? 3.5 : 6);
-  const bossX = cx + recoilX;
-  const bossY = bossBaseY + bossHover + recoilY;
+  const bossX = cx + recoilX + parallaxX * width * 0.032;
+  const bossY = bossBaseY + bossHover + recoilY + parallaxY * height * 0.025;
 
   // Reset shatter state if a new battle starts (HP > 0 and not victory)
   if (actionType !== 'victory' && targetHpPct > 0) {
@@ -572,14 +590,14 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, horizonY, width, height - horizonY);
 
-  // Perspective grid lines converging to vanishing point (cx, horizonY)
+  // Perspective grid lines converging to vanishing point (vpX, horizonY)
   ctx.strokeStyle = 'rgba(99, 102, 241, 0.24)';
   ctx.lineWidth = 1;
   const spokeCount = 10;
   for (let i = -spokeCount; i <= spokeCount; i++) {
-    const bottomX = cx + i * (width * 0.12);
+    const bottomX = cx + i * (width * 0.12) - parallaxX * 10;
     ctx.beginPath();
-    ctx.moveTo(cx, horizonY);
+    ctx.moveTo(vpX, horizonY);
     ctx.lineTo(bottomX, height);
     ctx.stroke();
   }
@@ -634,13 +652,17 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
   ctx.lineWidth = 1.2;
   ctx.stroke();
 
-  // 3. Flanking 3D Energy Pillars in Depth Perspective
+  // 3. Flanking 3D Energy Pillars in Depth Perspective (with foreground/background parallax)
   const alertRed = actionType === 'wrong' && actionAge < 0.75;
+  const backShiftX = parallaxX * 10;
+  const backShiftY = parallaxY * 5;
+  const frontShiftX = parallaxX * 22;
+  const frontShiftY = parallaxY * 10;
   // Back pair (smaller, near horizon)
   drawEnergyPillar(
     ctx,
-    width * 0.19,
-    horizonY + (isCompact ? 12 : 22),
+    width * 0.19 + backShiftX,
+    horizonY + (isCompact ? 12 : 22) + backShiftY,
     isCompact ? 10 : 14,
     isCompact ? 38 : 66,
     time,
@@ -649,8 +671,8 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
   );
   drawEnergyPillar(
     ctx,
-    width * 0.81,
-    horizonY + (isCompact ? 12 : 22),
+    width * 0.81 + backShiftX,
+    horizonY + (isCompact ? 12 : 22) + backShiftY,
     isCompact ? 10 : 14,
     isCompact ? 38 : 66,
     time,
@@ -660,8 +682,8 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
   // Front pair (taller, closer to viewer)
   drawEnergyPillar(
     ctx,
-    width * 0.08,
-    horizonY + (isCompact ? 34 : 64),
+    width * 0.08 + frontShiftX,
+    horizonY + (isCompact ? 34 : 64) + frontShiftY,
     isCompact ? 14 : 20,
     isCompact ? 58 : 104,
     time,
@@ -670,14 +692,36 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
   );
   drawEnergyPillar(
     ctx,
-    width * 0.92,
-    horizonY + (isCompact ? 34 : 64),
+    width * 0.92 + frontShiftX,
+    horizonY + (isCompact ? 34 : 64) + frontShiftY,
     isCompact ? 14 : 20,
     isCompact ? 58 : 104,
     time,
     3.4,
     alertRed
   );
+
+  // 3.5 Floating Magma Embers rising in 3D depth parallax
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < MAGMA_EMBERS.length; i++) {
+    const em = MAGMA_EMBERS[i];
+    const progressY = (em.phase + time * em.speed) % 1;
+    const ex =
+      em.nx * width +
+      Math.sin(time * 2.1 + i * 1.7) * 10 * em.depth +
+      parallaxX * (8 + em.depth * 14);
+    const ey = lerp(height * 0.96, height * 0.08, progressY) + parallaxY * 6 * em.depth;
+    const eAlpha = Math.sin(progressY * Math.PI) * 0.72;
+    ctx.fillStyle =
+      i % 3 === 0
+        ? `rgba(253, 224, 71, ${eAlpha.toFixed(3)})`
+        : `rgba(249, 115, 22, ${eAlpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(ex, ey, em.size * em.depth, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 
   // 4. Render 3D Geometric Boss (or Shattered Victory Shards)
   const isBossCounter = actionType === 'wrong' && actionAge < 0.8;
@@ -713,32 +757,16 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
       1.6
     );
 
-    // Boss shadow on arena floor
-    ctx.save();
-    const shadowW = br * 1.25;
-    const shadowG = ctx.createRadialGradient(
-      bossX,
-      horizonY + (isCompact ? 10 : 18),
-      2,
-      bossX,
-      horizonY + (isCompact ? 10 : 18),
-      shadowW
-    );
-    shadowG.addColorStop(0, 'rgba(0, 0, 0, 0.65)');
-    shadowG.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = shadowG;
-    ctx.beginPath();
-    ctx.ellipse(
+    // Dramatic 3D dynamic shadow beneath Boss on arena floor
+    const shadowW = br * 1.32;
+    drawDynamicShadow(
+      ctx,
       bossX,
       horizonY + (isCompact ? 10 : 18),
       shadowW,
-      shadowW * 0.24,
-      0,
-      0,
-      Math.PI * 2
+      shadowW * 0.26,
+      0.66
     );
-    ctx.fill();
-    ctx.restore();
 
     // Inner glowing magma-indigo core aura
     const coreAura = ctx.createRadialGradient(bossX, bossY, 2, bossX, bossY, br * 1.45);
@@ -757,9 +785,9 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
     ctx.arc(bossX, bossY, br * 1.45, 0, Math.PI * 2);
     ctx.fill();
 
-    // Project 3D Rotating Octahedron Armor
-    const rx = Math.sin(time * 0.9) * 0.28;
-    const ry = time * (isBossCounter ? 1.8 : 0.75);
+    // Project 3D Rotating Octahedron Armor (subtly reacts to camera parallax)
+    const rx = Math.sin(time * 0.9) * 0.28 + parallaxY * 0.2;
+    const ry = time * (isBossCounter ? 1.8 : 0.75) + parallaxX * 0.26;
     const rz = Math.cos(time * 0.65) * 0.14;
     const fov = 3.2;
 
@@ -807,6 +835,21 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
         ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, 0.92)`;
       }
       ctx.fill();
+
+      // Specular energy sheen on lit octahedron facets
+      if (hitFlash <= 0.05 && light > 0.48) {
+        const sheenAlpha = clamp((light - 0.45) * 0.65, 0, 0.38);
+        const sheenGrad = ctx.createLinearGradient(p0.x, p0.y, (p1.x + p2.x) * 0.5, (p1.y + p2.y) * 0.5);
+        sheenGrad.addColorStop(
+          0,
+          isBossCounter
+            ? `rgba(254, 205, 211, ${(sheenAlpha * 1.15).toFixed(3)})`
+            : `rgba(186, 230, 253, ${sheenAlpha.toFixed(3)})`
+        );
+        sheenGrad.addColorStop(1, 'rgba(99, 102, 241, 0)');
+        ctx.fillStyle = sheenGrad;
+        ctx.fill();
+      }
 
       ctx.strokeStyle =
         hitFlash > 0.1
@@ -885,7 +928,9 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
       ctx.restore();
     }
   } else {
-    // Victory: Boss Shattered Supernova & Flying 3D Geometric Shards
+    // Victory: 3D Victory Portal opening behind the defeated Boss + Shattered Supernova & Flying Shards
+    drawVictoryPortal3D(ctx, bossX, bossY, bossRadius * 1.48, time, actionAge);
+
     if (actionAge < 0.9) {
       const boomT = clamp(actionAge / 0.9, 0, 1);
       const flashR = bossRadius * (1.2 + boomT * 3.2);
@@ -944,6 +989,21 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
   const heroRecoilY = shieldImpact ? Math.sin(clamp(actionAge / 0.45, 0, 1) * Math.PI) * 5 : 0;
   const hy = heroY + heroRecoilY;
 
+  // Dramatic 3D contact shadow beneath Hero Guardian
+  drawDynamicShadow(
+    ctx,
+    cx,
+    hy + 12 * heroScale,
+    27 * heroScale,
+    8.5 * heroScale,
+    0.58
+  );
+
+  // Combo Evolution Aura on Hero when combo >= 3 / >= 5
+  if (props.combo >= 3) {
+    drawComboEvolutionAura(ctx, cx, hy - 3 * heroScale, 26 * heroScale, props.combo, time);
+  }
+
   ctx.save();
   ctx.translate(cx, hy);
 
@@ -954,15 +1014,6 @@ export function renderStage4Boss3D(state: SceneRenderState): void {
     props.combo >= 3 ? 'rgba(253, 224, 71, 0.75)' : 'rgba(56, 189, 248, 0.6)';
   ctx.lineWidth = 1.6;
   ctx.stroke();
-
-  // Combo >= 3 Overcharge Aura
-  if (props.combo >= 3) {
-    ctx.beginPath();
-    ctx.ellipse(0, 8 * heroScale, 36 * heroScale, 10.5 * heroScale, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
 
   // Guardian silhouette (3D shaded shoulders + armored core)
   ctx.beginPath();

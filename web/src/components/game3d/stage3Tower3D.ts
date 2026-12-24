@@ -1,4 +1,5 @@
 import type { SceneRenderState } from './types';
+import { drawDynamicShadow, drawComboEvolutionAura, drawVictoryPortal3D } from './fx3dHelpers';
 
 interface TowerParticle {
   x: number;
@@ -63,6 +64,15 @@ const STARS: Star[] = Array.from({ length: 56 }, (_, i) => {
     hue: hues[i % hues.length],
   };
 });
+
+const FLOATING_RUNES = [
+  { nx: 0.12, ny: 0.28, glyph: '◈', depth: 0.7, phase: 0.5 },
+  { nx: 0.87, ny: 0.24, glyph: '✦', depth: 0.85, phase: 1.8 },
+  { nx: 0.18, ny: 0.68, glyph: '⬡', depth: 1.25, phase: 2.9 },
+  { nx: 0.83, ny: 0.64, glyph: '◇', depth: 1.3, phase: 4.1 },
+  { nx: 0.28, ny: 0.44, glyph: '△', depth: 0.6, phase: 5.2 },
+  { nx: 0.74, ny: 0.41, glyph: '✦', depth: 0.95, phase: 3.4 },
+];
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -319,7 +329,9 @@ export function renderStage3Tower3D(state: SceneRenderState): void {
   const dt = clamp(state.dt || 0.016, 0.001, 0.05);
 
   const isCompact = height < 260;
-  const cx = width * 0.5;
+  const parallaxX = Number.isFinite(state.parallaxX) ? clamp(state.parallaxX!, -1, 1) : 0;
+  const parallaxY = Number.isFinite(state.parallaxY) ? clamp(state.parallaxY!, -1, 1) : 0;
+  const cx = width * 0.5 + parallaxX * width * 0.03;
 
   // Target floor calculation (0..TOTAL_FLOORS)
   const rawProgress = clamp(
@@ -342,7 +354,7 @@ export function renderStage3Tower3D(state: SceneRenderState): void {
   const topRadius = baseRadius * 0.56;
   const floorStepY = isCompact ? Math.max(13, height * 0.072) : Math.max(22, height * 0.068);
   const floorHeight = floorStepY * 0.72;
-  const tilt = isCompact ? 0.31 : 0.34;
+  const tilt = clamp((isCompact ? 0.31 : 0.34) + parallaxY * 0.045, 0.24, 0.42);
 
   // Camera vertical framing: fit entire tower on desktop; gently follow climber on compact mobile
   const fullTowerSpan = TOTAL_FLOORS * floorStepY;
@@ -521,20 +533,22 @@ export function renderStage3Tower3D(state: SceneRenderState): void {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(-12, -12, width + 24, height + 24);
 
-  // Soft royal-violet & gold nebula glow behind spire
+  // Soft royal-violet & gold nebula glow behind spire (with deep twilight parallax)
+  const nebulaCx = width * 0.5 + parallaxX * width * 0.06;
+  const nebulaCy = height * 0.42 + parallaxY * height * 0.045;
   const nebulaGrad = ctx.createRadialGradient(
-    cx,
-    height * 0.42,
+    nebulaCx,
+    nebulaCy,
     8,
-    cx,
-    height * 0.42,
+    nebulaCx,
+    nebulaCy,
     Math.max(width, height) * 0.62
   );
   nebulaGrad.addColorStop(
     0,
-    actionType === 'victory' ? 'rgba(250, 204, 21, 0.28)' : 'rgba(168, 85, 247, 0.24)'
+    actionType === 'victory' ? 'rgba(250, 204, 21, 0.28)' : 'rgba(168, 85, 247, 0.26)'
   );
-  nebulaGrad.addColorStop(0.5, 'rgba(91, 33, 182, 0.12)');
+  nebulaGrad.addColorStop(0.5, 'rgba(91, 33, 182, 0.14)');
   nebulaGrad.addColorStop(1, 'rgba(15, 10, 36, 0)');
   ctx.fillStyle = nebulaGrad;
   ctx.fillRect(0, 0, width, height);
@@ -544,10 +558,10 @@ export function renderStage3Tower3D(state: SceneRenderState): void {
     ctx.save();
     for (let r = 0; r < 3; r++) {
       ctx.beginPath();
-      const baseAy = height * (0.16 + r * 0.1);
+      const baseAy = height * (0.16 + r * 0.1) + parallaxY * 8;
       for (let x = 0; x <= width; x += 18) {
         const wave =
-          Math.sin(x * 0.015 + time * (1.8 + r * 0.4) + r * 2) * (14 + r * 5);
+          Math.sin((x - parallaxX * 14) * 0.015 + time * (1.8 + r * 0.4) + r * 2) * (14 + r * 5);
         if (x === 0) ctx.moveTo(x, baseAy + wave);
         else ctx.lineTo(x, baseAy + wave);
       }
@@ -560,44 +574,62 @@ export function renderStage3Tower3D(state: SceneRenderState): void {
     ctx.restore();
   }
 
-  // Twinkling Stars
+  // Twinkling Stars (with far-layer parallax)
   for (let i = 0; i < STARS.length; i++) {
     const s = STARS[i];
     const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
     ctx.fillStyle = s.hue;
     ctx.globalAlpha = twinkle;
     ctx.beginPath();
-    ctx.arc(s.nx * width, s.ny * height, s.r, 0, Math.PI * 2);
+    ctx.arc(s.nx * width - parallaxX * 8, s.ny * height - parallaxY * 5, s.r, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 
+  // Floating glowing arcane runes with multi-depth parallax
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < FLOATING_RUNES.length; i++) {
+    const rn = FLOATING_RUNES[i];
+    const rx = rn.nx * width + parallaxX * 18 * rn.depth;
+    const ry = rn.ny * height + parallaxY * 10 * rn.depth + Math.sin(time * 1.4 + rn.phase) * 6;
+    const rAlpha = 0.22 + 0.28 * (0.5 + 0.5 * Math.sin(time * 2.1 + rn.phase));
+    ctx.font = `700 ${Math.round((isCompact ? 11 : 14) * rn.depth)}px system-ui, sans-serif`;
+    ctx.fillStyle = i % 2 === 0 ? `rgba(253, 224, 71, ${rAlpha.toFixed(3)})` : `rgba(196, 181, 253, ${rAlpha.toFixed(3)})`;
+    ctx.shadowColor = i % 2 === 0 ? '#f59e0b' : '#a855f7';
+    ctx.shadowBlur = 8;
+    ctx.fillText(rn.glyph, rx, ry);
+  }
+  ctx.restore();
+
   // Distant floating crystal monolith silhouettes for 3D depth
-  const drawFloatingShard = (mx: number, my: number, mw: number, mh: number, bobPhase: number) => {
-    const by = my + Math.sin(time * 1.1 + bobPhase) * 5;
+  const drawFloatingShard = (mx: number, my: number, mw: number, mh: number, bobPhase: number, depth = 1) => {
+    const sx = mx + parallaxX * 16 * depth;
+    const by = my + parallaxY * 8 * depth + Math.sin(time * 1.1 + bobPhase) * 5;
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(mx, by - mh * 0.55);
-    ctx.lineTo(mx + mw * 0.5, by);
-    ctx.lineTo(mx, by + mh * 0.55);
-    ctx.lineTo(mx - mw * 0.5, by);
+    ctx.moveTo(sx, by - mh * 0.55);
+    ctx.lineTo(sx + mw * 0.5, by);
+    ctx.lineTo(sx, by + mh * 0.55);
+    ctx.lineTo(sx - mw * 0.5, by);
     ctx.closePath();
-    const g = ctx.createLinearGradient(mx - mw, by - mh, mx + mw, by + mh);
+    const g = ctx.createLinearGradient(sx - mw, by - mh, sx + mw, by + mh);
     g.addColorStop(0, 'rgba(139, 92, 246, 0.22)');
     g.addColorStop(1, 'rgba(30, 16, 66, 0.35)');
     ctx.fillStyle = g;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(196, 181, 253, 0.2)';
+    ctx.strokeStyle = 'rgba(196, 181, 253, 0.24)';
     ctx.lineWidth = 0.8;
     ctx.stroke();
     ctx.restore();
   };
 
-  drawFloatingShard(width * 0.14, height * 0.56, 16, 44, 0.3);
-  drawFloatingShard(width * 0.86, height * 0.46, 18, 52, 2.1);
+  drawFloatingShard(width * 0.14, height * 0.56, 16, 44, 0.3, 1.15);
+  drawFloatingShard(width * 0.86, height * 0.46, 18, 52, 2.1, 1.25);
   if (!isCompact) {
-    drawFloatingShard(width * 0.21, height * 0.32, 11, 30, 4.2);
-    drawFloatingShard(width * 0.81, height * 0.72, 13, 36, 1.4);
+    drawFloatingShard(width * 0.21, height * 0.32, 11, 30, 4.2, 0.75);
+    drawFloatingShard(width * 0.81, height * 0.72, 13, 36, 1.4, 0.85);
   }
 
   // 2. Summit Golden Crown Light Pillar (behind upper spire)
@@ -766,6 +798,33 @@ export function renderStage3Tower3D(state: SceneRenderState): void {
     ctx.lineWidth = isCurrent ? 1.6 : 0.95;
     ctx.stroke();
 
+    // Glowing rim-light highlight along front-facing hexagonal crystal rim
+    ctx.save();
+    ctx.beginPath();
+    let startedRim = false;
+    for (let k = 0; k < 6; k++) {
+      const next = (k + 1) % 6;
+      if (topPts[k].z > 0.05 || topPts[next].z > 0.05) {
+        if (!startedRim) {
+          ctx.moveTo(topPts[k].x, topPts[k].y);
+          startedRim = true;
+        }
+        ctx.lineTo(topPts[next].x, topPts[next].y);
+      }
+    }
+    if (startedRim) {
+      ctx.strokeStyle = isUnlocked
+        ? isCurrent
+          ? 'rgba(255, 255, 255, 0.85)'
+          : 'rgba(254, 240, 138, 0.62)'
+        : 'rgba(221, 214, 254, 0.36)';
+      ctx.shadowColor = isUnlocked ? '#fde047' : '#a855f7';
+      ctx.shadowBlur = isCurrent ? 10 : 5;
+      ctx.lineWidth = isCurrent ? 2.1 : 1.25;
+      ctx.stroke();
+    }
+    ctx.restore();
+
     // Red ripple wave on wrong floor
     if (wrongRipple && isCurrent) {
       const tWave = actionAge / 0.75;
@@ -780,8 +839,18 @@ export function renderStage3Tower3D(state: SceneRenderState): void {
     }
   }
 
-  // 4. Summit Floating 3D Golden Crown Beacon
+  // 4. Summit Floating 3D Golden Crown Beacon (+ 3D Victory Portal at summit on victory)
   const crownY = summitY - floorHeight - (isCompact ? 16 : 24) + Math.sin(time * 2.6) * 4;
+  if (actionType === 'victory') {
+    drawVictoryPortal3D(
+      ctx,
+      cx,
+      Math.max(36, crownY),
+      isCompact ? 34 : 52,
+      time,
+      actionAge
+    );
+  }
   if (crownY > -20 && crownY < height + 20) {
     const crownR = isCompact ? 11 : 15;
     ctx.save();
@@ -828,7 +897,8 @@ export function renderStage3Tower3D(state: SceneRenderState): void {
 
   // 5. Glowing Climber Hero Avatar
   const isLeaping = actionType === 'correct' && actionAge < 0.65;
-  let heroY = getFloorY(smoothFloor) - floorHeight - (isCompact ? 9 : 13);
+  const deckY = getFloorY(smoothFloor) - floorHeight;
+  let heroY = deckY - (isCompact ? 9 : 13);
   let heroX = cx;
 
   if (isLeaping) {
@@ -843,34 +913,26 @@ export function renderStage3Tower3D(state: SceneRenderState): void {
   }
 
   const heroScale = isCompact ? 0.85 : 1.05;
+
+  // Crisp 3D dynamic contact shadow under climber on hex deck
+  const leapLift = Math.max(0, deckY - heroY - (isCompact ? 9 : 13));
+  const climberShadowScale = clamp(1 - leapLift / 38, 0.36, 1);
+  drawDynamicShadow(
+    ctx,
+    heroX,
+    deckY + 1,
+    13.5 * heroScale * climberShadowScale,
+    5.2 * heroScale * climberShadowScale,
+    0.54 * climberShadowScale
+  );
+
+  // Combo Evolution Aura when combo >= 3 / >= 5
+  if (props.combo >= 3) {
+    drawComboEvolutionAura(ctx, heroX, heroY, 21 * heroScale, props.combo, time);
+  }
+
   ctx.save();
   ctx.translate(heroX, heroY);
-
-  // Combo >= 3 Golden-Magenta Aura Rings
-  if (props.combo >= 3) {
-    const comboIntensity = clamp((props.combo - 2) / 5, 0.35, 1);
-    const auraR = (17 + Math.sin(time * 6) * 2.5) * heroScale;
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(0, 4, auraR, auraR * 0.42, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(253, 224, 71, ${(0.65 + 0.3 * comboIntensity).toFixed(2)})`;
-    ctx.lineWidth = 2.2;
-    ctx.shadowColor = '#f59e0b';
-    ctx.shadowBlur = 12;
-    ctx.stroke();
-
-    // Orbiting combo sparks
-    for (let c = 0; c < 3; c++) {
-      const ca = time * 4.5 + (c * Math.PI * 2) / 3;
-      const ox = Math.cos(ca) * auraR;
-      const oy = 4 + Math.sin(ca) * auraR * 0.42;
-      ctx.fillStyle = c % 2 === 0 ? '#fef08a' : '#e879f9';
-      ctx.beginPath();
-      ctx.arc(ox, oy, 2.3 * heroScale, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
 
   // Hero outer light halo
   const hGlow = ctx.createRadialGradient(0, 0, 1, 0, 0, 20 * heroScale);

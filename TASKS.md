@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-24
 
+- [x] **v52.0 (Plan Nhỏ 1: Giao diện Câu hỏi 4 tầng Đề → Hình → Đáp án 2×2 + Đồ họa 4 Sân khấu 3D có chiều sâu)**:
+  - Thiết kế lại `web/src/components/GameCampaignPlayer.tsx`: bố cục desktop **60%/40%** (`lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]`), Thẻ Câu hỏi 4 Tầng (Trạng thái → Đề bài → Hình SVG căn giữa trên đáp án kèm Zoom Lightbox → Lưới đáp án 2×2 + phím tắt `1`–`4`/`a`–`d`/`t`/`f` + phản hồi màu tức thì + Giải thích KaTeX).
+  - Nâng cấp Engine 3D (`web/src/components/game3d/types.ts`, `fx3dHelpers.ts`, `GameStage3DCanvas.tsx`): `cameraZoom` mượt, `parallaxX`/`parallaxY`, bóng đổ động `drawDynamicShadow`, hào quang tiến hóa `drawComboEvolutionAura` (`combo >= 3 / >= 5`), cổng chiến thắng `drawVictoryPortal3D` và lớp phủ kỹ năng `drawSkillOverlays3D`.
+  - Nâng cấp chiều sâu 3D cho cả 4 sân khấu (`stage1Bridge3D.ts`, `stage2Race3D.ts`, `stage3Tower3D.ts`, `stage4Boss3D.ts`) với parallax đa tầng, ánh sáng khối/phản chiếu/viền sáng, 0 NaN & giới hạn bộ nhớ hạt.
+  - Kiểm thử `npm run check` (**10/10** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v51.0 (Plan Nhỏ 4: 350 Hình vẽ SVG Chuẩn SGK KNTT — Hoàn tất trọn bộ Master Plan v48–v51)**:
   - Kiểm duyệt XML/bảo mật & áp dụng `web/migrations/0050_qbank_svg_required_v51.sql` (**150** hình SVG cho 100% câu bắt buộc có hình/biểu đồ; `visual_missing = 0`) lên cả D1 `--local` & `--remote`.
   - Kiểm duyệt XML/bảo mật, gộp & áp dụng `web/migrations/0051_qbank_svg_geometry_v51.sql` (**200** hình SVG Hình học, Đường tròn & Hình khối 3D: 50 G6 + 50 G7 + 50 G8 + 50 G9) lên cả D1 `--local` & `--remote`.

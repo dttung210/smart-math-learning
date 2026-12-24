@@ -14,6 +14,9 @@ export interface Stage3DProps {
   eventSeq: number;
   lastDeltaText?: string;
   tier?: 1 | 2 | 3;
+  shieldActive?: boolean;
+  freezeActive?: boolean;
+  doubleActive?: boolean;
 }
 
 export interface SceneRenderState {
@@ -27,4 +30,7 @@ export interface SceneRenderState {
   actionType: Stage3DAction;
   shakeX: number;
   shakeY: number;
+  cameraZoom?: number;
+  parallaxX?: number;
+  parallaxY?: number;
 }

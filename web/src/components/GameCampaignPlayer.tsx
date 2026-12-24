@@ -107,6 +107,31 @@ const BOSS_NAMES_BY_GRADE: Record<number, string> = {
   9: 'Chúa Tể Viète (Toán 9)',
 };
 
+function getDifficultyMeta(difficulty?: string): { label: string; className: string } {
+  const norm = String(difficulty || '')
+    .trim()
+    .toLowerCase();
+  if (['easy', 'de', 'dễ', 'nhan_biet', 'nhận biết', 'nb', '1'].includes(norm)) {
+    return {
+      label: 'Dễ',
+      className:
+        'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/60 dark:bg-emerald-950/60 dark:text-emerald-200',
+    };
+  }
+  if (['hard', 'kho', 'khó', 'van_dung', 'vận dụng', 'vd', 'vdc', '3'].includes(norm)) {
+    return {
+      label: 'Khó',
+      className:
+        'border-rose-300 bg-gradient-to-r from-rose-50 to-violet-50 text-rose-800 dark:border-rose-500/60 dark:from-rose-950/60 dark:to-violet-950/60 dark:text-rose-200',
+    };
+  }
+  return {
+    label: 'Trung bình',
+    className:
+      'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/60 dark:bg-amber-950/60 dark:text-amber-200',
+  };
+}
+
 export function GameCampaignPlayer({
   payload,
   heroName,
@@ -168,6 +193,8 @@ export function GameCampaignPlayer({
   const [stage3dEventSeq, setStage3dEventSeq] = useState(0);
   const [stage3dDeltaText, setStage3dDeltaText] = useState<string | undefined>(undefined);
   const [eliminatedMap, setEliminatedMap] = useState<Record<string, string[]>>({});
+  const [pickedAnswer, setPickedAnswer] = useState<string | null>(null);
+  const [correctAnswerKey, setCorrectAnswerKey] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string; explanation?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [lifelineBusy, setLifelineBusy] = useState(false);
@@ -177,6 +204,7 @@ export function GameCampaignPlayer({
 
   const startedAtRef = useRef(Date.now());
   const finishedRef = useRef(false);
+  const handleAnswerRef = useRef<(answerVal: string) => Promise<void>>(async () => {});
 
   // Reset cleanly when payload changes (advancing to next stage!)
   useEffect(() => {
@@ -205,6 +233,8 @@ export function GameCampaignPlayer({
     setStage3dEventSeq(0);
     setStage3dDeltaText(undefined);
     setEliminatedMap({});
+    setPickedAnswer(null);
+    setCorrectAnswerKey(null);
     setFeedback(null);
     setBusy(false);
     setErrorMsg('');
@@ -216,7 +246,9 @@ export function GameCampaignPlayer({
 
   useEffect(() => {
     setZoomImageUrl(null);
-  }, [idx, phase, result]);
+    setPickedAnswer(null);
+    setCorrectAnswerKey(null);
+  }, [idx, phase, payload, result]);
 
   useEffect(() => {
     if (!zoomImageUrl) return;
@@ -346,16 +378,19 @@ export function GameCampaignPlayer({
     if (!cur || busy || result) return;
     setBusy(true);
     setErrorMsg('');
+    setPickedAnswer(answerVal);
 
     let isCorrect = false;
     let explanation = cur.explanation || '';
     let correctLabel = cur.correct_answer_text || '';
+    let resolvedCorrectKey: string | null = null;
 
     try {
       if (cur.kind === 'tf') {
         const pickedTrue = answerVal === 'TRUE';
         isCorrect = pickedTrue === Boolean(cur.is_true_statement);
         correctLabel = cur.is_true_statement ? 'ĐÚNG' : 'SAI';
+        resolvedCorrectKey = cur.is_true_statement ? 'TRUE' : 'FALSE';
       } else {
         const chk = await apiRequest<{ ok: true; isCorrect: boolean; correct_opt: string; explanation: string }>(
           '/api/game/practice/check',
@@ -364,13 +399,18 @@ export function GameCampaignPlayer({
         );
         isCorrect = chk.isCorrect;
         correctLabel = chk.correct_opt;
+        resolvedCorrectKey = String(chk.correct_opt || '').trim().toUpperCase();
         explanation = chk.explanation || '';
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Lỗi kiểm tra đáp án');
+      setPickedAnswer(null);
+      setCorrectAnswerKey(null);
       setBusy(false);
       return;
     }
+
+    setCorrectAnswerKey(resolvedCorrectKey);
 
     const nextCorrect = isCorrect ? correctCount + 1 : correctCount;
     const nextCombo = isCorrect ? liveCombo + 1 : 0;
@@ -436,6 +476,8 @@ export function GameCampaignPlayer({
     const isLast = idx >= items.length - 1;
     window.setTimeout(() => {
       setFeedback(null);
+      setPickedAnswer(null);
+      setCorrectAnswerKey(null);
       if (shouldFinishNow || isLast) {
         void finishStage(nextCorrect, items.length, nextMaxCombo, false, nextBossHp, nextHearts);
       } else {
@@ -444,6 +486,59 @@ export function GameCampaignPlayer({
       }
     }, isCorrect ? 680 : 1150);
   }
+
+  handleAnswerRef.current = handleAnswerItem;
+
+  useEffect(() => {
+    if (zoomImageUrl || busy || result || phase !== 'quiz' || feedback) return;
+    const cur = items[idx];
+    if (!cur) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (cur.kind === 'tf') {
+        if (key === 't' || key === '1') {
+          e.preventDefault();
+          void handleAnswerRef.current('TRUE');
+        } else if (key === 'f' || key === '2') {
+          e.preventDefault();
+          void handleAnswerRef.current('FALSE');
+        }
+        return;
+      }
+
+      const mcqMap: Record<string, 'A' | 'B' | 'C' | 'D'> = {
+        '1': 'A',
+        a: 'A',
+        '2': 'B',
+        b: 'B',
+        '3': 'C',
+        c: 'C',
+        '4': 'D',
+        d: 'D',
+      };
+      const opt = mcqMap[key];
+      if (!opt) return;
+      if ((eliminatedMap[cur.id] || []).includes(opt)) return;
+      e.preventDefault();
+      void handleAnswerRef.current(opt);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomImageUrl, busy, result, phase, feedback, items, idx, eliminatedMap]);
 
   async function usePowerUp(action: 'fifty_fifty' | 'freeze' | 'heal' | 'shield' | 'double_dmg') {
     const cur = items[idx];
@@ -693,10 +788,10 @@ export function GameCampaignPlayer({
           </div>
         </motion.div>
       ) : (
-        /* 2-COLUMN GAMEPLAY LAYOUT: LEFT QUESTION/MATCH (7 cols) + RIGHT 3D CANVAS STAGE (5 cols) */
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+        /* 2-COLUMN GAMEPLAY LAYOUT: 60% QUESTION/MATCH (3fr) + 40% 3D CANVAS STAGE (2fr) */
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
           {/* LEFT COLUMN: MATCHING OR QUIZ CARD */}
-          <div className="min-w-0 space-y-4 lg:col-span-7">
+          <div className="min-w-0 space-y-4">
             {phase === 'match' ? (
               <div className="app-surface space-y-4 rounded-3xl border-2 border-teal-500/80 p-5 dark:border-teal-400/70">
                 <div className="relative flex flex-wrap items-center justify-between gap-2">
@@ -871,121 +966,264 @@ export function GameCampaignPlayer({
                   </div>
                 )}
 
-                {/* Question Card */}
-                <div className="app-surface rounded-3xl border-2 border-slate-300 p-5 dark:border-slate-600">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
-                    <span className="rounded-full bg-teal-600 px-3 py-1 text-white">
-                      Câu {idx + 1} / {items.length} &bull;{' '}
-                      {curItem.kind === 'tf' ? '⚡ ĐÚNG HAY SAI?' : '📘 TRẮC NGHIỆM 4 ĐÁP ÁN'}
-                    </span>
-                    {liveCombo >= 2 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-3 py-1 text-white">
-                        <Flame className="h-3.5 w-3.5" /> Combo x{liveCombo}
-                      </span>
-                    )}
-                  </div>
+                {/* 4-Tier Question Card */}
+                {(() => {
+                  const diffMeta = getDifficultyMeta(curItem.difficulty);
+                  const quizProgressPct =
+                    items.length > 0
+                      ? Math.min(100, Math.round(((idx + (feedback ? 1 : 0)) / items.length) * 100))
+                      : 0;
+                  const tfOptions: Array<{
+                    val: 'TRUE' | 'FALSE';
+                    label: string;
+                    shortcut: string;
+                    baseClass: string;
+                  }> = [
+                    {
+                      val: 'TRUE',
+                      label: 'ĐÚNG',
+                      shortcut: '1 / T',
+                      baseClass:
+                        'border-emerald-500/80 bg-emerald-600 text-white hover:bg-emerald-500 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0',
+                    },
+                    {
+                      val: 'FALSE',
+                      label: 'SAI',
+                      shortcut: '2 / F',
+                      baseClass:
+                        'border-rose-500/80 bg-rose-600 text-white hover:bg-rose-500 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0',
+                    },
+                  ];
 
-                  <div className="mb-4 rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 text-base font-bold text-slate-950 dark:border-slate-600 dark:bg-[#0F172A] dark:text-white">
-                    <RichMathText text={curItem.stem} />
-                    {curItem.kind === 'tf' && curItem.shown_statement && (
-                      <div className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-3 text-sm font-extrabold text-amber-950 dark:bg-amber-950/50 dark:text-amber-200">
-                        Phát biểu đề xuất: <RichMathText text={curItem.shown_statement} />
-                      </div>
-                    )}
-                  </div>
-
-                  {curItem.image_url && curItem.image_url.trim() !== '' && (
-                    <div className="mb-4 bg-white dark:bg-slate-50 border border-slate-200 dark:border-slate-300 rounded-2xl p-3 shadow-sm">
-                      <img
-                        src={curItem.image_url}
-                        alt="Hình minh họa câu hỏi"
-                        onClick={() => setZoomImageUrl(curItem.image_url || null)}
-                        className="max-h-[200px] sm:max-h-[240px] w-auto mx-auto object-contain select-none cursor-zoom-in"
-                      />
-                      <div className="mt-2 flex justify-end">
-                        <button
-                          type="button"
-                          onClick={() => setZoomImageUrl(curItem.image_url || null)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-800 transition hover:bg-slate-200"
-                        >
-                          🔍 Phóng to hình
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {feedback && (
-                    <div
-                      className={`mb-4 rounded-2xl border-2 px-4 py-3 text-xs font-bold ${
-                        feedback.ok
-                          ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200'
-                          : 'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
-                      }`}
-                    >
-                      <div>{feedback.msg}</div>
-                      {feedback.explanation && (
-                        <div className="mt-1 font-medium">
-                          <RichMathText text={feedback.explanation} />
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {curItem.kind === 'tf' ? (
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleAnswerItem('TRUE')}
-                        className="flex items-center justify-center gap-2 rounded-2xl border-2 border-emerald-500 bg-emerald-600 py-4 text-base font-extrabold text-white shadow-md transition hover:bg-emerald-500 disabled:opacity-60"
-                      >
-                        <CheckCircle2 className="h-5 w-5" /> ĐÚNG
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleAnswerItem('FALSE')}
-                        className="flex items-center justify-center gap-2 rounded-2xl border-2 border-rose-500 bg-rose-600 py-4 text-base font-extrabold text-white shadow-md transition hover:bg-rose-500 disabled:opacity-60"
-                      >
-                        <X className="h-5 w-5" /> SAI
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {(['A', 'B', 'C', 'D'] as const).map((k) => {
-                        const txt =
-                          k === 'A'
-                            ? curItem.opt_a
-                            : k === 'B'
-                              ? curItem.opt_b
-                              : k === 'C'
-                                ? curItem.opt_c
-                                : curItem.opt_d;
-                        const elim = (eliminatedMap[curItem.id] || []).includes(k);
-                        return (
-                          <button
-                            key={k}
-                            type="button"
-                            disabled={busy || elim}
-                            onClick={() => void handleAnswerItem(k)}
-                            className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left text-sm font-bold transition ${
-                              elim
-                                ? 'border-dashed border-slate-300 opacity-35 line-through dark:border-slate-700'
-                                : 'border-slate-300 bg-white text-slate-900 hover:border-teal-500 hover:bg-teal-50/50 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-50 dark:hover:border-teal-400'
+                  return (
+                    <div className="app-surface space-y-4 rounded-3xl border-2 border-slate-300 p-5 shadow-sm dark:border-slate-600 sm:p-6">
+                      {/* TIER 1: Status Header (Câu + Difficulty + Live Combo + Subtle Progress Bar) */}
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-600 px-3 py-1 text-white shadow-sm">
+                              Câu {idx + 1}/{items.length}
+                            </span>
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${diffMeta.className}`}
+                            >
+                              {diffMeta.label}
+                            </span>
+                            <span className="hidden sm:inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                              {curItem.kind === 'tf' ? '⚡ Đúng / Sai' : '📘 Trắc nghiệm'}
+                            </span>
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition-colors ${
+                              liveCombo >= 2
+                                ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm'
+                                : 'border border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                             }`}
                           >
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-xs font-extrabold text-slate-900 dark:bg-slate-700 dark:text-white">
-                              {k}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <RichMathText text={txt || ''} />
-                            </span>
-                          </button>
-                        );
-                      })}
+                            <Flame className="h-3.5 w-3.5" /> Combo x{liveCombo}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-slate-700/80">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-300"
+                            style={{ width: `${quizProgressPct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* TIER 2: Question Stem */}
+                      <div className="rounded-2xl border border-slate-200/90 bg-slate-50/90 p-4 text-lg font-semibold leading-relaxed text-slate-900 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-50 sm:p-5 sm:text-xl">
+                        <RichMathText text={curItem.stem} />
+                        {curItem.kind === 'tf' && curItem.shown_statement && (
+                          <div className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-3.5 text-base font-extrabold text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/50 dark:text-amber-200">
+                            Phát biểu đề xuất: <RichMathText text={curItem.shown_statement} />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* TIER 3: Centered SVG Diagram — STRICTLY BELOW STEM AND ABOVE OPTIONS */}
+                      {curItem.image_url?.trim() && (
+                        <div className="rounded-2xl border-2 border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-300 dark:bg-slate-50">
+                          <img
+                            src={curItem.image_url}
+                            alt="Hình minh họa câu hỏi"
+                            onClick={() => setZoomImageUrl(curItem.image_url || null)}
+                            className="mx-auto max-h-[220px] w-auto cursor-zoom-in select-none object-contain sm:max-h-[240px]"
+                          />
+                          <div className="mt-2.5 flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => setZoomImageUrl(curItem.image_url || null)}
+                              className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-extrabold text-slate-800 transition hover:bg-slate-200"
+                            >
+                              🔍 Phóng to hình
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* TIER 4: 2x2 Answer Grid / TF Cards + Keyboard Shortcuts + Instant Color Feedback */}
+                      <div className="space-y-3">
+                        {curItem.kind === 'tf' ? (
+                          <div className="grid grid-cols-2 gap-3">
+                            {tfOptions.map((opt) => {
+                              const isCorrectOpt = Boolean(feedback) && correctAnswerKey === opt.val;
+                              const isWrongPicked =
+                                Boolean(feedback) && pickedAnswer === opt.val && !feedback?.ok;
+                              const isDimmed = Boolean(feedback) && !isCorrectOpt && !isWrongPicked;
+
+                              return (
+                                <button
+                                  key={opt.val}
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => void handleAnswerItem(opt.val)}
+                                  className={`relative flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-4 text-base font-extrabold shadow-md transition-all disabled:cursor-default ${
+                                    isCorrectOpt
+                                      ? 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-400/70 dark:border-emerald-400 dark:bg-emerald-950/70 dark:text-emerald-100'
+                                      : isWrongPicked
+                                        ? 'border-rose-500 bg-rose-50 text-rose-900 ring-2 ring-rose-400/70 dark:border-rose-400 dark:bg-rose-950/70 dark:text-rose-100'
+                                        : isDimmed
+                                          ? 'border-slate-300 bg-slate-100 text-slate-500 opacity-55 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
+                                          : opt.baseClass
+                                  }`}
+                                >
+                                  {isCorrectOpt ? (
+                                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-xs font-black text-white">
+                                      ✓
+                                    </span>
+                                  ) : isWrongPicked ? (
+                                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 text-xs font-black text-white">
+                                      ✗
+                                    </span>
+                                  ) : opt.val === 'TRUE' ? (
+                                    <CheckCircle2 className="h-5 w-5" />
+                                  ) : (
+                                    <X className="h-5 w-5" />
+                                  )}
+                                  <span>{opt.label}</span>
+                                  <kbd
+                                    className={`hidden sm:inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${
+                                      isCorrectOpt || isWrongPicked || isDimmed
+                                        ? 'border-current/20 bg-black/5 opacity-70'
+                                        : 'border-white/30 bg-white/15 text-white/90'
+                                    }`}
+                                  >
+                                    {opt.shortcut}
+                                  </kbd>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {(['A', 'B', 'C', 'D'] as const).map((k, optIdx) => {
+                              const txt =
+                                k === 'A'
+                                  ? curItem.opt_a
+                                  : k === 'B'
+                                    ? curItem.opt_b
+                                    : k === 'C'
+                                      ? curItem.opt_c
+                                      : curItem.opt_d;
+                              const elim = (eliminatedMap[curItem.id] || []).includes(k);
+                              const isCorrectOpt = Boolean(feedback) && correctAnswerKey === k;
+                              const isWrongPicked =
+                                Boolean(feedback) && pickedAnswer === k && !feedback?.ok;
+                              const isDimmed = Boolean(feedback) && !isCorrectOpt && !isWrongPicked;
+
+                              return (
+                                <button
+                                  key={k}
+                                  type="button"
+                                  disabled={busy || elim}
+                                  onClick={() => void handleAnswerItem(k)}
+                                  className={`group flex items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left text-sm font-bold transition-all sm:py-4 ${
+                                    elim
+                                      ? 'border-dashed border-slate-300 opacity-35 line-through dark:border-slate-700'
+                                      : isCorrectOpt
+                                        ? 'border-emerald-500 bg-emerald-50 text-emerald-950 shadow-md ring-2 ring-emerald-400/60 dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-100'
+                                        : isWrongPicked
+                                          ? 'border-rose-500 bg-rose-50 text-rose-950 shadow-md ring-2 ring-rose-400/60 dark:border-rose-400 dark:bg-rose-950/60 dark:text-rose-100'
+                                          : isDimmed
+                                            ? 'border-slate-200 bg-slate-50/70 text-slate-500 opacity-55 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400'
+                                            : 'border-slate-300 bg-white text-slate-900 shadow-sm hover:-translate-y-0.5 hover:border-teal-500 hover:bg-teal-50/50 hover:shadow-md active:translate-y-0 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-50 dark:hover:border-teal-400 dark:hover:bg-slate-800'
+                                  }`}
+                                >
+                                  <span
+                                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black transition-colors ${
+                                      isCorrectOpt
+                                        ? 'bg-emerald-500 text-white'
+                                        : isWrongPicked
+                                          ? 'bg-rose-500 text-white'
+                                          : 'bg-slate-200 text-slate-900 group-hover:bg-teal-600 group-hover:text-white dark:bg-slate-700 dark:text-white dark:group-hover:bg-teal-500'
+                                    }`}
+                                  >
+                                    {isCorrectOpt ? '✓' : isWrongPicked ? '✗' : k}
+                                  </span>
+                                  <span className="min-w-0 flex-1 text-[15px] leading-snug">
+                                    <RichMathText text={txt || ''} />
+                                  </span>
+                                  {isCorrectOpt ? (
+                                    <span className="shrink-0 text-base font-black text-emerald-600 dark:text-emerald-300">
+                                      ✓
+                                    </span>
+                                  ) : isWrongPicked ? (
+                                    <span className="shrink-0 text-base font-black text-rose-600 dark:text-rose-300">
+                                      ✗
+                                    </span>
+                                  ) : (
+                                    !elim && (
+                                      <kbd className="hidden shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 sm:inline-flex">
+                                        {optIdx + 1}
+                                      </kbd>
+                                    )
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {/* Smooth KaTeX Giải thích Card directly below the answer grid */}
+                        <AnimatePresence>
+                          {feedback && (
+                            <motion.div
+                              initial={{ opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -4 }}
+                              transition={{ duration: 0.2 }}
+                              className={`rounded-2xl border-2 px-4 py-3.5 text-sm font-bold shadow-sm ${
+                                feedback.ok
+                                  ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-400/80 dark:bg-emerald-950/60 dark:text-emerald-100'
+                                  : 'border-rose-500 bg-rose-50 text-rose-950 dark:border-rose-400/80 dark:bg-rose-950/60 dark:text-rose-100'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-black text-white ${
+                                    feedback.ok ? 'bg-emerald-500' : 'bg-rose-500'
+                                  }`}
+                                >
+                                  {feedback.ok ? '✓' : '✗'}
+                                </span>
+                                <span>{feedback.msg}</span>
+                              </div>
+                              {feedback.explanation && (
+                                <div className="mt-2 border-t border-current/15 pt-2 text-xs font-medium leading-relaxed sm:text-sm">
+                                  <span className="mr-1.5 font-extrabold uppercase tracking-wide opacity-80">
+                                    Giải thích:
+                                  </span>
+                                  <RichMathText text={feedback.explanation} />
+                                </div>
+                              )}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
                     </div>
-                  )}
-                </div>
+                  );
+                })()}
               </div>
             ) : (
               <div className="app-surface rounded-3xl p-8 text-center text-sm text-slate-500">
@@ -995,7 +1233,7 @@ export function GameCampaignPlayer({
           </div>
 
           {/* RIGHT COLUMN: STICKY 3D CANVAS STAGE (top banner on mobile, right column on desktop) */}
-          <div className="order-first lg:order-last lg:col-span-5 lg:sticky lg:top-24">
+          <div className="min-w-0 order-first lg:order-last lg:sticky lg:top-24">
             <GameStage3DCanvas
               stageNum={stageNum}
               progress={stage3dProgress}
