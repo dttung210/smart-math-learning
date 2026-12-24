@@ -153,3 +153,177 @@ test('campaign stage excludeIds prioritizes unseen questions and falls back when
  assert.equal(b2.items.length, 10);
  assert.equal(new Set(b2.items.map((x) => x.id)).size, 10);
 });
+
+test('campaign stage deduplicates pattern families and real-world contexts within a single stage', async () => {
+ const contexts = [
+  { fam: 'ctx_cd', stem: 'Một ô tô đi từ A đến B với vận tốc 50 km/h' },
+  { fam: 'ctx_bn', stem: 'Hai vòi nước cùng chảy vào một bể nước đầy sau 4 giờ' },
+  { fam: 'ctx_mb', stem: 'Cửa hàng giảm giá 20% cho sản phẩm có giá niêm yết 200k' },
+  { fam: 'ctx_hthang', stem: 'Cho hình thang cân ABCD có đáy lớn AB' },
+  { fam: 'ctx_hthoi', stem: 'Cho hình thoi MNPQ có hai đường chéo vuông góc' },
+  { fam: 'ctx_tg', stem: 'Cho tam giác ABC cân tại A' },
+  { fam: 'ctx_dt', stem: 'Cho đường tròn (O; R) và tiếp tuyến AB' },
+  { fam: 'ctx_bd', stem: 'Dựa vào biểu đồ cột thống kê số học sinh' },
+  { fam: 'ctx_xs', stem: 'Gieo một con xúc xắc cân đối, tính xác suất' },
+  { fam: 'ctx_pyt', stem: 'Áp dụng định lí Pythagore tính cạnh huyền' },
+ ];
+ const bank = [];
+ const opts = ['A', 'B', 'C', 'D'];
+ // 8 easy families (3 sibling variants each: _e01, _02, _e03) + 2 medium families (3 sibling variants each: _m01, _02, _m03)
+ contexts.forEach((c, idx) => {
+  const diff = idx < 8 ? 'easy' : 'medium';
+  const suffixes = diff === 'easy' ? ['_e01', '_02', '_e03'] : ['_m01', '_02', '_m03'];
+  suffixes.forEach((suf, j) => {
+   bank.push({
+    id: `${c.fam}_${j + 1}`,
+    grade: 6,
+    chapter_id: 'CH6_1',
+    chapter_title: 'Chương I',
+    question_type: 'practice',
+    difficulty: diff,
+    pattern_key: `${c.fam}${suf}`,
+    stem: `${c.stem} (biến thể ${j + 1})`,
+    opt_a: '1',
+    opt_b: '2',
+    opt_c: '3',
+    opt_d: '4',
+    correct_opt: opts[(idx + j) % 4],
+    explanation: 'ok',
+    image_url: null,
+   });
+  });
+ });
+
+ const DB = makeCampaignMockDB(bank);
+ const r = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=3&tier=1'), { DB });
+ assert.equal(r.status, 200);
+ const b = await r.json();
+ assert.equal(b.items.length, 10);
+
+ // Every single one of the 10 items must come from a distinct normalized pattern family
+ const families = b.items.map((x) => x.pattern_key.replace(/_[emh]?\d+$/, ''));
+ assert.equal(new Set(families).size, 10, `Expected 10 distinct pattern families, got: ${families.join(', ')}`);
+
+ // Also test context deduplication when pattern_keys are distinct/null but stems share contexts
+ const ctxOnlyBank = [];
+ for (let i = 0; i < 8; i++) {
+  // 2 questions per context for 8 easy contexts -> stage 1 picks 8 items, should get all 8 distinct contexts
+  for (let dup = 0; dup < 2; dup++) {
+   ctxOnlyBank.push({
+    id: `c_${i}_${dup}`,
+    grade: 6,
+    chapter_id: 'CH6_1',
+    chapter_title: 'Chương I',
+    question_type: 'practice',
+    difficulty: 'easy',
+    pattern_key: null,
+    stem: `${contexts[i].stem} #${dup}`,
+    opt_a: '1',
+    opt_b: '2',
+    opt_c: '3',
+    opt_d: '4',
+    correct_opt: opts[(i + dup) % 4],
+    explanation: 'ok',
+    image_url: null,
+   });
+  }
+ }
+ const DB2 = makeCampaignMockDB(ctxOnlyBank);
+ const r2 = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=1&tier=1'), { DB: DB2 });
+ assert.equal(r2.status, 200);
+ const b2 = await r2.json();
+ assert.equal(b2.items.length, 8);
+ const ctxBuckets = b2.items.map((x) => x.id.split('_')[1]);
+ assert.equal(new Set(ctxBuckets).size, 8, `Expected 8 distinct contexts, got buckets: ${ctxBuckets.join(', ')}`);
+});
+
+test('campaign stage excludePatterns prioritizes fresh pattern families across consecutive runs', async () => {
+ const bank = [];
+ const opts = ['A', 'B', 'C', 'D'];
+ // 16 distinct easy pattern families (1 question each) + 4 distinct medium pattern families
+ for (let i = 1; i <= 16; i++) {
+  bank.push({
+   id: `easy_${i}`,
+   grade: 6,
+   chapter_id: 'CH6_1',
+   chapter_title: 'Chương I',
+   question_type: 'practice',
+   difficulty: 'easy',
+   pattern_key: `pat_easy_${i}_e01`,
+   stem: `Bài toán dễ số ${i}`,
+   opt_a: '1',
+   opt_b: '2',
+   opt_c: '3',
+   opt_d: '4',
+   correct_opt: opts[i % 4],
+   explanation: 'ok',
+   image_url: null,
+  });
+ }
+ for (let i = 1; i <= 4; i++) {
+  bank.push({
+   id: `med_${i}`,
+   grade: 6,
+   chapter_id: 'CH6_1',
+   chapter_title: 'Chương I',
+   question_type: 'practice',
+   difficulty: 'medium',
+   pattern_key: `pat_med_${i}_m02`,
+   stem: `Bài toán vừa số ${i}`,
+   opt_a: '1',
+   opt_b: '2',
+   opt_c: '3',
+   opt_d: '4',
+   correct_opt: opts[i % 4],
+   explanation: 'ok',
+   image_url: null,
+  });
+ }
+
+ const DB = makeCampaignMockDB(bank);
+ // Run 1: Tier 1 Stage 3 (8 easy + 2 medium)
+ const r1 = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=3&tier=1'), { DB });
+ assert.equal(r1.status, 200);
+ const b1 = await r1.json();
+ assert.equal(b1.items.length, 10);
+ const run1Patterns = b1.items.map((x) => x.pattern_key);
+ const run1Families = new Set(run1Patterns.map((p) => p.replace(/_[emh]?\d+$/, '')));
+
+ // Run 2: Pass ONLY excludePatterns (no excludeIds) -> must pick all 10 fresh pattern families!
+ const r2 = await worker.fetch(
+  studentReq(`/api/game/campaign/stage?chapterId=CH6_1&stageNum=3&tier=1&excludePatterns=${encodeURIComponent(run1Patterns.join(','))}`),
+  { DB }
+ );
+ assert.equal(r2.status, 200);
+ const b2 = await r2.json();
+ assert.equal(b2.items.length, 10);
+ for (const item of b2.items) {
+  const fam = item.pattern_key.replace(/_[emh]?\d+$/, '');
+  assert.ok(!run1Families.has(fam), `Expected fresh pattern family, got repeated family ${fam}`);
+ }
+});
+
+test('campaign stage preserves image_url and pattern_key on both MCQ and TF items', async () => {
+ const bank = makeQuestionBank(10, 4, 2).map((q, idx) => ({
+  ...q,
+  image_url: idx % 2 === 0 ? `https://cdn.example.test/img/${q.id}.png` : null,
+  pattern_key: `g6_c1_pat_${idx + 1}_e01`,
+ }));
+ const DB = makeCampaignMockDB(bank);
+ const byId = new Map(bank.map((q) => [q.id, q]));
+
+ for (const stageNum of [1, 2, 3, 4]) {
+  const r = await worker.fetch(studentReq(`/api/game/campaign/stage?chapterId=CH6_1&stageNum=${stageNum}&tier=1`), { DB });
+  assert.equal(r.status, 200);
+  const b = await r.json();
+  assert.ok(b.items.length > 0);
+  for (const item of b.items) {
+   const src = byId.get(item.id);
+   assert.ok(src, `Unknown item id ${item.id}`);
+   assert.ok('image_url' in item, `Missing image_url on stage ${stageNum} item ${item.id}`);
+   assert.ok('pattern_key' in item, `Missing pattern_key on stage ${stageNum} item ${item.id}`);
+   assert.equal(item.image_url, src.image_url || null);
+   assert.equal(item.pattern_key, src.pattern_key || null);
+  }
+ }
+});

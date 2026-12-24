@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-24
 
+- [x] **v48.0 (Plan Nhỏ 1: Engine bốc đề đa bối cảnh 2 tầng + Khung SVG phóng to + Rà soát chuẩn hóa 3.610 câu Toán 6–9)**:
+  - Nâng cấp `web/worker/index.mjs` & `web/src/components/GameView.tsx`: thêm `normalizePatternFamily`, `inferContextTag` (16 nhóm bối cảnh), `excludePatterns` (cap 60) + `sml_recent_p_${chapterId}` (cap 40), xếp hạng đa dạng 2 tầng (Tier A–E) giữ chuẩn phân tầng 3 cấp (`80E/20M`, `75M/25H`, `80H/20M`) và bảo toàn `image_url` + `pattern_key` cho cả MCQ & Đúng/Sai ở 4 Ải; bổ sung 3 unit test mới (`10/10` pass trong `web/tests/worker.test.mjs`).
+  - Nâng cấp `web/src/components/GameCampaignPlayer.tsx`: thêm khung Diagram Box tương phản cao hiển thị khi có `image_url` kèm nút `🔍 Phóng to hình` và Zoom Lightbox Modal (bấm ảnh/nút, `Đóng`, backdrop, `Escape`, tự đóng khi chuyển câu).
+  - Áp dụng `web/migrations/0045_qbank_audit_reclassify_v48.sql` (**996 `UPDATE`**) lên cả D1 `--local` & `--remote`: chuẩn hóa **784** `pattern_key` (`3.610/3.610` duy nhất, 0 va chạm), phân loại lại **170** câu lệch độ khó (`104 hard→easy`, `66 hard→medium`), viết lại **66** câu trùng/gần trùng đề bài (0 lỗi vượt lớp/KaTeX).
+  - Kiểm thử `npm run check` (**10/10** unit test + `tsc --noEmit` + `vite build`), Playwright E2E (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`), deploy Worker Production & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v47.0 (Plan Nhỏ 4: Mở rộng +200 câu hỏi SGK Toán 9 KNTT — Hoàn tất trọn bộ Master Plan +780 câu mới, tổng kho 3.660 câu / 1.291 câu Khó)**:
   - Tạo, kiểm duyệt & gộp 2 migration D1: `web/migrations/0043_qbank_g9_hk1_v47.sql` (+100 câu HK1: Chương I–V, 20 câu/chương) và `web/migrations/0044_qbank_g9_hk2_v47.sql` (+100 câu HK2: Chương VI–X, 20 câu/chương); mỗi chương đúng `2 easy + 6 medium + 12 hard`, cân bằng `correct_opt` (50A/50B/50C/50D), 0 trùng ID, 0 lỗi KaTeX/vượt chương.
   - Áp dụng thành công `0043` & `0044` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): Toán 9 đạt **926 câu xuất bản** (**327 Khó**); tổng kho toàn hệ thống đạt **3.660 câu xuất bản** (**1.291 Khó** — Toán 6: 794, Toán 7: 943, Toán 8: 947, Toán 9: 926, Toán 10: 50).

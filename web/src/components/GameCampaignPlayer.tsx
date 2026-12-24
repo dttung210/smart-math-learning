@@ -45,6 +45,7 @@ export interface CampaignMixedItem {
   correct_answer_text?: string;
   explanation?: string;
   image_url?: string | null;
+  pattern_key?: string | null;
 }
 
 export interface CampaignStagePayload {
@@ -172,6 +173,7 @@ export function GameCampaignPlayer({
   const [lifelineBusy, setLifelineBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState<CampaignCompleteRes | null>(null);
+  const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
 
   const startedAtRef = useRef(Date.now());
   const finishedRef = useRef(false);
@@ -207,9 +209,23 @@ export function GameCampaignPlayer({
     setBusy(false);
     setErrorMsg('');
     setResult(null);
+    setZoomImageUrl(null);
     startedAtRef.current = Date.now();
     finishedRef.current = false;
   }, [payload, payload.chapterId, payload.stageNum]);
+
+  useEffect(() => {
+    setZoomImageUrl(null);
+  }, [idx, phase, result]);
+
+  useEffect(() => {
+    if (!zoomImageUrl) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomImageUrl(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomImageUrl]);
 
   useEffect(() => {
     return () => {
@@ -878,6 +894,26 @@ export function GameCampaignPlayer({
                     )}
                   </div>
 
+                  {curItem.image_url && curItem.image_url.trim() !== '' && (
+                    <div className="mb-4 bg-white dark:bg-slate-50 border border-slate-200 dark:border-slate-300 rounded-2xl p-3 shadow-sm">
+                      <img
+                        src={curItem.image_url}
+                        alt="Hình minh họa câu hỏi"
+                        onClick={() => setZoomImageUrl(curItem.image_url || null)}
+                        className="max-h-[200px] sm:max-h-[240px] w-auto mx-auto object-contain select-none cursor-zoom-in"
+                      />
+                      <div className="mt-2 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setZoomImageUrl(curItem.image_url || null)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-800 transition hover:bg-slate-200"
+                        >
+                          🔍 Phóng to hình
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {feedback && (
                     <div
                       className={`mb-4 rounded-2xl border-2 px-4 py-3 text-xs font-bold ${
@@ -975,6 +1011,41 @@ export function GameCampaignPlayer({
               lastDeltaText={stage3dDeltaText}
               tier={payload.tier || 1}
             />
+          </div>
+        </div>
+      )}
+
+      {zoomImageUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Phóng to hình minh họa"
+          onClick={() => setZoomImageUrl(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-3xl bg-white p-4 shadow-2xl sm:p-6"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="text-sm font-extrabold text-slate-900">
+                🔍 Hình minh họa câu hỏi
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoomImageUrl(null)}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-slate-800 hover:bg-slate-200"
+              >
+                <X className="h-4 w-4" /> Đóng
+              </button>
+            </div>
+            <div className="flex flex-1 items-center justify-center overflow-auto rounded-2xl border border-slate-200 bg-white p-3">
+              <img
+                src={zoomImageUrl}
+                alt="Hình minh họa phóng to"
+                className="max-h-[72vh] w-auto mx-auto object-contain select-none"
+              />
+            </div>
           </div>
         </div>
       )}

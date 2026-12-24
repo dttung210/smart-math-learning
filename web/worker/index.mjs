@@ -2588,37 +2588,109 @@ function avoidConsecutiveSameCorrectOpt(list) {
   return arr;
 }
 
-function prioritizeUnseenQuestions(list, excludeIdSet) {
-  if (!excludeIdSet || excludeIdSet.size === 0) return shuffleArray(list);
-  const unseen = shuffleArray(list.filter((q) => !excludeIdSet.has(String(q.id))));
-  const seen = shuffleArray(list.filter((q) => excludeIdSet.has(String(q.id))));
-  return [...unseen, ...seen];
+function normalizePatternFamily(patternKey) {
+  const raw = String(patternKey || '').trim().toLowerCase();
+  if (!raw) return '';
+  const norm = raw
+    .replace(/[_-](?:easy|medium|med|hard|[emh])?\d+$/i, '')
+    .replace(/[_-]+$/, '');
+  return norm || raw;
 }
 
-function selectTieredQuestions(rawQs, tier, count, excludeIdSet = new Set()) {
-  const easy = prioritizeUnseenQuestions(rawQs.filter((q) => q.difficulty === 'easy'), excludeIdSet);
-  const med = prioritizeUnseenQuestions(rawQs.filter((q) => q.difficulty === 'medium'), excludeIdSet);
-  const hard = prioritizeUnseenQuestions(rawQs.filter((q) => q.difficulty === 'hard'), excludeIdSet);
-  const other = prioritizeUnseenQuestions(
-    rawQs.filter((q) => !['easy', 'medium', 'hard'].includes(q.difficulty)),
-    excludeIdSet
-  );
+const CONTEXT_TAG_RULES = [
+  ['chuyen_dong', /(?:ô\s*tô|xe\s*máy|xe\s*đạp|xe\s*tải|xe\s*khách|ca\s*nô|tàu\s*thủy|tàu\s*hỏa|vận\s*tốc|quãng\s*đường|xuôi\s*dòng|ngược\s*dòng|khởi\s*hành|chuyển\s*động)/i],
+  ['mua_ban_phan_tram', /(?:giá\s*bán|giá\s*niêm\s*yết|giảm\s*giá|chiết\s*khấu|lãi\s*suất|gửi\s*tiết\s*kiệm|khuyến\s*mãi|thuế\s*vat|tiền\s*lãi|cửa\s*hàng|siêu\s*thị|mua\s*bán|tăng\s*giá|phần\s*trăm|\d+\s*%)/i],
+  ['be_nuoc_nang_suat', /(?:vòi\s*nước|bể\s*nước|đầy\s*bể|năng\s*suất|làm\s*chung|làm\s*riêng|công\s*việc|đội\s*công\s*nhân|xưởng\s*may|xí\s*nghiệp|sản\s*xuất|tổ\s*sản\s*xuất)/i],
+  ['xac_suat', /(?:xác\s*suất|xúc\s*xắc|đồng\s*xu|rút\s*thẻ|biến\s*cố|không\s*gian\s*mẫu|ngẫu\s*nhiên|bốc\s*thăm)/i],
+  ['bieu_do', /(?:biểu\s*đồ|bảng\s*tần\s*số|tần\s*suất|thống\s*kê|số\s*trung\s*bình\s*cộng|trung\s*vị|mẫu\s*số\s*liệu)/i],
+  ['hinh_khoi', /(?:hình\s*trụ|hình\s*nón|hình\s*cầu|hình\s*lập\s*phương|hình\s*hộp\s*chữ\s*nhật|hình\s*lăng\s*trụ|hình\s*chóp|thể\s*tích|diện\s*tích\s*xung\s*quanh|diện\s*tích\s*toàn\s*phần)/i],
+  ['thales', /(?:ta[\s-]*lét|tal[eé]t|thales|đường\s*trung\s*bình|đồng\s*dạng)/i],
+  ['pythagore', /(?:pythagore|py[\s-]*ta[\s-]*go|pitago)/i],
+  ['luong_giac', /(?:tỉ\s*số\s*lượng\s*giác|lượng\s*giác|góc\s*nâng|góc\s*hạ|chiều\s*cao\s*tháp|bóng\s*cây|\\(?:sin|cos|tan|cot)\b|\b(?:sin|cos|tan|cot)\s*[\(\s\dA-Z])/i],
+  ['hinh_thang', /(?:hình\s*thang)/i],
+  ['hinh_thoi', /(?:hình\s*thoi)/i],
+  ['duong_tron', /(?:đường\s*tròn|tiếp\s*tuyến|dây\s*cung|góc\s*nội\s*tiếp|cung\s*tròn|hình\s*quạt|bán\s*kính)/i],
+  ['tam_giac', /(?:tam\s*giác|\\triangle)/i],
+  ['viete_parabol', /(?:vi[\s-]*ét|vi[eè]te?|parabol|phương\s*trình\s*bậc\s*hai|biệt\s*thức|\bdelta\b|\\Delta|y\s*=\s*-?\d*\s*x\^2)/i],
+  ['he_pt', /(?:hệ\s*phương\s*trình|hai\s*ẩn|\\begin\{cases\})/i],
+  ['can_thuc', /(?:căn\s*bậc\s*hai|căn\s*bậc\s*ba|căn\s*thức|trục\s*căn|\\sqrt)/i],
+];
+
+function inferContextTag(stem) {
+  const text = String(stem || '').trim();
+  if (!text) return '';
+  for (const [tag, rx] of CONTEXT_TAG_RULES) {
+    if (rx.test(text)) return tag;
+  }
+  return '';
+}
+
+function selectTieredQuestions(rawQs, tier, count, excludeIdSet = new Set(), excludePatternSet = new Set()) {
+  const normalizedExcludePatterns = new Set();
+  if (excludePatternSet) {
+    for (const p of excludePatternSet) {
+      const s = String(p || '').trim().toLowerCase();
+      if (s) normalizedExcludePatterns.add(s);
+    }
+  }
+
+  const annotated = rawQs.map((q) => ({
+    q,
+    qid: String(q.id),
+    family: normalizePatternFamily(q.pattern_key),
+    ctx: inferContextTag(q.stem),
+  }));
+
+  const easy = shuffleArray(annotated.filter((x) => x.q.difficulty === 'easy'));
+  const med = shuffleArray(annotated.filter((x) => x.q.difficulty === 'medium'));
+  const hard = shuffleArray(annotated.filter((x) => x.q.difficulty === 'hard'));
+  const other = shuffleArray(annotated.filter((x) => !['easy', 'medium', 'hard'].includes(x.q.difficulty)));
+
   const picked = [];
   const usedIds = new Set();
+  const usedFamilies = new Set();
+  const usedContexts = new Set();
+
+  const rankCandidate = (item) => {
+    const isUnseenId = !excludeIdSet || !excludeIdSet.has(item.qid);
+    const isUnusedFamily = !item.family || !usedFamilies.has(item.family);
+    const isUnusedContext = !item.ctx || !usedContexts.has(item.ctx);
+    if (isUnseenId) {
+      const isUnseenPattern = !item.family || !normalizedExcludePatterns.has(item.family);
+      if (isUnseenPattern && isUnusedFamily && isUnusedContext) return 0; // Tier A
+      if (isUnusedFamily && isUnusedContext) return 1; // Tier B
+      if (isUnusedFamily) return 2; // Tier C
+      return 3; // Tier D
+    }
+    if (isUnusedFamily) return 4; // Tier E1: seen IDs with unused family first
+    return 5; // Tier E2: any remaining seen IDs
+  };
+
   const takeFrom = (pool, limit) => {
     let taken = 0;
-    for (const q of pool) {
-      if (taken >= limit || picked.length >= count) break;
-      const qid = String(q.id);
-      if (!usedIds.has(qid)) {
-        picked.push(q);
-        usedIds.add(qid);
-        taken++;
+    while (taken < limit && picked.length < count) {
+      let best = null;
+      let bestRank = Infinity;
+      for (const item of pool) {
+        if (usedIds.has(item.qid)) continue;
+        const r = rankCandidate(item);
+        if (r < bestRank) {
+          best = item;
+          bestRank = r;
+          if (bestRank === 0) break;
+        }
       }
+      if (!best) break;
+      picked.push(best.q);
+      usedIds.add(best.qid);
+      if (best.family) usedFamilies.add(best.family);
+      if (best.ctx) usedContexts.add(best.ctx);
+      taken++;
     }
   };
+
   if (tier === 1) {
-    // Cấp 1 Tân Binh: 80% easy + 20% medium (fallback to medium/hard only if pool is short)
+    // Cấp 1 Tân Binh: 80% easy + 20% medium (fallback hard ONLY if both easy & medium exhausted)
     const easyTarget = Math.round(count * 0.8);
     const medTarget = count - easyTarget;
     takeFrom(easy, easyTarget);
@@ -2628,7 +2700,7 @@ function selectTieredQuestions(rawQs, tier, count, excludeIdSet = new Set()) {
     takeFrom(hard, count - picked.length);
     takeFrom(other, count - picked.length);
   } else if (tier === 2) {
-    // Cấp 2 Cao Thủ: 75% medium + 25% hard (fallback to easy only if pool is short)
+    // Cấp 2 Cao Thủ: 75% medium + 25% hard (fallback easy ONLY if both medium & hard exhausted)
     const medTarget = Math.round(count * 0.75);
     const hardTarget = count - medTarget;
     takeFrom(med, medTarget);
@@ -2638,7 +2710,7 @@ function selectTieredQuestions(rawQs, tier, count, excludeIdSet = new Set()) {
     takeFrom(easy, count - picked.length);
     takeFrom(other, count - picked.length);
   } else {
-    // Cấp 3 Huyền Thoại: 80% hard + 20% medium (fallback to easy only if pool is short)
+    // Cấp 3 Huyền Thoại: 80% hard + 20% medium (fallback easy ONLY if both hard & medium exhausted)
     const hardTarget = Math.round(count * 0.8);
     const medTarget = count - hardTarget;
     takeFrom(hard, hardTarget);
@@ -3443,6 +3515,7 @@ function makeTfFromQuestion(q, forceTrue) {
     correct_answer_text: correctText,
     explanation: q.explanation || '',
     image_url: q.image_url || null,
+    pattern_key: q.pattern_key || null,
   };
 }
 
@@ -3463,6 +3536,20 @@ app.get('/api/game/campaign/stage', async (c) => {
           .slice(0, 100)
       : []
   );
+  const rawExcludePatterns = String(c.req.query('excludePatterns') || '').trim();
+  const excludePatternSet = new Set();
+  if (rawExcludePatterns) {
+    const parsedPatterns = rawExcludePatterns
+      .split(',')
+      .map((p) => p.trim().toLowerCase())
+      .filter(Boolean)
+      .slice(0, 60);
+    for (const p of parsedPatterns) {
+      excludePatternSet.add(p);
+      const fam = normalizePatternFamily(p);
+      if (fam) excludePatternSet.add(fam);
+    }
+  }
   if (!chapterId || ![1, 2, 3, 4].includes(stageNum)) {
     return jsonRes(c, { ok: false, error: 'Thiếu thông tin Chương hoặc Ải.' }, 400);
   }
@@ -3490,7 +3577,7 @@ app.get('/api/game/campaign/stage', async (c) => {
 
   const qRes = await db
     .prepare(
-      `SELECT id, grade, chapter_id, chapter_title, question_type, difficulty, stem, opt_a, opt_b, opt_c, opt_d, correct_opt, explanation, image_url
+      `SELECT id, grade, chapter_id, chapter_title, question_type, difficulty, pattern_key, stem, opt_a, opt_b, opt_c, opt_d, correct_opt, explanation, image_url
        FROM game_questions WHERE chapter_id = ? AND status = 'published'`
     )
     .bind(chapterId)
@@ -3508,7 +3595,7 @@ app.get('/api/game/campaign/stage', async (c) => {
 
   // STAGE 1: Khai Phá Lý Thuyết (8 Flashcard Pairs in 2 waves + 8 True/False, 5 phút = 300s)
   if (stageNum === 1) {
-    const allQs = selectTieredQuestions(rawQs, tier, Math.min(8, rawQs.length), excludeIdSet);
+    const allQs = selectTieredQuestions(rawQs, tier, Math.min(8, rawQs.length), excludeIdSet, excludePatternSet);
     let pairs = [];
     const fcRes = await db
       .prepare('SELECT id, card_a, card_b FROM chapter_flashcards WHERE chapter_id = ? ORDER BY sort_order ASC LIMIT 16')
@@ -3545,7 +3632,7 @@ app.get('/api/game/campaign/stage', async (c) => {
 
   // STAGE 2: Đường Đua Tia Chớp 3 Phút (18 Mixed MCQ + TF, phân tầng 3 cấp)
   if (stageNum === 2) {
-    const subset = selectTieredQuestions(rawQs, tier, Math.min(18, rawQs.length), excludeIdSet);
+    const subset = selectTieredQuestions(rawQs, tier, Math.min(18, rawQs.length), excludeIdSet, excludePatternSet);
     const items = subset.map((q, idx) =>
       idx % 3 === 1
         ? makeTfFromQuestion(q, idx % 2 === 0)
@@ -3563,6 +3650,7 @@ app.get('/api/game/campaign/stage', async (c) => {
             opt_c: q.opt_c,
             opt_d: q.opt_d,
             image_url: q.image_url || null,
+            pattern_key: q.pattern_key || null,
           }
     );
     return jsonRes(c, { ok: true, stageNum: 2, tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
@@ -3570,7 +3658,7 @@ app.get('/api/game/campaign/stage', async (c) => {
 
   // STAGE 3: Tháp Thử Thách 3 Tim (10 Progressive Questions, 3 phút)
   if (stageNum === 3) {
-    const ordered = selectTieredQuestions(rawQs, tier, Math.min(10, rawQs.length), excludeIdSet);
+    const ordered = selectTieredQuestions(rawQs, tier, Math.min(10, rawQs.length), excludeIdSet, excludePatternSet);
     const items = ordered.map((q, idx) =>
       idx === 1 || idx === 4 || idx === 7
         ? makeTfFromQuestion(q, idx % 2 === 1)
@@ -3588,13 +3676,14 @@ app.get('/api/game/campaign/stage', async (c) => {
             opt_c: q.opt_c,
             opt_d: q.opt_d,
             image_url: q.image_url || null,
+            pattern_key: q.pattern_key || null,
           }
     );
     return jsonRes(c, { ok: true, stageNum: 3, tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
   }
 
   // STAGE 4: Đại Chiến Boss Chương (12 Mixed Theory + TF + MCQ Practice, 3 phút)
-  const subset = selectTieredQuestions(rawQs, tier, Math.min(12, rawQs.length), excludeIdSet);
+  const subset = selectTieredQuestions(rawQs, tier, Math.min(12, rawQs.length), excludeIdSet, excludePatternSet);
   const items = subset.map((q, idx) =>
     idx === 2 || idx === 5 || idx === 8 || idx === 11
       ? makeTfFromQuestion(q, idx % 2 === 0)
@@ -3612,6 +3701,7 @@ app.get('/api/game/campaign/stage', async (c) => {
           opt_c: q.opt_c,
           opt_d: q.opt_d,
           image_url: q.image_url || null,
+          pattern_key: q.pattern_key || null,
         }
   );
   return jsonRes(c, { ok: true, stageNum: 4, tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });

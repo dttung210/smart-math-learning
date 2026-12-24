@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v48.0 — Plan Nhỏ 1: Engine Bốc Đề Đa Bối Cảnh 2 Tầng + Khung SVG Phóng To + Rà Soát Chuẩn Hóa 3.610 Câu — 2026-12-24
+- **Engine bốc đề đa bối cảnh 2 tầng & chuẩn hóa phân tầng 3 cấp (`web/worker/index.mjs`, `web/src/components/GameView.tsx`, `web/tests/worker.test.mjs`)**:
+  - Bổ sung `normalizePatternFamily(patternKey)` (gom nhóm mẫu chị-em) và `inferContextTag(stem)` (16 nhóm bối cảnh thực tế/hình học: chuyển động, mua bán %, bể nước/năng suất, xác suất, biểu đồ, hình khối, Thalès, Pythagore, lượng giác, hình thang, hình thoi, đường tròn, tam giác, Viète/parabol, hệ PT, căn thức).
+  - Nâng cấp `GET /api/game/campaign/stage` nhận thêm `excludePatterns` (tối đa 60) kết hợp `excludeIds`, xếp hạng 5 tầng (Tier A–E) khử trùng lặp cả họ dạng toán (`usedFamilies`) và bối cảnh (`usedContexts`) trong từng Ải và giữa các lượt chơi, đồng thời giữ tỷ lệ 3 cấp (`80E/20M`, `75M/25H`, `80H/20M`) và bảo toàn `image_url`, `pattern_key` trên mọi câu MCQ & Đúng/Sai ở cả 4 Ải.
+  - Lưu lịch sử dạng toán gần đây theo từng chương trong `localStorage` (`sml_recent_p_${chapterId}`, tối đa 40, tự xoay vòng) và gửi `&excludePatterns=...` từ `GameView.tsx`.
+- **Khung hiển thị hình SVG độ tương phản cao & Lightbox phóng to (`web/src/components/GameCampaignPlayer.tsx`)**:
+  - Bổ sung khung Diagram Box nền trắng tương phản cao (`bg-white dark:bg-slate-50`) bên dưới đề bài khi câu hỏi có `image_url`, kèm nút `🔍 Phóng to hình` và bấm trực tiếp vào ảnh để mở Zoom Lightbox Modal (hỗ trợ nút `Đóng`, bấm nền ngoài, phím `Escape` và tự đóng khi chuyển câu/pha/kết quả).
+- **Rà soát & Chuẩn hóa toàn bộ 3.610 câu Toán 6–9 (`web/migrations/0045_qbank_audit_reclassify_v48.sql`)**:
+  - Áp dụng sạch **996 câu lệnh `UPDATE`** lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): chuẩn hóa **784** `pattern_key` giải quyết **100%** trùng lặp (`3.610 / 3.610` `pattern_key` duy nhất), phân loại lại **170** câu lệch độ khó (`104 hard→easy`, `66 hard→medium`), viết lại bối cảnh & số liệu **66** câu trùng/gần trùng đề bài (0 lỗi vượt lớp, 0 lỗi KaTeX `$`).
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**10/10** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`), deploy Cloudflare Workers & `/api/health` HTTP 200.
+
 ## v47.0 — Plan Nhỏ 4: Mở Rộng +200 Câu Hỏi SGK Toán 9 KNTT (Hoàn Tất Master Plan +780 Câu Mới → Tổng Kho 3.660 Câu, 1.291 Câu Khó) — 2026-12-24
 - **Ngân hàng câu hỏi Toán 9 KNTT HK1 (`web/migrations/0043_qbank_g9_hk1_v47.sql`)**:
   - Bổ sung **+100 câu hỏi** (`status='published'`, ID `g9_v47_c01_01..c05_20`) trải đều 5 chương HK1 (`CHP_KNTT_9_01` → `CHP_KNTT_9_05`: Hệ phương trình bậc nhất hai ẩn, Phương trình & bất phương trình bậc nhất một ẩn, Căn bậc hai & căn bậc ba, Hệ thức lượng tam giác vuông, Đường tròn), mỗi chương đúng **2 Dễ + 6 Trung bình + 12 Khó** (60 câu Khó), cân bằng `correct_opt` (25A/25B/25C/25D).

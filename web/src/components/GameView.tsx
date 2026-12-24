@@ -852,19 +852,57 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
     }
   }
 
+  function getRecentPatternKeys(chapterId: string): string[] {
+    try {
+      const raw = window.localStorage.getItem(`sml_recent_p_${chapterId}`);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .map((k) => String(k || '').trim())
+        .filter(Boolean)
+        .slice(-40);
+    } catch {
+      return [];
+    }
+  }
+
+  function recordRecentPatternKeys(chapterId: string, keys: Array<string | null | undefined>) {
+    const cleanFetched = Array.from(new Set(keys.map((k) => String(k || '').trim()).filter(Boolean)));
+    if (cleanFetched.length === 0) return;
+    try {
+      const prev = getRecentPatternKeys(chapterId);
+      const prevSet = new Set(prev);
+      const allAlreadySeen = cleanFetched.every((k) => prevSet.has(k));
+      const next = allAlreadySeen
+        ? cleanFetched.slice(-40)
+        : [...prev.filter((k) => !cleanFetched.includes(k)), ...cleanFetched].slice(-40);
+      window.localStorage.setItem(`sml_recent_p_${chapterId}`, JSON.stringify(next));
+    } catch {
+      // Ignore localStorage quota / private mode errors
+    }
+  }
+
   async function startCampaignStage(chapterId: string, stageNum: 1 | 2 | 3 | 4, tier: 1 | 2 | 3 = selectedTier) {
     setLoadingRound(true);
     setErrorMsg('');
     try {
       const recentIds = getRecentQuestionIds(chapterId);
+      const recentPatterns = getRecentPatternKeys(chapterId);
       const excludeParam = recentIds.length > 0 ? `&excludeIds=${encodeURIComponent(recentIds.join(','))}` : '';
+      const excludePatternsParam =
+        recentPatterns.length > 0 ? `&excludePatterns=${encodeURIComponent(recentPatterns.join(','))}` : '';
       const res = await apiRequest<CampaignStagePayload>(
-        `/api/game/campaign/stage?chapterId=${encodeURIComponent(chapterId)}&stageNum=${stageNum}&tier=${tier}${excludeParam}`
+        `/api/game/campaign/stage?chapterId=${encodeURIComponent(chapterId)}&stageNum=${stageNum}&tier=${tier}${excludeParam}${excludePatternsParam}`
       );
       if (Array.isArray(res.items) && res.items.length > 0) {
         recordRecentQuestionIds(
           chapterId,
           res.items.map((item) => item.id)
+        );
+        recordRecentPatternKeys(
+          chapterId,
+          res.items.map((item) => item.pattern_key)
         );
       }
       setActiveCampaignPayload(res);
