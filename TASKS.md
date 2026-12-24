@@ -1,6 +1,12 @@
 # Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-Cập nhật lần cuối: 2026-12-24
+Cập nhật lần cuối: 2026-12-25
+
+- [x] **v53.0 (Plan Nhỏ 2: Chiến dịch 4 Chặng Liên Hoàn — Bản đồ 3D `GameSagaMap3D` + Chuyển ải liền mạch + 3 Kỹ năng Chiến thuật Combo kết nối 3D)**:
+  - Tạo `web/src/components/GameSagaMap3D.tsx`: bản đồ chiến dịch 3D Canvas 60fps tương tác (4 đảo pha lê nổi + 3 cầu năng lượng + parallax + hit-test hover/click + nút pill truy cập nhanh, dọn RAF/observer sạch).
+  - Tích hợp `GameSagaMap3D` vào `web/src/components/GameView.tsx` & bổ sung thanh tiến trình 4 chặng + nút chuyển ải liền mạch `🚀 Tiếp tục sang Ải {stageNum + 1} ngay →` (`onNextStage`) trong `web/src/components/GameCampaignPlayer.tsx`.
+  - Xây dựng hệ thống **3 Kỹ năng Chiến thuật Combo** (`🛡️ Khiên`, `❄️ Đóng băng 15s`, `⚡ x2`) tự nạp mỗi Combo x3 trên cả 4 Ải và nối trực tiếp `shieldActive`/`freezeActive`/`doubleActive` sang `<GameStage3DCanvas />`.
+  - Kiểm thử `npm run check` (**10/10** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
 
 - [x] **v52.0 (Plan Nhỏ 1: Giao diện Câu hỏi 4 tầng Đề → Hình → Đáp án 2×2 + Đồ họa 4 Sân khấu 3D có chiều sâu)**:
   - Thiết kế lại `web/src/components/GameCampaignPlayer.tsx`: bố cục desktop **60%/40%** (`lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]`), Thẻ Câu hỏi 4 Tầng (Trạng thái → Đề bài → Hình SVG căn giữa trên đáp án kèm Zoom Lightbox → Lưới đáp án 2×2 + phím tắt `1`–`4`/`a`–`d`/`t`/`f` + phản hồi màu tức thì + Giải thích KaTeX).

@@ -52,6 +52,7 @@ import { RichMathText } from './MathText';
 import { GameGuideModal } from './GameGuideModal';
 import { GameBattleStage, GameVictoryCelebration, type BattleFxState } from './GameBattleStage';
 import { GameCampaignPlayer, type CampaignStagePayload } from './GameCampaignPlayer';
+import { GameSagaMap3D } from './GameSagaMap3D';
 
 interface GameHubResponse {
   ok: boolean;
@@ -1179,6 +1180,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             void loadHub(true, lbGradeFilter);
           }}
           onAdvanceStage={(chapId, nextNum, tier) => void startCampaignStage(chapId, nextNum, tier || selectedTier)}
+          onNextStage={(nextStageNum) =>
+            void startCampaignStage(
+              activeCampaignPayload.chapterId,
+              nextStageNum,
+              activeCampaignPayload.tier || selectedTier
+            )
+          }
           onCompletedRefresh={() => void loadHub(true, lbGradeFilter)}
         />
       </div>
@@ -2307,6 +2315,23 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                       </div>
                     </div>
                   </div>
+
+                  {/* INTERACTIVE 3D CAMPAIGN SAGA WORLD MAP */}
+                  <GameSagaMap3D
+                    chapterTitle={activeCampaignChapter.chapter_title}
+                    tier={effectiveTier}
+                    stages={campaignStages.map((st) => ({
+                      stageNum: st.num,
+                      title: st.name,
+                      done: st.done,
+                      unlocked: st.unlocked,
+                    }))}
+                    onSelectStage={(stageNum) => {
+                      if (!loadingRound) {
+                        void startCampaignStage(activeCampaignChapter.chapter_id, stageNum, effectiveTier);
+                      }
+                    }}
+                  />
 
                   {/* CONNECTED GLOWING 4-STAGE QUEST TRAIL */}
                   <div className="relative space-y-4 pl-2 sm:pl-3">

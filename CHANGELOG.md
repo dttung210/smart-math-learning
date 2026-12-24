@@ -1,5 +1,18 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v53.0 — Plan Nhỏ 2: Chiến Dịch 4 Chặng Liên Hoàn — Bản Đồ 3D `GameSagaMap3D` + Chuyển Ải Liền Mạch + 3 Kỹ Năng Chiến Thuật Combo Kết Nối 3D — 2026-12-25
+- **Bản đồ Chiến dịch 3D tương tác 60fps (`web/src/components/GameSagaMap3D.tsx`)**:
+  - Xây dựng Canvas HTML5 60fps responsive (`ResizeObserver`, `dpr <= 2`, dọn RAF/observer sạch khi unmount) hiển thị 4 hòn đảo pha lê nổi 3D (Ải 1 Cầu Pha Lê → Ải 2 Cổng Outrun → Ải 3 Tháp Ánh Sáng → Ải 4 Thành Trì Boss + vương miện nổi) nối bằng 3 cầu năng lượng 3D phát sáng theo tiến độ mở khóa.
+  - Hỗ trợ parallax theo chuột, kiểm tra va chạm chuột/chạm (`hitTestStage`), phóng sáng đảo khi hover (`cursor: pointer`), bấm trực tiếp để vào ải cùng thanh nút pill truy cập nhanh (`Ải 1`, `Ải 2`, `Ải 3`, `Ải 4 Boss`) đồng bộ trạng thái hover/keyboard.
+- **Tích hợp Bản đồ 3D & Chuyển ải liền mạch (`web/src/components/GameView.tsx`, `web/src/components/GameCampaignPlayer.tsx`)**:
+  - Gắn `<GameSagaMap3D />` ngay phía trên 4 thẻ Ải trong trang chi tiết chương (giữ nguyên toàn bộ 4 thẻ Ải & nút `Vào Ải` tương thích E2E).
+  - Bổ sung thanh tiến trình **Chiến dịch 4 chặng liên hoàn** ngay trên màn hình Chiến thắng/Kết quả và nút CTA nổi bật **`🚀 Tiếp tục sang Ải {stageNum + 1} ngay →`** (`onNextStage`) giúp chuyển thẳng sang Ải tiếp theo không cần quay về sảnh.
+- **Hệ thống 3 Kỹ năng Chiến thuật Combo kết nối hiệu ứng 3D (`web/src/components/GameCampaignPlayer.tsx`)**:
+  - Khởi đầu mỗi Ải có sẵn 1 lượt `🛡️ Khiên Bảo Vệ`; mỗi chuỗi **Combo x3** (ở cả Ghép cặp Ải 1 và trả lời câu hỏi) tự động nạp luân phiên `+1 ❄️ Đóng băng 15s` → `+1 ⚡ x2 Điểm/Sát thương` → `+1 🛡️ Khiên Bảo Vệ` kèm thông báo toast 2.5s.
+  - Kích hoạt đồng bộ trên cả 4 Ải: `🛡️ Khiên` đỡ phạt `-10 điểm`/giữ Combo (Ải 1–2) hoặc đỡ `-1 ❤️` (Ải 3–4); `❄️ Đóng băng 15s` tạm dừng đồng hồ đếm ngược 15 giây; `⚡ x2` nhân đôi điểm nối bảng (Ải 1), thưởng `+5s` (Ải 1–3) và nhân đôi sát thương Boss (Ải 4).
+  - Nối trực tiếp `shieldActive`, `freezeActive`, `doubleActive` vào `<GameStage3DCanvas />` để bật sáng hiệu ứng 3D thực tế (`drawSkillOverlays3D`) cùng thanh Kỹ năng Chiến thuật gọn đẹp trên cả 4 Ải.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**10/10** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v52.0 — Plan Nhỏ 1: Giao Diện Câu Hỏi 4 Tầng (Đề → Hình → Đáp Án 2×2) + Đồ Họa 4 Sân Khấu 3D Có Chiều Sâu — 2026-12-24
 - **Thiết kế lại Thẻ Câu Hỏi 4 Tầng & Bố cục 60%/40% (`web/src/components/GameCampaignPlayer.tsx`)**:
   - Chuyển lưới gameplay desktop sang tỷ lệ vàng **60%/40%** (`lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start`) với sân khấu 3D ghim nổi (`order-first lg:order-last lg:sticky lg:top-24`).

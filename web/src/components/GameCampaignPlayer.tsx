@@ -90,6 +90,7 @@ interface GameCampaignPlayerProps {
   onDiamondsChange: (next: number) => void;
   onExit: () => void;
   onAdvanceStage: (chapterId: string, nextStageNum: 1 | 2 | 3 | 4, tier?: 1 | 2 | 3) => void;
+  onNextStage?: (nextStageNum: 1 | 2 | 3 | 4) => void;
   onCompletedRefresh: () => void;
 }
 
@@ -141,6 +142,7 @@ export function GameCampaignPlayer({
   onDiamondsChange,
   onExit,
   onAdvanceStage,
+  onNextStage,
   onCompletedRefresh,
 }: GameCampaignPlayerProps) {
   const stageNum = payload.stageNum;
@@ -157,7 +159,7 @@ export function GameCampaignPlayer({
   const [matchMistakes, setMatchMistakes] = useState(0);
   const [matchDeltaBadge, setMatchDeltaBadge] = useState<{
     id: number;
-    type: 'gain' | 'penalty';
+    type: 'gain' | 'penalty' | 'shield';
     text: string;
   } | null>(null);
   const matchBadgeTimerRef = useRef<number | null>(null);
@@ -187,8 +189,14 @@ export function GameCampaignPlayer({
   const [secondsLeft, setSecondsLeft] = useState(payload.timeLimitSec || 180);
   const [hearts, setHearts] = useState(3);
   const [bossHp, setBossHp] = useState(100);
-  const [shieldCharges, setShieldCharges] = useState(0);
+  const [shieldCharges, setShieldCharges] = useState(1);
+  const [freezeCharges, setFreezeCharges] = useState(0);
+  const [doubleCharges, setDoubleCharges] = useState(0);
+  const [freezeSecondsLeft, setFreezeSecondsLeft] = useState(0);
   const [doubleDmgActive, setDoubleDmgActive] = useState(false);
+  const [skillToast, setSkillToast] = useState<string | null>(null);
+  const skillCycleIdxRef = useRef(0);
+  const skillToastTimerRef = useRef<number | null>(null);
   const [stage3dEvent, setStage3dEvent] = useState<Stage3DAction>('idle');
   const [stage3dEventSeq, setStage3dEventSeq] = useState(0);
   const [stage3dDeltaText, setStage3dDeltaText] = useState<string | undefined>(undefined);
@@ -227,8 +235,17 @@ export function GameCampaignPlayer({
     setSecondsLeft(payload.timeLimitSec || 180);
     setHearts(3);
     setBossHp(100);
-    setShieldCharges(0);
+    setShieldCharges(1);
+    setFreezeCharges(0);
+    setDoubleCharges(0);
+    setFreezeSecondsLeft(0);
     setDoubleDmgActive(false);
+    skillCycleIdxRef.current = 0;
+    setSkillToast(null);
+    if (skillToastTimerRef.current !== null) {
+      window.clearTimeout(skillToastTimerRef.current);
+      skillToastTimerRef.current = null;
+    }
     setStage3dEvent('idle');
     setStage3dEventSeq(0);
     setStage3dDeltaText(undefined);
@@ -264,12 +281,23 @@ export function GameCampaignPlayer({
       if (matchBadgeTimerRef.current !== null) {
         window.clearTimeout(matchBadgeTimerRef.current);
       }
+      if (skillToastTimerRef.current !== null) {
+        window.clearTimeout(skillToastTimerRef.current);
+      }
     };
   }, []);
 
-  // Countdown 3 phút (180s) cho TẤT CẢ 4 Ải
+  const isTimerFrozen = freezeSecondsLeft > 0;
+
+  // Countdown 3 phút (180s) cho TẤT CẢ 4 Ải (tạm dừng khi Đóng băng 15s đang bật)
   useEffect(() => {
     if (result) return;
+    if (isTimerFrozen) {
+      const ft = window.setInterval(() => {
+        setFreezeSecondsLeft((f) => Math.max(0, f - 1));
+      }, 1000);
+      return () => window.clearInterval(ft);
+    }
     const t = window.setInterval(() => {
       setSecondsLeft((s) => {
         if (s <= 1) {
@@ -281,7 +309,7 @@ export function GameCampaignPlayer({
       });
     }, 1000);
     return () => window.clearInterval(t);
-  }, [stageNum, result, phase, correctCount, items.length, maxCombo, bossHp, hearts]);
+  }, [stageNum, result, phase, isTimerFrozen, correctCount, items.length, maxCombo, bossHp, hearts]);
 
   async function finishStage(
     finalCorrect: number,
@@ -330,7 +358,50 @@ export function GameCampaignPlayer({
     setStage3dEventSeq((seq) => seq + 1);
   }
 
-  function showMatchDelta(type: 'gain' | 'penalty', text: string) {
+  function showSkillToast(msg: string) {
+    if (skillToastTimerRef.current !== null) {
+      window.clearTimeout(skillToastTimerRef.current);
+    }
+    setSkillToast(msg);
+    skillToastTimerRef.current = window.setTimeout(() => {
+      setSkillToast(null);
+      skillToastTimerRef.current = null;
+    }, 2500);
+  }
+
+  function awardComboSkillIfDue(nextCombo: number) {
+    if (nextCombo <= 0 || nextCombo % 3 !== 0) return;
+    const slot = skillCycleIdxRef.current % 3;
+    skillCycleIdxRef.current += 1;
+    if (slot === 0) {
+      setFreezeCharges((c) => c + 1);
+      showSkillToast(`Combo x${nextCombo}! Nạp +1 ❄️ Đóng băng 15s`);
+    } else if (slot === 1) {
+      setDoubleCharges((c) => c + 1);
+      showSkillToast(`Combo x${nextCombo}! Nạp +1 ⚡ x2 Điểm/Sát thương`);
+    } else {
+      setShieldCharges((c) => c + 1);
+      showSkillToast(`Combo x${nextCombo}! Nạp +1 🛡️ Khiên Bảo Vệ`);
+    }
+  }
+
+  function activateFreezeSkill() {
+    if (result || freezeCharges <= 0 || freezeSecondsLeft > 0) return;
+    setFreezeCharges((c) => Math.max(0, c - 1));
+    setFreezeSecondsLeft(15);
+    showSkillToast('❄️ Đóng băng 15s đang kích hoạt — Đồng hồ tạm dừng!');
+    triggerStage3DEvent('correct', '❄️ Đóng băng 15s');
+  }
+
+  function activateDoubleSkill() {
+    if (result || doubleCharges <= 0 || doubleDmgActive) return;
+    setDoubleCharges((c) => Math.max(0, c - 1));
+    setDoubleDmgActive(true);
+    showSkillToast('⚡ Kích hoạt x2 Điểm/Sát thương cho lượt đúng tiếp theo!');
+    triggerStage3DEvent('correct', '⚡ x2 BẬT!');
+  }
+
+  function showMatchDelta(type: 'gain' | 'penalty' | 'shield', text: string) {
     if (matchBadgeTimerRef.current !== null) {
       window.clearTimeout(matchBadgeTimerRef.current);
     }
@@ -344,21 +415,31 @@ export function GameCampaignPlayer({
   function handleMatchPickRight(rightId: string) {
     if (!selectedLeft || matchedPairIds.includes(rightId)) return;
     if (selectedLeft === rightId) {
-      const gained = 20 + Math.min(liveCombo, 5) * 5;
+      const baseGained = 20 + Math.min(liveCombo, 5) * 5;
+      const usedDouble = doubleDmgActive;
+      const gained = usedDouble ? baseGained * 2 : baseGained;
+      if (usedDouble) setDoubleDmgActive(false);
       const nextCombo = liveCombo + 1;
       const nextMatched = [...matchedPairIds, rightId];
       setLiveCombo(nextCombo);
       setMaxCombo((prev) => Math.max(prev, nextCombo));
       setMatchScore((prev) => prev + gained);
-      showMatchDelta('gain', `+${gained} điểm`);
+      showMatchDelta('gain', usedDouble ? `⚡ +${gained} điểm (x2)` : `+${gained} điểm`);
       setMatchedPairIds(nextMatched);
       setSelectedLeft(null);
-      triggerStage3DEvent('correct', `+${gained} điểm`);
+      triggerStage3DEvent('correct', usedDouble ? `⚡ +${gained} (x2)` : `+${gained} điểm`);
+      awardComboSkillIfDue(nextCombo);
       if (nextMatched.length >= pairs.length) {
         window.setTimeout(() => setPhase('quiz'), 750);
       } else if (wavePairs.every((wp) => nextMatched.includes(wp.id))) {
         window.setTimeout(() => setMatchWave((w) => w + 1), 650);
       }
+    } else if (shieldCharges > 0) {
+      setShieldCharges((c) => Math.max(0, c - 1));
+      setSelectedLeft(null);
+      showMatchDelta('shield', '🛡️ Đỡ lỗi!');
+      triggerStage3DEvent('wrong', '🛡️ Đỡ lỗi!');
+      showSkillToast(`🛡️ Khiên Bảo Vệ đỡ lỗi nối cặp — Giữ nguyên Combo x${liveCombo}!`);
     } else {
       setMatchScore((prev) => Math.max(0, prev - 10));
       setMatchMistakes((prev) => prev + 1);
@@ -412,8 +493,13 @@ export function GameCampaignPlayer({
 
     setCorrectAnswerKey(resolvedCorrectKey);
 
+    const shieldBlocksQuizMistake = !isCorrect && shieldCharges > 0;
     const nextCorrect = isCorrect ? correctCount + 1 : correctCount;
-    const nextCombo = isCorrect ? liveCombo + 1 : 0;
+    const nextCombo = isCorrect
+      ? liveCombo + 1
+      : shieldBlocksQuizMistake && (stageNum === 1 || stageNum === 2)
+        ? liveCombo
+        : 0;
     const nextMaxCombo = Math.max(maxCombo, nextCombo);
     setCorrectCount(nextCorrect);
     setLiveCombo(nextCombo);
@@ -424,28 +510,59 @@ export function GameCampaignPlayer({
     let nextBossHp = bossHp;
 
     if (isCorrect) {
-      if (stageNum === 2 && nextCombo % 3 === 0) {
-        setSecondsLeft((s) => s + 5);
-        triggerStage3DEvent('correct', '+5s ⚡');
+      const usedDouble = doubleDmgActive;
+      if (usedDouble) setDoubleDmgActive(false);
+
+      if (stageNum === 2) {
+        const comboBonusSec = nextCombo % 3 === 0 ? 5 : 0;
+        const doubleBonusSec = usedDouble ? 5 : 0;
+        const totalBonusSec = comboBonusSec + doubleBonusSec;
+        if (totalBonusSec > 0) {
+          setSecondsLeft((s) => s + totalBonusSec);
+          triggerStage3DEvent('correct', usedDouble ? `+${totalBonusSec}s ⚡ x2` : `+${totalBonusSec}s ⚡`);
+        } else {
+          triggerStage3DEvent('correct', nextCombo >= 3 ? `Combo x${nextCombo}` : 'Chính xác!');
+        }
+        if (usedDouble) {
+          showSkillToast('⚡ x2 Tia Chớp kích hoạt! +5 giây thưởng!');
+        }
       } else if (stageNum === 4) {
         const baseDmg = nextCombo >= 3 ? 25 : 15;
-        const dmg = doubleDmgActive ? baseDmg * 2 : baseDmg;
-        if (doubleDmgActive) setDoubleDmgActive(false);
+        const dmg = usedDouble ? baseDmg * 2 : baseDmg;
         nextBossHp = Math.max(0, bossHp - dmg);
         setBossHp(nextBossHp);
         if (nextBossHp === 0) shouldFinishNow = true;
         triggerStage3DEvent(
           nextBossHp === 0 ? 'victory' : 'correct',
-          dmg >= 25 ? `CRIT -${dmg} HP` : `-${dmg} HP`
+          usedDouble ? `⚡ x2 -${dmg} HP` : dmg >= 25 ? `CRIT -${dmg} HP` : `-${dmg} HP`
         );
+      } else if (stageNum === 3) {
+        if (usedDouble) {
+          showSkillToast(`⚡ x2 Tháp Thử Thách! Siêu Combo x${nextCombo} (+5s)!`);
+          setSecondsLeft((s) => s + 5);
+          triggerStage3DEvent('correct', `⚡ x2 Combo x${nextCombo}!`);
+        } else {
+          triggerStage3DEvent('correct', nextCombo >= 3 ? `Combo x${nextCombo}` : 'Chính xác!');
+        }
       } else {
-        triggerStage3DEvent('correct', nextCombo >= 3 ? `Combo x${nextCombo}` : 'Chính xác!');
+        if (usedDouble) {
+          setSecondsLeft((s) => s + 5);
+          showSkillToast('⚡ x2 Khai Phá! +5 giây thưởng!');
+          triggerStage3DEvent('correct', '⚡ x2 +5s!');
+        } else {
+          triggerStage3DEvent('correct', nextCombo >= 3 ? `Combo x${nextCombo}` : 'Chính xác!');
+        }
       }
-      setFeedback({ ok: true, msg: 'Chính xác! Tiếp tục phát huy!', explanation });
+      awardComboSkillIfDue(nextCombo);
+      setFeedback({
+        ok: true,
+        msg: usedDouble ? '⚡ Chính xác (x2 Tăng Cường)! Tiếp tục phát huy!' : 'Chính xác! Tiếp tục phát huy!',
+        explanation,
+      });
     } else {
       if (stageNum === 3 || stageNum === 4) {
         if (shieldCharges > 0) {
-          setShieldCharges((c) => c - 1);
+          setShieldCharges((c) => Math.max(0, c - 1));
           triggerStage3DEvent('wrong', '🛡️ Đỡ đòn');
           setFeedback({
             ok: false,
@@ -463,6 +580,15 @@ export function GameCampaignPlayer({
             explanation,
           });
         }
+      } else if (shieldCharges > 0) {
+        setShieldCharges((c) => Math.max(0, c - 1));
+        triggerStage3DEvent('wrong', '🛡️ Đỡ lỗi!');
+        showSkillToast(`🛡️ Khiên Bảo Vệ đã đỡ lỗi — Giữ nguyên Combo x${liveCombo}!`);
+        setFeedback({
+          ok: false,
+          msg: `🛡️ Khiên Bảo Vệ đã đỡ lỗi & giữ nguyên Combo x${liveCombo}! (Đáp án đúng: ${correctLabel})`,
+          explanation,
+        });
       } else {
         triggerStage3DEvent('wrong', 'Chưa đúng!');
         setFeedback({
@@ -639,12 +765,19 @@ export function GameCampaignPlayer({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {freezeSecondsLeft > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-xl border border-cyan-300 bg-cyan-500/20 px-2.5 py-1.5 text-xs font-black text-cyan-800 shadow-sm dark:border-cyan-400/70 dark:bg-cyan-950/80 dark:text-cyan-200">
+              <Snowflake className="h-3.5 w-3.5 animate-spin" /> ❄️ Đóng băng {freezeSecondsLeft}s
+            </span>
+          )}
           <span
             className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold tabular-nums ${
-              secondsLeft <= 30
-                ? 'animate-pulse bg-rose-600 text-white'
-                : 'bg-amber-400 text-slate-950'
+              freezeSecondsLeft > 0
+                ? 'border-2 border-cyan-400 bg-sky-100 text-sky-900 shadow-[0_0_12px_rgba(34,211,238,0.45)] dark:bg-sky-950 dark:text-cyan-200'
+                : secondsLeft <= 30
+                  ? 'animate-pulse bg-rose-600 text-white'
+                  : 'bg-amber-400 text-slate-950'
             }`}
           >
             <Clock className="h-3.5 w-3.5" /> {String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:{String(secondsLeft % 60).padStart(2, '0')}
@@ -654,6 +787,103 @@ export function GameCampaignPlayer({
           </span>
         </div>
       </div>
+
+      {/* Tactical 3-Skill Combo Bar (Active across all 4 stages) */}
+      {!result && (
+        <div className="app-surface flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border-2 border-slate-300/90 px-3.5 py-2.5 shadow-sm dark:border-slate-700">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-amber-300 dark:bg-slate-800">
+              <Sparkles className="h-3.5 w-3.5" /> Kỹ năng Chiến thuật
+            </span>
+            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+              Combo x3 tự nạp thêm lượt!
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Skill 1: Shield */}
+            <button
+              type="button"
+              disabled={shieldCharges <= 0}
+              onClick={() =>
+                showSkillToast(
+                  `🛡️ Khiên Bảo Vệ đang sẵn sàng (x${shieldCharges}) — Tự động đỡ lỗi tiếp theo!`
+                )
+              }
+              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition-all ${
+                shieldCharges > 0
+                  ? 'border-indigo-400 bg-indigo-600 text-white shadow-[0_0_14px_rgba(99,102,241,0.5)] ring-2 ring-indigo-300/60 hover:bg-indigo-500'
+                  : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-500'
+              }`}
+            >
+              <Shield className="h-3.5 w-3.5" />
+              <span>🛡️ Khiên</span>
+              <span className="rounded-md bg-black/20 px-1.5 py-0.5 text-[10px] font-black">
+                x{shieldCharges}
+              </span>
+            </button>
+
+            {/* Skill 2: Freeze 15s */}
+            <button
+              type="button"
+              disabled={freezeCharges <= 0 || freezeSecondsLeft > 0}
+              onClick={activateFreezeSkill}
+              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition-all ${
+                freezeSecondsLeft > 0
+                  ? 'border-cyan-300 bg-cyan-500 text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.65)] ring-2 ring-cyan-200'
+                  : freezeCharges > 0
+                    ? 'border-sky-400 bg-sky-600 text-white shadow-[0_0_12px_rgba(14,165,233,0.45)] hover:bg-sky-500'
+                    : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-500'
+              }`}
+            >
+              <Snowflake className="h-3.5 w-3.5" />
+              <span>
+                {freezeSecondsLeft > 0 ? `❄️ Đang đóng băng (${freezeSecondsLeft}s)` : '❄️ Đóng băng 15s'}
+              </span>
+              <span className="rounded-md bg-black/20 px-1.5 py-0.5 text-[10px] font-black">
+                x{freezeCharges}
+              </span>
+            </button>
+
+            {/* Skill 3: x2 Boost */}
+            <button
+              type="button"
+              disabled={doubleCharges <= 0 || doubleDmgActive}
+              onClick={activateDoubleSkill}
+              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition-all ${
+                doubleDmgActive
+                  ? 'animate-pulse border-amber-300 bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-[0_0_16px_rgba(245,158,11,0.65)] ring-2 ring-amber-300'
+                  : doubleCharges > 0
+                    ? 'border-amber-400 bg-amber-500 text-slate-950 shadow-[0_0_12px_rgba(245,158,11,0.45)] hover:bg-amber-400'
+                    : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-500'
+              }`}
+            >
+              <Zap className="h-3.5 w-3.5" />
+              <span>{doubleDmgActive ? '⚡ x2 ĐANG BẬT' : '⚡ x2'}</span>
+              <span className="rounded-md bg-black/20 px-1.5 py-0.5 text-[10px] font-black">
+                x{doubleCharges}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Skill Recharge / Activation Toast */}
+      <AnimatePresence>
+        {skillToast && !result && (
+          <motion.div
+            key={skillToast}
+            initial={{ opacity: 0, y: -8, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.97 }}
+            transition={{ duration: 0.2 }}
+            className="flex items-center justify-center gap-2 rounded-2xl border-2 border-cyan-400/80 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-4 py-2 text-center text-xs font-black text-cyan-100 shadow-lg sm:text-sm"
+          >
+            <Sparkles className="h-4 w-4 shrink-0 text-amber-300" />
+            <span>{skillToast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {errorMsg && (
         <div className="rounded-2xl border-2 border-rose-400 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
@@ -759,8 +989,80 @@ export function GameCampaignPlayer({
             )}
           </div>
 
+          {/* 4-STAGE CONNECTED SAGA PROGRESS BAR */}
+          <div className="mx-auto mt-5 max-w-2xl rounded-2xl border border-slate-200/80 bg-slate-900/5 px-3 py-4 dark:border-slate-700/80 dark:bg-slate-950/50 sm:px-5">
+            <div className="mb-3 flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              <span>Hành trình 4 Ải Liên Hoàn</span>
+              <span className="text-teal-700 dark:text-teal-300">
+                {result.passed ? `${stageNum}/4 Ải đã chinh phục` : `Đang ở Ải ${stageNum}/4`}
+              </span>
+            </div>
+            <div className="relative grid grid-cols-4 gap-1.5 sm:gap-2">
+              {[
+                { num: 1 as const, short: 'Ải 1', label: 'Cầu Pha Lê' },
+                { num: 2 as const, short: 'Ải 2', label: 'Đường Đua' },
+                { num: 3 as const, short: 'Ải 3', label: 'Tháp Ánh Sáng' },
+                { num: 4 as const, short: 'Ải 4', label: 'Đấu Boss' },
+              ].map((step, stepIdx) => {
+                const isConquered = result.passed ? step.num <= stageNum : step.num < stageNum;
+                const isNewlyUnlocked = result.passed && stageNum < 4 && step.num === stageNum + 1;
+                const isCurrentRetry = !result.passed && step.num === stageNum;
+                const connectorLit = result.passed ? step.num <= stageNum : step.num < stageNum;
+
+                return (
+                  <div key={step.num} className="relative flex flex-col items-center text-center">
+                    {stepIdx > 0 && (
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute right-1/2 top-4 h-1 w-full -translate-y-1/2 rounded-full transition-colors ${
+                          connectorLit
+                            ? 'bg-gradient-to-r from-emerald-400 to-teal-400 shadow-[0_0_10px_rgba(45,212,191,0.6)]'
+                            : isNewlyUnlocked
+                              ? 'bg-gradient-to-r from-teal-400 to-amber-400'
+                              : 'bg-slate-300 dark:bg-slate-700'
+                        }`}
+                      />
+                    )}
+                    <div
+                      className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-black transition-all sm:h-9 sm:w-9 ${
+                        isConquered
+                          ? 'border-emerald-300 bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/35'
+                          : isNewlyUnlocked
+                            ? 'animate-pulse border-amber-300 bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-lg shadow-amber-500/45 ring-4 ring-amber-400/30'
+                            : isCurrentRetry
+                              ? 'border-rose-400 bg-rose-500/20 text-rose-700 dark:text-rose-200'
+                              : 'border-slate-300 bg-slate-200/80 text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                      }`}
+                    >
+                      {isConquered ? '✓' : step.num === 4 ? '👑' : step.num}
+                    </div>
+                    <div className="mt-1.5 text-[11px] font-black leading-tight text-slate-900 dark:text-slate-100">
+                      {step.short}
+                    </div>
+                    <div className="text-[10px] font-semibold leading-tight text-slate-600 dark:text-slate-400">
+                      {step.label}
+                    </div>
+                    {isNewlyUnlocked && (
+                      <span className="mt-1 rounded-full bg-amber-400/25 px-1.5 py-0.5 text-[9px] font-black text-amber-800 ring-1 ring-amber-400/60 dark:text-amber-200">
+                        Mở mới!
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            {result.passed && result.unlockedNextStage && (
+            {result.passed && stageNum < 4 && onNextStage ? (
+              <button
+                type="button"
+                onClick={() => onNextStage((stageNum + 1) as 1 | 2 | 3 | 4)}
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-teal-500 via-emerald-500 to-cyan-500 px-6 py-3 text-sm font-black text-slate-950 shadow-[0_12px_28px_-8px_rgba(20,184,166,0.65)] ring-2 ring-teal-300/60 transition hover:scale-[1.02] hover:brightness-110 active:scale-[0.99]"
+              >
+                🚀 Tiếp tục sang Ải {stageNum + 1} ngay →
+              </button>
+            ) : result.passed && result.unlockedNextStage ? (
               <button
                 type="button"
                 onClick={() => onAdvanceStage(payload.chapterId, result.unlockedNextStage as 1 | 2 | 3 | 4, payload.tier || 1)}
@@ -768,7 +1070,7 @@ export function GameCampaignPlayer({
               >
                 Tiến thẳng sang Ải {result.unlockedNextStage} <ArrowRight className="h-4 w-4" />
               </button>
-            )}
+            ) : null}
             {!result.passed && (
               <button
                 type="button"
@@ -827,7 +1129,9 @@ export function GameCampaignPlayer({
                           className={`pointer-events-none absolute -top-3 right-0 z-20 rounded-xl px-2.5 py-1 text-xs font-black text-white shadow-lg ${
                             matchDeltaBadge.type === 'penalty'
                               ? 'bg-rose-600 ring-2 ring-rose-300'
-                              : 'bg-emerald-600 ring-2 ring-emerald-300'
+                              : matchDeltaBadge.type === 'shield'
+                                ? 'bg-indigo-600 ring-2 ring-cyan-300'
+                                : 'bg-emerald-600 ring-2 ring-emerald-300'
                           }`}
                         >
                           {matchDeltaBadge.text}
@@ -1248,6 +1552,9 @@ export function GameCampaignPlayer({
               eventSeq={stage3dEventSeq}
               lastDeltaText={stage3dDeltaText}
               tier={payload.tier || 1}
+              shieldActive={shieldCharges > 0}
+              freezeActive={freezeSecondsLeft > 0}
+              doubleActive={doubleDmgActive}
             />
           </div>
         </div>
