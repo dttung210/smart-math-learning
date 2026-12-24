@@ -1,10 +1,10 @@
-# Trạng thái kiểm thử hệ thống — SMART MATH LEARNING (v48.0)
+# Trạng thái kiểm thử hệ thống — SMART MATH LEARNING (v49.0)
 
 Cập nhật lần cuối: 2026-12-24
 
 - **PASS — Unit tests Worker (`npm run test`)**: 10/10 test đạt (health check, fail-closed auth/mutation, D1 unavailable guard, parameterized SQL catalog pagination, safe error handling, strict 3-tier difficulty mix `80/20 – 75/25 – 80/20`, `excludeIds` anti-repeat unseen prioritization, single-stage pattern/context deduplication, cross-run `excludePatterns` freshness, và bảo toàn `image_url`/`pattern_key` trên MCQ & Đúng/Sai cả 4 Ải).
 - **PASS — Biên dịch & Kiểm tra kiểu (`tsc --noEmit && vite build`)**: 0 lỗi TypeScript, build production sạch cho toàn bộ React/Vite/Tailwind v4 + Engine bốc đề đa bối cảnh 2 tầng + Khung SVG phóng to (Lightbox) + 4 Sân Khấu Game 3D HTML5 Canvas 60fps + Cloudflare Worker assets.
-- **PASS — D1 Migration `0045_qbank_audit_reclassify_v48.sql` (Rà soát & Chuẩn hóa 3.610 câu Toán 6–9)**: Áp dụng sạch **996 `UPDATE`** lên cả `--local` và `--remote` (`smart-math-learning-dev`) — đạt **3.610/3.610 `pattern_key` duy nhất** (0 trùng lặp), phân loại lại **170** câu (`104 hard→easy`, `66 hard→medium`), viết lại **66** câu trùng/gần trùng đề bài (0 lỗi SQL/KaTeX/vượt lớp). Phân bố xuất bản sau rà soát (tổng **3.660 câu**): Toán 6 (**794** — 282E/284M/228H), Toán 7 (**943** — 330E/315M/298H), Toán 8 (**947** — 320E/315M/312H), Toán 9 (**926** — 316E/327M/283H), Toán 10 (**50** — 37E/13M).
+- **PASS — D1 Migrations `0046`–`0047` (Plan Nhỏ 2: Cân bằng Dễ/TB/Khó Toán 6 +130 & Toán 7 +112 = +242 câu)**: Áp dụng sạch lên cả `--local` và `--remote` (`smart-math-learning-dev`), 0 lỗi SQL/KaTeX/vượt lớp, 100% `pattern_key` duy nhất. Toàn bộ **9/9 chương Toán 6** và **10/10 chương Toán 7** đạt chuẩn `≥ 35E / ≥ 35M / ≥ 30H`. Tổng kho xuất bản đạt **3.902 câu**: Toán 6 (**924** — 324E/329M/271H), Toán 7 (**1.055** — 366E/367M/322H), Toán 8 (**947** — 320E/315M/312H), Toán 9 (**926** — 316E/327M/283H), Toán 10 (**50** — 37E/13M).
 - **PASS — Playwright E2E Full-Stack (`node tests/e2e-cloudflare-fullstack.mjs`)**:
   - Phân quyền & bảo mật: `adminUnauthStatus: 401`, `csrfBlockedStatus: 403`, `lockedUserStatus: 403`, `studentIsolationAndDraftFilter: true`, `noTokenInWebStorage: true`, `sessionRevokedOnLogout: true`.
   - Giao diện & Trải nghiệm: `homeVisualAuditOk: true`, `navClipAudit 1280px` (0px che chữ), `mobileNoOverflow: true` (`390×844`).

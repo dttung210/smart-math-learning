@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v49.0 — Plan Nhỏ 2: Cân Bằng Dễ/TB/Khó Đa Bối Cảnh Toán 6 (+130) & Toán 7 (+112) = +242 Câu (Tổng Kho 3.902 Câu) — 2026-12-24
+- **Ngân hàng câu hỏi Toán 6 KNTT cân bằng 3 mức (`web/migrations/0046_qbank_g6_balance_v49.sql`)**:
+  - Bổ sung **+130 câu hỏi** (`status='published'`, `42 Dễ / 45 Trung bình / 43 Khó`, cân bằng `33A/33B/32C/32D`, 130 `pattern_key` duy nhất, đa dạng bối cảnh thực tiễn, kiểm duyệt không vượt chương/vượt lớp) cho đủ 9 chương Toán 6.
+  - Toàn bộ **9/9 chương Toán 6** đạt chuẩn `≥ 35 Dễ / ≥ 35 Trung bình / ≥ 30 Khó` (`≥ 100` câu/chương), nâng Toán 6 lên **924 câu xuất bản** (`324E/329M/271H`, `924/924` `pattern_key` duy nhất).
+- **Ngân hàng câu hỏi Toán 7 KNTT cân bằng 3 mức (`web/migrations/0047_qbank_g7_balance_v49.sql`)**:
+  - Bổ sung **+112 câu hỏi** (`status='published'`, `36 Dễ / 52 Trung bình / 24 Khó`, cân bằng `28A/28B/28C/28D`, 112 `pattern_key` duy nhất, đa dạng bối cảnh thực tiễn, kiểm duyệt không vượt chương/vượt lớp) cho đủ 10 chương Toán 7.
+  - Toàn bộ **10/10 chương Toán 7** đạt chuẩn `≥ 35 Dễ / ≥ 35 Trung bình / ≥ 30 Khó` (`≥ 102` câu/chương), nâng Toán 7 lên **1.055 câu xuất bản** (`366E/367M/322H`, `1.055/1.055` `pattern_key` duy nhất).
+- **Áp dụng D1 & Kiểm thử**: Áp dụng sạch `0046` & `0047` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`), nâng tổng kho toàn hệ thống lên **3.902 câu xuất bản**; `npm run check` PASS (**10/10** unit tests + `tsc --noEmit` + `vite build`).
+
 ## v48.0 — Plan Nhỏ 1: Engine Bốc Đề Đa Bối Cảnh 2 Tầng + Khung SVG Phóng To + Rà Soát Chuẩn Hóa 3.610 Câu — 2026-12-24
 - **Engine bốc đề đa bối cảnh 2 tầng & chuẩn hóa phân tầng 3 cấp (`web/worker/index.mjs`, `web/src/components/GameView.tsx`, `web/tests/worker.test.mjs`)**:
   - Bổ sung `normalizePatternFamily(patternKey)` (gom nhóm mẫu chị-em) và `inferContextTag(stem)` (16 nhóm bối cảnh thực tế/hình học: chuyển động, mua bán %, bể nước/năng suất, xác suất, biểu đồ, hình khối, Thalès, Pythagore, lượng giác, hình thang, hình thoi, đường tròn, tam giác, Viète/parabol, hệ PT, căn thức).

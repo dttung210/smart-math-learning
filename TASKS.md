@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-24
 
+- [x] **v49.0 (Plan Nhỏ 2: Cân bằng Dễ/TB/Khó đa bối cảnh Toán 6 +130 & Toán 7 +112 = +242 câu, tổng kho 3.902 câu)**:
+  - Kiểm duyệt, gộp & áp dụng `web/migrations/0046_qbank_g6_balance_v49.sql` (+130 câu Toán 6: `42E/45M/43H`, cân bằng `33A/33B/32C/32D`) lên cả D1 `--local` & `--remote`: **9/9 chương Toán 6** đạt `≥ 35E / ≥ 35M / ≥ 30H` (Toán 6 = **924 câu**, `924/924` `pattern_key` duy nhất).
+  - Kiểm duyệt, gộp & áp dụng `web/migrations/0047_qbank_g7_balance_v49.sql` (+112 câu Toán 7: `36E/52M/24H`, cân bằng `28A/28B/28C/28D`) lên cả D1 `--local` & `--remote`: **10/10 chương Toán 7** đạt `≥ 35E / ≥ 35M / ≥ 30H` (Toán 7 = **1.055 câu**, `1.055/1.055` `pattern_key` duy nhất).
+  - Tổng kho toàn hệ thống đạt **3.902 câu xuất bản**; kiểm thử `npm run check` (**10/10** unit test + `tsc --noEmit` + `vite build`) đạt **PASS 100%**.
+
 - [x] **v48.0 (Plan Nhỏ 1: Engine bốc đề đa bối cảnh 2 tầng + Khung SVG phóng to + Rà soát chuẩn hóa 3.610 câu Toán 6–9)**:
   - Nâng cấp `web/worker/index.mjs` & `web/src/components/GameView.tsx`: thêm `normalizePatternFamily`, `inferContextTag` (16 nhóm bối cảnh), `excludePatterns` (cap 60) + `sml_recent_p_${chapterId}` (cap 40), xếp hạng đa dạng 2 tầng (Tier A–E) giữ chuẩn phân tầng 3 cấp (`80E/20M`, `75M/25H`, `80H/20M`) và bảo toàn `image_url` + `pattern_key` cho cả MCQ & Đúng/Sai ở 4 Ải; bổ sung 3 unit test mới (`10/10` pass trong `web/tests/worker.test.mjs`).
   - Nâng cấp `web/src/components/GameCampaignPlayer.tsx`: thêm khung Diagram Box tương phản cao hiển thị khi có `image_url` kèm nút `🔍 Phóng to hình` và Zoom Lightbox Modal (bấm ảnh/nút, `Đóng`, backdrop, `Escape`, tự đóng khi chuyển câu).
