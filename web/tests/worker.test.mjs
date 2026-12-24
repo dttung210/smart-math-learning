@@ -327,3 +327,11 @@ test('campaign stage preserves image_url and pattern_key on both MCQ and TF item
   }
  }
 });
+
+test('admin analytics endpoints reject unauthenticated requests with 401', async () => {
+ const env = { DB: {}, GOOGLE_CLIENT_ID: 'test-client-id', OWNER_EMAIL: 'owner@example.test' };
+ const rWatchers = await worker.fetch(req('/api/admin/analytics/video-watchers?videoId=VID_1'), env);
+ assert.equal(rWatchers.status, 401);
+ const rLoginHistory = await worker.fetch(req('/api/admin/analytics/login-history'), env);
+ assert.equal(rLoginHistory.status, 401);
+});

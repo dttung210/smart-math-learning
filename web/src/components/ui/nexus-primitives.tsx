@@ -150,7 +150,7 @@ export function MagicGlassCard({
           background: `radial-gradient(380px circle at ${spot.x}px ${spot.y}px, var(--spotlight-color, rgba(15, 118, 110, 0.14)), transparent 65%)`,
         }}
       />
-      <div className="relative z-10 h-full">{children}</div>
+      <div className="relative z-10 h-full w-full">{children}</div>
     </div>
   );
 }

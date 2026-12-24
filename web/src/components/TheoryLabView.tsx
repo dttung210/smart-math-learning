@@ -668,8 +668,9 @@ export function TheoryLabView({
             <MagicGlassCard
               tone="violet"
               featured
-              className="space-y-5 border-2 border-violet-300/85 bg-white/95 p-5 shadow-lg dark:border-violet-500/45 dark:bg-slate-900/95 sm:p-7"
+              className="border-2 border-violet-300/85 bg-white/95 p-5 shadow-lg dark:border-violet-500/45 dark:bg-slate-900/95 sm:p-7"
             >
+              <div className="space-y-5">
               {/* TIER 1 (Header): Question index pill, lesson/topic badge, progress bar */}
               <div className="space-y-3 border-b border-slate-200/85 pb-4 dark:border-slate-700/80">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -780,6 +781,7 @@ export function TheoryLabView({
                 >
                   Câu tiếp theo <ArrowRight className="h-4 w-4" />
                 </button>
+              </div>
               </div>
             </MagicGlassCard>
           </div>
@@ -1093,82 +1095,84 @@ export function TheoryLabView({
                     tone={statusTone}
                     hoverLift
                     className={cn(
-                      'flex flex-col justify-between gap-4 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:flex-row sm:items-center',
+                      'p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg',
                       cardBorderClass
                     )}
                   >
-                    <div className="flex min-w-0 items-start gap-4">
-                      <div
-                        className={cn(
-                          'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-black shadow-sm',
-                          chapterLevel === 'mastered'
-                            ? 'bg-emerald-600 text-white'
-                            : chapterLevel === 'review'
-                              ? 'bg-amber-500 text-slate-950'
-                              : chapterLevel === 'weak'
-                                ? 'bg-rose-600 text-white'
-                                : 'bg-violet-600 text-white'
-                        )}
-                      >
-                        {String(idx + 1).padStart(2, '0')}
-                      </div>
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={cn(
-                              'rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shadow-xs',
-                              chapterLevel === 'mastered'
-                                ? 'bg-emerald-600 text-white'
-                                : chapterLevel === 'review'
-                                  ? 'bg-amber-500 text-slate-950'
-                                  : chapterLevel === 'weak'
-                                    ? 'bg-rose-600 text-white'
-                                    : 'border border-violet-300 bg-violet-100 text-violet-800 dark:border-violet-500/50 dark:bg-violet-950/70 dark:text-violet-200'
-                            )}
-                          >
-                            {chapterLevel === 'mastered'
-                              ? `✓ Vững kiến thức • ${pct}%`
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                        <div
+                          className={cn(
+                            'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-black shadow-sm',
+                            chapterLevel === 'mastered'
+                              ? 'bg-emerald-600 text-white'
                               : chapterLevel === 'review'
-                                ? `⚠ Cần ôn thêm • ${pct}%`
+                                ? 'bg-amber-500 text-slate-950'
                                 : chapterLevel === 'weak'
-                                  ? `✗ Hổng kiến thức • ${pct}%`
-                                  : 'Chưa kiểm tra'}
-                          </span>
-                          <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                            {ch.totalPool} câu lý thuyết • {ch.videoCount} video
-                          </span>
+                                  ? 'bg-rose-600 text-white'
+                                  : 'bg-violet-600 text-white'
+                          )}
+                        >
+                          {String(idx + 1).padStart(2, '0')}
                         </div>
-                        <h3 className="font-display text-base font-extrabold leading-snug text-slate-900 dark:text-slate-50">
-                          {ch.title}
-                        </h3>
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={cn(
+                                'rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shadow-xs',
+                                chapterLevel === 'mastered'
+                                  ? 'bg-emerald-600 text-white'
+                                  : chapterLevel === 'review'
+                                    ? 'bg-amber-500 text-slate-950'
+                                    : chapterLevel === 'weak'
+                                      ? 'bg-rose-600 text-white'
+                                      : 'border border-violet-300 bg-violet-100 text-violet-800 dark:border-violet-500/50 dark:bg-violet-950/70 dark:text-violet-200'
+                              )}
+                            >
+                              {chapterLevel === 'mastered'
+                                ? `✓ Vững kiến thức • ${pct}%`
+                                : chapterLevel === 'review'
+                                  ? `⚠ Cần ôn thêm • ${pct}%`
+                                  : chapterLevel === 'weak'
+                                    ? `✗ Hổng kiến thức • ${pct}%`
+                                    : 'Chưa kiểm tra'}
+                            </span>
+                            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                              {ch.totalPool} câu lý thuyết • {ch.videoCount} video
+                            </span>
+                          </div>
+                          <h3 className="font-display text-base font-extrabold leading-snug break-words text-slate-900 dark:text-slate-50">
+                            {ch.title}
+                          </h3>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200/80 pt-3 dark:border-slate-700/80 sm:border-t-0 sm:pt-0">
-                      {ch.lastResult && (
-                        <VisionProgressRing
-                          percent={pct}
-                          size={50}
-                          strokeWidth={5}
-                          tone={chapterLevel === 'mastered' ? 'emerald' : 'amber'}
-                          label={`${pct}%`}
-                        />
-                      )}
-                      <button
-                        type="button"
-                        disabled={quizLoading}
-                        onClick={() => void startChapterQuiz(ch.id)}
-                        className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-5 text-xs font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg disabled:opacity-50"
-                      >
-                        {quizLoading ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <>
-                            {ch.lastResult ? 'Kiểm tra lại Chương' : 'Kiểm tra Lý thuyết ngay'}{' '}
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </>
+                      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200/80 pt-3 dark:border-slate-700/80 sm:justify-end sm:border-t-0 sm:pt-0">
+                        {ch.lastResult && (
+                          <VisionProgressRing
+                            percent={pct}
+                            size={50}
+                            strokeWidth={5}
+                            tone={chapterLevel === 'mastered' ? 'emerald' : 'amber'}
+                            label={`${pct}%`}
+                          />
                         )}
-                      </button>
+                        <button
+                          type="button"
+                          disabled={quizLoading}
+                          onClick={() => void startChapterQuiz(ch.id)}
+                          className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-5 text-xs font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg disabled:opacity-50"
+                        >
+                          {quizLoading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <>
+                              {ch.lastResult ? 'Kiểm tra lại Chương' : 'Kiểm tra Lý thuyết ngay'}{' '}
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </MagicGlassCard>
                 );

@@ -1027,7 +1027,8 @@ export function HomeLanding({
               </div>
             </MagicGlassCard>
 
-            <MagicGlassCard tone="emerald" className="flex flex-col justify-between border border-slate-200/90 p-5 dark:border-slate-700/80 sm:p-8 lg:col-span-5">
+            <MagicGlassCard tone="emerald" className="border border-slate-200/90 p-5 dark:border-slate-700/80 sm:p-8 lg:col-span-5">
+              <div className="flex h-full flex-col justify-between">
               <div>
                 <span className="inline-flex rounded-full border border-teal-200 bg-teal-100/90 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-teal-900 dark:border-teal-700/70 dark:bg-teal-950/70 dark:text-teal-200">
                   Ghi nhớ sâu
@@ -1080,6 +1081,7 @@ export function HomeLanding({
                     Hỏi đáp Diễn đàn →
                   </button>
                 )}
+              </div>
               </div>
             </MagicGlassCard>
           </div>

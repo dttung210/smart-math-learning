@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v56.0 — Plan Nhỏ 1: Sửa Triệt Để HTTP 500 Video Watchers + Sửa Dính Layout `MagicGlassCard` Ảnh 2 + Bảng Lịch Sử Đăng Nhập HS Theo Tên/Mã/Lớp — 2026-12-25
+- **Sửa triệt để HTTP 500 trên API theo dõi học sinh (`web/worker/index.mjs`, `web/tests/worker.test.mjs`)**:
+  - Xác định nguyên nhân gốc gây HTTP 500 trên `GET /api/admin/analytics/video-watchers` và `GET /api/admin/students/:userId/activity`: gọi hàm chưa định nghĩa `requireAdmin(c)` (`ReferenceError`). Thay bằng `requireAdminSession(c)` (`if (admin.errorRes) return admin.errorRes;`) kèm `try/catch` và truy vấn SQL dự phòng an toàn.
+  - Bổ sung API mới `GET /api/admin/analytics/login-history` (bảo vệ bằng `requireAdminSession(c)`) trả về danh sách toàn bộ học sinh (`role = 'student' AND status <> 'deleted'`), các lớp đang theo học (`course_ids`, `course_titles`), thời gian đăng nhập/truy cập gần nhất, số lượt đăng nhập 10 ngày (`logins_10d`), thiết bị gần nhất (`last_device`) và tổng hợp KPI (`totalStudents`, `loggedInCount`, `neverLoggedInCount`, `logins10dTotal`).
+  - Bổ sung unit test xác nhận cả `/api/admin/analytics/video-watchers` và `/api/admin/analytics/login-history` từ chối truy cập chưa đăng nhập bằng HTTP `401` (`11/11` tests PASS).
+- **Sửa dính/chồng layout `MagicGlassCard` Ảnh 2 toàn hệ thống (`nexus-primitives.tsx`, `TheoryLabView.tsx`, `HomeLanding.tsx`, `MathToolsView.tsx`)**:
+  - Bổ sung `w-full` cho khung bao trong của `MagicGlassCard` (`relative z-10 h-full w-full`) và chuyển toàn bộ lớp `flex`/`flex-col`/`justify-between`/`space-y-*` từ thẻ `<MagicGlassCard>` ngoài vào khung `<div>` con trực tiếp trong `TheoryLabView.tsx` (thẻ Chương & Focus Quiz 4 tầng), `HomeLanding.tsx` (thẻ Lật 3D) và `MathToolsView.tsx` (3 thẻ Công cụ Toán) — 0 lỗi chồng lấn chữ/nút.
+- **Nâng cấp `AdminVideoWatchersCard` & Bổ sung `AdminLoginHistoryCard` (`web/src/components/AdminStudentTracking.tsx`, `web/src/components/AdminDashboard.tsx`)**:
+  - `AdminVideoWatchersCard`: giữ bố cục 2 cột `Đã xem` (emerald) / `Chưa xem` (amber), thêm thanh tìm nhanh không dấu theo Tên/Mã HS và cho phép bấm trực tiếp tên học sinh để mở nhật ký hoạt động 10 ngày (`AdminStudentActivityDialog`).
+  - `AdminLoginHistoryCard`: gắn ngay bên dưới `AdminVideoWatchersCard` trong tab Học sinh với 3 thẻ KPI (`Tổng HS`, `Đã đăng nhập`, `Chưa từng ĐN`), bộ lọc 3-trong-1 (Tìm theo Tên/Mã HS không dấu, Lọc theo Lớp, Lọc theo Trạng thái) và bảng EdTech Studio 3D `border-2` trong vùng `overflow-x-auto` kèm nút **`Xem 10 ngày`**.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**11/11** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v55.0 — Plan Nhỏ 4: Nâng Cấp EdTech Studio 3D Cho Tab Diễn Đàn, MathVerse & Giáo Viên — Hoàn Tất Master Plan v52–v55 — 2026-12-25
 - **Tab Diễn đàn EdTech Studio 3D (`web/src/components/ForumView.tsx`)**:
   - Nâng cấp nhận diện vùng cyan/sky-teal (`VisionTabBanner tone="cyan"`), khung thẻ `border-2` sắc nét Sáng/Tối cho thanh bên, trình soạn câu hỏi, bảng tin câu hỏi và luồng bình luận.

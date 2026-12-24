@@ -5094,156 +5094,341 @@ async function recordStudentActivity(db, userId, eventType, targetId, targetTitl
 }
 
 app.get('/api/admin/analytics/video-watchers', async (c) => {
-  const admin = await requireAdmin(c);
-  if (!admin.ok) return admin.res;
+  const admin = await requireAdminSession(c);
+  if (admin.errorRes) return admin.errorRes;
   const db = c.env.DB;
   const videoId = String(c.req.query('videoId') || '').trim();
   if (!videoId) return jsonRes(c, { ok: false, error: 'Thiếu mã videoId.' }, 400);
 
-  const videoInfo = await db
-    .prepare(
-      `SELECT v.id AS video_id, v.title AS video_title, l.title AS lesson_title, ch.title AS chapter_title,
-              cr.id AS course_id, cr.title AS course_title
-       FROM videos v
-       JOIN topics t ON t.id = v.topic_id
-       JOIN lessons l ON l.id = t.lesson_id
-       JOIN chapters ch ON ch.id = l.chapter_id
-       JOIN courses cr ON cr.id = ch.course_id
-       WHERE v.id = ?
-       LIMIT 1`
-    )
-    .bind(videoId)
-    .first();
-
-  if (!videoInfo) return jsonRes(c, { ok: false, error: 'Không tìm thấy video.' }, 404);
-
-  const rowsRes = await db
-    .prepare(
-      `SELECT u.id AS user_id, u.code, u.full_name, u.note, u.last_login_at, u.last_seen_at,
-              COALESCE(vp.watched, 0) AS watched, vp.last_opened_at, vp.updated_at AS progress_updated_at
-       FROM enrollments e
-       JOIN users u ON u.id = e.user_id
-       LEFT JOIN video_progress vp ON vp.user_id = u.id AND vp.video_id = ?
-       WHERE e.course_id = ? AND e.status = 'active' AND u.role = 'student' AND u.status <> 'deleted'
-       ORDER BY COALESCE(vp.watched, 0) DESC, vp.last_opened_at DESC, u.code ASC`
-    )
-    .bind(videoId, videoInfo.course_id)
-    .all();
-
-  const watched = [];
-  const unwatched = [];
-  for (const r of rowsRes.results || []) {
-    const item = {
-      user_id: r.user_id,
-      code: r.code,
-      full_name: r.full_name,
-      note: r.note || '',
-      watched: Number(r.watched) === 1,
-      last_opened_at: r.last_opened_at || null,
-      progress_updated_at: r.progress_updated_at || null,
-      last_login_at: r.last_login_at || null,
-      last_seen_at: r.last_seen_at || null,
-    };
-    if (item.watched || item.last_opened_at) {
-      watched.push(item);
-    } else {
-      unwatched.push(item);
-    }
-  }
-
-  return jsonRes(c, {
-    ok: true,
-    video: videoInfo,
-    totalEnrolled: watched.length + unwatched.length,
-    watched,
-    unwatched,
-  });
-});
-
-app.get('/api/admin/students/:userId/activity', async (c) => {
-  const admin = await requireAdmin(c);
-  if (!admin.ok) return admin.res;
-  const db = c.env.DB;
-  const userId = String(c.req.param('userId') || '').trim();
-  if (!userId) return jsonRes(c, { ok: false, error: 'Thiếu mã học sinh.' }, 400);
-
-  const student = await db
-    .prepare(
-      `SELECT id, code, full_name, note, status, expires_at, last_login_at, last_seen_at, created_at
-       FROM users WHERE id = ? AND role = 'student' LIMIT 1`
-    )
-    .bind(userId)
-    .first();
-  if (!student) return jsonRes(c, { ok: false, error: 'Không tìm thấy tài khoản học sinh.' }, 404);
-
-  const [logsRes, videosRes, theoryRes, walletRow] = await Promise.all([
-    db
+  try {
+    const videoInfo = await db
       .prepare(
-        `SELECT id, event_type, target_id, target_title, device_label, created_at
-         FROM student_access_logs
-         WHERE user_id = ? AND created_at >= datetime('now', '-10 days')
-         ORDER BY created_at DESC
-         LIMIT 80`
-      )
-      .bind(userId)
-      .all()
-      .catch(() => ({ results: [] })),
-    db
-      .prepare(
-        `SELECT vp.video_id, vp.watched, vp.last_opened_at, vp.updated_at,
-                v.title AS video_title, l.title AS lesson_title, cr.title AS course_title
-         FROM video_progress vp
-         JOIN videos v ON v.id = vp.video_id
+        `SELECT v.id AS video_id, v.title AS video_title, l.title AS lesson_title, ch.title AS chapter_title,
+                cr.id AS course_id, cr.title AS course_title
+         FROM videos v
          JOIN topics t ON t.id = v.topic_id
          JOIN lessons l ON l.id = t.lesson_id
          JOIN chapters ch ON ch.id = l.chapter_id
          JOIN courses cr ON cr.id = ch.course_id
-         WHERE vp.user_id = ?
-         ORDER BY COALESCE(vp.last_opened_at, vp.updated_at) DESC
-         LIMIT 100`
+         WHERE v.id = ?
+         LIMIT 1`
       )
-      .bind(userId)
-      .all()
-      .catch(() => ({ results: [] })),
-    db
-      .prepare(
-        `SELECT r.chapter_id, r.score, r.total, r.pct, r.passed, r.wrong_count, r.updated_at,
-                ch.title AS chapter_title, cr.title AS course_title
-         FROM theory_lab_results r
-         JOIN chapters ch ON ch.id = r.chapter_id
-         JOIN courses cr ON cr.id = ch.course_id
-         WHERE r.user_id = ?
-         ORDER BY r.updated_at DESC
-         LIMIT 50`
-      )
-      .bind(userId)
-      .all()
-      .catch(() => ({ results: [] })),
-    db
-      .prepare('SELECT total_xp, diamonds, checkin_streak FROM game_student_wallet WHERE user_id = ? LIMIT 1')
-      .bind(userId)
-      .first()
-      .catch(() => null),
-  ]);
+      .bind(videoId)
+      .first();
 
-  return jsonRes(c, {
-    ok: true,
-    student,
-    wallet: {
-      totalXp: Number(walletRow?.total_xp || 0),
-      diamonds: Number(walletRow?.diamonds || 0),
-      checkinStreak: Number(walletRow?.checkin_streak || 0),
-    },
-    logs: logsRes.results || [],
-    videos: (videosRes.results || []).map((v) => ({
-      ...v,
-      watched: Number(v.watched) === 1,
-    })),
-    theoryResults: (theoryRes.results || []).map((r) => ({
-      ...r,
-      passed: Number(r.passed) === 1,
-    })),
-  });
+    if (!videoInfo) return jsonRes(c, { ok: false, error: 'Không tìm thấy video.' }, 404);
+
+    let rowsRes;
+    try {
+      rowsRes = await db
+        .prepare(
+          `SELECT u.id AS user_id, u.code, u.full_name, u.note, u.last_login_at, u.last_seen_at,
+                  COALESCE(vp.watched, 0) AS watched, vp.last_opened_at, vp.updated_at AS progress_updated_at
+           FROM enrollments e
+           JOIN users u ON u.id = e.user_id
+           LEFT JOIN video_progress vp ON vp.user_id = u.id AND vp.video_id = ?
+           WHERE e.course_id = ? AND e.status = 'active' AND u.role = 'student' AND u.status <> 'deleted'
+           ORDER BY COALESCE(vp.watched, 0) DESC, vp.last_opened_at DESC, u.code ASC`
+        )
+        .bind(videoId, videoInfo.course_id)
+        .all();
+    } catch (sqlErr) {
+      console.error('[video-watchers] primary query failed, falling back:', sqlErr?.message || sqlErr);
+      rowsRes = await db
+        .prepare(
+          `SELECT u.id AS user_id, u.code, u.full_name, u.note, u.last_login_at, NULL AS last_seen_at,
+                  COALESCE(vp.watched, 0) AS watched, vp.last_opened_at, vp.updated_at AS progress_updated_at
+           FROM enrollments e
+           JOIN users u ON u.id = e.user_id
+           LEFT JOIN video_progress vp ON vp.user_id = u.id AND vp.video_id = ?
+           WHERE e.course_id = ? AND e.status = 'active' AND u.role = 'student' AND u.status <> 'deleted'
+           ORDER BY COALESCE(vp.watched, 0) DESC, vp.last_opened_at DESC, u.code ASC`
+        )
+        .bind(videoId, videoInfo.course_id)
+        .all();
+    }
+
+    const watched = [];
+    const unwatched = [];
+    for (const r of rowsRes.results || []) {
+      const item = {
+        user_id: r.user_id,
+        code: r.code,
+        full_name: r.full_name,
+        note: r.note || '',
+        watched: Number(r.watched) === 1,
+        last_opened_at: r.last_opened_at || null,
+        progress_updated_at: r.progress_updated_at || null,
+        last_login_at: r.last_login_at || null,
+        last_seen_at: r.last_seen_at || null,
+      };
+      if (item.watched || item.last_opened_at) {
+        watched.push(item);
+      } else {
+        unwatched.push(item);
+      }
+    }
+
+    return jsonRes(c, {
+      ok: true,
+      video: videoInfo,
+      totalEnrolled: watched.length + unwatched.length,
+      watched,
+      unwatched,
+    });
+  } catch (err) {
+    console.error('[video-watchers] error:', err?.message || err);
+    return jsonRes(c, { ok: false, error: 'Không tải được danh sách học sinh xem video.' }, 500);
+  }
+});
+
+app.get('/api/admin/analytics/login-history', async (c) => {
+  const admin = await requireAdminSession(c);
+  if (admin.errorRes) return admin.errorRes;
+  const db = c.env.DB;
+
+  try {
+    let studentsRes;
+    try {
+      studentsRes = await db
+        .prepare(
+          `SELECT id, code, full_name, note, status, last_login_at, last_seen_at
+           FROM users
+           WHERE role = 'student' AND status <> 'deleted'
+           ORDER BY code ASC`
+        )
+        .all();
+    } catch (sqlErr) {
+      console.error('[login-history] primary students query failed, falling back:', sqlErr?.message || sqlErr);
+      studentsRes = await db
+        .prepare(
+          `SELECT id, code, full_name, note, status, last_login_at, NULL AS last_seen_at
+           FROM users
+           WHERE role = 'student' AND status <> 'deleted'
+           ORDER BY code ASC`
+        )
+        .all();
+    }
+
+    const [enrollRes, coursesRes, logins10dRes, lastDeviceRes] = await Promise.all([
+      db
+        .prepare(
+          `SELECT e.user_id, e.course_id, cr.title AS course_title
+           FROM enrollments e
+           JOIN courses cr ON cr.id = e.course_id
+           WHERE e.status = 'active'
+           ORDER BY cr.sort_order ASC, cr.title ASC`
+        )
+        .all()
+        .catch(() => ({ results: [] })),
+      db
+        .prepare('SELECT id, title FROM courses ORDER BY sort_order ASC, title ASC')
+        .all()
+        .catch(() => ({ results: [] })),
+      db
+        .prepare(
+          `SELECT user_id, COUNT(*) AS logins_10d
+           FROM student_access_logs
+           WHERE event_type = 'login' AND created_at >= datetime('now', '-10 days')
+           GROUP BY user_id`
+        )
+        .all()
+        .catch(() => ({ results: [] })),
+      db
+        .prepare(
+          `SELECT user_id, device_label
+           FROM (
+             SELECT user_id, device_label,
+                    ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC, id DESC) AS rn
+             FROM student_access_logs
+             WHERE device_label IS NOT NULL AND device_label <> ''
+           )
+           WHERE rn = 1`
+        )
+        .all()
+        .catch(() => ({ results: [] })),
+    ]);
+
+    const enrollMap = new Map();
+    for (const r of enrollRes.results || []) {
+      let entry = enrollMap.get(r.user_id);
+      if (!entry) {
+        entry = { ids: [], titles: [], seen: new Set() };
+        enrollMap.set(r.user_id, entry);
+      }
+      if (r.course_id && !entry.seen.has(r.course_id)) {
+        entry.seen.add(r.course_id);
+        entry.ids.push(r.course_id);
+        entry.titles.push(r.course_title || r.course_id);
+      }
+    }
+
+    const logins10dMap = new Map();
+    for (const r of logins10dRes.results || []) {
+      logins10dMap.set(r.user_id, Number(r.logins_10d || 0));
+    }
+
+    const deviceMap = new Map();
+    for (const r of lastDeviceRes.results || []) {
+      if (r.user_id && r.device_label) {
+        deviceMap.set(r.user_id, r.device_label);
+      }
+    }
+
+    let loggedInCount = 0;
+    let logins10dTotal = 0;
+    const items = (studentsRes.results || []).map((u) => {
+      const enrollInfo = enrollMap.get(u.id);
+      const lastLoginAt = u.last_login_at || null;
+      const lastSeenAt = u.last_seen_at || null;
+      const logins10d = Number(logins10dMap.get(u.id) || 0);
+      if (lastLoginAt || lastSeenAt) loggedInCount += 1;
+      logins10dTotal += logins10d;
+      return {
+        user_id: u.id,
+        code: u.code,
+        full_name: u.full_name,
+        note: u.note || '',
+        status: u.status,
+        course_ids: enrollInfo ? enrollInfo.ids : [],
+        course_titles: enrollInfo ? enrollInfo.titles : [],
+        last_login_at: lastLoginAt,
+        last_seen_at: lastSeenAt,
+        logins_10d: logins10d,
+        last_device: deviceMap.get(u.id) || null,
+      };
+    });
+
+    items.sort((a, b) => {
+      const ta = a.last_login_at || a.last_seen_at || '';
+      const tb = b.last_login_at || b.last_seen_at || '';
+      if (ta !== tb) return tb.localeCompare(ta);
+      return String(a.code || '').localeCompare(String(b.code || ''));
+    });
+
+    const courses = (coursesRes.results || []).map((cr) => ({
+      id: cr.id,
+      title: cr.title,
+    }));
+
+    return jsonRes(c, {
+      ok: true,
+      items,
+      courses,
+      summary: {
+        totalStudents: items.length,
+        loggedInCount,
+        neverLoggedInCount: items.length - loggedInCount,
+        logins10dTotal,
+      },
+    });
+  } catch (err) {
+    console.error('[login-history] error:', err?.message || err);
+    return jsonRes(c, { ok: false, error: 'Không tải được lịch sử đăng nhập học sinh.' }, 500);
+  }
+});
+
+app.get('/api/admin/students/:userId/activity', async (c) => {
+  const admin = await requireAdminSession(c);
+  if (admin.errorRes) return admin.errorRes;
+  const db = c.env.DB;
+  const userId = String(c.req.param('userId') || '').trim();
+  if (!userId) return jsonRes(c, { ok: false, error: 'Thiếu mã học sinh.' }, 400);
+
+  try {
+    let student;
+    try {
+      student = await db
+        .prepare(
+          `SELECT id, code, full_name, note, status, expires_at, last_login_at, last_seen_at, created_at
+           FROM users WHERE id = ? AND role = 'student' LIMIT 1`
+        )
+        .bind(userId)
+        .first();
+    } catch (sqlErr) {
+      console.error('[student-activity] primary student query failed, falling back:', sqlErr?.message || sqlErr);
+      student = await db
+        .prepare(
+          `SELECT id, code, full_name, note, status, expires_at, last_login_at, NULL AS last_seen_at, created_at
+           FROM users WHERE id = ? AND role = 'student' LIMIT 1`
+        )
+        .bind(userId)
+        .first();
+    }
+    if (!student) return jsonRes(c, { ok: false, error: 'Không tìm thấy tài khoản học sinh.' }, 404);
+
+    const [logsRes, videosRes, theoryRes, walletRow] = await Promise.all([
+      db
+        .prepare(
+          `SELECT id, event_type, target_id, target_title, device_label, created_at
+           FROM student_access_logs
+           WHERE user_id = ? AND created_at >= datetime('now', '-10 days')
+           ORDER BY created_at DESC
+           LIMIT 80`
+        )
+        .bind(userId)
+        .all()
+        .catch(() => ({ results: [] })),
+      db
+        .prepare(
+          `SELECT vp.video_id, vp.watched, vp.last_opened_at, vp.updated_at,
+                  v.title AS video_title, l.title AS lesson_title, cr.title AS course_title
+           FROM video_progress vp
+           JOIN videos v ON v.id = vp.video_id
+           JOIN topics t ON t.id = v.topic_id
+           JOIN lessons l ON l.id = t.lesson_id
+           JOIN chapters ch ON ch.id = l.chapter_id
+           JOIN courses cr ON cr.id = ch.course_id
+           WHERE vp.user_id = ?
+           ORDER BY COALESCE(vp.last_opened_at, vp.updated_at) DESC
+           LIMIT 100`
+        )
+        .bind(userId)
+        .all()
+        .catch(() => ({ results: [] })),
+      db
+        .prepare(
+          `SELECT r.chapter_id, r.score, r.total, r.pct, r.passed, r.wrong_count, r.updated_at,
+                  ch.title AS chapter_title, cr.title AS course_title
+           FROM theory_lab_results r
+           JOIN chapters ch ON ch.id = r.chapter_id
+           JOIN courses cr ON cr.id = ch.course_id
+           WHERE r.user_id = ?
+           ORDER BY r.updated_at DESC
+           LIMIT 50`
+        )
+        .bind(userId)
+        .all()
+        .catch(() => ({ results: [] })),
+      db
+        .prepare('SELECT total_xp, diamonds, checkin_streak FROM game_student_wallet WHERE user_id = ? LIMIT 1')
+        .bind(userId)
+        .first()
+        .catch(() => null),
+    ]);
+
+    return jsonRes(c, {
+      ok: true,
+      student,
+      wallet: {
+        totalXp: Number(walletRow?.total_xp || 0),
+        diamonds: Number(walletRow?.diamonds || 0),
+        checkinStreak: Number(walletRow?.checkin_streak || 0),
+      },
+      logs: logsRes.results || [],
+      videos: (videosRes.results || []).map((v) => ({
+        ...v,
+        watched: Number(v.watched) === 1,
+      })),
+      theoryResults: (theoryRes.results || []).map((r) => ({
+        ...r,
+        passed: Number(r.passed) === 1,
+      })),
+    });
+  } catch (err) {
+    console.error('[student-activity] error:', err?.message || err);
+    return jsonRes(c, { ok: false, error: 'Không tải được lịch sử truy cập học sinh.' }, 500);
+  }
 });
 
 app.all('/api/*', (c) => jsonRes(c, { ok: false, code: 'NOT_FOUND' }, 404));

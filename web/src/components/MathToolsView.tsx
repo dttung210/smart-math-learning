@@ -126,8 +126,9 @@ export function MathToolsView() {
               tone={tool.tone}
               featured={selected}
               hoverLift
-              className="flex flex-col justify-between p-4"
+              className="p-4"
             >
+              <div className="flex h-full flex-col justify-between">
               <div>
                 <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs">
                   <img
@@ -166,6 +167,7 @@ export function MathToolsView() {
                 >
                   <ExternalLink className="h-4 w-4" />
                 </a>
+              </div>
               </div>
             </MagicGlassCard>
           );

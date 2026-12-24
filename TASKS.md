@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v56.0 (Plan Nhỏ 1: Sửa triệt để HTTP 500 Video Watchers + Sửa dính layout `MagicGlassCard` Ảnh 2 + Bảng Lịch sử đăng nhập HS theo Tên/Mã/Lớp)**:
+  - Sửa lỗi `ReferenceError: requireAdmin is not defined` sang `requireAdminSession(c)` + `try/catch` dự phòng SQL trên `GET /api/admin/analytics/video-watchers` & `GET /api/admin/students/:userId/activity`, đồng thời xây dựng `GET /api/admin/analytics/login-history` trong `web/worker/index.mjs` và bổ sung unit test 401 trong `web/tests/worker.test.mjs` (**11/11** PASS).
+  - Sửa triệt để lỗi dính/chồng layout `MagicGlassCard` Ảnh 2 (`nexus-primitives.tsx`, `TheoryLabView.tsx`, `HomeLanding.tsx`, `MathToolsView.tsx`) bằng cách đưa toàn bộ lớp `flex`/`space-y-*` vào wrapper con bên trong `MagicGlassCard`.
+  - Nâng cấp `AdminVideoWatchersCard` (tìm nhanh không dấu + bấm tên HS mở nhật ký 10 ngày) và bổ sung `AdminLoginHistoryCard` (3 KPI + bộ lọc 3-trong-1 Tên/Mã HS, Lớp, Trạng thái + bảng `border-2` + nút `Xem 10 ngày`) trong `AdminStudentTracking.tsx` & `AdminDashboard.tsx`.
+  - Kiểm thử `npm run check` (**11/11** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v55.0 (Plan Nhỏ 4: Nâng cấp EdTech Studio 3D cho Tab Diễn đàn, MathVerse & Giáo viên — Hoàn tất Master Plan v52–v55)**:
   - Nâng cấp `web/src/components/ForumView.tsx` (nhận diện cyan/sky-teal, phân biệt nổi bật bình luận Giáo viên vs Học sinh, khung ảnh đính kèm `border-2`, 0 tràn ngang mobile) & `web/src/components/MathVerseView.tsx` (emerald-cosmic, thẻ đánh giá `border-2`, nút CTA 3D nổi bật, giữ nguyên carousel & link MathVerse).
   - Nâng cấp toàn bộ khu vực Giáo viên/Quản trị (`AdminDashboard.tsx`, `AdminStudentTracking.tsx`, `AdminCourseTracksPanel.tsx`, `AdminFlashcardsTab.tsx`, `AdminGameTab.tsx`) theo hệ thống **EdTech Studio 3D** (`border-2`, tương phản Sáng/Tối chuẩn, nút thao tác phân màu, `overflow-x-auto` chống tràn ngang).

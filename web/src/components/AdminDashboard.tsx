@@ -41,6 +41,7 @@ import { AdminCourseTracksPanel } from '@/components/AdminCourseTracksPanel';
 import { AdminFlashcardsTab } from '@/components/AdminFlashcardsTab';
 import { AdminGameTab } from '@/components/AdminGameTab';
 import {
+  AdminLoginHistoryCard,
   AdminStudentActivityDialog,
   AdminVideoWatchersCard,
   formatRelativeTimeVi,
@@ -2416,6 +2417,10 @@ export function AdminDashboard() {
           })()}
 
           <AdminVideoWatchersCard catalog={data.catalog} />
+
+          <AdminLoginHistoryCard
+            onSelectStudent={(st) => setActivityStudent({ id: st.id, name: st.full_name })}
+          />
 
           <AdminStudentActivityDialog
             userId={activityStudent?.id || null}
