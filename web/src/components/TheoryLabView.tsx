@@ -12,6 +12,7 @@ import {
   RotateCw,
   Sparkles,
   Video,
+  X,
 } from 'lucide-react';
 import { RichMathText } from '@/components/MathText';
 import { Button } from '@/components/ui/button';
@@ -45,6 +46,7 @@ interface TheoryCourseGroup {
 interface TheoryQuizQuestion {
   id: string;
   prompt: string;
+  image_url?: string;
   options: Array<{ key: string; text: string }>;
   correctKey: string;
   explanation: string;
@@ -110,27 +112,42 @@ interface SubmitResult {
 
 const LESSON_STATUS_META: Record<
   LessonBreakdownItem['status'],
-  { label: string; badgeClass: string; barClass: string; cardClass: string }
+  { label: string; badgeClass: string; barClass: string; cardClass: string; pctClass: string }
 > = {
   weak: {
-    label: 'Hổng nặng — Cần xem lại Video',
-    badgeClass: 'bg-rose-600 text-white',
-    barClass: 'bg-rose-500',
-    cardClass: 'border-rose-400/50 bg-rose-500/5',
+    label: 'Hổng kiến thức — Cần học lại',
+    badgeClass: 'bg-rose-600 text-white shadow-sm',
+    barClass: 'bg-gradient-to-r from-rose-600 to-orange-500',
+    cardClass:
+      'border-2 border-rose-300/90 bg-rose-50/80 dark:border-rose-500/45 dark:bg-rose-950/35 hover:border-rose-400 dark:hover:border-rose-400/70',
+    pctClass: 'text-rose-700 dark:text-rose-300',
   },
   review: {
-    label: 'Cần củng cố thêm',
-    badgeClass: 'bg-amber-500 text-slate-950',
-    barClass: 'bg-amber-500',
-    cardClass: 'border-amber-400/50 bg-amber-500/5',
+    label: 'Cần ôn thêm',
+    badgeClass: 'bg-amber-500 text-slate-950 shadow-sm',
+    barClass: 'bg-gradient-to-r from-amber-500 to-yellow-400',
+    cardClass:
+      'border-2 border-amber-300/90 bg-amber-50/80 dark:border-amber-500/45 dark:bg-amber-950/30 hover:border-amber-400 dark:hover:border-amber-400/70',
+    pctClass: 'text-amber-800 dark:text-amber-300',
   },
   mastered: {
-    label: 'Đã vững kiến thức',
-    badgeClass: 'bg-emerald-600 text-white',
-    barClass: 'bg-emerald-500',
-    cardClass: 'border-emerald-400/45 bg-emerald-500/5',
+    label: 'Vững kiến thức',
+    badgeClass: 'bg-emerald-600 text-white shadow-sm',
+    barClass: 'bg-gradient-to-r from-emerald-600 to-teal-500',
+    cardClass:
+      'border-2 border-emerald-300/90 bg-emerald-50/75 dark:border-emerald-500/45 dark:bg-emerald-950/30 hover:border-emerald-400 dark:hover:border-emerald-400/70',
+    pctClass: 'text-emerald-700 dark:text-emerald-300',
   },
 };
+
+function resolveLessonStatus(item: LessonBreakdownItem): LessonBreakdownItem['status'] {
+  if (typeof item.pct === 'number') {
+    if (item.pct >= 80) return 'mastered';
+    if (item.pct >= 50) return 'review';
+    return 'weak';
+  }
+  return item.status;
+}
 
 export function TheoryLabView({
   onWatchVideo,
@@ -154,6 +171,7 @@ export function TheoryLabView({
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
+  const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
 
   async function loadChapters() {
     setLoading(true);
@@ -176,12 +194,28 @@ export function TheoryLabView({
     void loadChapters();
   }, []);
 
-  // Keyboard shortcuts for Focus Quiz Studio: 1-4 / A-D to answer, Left/Right arrows to navigate
+  // Escape closes Zoom Lightbox Modal
   useEffect(() => {
-    if (!activeChapter || questions.length === 0 || result) return;
+    if (!zoomImageUrl) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setZoomImageUrl(null);
+      }
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [zoomImageUrl]);
+
+  // Keyboard shortcuts for Focus Quiz Studio: 1-4 / A-D to answer, Left/Right arrows to navigate
+  // Disabled when zoom modal is open or an input/textarea/select is focused
+  useEffect(() => {
+    if (!activeChapter || questions.length === 0 || result || zoomImageUrl) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const safeIdx = Math.min(currentIdx, questions.length - 1);
       const q = questions[safeIdx];
       if (!q) return;
@@ -203,7 +237,7 @@ export function TheoryLabView({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeChapter, questions, currentIdx, result]);
+  }, [activeChapter, questions, currentIdx, result, zoomImageUrl]);
 
   async function startChapterQuiz(chapterId: string) {
     setQuizLoading(true);
@@ -212,6 +246,7 @@ export function TheoryLabView({
     setAnswers({});
     setCurrentIdx(0);
     setFlippedMap({});
+    setZoomImageUrl(null);
     try {
       const res = await apiRequest<{
         ok: true;
@@ -349,49 +384,60 @@ export function TheoryLabView({
 
         {/* BẢN ĐỒ THÀNH THẠO THEO TỪNG BÀI HỌC (ĐỎ / VÀNG / XANH) */}
         {result.lessonBreakdown && result.lessonBreakdown.length > 0 && (
-          <MagicGlassCard tone="indigo" className="p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+          <MagicGlassCard
+            tone="indigo"
+            className="border-2 border-indigo-200/90 p-5 shadow-md dark:border-indigo-500/35 sm:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3.5 dark:border-slate-700/80">
               <div>
-                <h3 className="text-base font-extrabold text-foreground sm:text-lg">
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-50 sm:text-lg">
                   Bản Đồ Lỗ Hổng Từng Bài Học / Chuyên Đề
                 </h3>
-                <p className="text-xs text-muted-foreground">
-                  Xếp từ phần kiến thức yếu nhất lên đầu — Đỏ (&lt; 50%) • Vàng (50–79%) • Xanh (≥ 80%)
+                <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Xếp từ phần kiến thức yếu nhất lên đầu — Đỏ (&lt; 50%: Hổng kiến thức) • Vàng (50–79%: Cần ôn thêm) • Xanh (≥ 80%: Vững kiến thức)
                 </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
+                <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-white">&lt; 50%</span>
+                <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-slate-950">50–79%</span>
+                <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-white">≥ 80%</span>
               </div>
             </div>
 
             <div className="mt-4 space-y-3">
               {result.lessonBreakdown.map((item) => {
-                const meta = LESSON_STATUS_META[item.status];
+                const level = resolveLessonStatus(item);
+                const meta = LESSON_STATUS_META[level];
                 const primaryVideo = item.videos[0] || null;
                 return (
                   <div
                     key={item.unit_id}
                     className={cn(
-                      'flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center',
+                      'flex flex-col justify-between gap-3.5 rounded-2xl p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center',
                       meta.cardClass
                     )}
                   >
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className={cn('rounded-full px-2.5 py-0.5 text-[10px] font-extrabold', meta.badgeClass)}>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className={cn('rounded-full px-3 py-0.5 text-[11px] font-extrabold', meta.badgeClass)}>
                           {meta.label}
                         </span>
-                        <span className="text-xs font-extrabold tabular-nums text-foreground">
-                          {item.correct}/{item.total} câu đúng ({item.pct}%)
+                        <span className={cn('text-xs font-black tabular-nums', meta.pctClass)}>
+                          {item.correct}/{item.total} câu đúng • {item.pct}%
                         </span>
                       </div>
-                      <h4 className="font-display text-sm font-extrabold text-foreground">{item.unit_title}</h4>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-foreground/10">
+                      <h4 className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-50 sm:text-base">
+                        {item.unit_title}
+                      </h4>
+                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-slate-800">
                         <div
-                          className={cn('h-full rounded-full transition-all duration-300', meta.barClass)}
-                          style={{ width: `${Math.max(4, item.pct)}%` }}
+                          className={cn('h-full rounded-full transition-all duration-500', meta.barClass)}
+                          style={{ width: `${Math.max(4, Math.min(100, item.pct))}%` }}
                         />
                       </div>
                     </div>
 
-                    {primaryVideo && item.status !== 'mastered' && (
+                    {primaryVideo && level !== 'mastered' && (
                       <button
                         type="button"
                         onClick={() =>
@@ -400,9 +446,14 @@ export function TheoryLabView({
                             chapterTitle: activeChapter.title,
                           })
                         }
-                        className="nexus-glow-btn inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-extrabold text-primary-foreground transition hover:brightness-110"
+                        className={cn(
+                          'inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg',
+                          level === 'weak'
+                            ? 'bg-rose-600 text-white hover:bg-rose-500'
+                            : 'bg-violet-600 text-white hover:bg-violet-500'
+                        )}
                       >
-                        <Play className="h-3.5 w-3.5 fill-current" /> Xem lại đúng Video Bài này
+                        <Play className="h-3.5 w-3.5 fill-current" /> Xem ngay Video bài này
                       </button>
                     )}
                   </div>
@@ -556,34 +607,36 @@ export function TheoryLabView({
   }
 
   // =========================================================================
-  // MÀN HÌNH 2: PHÒNG THI TẬP TRUNG (FOCUS QUIZ STUDIO — TỪNG CÂU MỘT + LƯỚI 1-30)
+  // MÀN HÌNH 2: PHÒNG THI TẬP TRUNG (FOCUS QUIZ STUDIO — 4-TIER QUESTION CARD)
   // =========================================================================
   if (activeChapter && questions.length > 0) {
     const safeIdx = Math.min(currentIdx, questions.length - 1);
     const activeQ = questions[safeIdx];
+    const activeImageUrl = activeQ.image_url?.trim() || '';
     const progressPct = Math.round((answeredCount / questions.length) * 100);
 
     return (
-      <div className="mx-auto max-w-6xl space-y-5 pb-8">
-        {/* Top Focus Bar */}
-        <div className="nexus-glass flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] px-4 py-3 sm:px-5">
-          <div className="flex items-center gap-3">
+      <div className="mx-auto max-w-6xl space-y-5 overflow-x-clip pb-8">
+        {/* Top Focus Bar — EdTech Studio 3D Violet/Indigo Zone */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-violet-200/90 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md dark:border-violet-500/40 dark:bg-slate-900/90 sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => {
                 setActiveChapter(null);
                 setQuestions([]);
                 setCurrentIdx(0);
+                setZoomImageUrl(null);
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-3.5 py-1.5 text-xs font-extrabold text-foreground transition hover:border-primary"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-extrabold text-slate-800 transition hover:border-violet-500 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-violet-400"
             >
               <ArrowLeft className="h-4 w-4" /> Đổi Chương
             </button>
             <div className="min-w-0">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-primary">
-                {activeChapter.course_title} • Focus Quiz Studio
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+                {activeChapter.course_title} • EdTech Studio 3D
               </div>
-              <h2 className="truncate font-display text-sm font-extrabold text-foreground sm:text-base">
+              <h2 className="truncate font-display text-sm font-extrabold text-slate-900 dark:text-slate-50 sm:text-base">
                 {activeChapter.title}
               </h2>
             </div>
@@ -591,18 +644,18 @@ export function TheoryLabView({
 
           <div className="flex items-center gap-3">
             <div className="hidden w-36 sm:block">
-              <div className="mb-1 flex justify-between text-[10px] font-bold text-muted-foreground">
+              <div className="mb-1 flex justify-between text-[10px] font-extrabold text-slate-600 dark:text-slate-300">
                 <span>Tiến độ</span>
-                <span>{progressPct}%</span>
+                <span className="tabular-nums">{progressPct}%</span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-foreground/10">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-violet-500 to-teal-500 transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-violet-600 to-indigo-500 transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
             </div>
-            <span className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-extrabold text-primary-foreground shadow-sm">
+            <span className="rounded-full bg-violet-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm tabular-nums">
               Đã chọn {answeredCount}/{questions.length}
             </span>
           </div>
@@ -610,24 +663,65 @@ export function TheoryLabView({
 
         {/* 2-Column Focus Quiz Workspace */}
         <div className="grid items-start gap-5 lg:grid-cols-12">
-          {/* LEFT STAGE (8/12): SINGLE FOCUSED QUESTION */}
+          {/* LEFT STAGE (8/12): SYNCHRONIZED 4-TIER QUESTION CARD */}
           <div className="space-y-4 lg:col-span-8">
-            <MagicGlassCard tone="violet" featured className="p-6 sm:p-8">
-              <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-4">
-                <span className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-3.5 py-1 text-xs font-extrabold text-white shadow-sm">
-                  Câu {safeIdx + 1} / {questions.length}
-                </span>
-                <span className="text-xs font-bold text-muted-foreground">
-                  {answers[activeQ.id] ? `Đã chọn đáp án ${answers[activeQ.id]}` : 'Chạm chọn 1 đáp án đúng nhất'}
-                </span>
+            <MagicGlassCard
+              tone="violet"
+              featured
+              className="space-y-5 border-2 border-violet-300/85 bg-white/95 p-5 shadow-lg dark:border-violet-500/45 dark:bg-slate-900/95 sm:p-7"
+            >
+              {/* TIER 1 (Header): Question index pill, lesson/topic badge, progress bar */}
+              <div className="space-y-3 border-b border-slate-200/85 pb-4 dark:border-slate-700/80">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-600 px-3.5 py-1 text-xs font-extrabold text-white shadow-sm tabular-nums">
+                      Câu {safeIdx + 1}/{questions.length}
+                    </span>
+                    <span className="inline-flex max-w-full items-center truncate rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-[11px] font-extrabold text-indigo-800 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-200">
+                      {activeQ.unitTitle || activeChapter.title}
+                    </span>
+                  </div>
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                    {answers[activeQ.id] ? `✓ Đã chọn ${answers[activeQ.id]}` : 'Chọn 1 đáp án đúng nhất'}
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-slate-800">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-violet-600 via-indigo-500 to-cyan-500 transition-all duration-300"
+                    style={{ width: `${Math.max(4, Math.round(((safeIdx + 1) / questions.length) * 100))}%` }}
+                  />
+                </div>
               </div>
 
-              <div className="my-6 font-display text-base font-bold leading-relaxed text-foreground sm:text-xl">
+              {/* TIER 2 (Stem): Large readable KaTeX stem */}
+              <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-slate-50/90 p-4 text-lg font-semibold leading-relaxed text-slate-900 dark:border-slate-700 dark:bg-slate-950/65 dark:text-slate-50 sm:p-5 sm:text-xl">
                 <RichMathText text={activeQ.prompt} />
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                {activeQ.options.map((opt) => {
+              {/* TIER 3 (Centered Image/SVG — STRICTLY BELOW STEM & ABOVE OPTIONS) */}
+              {activeImageUrl && (
+                <div className="rounded-2xl border-2 border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-300 dark:bg-slate-50">
+                  <img
+                    src={activeImageUrl}
+                    alt="Hình minh họa câu hỏi lý thuyết"
+                    onClick={() => setZoomImageUrl(activeImageUrl)}
+                    className="mx-auto max-h-[220px] w-auto cursor-zoom-in select-none object-contain sm:max-h-[240px]"
+                  />
+                  <div className="mt-2.5 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setZoomImageUrl(activeImageUrl)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-extrabold text-slate-800 transition hover:bg-slate-200"
+                    >
+                      🔍 Phóng to hình
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* TIER 4 (2×2 Answer Cards + Keyboard Shortcuts) */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {activeQ.options.map((opt, optIndex) => {
                   const picked = answers[activeQ.id] === opt.key;
                   return (
                     <button
@@ -635,22 +729,30 @@ export function TheoryLabView({
                       type="button"
                       onClick={() => setAnswers((prev) => ({ ...prev, [activeQ.id]: opt.key }))}
                       className={cn(
-                        'flex items-center gap-3 rounded-2xl border-2 p-4 text-left text-sm font-bold transition-all',
+                        'group relative flex items-center gap-3 rounded-2xl border-2 p-4 text-left text-sm font-bold transition-all',
                         picked
-                          ? 'border-primary bg-primary/15 text-foreground shadow-md ring-2 ring-primary/25'
-                          : 'border-border/80 bg-card/90 text-foreground hover:-translate-y-0.5 hover:border-primary/60'
+                          ? 'border-violet-600 bg-violet-50 text-slate-900 shadow-md ring-2 ring-violet-400/40 dark:border-violet-400 dark:bg-violet-950/60 dark:text-slate-50'
+                          : 'border-slate-200/90 bg-white text-slate-900 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-md dark:border-slate-700/80 dark:bg-slate-900/90 dark:text-slate-100 dark:hover:border-violet-400/80'
                       )}
                     >
                       <span
                         className={cn(
-                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black transition-colors',
-                          picked ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
+                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-black transition-colors',
+                          picked
+                            ? 'bg-violet-600 text-white shadow-sm'
+                            : 'bg-slate-100 text-slate-800 group-hover:bg-violet-100 group-hover:text-violet-800 dark:bg-slate-800 dark:text-slate-100 dark:group-hover:bg-violet-900/70 dark:group-hover:text-violet-200'
                         )}
                       >
                         {opt.key}
                       </span>
-                      <span className="min-w-0 flex-1">
+                      <span className="min-w-0 flex-1 leading-snug">
                         <RichMathText text={opt.text} />
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="hidden h-5 min-w-[20px] shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50 px-1.5 text-[10px] font-extrabold text-slate-400 sm:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                      >
+                        {optIndex + 1}
                       </span>
                     </button>
                   );
@@ -658,23 +760,23 @@ export function TheoryLabView({
               </div>
 
               {/* Prev / Next Navigation + Keyboard Hint */}
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/85 pt-5 dark:border-slate-700/80">
                 <button
                   type="button"
                   disabled={safeIdx === 0}
                   onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                  className="nexus-glass inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-xs font-extrabold text-foreground transition hover:border-primary disabled:opacity-40"
+                  className="inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-slate-200 bg-white px-5 text-xs font-extrabold text-slate-800 transition hover:border-violet-500 hover:text-violet-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                 >
                   <ArrowLeft className="h-4 w-4" /> Câu trước
                 </button>
-                <span className="hidden text-[11px] font-semibold text-muted-foreground sm:inline">
-                  Phím tắt: <strong>1–4</strong> chọn đáp án • <strong>← / →</strong> chuyển câu
+                <span className="hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 sm:inline">
+                  Phím tắt: <strong>1–4</strong> / <strong>A–D</strong> chọn đáp án • <strong>← / →</strong> chuyển câu
                 </span>
                 <button
                   type="button"
                   disabled={safeIdx >= questions.length - 1}
                   onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                  className="nexus-glow-btn inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-6 text-xs font-extrabold text-primary-foreground transition hover:brightness-110 disabled:opacity-40"
+                  className="inline-flex h-11 items-center gap-1.5 rounded-full bg-violet-600 px-6 text-xs font-extrabold text-white shadow-md transition hover:bg-violet-500 disabled:opacity-40"
                 >
                   Câu tiếp theo <ArrowRight className="h-4 w-4" />
                 </button>
@@ -684,12 +786,15 @@ export function TheoryLabView({
 
           {/* RIGHT STICKY PANEL (4/12): 1-30 QUESTION NAVIGATOR GRID + SUBMIT */}
           <aside className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
-            <MagicGlassCard tone="indigo" className="p-5">
+            <MagicGlassCard
+              tone="indigo"
+              className="border-2 border-indigo-200/90 p-5 shadow-md dark:border-indigo-500/35"
+            >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                   Bảng Câu Hỏi (1–{questions.length})
                 </span>
-                <span className="text-[11px] font-bold text-muted-foreground">
+                <span className="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 tabular-nums">
                   {answeredCount}/{questions.length} đã làm
                 </span>
               </div>
@@ -708,8 +813,8 @@ export function TheoryLabView({
                         isCurrent
                           ? 'bg-violet-600 text-white shadow-md ring-2 ring-violet-400/60'
                           : isAnswered
-                            ? 'bg-emerald-500/20 text-emerald-800 ring-1 ring-emerald-500/40 dark:text-emerald-200'
-                            : 'bg-card/85 text-muted-foreground ring-1 ring-border/70 hover:text-foreground'
+                            ? 'border border-emerald-400/70 bg-emerald-500/15 text-emerald-800 dark:border-emerald-500/50 dark:text-emerald-200'
+                            : 'border border-slate-200 bg-white text-slate-600 hover:border-violet-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:text-white'
                       )}
                     >
                       {idx + 1}
@@ -718,7 +823,7 @@ export function TheoryLabView({
                 })}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-[10px] font-bold text-muted-foreground">
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-[10px] font-bold text-slate-600 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2.5 w-2.5 rounded-full bg-violet-600" /> Đang xem
                 </span>
@@ -726,11 +831,11 @@ export function TheoryLabView({
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Đã chọn
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" /> Chưa làm
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" /> Chưa làm
                 </span>
               </div>
 
-              <div className="mt-5 space-y-2.5 border-t border-border/60 pt-4">
+              <div className="mt-5 space-y-2.5 border-t border-slate-200/80 pt-4 dark:border-slate-700/80">
                 {answeredCount < questions.length && (
                   <button
                     type="button"
@@ -740,7 +845,7 @@ export function TheoryLabView({
                       const target = nextUnanswered >= 0 ? nextUnanswered : firstUnanswered;
                       if (target >= 0) setCurrentIdx(target);
                     }}
-                    className="nexus-glass flex h-10 w-full items-center justify-center gap-1.5 rounded-full text-xs font-extrabold text-foreground transition hover:border-primary hover:text-primary"
+                    className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full border-2 border-slate-200 bg-white text-xs font-extrabold text-slate-800 transition hover:border-violet-500 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                   >
                     Chuyển sang câu chưa làm ({questions.length - answeredCount}) →
                   </button>
@@ -765,6 +870,42 @@ export function TheoryLabView({
             </MagicGlassCard>
           </aside>
         </div>
+
+        {/* ZOOM LIGHTBOX MODAL */}
+        {zoomImageUrl && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Phóng to hình minh họa"
+            onClick={() => setZoomImageUrl(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-3xl bg-white p-4 shadow-2xl sm:p-6"
+            >
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-sm font-extrabold text-slate-900">
+                  🔍 Hình minh họa câu hỏi lý thuyết
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setZoomImageUrl(null)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-slate-800 hover:bg-slate-200"
+                >
+                  <X className="h-4 w-4" /> Đóng
+                </button>
+              </div>
+              <div className="flex flex-1 items-center justify-center overflow-auto rounded-2xl border border-slate-200 bg-white p-3">
+                <img
+                  src={zoomImageUrl}
+                  alt="Hình minh họa phóng to"
+                  className="mx-auto max-h-[72vh] w-auto select-none object-contain"
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -827,10 +968,13 @@ export function TheoryLabView({
 
         return (
           <div className="grid items-start gap-6 lg:grid-cols-12">
-            {/* LEFT STICKY CONTROL COLUMN (4/12) */}
+            {/* LEFT STICKY CONTROL COLUMN (4/12) — EdTech Studio 3D Violet/Indigo */}
             <aside className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
               {/* Mastery Overview Card */}
-              <MagicGlassCard tone="violet" className="p-5">
+              <MagicGlassCard
+                tone="violet"
+                className="border-2 border-violet-300/85 p-5 shadow-md dark:border-violet-500/45"
+              >
                 <div className="text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
                   Mức Độ Thành Thạo Lý Thuyết
                 </div>
@@ -844,22 +988,22 @@ export function TheoryLabView({
                     sublabel={`${passedChapters}/${courseChapters.length} vững`}
                   />
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="font-display text-sm font-extrabold text-foreground">
+                    <div className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-50">
                       {currentCourse?.title || 'Chọn khối lớp'}
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Đã kiểm tra <strong>{attemptedChapters}/{courseChapters.length}</strong> chương.
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      Đã kiểm tra <strong className="text-slate-900 dark:text-white">{attemptedChapters}/{courseChapters.length}</strong> chương.
                     </p>
                   </div>
                 </div>
               </MagicGlassCard>
 
-              {/* Vertical Course Rail */}
-              <MagicGlassCard className="p-4">
-                <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+              {/* Vertical Course Rail & Quiz Count Pills */}
+              <MagicGlassCard className="border-2 border-indigo-200/90 p-4 shadow-sm dark:border-indigo-500/35">
+                <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                   Chọn Khối Lớp
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {courses.map((cr) => {
                     const active = currentCourse?.id === cr.id;
                     const doneCnt = cr.chapters.filter((ch) => ch.lastResult?.passed).length;
@@ -869,17 +1013,19 @@ export function TheoryLabView({
                         type="button"
                         onClick={() => setSelectedCourseId(cr.id)}
                         className={cn(
-                          'flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-xs font-extrabold transition-all',
+                          'flex w-full items-center justify-between rounded-2xl border-2 px-3.5 py-2.5 text-left text-xs font-extrabold transition-all',
                           active
-                            ? 'bg-primary text-primary-foreground shadow-sm'
-                            : 'bg-card/75 text-foreground ring-1 ring-border/60 hover:bg-muted'
+                            ? 'border-violet-600 bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md'
+                            : 'border-slate-200/90 bg-white text-slate-800 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-sm dark:border-slate-700/80 dark:bg-slate-900/85 dark:text-slate-100 dark:hover:border-violet-400/70'
                         )}
                       >
                         <span className="truncate">{cr.title}</span>
                         <span
                           className={cn(
-                            'ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] tabular-nums',
-                            active ? 'bg-white/20 text-white' : 'bg-muted text-muted-foreground'
+                            'ml-2 shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-black tabular-nums',
+                            active
+                              ? 'bg-white/20 text-white'
+                              : 'bg-violet-100 text-violet-800 dark:bg-violet-950/70 dark:text-violet-200'
                           )}
                         >
                           {doneCnt}/{cr.chapters.length}
@@ -890,21 +1036,21 @@ export function TheoryLabView({
                 </div>
 
                 {/* Quiz Size Selector */}
-                <div className="mt-4 border-t border-border/60 pt-4">
-                  <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                <div className="mt-4 border-t border-slate-200/80 pt-4 dark:border-slate-700/80">
+                  <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                     Số câu mỗi lần chẩn đoán
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-muted/80 p-1">
+                  <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200/90 bg-slate-100/90 p-1 dark:border-slate-700 dark:bg-slate-800/80">
                     {([20, 25, 30] as const).map((cnt) => (
                       <button
                         key={cnt}
                         type="button"
                         onClick={() => setQuizCount(cnt)}
                         className={cn(
-                          'rounded-xl py-2 text-xs font-extrabold transition',
+                          'rounded-xl py-2 text-xs font-extrabold transition-all',
                           quizCount === cnt
                             ? 'bg-violet-600 text-white shadow-sm'
-                            : 'text-muted-foreground hover:text-foreground'
+                            : 'text-slate-700 hover:text-violet-700 dark:text-slate-300 dark:hover:text-white'
                         )}
                       >
                         {cnt} câu
@@ -918,28 +1064,50 @@ export function TheoryLabView({
             {/* RIGHT CHAPTER ROADMAP (8/12) */}
             <div className="space-y-3.5 lg:col-span-8">
               {courseChapters.map((ch, idx) => {
-                const statusTone = ch.lastResult
-                  ? ch.lastResult.passed
-                    ? 'emerald'
-                    : 'amber'
-                  : 'default';
                 const pct = ch.lastResult ? ch.lastResult.pct : 0;
+                const chapterLevel: 'mastered' | 'review' | 'weak' | 'new' = ch.lastResult
+                  ? pct >= 80 || ch.lastResult.passed
+                    ? 'mastered'
+                    : pct >= 50
+                      ? 'review'
+                      : 'weak'
+                  : 'new';
+                const statusTone =
+                  chapterLevel === 'mastered'
+                    ? 'emerald'
+                    : chapterLevel === 'review' || chapterLevel === 'weak'
+                      ? 'amber'
+                      : 'violet';
+                const cardBorderClass =
+                  chapterLevel === 'mastered'
+                    ? 'border-2 border-emerald-300/90 dark:border-emerald-500/45 hover:border-emerald-400'
+                    : chapterLevel === 'review'
+                      ? 'border-2 border-amber-300/90 dark:border-amber-500/45 hover:border-amber-400'
+                      : chapterLevel === 'weak'
+                        ? 'border-2 border-rose-300/90 dark:border-rose-500/45 hover:border-rose-400'
+                        : 'border-2 border-violet-200/90 dark:border-violet-500/35 hover:border-violet-400';
+
                 return (
                   <MagicGlassCard
                     key={ch.id}
                     tone={statusTone}
                     hoverLift
-                    className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                    className={cn(
+                      'flex flex-col justify-between gap-4 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:flex-row sm:items-center',
+                      cardBorderClass
+                    )}
                   >
-                    <div className="flex items-start gap-4">
+                    <div className="flex min-w-0 items-start gap-4">
                       <div
                         className={cn(
                           'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-black shadow-sm',
-                          ch.lastResult
-                            ? ch.lastResult.passed
-                              ? 'bg-emerald-600 text-white'
-                              : 'bg-amber-500 text-slate-950'
-                            : 'bg-violet-600/15 text-violet-700 ring-1 ring-violet-500/30 dark:text-violet-200'
+                          chapterLevel === 'mastered'
+                            ? 'bg-emerald-600 text-white'
+                            : chapterLevel === 'review'
+                              ? 'bg-amber-500 text-slate-950'
+                              : chapterLevel === 'weak'
+                                ? 'bg-rose-600 text-white'
+                                : 'bg-violet-600 text-white'
                         )}
                       >
                         {String(idx + 1).padStart(2, '0')}
@@ -948,37 +1116,41 @@ export function TheoryLabView({
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={cn(
-                              'rounded-full px-2.5 py-0.5 text-[10px] font-extrabold',
-                              ch.lastResult
-                                ? ch.lastResult.passed
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'bg-amber-600 text-white'
-                                : 'bg-violet-600/15 text-violet-800 dark:text-violet-200'
+                              'rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shadow-xs',
+                              chapterLevel === 'mastered'
+                                ? 'bg-emerald-600 text-white'
+                                : chapterLevel === 'review'
+                                  ? 'bg-amber-500 text-slate-950'
+                                  : chapterLevel === 'weak'
+                                    ? 'bg-rose-600 text-white'
+                                    : 'border border-violet-300 bg-violet-100 text-violet-800 dark:border-violet-500/50 dark:bg-violet-950/70 dark:text-violet-200'
                             )}
                           >
-                            {ch.lastResult
-                              ? ch.lastResult.passed
-                                ? `✓ Đã vững • ${ch.lastResult.pct}%`
-                                : `⚠ Cần ôn lại • ${ch.lastResult.pct}%`
-                              : 'Chưa kiểm tra'}
+                            {chapterLevel === 'mastered'
+                              ? `✓ Vững kiến thức • ${pct}%`
+                              : chapterLevel === 'review'
+                                ? `⚠ Cần ôn thêm • ${pct}%`
+                                : chapterLevel === 'weak'
+                                  ? `✗ Hổng kiến thức • ${pct}%`
+                                  : 'Chưa kiểm tra'}
                           </span>
-                          <span className="text-[11px] font-bold text-muted-foreground">
+                          <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
                             {ch.totalPool} câu lý thuyết • {ch.videoCount} video
                           </span>
                         </div>
-                        <h3 className="font-display text-base font-extrabold leading-snug text-foreground">
+                        <h3 className="font-display text-base font-extrabold leading-snug text-slate-900 dark:text-slate-50">
                           {ch.title}
                         </h3>
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border/50 pt-3 sm:border-t-0 sm:pt-0">
+                    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200/80 pt-3 dark:border-slate-700/80 sm:border-t-0 sm:pt-0">
                       {ch.lastResult && (
                         <VisionProgressRing
                           percent={pct}
                           size={50}
                           strokeWidth={5}
-                          tone={ch.lastResult.passed ? 'emerald' : 'amber'}
+                          tone={chapterLevel === 'mastered' ? 'emerald' : 'amber'}
                           label={`${pct}%`}
                         />
                       )}
@@ -986,7 +1158,7 @@ export function TheoryLabView({
                         type="button"
                         disabled={quizLoading}
                         onClick={() => void startChapterQuiz(ch.id)}
-                        className="nexus-glow-btn inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-primary px-5 text-xs font-extrabold text-primary-foreground transition hover:brightness-110"
+                        className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-5 text-xs font-extrabold text-white shadow-md transition-all hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg disabled:opacity-50"
                       >
                         {quizLoading ? (
                           <Loader2 className="h-4 w-4 animate-spin" />

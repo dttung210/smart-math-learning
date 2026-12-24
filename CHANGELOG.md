@@ -1,5 +1,18 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v54.0 — Plan Nhỏ 3: Nâng Cấp Giao Diện EdTech Studio 3D Cho Trang Chủ, Tab Học Sinh & Tab Lý Thuyết Đồng Bộ Khung Câu Hỏi 4 Tầng — 2026-12-25
+- **Trang chủ EdTech Studio 3D (`web/src/components/HomeLanding.tsx`)**:
+  - Cập nhật số liệu & nội dung nổi bật theo cột mốc thực tế: **4.134+ Câu hỏi chuẩn SGK KNTT**, **350+ Hình vẽ SVG sắc nét**, **4 Game 3D 60fps liên hoàn** (Bản đồ 3D & 3 Kỹ năng Combo) cùng **35 Kỳ Quan MathVerse 3D**.
+  - Phân tách rõ 4 vùng chức năng theo mã màu đặc trưng (**01 Lớp học** sky/cyan, **02 Phòng Lý thuyết** violet/indigo, **03 Đấu trường Game 3D** amber/emerald, **04 MathVerse 3D** teal/emerald), viền sắc nét Sáng/Tối, hiệu ứng nâng thẻ mượt (`hover:-translate-y-0.5 hover:shadow-lg`) và kiểm soát chống tràn ngang tuyệt đối trên mobile (`390×844`).
+- **Tab Học sinh EdTech Studio 3D (`web/src/components/StudentPortal.tsx`)**:
+  - Nâng cấp danh mục khóa học & tiêu đề lớp học với thanh tiến độ gradient sống động (`Đã học X/Y bài • Z%`) và huy hiệu hoàn thành rõ ràng.
+  - Phân khung rõ ràng theo khu vực cho **Video 16:9**, **Thanh chuyển nhanh** (**Luyện Lý thuyết**, **Đấu trường Game 3D**, **Thẻ lật 3D**) ngay trong phòng học và bộ 4 tab bên phải (`Danh mục bài giảng`, `Infographic`, `Thẻ lật 3D`, `Tóm tắt`) sắc nét ở cả chế độ Sáng/Tối.
+- **Tab Phòng Lý thuyết đồng bộ Khung Câu hỏi 4 Tầng (`web/src/components/TheoryLabView.tsx`)**:
+  - Nâng cấp nhận diện vùng violet/indigo cho bộ chọn lớp, số câu `20/25/30` và bản đồ chương.
+  - Đồng bộ **Thẻ Câu Hỏi 4 Tầng** trong Focus Quiz: Tầng 1 (số câu + tên bài + thanh tiến độ), Tầng 2 (đề bài KaTeX cỡ lớn tương phản cao), Tầng 3 (hình SVG căn giữa ngay **dưới đề bài và trên đáp án** trên nền giấy trắng kèm nút `🔍 Phóng to hình` nối Lightbox Modal), Tầng 4 (lưới đáp án 2×2 có phím tắt bàn phím `1–4` / `A–D` & `←`/`→`).
+  - Nâng cấp thẻ kết quả chẩn đoán 3 mức màu (`≥ 80%` xanh ngọc, `50–79%` vàng hổ phách, `< 50%` đỏ san hô) kèm nút 1 chạm **`Xem ngay Video bài này`**.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**10/10** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v53.0 — Plan Nhỏ 2: Chiến Dịch 4 Chặng Liên Hoàn — Bản Đồ 3D `GameSagaMap3D` + Chuyển Ải Liền Mạch + 3 Kỹ Năng Chiến Thuật Combo Kết Nối 3D — 2026-12-25
 - **Bản đồ Chiến dịch 3D tương tác 60fps (`web/src/components/GameSagaMap3D.tsx`)**:
   - Xây dựng Canvas HTML5 60fps responsive (`ResizeObserver`, `dpr <= 2`, dọn RAF/observer sạch khi unmount) hiển thị 4 hòn đảo pha lê nổi 3D (Ải 1 Cầu Pha Lê → Ải 2 Cổng Outrun → Ải 3 Tháp Ánh Sáng → Ải 4 Thành Trì Boss + vương miện nổi) nối bằng 3 cầu năng lượng 3D phát sáng theo tiến độ mở khóa.

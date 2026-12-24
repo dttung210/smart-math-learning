@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v54.0 (Plan Nhỏ 3: Nâng cấp giao diện EdTech Studio 3D cho Trang chủ, Tab Học sinh & Tab Lý thuyết đồng bộ khung câu hỏi 4 tầng)**:
+  - Nâng cấp `web/src/components/HomeLanding.tsx`: cập nhật cột mốc **4.134+ câu**, **350+ SVG**, **4 Game 3D 60fps**, phân 4 vùng chức năng mã màu rõ ràng (sky/violet/amber/teal), tương phản WCAG Sáng/Tối và bảo toàn 100% E2E `homeVisualAuditOk`.
+  - Nâng cấp `web/src/components/StudentPortal.tsx`: thanh tiến độ gradient (`Đã học X/Y bài • Z%`), phân khung Video 16:9 + bộ 4 tab học tập (`Danh mục bài giảng`, `Infographic`, `Thẻ lật 3D`, `Tóm tắt`) và thanh hành động nhanh (**Luyện Lý thuyết**, **Đấu trường Game 3D**, **Thẻ lật 3D**).
+  - Nâng cấp `web/src/components/TheoryLabView.tsx`: nhận diện vùng violet/indigo, đồng bộ **Thẻ Câu hỏi 4 Tầng** (Đề → Hình SVG căn giữa + Zoom Lightbox → Lưới đáp án 2×2 + phím tắt `1–4`/`A–D`/`←`/`→`) và thẻ chẩn đoán 3 mức màu kèm nút 1 chạm `Xem ngay Video bài này`.
+  - Kiểm thử `npm run check` (**10/10** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v53.0 (Plan Nhỏ 2: Chiến dịch 4 Chặng Liên Hoàn — Bản đồ 3D `GameSagaMap3D` + Chuyển ải liền mạch + 3 Kỹ năng Chiến thuật Combo kết nối 3D)**:
   - Tạo `web/src/components/GameSagaMap3D.tsx`: bản đồ chiến dịch 3D Canvas 60fps tương tác (4 đảo pha lê nổi + 3 cầu năng lượng + parallax + hit-test hover/click + nút pill truy cập nhanh, dọn RAF/observer sạch).
   - Tích hợp `GameSagaMap3D` vào `web/src/components/GameView.tsx` & bổ sung thanh tiến trình 4 chặng + nút chuyển ải liền mạch `🚀 Tiếp tục sang Ải {stageNum + 1} ngay →` (`onNextStage`) trong `web/src/components/GameCampaignPlayer.tsx`.
