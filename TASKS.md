@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-24
 
+- [x] **v47.0 (Plan Nhỏ 4: Mở rộng +200 câu hỏi SGK Toán 9 KNTT — Hoàn tất trọn bộ Master Plan +780 câu mới, tổng kho 3.660 câu / 1.291 câu Khó)**:
+  - Tạo, kiểm duyệt & gộp 2 migration D1: `web/migrations/0043_qbank_g9_hk1_v47.sql` (+100 câu HK1: Chương I–V, 20 câu/chương) và `web/migrations/0044_qbank_g9_hk2_v47.sql` (+100 câu HK2: Chương VI–X, 20 câu/chương); mỗi chương đúng `2 easy + 6 medium + 12 hard`, cân bằng `correct_opt` (50A/50B/50C/50D), 0 trùng ID, 0 lỗi KaTeX/vượt chương.
+  - Áp dụng thành công `0043` & `0044` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): Toán 9 đạt **926 câu xuất bản** (**327 Khó**); tổng kho toàn hệ thống đạt **3.660 câu xuất bản** (**1.291 Khó** — Toán 6: 794, Toán 7: 943, Toán 8: 947, Toán 9: 926, Toán 10: 50).
+  - Kiểm thử `npm run check` (**7/7** unit test + `tsc --noEmit` + `vite build`), Playwright E2E (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`) và Production `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v46.0 (Plan Nhỏ 3: Mở rộng +200 câu hỏi SGK Toán 8 KNTT — 120 câu Khó, nâng Toán 8 lên 947 câu & tổng kho lên 3.460 câu)**:
   - Tạo, kiểm duyệt & gộp 2 migration D1: `web/migrations/0041_qbank_g8_hk1_v46.sql` (+100 câu HK1: Chương I–V, 20 câu/chương) và `web/migrations/0042_qbank_g8_hk2_v46.sql` (+100 câu HK2: Chương VI–X, 20 câu/chương); mỗi chương đúng `2 easy + 6 medium + 12 hard`, cân bằng `correct_opt` (50A/50B/50C/50D), 0 trùng ID, 0 lỗi KaTeX/vượt chương.
   - Áp dụng thành công `0041` & `0042` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): Toán 8 đạt **947 câu xuất bản** (**341 Khó**), tổng kho toàn hệ thống đạt **3.460 câu xuất bản**.

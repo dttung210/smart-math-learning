@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v47.0 — Plan Nhỏ 4: Mở Rộng +200 Câu Hỏi SGK Toán 9 KNTT (Hoàn Tất Master Plan +780 Câu Mới → Tổng Kho 3.660 Câu, 1.291 Câu Khó) — 2026-12-24
+- **Ngân hàng câu hỏi Toán 9 KNTT HK1 (`web/migrations/0043_qbank_g9_hk1_v47.sql`)**:
+  - Bổ sung **+100 câu hỏi** (`status='published'`, ID `g9_v47_c01_01..c05_20`) trải đều 5 chương HK1 (`CHP_KNTT_9_01` → `CHP_KNTT_9_05`: Hệ phương trình bậc nhất hai ẩn, Phương trình & bất phương trình bậc nhất một ẩn, Căn bậc hai & căn bậc ba, Hệ thức lượng tam giác vuông, Đường tròn), mỗi chương đúng **2 Dễ + 6 Trung bình + 12 Khó** (60 câu Khó), cân bằng `correct_opt` (25A/25B/25C/25D).
+- **Ngân hàng câu hỏi Toán 9 KNTT HK2 (`web/migrations/0044_qbank_g9_hk2_v47.sql`)**:
+  - Bổ sung **+100 câu hỏi** (`status='published'`, ID `g9_v47_c07_01..c11_20`) trải đều 5 chương HK2 (`CHP_KNTT_9_07` → `CHP_KNTT_9_11`: Hàm số $y=ax^2$ & PT bậc hai/Viète, Tần số & tần số tương đối, Xác suất mô hình đơn giản, Đường tròn ngoại tiếp/nội tiếp & đa giác đều, Hình trụ/nón/cầu), mỗi chương đúng **2 Dễ + 6 Trung bình + 12 Khó** (60 câu Khó), cân bằng `correct_opt` (25A/25B/25C/25D), kiểm duyệt nghiêm ngặt không vượt chương/vượt lớp.
+- **Hoàn tất Master Plan +780 Câu Hỏi (`0037`–`0044`) & Kiểm thử Toàn Diện**:
+  - Áp dụng sạch lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): tổng kho toàn hệ thống đạt **3.660 câu xuất bản** (**1.291 câu Khó**) — Toán 6: **794** (288 Khó), Toán 7: **943** (335 Khó), Toán 8: **947** (341 Khó), Toán 9: **926** (327 Khó), Toán 10: **50**.
+  - Kiểm thử `npm run check` (`7/7` unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`ok: true`) và Production `/api/health` (`HTTP 200`, `mode: production-ready`) đều đạt **PASS 100%**.
+
 ## v46.0 — Plan Nhỏ 3: Mở Rộng +200 Câu Hỏi SGK Toán 8 KNTT (120 Câu Khó, 20 Câu/Chương × 10 Chương, Tổng Kho 3.460 Câu) — 2026-12-24
 - **Ngân hàng câu hỏi Toán 8 KNTT HK1 (`web/migrations/0041_qbank_g8_hk1_v46.sql`)**:
   - Bổ sung **+100 câu hỏi** (`status='published'`, ID `g8_v46_c01_01..c05_20`) trải đều 5 chương HK1 (`CHP_KNTT_8_01` → `CHP_KNTT_8_05`: Đa thức, Hằng đẳng thức đáng nhớ, Tứ giác, Định lí Thalès, Dữ liệu & biểu đồ), mỗi chương đúng **2 Dễ + 6 Trung bình + 12 Khó** (60 câu Khó), cân bằng `correct_opt` (25A/25B/25C/25D).
