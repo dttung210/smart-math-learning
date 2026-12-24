@@ -694,7 +694,7 @@ export function ForumView({
   })();
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 overflow-x-clip">
+    <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip">
       {/* EDTECH STUDIO 3D — CYAN/SKY-TEAL FORUM HEADER BANNER */}
       <VisionTabBanner
         tone="cyan"
@@ -714,10 +714,10 @@ export function ForumView({
         }
       />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-6">
       {/* LEFT STICKY APP SIDEBAR */}
       <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
-        <div className="rounded-3xl border-2 border-cyan-500/35 bg-white/94 p-4 shadow-[0_14px_34px_-16px_rgba(14,165,233,0.28)] backdrop-blur-xl dark:border-cyan-400/30 dark:bg-slate-900/92">
+        <div className="rounded-3xl border-2 border-cyan-500/35 bg-white/94 p-5 shadow-[0_14px_34px_-16px_rgba(14,165,233,0.28)] backdrop-blur-xl dark:border-cyan-400/30 dark:bg-slate-900/92">
           <div className="flex items-start gap-2 rounded-2xl border-2 border-amber-300/80 bg-amber-50/95 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-600/50 dark:bg-amber-950/55 dark:text-amber-200">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
             <span>Bài đăng &amp; ảnh tự động xóa sau 10 ngày để bảng tin luôn gọn nhẹ.</span>
@@ -808,12 +808,12 @@ export function ForumView({
       </aside>
 
       {/* RIGHT MAIN STUDY FEED */}
-      <div className="min-w-0 space-y-4">
+      <div className="min-w-0 space-y-5">
         {/* Post Composer Card — Cyan/Sky-Teal EdTech Studio 3D Zone */}
-        <div className="rounded-3xl border-2 border-cyan-500/45 bg-gradient-to-br from-cyan-50/90 via-white/96 to-sky-50/85 p-4 shadow-[0_16px_36px_-16px_rgba(6,182,212,0.32)] backdrop-blur-xl sm:p-5 dark:border-cyan-400/35 dark:from-cyan-950/50 dark:via-slate-900/95 dark:to-sky-950/45">
-          <form onSubmit={handleCreatePost} className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+        <div className="rounded-3xl border-2 border-cyan-500/45 bg-gradient-to-br from-cyan-50/90 via-white/96 to-sky-50/85 p-5 shadow-[0_16px_36px_-16px_rgba(6,182,212,0.32)] backdrop-blur-xl sm:p-6 dark:border-cyan-400/35 dark:from-cyan-950/50 dark:via-slate-900/95 dark:to-sky-950/45">
+          <form onSubmit={handleCreatePost} className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
                 <span
                   className={cn(
                     'flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-xs font-extrabold text-white shadow-sm ring-2',
@@ -864,7 +864,7 @@ export function ForumView({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <span className="hidden items-center gap-1 rounded-full border border-cyan-300/70 bg-cyan-50 px-2.5 py-1 text-[10px] font-extrabold text-cyan-800 dark:border-cyan-700/70 dark:bg-cyan-950/70 dark:text-cyan-200 sm:inline-flex">
                   <Sparkles className="h-3 w-3" /> Hỗ trợ Ctrl+V dán ảnh
                 </span>
@@ -964,7 +964,7 @@ export function ForumView({
             {postError && <div className="text-xs font-semibold text-rose-600 dark:text-rose-400">{postError}</div>}
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <input
                   ref={postFileRef}
                   type="file"
@@ -1051,7 +1051,7 @@ export function ForumView({
               : 'Chưa có bài đăng nào trong chủ đề này. Em hãy là người đầu tiên đặt câu hỏi!'}
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {visiblePosts.map((p) => {
               const canDeletePost = Boolean(p.can_delete ?? (actor?.role === 'admin' || actor?.id === p.author_id));
               const pinned = isPostPinned(p);
@@ -1064,7 +1064,7 @@ export function ForumView({
                 <article
                   key={p.id}
                   className={cn(
-                    'rounded-[1.75rem] border-2 p-4 shadow-[0_12px_30px_-16px_rgba(15,23,42,0.22)] transition-all sm:p-5',
+                    'rounded-[1.75rem] border-2 p-5 shadow-[0_12px_30px_-16px_rgba(15,23,42,0.22)] transition-all sm:p-6',
                     pinned
                       ? 'border-amber-400 bg-gradient-to-br from-amber-50/95 via-white/98 to-yellow-50/75 shadow-[0_14px_34px_-14px_rgba(245,158,11,0.38)] ring-1 ring-amber-300/65 dark:border-amber-400/80 dark:from-amber-950/45 dark:via-slate-900/95 dark:to-yellow-950/25 dark:ring-amber-500/35'
                       : p.author_role === 'admin'
@@ -1083,8 +1083,8 @@ export function ForumView({
                   )}
 
                   {/* Author Header */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <div
                         className={cn(
                           'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xs font-extrabold text-white shadow-sm ring-2',

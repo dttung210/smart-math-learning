@@ -1771,7 +1771,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           : ''
       }
     >
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip">
       {/* VisionOS Specular Player HUD */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
@@ -1799,7 +1799,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
         )}
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
             <SparkleAvatarBox
               emoji={activeFrame.emoji}
               ring={activeFrame.ring}
@@ -1807,7 +1807,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               petEmoji={activePet?.emoji}
               size="lg"
             />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-extrabold sm:text-2xl">
                   {hub?.student?.full_name || hub?.student?.code}
@@ -1858,7 +1858,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
 
           {/* 3 Clean Core Metrics + Sound Toggle */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
             <div className="flex items-center gap-2 rounded-2xl bg-white/12 px-4 py-2.5 backdrop-blur-md">
               <Zap className="h-5 w-5 text-amber-300" />
               <div>
@@ -1992,19 +1992,19 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
 
       {/* TAB 1: VƯƠNG QUỐC TOÁN HỌC — BẢN ĐỒ 4 ẢI LIÊN HOÀN THEO CHƯƠNG */}
       {subTab === 'map' && (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {/* WEEKLY TOURNAMENT BANNER */}
           {hub?.weeklyChapterId && hub?.weeklyChapterTitle && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-amber-400/90 bg-gradient-to-r from-[#2B1905] via-[#482606] to-[#17253B] px-5 py-3.5 text-white shadow-lg">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border-2 border-amber-400/90 bg-gradient-to-r from-[#2B1905] via-[#482606] to-[#17253B] px-5 py-4 text-white shadow-lg sm:px-6">
+              <div className="flex min-w-0 flex-1 items-center gap-3.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-400 text-xl text-slate-950 shadow">
                   🏆
                 </span>
-                <div>
+                <div className="min-w-0">
                   <div className="text-[11px] font-black uppercase tracking-wider text-amber-300">
                     GIẢI ĐẤU TUẦN • NHÂN x1.5 KIM CƯƠNG 💎
                   </div>
-                  <div className="text-sm font-extrabold text-white">
+                  <div className="truncate text-sm font-extrabold text-white">
                     Toán {hub.weeklyGrade} — {hub.weeklyChapterTitle}
                   </div>
                 </div>
@@ -2015,7 +2015,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   setSelectedGrade(hub.weeklyGrade || 9);
                   setSelectedCampaignChapterId(hub.weeklyChapterId || '');
                 }}
-                className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 shadow transition hover:bg-amber-300"
+                className="shrink-0 whitespace-nowrap rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 shadow transition hover:-translate-y-0.5 hover:bg-amber-300"
               >
                 Vào Giải Đấu Tuần →
               </button>
@@ -2119,21 +2119,21 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             return (
               <div className="grid items-start gap-6 lg:grid-cols-12">
                 {/* LEFT STICKY COLUMN (4/12): CHAPTER MISSION RAIL */}
-                <aside className="space-y-3 lg:sticky lg:top-24 lg:col-span-4">
-                  <div className="nexus-glass rounded-[1.75rem] p-4">
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <div>
+                <aside className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
+                  <div className="nexus-glass rounded-[1.75rem] p-5">
+                    <div className="mb-3.5 flex items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1">
                         <div className="text-[10px] font-extrabold uppercase tracking-wider text-primary">
                           Bản Đồ Chiến Dịch
                         </div>
-                        <h3 className="font-display text-sm font-extrabold text-foreground">
+                        <h3 className="truncate font-display text-sm font-extrabold text-foreground">
                           Chọn Chương Chinh Phục ({gradeStages.length})
                         </h3>
                       </div>
                       <button
                         type="button"
                         onClick={() => setGuideOpen(true)}
-                        className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1.5 text-[11px] font-extrabold text-slate-950 shadow-xs transition hover:bg-amber-300"
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-amber-400 px-3 py-1.5 text-[11px] font-extrabold text-slate-950 shadow-xs transition hover:-translate-y-0.5 hover:bg-amber-300"
                       >
                         <BookOpen className="h-3 w-3" /> Luật 4 Ải
                       </button>
@@ -2195,12 +2195,12 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 </aside>
 
                 {/* RIGHT MAIN ARENA (8/12): BOSS BANNER + GLOWING 4-STAGE QUEST TRAIL */}
-                <div className="space-y-5 lg:col-span-8">
+                <div className="min-w-0 space-y-6 lg:col-span-8">
                   {/* Boss & Tier Header Card */}
                   <div className="overflow-hidden rounded-[2rem] border-2 border-white/25 bg-gradient-to-br from-[#072C33] via-[#103456] to-[#341138] text-white shadow-[0_24px_56px_-18px_rgba(15,23,42,0.55)]">
                     <div className="relative p-5 sm:p-6">
                       <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-45" />
-                      <div className="relative space-y-4">
+                      <div className="relative space-y-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="rounded-full bg-amber-400 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
@@ -2222,7 +2222,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         </div>
 
                         {/* 3 Large Tier Cards */}
-                        <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-3 sm:gap-5">
                           {[
                             {
                               t: 1 as const,
@@ -2263,12 +2263,12 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                                 disabled={!item.unlocked}
                                 title={item.unlocked ? `Chọn ${item.label}` : item.hint}
                                 onClick={() => setSelectedTier(item.t)}
-                                className={`flex min-w-0 flex-col justify-between gap-2 rounded-2xl border p-3.5 text-left transition-all ${
+                                className={`flex min-w-0 flex-col justify-between gap-2.5 rounded-2xl border p-4 text-left transition-all duration-200 ${
                                   !item.unlocked
                                     ? 'cursor-not-allowed border-white/10 bg-black/25 text-white/60'
                                     : isActive
                                       ? `${item.activeRing} text-white`
-                                      : 'border-white/20 bg-white/10 text-white hover:border-white/40 hover:bg-white/15'
+                                      : 'border-white/20 bg-white/10 text-white hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/15 hover:shadow-lg'
                                 }`}
                               >
                                 <div className="flex items-start justify-between gap-2">
@@ -2332,29 +2332,29 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   </div>
 
                   {/* 3-HERO RPG CLASS SELECTOR */}
-                  <div className="rounded-[1.75rem] border border-cyan-500/25 bg-gradient-to-br from-slate-950 via-[#0d1833] to-slate-950 p-4 text-white shadow-lg">
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-cyan-500/20 text-sm ring-1 ring-cyan-400/40">
+                  <div className="rounded-[1.75rem] border border-cyan-500/25 bg-gradient-to-br from-slate-950 via-[#0d1833] to-slate-950 p-5 text-white shadow-lg sm:p-6">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cyan-500/20 text-sm ring-1 ring-cyan-400/40">
                           {RPG_HEROES[selectedHeroClass].icon}
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <div className="text-[10px] font-black uppercase tracking-wider text-cyan-300">
                             Hệ Anh Hùng RPG • Nội Tại Chiến Đấu Thật
                           </div>
-                          <h3 className="font-display text-sm font-extrabold text-white">
+                          <h3 className="truncate font-display text-sm font-extrabold text-white">
                             Chọn Chiến Binh Ra Trận
                           </h3>
                         </div>
                       </div>
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${RPG_HEROES[selectedHeroClass].badgeClass}`}
+                        className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-extrabold ${RPG_HEROES[selectedHeroClass].badgeClass}`}
                       >
                         Đang chọn: {RPG_HEROES[selectedHeroClass].shortName}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
                       {RPG_HERO_ORDER.map((cls) => {
                         const hero = RPG_HEROES[cls];
                         const isSelected = selectedHeroClass === cls;
@@ -2369,10 +2369,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                             type="button"
                             onClick={() => handleSelectHeroClass(cls)}
                             aria-pressed={isSelected}
-                            className={`flex flex-col justify-between gap-2.5 rounded-2xl border bg-gradient-to-br p-3.5 text-left transition-all ${hero.accentGradient} ${
+                            className={`flex min-w-0 flex-col justify-between gap-3 rounded-2xl border bg-gradient-to-br p-4 text-left transition-all duration-200 hover:-translate-y-0.5 ${hero.accentGradient} ${
                               isSelected
                                 ? hero.activeBorderClass
-                                : 'border-white/15 bg-slate-900/60 opacity-85 hover:border-white/35 hover:opacity-100'
+                                : 'border-white/15 bg-slate-900/60 opacity-85 hover:border-white/35 hover:opacity-100 hover:shadow-lg'
                             }`}
                           >
                             <div className="space-y-1.5">
@@ -2434,7 +2434,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   />
 
                   {/* CONNECTED GLOWING 4-STAGE QUEST TRAIL */}
-                  <div className="relative space-y-4 pl-2 sm:pl-3">
+                  <div className="relative space-y-4 pl-2 sm:space-y-5 sm:pl-3">
                     {/* Vertical Luminous Connector Line */}
                     <div
                       aria-hidden="true"
@@ -2460,7 +2460,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
 
                         {/* Horizontal Stage Quest Card */}
                         <div
-                          className={`nexus-glass flex flex-1 flex-col justify-between gap-3 rounded-[1.5rem] p-4 transition-all sm:flex-row sm:items-center sm:p-5 ${
+                          className={`nexus-glass flex min-w-0 flex-1 flex-col justify-between gap-4 rounded-[1.5rem] p-5 transition-all duration-200 sm:flex-row sm:items-center sm:gap-5 sm:p-6 ${
                             st.unlocked
                               ? 'vision-card-hover'
                               : 'opacity-70 grayscale-[0.25]'
@@ -2479,7 +2479,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                                 {st.reward}
                               </span>
                             </div>
-                            <h3 className="font-display text-sm font-extrabold text-foreground sm:text-base">
+                            <h3 className="font-display text-sm font-extrabold leading-snug text-foreground sm:text-base">
                               {st.name}
                             </h3>
                             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -2491,9 +2491,9 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                             type="button"
                             disabled={!st.unlocked || loadingRound}
                             onClick={() => void startCampaignStage(activeCampaignChapter.chapter_id, st.num, effectiveTier)}
-                            className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-xs font-extrabold shadow-sm transition ${
+                            className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-xs font-extrabold shadow-sm transition-all duration-200 ${
                               st.unlocked
-                                ? st.btnClass
+                                ? `${st.btnClass} hover:-translate-y-0.5 hover:shadow-md`
                                 : 'cursor-not-allowed bg-muted text-muted-foreground'
                             }`}
                           >
@@ -2522,8 +2522,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
 
           {/* RƯƠNG KHO BÁU ĐIỂM DANH 7 NGÀY — VISIONOS GLASS */}
           <div className="nexus-glass zone-amber rounded-[1.75rem] p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0 flex-1">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-black text-slate-950 shadow-xs">
                   🎁 Điểm Danh 7 Ngày Nhận Rương
                 </span>
@@ -2535,7 +2535,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 type="button"
                 disabled={checkingIn || Boolean(hub?.wallet?.checked_in_today)}
                 onClick={() => void handleCheckin()}
-                className={`rounded-full px-5 py-2.5 text-xs font-extrabold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-extrabold transition ${
                   hub?.wallet?.checked_in_today
                     ? 'cursor-not-allowed bg-emerald-500/20 text-emerald-800 dark:text-emerald-200'
                     : 'nexus-glow-btn bg-amber-500 text-slate-950 hover:bg-amber-400'
@@ -2553,7 +2553,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 {checkinMsg}
               </div>
             )}
-            <div className="mt-4 grid grid-cols-7 gap-2">
+            <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-7 sm:gap-2.5">
               {[5, 10, 15, 20, 25, 30, 60].map((dia, i) => {
                 const dayNum = i + 1;
                 const streak = hub?.wallet?.checkin_streak || 0;
@@ -2579,9 +2579,9 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
 
           {/* DAILY QUESTS & STREAK BAR */}
-          <div className="rounded-3xl border-2 border-indigo-400/80 bg-white p-4 shadow-sm dark:border-indigo-400/70 dark:bg-[#162033] sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+          <div className="rounded-3xl border-2 border-indigo-400/80 bg-white p-5 shadow-sm dark:border-indigo-400/70 dark:bg-[#162033] sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-xl bg-indigo-600 px-2.5 py-1 text-xs font-extrabold text-white">
                   Nhiệm vụ Hàng ngày
                 </span>
@@ -2593,7 +2593,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 Hoàn thành nhiệm vụ để nhận thêm Kim cương 💎 dùng cho Vật phẩm &amp; Khung Avatar
               </span>
             </div>
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-3">
               {dailyQuests.map((q) => {
                 const claimed = todayClaimed.includes(q.id);
                 return (
@@ -2626,13 +2626,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
 
           {/* Grade Selector + 1-Click Next Stage CTA — Dải Vàng Cam Đậm Nét */}
-          <div className="rounded-3xl border-2 border-amber-300/80 border-t-4 border-t-amber-500 bg-gradient-to-r from-[#FFF9EB] via-white to-[#EAF8F7] p-4 shadow-sm dark:border-amber-800/60 dark:border-t-amber-400 dark:from-[#1A150A] dark:via-[#0B191C] dark:to-[#081D1F] sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+          <div className="rounded-3xl border-2 border-amber-300/80 border-t-4 border-t-amber-500 bg-gradient-to-r from-[#FFF9EB] via-white to-[#EAF8F7] p-5 shadow-sm dark:border-amber-800/60 dark:border-t-amber-400 dark:from-[#1A150A] dark:via-[#0B191C] dark:to-[#081D1F] sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white sm:text-base">
                   Chọn khối lớp để chinh phục (Toán 6 – 7 – 8 – 9)
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                   Mỗi chặng thi 10 câu kết hợp Lý thuyết &amp; Trắc nghiệm. Chỉ tính điểm XP &amp; Xếp hạng ở{' '}
                   <strong>lần thi đầu tiên</strong>; các lần sau tự do chơi lại (0 XP) với bộ câu mới.
                 </p>
@@ -2642,7 +2642,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   type="button"
                   disabled={loadingRound}
                   onClick={() => void startStageRound(nextRecommendedStage)}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-teal-600 px-4 py-2 text-xs font-extrabold text-white shadow-md transition hover:brightness-105"
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-gradient-to-r from-amber-500 to-teal-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:brightness-105"
                 >
                   <Target className="h-4 w-4" />
                   Chơi tiếp chặng kế
@@ -2743,14 +2743,14 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         {grp.title} ({grp.items.length} chặng)
                       </h3>
                     </div>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 sm:gap-5">
                       {grp.items.map((st) => renderStageCard(st, gradeStages.indexOf(st)))}
                     </div>
                   </div>
                 ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 sm:gap-5">
               {filteredGradeStages.map((st) => renderStageCard(st, gradeStages.indexOf(st)))}
             </div>
           )}
@@ -2759,7 +2759,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
 
       {/* TAB 2: 3-CATEGORY LEADERBOARD + GRADE FILTER */}
       {subTab === 'leaderboard' && (
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="nexus-glass flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-1.5">
               {(
@@ -2972,11 +2972,11 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
 
       {/* TAB 3: KHO BÁU ĐỔI THƯỞNG (12 KHUNG AVATAR LẤP LÁNH + 6 DANH HIỆU + 4 LINH VẬT + 5 PHIẾU QUÀ) */}
       {subTab === 'shop' && (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {/* 3.1. 12 KHUNG AVATAR */}
-          <div className="app-surface rounded-3xl border-2 border-violet-400/70 p-5 dark:border-violet-500/60">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div>
+          <div className="app-surface rounded-3xl border-2 border-violet-400/70 p-5 sm:p-6 dark:border-violet-500/60">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
                   Kho Báu Đổi Khung Avatar (12 Khung • Từ 1.000 💎 Phát Hào Quang Lấp Lánh ✨)
                 </h2>
@@ -2984,7 +2984,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   Mọi khung Avatar từ <strong>1.000 💎 đến 2.500 💎</strong> đều phát hiệu ứng hào quang &amp; ngôi sao lấp lánh xoay quanh khung trên toàn hệ thống!
                 </p>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-cyan-400 bg-cyan-50 px-4 py-2 text-sm font-extrabold text-cyan-900 dark:bg-cyan-950/60 dark:text-cyan-200">
+              <div className="inline-flex shrink-0 items-center gap-2 rounded-2xl border-2 border-cyan-400 bg-cyan-50 px-4 py-2 text-sm font-extrabold text-cyan-900 dark:bg-cyan-950/60 dark:text-cyan-200">
                 <Gem className="h-4 w-4" /> Đang có: {myDiamonds} Kim cương • 🏅 {hub?.wallet?.chapter_medals || 0} Huy chương
               </div>
             </div>

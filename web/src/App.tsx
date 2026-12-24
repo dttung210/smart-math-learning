@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ArrowRight, ArrowUp, BookOpen, Box, Brain, Calculator, Check, ChevronDown, Compass, Download, Gamepad2, Home, Lock, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
@@ -309,12 +309,13 @@ export default function App() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col text-foreground transition-colors">
+    <MotionConfig reducedMotion="user">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip text-foreground transition-colors">
       <AuroraFluidBackground />
 
       {/* Apple VisionOS Floating Glass Pill Navbar (v31.0) */}
       <header className="pwa-safe-top sticky top-0 z-40 px-2 pt-2 sm:px-4 md:pt-3">
-        <div className="vision-pill-nav mx-auto flex max-w-[1320px] items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2 sm:px-5 md:rounded-full">
+        <div className="vision-pill-nav mx-auto flex max-w-[1320px] items-center justify-between gap-2 rounded-2xl px-3 py-2 sm:gap-2.5 sm:px-5 md:rounded-full">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -376,18 +377,19 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
+                  aria-current={isActive ? 'page' : undefined}
                   onMouseEnter={() => prefetchView(item.id)}
                   onFocus={() => prefetchView(item.id)}
                   onClick={() => navigate(item.id)}
                   className={cn(
-                    'relative flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1.5 py-1.5 text-[9.5px] font-bold transition-colors md:flex-row md:gap-1.5 md:rounded-full md:px-3 md:py-1.5 md:text-xs xl:px-3.5',
+                    'relative z-0 flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1.5 py-1.5 text-[9.5px] font-bold transition-[color,background-color,transform] duration-150 md:flex-row md:gap-1.5 md:rounded-full md:px-2.5 md:py-1.5 md:text-xs lg:px-3 xl:px-3.5',
                     isInDesktopDropdown && 'md:hidden',
-                    isAuthenticated && 'min-w-[50px] md:min-w-0',
+                    isAuthenticated && 'min-w-[46px] md:min-w-0',
                     isActive
                       ? item.id === 'home'
                         ? 'text-primary-foreground'
                         : 'text-white'
-                      : 'text-muted-foreground hover:text-primary'
+                      : 'text-muted-foreground hover:bg-background/60 hover:text-primary dark:hover:bg-white/[0.06]'
                   )}
                 >
                   {isActive && (
@@ -398,7 +400,8 @@ export default function App() {
                     />
                   )}
                   <Icon className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
-                  <span>{item.label}</span>
+                  <span className="md:hidden">{item.mobileLabel}</span>
+                  <span className="hidden md:inline">{item.label}</span>
                 </button>
               );
             })}
@@ -409,6 +412,7 @@ export default function App() {
                 <button
                   type="button"
                   aria-expanded={exploreOpen}
+                  aria-current={view === 'tools' || view === 'mathverse' ? 'page' : undefined}
                   onClick={() => {
                     setExploreOpen((v) => !v);
                     setPaletteOpen(false);
@@ -418,48 +422,68 @@ export default function App() {
                     prefetchView('mathverse');
                   }}
                   className={cn(
-                    'relative flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-colors xl:px-3.5',
+                    'relative z-0 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold transition-[color,background-color,transform] duration-150 lg:px-3 xl:px-3.5',
                     view === 'tools' || view === 'mathverse'
-                      ? 'bg-violet-600 text-white shadow-xs'
-                      : 'text-muted-foreground hover:text-primary'
+                      ? 'text-white'
+                      : 'text-muted-foreground hover:bg-background/60 hover:text-primary dark:hover:bg-white/[0.06]'
                   )}
                 >
+                  {(view === 'tools' || view === 'mathverse') && (
+                    <motion.span
+                      layoutId="appNavPill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className={cn(
+                        'absolute inset-0 -z-10 rounded-full shadow-xs',
+                        view === 'mathverse'
+                          ? 'bg-cyan-600 dark:bg-cyan-500/90'
+                          : 'bg-violet-600 dark:bg-violet-500/90'
+                      )}
+                    />
+                  )}
                   <Compass className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
                   <span>Khám phá</span>
-                  <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', exploreOpen && 'rotate-180')} />
+                  <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-150', exploreOpen && 'rotate-180')} />
                 </button>
-                {exploreOpen && (
-                  <div className="absolute left-0 top-11 z-50 w-56 rounded-2xl border-2 border-border bg-popover p-2 text-popover-foreground shadow-2xl backdrop-blur-xl">
-                    <button
-                      type="button"
-                      onClick={() => navigate('tools')}
-                      className={cn(
-                        'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
-                        view === 'tools' ? 'bg-violet-600 text-white' : 'hover:bg-muted text-foreground'
-                      )}
+                <AnimatePresence>
+                  {exploreOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                      transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 top-11 z-50 w-56 rounded-2xl border-2 border-border bg-popover p-2 text-popover-foreground shadow-2xl backdrop-blur-xl lg:left-0 lg:right-auto"
                     >
-                      <Calculator className="h-4 w-4 shrink-0 text-violet-500" />
-                      <div>
-                        <div>Công cụ Toán</div>
-                        <div className="text-[10px] font-medium opacity-75">GeoGebra 3D/2D &amp; Vinacal</div>
-                      </div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate('mathverse')}
-                      className={cn(
-                        'mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
-                        view === 'mathverse' ? 'bg-cyan-600 text-white' : 'hover:bg-muted text-foreground'
-                      )}
-                    >
-                      <Box className="h-4 w-4 shrink-0 text-cyan-500" />
-                      <div>
-                        <div>MathVerse 3D</div>
-                        <div className="text-[10px] font-medium opacity-75">Bảo tàng &amp; 35 Kỳ Quan 3D</div>
-                      </div>
-                    </button>
-                  </div>
-                )}
+                      <button
+                        type="button"
+                        onClick={() => navigate('tools')}
+                        className={cn(
+                          'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
+                          view === 'tools' ? 'bg-violet-600 text-white' : 'text-foreground hover:bg-muted'
+                        )}
+                      >
+                        <Calculator className={cn('h-4 w-4 shrink-0', view === 'tools' ? 'text-white' : 'text-violet-500')} />
+                        <div>
+                          <div>Công cụ Toán</div>
+                          <div className="text-[10px] font-medium opacity-75">GeoGebra 3D/2D &amp; Vinacal</div>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate('mathverse')}
+                        className={cn(
+                          'mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
+                          view === 'mathverse' ? 'bg-cyan-600 text-white' : 'text-foreground hover:bg-muted'
+                        )}
+                      >
+                        <Box className={cn('h-4 w-4 shrink-0', view === 'mathverse' ? 'text-white' : 'text-cyan-500')} />
+                        <div>
+                          <div>MathVerse 3D</div>
+                          <div className="text-[10px] font-medium opacity-75">Bảo tàng &amp; 35 Kỳ Quan 3D</div>
+                        </div>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             )}
           </nav>
@@ -469,7 +493,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => void handleInstallAppClick()}
-                className="inline-flex h-9 items-center justify-center gap-1 rounded-full border border-primary/45 bg-primary/10 px-2.5 text-xs font-extrabold text-primary shadow-2xs transition hover:bg-primary/20"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-primary/45 bg-primary/10 px-2.5 text-xs font-extrabold text-primary shadow-2xs transition hover:bg-primary/20"
                 title="Cài ứng dụng Toán Thầy Tùng lên điện thoại / máy tính"
                 aria-label="Cài ứng dụng Toán Thầy Tùng"
               >
@@ -487,58 +511,66 @@ export default function App() {
                 }}
                 aria-label="Chọn gói màu sắc"
                 title="Chọn 6 gói màu chủ đạo"
-                className="flex h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition hover:border-primary"
+                className="flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition hover:border-primary"
               >
-                <Palette className="h-4 w-4 text-primary" />
+                <Palette className="h-4 w-4 shrink-0 text-primary" />
                 <span className="hidden 2xl:inline">Gói màu</span>
               </button>
-              {paletteOpen && (
-                <div className="absolute right-0 top-12 z-50 w-64 rounded-3xl border border-border bg-popover p-3 text-popover-foreground shadow-2xl backdrop-blur-xl">
-                  <div className="flex items-center justify-between px-1 pb-2">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                      6 Gói Màu Chủ Đạo
-                    </span>
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
-                      60–30–10
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {COLOR_PALETTES.map((p) => {
-                      const isPicked = palette === p.id;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => selectPalette(p.id)}
-                          className={cn(
-                            'flex items-center gap-2 rounded-2xl border px-2.5 py-2 text-left text-[11px] font-bold transition',
-                            isPicked
-                              ? 'border-primary bg-primary/12 text-foreground shadow-2xs ring-1 ring-primary/30'
-                              : 'border-border/70 bg-card/70 text-foreground hover:border-primary/50 hover:bg-muted'
-                          )}
-                        >
-                          <span
+              <AnimatePresence>
+                {paletteOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                    transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute right-0 top-12 z-50 w-64 rounded-3xl border border-border bg-popover p-3 text-popover-foreground shadow-2xl backdrop-blur-xl"
+                  >
+                    <div className="flex items-center justify-between px-1 pb-2">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                        6 Gói Màu Chủ Đạo
+                      </span>
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                        60–30–10
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {COLOR_PALETTES.map((p) => {
+                        const isPicked = palette === p.id;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => selectPalette(p.id)}
                             className={cn(
-                              'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white shadow-xs',
-                              p.dot
+                              'flex items-center gap-2 rounded-2xl border px-2.5 py-2 text-left text-[11px] font-bold transition',
+                              isPicked
+                                ? 'border-primary bg-primary/12 text-foreground shadow-2xs ring-1 ring-primary/30'
+                                : 'border-border/70 bg-card/70 text-foreground hover:border-primary/50 hover:bg-muted'
                             )}
                           >
-                            {isPicked && <Check className="h-3 w-3 stroke-[3]" />}
-                          </span>
-                          <span className="truncate">{p.label.split(' (')[0]}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                            <span
+                              className={cn(
+                                'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white shadow-xs',
+                                p.dot
+                              )}
+                            >
+                              {isPicked && <Check className="h-3 w-3 stroke-[3]" />}
+                            </span>
+                            <span className="truncate">{p.label.split(' (')[0]}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
             <button
               type="button"
               onClick={toggleDarkMode}
               aria-label={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
               title={darkMode ? 'Đang ở Chế độ Tối • Bấm để chuyển sang Chế độ Sáng' : 'Đang ở Chế độ Sáng • Bấm để chuyển sang Chế độ Tối'}
-              className="flex h-9 items-center justify-center gap-1 rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition-all hover:border-primary dark:text-amber-300"
+              className="flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition-all hover:border-primary dark:text-amber-300"
             >
               {darkMode ? <Sun className="h-4 w-4 shrink-0" /> : <Moon className="h-4 w-4 shrink-0" />}
               <span className="hidden 2xl:inline">{darkMode ? 'Sáng' : 'Tối'}</span>
@@ -547,7 +579,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate('student')}
-                className="nexus-glow-btn hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-2 text-xs font-extrabold text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110 lg:inline-flex"
+                className="nexus-glow-btn hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-2 text-xs font-extrabold text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110 lg:inline-flex"
               >
                 Vào học <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -557,12 +589,14 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-28 pt-5 sm:px-6 sm:pt-6 md:pb-12">
-        <motion.div
-          key={view}
-          initial={{ opacity: 0, y: 10, scale: 0.992 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
-        >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={view}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
         {view === 'home' && (
           <HomeLanding
             isAuthenticated={isAuthenticated}
@@ -651,7 +685,8 @@ export default function App() {
             <AdminDashboard />
           </Suspense>
         )}
-        </motion.div>
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* MOBILE PWA INSTALL GUIDE MODAL (iPhone Safari & Android Chrome) */}
@@ -814,5 +849,6 @@ export default function App() {
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }

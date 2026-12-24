@@ -721,7 +721,7 @@ export function StudentPortal({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 overflow-x-clip">
       {xpToast && (
         <div className="fixed right-4 top-20 z-50 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-400 to-yellow-300 px-4 py-2.5 text-xs font-black text-slate-950 shadow-xl sm:text-sm">
           {xpToast}
@@ -751,29 +751,29 @@ export function StudentPortal({
           ))}
         </div>
       )}
-      <div className="nexus-glass zone-cyan relative overflow-hidden rounded-[1.75rem] p-4 sm:px-6 sm:py-5">
+      <div className="nexus-glass zone-cyan relative overflow-hidden rounded-[1.75rem] p-5 sm:p-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/30"
         />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             {studentView === 'classroom' && (
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-xl border-teal-200 font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
+                className="shrink-0 rounded-xl border-teal-200 font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
                 onClick={() => setStudentView('library')}
               >
                 <LayoutGrid className="mr-1.5 h-4 w-4" /> Tất cả lớp học
               </Button>
             )}
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-md">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-md">
               <BookOpen className="h-5 w-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 font-bold text-slate-900 dark:text-white">
-                <span>{student.full_name}</span>
+                <span className="truncate">{student.full_name}</span>
                 <Badge className="rounded-lg bg-teal-50 font-mono text-teal-800 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-200">
                   {student.code}
                 </Badge>
@@ -784,7 +784,7 @@ export function StudentPortal({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Button
               size="sm"
               className="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 font-bold text-white shadow-sm hover:from-amber-600 hover:to-orange-600"
@@ -892,7 +892,7 @@ export function StudentPortal({
             className="grid items-start gap-6 lg:grid-cols-12"
           >
             {/* LEFT MAIN COLUMN (8/12): RESUME SPOTLIGHT + FILTER + HORIZONTAL COURSE CARDS */}
-            <div className="space-y-5 lg:col-span-8">
+            <div className="min-w-0 space-y-6 lg:col-span-8">
               {resumeRow && (
                 <div className="studio-header relative overflow-hidden rounded-[2rem] border-2 border-white/25 p-5 text-white shadow-[0_22px_50px_-16px_rgba(15,23,42,0.5)] sm:p-6">
                   <div
@@ -960,11 +960,11 @@ export function StudentPortal({
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative">
+                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                  <div className="relative min-w-0 flex-1 sm:flex-none">
                     <Search className="absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      className="h-8 w-44 rounded-full bg-card/85 pl-8 text-xs sm:w-48"
+                      className="h-8 w-full rounded-full bg-card/85 pl-8 text-xs sm:w-48"
                       placeholder="Tìm lớp học..."
                       value={courseQuery}
                       onChange={(e) => setCourseQuery(e.target.value)}
@@ -996,7 +996,7 @@ export function StudentPortal({
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3.5">
+                <div className="space-y-4">
                   {filteredCourseCards.map((c) => {
                     const isCustomImg = /^https?:\/\//i.test(c.cover_theme || '');
                     const isAdv =
@@ -1019,7 +1019,7 @@ export function StudentPortal({
                         key={c.id}
                         onClick={() => openCourseClassroom(c.id)}
                         className={cn(
-                          'nexus-glass vision-card-hover group flex cursor-pointer flex-col gap-4 rounded-[1.75rem] border-2 p-3.5 transition-all hover:shadow-xl sm:flex-row sm:items-center sm:p-4',
+                          'nexus-glass vision-card-hover group flex cursor-pointer flex-col gap-4 rounded-[1.75rem] border-2 p-4 transition-all hover:shadow-xl sm:flex-row sm:items-center sm:gap-5 sm:p-5',
                           pct === 100
                             ? 'border-emerald-400/85 hover:border-emerald-500 dark:border-emerald-500/45 dark:hover:border-emerald-400/80'
                             : theme.border
@@ -1139,8 +1139,8 @@ export function StudentPortal({
             </div>
 
             {/* RIGHT STICKY COLUMN (4/12): LEARNING CONTROL PANEL */}
-            <aside className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
-              <div className="nexus-glass zone-indigo rounded-[1.75rem] p-5">
+            <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
+              <div className="nexus-glass zone-indigo rounded-[1.75rem] p-5 sm:p-6">
                 <div className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                   Bảng Điều Khiển Học Tập
                 </div>
@@ -1230,8 +1230,8 @@ export function StudentPortal({
       })()}
 
       {studentView === 'classroom' && remediationContext && (
-        <div className="nexus-glass zone-cyan flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] px-4 py-3 sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="nexus-glass zone-cyan flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] px-5 py-3.5 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-600 text-white shadow-xs">
               <Brain className="h-4 w-4" />
             </span>
@@ -1244,7 +1244,7 @@ export function StudentPortal({
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {onBackToTheoryLab && (
               <Button
                 size="sm"
@@ -1502,13 +1502,13 @@ export function StudentPortal({
                 {/* Compact EdTech Studio 3D Quick Action Strip */}
                 <div
                   className={cn(
-                    'mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 px-3.5 py-2.5 transition-all sm:px-4',
+                    'mt-4 flex flex-wrap items-center justify-between gap-3.5 rounded-2xl border-2 px-4 py-3 transition-all sm:px-5',
                     isCurrentWatched
                       ? 'border-emerald-300/90 bg-gradient-to-r from-emerald-50/95 via-teal-50/85 to-amber-50/90 dark:border-emerald-500/45 dark:from-emerald-950/60 dark:via-teal-950/50 dark:to-amber-950/45'
                       : 'border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-sky-50/80 to-amber-50/85 dark:border-indigo-500/40 dark:from-indigo-950/55 dark:via-slate-900/80 dark:to-amber-950/45'
                   )}
                 >
-                  <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <span
                       className={cn(
                         'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-xs',

@@ -299,22 +299,22 @@ export function TheoryLabView({
   // =========================================================================
   if (activeChapter && result) {
     return (
-      <div className="mx-auto max-w-5xl space-y-6 pb-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="mx-auto max-w-5xl space-y-6 overflow-x-clip pb-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <button
             type="button"
             onClick={() => {
               setActiveChapter(null);
               setResult(null);
             }}
-            className="nexus-glass inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold text-foreground transition hover:border-primary"
+            className="nexus-glass inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold text-foreground transition hover:border-primary"
           >
             <ArrowLeft className="h-4 w-4" /> Về Bản đồ Chương Lý thuyết
           </button>
           <GlowPillButton
             variant="primary"
             onClick={() => void startChapterQuiz(activeChapter.id)}
-            className="h-10 px-5 text-xs"
+            className="h-10 shrink-0 px-5 text-xs"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Kiểm tra lại Chương này
           </GlowPillButton>
@@ -388,8 +388,8 @@ export function TheoryLabView({
             tone="indigo"
             className="border-2 border-indigo-200/90 p-5 shadow-md dark:border-indigo-500/35 sm:p-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3.5 dark:border-slate-700/80">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-700/80 sm:gap-4">
+              <div className="min-w-0 flex-1">
                 <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-50 sm:text-lg">
                   Bản Đồ Lỗ Hổng Từng Bài Học / Chuyên Đề
                 </h3>
@@ -397,14 +397,14 @@ export function TheoryLabView({
                   Xếp từ phần kiến thức yếu nhất lên đầu — Đỏ (&lt; 50%: Hổng kiến thức) • Vàng (50–79%: Cần ôn thêm) • Xanh (≥ 80%: Vững kiến thức)
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
                 <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-white">&lt; 50%</span>
                 <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-slate-950">50–79%</span>
                 <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-white">≥ 80%</span>
               </div>
             </div>
 
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-4">
               {result.lessonBreakdown.map((item) => {
                 const level = resolveLessonStatus(item);
                 const meta = LESSON_STATUS_META[level];
@@ -413,7 +413,7 @@ export function TheoryLabView({
                   <div
                     key={item.unit_id}
                     className={cn(
-                      'flex flex-col justify-between gap-3.5 rounded-2xl p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center',
+                      'flex flex-col justify-between gap-4 rounded-2xl p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center sm:p-5',
                       meta.cardClass
                     )}
                   >
@@ -489,11 +489,11 @@ export function TheoryLabView({
               </Button>
             </div>
           ) : (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {result.recommendedVideos.map((vid) => (
                 <div
                   key={vid.video_id}
-                  className="flex flex-col justify-between gap-3 rounded-2xl border-2 border-cyan-500/40 bg-card/90 p-4 shadow-sm transition hover:border-cyan-500"
+                  className="flex flex-col justify-between gap-3.5 rounded-2xl border-2 border-cyan-500/40 bg-card/90 p-5 shadow-sm transition hover:border-cyan-500"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
@@ -558,7 +558,7 @@ export function TheoryLabView({
               </div>
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2">
               {result.wrongItems.map((wi, idx) => {
                 const flipped = Boolean(flippedMap[wi.id || String(idx)]);
                 const keyId = wi.id || String(idx);
@@ -616,10 +616,10 @@ export function TheoryLabView({
     const progressPct = Math.round((answeredCount / questions.length) * 100);
 
     return (
-      <div className="mx-auto max-w-6xl space-y-5 overflow-x-clip pb-8">
+      <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-8">
         {/* Top Focus Bar — EdTech Studio 3D Violet/Indigo Zone */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-violet-200/90 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md dark:border-violet-500/40 dark:bg-slate-900/90 sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-violet-200/90 bg-white/95 px-4 py-3.5 shadow-sm backdrop-blur-md dark:border-violet-500/40 dark:bg-slate-900/90 sm:gap-4 sm:px-5">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
               onClick={() => {
@@ -628,11 +628,11 @@ export function TheoryLabView({
                 setCurrentIdx(0);
                 setZoomImageUrl(null);
               }}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-extrabold text-slate-800 transition hover:border-violet-500 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-violet-400"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-extrabold text-slate-800 transition hover:border-violet-500 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-violet-400"
             >
               <ArrowLeft className="h-4 w-4" /> Đổi Chương
             </button>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="text-[10px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
                 {activeChapter.course_title} • EdTech Studio 3D
               </div>
@@ -642,7 +642,7 @@ export function TheoryLabView({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <div className="hidden w-36 sm:block">
               <div className="mb-1 flex justify-between text-[10px] font-extrabold text-slate-600 dark:text-slate-300">
                 <span>Tiến độ</span>
@@ -916,7 +916,7 @@ export function TheoryLabView({
   // MÀN HÌNH 1: BẢN ĐỒ CHƯƠNG PHÒNG LÝ THUYẾT
   // =========================================================================
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-8">
+    <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-8">
       <VisionTabBanner
         tone="violet"
         badge="Phòng Lý Thuyết • Chẩn Đoán & Đề Xuất Video Học Lại"
@@ -971,11 +971,11 @@ export function TheoryLabView({
         return (
           <div className="grid items-start gap-6 lg:grid-cols-12">
             {/* LEFT STICKY CONTROL COLUMN (4/12) — EdTech Studio 3D Violet/Indigo */}
-            <aside className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
+            <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
               {/* Mastery Overview Card */}
               <MagicGlassCard
                 tone="violet"
-                className="border-2 border-violet-300/85 p-5 shadow-md dark:border-violet-500/45"
+                className="border-2 border-violet-300/85 p-5 shadow-md dark:border-violet-500/45 sm:p-6"
               >
                 <div className="text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
                   Mức Độ Thành Thạo Lý Thuyết
@@ -1001,7 +1001,7 @@ export function TheoryLabView({
               </MagicGlassCard>
 
               {/* Vertical Course Rail & Quiz Count Pills */}
-              <MagicGlassCard className="border-2 border-indigo-200/90 p-4 shadow-sm dark:border-indigo-500/35">
+              <MagicGlassCard className="border-2 border-indigo-200/90 p-5 shadow-sm dark:border-indigo-500/35">
                 <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                   Chọn Khối Lớp
                 </div>
@@ -1064,7 +1064,7 @@ export function TheoryLabView({
             </aside>
 
             {/* RIGHT CHAPTER ROADMAP (8/12) */}
-            <div className="space-y-3.5 lg:col-span-8">
+            <div className="min-w-0 space-y-4 lg:col-span-8">
               {courseChapters.map((ch, idx) => {
                 const pct = ch.lastResult ? ch.lastResult.pct : 0;
                 const chapterLevel: 'mastered' | 'review' | 'weak' | 'new' = ch.lastResult
@@ -1095,11 +1095,11 @@ export function TheoryLabView({
                     tone={statusTone}
                     hoverLift
                     className={cn(
-                      'p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg',
+                      'p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:p-6',
                       cardBorderClass
                     )}
                   >
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
                       <div className="flex min-w-0 flex-1 items-start gap-3.5">
                         <div
                           className={cn(

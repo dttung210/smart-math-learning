@@ -65,7 +65,7 @@ export function MathVerseView({
   const goPrev = () => setSlideIdx((prev) => (prev - 1 + MATHVERSE_SLIDES.length) % MATHVERSE_SLIDES.length);
   const goNext = () => setSlideIdx((prev) => (prev + 1) % MATHVERSE_SLIDES.length);
   return (
-    <div className="mx-auto max-w-6xl space-y-8 overflow-x-clip pb-6">
+    <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-6 sm:space-y-8">
       {/* ===================================================================== */}
       {/* TẦNG 1: HERO SHOWCASE VŨ TRỤ TOÁN HỌC 3D (EMERALD-COSMIC STUDIO 3D)   */}
       {/* ===================================================================== */}
@@ -221,9 +221,9 @@ export function MathVerseView({
       {/* ===================================================================== */}
       {/* TẦNG 2: BÀI REVIEW CHI TIẾT 4 ĐIỂM NỔI BẬT (EMERALD-COSMIC BENTO 2x2) */}
       {/* ===================================================================== */}
-      <section className="space-y-5 rounded-[2rem] border-2 border-emerald-500/40 bg-gradient-to-br from-emerald-50/85 via-white/95 to-teal-50/75 p-5 shadow-[0_18px_40px_-18px_rgba(16,185,129,0.28)] sm:p-7 dark:border-emerald-400/35 dark:from-emerald-950/45 dark:via-slate-900/94 dark:to-teal-950/40">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
+      <section className="space-y-6 rounded-[2rem] border-2 border-emerald-500/40 bg-gradient-to-br from-emerald-50/85 via-white/95 to-teal-50/75 p-5 shadow-[0_18px_40px_-18px_rgba(16,185,129,0.28)] sm:p-7 dark:border-emerald-400/35 dark:from-emerald-950/45 dark:via-slate-900/94 dark:to-teal-950/40">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0 flex-1">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-gradient-to-r from-emerald-600 to-teal-600 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-xs">
               <Sparkles className="h-3.5 w-3.5" /> Review Chi Tiết • Tùng MathVerse
             </span>
@@ -231,21 +231,21 @@ export function MathVerseView({
               Có gì hấp dẫn bên trong Vũ Trụ Toán Học 3D?
             </h2>
           </div>
-          <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+          <span className="shrink-0 text-xs font-bold text-emerald-800 dark:text-emerald-300">
             Thiết kế riêng cho học sinh THCS yêu thích khám phá trực quan
           </span>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
           {/* Card 1 */}
           <div className="vision-card-hover overflow-hidden rounded-3xl border-2 border-emerald-500/65 bg-white/96 shadow-md hover:shadow-xl dark:border-emerald-400/50 dark:bg-slate-900/92">
-            <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-3 text-white">
-              <div className="flex items-center gap-2 text-sm font-extrabold">
-                <Box className="h-4 w-4 shrink-0" /> 1. Kiến Trúc Bảo Tàng Ngôi Sao 3D
+            <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-3.5 text-white">
+              <div className="flex min-w-0 items-center gap-2 text-sm font-extrabold">
+                <Box className="h-4 w-4 shrink-0" /> <span className="truncate">1. Kiến Trúc Bảo Tàng Ngôi Sao 3D</span>
               </div>
               <span className="shrink-0 rounded-full bg-black/20 px-2.5 py-0.5 text-[10px] font-black">KHÔNG GIAN MỞ</span>
             </div>
-            <div className="space-y-2 p-5">
+            <div className="space-y-2.5 p-5 sm:p-6">
               <p className="text-sm font-medium leading-relaxed text-slate-800 dark:text-slate-100">
                 Bước vào quảng trường xanh mát, em sẽ hóa thân thành nhân vật 3D thân thiện để tự do dạo quanh công trình Bảo tàng Ngôi sao nhiều tầng rực rỡ.
               </p>
@@ -257,13 +257,13 @@ export function MathVerseView({
 
           {/* Card 2 */}
           <div className="vision-card-hover overflow-hidden rounded-3xl border-2 border-cyan-500/65 bg-white/96 shadow-md hover:shadow-xl dark:border-cyan-400/50 dark:bg-slate-900/92">
-            <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-sky-600 to-cyan-600 px-5 py-3 text-white">
-              <div className="flex items-center gap-2 text-sm font-extrabold">
-                <Star className="h-4 w-4 shrink-0 text-amber-300" /> 2. Phòng A — 35 Kỳ Quan Toán Học 3D
+            <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-sky-600 to-cyan-600 px-5 py-3.5 text-white">
+              <div className="flex min-w-0 items-center gap-2 text-sm font-extrabold">
+                <Star className="h-4 w-4 shrink-0 text-amber-300" /> <span className="truncate">2. Phòng A — 35 Kỳ Quan Toán Học 3D</span>
               </div>
               <span className="shrink-0 rounded-full bg-black/20 px-2.5 py-0.5 text-[10px] font-black">35 MÔ HÌNH</span>
             </div>
-            <div className="space-y-2 p-5">
+            <div className="space-y-2.5 p-5 sm:p-6">
               <p className="text-sm font-medium leading-relaxed text-slate-800 dark:text-slate-100">
                 Trưng bày <strong>35 mô hình 3D</strong> từ hình phẳng, tính đối xứng, khối chóp, hình trụ – nón – cầu cho tới các kỳ quan hình học nổi tiếng.
               </p>
@@ -275,13 +275,13 @@ export function MathVerseView({
 
           {/* Card 3 */}
           <div className="vision-card-hover overflow-hidden rounded-3xl border-2 border-amber-500/65 bg-white/96 shadow-md hover:shadow-xl dark:border-amber-400/50 dark:bg-slate-900/92">
-            <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-600 to-orange-500 px-5 py-3 text-white">
-              <div className="flex items-center gap-2 text-sm font-extrabold">
-                <Layers className="h-4 w-4 shrink-0" /> 3. Phòng B — 5 Sa Bàn &amp; 63 Bài Học
+            <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-amber-600 to-orange-500 px-5 py-3.5 text-white">
+              <div className="flex min-w-0 items-center gap-2 text-sm font-extrabold">
+                <Layers className="h-4 w-4 shrink-0" /> <span className="truncate">3. Phòng B — 5 Sa Bàn &amp; 63 Bài Học</span>
               </div>
               <span className="shrink-0 rounded-full bg-black/20 px-2.5 py-0.5 text-[10px] font-black">63 CHỦ ĐỀ</span>
             </div>
-            <div className="space-y-2 p-5">
+            <div className="space-y-2.5 p-5 sm:p-6">
               <p className="text-sm font-medium leading-relaxed text-slate-800 dark:text-slate-100">
                 Khám phá <strong>5 Sa Bàn Toán học</strong> gắn liền thực tiễn kết hợp thư viện <strong>63 bài học trực quan</strong>, mở nhanh bằng nút menu góc trên.
               </p>
@@ -293,13 +293,13 @@ export function MathVerseView({
 
           {/* Card 4 */}
           <div className="vision-card-hover overflow-hidden rounded-3xl border-2 border-indigo-500/65 bg-white/96 shadow-md hover:shadow-xl dark:border-indigo-400/50 dark:bg-slate-900/92">
-            <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-white">
-              <div className="flex items-center gap-2 text-sm font-extrabold">
-                <MonitorSmartphone className="h-4 w-4 shrink-0" /> 4. Điều Khiển Mượt Trên PC &amp; Điện Thoại
+            <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3.5 text-white">
+              <div className="flex min-w-0 items-center gap-2 text-sm font-extrabold">
+                <MonitorSmartphone className="h-4 w-4 shrink-0" /> <span className="truncate">4. Điều Khiển Mượt Trên PC &amp; Điện Thoại</span>
               </div>
               <span className="shrink-0 rounded-full bg-black/20 px-2.5 py-0.5 text-[10px] font-black">1x – 4x • NHẢY</span>
             </div>
-            <div className="space-y-2 p-5">
+            <div className="space-y-2.5 p-5 sm:p-6">
               <p className="text-sm font-medium leading-relaxed text-slate-800 dark:text-slate-100">
                 Hỗ trợ đầy đủ <strong>phím mũi tên / WASD</strong> trên máy tính và bộ nút cảm ứng <strong>Chạy, Nhảy, đổi tốc độ 1x → 4x</strong> ngay góc phải màn hình.
               </p>
@@ -325,7 +325,7 @@ export function MathVerseView({
           3 Bước Khám Phá MathVerse Hiệu Quả Nhất
         </h2>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className="mt-5 grid gap-4 sm:gap-5 md:grid-cols-3">
           {[
             {
               step: '01',
@@ -348,7 +348,7 @@ export function MathVerseView({
           ].map((item) => (
             <div
               key={item.step}
-              className="vision-card-hover rounded-2xl border-2 border-emerald-200/90 bg-gradient-to-br from-emerald-50/75 via-white to-teal-50/45 p-4 shadow-sm hover:border-emerald-400/80 hover:shadow-md dark:border-emerald-800/65 dark:from-emerald-950/35 dark:via-slate-900/95 dark:to-teal-950/30 dark:hover:border-emerald-500/70"
+              className="vision-card-hover rounded-2xl border-2 border-emerald-200/90 bg-gradient-to-br from-emerald-50/75 via-white to-teal-50/45 p-5 shadow-sm hover:border-emerald-400/80 hover:shadow-md dark:border-emerald-800/65 dark:from-emerald-950/35 dark:via-slate-900/95 dark:to-teal-950/30 dark:hover:border-emerald-500/70"
             >
               <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl text-xs font-black shadow-md ${item.tone}`}>
                 {item.step}
@@ -363,9 +363,9 @@ export function MathVerseView({
       {/* ===================================================================== */}
       {/* TẦNG 4: BANNER KÊU GỌI THAM QUAN CHÂN TRANG                           */}
       {/* ===================================================================== */}
-      <section className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[2rem] border-2 border-emerald-400/45 bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-900 p-6 text-white shadow-xl sm:px-8">
+      <section className="relative flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-[2rem] border-2 border-emerald-400/45 bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-900 p-6 text-white shadow-xl sm:p-8">
         <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-45" />
-        <div className="relative min-w-0 space-y-1">
+        <div className="relative min-w-0 flex-1 space-y-1">
           <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
             Sẵn sàng khám phá thế giới Toán học 3D?
           </div>
@@ -376,7 +376,7 @@ export function MathVerseView({
             </span>
           </h3>
         </div>
-        <div className="relative flex flex-wrap items-center gap-2.5">
+        <div className="relative flex shrink-0 flex-wrap items-center gap-2.5">
           <a
             href={MATHVERSE_URL}
             target="_blank"

@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v59.0 (Plan Nhỏ 4: Tái cấu trúc khoảng cách thoáng đẹp 7 Tab + Hiệu ứng chuyển động mượt Motion — Hoàn tất Master Plan v56–v59)**:
+  - Nâng cấp `web/src/App.tsx` & `web/src/index.css`: `<MotionConfig reducedMotion="user">`, chuyển tab Spring-Fade 200ms (`<AnimatePresence mode="wait" initial={false}>`), `AppHeader` tinh gọn (0px che chữ ở `1280px`), phản hồi nhấn nút mềm & hỗ trợ `prefers-reduced-motion`.
+  - Tái cấu trúc khoảng cách thoáng đẹp (`space-y-6`, `gap-4 sm:gap-5`, `p-5 sm:p-6`, `min-w-0 flex-1` + `shrink-0`) không dính chữ và 0 tràn ngang mobile trên `GameView.tsx`, `TheoryLabView.tsx`, `StudentPortal.tsx`, `ForumView.tsx`, `MathVerseView.tsx`.
+  - Tổng kiểm thử cuối cùng Master Plan v56–v59: `npm run check` (**13/13** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v58.0 (Plan Nhỏ 3: 4 Game 3D Nhập Vai RPG — 3 Hệ Anh Hùng `⚔️ Hiệp Sĩ` / `🧙 Pháp Sư` / `🏹 Thần Tốc`, Nội tại thực chiến, Hội thoại cốt truyện & Tạo hình/Đòn đánh 3D riêng)**:
   - Tạo `web/src/components/game3d/rpgHero.ts` & tích hợp bộ chọn 3 Hệ Anh Hùng (`sml_rpg_hero_class`), nội tại thực chiến (`knight`: 2 Khiên + 4 Tim; `mage`: nạp skill mỗi Combo x2 + +20% DMG Boss; `ranger`: +20s/ải + ×1.5 Combo Ải 1 + +8s Ải 2) và thanh Hội thoại cốt truyện không chặn thao tác trong `GameView.tsx` & `GameCampaignPlayer.tsx`.
   - Xây dựng `drawRpgHeroAvatar3D` & `drawRpgAttackBeam3D` (`fx3dHelpers.ts`) và tích hợp đồng bộ vào `GameSagaMap3D.tsx`, `stage1Bridge3D.ts`, `stage2Race3D.ts`, `stage3Tower3D.ts`, `stage4Boss3D.ts` (0 NaN/rò rỉ).

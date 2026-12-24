@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v59.0 — Plan Nhỏ 4: Tái Cấu Trúc Khoảng Cách Thoáng Đẹp 7 Tab + Hiệu Ứng Chuyển Động Mượt Motion — Hoàn Tất Master Plan v56–v59 — 2026-12-25
+- **Hiệu ứng chuyển Tab Spring-Fade & Tactile Micro-interactions (`web/src/App.tsx`, `web/src/index.css`)**:
+  - Bọc toàn ứng dụng trong `<MotionConfig reducedMotion="user">` (`motion/react`) kèm `overflow-x-clip` chống tràn ngang tuyệt đối trên mobile (`390×844`).
+  - Bọc vùng nội dung chính trong `<AnimatePresence mode="wait" initial={false}>` với chuyển cảnh Spring-Fade 200ms mượt mà không chớp giật khi đổi giữa 7 tab; nâng cấp thanh điều hướng `AppHeader` (`layoutId="appNavPill"`, `aria-current="page"`, 0px che chữ ở `1280px`) và hiệu ứng popover 140ms cho menu `Khám phá` & `Gói màu`.
+  - Bổ sung phản hồi nhấn nút mềm (`button:not(:disabled):active`), vòng `focus-visible` rõ nét và quy tắc `@media (prefers-reduced-motion: reduce)` toàn cục trong `index.css`.
+- **Tái cấu trúc khoảng cách thoáng đẹp & chống dính chữ trên các Tab lõi (`GameView.tsx`, `TheoryLabView.tsx`, `StudentPortal.tsx`, `ForumView.tsx`, `MathVerseView.tsx`)**:
+  - Chuẩn hóa nhịp dọc (`space-y-6`), lưới thẻ (`gap-4 sm:gap-5`), đệm thẻ (`p-5 sm:p-6`), và phân tách rõ ràng `min-w-0 flex-1` + `shrink-0 whitespace-nowrap` giữa tiêu đề và nút hành động trên toàn bộ sảnh Game 3D RPG (bao gồm lưới điểm danh `grid-cols-4 sm:grid-cols-7` chống tràn 390px), Phòng Lý thuyết, Cổng Học sinh, Diễn đàn Pro và MathVerse 3D.
+- **Tổng kiểm thử & Hoàn tất Master Plan v56–v59**: `npm run check` PASS (**13/13** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v58.0 — Plan Nhỏ 3: 4 Game 3D Nhập Vai RPG — 3 Hệ Anh Hùng (`⚔️ Hiệp Sĩ` / `🧙 Pháp Sư` / `🏹 Thần Tốc`), Nội Tại Thực Chiến, Hội Thoại Cốt Truyện & Tạo Hình/Đòn Đánh 3D Riêng — 2026-12-25
 - **Hệ thống 3 Hệ Anh Hùng RPG, Nội tại thực chiến & Hội thoại cốt truyện (`web/src/components/game3d/rpgHero.ts`, `types.ts`, `GameView.tsx`, `GameCampaignPlayer.tsx`)**:
   - Tạo `rpgHero.ts` định nghĩa 3 lớp Anh Hùng lưu bền vững qua `localStorage` (`sml_rpg_hero_class`):
