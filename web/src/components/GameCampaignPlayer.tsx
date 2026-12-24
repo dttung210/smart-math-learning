@@ -85,6 +85,9 @@ interface CampaignCompleteRes {
   newlyCompletedQuests?: { id: string; name?: string; title?: string; reward: number }[];
   totalMedals: number;
   unlockedNextStage: number | null;
+  rankedPointsEarned?: number;
+  isFirstRankedAttempt?: boolean;
+  totalRankedScore?: number;
 }
 
 interface GameCampaignPlayerProps {
@@ -1069,6 +1072,62 @@ export function GameCampaignPlayer({
               </span>
             )}
           </div>
+
+          {/* GAMING ARENA NEON RANKED SCORE BANNER */}
+          {result.isFirstRankedAttempt ? (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.35 }}
+              className="mx-auto mt-4 max-w-2xl overflow-hidden rounded-2xl border-2 border-amber-400/90 bg-gradient-to-r from-slate-950 via-[#0d2238] to-slate-950 px-4 py-3.5 text-left shadow-[0_0_28px_rgba(34,211,238,0.35),0_0_18px_rgba(251,191,36,0.3)] ring-1 ring-cyan-400/50 sm:px-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-cyan-300">
+                    Đấu Trường Xếp Hạng • Ghi nhận điểm chính thức
+                  </div>
+                  <div className="mt-1 bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-300 bg-clip-text text-base font-black text-transparent sm:text-lg">
+                    🏆 +{result.rankedPointsEarned || 0} Điểm Xếp Hạng (Lượt thi chính thức duy nhất)
+                  </div>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-cyan-400/70 bg-cyan-500/15 px-3.5 py-2 text-xs font-black text-cyan-200 shadow-[0_0_14px_rgba(34,211,238,0.3)] sm:text-sm">
+                  Tổng BXH: {result.totalRankedScore || 0} điểm
+                </span>
+              </div>
+            </motion.div>
+          ) : result.isFirstRankedAttempt === false ? (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className="mx-auto mt-4 max-w-2xl rounded-2xl border border-cyan-500/45 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-4 py-3 text-center shadow-[0_0_18px_rgba(6,182,212,0.18)] sm:px-5"
+            >
+              <div className="text-xs font-extrabold text-cyan-200 sm:text-sm">
+                📘 Chế độ Ôn tập — Đã chốt điểm BXH ở lần thi đầu (+10 XP)
+              </div>
+            </motion.div>
+          ) : null}
+
+          {/* TIER UNLOCK CELEBRATION BANNER (Boss Stage 4 cleared on Tier 1 or Tier 2) */}
+          {(() => {
+            const tier = result.tier ?? payload.tier ?? 1;
+            if (!(result.passed && stageNum === 4 && (tier === 1 || tier === 2))) return null;
+            return (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.08 }}
+                className="mx-auto mt-4 max-w-2xl overflow-hidden rounded-2xl border-2 border-fuchsia-400/90 bg-gradient-to-r from-indigo-950 via-fuchsia-950 to-amber-950/90 px-4 py-4 text-center shadow-[0_0_32px_rgba(232,121,249,0.4),0_0_20px_rgba(251,191,36,0.3)] ring-2 ring-amber-300/50 sm:px-6"
+              >
+                <div className="text-base font-black tracking-wide text-amber-200 drop-shadow sm:text-lg">
+                  {`⚡ ĐÃ MỞ KHÓA CẤP ĐỘ ${tier === 1 ? 'CAO THỦ (Điểm BXH x1.5)' : 'HUYỀN THOẠI (Điểm BXH x2.5 + 👑)'}!`}
+                </div>
+                <p className="mt-1.5 text-xs font-bold text-fuchsia-100/95 sm:text-sm">
+                  Quay lại Bản đồ 4 Ải ngay để chọn cấp độ mới và chinh phục hệ số điểm BXH siêu khủng!
+                </p>
+              </motion.div>
+            );
+          })()}
 
           {/* 4-STAGE CONNECTED SAGA PROGRESS BAR */}
           <div className="mx-auto mt-5 max-w-2xl rounded-2xl border border-slate-200/80 bg-slate-900/5 px-3 py-4 dark:border-slate-700/80 dark:bg-slate-950/50 sm:px-5">

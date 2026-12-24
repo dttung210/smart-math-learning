@@ -1,5 +1,18 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v60.0 — Plan Nhỏ 1: Tính Điểm Xếp Hạng 1 Lần Duy Nhất Cho Từng Ải × Cấp Độ (Tân Binh / Cao Thủ / Huyền Thoại) + 3 Thẻ Cấp Độ Gaming Arena Neon & BXH Podium Top 1–2–3 — 2026-12-25
+- **D1 Migration & API Tính điểm Xếp hạng độc lập 3 Cấp độ (`web/migrations/0053_game_ranked_attempts_v60.sql`, `web/worker/index.mjs`, `web/tests/worker.test.mjs`)**:
+  - Áp dụng đồng bộ `0053_game_ranked_attempts_v60.sql` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): tạo bảng `game_ranked_attempts` (`PRIMARY KEY (user_id, chapter_id, stage_num, tier)`), chỉ mục `idx_game_ranked_attempts_user` và thêm cột `ranked_score INTEGER NOT NULL DEFAULT 0` cho `game_student_wallet`.
+  - Xuất hàm tính điểm `computeRankedStagePoints({ correctCount, totalCount, timeMs, maxCombo, tier })` (hệ số `x1.0` Tân Binh / `x1.5` Cao Thủ / `x2.5` Huyền Thoại, trần thưởng tốc độ `30` & combo `20`, `0` điểm khi `correctCount <= 0`).
+  - Thực thi mở khóa tuần tự theo từng cấp độ (`Ải 1 → 2 → 3 → 4`) qua bitmask `(Number(prog?.[prevCol] || 0) & tierBit) !== 0` trên cả 3 cấp độ trong `GET /api/game/campaign/stage` & `POST /api/game/campaign/complete`.
+  - Ghi nhận điểm Xếp hạng **1 lần duy nhất** cho mỗi tổ hợp `(user_id, chapter_id, stage_num, tier)` ở lần thi đầu (`rankedPointsEarned`, `isFirstRankedAttempt`, `totalRankedScore`); thi lại trả `rankedPointsEarned: 0, isFirstRankedAttempt: false` (chế độ Ôn tập); đồng bộ trả `wallet.ranked_score`, `rankedAttempts` và sắp xếp BXH ưu tiên `COALESCE(w.ranked_score, 0) DESC, w.total_xp DESC` trên `GET /api/game/hub` & `GET /api/admin/game/overview`; dọn sạch `game_ranked_attempts` khi reset/xóa học sinh.
+  - Bổ sung 2 unit test cho `computeRankedStagePoints` và mở khóa tuần tự bitmask Tier 2/3 (**15/15** tests PASS).
+- **Giao diện Gaming Arena Neon 3 Thẻ Cấp Độ, Huy hiệu BXH từng Ải, HUD & BXH Podium Top 1–2–3 (`web/src/components/GameView.tsx`, `web/src/components/GameCampaignPlayer.tsx`)**:
+  - Thiết kế lại 3 Thẻ Cấp Độ (`Tân Binh` emerald-cyan, `Cao Thủ` amber-orange, `Huyền Thoại` fuchsia-violet) phong cách **Gaming Arena Neon** tương phản cao (kể cả thẻ đang khóa), hiển thị thanh tiến độ `{doneCount}/4 Ải`, hệ số điểm BXH (`x1` / `x1.5` / `x2.5 + 👑`) và trạng thái lượt thi tính điểm (`🎯 Còn X/4 lượt BXH` / `🏆 Đã chốt BXH • +Y đ`).
+  - Gắn huy hiệu từng Ải (`🎯 Còn 1 lượt tính điểm BXH` hoặc `✓ Đã chốt +pts điểm BXH • Ôn tập`), đưa **`🏆 Điểm BXH`** lên Game HUD, mặc định tab BXH theo **Điểm BXH** với **Podium Top 1–2–3 Gaming Arena Neon** (Top 2 trái bạc-cyan, Top 1 giữa cao nhất vương miện vàng, Top 3 phải đồng-hổ phách kèm khung avatar lấp lánh) và bảng Hạng 4+ sắc nét.
+  - Bổ sung **Banner Điểm Xếp Hạng Neon** trên màn hình Kết quả (`🏆 +pts Điểm Xếp Hạng (Lượt thi chính thức duy nhất)` + `Tổng BXH`, hoặc `📘 Chế độ Ôn tập — Đã chốt điểm BXH ở lần thi đầu (+10 XP)`) và **Banner Chúc Mừng Mở Khóa Cấp Độ** khi hạ Boss Ải 4 ở Cấp 1/2 (`⚡ ĐÃ MỞ KHÓA CẤP ĐỘ CAO THỦ / HUYỀN THOẠI!`).
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v59.0 — Plan Nhỏ 4: Tái Cấu Trúc Khoảng Cách Thoáng Đẹp 7 Tab + Hiệu Ứng Chuyển Động Mượt Motion — Hoàn Tất Master Plan v56–v59 — 2026-12-25
 - **Hiệu ứng chuyển Tab Spring-Fade & Tactile Micro-interactions (`web/src/App.tsx`, `web/src/index.css`)**:
   - Bọc toàn ứng dụng trong `<MotionConfig reducedMotion="user">` (`motion/react`) kèm `overflow-x-clip` chống tràn ngang tuyệt đối trên mobile (`390×844`).

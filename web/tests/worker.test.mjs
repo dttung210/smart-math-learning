@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { extractAndNormalizeHashtags } from '../worker/index.mjs';
+import worker, { extractAndNormalizeHashtags, computeRankedStagePoints } from '../worker/index.mjs';
 const req=(path,method='GET')=>new Request('https://example.test'+path,{method});
 test('health is explicit about unfinished admin',async()=>{
  const r=await worker.fetch(req('/api/health'),{});
@@ -36,7 +36,7 @@ function makeCampaignMockDB(questions) {
        if (sql.includes('FROM sessions')) return { token_hash: 'h', user_id: 'u1', expires_at: nowFuture, revoked_at: null };
        if (sql.includes('FROM users')) return { id: 'u1', code: 'HS01', full_name: 'Test', status: 'active', expires_at: null };
        if (sql.includes('FROM game_campaign_progress')) {
-        return { stage1_done: 1, stage2_done: 1, stage3_done: 1, stage4_done: 1, medal_earned: 1, tier_unlocked: 3 };
+        return { stage1_done: 7, stage2_done: 7, stage3_done: 7, stage4_done: 7, medal_earned: 1, tier_unlocked: 3 };
        }
        return null;
       },
@@ -361,4 +361,77 @@ test('extractAndNormalizeHashtags normalizes, deduplicates, supports Vietnamese,
  assert.equal(tags.length, 8);
  assert.deepEqual(extractAndNormalizeHashtags('#toan8, hinhhoc #TOAN8', ''), ['toan8', 'hinhhoc']);
  assert.deepEqual(extractAndNormalizeHashtags(null, ''), []);
+});
+
+test('computeRankedStagePoints scales across Tiers 1-3, caps speed & combo bonuses, and returns 0 on zero correct', () => {
+ // Zero or negative correctCount always returns 0 regardless of time/combo/tier
+ assert.equal(computeRankedStagePoints({ correctCount: 0, totalCount: 10, timeMs: 10000, maxCombo: 10, tier: 3 }), 0);
+ assert.equal(computeRankedStagePoints({ correctCount: -2, totalCount: 10, timeMs: 10000, maxCombo: 5, tier: 2 }), 0);
+
+ // Tier 1 (x1.0): 8 correct (base=80), 90000ms (speedBonus=15), combo 3 (comboBonus=12) => 107
+ assert.equal(computeRankedStagePoints({ correctCount: 8, totalCount: 10, timeMs: 90000, maxCombo: 3, tier: 1 }), 107);
+
+ // Tier 2 (x1.5): same inputs => round(107 * 1.5) = 161
+ assert.equal(computeRankedStagePoints({ correctCount: 8, totalCount: 10, timeMs: 90000, maxCombo: 3, tier: 2 }), 161);
+
+ // Tier 3 (x2.5): same inputs => round(107 * 2.5) = 268
+ assert.equal(computeRankedStagePoints({ correctCount: 8, totalCount: 10, timeMs: 90000, maxCombo: 3, tier: 3 }), 268);
+
+ // Speed bonus cap (<= 30) and Combo bonus cap (<= 20):
+ // timeMs=0 (or negative) => speedBonus=30; maxCombo=10 => comboBonus=20; 10 correct => base=100; total=150
+ assert.equal(computeRankedStagePoints({ correctCount: 10, totalCount: 10, timeMs: 0, maxCombo: 10, tier: 1 }), 150);
+ assert.equal(computeRankedStagePoints({ correctCount: 10, totalCount: 10, timeMs: -5000, maxCombo: 99, tier: 1 }), 150);
+ // Tier 3 at max speed & combo cap => round(150 * 2.5) = 375
+ assert.equal(computeRankedStagePoints({ correctCount: 10, totalCount: 10, timeMs: 0, maxCombo: 10, tier: 3 }), 375);
+
+ // Slow completion (>= 180000ms) gives speedBonus=0
+ assert.equal(computeRankedStagePoints({ correctCount: 5, totalCount: 10, timeMs: 180000, maxCombo: 0, tier: 1 }), 50);
+ assert.equal(computeRankedStagePoints({ correctCount: 5, totalCount: 10, timeMs: 300000, maxCombo: 0, tier: 2 }), 75);
+ assert.equal(computeRankedStagePoints({ correctCount: 5, totalCount: 10, timeMs: 300000, maxCombo: 0, tier: 3 }), 125);
+});
+
+test('campaign stage enforces sequential per-tier bitmask unlock for Tier 2 and Tier 3', async () => {
+ const nowFuture = Math.floor(Date.now() / 1000) + 3600;
+ const bank = makeQuestionBank(16, 16, 16);
+ // Tier 1 completed (bit 1 = 1 on all 4 stages), tier_unlocked = 3, but Tier 2 only completed Stage 1 (bit 2 = 2 -> 1|2 = 3)
+ const DB = {
+  prepare(sql) {
+   return {
+    bind() {
+     return {
+      async first() {
+       if (sql.includes('FROM sessions')) return { token_hash: 'h', user_id: 'u1', expires_at: nowFuture, revoked_at: null };
+       if (sql.includes('FROM users')) return { id: 'u1', code: 'HS01', full_name: 'Test', status: 'active', expires_at: null };
+       if (sql.includes('FROM game_campaign_progress')) {
+        return { stage1_done: 3, stage2_done: 1, stage3_done: 1, stage4_done: 1, medal_earned: 1, tier_unlocked: 3 };
+       }
+       return null;
+      },
+      async all() {
+       if (sql.includes('FROM enrollments')) return { results: [{ course_id: 'CRS_KNTT_6', expires_at: null, title: 'Toán 6' }] };
+       if (sql.includes('FROM game_questions')) return { results: bank };
+       if (sql.includes('FROM chapter_flashcards')) return { results: [] };
+       return { results: [] };
+      },
+     };
+    },
+   };
+  },
+ };
+
+ // Tier 2 Stage 2 is allowed because stage1_done has bit 2 set (3 & 2 !== 0)
+ const rT2S2 = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=2&tier=2'), { DB });
+ assert.equal(rT2S2.status, 200);
+
+ // Tier 2 Stage 3 is locked (403) because stage2_done is 1 (1 & 2 === 0)
+ const rT2S3 = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=3&tier=2'), { DB });
+ assert.equal(rT2S3.status, 403);
+
+ // Tier 3 Stage 1 is allowed (always unlocked once tier_unlocked >= 3)
+ const rT3S1 = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=1&tier=3'), { DB });
+ assert.equal(rT3S1.status, 200);
+
+ // Tier 3 Stage 2 is locked (403) because stage1_done is 3 (3 & 4 === 0)
+ const rT3S2 = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=2&tier=3'), { DB });
+ assert.equal(rT3S2.status, 403);
 });

@@ -2026,6 +2026,7 @@ app.post('/api/admin/arena/reset-student', async (c) => {
     db.prepare('DELETE FROM student_flashcard_scores WHERE user_id = ?').bind(uid),
     db.prepare('DELETE FROM game_stage_attempts WHERE user_id = ?').bind(uid),
     db.prepare('DELETE FROM game_campaign_progress WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM game_ranked_attempts WHERE user_id = ?').bind(uid),
     db.prepare('DELETE FROM game_reward_redemptions WHERE user_id = ?').bind(uid),
     db.prepare('DELETE FROM game_student_wallet WHERE user_id = ?').bind(uid),
   ]);
@@ -2562,6 +2563,7 @@ app.post('/api/admin/students/delete', async (c) => {
     db.prepare('DELETE FROM student_flashcard_scores WHERE user_id = ?').bind(uid),
     db.prepare('DELETE FROM game_stage_attempts WHERE user_id = ?').bind(uid),
     db.prepare('DELETE FROM game_campaign_progress WHERE user_id = ?').bind(uid),
+    db.prepare('DELETE FROM game_ranked_attempts WHERE user_id = ?').bind(uid),
     db.prepare('DELETE FROM game_reward_redemptions WHERE user_id = ?').bind(uid),
     db.prepare('DELETE FROM game_student_wallet WHERE user_id = ?').bind(uid),
     db.prepare('DELETE FROM forum_comment_likes WHERE user_id = ?').bind(uid),
@@ -2870,6 +2872,7 @@ app.get('/api/game/hub', async (c) => {
     ? db
         .prepare(
           `SELECT u.id AS user_id, u.code, u.full_name,
+                  COALESCE(w.ranked_score, 0) AS ranked_score,
                   COALESCE(w.total_xp, 0) AS total_xp,
                   COALESCE(w.diamonds, 0) AS diamonds,
                   COALESCE(w.avatar_frame, 'default') AS avatar_frame,
@@ -2887,12 +2890,13 @@ app.get('/api/game/hub', async (c) => {
            LEFT JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
            WHERE u.role = 'student' AND u.status = 'active'
            GROUP BY u.id
-           ORDER BY COALESCE(SUM(a.xp_earned), 0) DESC, total_xp DESC, total_stars DESC, chapters_done DESC, u.code ASC
+           ORDER BY COALESCE(w.ranked_score, 0) DESC, w.total_xp DESC, COALESCE(SUM(a.xp_earned), 0) DESC, total_stars DESC, chapters_done DESC, u.code ASC
            LIMIT 100`
         )
         .bind(lbGrade)
     : db.prepare(
         `SELECT u.id AS user_id, u.code, u.full_name,
+                COALESCE(w.ranked_score, 0) AS ranked_score,
                 COALESCE(w.total_xp, 0) AS total_xp,
                 COALESCE(w.diamonds, 0) AS diamonds,
                 COALESCE(w.avatar_frame, 'default') AS avatar_frame,
@@ -2910,12 +2914,12 @@ app.get('/api/game/hub', async (c) => {
          LEFT JOIN game_stage_attempts a ON a.user_id = u.id
          WHERE u.role = 'student' AND u.status = 'active'
          GROUP BY u.id
-         ORDER BY total_xp DESC, total_stars DESC, chapters_done DESC, w.updated_at ASC, u.code ASC
+         ORDER BY COALESCE(w.ranked_score, 0) DESC, w.total_xp DESC, total_stars DESC, chapters_done DESC, w.updated_at ASC, u.code ASC
          LIMIT 100`
       );
 
-  const [walletRow, stagesRes, myAttemptsRes, lbRes, campRes, redRes, allRedemptionsRes] = await db.batch([
-    db.prepare('SELECT user_id, total_xp, diamonds, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json, vip_title, unlocked_titles, active_pet, unlocked_pets, active_banner, unlocked_banners, chapter_medals, checkin_streak, last_checkin_date FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
+  const [walletRow, stagesRes, myAttemptsRes, lbRes, campRes, redRes, allRedemptionsRes, rankedAttRes] = await db.batch([
+    db.prepare('SELECT user_id, total_xp, diamonds, COALESCE(ranked_score, 0) AS ranked_score, avatar_frame, unlocked_frames, wrong_q_ids, best_blitz_score, best_combo, unlocked_badges, best_tower_floor, bosses_defeated, daily_streak, last_play_date, daily_claimed_json, vip_title, unlocked_titles, active_pet, unlocked_pets, active_banner, unlocked_banners, chapter_medals, checkin_streak, last_checkin_date FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
     db.prepare(
       `SELECT grade, chapter_id, chapter_title,
               COUNT(*) AS total_questions,
@@ -2937,6 +2941,9 @@ app.get('/api/game/hub', async (c) => {
       .prepare('SELECT id, reward_id, reward_name, cost_diamonds, voucher_code, status, created_at FROM game_reward_redemptions WHERE user_id = ? ORDER BY created_at DESC LIMIT 20')
       .bind(auth.user.id),
     db.prepare('SELECT user_id, reward_id FROM game_reward_redemptions'),
+    db
+      .prepare('SELECT chapter_id, stage_num, tier, ranked_points, passed FROM game_ranked_attempts WHERE user_id = ?')
+      .bind(auth.user.id),
   ]);
 
   const w = (walletRow.results || [])[0] || {
@@ -3014,6 +3021,7 @@ app.get('/api/game/hub', async (c) => {
       user_id: w.user_id,
       total_xp: Number(w.total_xp || 0),
       diamonds: Number(w.diamonds || 0),
+      ranked_score: Number(w.ranked_score || 0),
       avatar_frame: w.avatar_frame || 'default',
       unlocked_frames: Array.isArray(unlocked) ? unlocked : ['default'],
       vip_title: String(w.vip_title || ''),
@@ -3041,12 +3049,20 @@ app.get('/api/game/hub', async (c) => {
     stages,
     myAttempts: myAttemptsRes.results || [],
     campaignProgress: campRes.results || [],
+    rankedAttempts: (rankedAttRes?.results || []).map((r) => ({
+      chapter_id: r.chapter_id,
+      stage_num: Number(r.stage_num || 0),
+      tier: Number(r.tier || 1),
+      ranked_points: Number(r.ranked_points || 0),
+      passed: Number(r.passed || 0),
+    })),
     redemptions: redRes.results || [],
     leaderboard: (lbRes.results || []).map((r, i) => ({
       rank: i + 1,
       user_id: r.user_id,
       code: r.code,
       full_name: r.full_name,
+      ranked_score: Number(r.ranked_score || 0),
       total_xp: Number(r.total_xp || 0),
       diamonds: Number(r.diamonds || 0),
       avatar_frame: r.avatar_frame || 'default',
@@ -3647,6 +3663,19 @@ function makeTfFromQuestion(q, forceTrue) {
   };
 }
 
+export function computeRankedStagePoints({ correctCount, totalCount, timeMs, maxCombo, tier }) {
+  const correct = Math.max(0, Math.round(Number(correctCount || 0)));
+  if (correct <= 0) return 0;
+  const tMs = Number.isFinite(Number(timeMs)) ? Number(timeMs) : 180000;
+  const combo = Math.max(0, Math.round(Number(maxCombo || 0)));
+  const t = Number(tier || 1);
+  const base = correct * 10;
+  const speedBonus = Math.max(0, Math.min(30, Math.round(((180000 - Math.min(180000, Math.max(0, tMs))) / 180000) * 30)));
+  const comboBonus = Math.min(20, Math.max(0, combo) * 4);
+  const mult = t === 3 ? 2.5 : t === 2 ? 1.5 : 1.0;
+  return Math.round((base + speedBonus + comboBonus) * mult);
+}
+
 app.get('/api/game/campaign/stage', async (c) => {
   const auth = await requireStudentSession(c);
   if (auth.errorRes) return auth.errorRes;
@@ -3691,15 +3720,17 @@ app.get('/api/game/campaign/stage', async (c) => {
   if (tier > tierUnlocked) {
     return jsonRes(c, { ok: false, error: `Hãy hoàn thành Cấp ${tier - 1} của Chương này để mở khóa Cấp ${tier}!` }, 403);
   }
-  if (tier === 1) {
-    if (stageNum === 2 && !prog?.stage1_done) {
-      return jsonRes(c, { ok: false, error: 'Hãy hoàn thành Ải 1 (Khai Phá Lý Thuyết) để mở khóa Ải 2!' }, 403);
-    }
-    if (stageNum === 3 && !prog?.stage2_done) {
-      return jsonRes(c, { ok: false, error: 'Hãy hoàn thành Ải 2 (Đường Đua Tia Chớp) để mở khóa Ải 3!' }, 403);
-    }
-    if (stageNum === 4 && !prog?.stage3_done) {
-      return jsonRes(c, { ok: false, error: 'Hãy hoàn thành cả Ải 1, 2 và 3 để lấy Chìa khóa mở Ải 4 (Đại Chiến Boss)!' }, 403);
+  const tierBit = 1 << (tier - 1);
+  if (stageNum > 1) {
+    const prevCol = `stage${stageNum - 1}_done`;
+    if ((Number(prog?.[prevCol] || 0) & tierBit) === 0) {
+      const lockMsg =
+        stageNum === 2
+          ? `Hãy hoàn thành Ải 1 (Khai Phá Lý Thuyết) ở Cấp ${tier} để mở khóa Ải 2!`
+          : stageNum === 3
+            ? `Hãy hoàn thành Ải 2 (Đường Đua Tia Chớp) ở Cấp ${tier} để mở khóa Ải 3!`
+            : `Hãy hoàn thành Ải 3 (Tháp Thử Thách) ở Cấp ${tier} để mở khóa Ải 4 (Đại Chiến Boss)!`;
+      return jsonRes(c, { ok: false, error: lockMsg }, 403);
     }
   }
 
@@ -3867,18 +3898,38 @@ app.post('/api/game/campaign/complete', async (c) => {
       .bind(auth.user.id, chapterId)
       .first(),
     db
-      .prepare('SELECT total_xp, diamonds, best_blitz_score, best_combo, best_tower_floor, bosses_defeated, daily_streak, last_play_date, unlocked_badges, chapter_medals FROM game_student_wallet WHERE user_id = ?')
+      .prepare('SELECT total_xp, diamonds, COALESCE(ranked_score, 0) AS ranked_score, best_blitz_score, best_combo, best_tower_floor, bosses_defeated, daily_streak, last_play_date, unlocked_badges, chapter_medals FROM game_student_wallet WHERE user_id = ?')
       .bind(auth.user.id)
       .first(),
   ]);
 
   const curTierUnlocked = Math.max(1, Number(prog?.tier_unlocked || 1));
   if (tier > curTierUnlocked) return jsonRes(c, { ok: false, error: `Chưa mở khóa Cấp ${tier}.` }, 403);
-  if (tier === 1) {
-    if (stageNum === 2 && !prog?.stage1_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 2.' }, 403);
-    if (stageNum === 3 && !prog?.stage2_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 3.' }, 403);
-    if (stageNum === 4 && !prog?.stage3_done) return jsonRes(c, { ok: false, error: 'Chưa mở khóa Ải 4.' }, 403);
+  const tierBit = 1 << (tier - 1);
+  if (stageNum > 1) {
+    const prevCol = `stage${stageNum - 1}_done`;
+    if ((Number(prog?.[prevCol] || 0) & tierBit) === 0) {
+      return jsonRes(c, { ok: false, error: `Chưa mở khóa Ải ${stageNum} ở Cấp ${tier}.` }, 403);
+    }
   }
+
+  let rankedTableAvailable = true;
+  let existingRanked = null;
+  try {
+    existingRanked = await db
+      .prepare('SELECT ranked_points, passed FROM game_ranked_attempts WHERE user_id = ? AND chapter_id = ? AND stage_num = ? AND tier = ?')
+      .bind(auth.user.id, chapterId, stageNum, tier)
+      .first();
+  } catch {
+    rankedTableAvailable = false;
+  }
+
+  const isFirstRankedAttempt = rankedTableAvailable && !existingRanked;
+  const rankedPointsEarned = isFirstRankedAttempt
+    ? computeRankedStagePoints({ correctCount, totalCount, timeMs, maxCombo, tier })
+    : 0;
+  const prevRankedScore = Number(wData?.ranked_score || 0);
+  const totalRankedScore = prevRankedScore + rankedPointsEarned;
 
   const todayYmd = getVietnamYmd(0);
   const yesterdayYmd = getVietnamYmd(-1);
@@ -3891,7 +3942,6 @@ app.post('/api/game/campaign/complete', async (c) => {
         : 1;
 
   const colKey = `stage${stageNum}_done`;
-  const tierBit = 1 << (tier - 1);
   const prevStageBits = Number(prog?.[colKey] || 0);
   const alreadyDone = (prevStageBits & tierBit) !== 0;
   const TIER_STAGE_REWARDS = {
@@ -3984,6 +4034,23 @@ app.post('/api/game/campaign/complete', async (c) => {
       .bind(xpEarned, diamondsEarned, nextBestBlitz, nextBestCombo, nextBestTower, nextBosses, nextStreak, todayYmd, JSON.stringify(nextBadges), nextMedals, auth.user.id),
   ];
 
+  if (isFirstRankedAttempt) {
+    stmts.push(
+      db
+        .prepare(
+          'INSERT OR IGNORE INTO game_ranked_attempts (user_id, chapter_id, stage_num, tier, correct_count, total_count, time_ms, max_combo, ranked_points, passed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        )
+        .bind(auth.user.id, chapterId, stageNum, tier, correctCount, totalCount, timeMs, maxCombo, rankedPointsEarned, passed ? 1 : 0)
+    );
+    if (rankedPointsEarned > 0) {
+      stmts.push(
+        db
+          .prepare('UPDATE game_student_wallet SET ranked_score = COALESCE(ranked_score, 0) + ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .bind(rankedPointsEarned, auth.user.id)
+      );
+    }
+  }
+
   if (passed || newlyCompletedQuests.length > 0) {
     const medalVal = passed && stageNum === 4 ? 1 : Number(prog?.medal_earned || 0);
     const crownVal = earnedCrown ? 1 : Number(prog?.crown_earned || 0);
@@ -4033,6 +4100,9 @@ app.post('/api/game/campaign/complete', async (c) => {
     tier,
     xpEarned,
     diamondsEarned,
+    rankedPointsEarned,
+    isFirstRankedAttempt,
+    totalRankedScore,
     isWeeklyBonus,
     prevLevel,
     newLevel,
@@ -4315,14 +4385,14 @@ app.get('/api/admin/game/overview', async (c) => {
         ? db.prepare('SELECT * FROM game_questions WHERE grade = ? ORDER BY chapter_id ASC, id ASC LIMIT 60').bind(gradeFilter)
         : db.prepare('SELECT * FROM game_questions ORDER BY grade ASC, chapter_id ASC LIMIT 60'),
     db.prepare(
-      `SELECT u.id AS user_id, u.code, u.full_name, COALESCE(w.total_xp, 0) AS total_xp, COALESCE(w.diamonds, 0) AS diamonds,
+      `SELECT u.id AS user_id, u.code, u.full_name, COALESCE(w.ranked_score, 0) AS ranked_score, COALESCE(w.total_xp, 0) AS total_xp, COALESCE(w.diamonds, 0) AS diamonds,
               COUNT(a.id) AS chapters_done, COALESCE(SUM(a.stars), 0) AS total_stars
        FROM users u
        LEFT JOIN game_student_wallet w ON w.user_id = u.id
        LEFT JOIN game_stage_attempts a ON a.user_id = u.id
        WHERE u.role = 'student' AND u.status <> 'deleted'
        GROUP BY u.id
-       ORDER BY total_xp DESC, chapters_done DESC
+       ORDER BY COALESCE(w.ranked_score, 0) DESC, total_xp DESC, chapters_done DESC
        LIMIT 100`
     ),
   ]);

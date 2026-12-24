@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v60.0 (Plan Nhỏ 1: Tính điểm Xếp hạng 1 lần duy nhất cho từng Ải × Cấp độ Tân Binh/Cao Thủ/Huyền Thoại + 3 Thẻ Cấp Độ Gaming Arena Neon & BXH Podium Top 1–2–3)**:
+  - Áp dụng đồng bộ `web/migrations/0053_game_ranked_attempts_v60.sql` (`game_ranked_attempts`, `idx_game_ranked_attempts_user`, `game_student_wallet.ranked_score`) lên cả D1 `--local` & `--remote`.
+  - Cập nhật `web/worker/index.mjs` & `web/tests/worker.test.mjs`: `computeRankedStagePoints` (`x1.0`/`x1.5`/`x2.5`), mở khóa tuần tự `1 → 2 → 3 → 4` theo bitmask cho cả 3 Cấp độ, ghi nhận điểm BXH **1 lần duy nhất** trong `POST /api/game/campaign/complete`, trả `wallet.ranked_score` + `rankedAttempts` + BXH sắp xếp theo `ranked_score DESC, total_xp DESC` trên `/api/game/hub` & `/api/admin/game/overview`, dọn sạch khi reset/xóa HS (**15/15** unit tests PASS).
+  - Nâng cấp `web/src/components/GameView.tsx` & `web/src/components/GameCampaignPlayer.tsx`: 3 Thẻ Cấp Độ Gaming Arena Neon, huy hiệu BXH từng Ải, `🏆 Điểm BXH` trên HUD, BXH Podium Top 1–2–3 Neon + bảng Hạng 4+, Banner Điểm Xếp Hạng Neon & Banner Chúc mừng Mở khóa Cấp độ trên màn hình Kết quả.
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `vioEduGameTested: true`, `mobileNoOverflow: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v59.0 (Plan Nhỏ 4: Tái cấu trúc khoảng cách thoáng đẹp 7 Tab + Hiệu ứng chuyển động mượt Motion — Hoàn tất Master Plan v56–v59)**:
   - Nâng cấp `web/src/App.tsx` & `web/src/index.css`: `<MotionConfig reducedMotion="user">`, chuyển tab Spring-Fade 200ms (`<AnimatePresence mode="wait" initial={false}>`), `AppHeader` tinh gọn (0px che chữ ở `1280px`), phản hồi nhấn nút mềm & hỗ trợ `prefers-reduced-motion`.
   - Tái cấu trúc khoảng cách thoáng đẹp (`space-y-6`, `gap-4 sm:gap-5`, `p-5 sm:p-6`, `min-w-0 flex-1` + `shrink-0`) không dính chữ và 0 tràn ngang mobile trên `GameView.tsx`, `TheoryLabView.tsx`, `StudentPortal.tsx`, `ForumView.tsx`, `MathVerseView.tsx`.
