@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v61.0 (Plan Nhỏ 2: Xây dựng lại Trang chủ & Tab Học sinh phong cách Gaming Arena Neon + Bảng Mục tiêu ngày & Chuỗi Streak bùng cháy)**:
+  - Nâng cấp `web/src/components/HomeLanding.tsx`: khung Hero Cyber-Grid + `CyberCorners`, thanh Cyber HUD 4 chỉ số (`4.134+ Câu hỏi SGK`, `350+ Hình SVG`, `4 Game 3D RPG`, `Xếp hạng 3 Cấp độ`), nút CTA 3D xúc giác và 4 Vùng Tính Năng Arena Neon (`cyan`/`violet`/`amber`/`emerald`) tương phản chuẩn Sáng/Tối.
+  - Nâng cấp `web/src/components/StudentPortal.tsx`: Bảng Mục tiêu ngày & Chuỗi Streak bùng cháy (`🔥 Mục tiêu hôm nay: Xem 1 Video + Vượt 1 Ải 3D`, tiến độ tổng hợp, nút 3D `▶ Tiếp tục bài đang học` & `⚔️ Vào Đấu trường 3D RPG`), thẻ lớp học viền phát sáng neon + khung phòng học Video 16:9 & sidebar Gaming Arena Neon.
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v60.0 (Plan Nhỏ 1: Tính điểm Xếp hạng 1 lần duy nhất cho từng Ải × Cấp độ Tân Binh/Cao Thủ/Huyền Thoại + 3 Thẻ Cấp Độ Gaming Arena Neon & BXH Podium Top 1–2–3)**:
   - Áp dụng đồng bộ `web/migrations/0053_game_ranked_attempts_v60.sql` (`game_ranked_attempts`, `idx_game_ranked_attempts_user`, `game_student_wallet.ranked_score`) lên cả D1 `--local` & `--remote`.
   - Cập nhật `web/worker/index.mjs` & `web/tests/worker.test.mjs`: `computeRankedStagePoints` (`x1.0`/`x1.5`/`x2.5`), mở khóa tuần tự `1 → 2 → 3 → 4` theo bitmask cho cả 3 Cấp độ, ghi nhận điểm BXH **1 lần duy nhất** trong `POST /api/game/campaign/complete`, trả `wallet.ranked_score` + `rankedAttempts` + BXH sắp xếp theo `ranked_score DESC, total_xp DESC` trên `/api/game/hub` & `/api/admin/game/overview`, dọn sạch khi reset/xóa HS (**15/15** unit tests PASS).

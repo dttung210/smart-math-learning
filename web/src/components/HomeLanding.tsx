@@ -18,7 +18,9 @@ import {
   MessageSquareHeart,
   RotateCw,
   ShieldCheck,
+  Sparkles,
   Target,
+  Trophy,
   Zap,
   ZoomIn,
 } from 'lucide-react';
@@ -247,6 +249,38 @@ interface HomeSummary {
   topThree?: Array<{ fullName: string; totalXp: number }>;
 }
 
+function CyberCorners({ color }: { color: 'cyan' | 'violet' | 'amber' | 'emerald' }) {
+  const borderClass =
+    color === 'cyan'
+      ? 'border-cyan-500/80 dark:border-cyan-400'
+      : color === 'violet'
+        ? 'border-violet-500/80 dark:border-violet-400'
+        : color === 'amber'
+          ? 'border-amber-500/80 dark:border-amber-400'
+          : 'border-emerald-500/80 dark:border-emerald-400';
+
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className={cn('pointer-events-none absolute left-3 top-3 h-4 w-4 rounded-tl-md border-l-2 border-t-2', borderClass)}
+      />
+      <span
+        aria-hidden="true"
+        className={cn('pointer-events-none absolute right-3 top-3 h-4 w-4 rounded-tr-md border-r-2 border-t-2', borderClass)}
+      />
+      <span
+        aria-hidden="true"
+        className={cn('pointer-events-none absolute bottom-3 left-3 h-4 w-4 rounded-bl-md border-b-2 border-l-2', borderClass)}
+      />
+      <span
+        aria-hidden="true"
+        className={cn('pointer-events-none absolute bottom-3 right-3 h-4 w-4 rounded-br-md border-b-2 border-r-2', borderClass)}
+      />
+    </>
+  );
+}
+
 export function HomeLanding({
   isAuthenticated = false,
   onGoStudent,
@@ -330,109 +364,147 @@ export function HomeLanding({
       )}
 
       {/* ===================================================================== */}
-      {/* MÀN HÌNH 1: EDTECH STUDIO 3D EDITORIAL HERO                           */}
+      {/* MÀN HÌNH 1: GAMING ARENA NEON HERO & CYBER HUD BAR                    */}
       {/* ===================================================================== */}
-      <section className="mx-auto max-w-4xl pt-4 text-center sm:pt-10">
+      <section className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] border-2 border-cyan-500/40 bg-white/85 px-4 py-8 text-center shadow-[0_20px_50px_-24px_rgba(6,182,212,0.28)] backdrop-blur-xl dark:border-cyan-400/50 dark:bg-[#070b14]/90 dark:shadow-[0_0_40px_rgba(34,211,238,0.16)] sm:px-8 sm:py-12">
+        {/* Cyber-Grid Background Layer */}
+        <div
+          aria-hidden="true"
+          className="studio-grid-light pointer-events-none absolute inset-0 opacity-75 dark:opacity-100"
+        />
+        {/* Top Luminous Neon Beam */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-500 to-transparent dark:via-cyan-400"
+        />
+        <CyberCorners color="cyan" />
+
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="space-y-6"
+          className="relative z-10 mx-auto max-w-4xl space-y-6"
         >
-          <div className="nexus-glass mx-auto inline-flex max-w-full items-center gap-2 rounded-full border border-slate-200/90 py-1.5 pl-2 pr-4 text-xs font-semibold text-foreground shadow-xs dark:border-slate-700/80">
+          {/* Neon Cyber Hero Badge */}
+          <div className="mx-auto inline-flex max-w-full items-center gap-2.5 rounded-full border-2 border-cyan-500/45 bg-white/95 py-1.5 pl-2 pr-4 text-xs font-extrabold tracking-wide text-slate-900 shadow-[0_6px_20px_-8px_rgba(6,182,212,0.4)] dark:border-cyan-400/60 dark:bg-[#0b1324]/95 dark:text-cyan-100 dark:shadow-[0_0_20px_rgba(34,211,238,0.28)]">
             {!logoBroken ? (
               <img
                 src={brandLogoUrl}
                 alt="Logo Toán Thầy Tùng"
                 onError={() => setLogoBroken(true)}
-                className="h-6 w-6 shrink-0 rounded-full object-cover"
+                className="h-6 w-6 shrink-0 rounded-full object-cover ring-2 ring-cyan-500/70 dark:ring-cyan-400"
               />
             ) : (
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-600 text-[9px] font-bold text-white dark:bg-cyan-400 dark:text-slate-950">
                 TT
               </span>
             )}
-            <span className="truncate">Học viện Toán Thầy Tùng • EdTech Studio 3D</span>
+            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-500 dark:bg-cyan-400" />
+            <span className="truncate">Học viện Toán Thầy Tùng • Gaming Arena Neon 3D</span>
           </div>
 
-          <h1 className="font-display text-4xl font-extrabold leading-[1.05] text-foreground sm:text-6xl lg:text-[4.15rem]">
+          <h1 className="font-display text-4xl font-extrabold leading-[1.06] text-foreground sm:text-6xl lg:text-[4.15rem]">
             Hiểu bản chất Toán học.
             <br />
-            <span className="text-primary">Chinh phục mọi kỳ thi.</span>
+            <span className="text-cyan-700 dark:text-cyan-300 dark:drop-shadow-[0_0_18px_rgba(34,211,238,0.45)]">
+              Chinh phục mọi kỳ thi.
+            </span>
           </h1>
 
-          <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Không gian học Toán THCS &amp; Ôn thi vào 10 chuẩn SGK KNTT: hội tụ{' '}
-            <strong className="font-semibold text-foreground">4.134+ câu hỏi chuẩn SGK</strong>,{' '}
-            <strong className="font-semibold text-foreground">350+ hình vẽ SVG sắc nét</strong>,{' '}
-            <strong className="font-semibold text-foreground">4 Game 3D 60fps liên hoàn</strong> cùng Bản đồ 3D &amp; 3 Kỹ năng Combo và Vũ trụ MathVerse 3D.
+          <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+            Đấu trường học Toán THCS &amp; Ôn thi vào 10 chuẩn SGK KNTT: hội tụ{' '}
+            <strong className="font-bold text-foreground">4.134+ câu hỏi chuẩn SGK</strong>,{' '}
+            <strong className="font-bold text-foreground">350+ hình vẽ SVG sắc nét</strong>,{' '}
+            <strong className="font-bold text-foreground">4 Game 3D RPG 60fps</strong> cùng hệ thống{' '}
+            <strong className="font-bold text-foreground">Xếp hạng 3 Cấp độ</strong> và Vũ trụ MathVerse 3D.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <GlowPillButton variant="primary" onClick={onGoStudent} className="h-12 px-8 text-sm">
+          {/* 3D Neon Tactile CTA Buttons */}
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+            <button
+              type="button"
+              onClick={onGoStudent}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-cyan-400/50 bg-gradient-to-r from-cyan-600 via-teal-600 to-emerald-600 px-8 text-sm font-extrabold text-white shadow-[0_4px_0_#0f766e,0_10px_24px_-4px_rgba(8,145,178,0.45)] transition-all hover:-translate-y-0.5 hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_#0f766e] dark:border-cyan-300/70 dark:from-cyan-400 dark:via-teal-400 dark:to-emerald-400 dark:text-slate-950 dark:shadow-[0_4px_0_#0e7490,0_0_24px_rgba(34,211,238,0.5)] dark:active:shadow-[0_2px_0_#0e7490]"
+            >
               {isAuthenticated ? 'Tiếp tục học ngay' : 'Đăng nhập Học sinh'}
               <ArrowRight className="h-4 w-4" />
-            </GlowPillButton>
+            </button>
 
             {isAuthenticated ? (
-              <GlowPillButton variant="glass" onClick={onGoGame || onGoStudent} className="h-12 border border-slate-200/90 px-6 text-sm dark:border-slate-700/80">
+              <button
+                type="button"
+                onClick={onGoGame || onGoStudent}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-amber-500/70 bg-amber-50/90 px-6 text-sm font-extrabold text-amber-950 shadow-[0_4px_0_rgba(217,119,6,0.45),0_8px_20px_-6px_rgba(245,158,11,0.3)] transition-all hover:-translate-y-0.5 hover:bg-amber-100/90 active:translate-y-[2px] active:shadow-[0_2px_0_rgba(217,119,6,0.45)] dark:border-amber-400/80 dark:bg-[#1a1308]/90 dark:text-amber-200 dark:shadow-[0_4px_0_rgba(245,158,11,0.55),0_0_20px_rgba(251,191,36,0.28)] dark:hover:bg-[#241a0a]"
+              >
                 <Gamepad2 className="h-4 w-4 text-amber-600 dark:text-amber-400" /> Đấu trường Game 3D
-              </GlowPillButton>
+              </button>
             ) : (
-              <GlowPillButton variant="glass" onClick={onGoAdmin} className="h-12 border border-slate-200/90 px-6 text-sm dark:border-slate-700/80">
-                <GraduationCap className="h-4 w-4 text-primary" /> Khu vực Giáo viên
-              </GlowPillButton>
+              <button
+                type="button"
+                onClick={onGoAdmin}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-violet-500/65 bg-white/95 px-6 text-sm font-extrabold text-violet-900 shadow-[0_4px_0_rgba(124,58,237,0.38),0_8px_20px_-6px_rgba(139,92,246,0.25)] transition-all hover:-translate-y-0.5 hover:bg-violet-50/90 active:translate-y-[2px] active:shadow-[0_2px_0_rgba(124,58,237,0.38)] dark:border-violet-400/75 dark:bg-[#0d1024]/90 dark:text-violet-200 dark:shadow-[0_4px_0_rgba(139,92,246,0.55),0_0_20px_rgba(139,92,246,0.28)] dark:hover:bg-[#151836]"
+              >
+                <GraduationCap className="h-4 w-4 text-violet-600 dark:text-violet-400" /> Khu vực Giáo viên
+              </button>
             )}
           </div>
 
-          {/* Crisp 4-Metric EdTech Studio 3D Strip (Color-Coded Zones) */}
-          <div className="mx-auto grid max-w-3xl grid-cols-2 gap-3 pt-6 sm:grid-cols-4 sm:gap-4">
-            <div className="nexus-glass rounded-2xl border border-slate-200/90 px-3.5 py-4 text-left transition-all hover:-translate-y-0.5 hover:border-sky-400/70 hover:shadow-lg dark:border-slate-700/80 dark:hover:border-sky-500/60">
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-100/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-900 dark:border-sky-700/70 dark:bg-sky-950/70 dark:text-sky-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-sky-500" /> Lớp học
+          {/* 4-Metric Cyber HUD Bar */}
+          <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 pt-5 sm:grid-cols-4 sm:gap-4">
+            <div className="group relative overflow-hidden rounded-2xl border-2 border-cyan-500/45 bg-white/95 px-3.5 py-4 text-left shadow-[0_8px_22px_-12px_rgba(6,182,212,0.35)] transition-all hover:-translate-y-0.5 hover:border-cyan-500 dark:border-cyan-400/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_20px_rgba(34,211,238,0.16)] dark:hover:border-cyan-300">
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-md border border-cyan-300/80 bg-cyan-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-cyan-900 dark:border-cyan-400/50 dark:bg-cyan-950/75 dark:text-cyan-300">
+                <BookOpen className="h-3 w-3" /> HUD 01
               </div>
-              <div className="font-display text-xl font-extrabold text-foreground sm:text-2xl">4.134+</div>
-              <div className="mt-0.5 text-[11px] font-semibold leading-snug text-slate-600 dark:text-slate-300">
-                Câu hỏi chuẩn SGK KNTT
+              <div className="font-display text-xl font-extrabold text-cyan-700 dark:text-cyan-300 sm:text-2xl">
+                4.134+
               </div>
-            </div>
-
-            <div className="nexus-glass rounded-2xl border border-slate-200/90 px-3.5 py-4 text-left transition-all hover:-translate-y-0.5 hover:border-violet-400/70 hover:shadow-lg dark:border-slate-700/80 dark:hover:border-violet-500/60">
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-100/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-900 dark:border-violet-700/70 dark:bg-violet-950/70 dark:text-violet-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-violet-500" /> Lý thuyết
-              </div>
-              <div className="font-display text-xl font-extrabold text-violet-700 dark:text-violet-300 sm:text-2xl">350+</div>
-              <div className="mt-0.5 text-[11px] font-semibold leading-snug text-slate-600 dark:text-slate-300">
-                Hình vẽ SVG sắc nét
+              <div className="mt-0.5 text-[11px] font-bold leading-snug text-slate-700 dark:text-slate-200">
+                Câu hỏi SGK
               </div>
             </div>
 
-            <div className="nexus-glass rounded-2xl border border-slate-200/90 px-3.5 py-4 text-left transition-all hover:-translate-y-0.5 hover:border-amber-400/70 hover:shadow-lg dark:border-slate-700/80 dark:hover:border-amber-500/60">
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-100/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/70 dark:text-amber-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Game 3D
+            <div className="group relative overflow-hidden rounded-2xl border-2 border-violet-500/45 bg-white/95 px-3.5 py-4 text-left shadow-[0_8px_22px_-12px_rgba(139,92,246,0.35)] transition-all hover:-translate-y-0.5 hover:border-violet-500 dark:border-violet-500/60 dark:bg-[#070b14]/90 dark:shadow-[0_0_20px_rgba(139,92,246,0.18)] dark:hover:border-violet-400">
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-md border border-violet-300/80 bg-violet-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-violet-900 dark:border-violet-400/50 dark:bg-violet-950/75 dark:text-violet-300">
+                <Sparkles className="h-3 w-3" /> HUD 02
               </div>
-              <div className="font-display text-xl font-extrabold text-amber-700 dark:text-amber-300 sm:text-2xl">4 Game 3D</div>
-              <div className="mt-0.5 text-[11px] font-semibold leading-snug text-slate-600 dark:text-slate-300">
-                60fps • Bản đồ 3D &amp; 3 Combo
+              <div className="font-display text-xl font-extrabold text-violet-700 dark:text-violet-300 sm:text-2xl">
+                350+
+              </div>
+              <div className="mt-0.5 text-[11px] font-bold leading-snug text-slate-700 dark:text-slate-200">
+                Hình SVG
               </div>
             </div>
 
-            <div className="nexus-glass rounded-2xl border border-slate-200/90 px-3.5 py-4 text-left transition-all hover:-translate-y-0.5 hover:border-teal-400/70 hover:shadow-lg dark:border-slate-700/80 dark:hover:border-teal-500/60">
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-100/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-900 dark:border-teal-700/70 dark:bg-teal-950/70 dark:text-teal-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-teal-500" /> MathVerse
+            <div className="group relative overflow-hidden rounded-2xl border-2 border-amber-500/45 bg-white/95 px-3.5 py-4 text-left shadow-[0_8px_22px_-12px_rgba(245,158,11,0.35)] transition-all hover:-translate-y-0.5 hover:border-amber-500 dark:border-amber-400/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_20px_rgba(251,191,36,0.16)] dark:hover:border-amber-300">
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-md border border-amber-300/80 bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-950 dark:border-amber-400/50 dark:bg-amber-950/75 dark:text-amber-300">
+                <Gamepad2 className="h-3 w-3" /> HUD 03
               </div>
-              <div className="font-display text-xl font-extrabold text-teal-700 dark:text-teal-300 sm:text-2xl">35 Kỳ Quan</div>
-              <div className="mt-0.5 text-[11px] font-semibold leading-snug text-slate-600 dark:text-slate-300">
-                Bảo tàng Toán học 3D
+              <div className="font-display text-xl font-extrabold text-amber-700 dark:text-amber-300 sm:text-2xl">
+                4 Game 3D
+              </div>
+              <div className="mt-0.5 text-[11px] font-bold leading-snug text-slate-700 dark:text-slate-200">
+                4 Game 3D RPG
+              </div>
+            </div>
+
+            <div className="group relative overflow-hidden rounded-2xl border-2 border-emerald-500/45 bg-white/95 px-3.5 py-4 text-left shadow-[0_8px_22px_-12px_rgba(16,185,129,0.35)] transition-all hover:-translate-y-0.5 hover:border-emerald-500 dark:border-emerald-400/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_20px_rgba(52,211,153,0.16)] dark:hover:border-emerald-300">
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-md border border-emerald-300/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-950 dark:border-emerald-400/50 dark:bg-emerald-950/75 dark:text-emerald-300">
+                <Trophy className="h-3 w-3" /> HUD 04
+              </div>
+              <div className="font-display text-xl font-extrabold text-emerald-700 dark:text-emerald-300 sm:text-2xl">
+                3 Cấp độ
+              </div>
+              <div className="mt-0.5 text-[11px] font-bold leading-snug text-slate-700 dark:text-slate-200">
+                Xếp hạng 3 Cấp độ
               </div>
             </div>
           </div>
 
           {/* Personalized Student Bar when logged in */}
           {homeSummary?.authenticated && homeSummary.student && studentLevel && (
-            <div className="nexus-glass mx-auto flex max-w-lg flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 px-5 py-3 text-left shadow-sm dark:border-slate-700/80">
+            <div className="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-cyan-500/40 bg-white/95 px-5 py-3 text-left shadow-md dark:border-cyan-400/50 dark:bg-[#070b14]/90 dark:shadow-[0_0_20px_rgba(34,211,238,0.18)]">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
                   <Crown className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
@@ -445,11 +517,11 @@ export function HomeLanding({
                 </div>
               </div>
               <div className="flex items-center gap-2 text-xs font-bold">
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-1 text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-200">
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/70 dark:text-amber-200">
                   <Zap className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" /> {homeSummary.wallet?.totalXp || 0} XP
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-teal-300/70 bg-teal-50 px-2.5 py-1 text-teal-950 dark:border-teal-700/70 dark:bg-teal-950/60 dark:text-teal-200">
-                  <Gem className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" /> {homeSummary.wallet?.diamonds || 0}
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/80 bg-emerald-50 px-2.5 py-1 text-emerald-950 dark:border-emerald-500/60 dark:bg-emerald-950/70 dark:text-emerald-200">
+                  <Gem className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> {homeSummary.wallet?.diamonds || 0}
                 </span>
               </div>
             </div>
@@ -676,37 +748,39 @@ export function HomeLanding({
       </MorphReveal>
 
       {/* ===================================================================== */}
-      {/* MÀN HÌNH 3: 4 KHU VỰC CHUYÊN BIỆT EDTECH STUDIO 3D (COLOR-CODED)      */}
+      {/* MÀN HÌNH 3: 4 KHU VỰC ĐẤU TRƯỜNG NEON ARENA (CYBER-COLORED ZONES)     */}
       {/* ===================================================================== */}
       <section className="space-y-8">
         <MorphReveal className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">Hệ sinh thái 4 Khu vực EdTech Studio 3D</p>
-          <h2 className="font-display mt-2 text-3xl font-extrabold text-foreground sm:text-4xl">
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/35 bg-cyan-50/90 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-cyan-900 dark:border-cyan-400/50 dark:bg-cyan-950/60 dark:text-cyan-300">
+            <Sparkles className="h-3.5 w-3.5" /> Hệ sinh thái 4 Khu vực Gaming Arena Neon
+          </p>
+          <h2 className="font-display mt-3 text-3xl font-extrabold text-foreground sm:text-4xl">
             Học sâu từ lý thuyết đến thực chiến 3D.
           </h2>
         </MorphReveal>
 
-        {/* Zone 01: Lớp học — Sky / Cyan Accent */}
+        {/* Zone 01: Lớp học Cyber — Neon Cyan-400 */}
         <MorphReveal>
-          <MagicGlassCard
-            tone="cyan"
-            className="border border-slate-200/90 p-5 transition-all hover:-translate-y-0.5 hover:border-sky-400/70 hover:shadow-lg dark:border-slate-700/80 dark:hover:border-sky-500/60 sm:p-8 lg:p-10"
-          >
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="group relative overflow-hidden rounded-2xl border border-slate-200/90 shadow-xl dark:border-slate-700/80 lg:col-span-6">
-                <img
-                  src={visualClassroomUrl}
-                  alt="Phòng học Video 16:9 và Infographic Toán học 3D Studio"
-                  className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                />
-                <div className="nexus-glass absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 px-3 py-1 text-[11px] font-extrabold text-foreground shadow-md dark:border-slate-700/80">
-                  <span className="h-2 w-2 rounded-full bg-sky-500" />
-                  Video 16:9 • Infographic 200%
+          <div className="relative overflow-hidden rounded-3xl border-2 border-cyan-500/55 bg-gradient-to-br from-white/95 via-cyan-50/40 to-white/95 p-5 shadow-[0_14px_38px_-14px_rgba(6,182,212,0.28)] backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-cyan-500 dark:border-cyan-400/80 dark:from-[#070b14]/95 dark:via-[#081d2b]/92 dark:to-[#070b14]/95 dark:shadow-[0_0_28px_rgba(34,211,238,0.22)] sm:p-8 lg:p-10">
+            <CyberCorners color="cyan" />
+            <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
+              <div className="group relative overflow-hidden rounded-2xl border-2 border-cyan-500/40 bg-white/95 p-1.5 shadow-lg dark:border-cyan-400/50 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(34,211,238,0.2)] lg:col-span-6">
+                <div className="relative overflow-hidden rounded-xl">
+                  <img
+                    src={visualClassroomUrl}
+                    alt="Phòng học Video 16:9 và Infographic Toán học 3D Studio"
+                    className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-cyan-400/70 bg-white/95 px-3 py-1 text-[11px] font-extrabold text-cyan-950 shadow-md dark:border-cyan-400/80 dark:bg-[#070b14]/90 dark:text-cyan-200">
+                    <span className="h-2 w-2 rounded-full bg-cyan-500 dark:bg-cyan-400" />
+                    Video 16:9 • Infographic 200%
+                  </div>
                 </div>
               </div>
               <div className="space-y-4 lg:col-span-6 lg:pl-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-100/90 px-3 py-1 text-xs font-extrabold text-sky-900 dark:border-sky-700/70 dark:bg-sky-950/70 dark:text-sky-200">
-                  <BookOpen className="h-3.5 w-3.5" /> 01 • Lớp học 2 trong 1
+                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-cyan-400/70 bg-cyan-100/90 px-3 py-1 text-xs font-extrabold text-cyan-950 dark:border-cyan-400/70 dark:bg-cyan-950/80 dark:text-cyan-200 dark:shadow-[0_0_16px_rgba(34,211,238,0.25)]">
+                  <BookOpen className="h-3.5 w-3.5" /> 01 Lớp học Cyber
                 </span>
                 <h3 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
                   Video bài giảng 16:9 song song Infographic công thức
@@ -714,37 +788,39 @@ export function HomeLanding({
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
                   Học sinh không cần chuyển qua lại nhiều tab: vừa nghe thầy giảng trực quan cho 6 khối lớp THCS &amp; Ôn thi vào 10, vừa phóng to sơ đồ tóm tắt ngay bên cạnh, hệ thống tự động lưu tiến độ và cộng điểm thưởng XP.
                 </p>
-                <ul className="space-y-2 text-sm font-medium text-foreground">
+                <ul className="space-y-2 rounded-2xl border border-cyan-500/25 bg-white/85 p-4 text-sm font-medium text-foreground dark:border-cyan-400/30 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(34,211,238,0.1)]">
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" /> Đồng bộ tiến độ mượt mà giữa máy tính &amp; điện thoại PWA
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" /> Đồng bộ tiến độ mượt mà giữa máy tính &amp; điện thoại PWA
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" /> Phóng to Infographic 200% xem rõ từng ký hiệu hình học
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" /> Phóng to Infographic 200% xem rõ từng ký hiệu hình học
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" /> Tự động cộng +10 XP &amp; +5 💎 khi hoàn thành mỗi video
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" /> Tự động cộng +10 XP &amp; +5 💎 khi hoàn thành mỗi video
                   </li>
                 </ul>
-                <div className="pt-2">
-                  <GlowPillButton variant="primary" onClick={onGoStudent} className="h-11 px-6 text-xs">
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={onGoStudent}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-600 to-teal-600 px-6 text-xs font-extrabold text-white shadow-[0_4px_0_#0e7490,0_8px_20px_-6px_rgba(6,182,212,0.45)] transition-all hover:-translate-y-0.5 hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_#0e7490] dark:from-cyan-400 dark:to-teal-400 dark:text-slate-950 dark:shadow-[0_4px_0_#0e7490,0_0_20px_rgba(34,211,238,0.45)]"
+                  >
                     Vào lớp học ngay <ArrowRight className="h-4 w-4" />
-                  </GlowPillButton>
+                  </button>
                 </div>
               </div>
             </div>
-          </MagicGlassCard>
+          </div>
         </MorphReveal>
 
-        {/* Zone 02: Phòng Lý thuyết — Violet / Indigo Accent */}
+        {/* Zone 02: Phòng Lý thuyết Chẩn đoán — Neon Violet-500 */}
         <MorphReveal>
-          <MagicGlassCard
-            tone="violet"
-            className="border border-slate-200/90 p-5 transition-all hover:-translate-y-0.5 hover:border-violet-400/70 hover:shadow-lg dark:border-slate-700/80 dark:hover:border-violet-500/60 sm:p-8 lg:p-10"
-          >
-            <div className="grid items-center gap-8 lg:grid-cols-12">
+          <div className="relative overflow-hidden rounded-3xl border-2 border-violet-500/55 bg-gradient-to-br from-white/95 via-violet-50/40 to-white/95 p-5 shadow-[0_14px_38px_-14px_rgba(139,92,246,0.28)] backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-violet-500 dark:border-violet-500/85 dark:from-[#070b14]/95 dark:via-[#150d2b]/92 dark:to-[#070b14]/95 dark:shadow-[0_0_28px_rgba(139,92,246,0.24)] sm:p-8 lg:p-10">
+            <CyberCorners color="violet" />
+            <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
               <div className="order-2 space-y-4 lg:order-1 lg:col-span-6 lg:pr-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-100/90 px-3 py-1 text-xs font-extrabold text-violet-900 dark:border-violet-700/70 dark:bg-violet-950/70 dark:text-violet-200">
-                  <Brain className="h-3.5 w-3.5" /> 02 • Phòng Lý thuyết
+                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-violet-400/70 bg-violet-100/90 px-3 py-1 text-xs font-extrabold text-violet-950 dark:border-violet-400/70 dark:bg-violet-950/80 dark:text-violet-200 dark:shadow-[0_0_16px_rgba(139,92,246,0.28)]">
+                  <Brain className="h-3.5 w-3.5" /> 02 Phòng Lý thuyết Chẩn đoán
                 </span>
                 <h3 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
                   Chẩn đoán 20–30 câu &amp; 350+ Hình vẽ SVG sắc nét
@@ -764,35 +840,39 @@ export function HomeLanding({
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" /> Đề xuất đúng Video bài giảng cần xem lại chỉ với 1 chạm
                   </li>
                 </ul>
-                <div className="pt-2">
-                  <GlowPillButton variant="primary" onClick={onGoStudent} className="h-11 px-6 text-xs">
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={onGoStudent}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-6 text-xs font-extrabold text-white shadow-[0_4px_0_#5b21b6,0_8px_20px_-6px_rgba(139,92,246,0.45)] transition-all hover:-translate-y-0.5 hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_#5b21b6] dark:from-violet-400 dark:to-indigo-400 dark:text-slate-950 dark:shadow-[0_4px_0_#5b21b6,0_0_20px_rgba(139,92,246,0.48)]"
+                  >
                     Kiểm tra Lý thuyết ngay <ArrowRight className="h-4 w-4" />
-                  </GlowPillButton>
+                  </button>
                 </div>
               </div>
 
               <div className="order-1 lg:order-2 lg:col-span-6">
-                <div className="rounded-2xl border border-violet-200/90 bg-gradient-to-br from-violet-50/90 via-indigo-50/70 to-white p-5 shadow-lg dark:border-violet-800/70 dark:from-violet-950/60 dark:via-indigo-950/50 dark:to-slate-900/90 sm:p-6">
+                <div className="rounded-2xl border-2 border-violet-400/50 bg-white/95 p-5 shadow-lg dark:border-violet-500/60 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(139,92,246,0.24)] sm:p-6">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-white/90 px-3 py-1 text-[11px] font-extrabold text-violet-900 dark:border-violet-700/70 dark:bg-violet-950/80 dark:text-violet-200">
-                      <span className="h-2 w-2 rounded-full bg-violet-500" /> Chẩn đoán thông minh KNTT
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300 bg-violet-50 px-3 py-1 text-[11px] font-extrabold text-violet-900 dark:border-violet-500/60 dark:bg-violet-950/80 dark:text-violet-200">
+                      <span className="h-2 w-2 rounded-full bg-violet-500 dark:bg-violet-400" /> Chẩn đoán thông minh KNTT
                     </span>
                     <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
                       Toán 6–9 &amp; Vào 10
                     </span>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-slate-200/90 bg-card/95 p-4 transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-700/80">
+                    <div className="rounded-xl border border-violet-200/90 bg-violet-50/50 p-4 transition-all hover:-translate-y-0.5 hover:border-violet-400 dark:border-violet-500/35 dark:bg-[#0d1324]/95">
                       <div className="font-display text-2xl font-extrabold text-violet-700 dark:text-violet-300">4.134+</div>
                       <div className="mt-0.5 text-xs font-bold text-foreground">Câu hỏi chuẩn SGK KNTT</div>
                       <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">Phân loại theo từng chương, bài và mức độ tư duy.</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200/90 bg-card/95 p-4 transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-700/80">
+                    <div className="rounded-xl border border-indigo-200/90 bg-indigo-50/50 p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-400 dark:border-indigo-500/35 dark:bg-[#0d1324]/95">
                       <div className="font-display text-2xl font-extrabold text-indigo-700 dark:text-indigo-300">350+</div>
                       <div className="mt-0.5 text-xs font-bold text-foreground">Hình vẽ SVG sắc nét</div>
                       <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">Hiển thị chuẩn xác trên mọi màn hình Light &amp; Dark.</p>
                     </div>
-                    <div className="rounded-xl border border-slate-200/90 bg-card/95 p-4 transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-700/80 sm:col-span-2">
+                    <div className="rounded-xl border border-violet-200/90 bg-white/95 p-4 transition-all hover:-translate-y-0.5 hover:border-violet-400 dark:border-violet-500/35 dark:bg-[#0d1324]/95 sm:col-span-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="text-xs font-extrabold text-foreground">Đề xuất Video học lại tự động</div>
@@ -800,7 +880,7 @@ export function HomeLanding({
                             Phát hiện ngay phần lý thuyết hổng sau bài kiểm tra 20–30 câu &amp; mở Video ôn lại tức thì.
                           </p>
                         </div>
-                        <span className="rounded-full border border-indigo-200 bg-indigo-100/90 px-2.5 py-1 text-[11px] font-extrabold text-indigo-900 dark:border-indigo-700/70 dark:bg-indigo-950/70 dark:text-indigo-200">
+                        <span className="rounded-full border border-violet-300 bg-violet-100/90 px-2.5 py-1 text-[11px] font-extrabold text-violet-900 dark:border-violet-500/60 dark:bg-violet-950/80 dark:text-violet-200">
                           459+ Thẻ 3D
                         </span>
                       </div>
@@ -809,33 +889,33 @@ export function HomeLanding({
                 </div>
               </div>
             </div>
-          </MagicGlassCard>
+          </div>
         </MorphReveal>
 
-        {/* Zone 03: Đấu trường Game 3D — Amber / Emerald Accent */}
+        {/* Zone 03: Đấu trường 4 Game 3D RPG — Neon Amber-400 */}
         <MorphReveal>
-          <MagicGlassCard
-            tone="amber"
-            className="border border-slate-200/90 p-5 transition-all hover:-translate-y-0.5 hover:border-amber-400/70 hover:shadow-lg dark:border-slate-700/80 dark:hover:border-amber-500/60 sm:p-8 lg:p-10"
-          >
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="group relative overflow-hidden rounded-2xl border border-slate-200/90 shadow-xl dark:border-slate-700/80 lg:col-span-6">
-                <img
-                  src={visualGameArenaUrl}
-                  alt="Đấu Trường 4 Game 3D 60fps liên hoàn với Bản đồ 3D và 3 Kỹ năng Combo"
-                  className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                />
-                <div className="nexus-glass absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 px-3 py-1 text-[11px] font-extrabold text-foreground shadow-md dark:border-slate-700/80">
-                  <span className="h-2 w-2 rounded-full bg-amber-500" />
-                  4 Game 3D 60fps • 3 Kỹ năng Combo
+          <div className="relative overflow-hidden rounded-3xl border-2 border-amber-500/60 bg-gradient-to-br from-white/95 via-amber-50/45 to-white/95 p-5 shadow-[0_14px_38px_-14px_rgba(245,158,11,0.28)] backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-amber-500 dark:border-amber-400/80 dark:from-[#070b14]/95 dark:via-[#211607]/92 dark:to-[#070b14]/95 dark:shadow-[0_0_28px_rgba(251,191,36,0.22)] sm:p-8 lg:p-10">
+            <CyberCorners color="amber" />
+            <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
+              <div className="group relative overflow-hidden rounded-2xl border-2 border-amber-500/45 bg-white/95 p-1.5 shadow-lg dark:border-amber-400/55 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(251,191,36,0.22)] lg:col-span-6">
+                <div className="relative overflow-hidden rounded-xl">
+                  <img
+                    src={visualGameArenaUrl}
+                    alt="Đấu Trường 4 Game 3D 60fps liên hoàn với Bản đồ 3D và 3 Kỹ năng Combo"
+                    className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/80 bg-white/95 px-3 py-1 text-[11px] font-extrabold text-amber-950 shadow-md dark:border-amber-400/80 dark:bg-[#070b14]/90 dark:text-amber-200">
+                    <span className="h-2 w-2 rounded-full bg-amber-500 dark:bg-amber-400" />
+                    4 Game 3D RPG • 3 Kỹ năng Combo
+                  </div>
                 </div>
               </div>
               <div className="space-y-4 lg:col-span-6 lg:pl-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-100/90 px-3 py-1 text-xs font-extrabold text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/70 dark:text-amber-200">
-                    <Gamepad2 className="h-3.5 w-3.5" /> 03 • Đấu trường Game 3D
+                  <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-amber-400/80 bg-amber-100/90 px-3 py-1 text-xs font-extrabold text-amber-950 dark:border-amber-400/75 dark:bg-amber-950/80 dark:text-amber-200 dark:shadow-[0_0_16px_rgba(251,191,36,0.28)]">
+                    <Gamepad2 className="h-3.5 w-3.5" /> 03 Đấu trường 4 Game 3D RPG
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-100/90 px-2.5 py-1 text-[11px] font-extrabold text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-950/70 dark:text-emerald-200">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100/90 px-2.5 py-1 text-[11px] font-extrabold text-emerald-950 dark:border-emerald-400/60 dark:bg-emerald-950/80 dark:text-emerald-200">
                     60fps mượt mà
                   </span>
                 </div>
@@ -845,7 +925,7 @@ export function HomeLanding({
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
                   Biến giờ ôn Toán thành hành trình chinh phục đầy kịch tính trên <strong className="text-foreground">Bản đồ 3D</strong>: vượt qua 4 chặng Game 3D liên hoàn (Cầu Tri Thức, Đua Xe Tốc Độ, Tháp Năng Lượng, Đấu Boss) và kích hoạt <strong className="text-foreground">3 Kỹ năng Combo</strong> bùng nổ điểm XP!
                 </p>
-                <ul className="space-y-2 text-sm font-medium text-foreground">
+                <ul className="space-y-2 rounded-2xl border border-amber-500/25 bg-white/85 p-4 text-sm font-medium text-foreground dark:border-amber-400/30 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(251,191,36,0.1)]">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" /> 4 Game 3D 60fps liên hoàn trực tiếp trên trình duyệt, không cần cài đặt
                   </li>
@@ -856,26 +936,28 @@ export function HomeLanding({
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" /> Leo hạng Tân Binh → Cao Thủ → Huyền Thoại, đổi khung Avatar &amp; Linh vật
                   </li>
                 </ul>
-                <div className="pt-2">
-                  <GlowPillButton variant="primary" onClick={onGoGame || onGoStudent} className="h-11 px-6 text-xs">
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={onGoGame || onGoStudent}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 px-6 text-xs font-extrabold text-white shadow-[0_4px_0_#b45309,0_8px_20px_-6px_rgba(245,158,11,0.48)] transition-all hover:-translate-y-0.5 hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_#b45309] dark:from-amber-400 dark:to-orange-400 dark:text-slate-950 dark:shadow-[0_4px_0_#b45309,0_0_20px_rgba(251,191,36,0.48)]"
+                  >
                     Vào Đấu trường Game 3D <ArrowRight className="h-4 w-4" />
-                  </GlowPillButton>
+                  </button>
                 </div>
               </div>
             </div>
-          </MagicGlassCard>
+          </div>
         </MorphReveal>
 
-        {/* Zone 04: MathVerse 3D — Teal / Emerald Accent (giữ nguyên 3 ảnh thật!) */}
+        {/* Zone 04: Vũ trụ MathVerse 3D — Neon Emerald-400 (giữ nguyên 3 ảnh thật!) */}
         <MorphReveal>
-          <MagicGlassCard
-            tone="emerald"
-            className="border border-slate-200/90 p-5 transition-all hover:-translate-y-0.5 hover:border-teal-400/70 hover:shadow-lg dark:border-slate-700/80 dark:hover:border-teal-500/60 sm:p-8 lg:p-10"
-          >
-            <div className="grid items-center gap-8 lg:grid-cols-12">
+          <div className="relative overflow-hidden rounded-3xl border-2 border-emerald-500/60 bg-gradient-to-br from-white/95 via-emerald-50/45 to-white/95 p-5 shadow-[0_14px_38px_-14px_rgba(16,185,129,0.28)] backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-emerald-500 dark:border-emerald-400/80 dark:from-[#070b14]/95 dark:via-[#061f18]/92 dark:to-[#070b14]/95 dark:shadow-[0_0_28px_rgba(52,211,153,0.22)] sm:p-8 lg:p-10">
+            <CyberCorners color="emerald" />
+            <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
               <div className="order-2 space-y-4 lg:order-1 lg:col-span-6 lg:pr-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-100/90 px-3 py-1 text-xs font-extrabold text-teal-900 dark:border-teal-700/70 dark:bg-teal-950/70 dark:text-teal-200">
-                  <Box className="h-3.5 w-3.5" /> 04 • MathVerse 3D
+                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-emerald-400/75 bg-emerald-100/90 px-3 py-1 text-xs font-extrabold text-emerald-950 dark:border-emerald-400/75 dark:bg-emerald-950/80 dark:text-emerald-200 dark:shadow-[0_0_16px_rgba(52,211,153,0.25)]">
+                  <Box className="h-3.5 w-3.5" /> 04 Vũ trụ MathVerse 3D
                 </span>
                 <h3 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">
                   Tham quan Vũ Trụ Toán Học 3D — Tùng MathVerse
@@ -890,26 +972,30 @@ export function HomeLanding({
                         href="https://dttung210.github.io/tungmathverse/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="nexus-glow-btn inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-xs font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110"
+                        className="inline-flex h-11 items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-6 text-xs font-extrabold text-white shadow-[0_4px_0_#047857,0_8px_20px_-6px_rgba(16,185,129,0.45)] transition-all hover:-translate-y-0.5 hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_#047857] dark:from-emerald-400 dark:to-teal-400 dark:text-slate-950 dark:shadow-[0_4px_0_#047857,0_0_20px_rgba(52,211,153,0.45)]"
                       >
                         Mở Vũ Trụ 3D ngay <ExternalLink className="h-4 w-4" />
                       </a>
                       {onGoMathVerse && (
-                        <GlowPillButton variant="glass" onClick={onGoMathVerse} className="h-11 border border-slate-200/90 px-5 text-xs dark:border-slate-700/80">
+                        <GlowPillButton variant="glass" onClick={onGoMathVerse} className="h-11 border border-emerald-400/50 px-5 text-xs dark:border-emerald-400/50">
                           Xem bài Review 3D
                         </GlowPillButton>
                       )}
                     </>
                   ) : (
-                    <GlowPillButton variant="primary" onClick={onGoStudent} className="h-11 px-6 text-xs">
+                    <button
+                      type="button"
+                      onClick={onGoStudent}
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-6 text-xs font-extrabold text-white shadow-[0_4px_0_#047857,0_8px_20px_-6px_rgba(16,185,129,0.45)] transition-all hover:-translate-y-0.5 hover:brightness-110 active:translate-y-[2px] active:shadow-[0_2px_0_#047857] dark:from-emerald-400 dark:to-teal-400 dark:text-slate-950 dark:shadow-[0_4px_0_#047857,0_0_20px_rgba(52,211,153,0.45)]"
+                    >
                       <Lock className="h-3.5 w-3.5" /> Đăng nhập Học sinh để mở 3D
-                    </GlowPillButton>
+                    </button>
                   )}
                 </div>
               </div>
 
-              <div className="relative order-1 overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-950 shadow-xl dark:border-slate-700/80 lg:order-2 lg:col-span-6">
-                <div className="relative aspect-[16/10] w-full overflow-hidden">
+              <div className="relative order-1 overflow-hidden rounded-2xl border-2 border-emerald-500/45 bg-slate-950 p-1.5 shadow-xl dark:border-emerald-400/60 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(52,211,153,0.22)] lg:order-2 lg:col-span-6">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl">
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={HOME_MV_SLIDES[mvSlide].src}
@@ -922,27 +1008,27 @@ export function HomeLanding({
                       className="h-full w-full object-cover"
                     />
                   </AnimatePresence>
-                </div>
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-slate-950/90 to-transparent px-4 py-3">
-                  <span className="text-xs font-bold text-white">{HOME_MV_SLIDES[mvSlide].tag}</span>
-                  <div className="flex items-center gap-1.5">
-                    {HOME_MV_SLIDES.map((s, idx) => (
-                      <button
-                        key={s.tag}
-                        type="button"
-                        onClick={() => setMvSlide(idx)}
-                        aria-label={`Chuyển ảnh ${idx + 1}`}
-                        className={cn(
-                          'h-2 rounded-full transition-all',
-                          idx === mvSlide ? 'w-5 bg-teal-400' : 'w-2 bg-white/45'
-                        )}
-                      />
-                    ))}
+                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-slate-950/90 to-transparent px-4 py-3">
+                    <span className="text-xs font-bold text-white">{HOME_MV_SLIDES[mvSlide].tag}</span>
+                    <div className="flex items-center gap-1.5">
+                      {HOME_MV_SLIDES.map((s, idx) => (
+                        <button
+                          key={s.tag}
+                          type="button"
+                          onClick={() => setMvSlide(idx)}
+                          aria-label={`Chuyển ảnh ${idx + 1}`}
+                          className={cn(
+                            'h-2 rounded-full transition-all',
+                            idx === mvSlide ? 'w-5 bg-emerald-400' : 'w-2 bg-white/45'
+                          )}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </MagicGlassCard>
+          </div>
         </MorphReveal>
       </section>
 

@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v61.0 — Plan Nhỏ 2: Xây Dựng Lại Trang Chủ & Tab Học Sinh Phong Cách Gaming Arena Neon + Bảng Mục Tiêu Ngày & Chuỗi Streak Bùng Cháy — 2026-12-25
+- **Trang chủ Gaming Arena Neon (`web/src/components/HomeLanding.tsx`)**:
+  - Nâng cấp khung Hero Cyber-Grid với dải sáng neon đỉnh, góc cắt `CyberCorners`, huy hiệu Hero phát sáng, nút CTA 3D nổi xúc giác (`shadow-[0_4px_0_...] active:translate-y-[2px]`) và thanh Cyber HUD 4 chỉ số (`4.134+ Câu hỏi SGK`, `350+ Hình SVG`, `4 Game 3D RPG`, `Xếp hạng 3 Cấp độ`).
+  - Tái thiết kế 4 Vùng Tính Năng Arena Neon (**01 Lớp học Cyber** `cyan-400`, **02 Phòng Lý thuyết Chẩn đoán** `violet-500`, **03 Đấu trường 4 Game 3D RPG** `amber-400`, **04 Vũ trụ MathVerse 3D** `emerald-400`) với viền neon phát sáng, góc `CyberCorners` và khung trưng bày obsidian tối sắc nét trong Dark Mode cùng độ tương phản WCAG cao trong Light Mode.
+- **Tab Học sinh Gaming Arena Neon + Bảng Mục tiêu ngày & Chuỗi Streak (`web/src/components/StudentPortal.tsx`)**:
+  - Bổ sung **Bảng Mục tiêu ngày & Chuỗi Streak bùng cháy** ngay đầu sảnh Lớp học (`bg-gradient-to-br from-slate-950 via-[#0b1224] to-slate-900`, viền neon cyan) gồm lời chào cá nhân hóa, thanh tiến độ tổng hợp (`Đã chinh phục X/Y bài • Z%`), huy hiệu `🔥 Mục tiêu hôm nay: Xem 1 Video + Vượt 1 Ải 3D` và 2 nút hành động 3D xúc giác **`▶ Tiếp tục bài đang học`** & **`⚔️ Vào Đấu trường 3D RPG`**.
+  - Nâng cấp thẻ Lớp học với viền phát sáng neon khi di chuột (`hover:shadow-[0_0_24px_rgba(...)] hover:-translate-y-1`), thanh tiến độ neon, nút 3D `Vào học ngay →`, cùng khung phòng học Video 16:9 & thanh bên học tập đậm chất Gaming Arena Neon.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v60.0 — Plan Nhỏ 1: Tính Điểm Xếp Hạng 1 Lần Duy Nhất Cho Từng Ải × Cấp Độ (Tân Binh / Cao Thủ / Huyền Thoại) + 3 Thẻ Cấp Độ Gaming Arena Neon & BXH Podium Top 1–2–3 — 2026-12-25
 - **D1 Migration & API Tính điểm Xếp hạng độc lập 3 Cấp độ (`web/migrations/0053_game_ranked_attempts_v60.sql`, `web/worker/index.mjs`, `web/tests/worker.test.mjs`)**:
   - Áp dụng đồng bộ `0053_game_ranked_attempts_v60.sql` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): tạo bảng `game_ranked_attempts` (`PRIMARY KEY (user_id, chapter_id, stage_num, tier)`), chỉ mục `idx_game_ranked_attempts_user` và thêm cột `ranked_score INTEGER NOT NULL DEFAULT 0` cho `game_student_wallet`.

@@ -77,16 +77,16 @@ interface StudentInfo {
   expires_at: string | null;
 }
 
-const COVER_STYLES: Record<string, { grad: string; btn: string; bar: string; barGrad: string; border: string; tex: string; tag: string }> = {
-  sky:     { grad: 'from-sky-900 via-sky-700 to-cyan-500',      btn: 'bg-sky-600 hover:bg-sky-700',       bar: 'bg-sky-500',     barGrad: 'from-sky-500 via-cyan-400 to-teal-400',     border: 'border-sky-300/80 hover:border-sky-500/90 dark:border-sky-500/35 dark:hover:border-sky-400/80',           tex: 'a(b + c) = ab + ac',     tag: 'Số học & Hình phẳng' },
-  cyan:    { grad: 'from-cyan-900 via-sky-700 to-teal-500',     btn: 'bg-cyan-600 hover:bg-cyan-700',     bar: 'bg-cyan-500',    barGrad: 'from-cyan-500 via-sky-400 to-teal-400',     border: 'border-cyan-300/80 hover:border-cyan-500/90 dark:border-cyan-500/35 dark:hover:border-cyan-400/80',       tex: 'S = \\pi R^2',          tag: 'Hình học trực quan' },
-  teal:    { grad: 'from-teal-950 via-teal-700 to-emerald-500', btn: 'bg-teal-600 hover:bg-teal-700',     bar: 'bg-teal-500',    barGrad: 'from-teal-500 via-emerald-400 to-cyan-400', border: 'border-teal-300/80 hover:border-teal-500/90 dark:border-teal-500/35 dark:hover:border-teal-400/80',       tex: '\\frac{a}{b} = \\frac{c}{d}', tag: 'Đại số & Tam giác' },
-  emerald: { grad: 'from-emerald-950 via-emerald-700 to-green-500', btn: 'bg-emerald-600 hover:bg-emerald-700', bar: 'bg-emerald-500', barGrad: 'from-emerald-500 via-teal-400 to-green-400', border: 'border-emerald-300/80 hover:border-emerald-500/90 dark:border-emerald-500/35 dark:hover:border-emerald-400/80', tex: '(a+b)^2 = a^2+2ab+b^2', tag: 'Hằng đẳng thức & Thalès' },
-  indigo:  { grad: 'from-slate-900 via-indigo-800 to-blue-600', btn: 'bg-indigo-600 hover:bg-indigo-700', bar: 'bg-indigo-500',  barGrad: 'from-indigo-500 via-blue-500 to-cyan-400',  border: 'border-indigo-300/80 hover:border-indigo-500/90 dark:border-indigo-500/35 dark:hover:border-indigo-400/80', tex: '\\Delta = b^2 - 4ac',    tag: 'Phương trình & Đường tròn' },
-  amber:   { grad: 'from-amber-900 via-amber-600 to-yellow-500',btn: 'bg-amber-600 hover:bg-amber-700',   bar: 'bg-amber-500',   barGrad: 'from-amber-500 via-orange-400 to-yellow-400', border: 'border-amber-300/85 hover:border-amber-500/90 dark:border-amber-500/35 dark:hover:border-amber-400/80',   tex: '\\text{ƯCLN}\\cdot\\text{BCNN} = ab', tag: 'Chuyên đề nâng cao' },
-  orange:  { grad: 'from-orange-950 via-orange-600 to-amber-500',btn: 'bg-orange-600 hover:bg-orange-700', bar: 'bg-orange-500',  barGrad: 'from-orange-500 via-amber-400 to-yellow-400', border: 'border-orange-300/85 hover:border-orange-500/90 dark:border-orange-500/35 dark:hover:border-orange-400/80', tex: '|x-a|+|x-b|\\ge|a-b|',   tag: 'Bồi dưỡng học sinh giỏi' },
-  rose:    { grad: 'from-rose-950 via-rose-700 to-pink-500',    btn: 'bg-rose-600 hover:bg-rose-700',     bar: 'bg-rose-500',    barGrad: 'from-rose-500 via-pink-500 to-fuchsia-400', border: 'border-rose-300/80 hover:border-rose-500/90 dark:border-rose-500/35 dark:hover:border-rose-400/80',       tex: 'a^3+b^3+c^3 = 3abc',     tag: 'Tư duy đại số chuyên sâu' },
-  purple:  { grad: 'from-purple-950 via-purple-700 to-fuchsia-500',btn: 'bg-purple-600 hover:bg-purple-700', bar: 'bg-purple-500',  barGrad: 'from-purple-500 via-fuchsia-500 to-pink-400', border: 'border-purple-300/80 hover:border-purple-500/90 dark:border-purple-500/35 dark:hover:border-purple-400/80', tex: 'x_1+x_2 = -\\frac{b}{a}',tag: 'Luyện thi vào lớp 10' },
+const COVER_STYLES: Record<string, { grad: string; btn: string; bar: string; barGrad: string; border: string; glow: string; tex: string; tag: string }> = {
+  sky:     { grad: 'from-sky-900 via-sky-700 to-cyan-500',      btn: 'bg-gradient-to-r from-sky-500 to-cyan-500 border-b-[3px] border-sky-700 hover:brightness-110 active:translate-y-0.5 active:border-b',       bar: 'bg-sky-500',     barGrad: 'from-sky-400 via-cyan-400 to-teal-300',     border: 'border-sky-400/85 hover:border-sky-500 dark:border-cyan-400/40 dark:hover:border-cyan-400/90',           glow: 'hover:shadow-[0_0_24px_rgba(34,211,238,0.26)] dark:hover:shadow-[0_0_28px_rgba(34,211,238,0.35)]', tex: 'a(b + c) = ab + ac',     tag: 'Số học & Hình phẳng' },
+  cyan:    { grad: 'from-cyan-900 via-sky-700 to-teal-500',     btn: 'bg-gradient-to-r from-cyan-500 to-teal-500 border-b-[3px] border-cyan-700 hover:brightness-110 active:translate-y-0.5 active:border-b',     bar: 'bg-cyan-500',    barGrad: 'from-cyan-400 via-sky-400 to-teal-300',     border: 'border-cyan-400/85 hover:border-cyan-500 dark:border-cyan-400/40 dark:hover:border-cyan-300/90',       glow: 'hover:shadow-[0_0_24px_rgba(6,182,212,0.26)] dark:hover:shadow-[0_0_28px_rgba(34,211,238,0.36)]', tex: 'S = \\pi R^2',          tag: 'Hình học trực quan' },
+  teal:    { grad: 'from-teal-950 via-teal-700 to-emerald-500', btn: 'bg-gradient-to-r from-teal-500 to-emerald-500 border-b-[3px] border-teal-700 hover:brightness-110 active:translate-y-0.5 active:border-b',     bar: 'bg-teal-500',    barGrad: 'from-teal-400 via-emerald-400 to-cyan-300', border: 'border-teal-400/85 hover:border-teal-500 dark:border-teal-400/40 dark:hover:border-teal-300/90',       glow: 'hover:shadow-[0_0_24px_rgba(20,184,166,0.26)] dark:hover:shadow-[0_0_28px_rgba(45,212,191,0.35)]', tex: '\\frac{a}{b} = \\frac{c}{d}', tag: 'Đại số & Tam giác' },
+  emerald: { grad: 'from-emerald-950 via-emerald-700 to-green-500', btn: 'bg-gradient-to-r from-emerald-500 to-green-500 border-b-[3px] border-emerald-700 hover:brightness-110 active:translate-y-0.5 active:border-b', bar: 'bg-emerald-500', barGrad: 'from-emerald-400 via-teal-400 to-green-300', border: 'border-emerald-400/85 hover:border-emerald-500 dark:border-emerald-400/40 dark:hover:border-emerald-300/90', glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.26)] dark:hover:shadow-[0_0_28px_rgba(52,211,153,0.35)]', tex: '(a+b)^2 = a^2+2ab+b^2', tag: 'Hằng đẳng thức & Thalès' },
+  indigo:  { grad: 'from-slate-900 via-indigo-800 to-blue-600', btn: 'bg-gradient-to-r from-indigo-500 to-blue-500 border-b-[3px] border-indigo-700 hover:brightness-110 active:translate-y-0.5 active:border-b', bar: 'bg-indigo-500',  barGrad: 'from-indigo-400 via-blue-400 to-cyan-300',  border: 'border-indigo-400/85 hover:border-indigo-500 dark:border-indigo-400/40 dark:hover:border-indigo-300/90', glow: 'hover:shadow-[0_0_24px_rgba(99,102,241,0.26)] dark:hover:shadow-[0_0_28px_rgba(129,140,248,0.35)]', tex: '\\Delta = b^2 - 4ac',    tag: 'Phương trình & Đường tròn' },
+  amber:   { grad: 'from-amber-900 via-amber-600 to-yellow-500',btn: 'bg-gradient-to-r from-amber-500 to-orange-500 border-b-[3px] border-amber-700 hover:brightness-110 active:translate-y-0.5 active:border-b',   bar: 'bg-amber-500',   barGrad: 'from-amber-400 via-orange-400 to-yellow-300', border: 'border-amber-400/90 hover:border-amber-500 dark:border-amber-400/45 dark:hover:border-amber-300/90',   glow: 'hover:shadow-[0_0_24px_rgba(245,158,11,0.28)] dark:hover:shadow-[0_0_28px_rgba(251,191,36,0.35)]', tex: '\\text{ƯCLN}\\cdot\\text{BCNN} = ab', tag: 'Chuyên đề nâng cao' },
+  orange:  { grad: 'from-orange-950 via-orange-600 to-amber-500',btn: 'bg-gradient-to-r from-orange-500 to-amber-500 border-b-[3px] border-orange-700 hover:brightness-110 active:translate-y-0.5 active:border-b', bar: 'bg-orange-500',  barGrad: 'from-orange-400 via-amber-400 to-yellow-300', border: 'border-orange-400/90 hover:border-orange-500 dark:border-orange-400/45 dark:hover:border-orange-300/90', glow: 'hover:shadow-[0_0_24px_rgba(249,115,22,0.28)] dark:hover:shadow-[0_0_28px_rgba(251,146,60,0.35)]', tex: '|x-a|+|x-b|\\ge|a-b|',   tag: 'Bồi dưỡng học sinh giỏi' },
+  rose:    { grad: 'from-rose-950 via-rose-700 to-pink-500',    btn: 'bg-gradient-to-r from-rose-500 to-pink-500 border-b-[3px] border-rose-700 hover:brightness-110 active:translate-y-0.5 active:border-b',     bar: 'bg-rose-500',    barGrad: 'from-rose-400 via-pink-400 to-fuchsia-300', border: 'border-rose-400/85 hover:border-rose-500 dark:border-rose-400/45 dark:hover:border-rose-300/90',       glow: 'hover:shadow-[0_0_24px_rgba(244,63,94,0.26)] dark:hover:shadow-[0_0_28px_rgba(251,113,133,0.35)]', tex: 'a^3+b^3+c^3 = 3abc',     tag: 'Tư duy đại số chuyên sâu' },
+  purple:  { grad: 'from-purple-950 via-purple-700 to-fuchsia-500',btn: 'bg-gradient-to-r from-purple-500 to-fuchsia-500 border-b-[3px] border-purple-700 hover:brightness-110 active:translate-y-0.5 active:border-b', bar: 'bg-purple-500',  barGrad: 'from-purple-400 via-fuchsia-400 to-pink-300', border: 'border-purple-400/85 hover:border-purple-500 dark:border-fuchsia-400/45 dark:hover:border-fuchsia-300/90', glow: 'hover:shadow-[0_0_24px_rgba(192,38,211,0.26)] dark:hover:shadow-[0_0_28px_rgba(232,121,249,0.35)]', tex: 'x_1+x_2 = -\\frac{b}{a}',tag: 'Luyện thi vào lớp 10' },
 };
 
 function getGradeInfo(course: StudentCourseCard, isAdv: boolean) {
@@ -586,7 +586,25 @@ export function StudentPortal({
   const coursePct = courseRows.length > 0 ? Math.round((courseWatchedCount / courseRows.length) * 100) : 0;
   const isCurrentWatched = currentVideo ? watchedIds.includes(currentVideo.video_id) : false;
   const resumeRow = lastVideoId ? rows.find((r) => r.video_id === lastVideoId) : null;
+  const nextUnwatchedRow = useMemo(
+    () => rows.find((r) => !watchedIds.includes(r.video_id)) || null,
+    [rows, watchedIds]
+  );
   const forceExpandAll = !!query.trim() || watchFilter === 'unwatched' || !!selectedChapterId;
+
+  function handleResumeOrStart() {
+    const target = resumeRow || nextUnwatchedRow;
+    if (target) {
+      setSelectedCourseId(target.course_id);
+      setSelectedChapterId('');
+      selectVideo(target);
+      setStudentView('classroom');
+      return;
+    }
+    if (enrolledCourses.length > 0) {
+      openCourseClassroom(enrolledCourses[0].id);
+    }
+  }
 
   const filteredCourseCards = useMemo(() => {
     const cq = courseQuery.trim().toLocaleLowerCase('vi');
@@ -875,7 +893,7 @@ export function StudentPortal({
         )}
       </div>
 
-      {/* VIEW 1: MODERN 2-COLUMN LEARNING DASHBOARD (BRILLIANT / COURSERA PRO) */}
+      {/* VIEW 1: GAMING ARENA NEON STUDENT HUB */}
       {studentView === 'library' && (() => {
         const totalAllVideos = enrolledCourses.reduce((sum, item) => sum + item.totalVideos, 0);
         const totalAllWatched = enrolledCourses.reduce((sum, item) => sum + item.watchedVideos, 0);
@@ -883,58 +901,106 @@ export function StudentPortal({
         const inProgressCount = enrolledCourses.filter(
           (item) => item.watchedVideos > 0 && item.watchedVideos < item.totalVideos
         ).length;
+        const activeResumeTarget = resumeRow || nextUnwatchedRow;
 
         return (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24 }}
-            className="grid items-start gap-6 lg:grid-cols-12"
+            className="space-y-6"
           >
-            {/* LEFT MAIN COLUMN (8/12): RESUME SPOTLIGHT + FILTER + HORIZONTAL COURSE CARDS */}
-            <div className="min-w-0 space-y-6 lg:col-span-8">
-              {resumeRow && (
-                <div className="studio-header relative overflow-hidden rounded-[2rem] border-2 border-white/25 p-5 text-white shadow-[0_22px_50px_-16px_rgba(15,23,42,0.5)] sm:p-6">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/75 to-transparent"
-                  />
-                  <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-60" />
-                  <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div className="flex min-w-0 items-center gap-4">
-                      <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-teal-200 ring-1 ring-white/25 backdrop-blur-md">
-                        <PlayCircle className="h-7 w-7" />
-                      </div>
-                      <div className="min-w-0 space-y-0.5">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-100">
-                          Tiếp tục bài đang học dở
-                        </span>
-                        <h2 className="truncate font-display text-base font-extrabold text-white sm:text-lg">
-                          {resumeRow.video_title}
-                        </h2>
-                        <div className="truncate text-xs text-teal-100/85">
-                          {resumeRow.course_title} &rsaquo; {resumeRow.lesson_title}
-                        </div>
-                      </div>
+            {/* DAILY GOAL & BLAZING STREAK COMMAND BANNER */}
+            <div className="relative overflow-hidden rounded-[2rem] border-2 border-cyan-400/50 bg-gradient-to-br from-slate-950 via-[#0b1224] to-slate-900 p-5 text-white shadow-[0_0_28px_rgba(34,211,238,0.18)] sm:p-6">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/90 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-cyan-500/15 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-amber-500/10 blur-3xl"
+              />
+              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-35" />
+
+              <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-rose-500/20 px-3 py-1 text-[11px] font-extrabold text-amber-200 shadow-[0_0_16px_rgba(251,146,60,0.28)]">
+                      🔥 Mục tiêu hôm nay: Xem 1 Video + Vượt 1 Ải 3D
+                    </span>
+                    {overallPct === 100 ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">
+                        <Trophy className="h-3 w-3" /> Chinh phục toàn tập
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-cyan-200">
+                        <Zap className="h-3 w-3" /> Arena Command Center
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <h2 className="font-display text-lg font-extrabold tracking-tight text-white sm:text-2xl">
+                      Chào mừng trở lại, <span className="bg-gradient-to-r from-cyan-300 via-teal-200 to-amber-300 bg-clip-text text-transparent">{student.full_name}</span>!
+                    </h2>
+                    <p className="mt-1 truncate text-xs text-slate-300 sm:text-sm">
+                      {activeResumeTarget
+                        ? `Sẵn sàng tiếp nối: ${activeResumeTarget.video_title}`
+                        : 'Chọn một lớp học bên dưới hoặc bước vào Đấu trường 3D RPG để rèn luyện ngay!'}
+                    </p>
+                  </div>
+
+                  <div className="max-w-xl space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-extrabold text-cyan-200">
+                        Đã chinh phục {totalAllWatched}/{totalAllVideos} bài &bull; {overallPct}%
+                      </span>
+                      <span className="font-bold text-slate-400">
+                        {totalAllVideos > totalAllWatched
+                          ? `Còn ${totalAllVideos - totalAllWatched} bài để lên đỉnh`
+                          : 'Phong độ đỉnh cao!'}
+                      </span>
                     </div>
-                    <Button
-                      size="sm"
-                      className="h-11 shrink-0 rounded-full bg-white px-6 text-xs font-extrabold text-teal-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-teal-50"
-                      onClick={() => {
-                        setSelectedCourseId(resumeRow.course_id);
-                        setSelectedChapterId('');
-                        selectVideo(resumeRow);
-                        setStudentView('classroom');
-                      }}
-                    >
-                      Học tiếp ngay <ArrowRight className="ml-1.5 h-4 w-4" />
-                    </Button>
+                    <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800/95 p-0.5 ring-1 ring-cyan-400/35">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 shadow-[0_0_12px_rgba(34,211,238,0.65)] transition-all duration-500"
+                        style={{ width: `${overallPct}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
-              )}
 
+                <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-nowrap lg:flex-col lg:items-stretch xl:flex-row">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!activeResumeTarget && enrolledCourses.length === 0}
+                    onClick={handleResumeOrStart}
+                    className="h-11 flex-1 rounded-2xl border-b-4 border-cyan-700 bg-gradient-to-r from-cyan-400 via-sky-400 to-teal-400 px-5 text-xs font-black text-slate-950 shadow-[0_0_22px_rgba(34,211,238,0.45)] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5 active:border-b-2 sm:flex-none sm:text-sm"
+                  >
+                    ▶ Tiếp tục bài đang học
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleGoGame3D}
+                    className="h-11 flex-1 rounded-2xl border-b-4 border-amber-700 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-5 text-xs font-black text-white shadow-[0_0_22px_rgba(249,115,22,0.42)] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5 active:border-b-2 sm:flex-none sm:text-sm"
+                  >
+                    ⚔️ Vào Đấu trường 3D RPG
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid items-start gap-6 lg:grid-cols-12">
+            {/* LEFT MAIN COLUMN (8/12): FILTER + CYBER-NEON COURSE CARDS */}
+            <div className="min-w-0 space-y-6 lg:col-span-8">
               {/* CLEAN FILTER & SEARCH RAIL */}
-              <div className="nexus-glass flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] p-3">
+              <div className="nexus-glass flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] border-2 border-slate-200/90 p-3 dark:border-cyan-500/30">
                 <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
                   {(
                     [
@@ -951,7 +1017,7 @@ export function StudentPortal({
                       className={cn(
                         'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all',
                         courseFilter === tab.id
-                          ? 'bg-primary text-primary-foreground shadow-sm'
+                          ? 'bg-primary text-primary-foreground shadow-[0_0_14px_rgba(20,184,166,0.35)]'
                           : 'bg-card/80 text-muted-foreground ring-1 ring-border/70 hover:text-foreground'
                       )}
                     >
@@ -985,7 +1051,7 @@ export function StudentPortal({
                 </div>
               </div>
 
-              {/* HORIZONTAL RICH COURSE CARDS (NO MORE OLD 4-BOX GRID!) */}
+              {/* HORIZONTAL CYBER-NEON COURSE CARDS */}
               {filteredCourseCards.length === 0 ? (
                 <div className="nexus-glass rounded-3xl py-14 text-center">
                   <FolderOpen className="mx-auto mb-2.5 h-10 w-10 text-primary/60" />
@@ -1019,16 +1085,16 @@ export function StudentPortal({
                         key={c.id}
                         onClick={() => openCourseClassroom(c.id)}
                         className={cn(
-                          'nexus-glass vision-card-hover group flex cursor-pointer flex-col gap-4 rounded-[1.75rem] border-2 p-4 transition-all hover:shadow-xl sm:flex-row sm:items-center sm:gap-5 sm:p-5',
+                          'nexus-glass group flex cursor-pointer flex-col gap-4 rounded-[1.75rem] border-2 p-4 transition-all duration-200 hover:-translate-y-1 sm:flex-row sm:items-center sm:gap-5 sm:p-5 dark:bg-slate-950/80',
                           pct === 100
-                            ? 'border-emerald-400/85 hover:border-emerald-500 dark:border-emerald-500/45 dark:hover:border-emerald-400/80'
-                            : theme.border
+                            ? 'border-emerald-400/90 hover:border-emerald-500 hover:shadow-[0_0_24px_rgba(16,185,129,0.28)] dark:border-emerald-400/50 dark:hover:border-emerald-300/90 dark:hover:shadow-[0_0_28px_rgba(52,211,153,0.35)]'
+                            : cn(theme.border, theme.glow)
                         )}
                       >
                         {/* Left Visual Formula Tile */}
                         <div
                           className={cn(
-                            'relative flex h-28 w-full shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br p-3.5 text-white shadow-md ring-1 ring-white/25 sm:h-28 sm:w-44',
+                            'relative flex h-28 w-full shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br p-3.5 text-white shadow-md ring-1 ring-white/30 sm:h-28 sm:w-44',
                             theme.grad
                           )}
                         >
@@ -1065,7 +1131,7 @@ export function StudentPortal({
                         {/* Center Course Details */}
                         <div className="min-w-0 flex-1 space-y-2">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-extrabold text-primary ring-1 ring-primary/20">
+                            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-extrabold text-primary ring-1 ring-primary/25 dark:bg-cyan-500/15 dark:text-cyan-300 dark:ring-cyan-400/35">
                               {c.totalVideos} video bài giảng
                             </span>
                             {pct === 100 ? (
@@ -1077,12 +1143,12 @@ export function StudentPortal({
                                 <Zap className="h-3 w-3" /> Đang học &bull; {pct}%
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/12 px-2.5 py-0.5 text-[10px] font-extrabold text-sky-700 ring-1 ring-sky-500/30 dark:text-sky-300">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/12 px-2.5 py-0.5 text-[10px] font-extrabold text-sky-700 ring-1 ring-sky-500/30 dark:text-cyan-300">
                                 <Sparkles className="h-3 w-3" /> Sẵn sàng học
                               </span>
                             )}
                           </div>
-                          <h2 className="font-display text-base font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
+                          <h2 className="font-display text-base font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary dark:group-hover:text-cyan-300 sm:text-lg">
                             {c.title}
                           </h2>
                           <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
@@ -1100,11 +1166,11 @@ export function StudentPortal({
                                 {pct === 100 ? 'Xuất sắc!' : c.totalVideos - c.watchedVideos > 0 ? `Còn ${c.totalVideos - c.watchedVideos} bài` : ''}
                               </span>
                             </div>
-                            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/85 ring-1 ring-slate-300/60 dark:bg-slate-800/90 dark:ring-slate-700/70">
+                            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/90 ring-1 ring-slate-300/70 dark:bg-slate-900 dark:ring-cyan-500/25">
                               <div
                                 className={cn(
-                                  'h-full rounded-full bg-gradient-to-r shadow-xs transition-all duration-300',
-                                  pct === 100 ? 'from-emerald-500 via-teal-400 to-green-400' : theme.barGrad
+                                  'h-full rounded-full bg-gradient-to-r shadow-[0_0_10px_rgba(34,211,238,0.45)] transition-all duration-300',
+                                  pct === 100 ? 'from-emerald-400 via-teal-400 to-green-300' : theme.barGrad
                                 )}
                                 style={{ width: `${pct}%` }}
                               />
@@ -1112,7 +1178,7 @@ export function StudentPortal({
                           </div>
                         </div>
 
-                        {/* Right Progress Ring + Pill CTA */}
+                        {/* Right Progress Ring + Tactile 3D Pill CTA */}
                         <div className="flex shrink-0 items-center justify-between gap-3 border-t-2 border-border/60 pt-3 sm:flex-col sm:border-l-2 sm:border-t-0 sm:pl-4 sm:pt-0">
                           <VisionProgressRing
                             percent={pct}
@@ -1124,11 +1190,11 @@ export function StudentPortal({
                           <Button
                             size="sm"
                             className={cn(
-                              'nexus-glow-btn h-9 rounded-full px-4 text-xs font-extrabold text-white shadow-sm transition group-hover:translate-x-0.5',
+                              'h-9 rounded-full px-4 text-xs font-extrabold text-white shadow-md transition group-hover:translate-x-0.5',
                               theme.btn
                             )}
                           >
-                            {pct === 100 ? 'Ôn lại ngay' : pct > 0 ? 'Học tiếp' : 'Vào học ngay'} <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                            {pct === 100 ? 'Ôn lại ngay →' : pct > 0 ? 'Học tiếp →' : 'Vào học ngay →'}
                           </Button>
                         </div>
                       </div>
@@ -1140,8 +1206,8 @@ export function StudentPortal({
 
             {/* RIGHT STICKY COLUMN (4/12): LEARNING CONTROL PANEL */}
             <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
-              <div className="nexus-glass zone-indigo rounded-[1.75rem] p-5 sm:p-6">
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+              <div className="nexus-glass zone-indigo rounded-[1.75rem] border-2 border-indigo-300/80 p-5 sm:p-6 dark:border-cyan-400/35 dark:bg-slate-950/80 dark:shadow-[0_0_24px_rgba(34,211,238,0.12)]">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
                   Bảng Điều Khiển Học Tập
                 </div>
                 <div className="mt-4 flex items-center gap-4">
@@ -1168,19 +1234,19 @@ export function StudentPortal({
                 </div>
 
                 <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-2xl bg-card/85 p-2.5 ring-1 ring-border/60">
+                  <div className="rounded-2xl bg-card/85 p-2.5 ring-1 ring-border/70 dark:bg-slate-900/90 dark:ring-cyan-500/25">
                     <div className="font-display text-lg font-extrabold text-foreground">
                       {enrolledCourses.length}
                     </div>
                     <div className="text-[10px] font-bold text-muted-foreground">Lớp mở</div>
                   </div>
-                  <div className="rounded-2xl bg-card/85 p-2.5 ring-1 ring-border/60">
+                  <div className="rounded-2xl bg-card/85 p-2.5 ring-1 ring-border/70 dark:bg-slate-900/90 dark:ring-emerald-500/25">
                     <div className="font-display text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
                       {totalAllWatched}
                     </div>
                     <div className="text-[10px] font-bold text-muted-foreground">Đã xem</div>
                   </div>
-                  <div className="rounded-2xl bg-card/85 p-2.5 ring-1 ring-border/60">
+                  <div className="rounded-2xl bg-card/85 p-2.5 ring-1 ring-border/70 dark:bg-slate-900/90 dark:ring-amber-500/25">
                     <div className="font-display text-lg font-extrabold text-amber-600 dark:text-amber-400">
                       {inProgressCount}
                     </div>
@@ -1189,7 +1255,7 @@ export function StudentPortal({
                 </div>
               </div>
 
-              <div className="nexus-glass zone-amber rounded-[1.75rem] p-5 space-y-3">
+              <div className="nexus-glass zone-amber rounded-[1.75rem] border-2 border-amber-300/85 p-5 space-y-3 dark:border-amber-400/35 dark:bg-slate-950/80 dark:shadow-[0_0_24px_rgba(251,191,36,0.1)]">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                   <Sparkles className="h-4 w-4" />
                   <span>Tiện ích nhanh cho em</span>
@@ -1200,7 +1266,7 @@ export function StudentPortal({
                     setArenaChapterId(currentVideo?.chapter_id);
                     setArenaOpen(true);
                   }}
-                  className="flex w-full items-center justify-between rounded-2xl bg-card/90 px-4 py-3 text-left text-xs font-extrabold text-foreground ring-1 ring-border/70 transition hover:-translate-y-0.5 hover:ring-amber-500/60"
+                  className="flex w-full items-center justify-between rounded-2xl bg-card/90 px-4 py-3 text-left text-xs font-extrabold text-foreground ring-1 ring-border/70 transition hover:-translate-y-0.5 hover:ring-amber-500/70 dark:bg-slate-900/90 dark:hover:shadow-[0_0_16px_rgba(251,191,36,0.2)]"
                 >
                   <span className="flex items-center gap-2.5">
                     <Crown className="h-4 w-4 text-amber-500" />
@@ -1215,7 +1281,7 @@ export function StudentPortal({
                     setQaFeedback('');
                     loadMyQuestions().catch(() => {});
                   }}
-                  className="flex w-full items-center justify-between rounded-2xl bg-card/90 px-4 py-3 text-left text-xs font-extrabold text-foreground ring-1 ring-border/70 transition hover:-translate-y-0.5 hover:ring-primary/60"
+                  className="flex w-full items-center justify-between rounded-2xl bg-card/90 px-4 py-3 text-left text-xs font-extrabold text-foreground ring-1 ring-border/70 transition hover:-translate-y-0.5 hover:ring-cyan-500/70 dark:bg-slate-900/90 dark:hover:shadow-[0_0_16px_rgba(34,211,238,0.2)]"
                 >
                   <span className="flex items-center gap-2.5">
                     <MessageCircleQuestion className="h-4 w-4 text-primary" />
@@ -1225,6 +1291,7 @@ export function StudentPortal({
                 </button>
               </div>
             </aside>
+            </div>
           </motion.div>
         );
       })()}
@@ -1283,15 +1350,15 @@ export function StudentPortal({
               : 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
         )}
       >
-        <Card className="overflow-hidden rounded-3xl border-2 border-sky-300/85 bg-card/95 shadow-[0_18px_42px_-16px_rgba(14,165,233,0.22)] dark:border-sky-500/40 dark:bg-slate-950/90 dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.68)]">
-          {/* EdTech Studio 3D Video Zone Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-sky-200/80 bg-gradient-to-r from-sky-50/95 via-cyan-50/75 to-teal-50/90 px-4 py-2.5 dark:border-sky-800/60 dark:from-sky-950/75 dark:via-slate-900/90 dark:to-teal-950/60">
+        <Card className="overflow-hidden rounded-3xl border-2 border-sky-400/90 bg-card/95 shadow-[0_18px_42px_-16px_rgba(14,165,233,0.28)] dark:border-cyan-400/50 dark:bg-[#070d1c]/95 dark:shadow-[0_0_32px_rgba(34,211,238,0.16)]">
+          {/* Gaming Arena Neon Video Zone Header */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-sky-300/85 bg-gradient-to-r from-sky-50 via-cyan-50/85 to-teal-50 px-4 py-2.5 dark:border-cyan-500/35 dark:from-slate-950 dark:via-[#0b1930] dark:to-cyan-950/60">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-600 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-xs dark:bg-sky-500">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-sky-600 to-cyan-500 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-[0_0_12px_rgba(34,211,238,0.4)]">
                 <PlayCircle className="h-3 w-3" /> Video 16:9
               </span>
               {currentVideo && (
-                <span className="truncate text-xs font-bold text-slate-700 dark:text-sky-100">
+                <span className="truncate text-xs font-bold text-slate-800 dark:text-cyan-100">
                   {currentVideo.chapter_title}
                 </span>
               )}
@@ -1301,8 +1368,8 @@ export function StudentPortal({
                 className={cn(
                   'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ring-1',
                   isCurrentWatched
-                    ? 'bg-emerald-500/15 text-emerald-700 ring-emerald-500/35 dark:text-emerald-300'
-                    : 'bg-white/85 text-slate-600 ring-slate-300/70 dark:bg-slate-900/80 dark:text-slate-300 dark:ring-slate-700'
+                    ? 'bg-emerald-500/15 text-emerald-700 ring-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-300 dark:shadow-[0_0_10px_rgba(52,211,153,0.25)]'
+                    : 'bg-white/90 text-slate-700 ring-slate-300/80 dark:bg-slate-900/90 dark:text-cyan-200 dark:ring-cyan-500/35'
                 )}
               >
                 {isCurrentWatched ? (
@@ -1633,12 +1700,12 @@ export function StudentPortal({
           className={cn(
             'rounded-3xl border-2 border-t-4 shadow-md transition-colors lg:sticky lg:top-24',
             rightTab === 'infographic'
-              ? 'border-amber-300/95 border-t-amber-500 bg-[#FFF9E8] dark:border-amber-600/60 dark:border-t-amber-400 dark:bg-[#1B160B]'
+              ? 'border-amber-400/95 border-t-amber-500 bg-[#FFF9E8] dark:border-amber-400/55 dark:border-t-amber-400 dark:bg-[#171208] dark:shadow-[0_0_26px_rgba(251,191,36,0.14)]'
               : rightTab === 'flashcards'
-                ? 'border-violet-300/95 border-t-violet-600 bg-[#F5F2FF] dark:border-violet-600/60 dark:border-t-violet-400 dark:bg-[#151026]'
+                ? 'border-violet-400/95 border-t-violet-600 bg-[#F5F2FF] dark:border-violet-400/55 dark:border-t-violet-400 dark:bg-[#130d24] dark:shadow-[0_0_26px_rgba(167,139,250,0.16)]'
                 : rightTab === 'summary'
-                  ? 'border-emerald-300/95 border-t-emerald-600 bg-[#ECFDF5] dark:border-emerald-600/60 dark:border-t-emerald-400 dark:bg-[#081F1A]'
-                  : 'border-teal-300/90 border-t-teal-600 bg-[#EBF7F6] dark:border-teal-600/60 dark:border-t-teal-400 dark:bg-[#081C1E]'
+                  ? 'border-emerald-400/95 border-t-emerald-600 bg-[#ECFDF5] dark:border-emerald-400/55 dark:border-t-emerald-400 dark:bg-[#071c17] dark:shadow-[0_0_26px_rgba(52,211,153,0.15)]'
+                  : 'border-teal-400/90 border-t-teal-600 bg-[#EBF7F6] dark:border-cyan-400/50 dark:border-t-cyan-400 dark:bg-[#071422] dark:shadow-[0_0_28px_rgba(34,211,238,0.15)]'
           )}
         >
           {(() => {
@@ -2026,7 +2093,7 @@ export function StudentPortal({
                                           className={cn(
                                             'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-all',
                                             isActive
-                                              ? 'border-l-4 border-teal-600 bg-teal-50 font-semibold text-teal-900 ring-1 ring-teal-200 dark:bg-teal-950/80 dark:text-teal-100 dark:ring-teal-700'
+                                              ? 'border-l-4 border-teal-600 bg-teal-50 font-semibold text-teal-900 ring-1 ring-teal-300 dark:border-cyan-400 dark:bg-cyan-950/75 dark:text-cyan-100 dark:ring-cyan-400/45 dark:shadow-[0_0_14px_rgba(34,211,238,0.18)]'
                                               : 'bg-white text-slate-700 hover:bg-teal-50/50 dark:bg-[#0B2223] dark:text-slate-300 dark:hover:bg-slate-800/70'
                                           )}
                                         >
