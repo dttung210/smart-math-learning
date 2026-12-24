@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v42.0 — Plan Nhỏ 2: 4 Sân Khấu Game 3D HTML5 Canvas 60fps + Âm Thanh SFX — 2026-12-24
+- **Khung Canvas 3D 60fps & Âm thanh SFX (`game3d/types.ts`, `GameStage3DCanvas.tsx`)**:
+  - Tạo lớp vỏ `<GameStage3DCanvas />` dùng `ResizeObserver`, `devicePixelRatio` (giới hạn `≤ 2`), vòng lặp `requestAnimationFrame` 60fps, rung camera mượt khi trả lời sai (`actionAge < 0.45s`), nút bật/tắt âm thanh Web Audio API (`🔊 / 🔇`, lưu `localStorage` `sml_game3d_sound`, mặc định BẬT) phát hiệu ứng âm thanh tổng hợp nhẹ (đúng, sai, chiến thắng, thất bại) và huy hiệu trạng thái 3D (Tên Ải + Cấp + Combo `≥ 3`).
+- **4 Sân Khấu 3D HTML5 Canvas Độc Lập (`web/src/components/game3d/`)**:
+  - **Ải 1 — Cầu Pha Lê 3D (`stage1Bridge3D.ts`)**: Bầu trời cực quang sao đêm, cầu tinh thể 3D phối cảnh với avatar nhảy bậc, hiệu ứng hào quang xanh/tăng tốc khi nối/đáp đúng (`+20/+35 điểm`) và nứt gãy đỏ khi sai (`-10 điểm`), pháo hoa chiến thắng.
+  - **Ải 2 — Đường Đua Outrun 3D (`stage2Race3D.ts`)**: Mặt trời synthwave, đồi lưới neon, cao tốc 3D cuộn tốc độ, xe đua cyber có Nitro xanh-vàng + vượt rào khi đúng, tia lửa va chạm khi sai, cổng đích caro & pháo giấy khi thắng.
+  - **Ải 3 — Tháp Ánh Sáng 3D (`stage3Tower3D.ts`)**: Tháp lục giác pha lê 10 tầng phát sáng hướng tới vương miện vàng đỉnh tháp, trái tim pha lê ruby 3D, tia thăng cấp vàng khi đúng và sét đỏ-tím làm nứt tim khi sai.
+  - **Ải 4 — Đấu Trường Boss 3D (`stage4Boss3D.ts`)**: Đấu trường nham thạch phối cảnh 3D, Boss bát diện xoay đa lớp có mắt magma & vòng năng lượng, thanh máu 3D, laser xanh-vàng + `CRIT!` khi tấn công, sét phản đòn khi sai và nổ vỡ mảnh 3D khi hạ gục Boss.
+- **Tích hợp Responsive 2 Cột (`GameCampaignPlayer.tsx`)**:
+  - Nâng cấp bố cục 2 cột `grid-cols-1 lg:grid-cols-12` (câu hỏi `lg:col-span-7`, sân khấu 3D `order-first lg:order-last lg:col-span-5`), nối đầy đủ sự kiện 4 Ải; `npm run check` PASS (5/5 unit test + `tsc --noEmit` + `vite build`) và Playwright E2E `ok: true` (`mobileNoOverflow: true`, `vioEduGameTested: true`).
+
 ## v41.0 — Plan Nhỏ 1: 3 Thẻ Cấp Độ Lớn + Thưởng Phân Cấp x1/x1.5/x2.5 + Trừ 10 Điểm Nối Bảng Ải 1 — 2026-12-24
 - **3 Thẻ Cấp Độ Lớn & Thưởng động theo Cấp (`GameView.tsx`)**:
   - Thay 3 nút pill nhỏ thành **3 Thẻ Cấp Độ Lớn** responsive (`grid-cols-1 sm:grid-cols-3`) hiển thị rõ biểu tượng, mô tả độ khó, hệ số thưởng (**🌱 Tân Binh `x1`**, **⚡ Cao Thủ `x1.5`**, **🔥 Huyền Thoại `x2.5 + 👑`**), viền nổi bật khi chọn và khóa kèm gợi ý mở khóa.

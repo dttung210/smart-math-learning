@@ -17,7 +17,9 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { RichMathText } from './MathText';
-import { GameBattleStage, GameVictoryCelebration, type BattleFxState } from './GameBattleStage';
+import { GameVictoryCelebration } from './GameBattleStage';
+import { GameStage3DCanvas } from './GameStage3DCanvas';
+import type { Stage3DAction } from './game3d/types';
 
 export interface CampaignPair {
   id: string;
@@ -94,7 +96,14 @@ const STAGE_TITLES: Record<number, { title: string; badge: string; tone: string 
   1: { title: 'Ải 1 • Khai Phá Lý Thuyết (3 Phút)', badge: '8 cặp thẻ (2 đợt) + 8 Đúng/Sai', tone: 'bg-teal-600' },
   2: { title: 'Ải 2 • Đường Đua Tia Chớp (3 Phút)', badge: '18 câu trộn • Combo +5s', tone: 'bg-amber-600' },
   3: { title: 'Ải 3 • Tháp Thử Thách 3 Tim (3 Phút)', badge: '10 Tầng tăng độ khó', tone: 'bg-sky-600' },
-  4: { title: 'Ải 4 • Đại Chiến Boss Chương (3 Phút)', badge: '12 câu Sân khấu 2D Boss', tone: 'bg-rose-600' },
+  4: { title: 'Ải 4 • Đại Chiến Boss Chương (3 Phút)', badge: '12 câu Sân khấu 3D Boss', tone: 'bg-rose-600' },
+};
+
+const BOSS_NAMES_BY_GRADE: Record<number, string> = {
+  6: 'Rồng Số Học (Toán 6)',
+  7: 'Thiết Giáp Tỉ Lệ (Toán 7)',
+  8: 'Phù Thủy Đa Thức (Toán 8)',
+  9: 'Chúa Tể Viète (Toán 9)',
 };
 
 export function GameCampaignPlayer({
@@ -154,9 +163,9 @@ export function GameCampaignPlayer({
   const [bossHp, setBossHp] = useState(100);
   const [shieldCharges, setShieldCharges] = useState(0);
   const [doubleDmgActive, setDoubleDmgActive] = useState(false);
-  const [battleFx, setBattleFx] = useState<BattleFxState>('idle');
-  const [lastDamage, setLastDamage] = useState(15);
-  const [floatingTimeBonus, setFloatingTimeBonus] = useState(false);
+  const [stage3dEvent, setStage3dEvent] = useState<Stage3DAction>('idle');
+  const [stage3dEventSeq, setStage3dEventSeq] = useState(0);
+  const [stage3dDeltaText, setStage3dDeltaText] = useState<string | undefined>(undefined);
   const [eliminatedMap, setEliminatedMap] = useState<Record<string, string[]>>({});
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string; explanation?: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -190,7 +199,9 @@ export function GameCampaignPlayer({
     setBossHp(100);
     setShieldCharges(0);
     setDoubleDmgActive(false);
-    setBattleFx('idle');
+    setStage3dEvent('idle');
+    setStage3dEventSeq(0);
+    setStage3dDeltaText(undefined);
     setEliminatedMap({});
     setFeedback(null);
     setBusy(false);
@@ -265,6 +276,12 @@ export function GameCampaignPlayer({
     }
   }
 
+  function triggerStage3DEvent(action: Stage3DAction, deltaText?: string) {
+    setStage3dEvent(action);
+    setStage3dDeltaText(deltaText);
+    setStage3dEventSeq((seq) => seq + 1);
+  }
+
   function showMatchDelta(type: 'gain' | 'penalty', text: string) {
     if (matchBadgeTimerRef.current !== null) {
       window.clearTimeout(matchBadgeTimerRef.current);
@@ -288,8 +305,7 @@ export function GameCampaignPlayer({
       showMatchDelta('gain', `+${gained} điểm`);
       setMatchedPairIds(nextMatched);
       setSelectedLeft(null);
-      setBattleFx('clear');
-      window.setTimeout(() => setBattleFx('idle'), 720);
+      triggerStage3DEvent('correct', `+${gained} điểm`);
       if (nextMatched.length >= pairs.length) {
         window.setTimeout(() => setPhase('quiz'), 750);
       } else if (wavePairs.every((wp) => nextMatched.includes(wp.id))) {
@@ -302,10 +318,9 @@ export function GameCampaignPlayer({
       setWrongMatchFlash(true);
       showMatchDelta('penalty', '-10 điểm');
       setSelectedLeft(null);
-      setBattleFx('crash');
+      triggerStage3DEvent('wrong', '-10 điểm');
       window.setTimeout(() => {
         setWrongMatchFlash(false);
-        setBattleFx('idle');
       }, 650);
     }
   }
@@ -355,41 +370,37 @@ export function GameCampaignPlayer({
     if (isCorrect) {
       if (stageNum === 2 && nextCombo % 3 === 0) {
         setSecondsLeft((s) => s + 5);
-        setFloatingTimeBonus(true);
-        window.setTimeout(() => setFloatingTimeBonus(false), 900);
-      }
-      if (stageNum === 4) {
+        triggerStage3DEvent('correct', '+5s ⚡');
+      } else if (stageNum === 4) {
         const baseDmg = nextCombo >= 3 ? 25 : 15;
         const dmg = doubleDmgActive ? baseDmg * 2 : baseDmg;
         if (doubleDmgActive) setDoubleDmgActive(false);
-        setLastDamage(dmg);
-        setBattleFx(dmg >= 25 ? 'hero-crit' : 'hero-attack');
         nextBossHp = Math.max(0, bossHp - dmg);
         setBossHp(nextBossHp);
         if (nextBossHp === 0) shouldFinishNow = true;
-        window.setTimeout(() => setBattleFx('idle'), 700);
+        triggerStage3DEvent(
+          nextBossHp === 0 ? 'victory' : 'correct',
+          dmg >= 25 ? `CRIT -${dmg} HP` : `-${dmg} HP`
+        );
       } else {
-        setBattleFx('clear');
-        window.setTimeout(() => setBattleFx('idle'), 700);
+        triggerStage3DEvent('correct', nextCombo >= 3 ? `Combo x${nextCombo}` : 'Chính xác!');
       }
       setFeedback({ ok: true, msg: 'Chính xác! Tiếp tục phát huy!', explanation });
     } else {
       if (stageNum === 3 || stageNum === 4) {
         if (shieldCharges > 0) {
           setShieldCharges((c) => c - 1);
-          setBattleFx('shield-block');
-          window.setTimeout(() => setBattleFx('idle'), 900);
+          triggerStage3DEvent('wrong', '🛡️ Đỡ đòn');
           setFeedback({
             ok: false,
             msg: `🛡️ Khiên Bảo Vệ đã đỡ đòn giúp em! (Đáp án đúng: ${correctLabel})`,
             explanation,
           });
         } else {
-          setBattleFx(stageNum === 4 ? 'boss-attack' : 'crash');
-          window.setTimeout(() => setBattleFx('idle'), 850);
           nextHearts = Math.max(0, hearts - 1);
           setHearts(nextHearts);
           if (nextHearts === 0) shouldFinishNow = true;
+          triggerStage3DEvent(nextHearts === 0 ? 'defeat' : 'wrong', '-1 ❤️');
           setFeedback({
             ok: false,
             msg: `Chưa đúng (-1 ❤️)! Đáp án chuẩn là ${correctLabel}.`,
@@ -397,8 +408,7 @@ export function GameCampaignPlayer({
           });
         }
       } else {
-        setBattleFx('crash');
-        window.setTimeout(() => setBattleFx('idle'), 850);
+        triggerStage3DEvent('wrong', 'Chưa đúng!');
         setFeedback({
           ok: false,
           msg: `Chưa đúng! Đáp án chuẩn là ${correctLabel}.`,
@@ -448,7 +458,23 @@ export function GameCampaignPlayer({
   }
 
   const curItem = items[idx];
-  const battleMode = stageNum === 4 ? 'boss' : stageNum === 3 ? 'tower' : stageNum === 2 ? 'blitz' : 'arena';
+  const stage3dTotalSteps =
+    stageNum === 1 && pairs.length > 0
+      ? Math.max(1, pairs.length + items.length)
+      : Math.max(1, items.length);
+  const stage3dCurrentStep =
+    stageNum === 1 && pairs.length > 0
+      ? phase === 'match'
+        ? matchedPairIds.length
+        : pairs.length + idx
+      : stageNum === 3
+        ? correctCount
+        : idx;
+  const stage3dProgress =
+    stageNum === 4
+      ? Math.max(0, Math.min(1, (100 - bossHp) / 100))
+      : Math.max(0, Math.min(1, stage3dCurrentStep / stage3dTotalSteps));
+  const bossName = BOSS_NAMES_BY_GRADE[payload.grade] || `Boss Chương (Toán ${payload.grade})`;
 
   const resultStars = useMemo(() => {
     if (!result) return undefined;
@@ -651,10 +677,10 @@ export function GameCampaignPlayer({
           </div>
         </motion.div>
       ) : (
-        /* 2-COLUMN GAMEPLAY LAYOUT: LEFT QUESTION/MATCH + RIGHT 2D OBSTACLE STAGE */
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start">
+        /* 2-COLUMN GAMEPLAY LAYOUT: LEFT QUESTION/MATCH (7 cols) + RIGHT 3D CANVAS STAGE (5 cols) */
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
           {/* LEFT COLUMN: MATCHING OR QUIZ CARD */}
-          <div className="min-w-0 space-y-4">
+          <div className="min-w-0 space-y-4 lg:col-span-7">
             {phase === 'match' ? (
               <div className="app-surface space-y-4 rounded-3xl border-2 border-teal-500/80 p-5 dark:border-teal-400/70">
                 <div className="relative flex flex-wrap items-center justify-between gap-2">
@@ -932,24 +958,22 @@ export function GameCampaignPlayer({
             )}
           </div>
 
-          {/* RIGHT COLUMN: STICKY 2D OBSTACLE & BATTLE STAGE */}
-          <div className="order-first lg:order-last lg:sticky lg:top-24">
-            <GameBattleStage
-              mode={battleMode}
-              grade={payload.grade}
-              heroName={heroName}
-              heroEmoji={heroEmoji}
-              heroRing={heroRing}
-              bossHp={bossHp}
+          {/* RIGHT COLUMN: STICKY 3D CANVAS STAGE (top banner on mobile, right column on desktop) */}
+          <div className="order-first lg:order-last lg:col-span-5 lg:sticky lg:top-24">
+            <GameStage3DCanvas
+              stageNum={stageNum}
+              progress={stage3dProgress}
+              currentStep={stage3dCurrentStep}
+              totalSteps={stage3dTotalSteps}
+              combo={liveCombo}
               hearts={hearts}
-              liveCombo={liveCombo}
-              currentIdx={phase === 'match' ? matchedPairIds.length : idx}
-              totalQuestions={phase === 'match' ? Math.max(1, pairs.length) : Math.max(1, items.length)}
-              battleFx={battleFx}
-              lastDamage={lastDamage}
-              floatingTimeBonus={floatingTimeBonus}
-              shieldCharges={shieldCharges}
-              stageLabel={phase === 'match' ? 'ĐƯỜNG ĐUA GHÉP CẶP' : undefined}
+              maxHearts={3}
+              bossHpPct={bossHp}
+              bossName={bossName}
+              lastEvent={stage3dEvent}
+              eventSeq={stage3dEventSeq}
+              lastDeltaText={stage3dDeltaText}
+              tier={payload.tier || 1}
             />
           </div>
         </div>

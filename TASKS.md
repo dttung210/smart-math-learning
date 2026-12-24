@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-24
 
+- [x] **v42.0 (Plan Nhỏ 2: 4 Sân Khấu Game 3D HTML5 Canvas 60fps — Cầu Pha Lê 3D, Đường Đua Outrun 3D, Tháp Ánh Sáng 3D, Đấu Trường Boss 3D + Âm thanh SFX)**:
+  - Xây dựng giao diện chung `web/src/components/game3d/types.ts` và khung `<GameStage3DCanvas />` (`ResizeObserver`, `dpr ≤ 2`, 60fps RAF, camera shake khi sai, nút âm thanh Web Audio API `🔊 / 🔇` lưu `sml_game3d_sound`, huy hiệu tên Ải 3D + Cấp + Combo).
+  - Xây dựng 4 cảnh 3D Canvas độc lập: `stage1Bridge3D.ts` (Cầu Pha Lê 3D), `stage2Race3D.ts` (Đường Đua Outrun 3D), `stage3Tower3D.ts` (Tháp Ánh Sáng 3D), `stage4Boss3D.ts` (Đấu Trường Boss 3D).
+  - Tích hợp `<GameStage3DCanvas />` vào `GameCampaignPlayer.tsx` với lưới responsive `grid-cols-1 lg:grid-cols-12` (`lg:col-span-7` câu hỏi/nối bảng + `order-first lg:order-last lg:col-span-5` sân khấu 3D), nối đủ sự kiện 4 Ải & giữ nguyên toàn bộ nhãn nút E2E.
+  - Kiểm thử `npm run check` (5/5 unit test + `tsc --noEmit` + `vite build`) & `node tests/e2e-cloudflare-fullstack.mjs` đạt **PASS 100%** (`ok: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`).
+
 - [x] **v41.0 (Plan Nhỏ 1: 3 Thẻ Cấp Độ Lớn + Thưởng Phân Cấp x1/x1.5/x2.5 + Trừ 10 Điểm Nối Bảng Ải 1)**:
   - Nâng cấp `GameView.tsx` với 3 Thẻ Cấp Độ Lớn (`🌱 Tân Binh`, `⚡ Cao Thủ`, `🔥 Huyền Thoại`) và nhãn phần thưởng động cho 4 Ải theo hệ số `x1 / x1.5 / x2.5`.
   - Bổ sung cơ chế phạt `-10 điểm` (chạm sàn `0`), reset combo, huy hiệu nổi đỏ và giới hạn Sao theo số lỗi (`≥4` tối đa 2⭐, `≥7` tối đa 1⭐) cho Ải 1 Nối bảng trong `GameCampaignPlayer.tsx`.
