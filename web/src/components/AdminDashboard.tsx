@@ -747,7 +747,7 @@ export function AdminDashboard() {
   if (!adminEmail || !data) {
     return (
       <div className="mx-auto max-w-3xl py-4 sm:py-8">
-        <Card className="overflow-hidden border-teal-100 shadow-lg shadow-teal-950/5">
+        <Card className="overflow-hidden border-2 border-teal-200/90 bg-white shadow-lg shadow-teal-950/5 dark:border-teal-800/70 dark:bg-slate-900">
           <div className="grid md:grid-cols-[1fr_1.15fr]">
             <div className="relative hidden flex-col justify-between overflow-hidden bg-teal-950 bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 p-8 text-white md:flex">
               <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
@@ -768,11 +768,11 @@ export function AdminDashboard() {
             </div>
 
             <div className="flex flex-col justify-center p-6 text-center sm:p-8">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-900 text-white shadow-sm">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-900 text-white shadow-sm dark:bg-teal-700">
                 <ShieldCheck className="h-6 w-6" />
               </div>
-              <h1 className="text-xl font-bold text-slate-900">Đăng nhập Giáo viên (Quản trị)</h1>
-              <p className="mt-1.5 text-sm text-slate-500">
+              <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">Đăng nhập Giáo viên (Quản trị)</h1>
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
                 Chỉ tài khoản Google chủ sở hữu mới có quyền quản lý học liệu, học sinh và xuất bản video.
               </p>
 
@@ -780,12 +780,12 @@ export function AdminDashboard() {
                 {googleClientId ? (
                   <div ref={googleBtnRef} className="min-h-[44px]" />
                 ) : (
-                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-900">
+                  <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-center text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200">
                     Hệ thống chưa cấu hình <code>GOOGLE_CLIENT_ID</code> trên Cloudflare Worker.
                   </div>
                 )}
                 {authError && (
-                  <div role="alert" className="w-full rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <div role="alert" className="w-full rounded-xl border-2 border-red-300 bg-red-50 p-3 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300">
                     {authError}
                   </div>
                 )}
@@ -879,7 +879,7 @@ export function AdminDashboard() {
     return (
       <div
         key={v.id}
-        className="flex flex-col gap-3 rounded-2xl border border-[#D9E7E4] bg-white p-3.5 shadow-xs transition-all hover:border-teal-300 hover:shadow-md dark:border-[#173B3B] dark:bg-[#071314]"
+        className="flex flex-col gap-3 rounded-2xl border-2 border-slate-200/90 bg-white p-3.5 shadow-xs transition-all hover:border-teal-400 hover:shadow-md dark:border-[#173B3B] dark:bg-[#071314] dark:hover:border-teal-600"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -1000,7 +1000,7 @@ export function AdminDashboard() {
               {!isPub ? (
                 <Button
                   size="sm"
-                  className="h-8 bg-emerald-600 text-xs text-white hover:bg-emerald-700"
+                  className="h-8 bg-emerald-600 text-xs font-bold text-white shadow-xs hover:bg-emerald-700"
                   onClick={async () => {
                     if (v.drive_file_id.startsWith('yt:')) {
                       await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'published' });
@@ -1017,7 +1017,7 @@ export function AdminDashboard() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 text-xs"
+                  className="h-8 border-2 border-amber-300 text-xs font-bold text-amber-800 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/60"
                   onClick={async () => {
                     let tok = '';
                     if (!v.drive_file_id.startsWith('yt:')) {
@@ -1033,7 +1033,7 @@ export function AdminDashboard() {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs"
+                className="h-8 border-2 border-sky-300 text-xs font-bold text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-300 dark:hover:bg-sky-950/60"
                 onClick={() =>
                   setVideoEditModal({
                     open: true,
@@ -1048,7 +1048,7 @@ export function AdminDashboard() {
               <Button
                 variant="destructive"
                 size="sm"
-                className="h-8 text-xs"
+                className="h-8 text-xs font-bold shadow-xs"
                 onClick={() => {
                   if (confirm('Xóa video này khỏi danh mục?')) {
                     apiRequest('/api/admin/node/delete', 'POST', {
@@ -1110,8 +1110,8 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* COMMAND CONSOLE HEADER + COMPACT KPI STRIP (NEXUS GLASS) */}
-      <div className="nexus-glass zone-cyan overflow-hidden rounded-3xl">
+      {/* COMMAND CONSOLE HEADER + COMPACT KPI STRIP (EDTECH STUDIO 3D) */}
+      <div className="nexus-glass zone-cyan overflow-hidden rounded-3xl border-2 border-teal-300/80 shadow-md dark:border-teal-800/70">
         <div className="studio-header flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-white">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-amber-300 shadow-md backdrop-blur-sm">
@@ -1124,49 +1124,49 @@ export function AdminDashboard() {
                   CONSOLE
                 </span>
               </div>
-              <div className="text-xs text-white/80">
+              <div className="text-xs text-white/85">
                 Giáo viên: <span className="font-bold text-amber-200">{adminEmail}</span>
               </div>
             </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="rounded-xl border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white" onClick={() => loadDashboard()}>
+            <Button variant="outline" size="sm" className="rounded-xl border-2 border-white/30 bg-white/10 font-bold text-white hover:bg-white/20 hover:text-white" onClick={() => loadDashboard()}>
               <RefreshCw className="mr-1.5 h-4 w-4" /> Làm mới
             </Button>
-            <Button variant="outline" size="sm" className="rounded-xl border-rose-300/60 bg-rose-500/20 text-white hover:bg-rose-500/40 hover:text-white" onClick={handleLogout}>
+            <Button variant="outline" size="sm" className="rounded-xl border-2 border-rose-300/70 bg-rose-500/25 font-bold text-white hover:bg-rose-500/45 hover:text-white" onClick={handleLogout}>
               <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
             </Button>
           </div>
         </div>
 
         {/* Sleek Micro KPI Strip */}
-        <div className="grid grid-cols-2 gap-2.5 p-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 p-4 lg:grid-cols-4">
           <button
             type="button"
             onClick={() => setActiveSection('content')}
-            className="flex items-center gap-2.5 rounded-2xl bg-[#F4F8F7] px-3 py-2 text-left transition hover:bg-teal-50 dark:bg-[#071617] dark:hover:bg-teal-950/40"
+            className="flex items-center gap-2.5 rounded-2xl border-2 border-teal-200/90 bg-white/95 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md dark:border-teal-800/70 dark:bg-[#071617]/95 dark:hover:border-teal-500"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-600/15 text-teal-700 dark:text-teal-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-600/15 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300">
               <BookOpen className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-slate-500">Khối lớp</div>
-              <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">{data.catalog.courses.length}</div>
+              <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">Khối lớp</div>
+              <div className="text-base font-extrabold tabular-nums text-slate-900 dark:text-white">{data.catalog.courses.length}</div>
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveSection('content')}
-            className="flex items-center gap-2.5 rounded-2xl bg-[#F4F8F7] px-3 py-2 text-left transition hover:bg-emerald-50 dark:bg-[#071617] dark:hover:bg-emerald-950/40"
+            className="flex items-center gap-2.5 rounded-2xl border-2 border-emerald-200/90 bg-white/95 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md dark:border-emerald-800/70 dark:bg-[#071617]/95 dark:hover:border-emerald-500"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
               <Video className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-slate-500">Video xuất bản</div>
-              <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
-                {publishedVideosCount}<span className="text-xs font-normal text-slate-400"> / {data.catalog.videos.length}</span>
+              <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">Video xuất bản</div>
+              <div className="text-base font-extrabold tabular-nums text-slate-900 dark:text-white">
+                {publishedVideosCount}<span className="text-xs font-semibold text-slate-500 dark:text-slate-400"> / {data.catalog.videos.length}</span>
               </div>
             </div>
           </button>
@@ -1174,15 +1174,15 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setActiveSection('students')}
-            className="flex items-center gap-2.5 rounded-2xl bg-[#F4F8F7] px-3 py-2 text-left transition hover:bg-sky-50 dark:bg-[#071617] dark:hover:bg-sky-950/40"
+            className="flex items-center gap-2.5 rounded-2xl border-2 border-sky-200/90 bg-white/95 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md dark:border-sky-800/70 dark:bg-[#071617]/95 dark:hover:border-sky-500"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-600/15 text-sky-700 dark:text-sky-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600/15 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
               <Users className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-slate-500">Học sinh</div>
-              <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
-                {activeStudentsCount}<span className="text-xs font-normal text-slate-400"> / {data.students.length}</span>
+              <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">Học sinh</div>
+              <div className="text-base font-extrabold tabular-nums text-slate-900 dark:text-white">
+                {activeStudentsCount}<span className="text-xs font-semibold text-slate-500 dark:text-slate-400"> / {data.students.length}</span>
               </div>
             </div>
           </button>
@@ -1191,19 +1191,19 @@ export function AdminDashboard() {
             type="button"
             onClick={() => setActiveSection('qa')}
             className={cn(
-              'flex items-center gap-2.5 rounded-2xl px-3 py-2 text-left transition',
+              'flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md',
               pendingQuestionsCount > 0
-                ? 'bg-amber-50 ring-1 ring-amber-300 hover:bg-amber-100/70 dark:bg-amber-950/40 dark:ring-amber-700'
-                : 'bg-[#F4F8F7] hover:bg-amber-50 dark:bg-[#071617]'
+                ? 'border-amber-400 bg-amber-50 hover:border-amber-500 dark:border-amber-600 dark:bg-amber-950/60'
+                : 'border-amber-200/90 bg-white/95 hover:border-amber-400 dark:border-amber-800/70 dark:bg-[#071617]/95'
             )}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
               <MessageCircleQuestion className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-slate-500">Hỏi đáp chờ</div>
-              <div className="text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
-                {pendingQuestionsCount}<span className="text-xs font-normal text-slate-400"> / {questionsList.length}</span>
+              <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">Hỏi đáp chờ</div>
+              <div className="text-base font-extrabold tabular-nums text-slate-900 dark:text-white">
+                {pendingQuestionsCount}<span className="text-xs font-semibold text-slate-500 dark:text-slate-400"> / {questionsList.length}</span>
               </div>
             </div>
           </button>
@@ -1212,7 +1212,7 @@ export function AdminDashboard() {
 
       <div className="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
         {/* LEFT APP SIDEBAR NAVIGATION — XANH ĐÊM SÂU 8 MÀU CHỨC NĂNG */}
-        <aside className="rounded-3xl border border-teal-800/70 bg-gradient-to-b from-[#072327] via-[#092C30] to-[#061A20] p-3 text-slate-100 shadow-lg lg:sticky lg:top-24">
+        <aside className="rounded-3xl border-2 border-teal-700/80 bg-gradient-to-b from-[#072327] via-[#092C30] to-[#061A20] p-3 text-slate-100 shadow-lg lg:sticky lg:top-24">
           <div className="mb-2.5 hidden px-2.5 pt-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-300/80 lg:block">
             Bảng điều khiển
           </div>
@@ -1455,7 +1455,7 @@ export function AdminDashboard() {
               {/* 2. COMPACT FILTER BAR: (hidden Chương/Bài for Advanced courses!) */}
               <div
                 className={cn(
-                  'grid gap-2.5 rounded-2xl border border-[#DCE7E5] bg-white p-3.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]',
+                  'grid gap-2.5 rounded-2xl border-2 border-slate-200/90 bg-white p-3.5 shadow-sm dark:border-[#163838] dark:bg-[#0B2223]',
                   isAdvancedSelected ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-4'
                 )}
               >
@@ -1782,7 +1782,7 @@ export function AdminDashboard() {
               })()}
 
               {/* 4. FULL-WIDTH FILTERED VIDEO LIST */}
-              <Card className="border-[#D9E7E4] shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
+              <Card className="border-2 border-slate-200/90 bg-white shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223]">
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
                   <div className="flex flex-wrap items-center gap-3">
                     <CardTitle className="text-base">
@@ -1858,7 +1858,7 @@ export function AdminDashboard() {
 
               {/* 5. COLLAPSIBLE CATEGORY MANAGER (only visible when teacher clicks "Quản lý lớp / chương / bài") */}
               {showTreeManager && (
-                <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+                <Card className="border-2 border-teal-200/90 bg-white shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-sm font-bold">Thêm / Sửa / Ẩn / Xóa Khối lớp, Chương, Bài học, Chủ đề</CardTitle>
                   </CardHeader>
@@ -1936,7 +1936,7 @@ export function AdminDashboard() {
             : questionsList;
           const activeQ = visibleQa.find((q) => q.id === selectedQaId) || visibleQa[0] || null;
           return (
-            <div className="app-surface overflow-hidden rounded-3xl border border-teal-900/10 dark:border-teal-300/15">
+            <div className="app-surface overflow-hidden rounded-3xl border-2 border-sky-200/90 shadow-sm dark:border-sky-800/70">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5 dark:border-teal-900/50">
                 <div className="flex items-center gap-2">
                   <MessageCircleQuestion className="h-5 w-5 text-amber-500" />
@@ -2200,20 +2200,20 @@ export function AdminDashboard() {
           <div className="space-y-4">
           {/* Thông báo Ghim Toàn Lớp & Chuyên cần học tập */}
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">📢 Thông báo Ghim đầu trang cho cả lớp</CardTitle>
+            <Card className="border-2 border-teal-200/90 bg-white shadow-sm dark:border-teal-800/70 dark:bg-slate-900/90">
+              <CardHeader className="border-b border-teal-100 pb-3 dark:border-teal-900/60">
+                <CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">📢 Thông báo Ghim đầu trang cho cả lớp</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="space-y-3 pt-4">
                 <div className="flex flex-wrap gap-2">
                   <Input
                     value={annContent}
                     onChange={(e) => setAnnContent(e.target.value)}
                     placeholder="VD: Thứ 5 kiểm tra 15p Chương III — Các em xem lại Infographic nhé!"
-                    className="min-w-[220px] flex-1"
+                    className="min-w-[180px] flex-1 border-2"
                   />
                   <select
-                    className="h-9 rounded-md border border-[#DCE7E5] bg-white px-2 text-xs font-bold dark:border-[#163838] dark:bg-[#071314]"
+                    className="h-9 rounded-lg border-2 border-slate-200 bg-white px-2 text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                     value={annTone}
                     onChange={(e) => setAnnTone(e.target.value as any)}
                   >
@@ -2224,6 +2224,7 @@ export function AdminDashboard() {
                   </select>
                   <Button
                     size="sm"
+                    className="bg-teal-600 font-bold text-white shadow-xs hover:bg-teal-700"
                     disabled={annBusy || !annContent.trim()}
                     onClick={async () => {
                       setAnnBusy(true);
@@ -2247,13 +2248,13 @@ export function AdminDashboard() {
                     {(data.announcements || []).map((a: any) => (
                       <div
                         key={a.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800/70"
+                        className="flex items-center justify-between gap-2 rounded-xl border-2 border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100"
                       >
                         <span className="min-w-0 flex-1">{a.content}</span>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 px-2 text-rose-600"
+                          className="h-7 border-2 border-rose-300 px-2 text-rose-600 hover:bg-rose-50 dark:border-rose-700 dark:text-rose-300 dark:hover:bg-rose-950/60"
                           onClick={async () => {
                             await apiRequest(`/api/admin/announcements/${encodeURIComponent(a.id)}/delete`, 'POST', {});
                             await loadDashboard();
@@ -2268,27 +2269,27 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">📊 Chuyên cần &amp; Top Bài giảng tương tác</CardTitle>
+            <Card className="border-2 border-emerald-200/90 bg-white shadow-sm dark:border-emerald-800/70 dark:bg-slate-900/90">
+              <CardHeader className="border-b border-emerald-100 pb-3 dark:border-emerald-900/60">
+                <CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">📊 Chuyên cần &amp; Top Bài giảng tương tác</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="max-h-40 space-y-1.5 overflow-y-auto pr-1">
+              <CardContent className="space-y-3 pt-4">
+                <div className="max-h-40 space-y-1.5 overflow-x-auto overflow-y-auto pr-1">
                   {data.students.map((st: any) => {
                     const pct = st.totalVideosCount > 0 ? Math.round((st.watchedCount / st.totalVideosCount) * 100) : 0;
                     const lastActive = st.last_seen_at || st.last_login_at || '';
                     const daysAgo = lastActive ? Math.floor((Date.now() - Date.parse(lastActive.replace(' ', 'T') + 'Z')) / 86400000) : 99;
                     const diligent = pct >= 30 || (st.game_xp || 0) >= 30 || daysAgo <= 3;
                     return (
-                      <div key={st.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-xs dark:border-slate-700">
+                      <div key={st.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950/60">
                         <div>
-                          <b>{st.full_name}</b> <span className="font-mono text-slate-400">({st.code})</span>
+                          <b className="text-slate-900 dark:text-white">{st.full_name}</b> <span className="font-mono text-slate-500 dark:text-slate-400">({st.code})</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-teal-700 dark:text-teal-300 font-bold">
+                          <span className="font-bold text-teal-700 dark:text-teal-300">
                             {st.watchedCount}/{st.totalVideosCount} video ({pct}%)
                           </span>
-                          <span className="font-bold text-amber-600">{st.game_xp || 0} XP</span>
+                          <span className="font-bold text-amber-600 dark:text-amber-400">{st.game_xp || 0} XP</span>
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                               diligent
@@ -2307,28 +2308,28 @@ export function AdminDashboard() {
             </Card>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <CardHeader><CardTitle className="text-base">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                <div><Label>Họ và tên *</Label><Input value={stName} onChange={(e) => setStName(e.target.value)} placeholder="VD: Nguyễn Văn An" /></div>
+            <Card className="border-2 border-indigo-200/90 bg-white shadow-sm dark:border-indigo-800/70 dark:bg-slate-900/90">
+              <CardHeader className="border-b border-indigo-100 pb-3 dark:border-indigo-900/60"><CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>
+              <CardContent className="space-y-3 pt-4">
+                <div><Label>Họ và tên *</Label><Input value={stName} onChange={(e) => setStName(e.target.value)} placeholder="VD: Nguyễn Văn An" className="mt-1 border-2" /></div>
                 <div>
                   <Label>Mật khẩu do thầy tự đặt (tối thiểu 6 ký tự, để trống sẽ tự sinh)</Label>
                   <div className="mt-1 flex gap-2">
-                    <Input value={stPw} onChange={(e) => setStPw(e.target.value)} placeholder="VD: 123456 hoặc Toan9@2026" />
-                    <Button type="button" variant="outline" size="sm" className="shrink-0 text-xs" onClick={() => setStPw(genReadablePw(8))}>
+                    <Input value={stPw} onChange={(e) => setStPw(e.target.value)} placeholder="VD: 123456 hoặc Toan9@2026" className="border-2" />
+                    <Button type="button" variant="outline" size="sm" className="shrink-0 border-2 border-amber-300 text-xs font-bold text-amber-800 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300" onClick={() => setStPw(genReadablePw(8))}>
                       Ngẫu nhiên
                     </Button>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <div><Label>Hết hạn</Label><Input type="date" value={stExpires} onChange={(e) => setStExpires(e.target.value)} /></div>
-                  <div><Label>Ghi chú</Label><Input value={stNote} onChange={(e) => setStNote(e.target.value)} placeholder="Lớp 12A1" /></div>
+                  <div><Label>Hết hạn</Label><Input type="date" value={stExpires} onChange={(e) => setStExpires(e.target.value)} className="mt-1 border-2" /></div>
+                  <div><Label>Ghi chú</Label><Input value={stNote} onChange={(e) => setStNote(e.target.value)} placeholder="Lớp 12A1" className="mt-1 border-2" /></div>
                 </div>
                 <div>
                   <Label>Phân quyền khóa học</Label>
                   <div className="mt-1 flex flex-wrap gap-2">
                     {data.catalog.courses.map((c) => (
-                      <label key={c.id} className="flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs">
+                      <label key={c.id} className="flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 hover:border-teal-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                         <input
                           type="checkbox"
                           checked={stCourses.includes(c.id)}
@@ -2339,11 +2340,11 @@ export function AdminDashboard() {
                     ))}
                   </div>
                 </div>
-                <label className="flex items-center gap-2 text-xs text-slate-600">
+                <label className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
                   <input type="checkbox" checked={stSingle} onChange={(e) => setStSingle(e.target.checked)} />
                   Giới hạn 1 phiên đăng nhập đồng thời
                 </label>
-                <Button onClick={async () => {
+                <Button className="bg-teal-600 font-bold text-white shadow-xs hover:bg-teal-700" onClick={async () => {
                   try {
                     const res = await apiRequest<{ ok: true; student: IssuedCredential }>('/api/admin/students/create', 'POST', {
                       fullName: stName, password: stPw, expiresAt: stExpires, note: stNote, singleSession: stSingle, courseIds: stCourses,
@@ -2357,17 +2358,17 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader><CardTitle className="text-base">Tạo hàng loạt từ CSV / Excel (tối đa 50 em)</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-xs text-slate-500">Mỗi dòng: <code>Họ tên, Mật khẩu (tùy chọn), YYYY-MM-DD, Ghi chú</code></p>
-                <input type="file" accept=".csv,.txt" className="text-xs" onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then(setBulkText); }} />
-                <textarea rows={3} className="w-full rounded-md border p-2 text-sm" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder="Nguyễn Văn A, 123456, 2027-06-30, Lớp 9A&#10;Trần Thị B, , 2027-06-30, Lớp 9A" />
+            <Card className="border-2 border-sky-200/90 bg-white shadow-sm dark:border-sky-800/70 dark:bg-slate-900/90">
+              <CardHeader className="border-b border-sky-100 pb-3 dark:border-sky-900/60"><CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">Tạo hàng loạt từ CSV / Excel (tối đa 50 em)</CardTitle></CardHeader>
+              <CardContent className="space-y-3 pt-4">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">Mỗi dòng: <code>Họ tên, Mật khẩu (tùy chọn), YYYY-MM-DD, Ghi chú</code></p>
+                <input type="file" accept=".csv,.txt" className="text-xs text-slate-700 dark:text-slate-200" onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then(setBulkText); }} />
+                <textarea rows={3} className="w-full rounded-xl border-2 border-slate-200 bg-white p-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder="Nguyễn Văn A, 123456, 2027-06-30, Lớp 9A&#10;Trần Thị B, , 2027-06-30, Lớp 9A" />
                 <div className="grid grid-cols-2 gap-2">
-                  <div><Label>Mật khẩu chung (nếu để trống từng em)</Label><Input value={bulkDefaultPw} onChange={(e) => setBulkDefaultPw(e.target.value)} placeholder="Tối thiểu 6 ký tự" /></div>
-                  <div><Label>Hạn mặc định</Label><Input type="date" value={bulkExpires} onChange={(e) => setBulkExpires(e.target.value)} /></div>
+                  <div><Label>Mật khẩu chung (nếu để trống từng em)</Label><Input value={bulkDefaultPw} onChange={(e) => setBulkDefaultPw(e.target.value)} placeholder="Tối thiểu 6 ký tự" className="mt-1 border-2" /></div>
+                  <div><Label>Hạn mặc định</Label><Input type="date" value={bulkExpires} onChange={(e) => setBulkExpires(e.target.value)} className="mt-1 border-2" /></div>
                 </div>
-                <Button onClick={async () => {
+                <Button className="bg-indigo-600 font-bold text-white shadow-xs hover:bg-indigo-700" onClick={async () => {
                   const items = bulkText
                     .split(/\r?\n/)
                     .map((l) => l.split(/[,;\t]/))
@@ -2422,19 +2423,19 @@ export function AdminDashboard() {
             onClose={() => setActivityStudent(null)}
           />
 
-          <Card>
-            <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2">
+          <Card className="border-2 border-slate-200/90 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900/90">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3.5 dark:border-slate-800">
               <div>
-                <CardTitle className="text-base">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
-                <p className="mt-0.5 text-[11px] text-slate-500">
+                <CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
+                <p className="mt-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
                   Mật khẩu thầy tự đặt/vừa cấp được lưu tạm trên trình duyệt này để tiện tra cứu khi học sinh quên (máy chủ chỉ lưu mã băm bảo mật).
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-9 text-xs"
+                  className="h-9 border-2 text-xs font-bold"
                   onClick={() => setShowAllPw((v) => !v)}
                 >
                   {showAllPw ? <EyeOff className="mr-1.5 h-3.5 w-3.5" /> : <Eye className="mr-1.5 h-3.5 w-3.5" />}
@@ -2443,7 +2444,7 @@ export function AdminDashboard() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-9 text-xs"
+                  className="h-9 border-2 border-teal-300 text-xs font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-700 dark:text-teal-300 dark:hover:bg-teal-950/60"
                   onClick={() => {
                     const csv = ['Ma_HS,Ho_Ten,Mat_Khau,Lop_Hoc,Het_Han']
                       .concat(
@@ -2463,7 +2464,7 @@ export function AdminDashboard() {
                   <Download className="mr-1.5 h-3.5 w-3.5" /> Tải CSV
                 </Button>
                 <select
-                  className="h-9 rounded-md border border-[#DCE7E5] bg-white px-2.5 text-xs font-medium dark:border-[#163838] dark:bg-[#071314]"
+                  className="h-9 rounded-lg border-2 border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   value={studentCourseFilter}
                   onChange={(e) => setStudentCourseFilter(e.target.value)}
                 >
@@ -2472,10 +2473,10 @@ export function AdminDashboard() {
                     <option key={c.id} value={c.id}>{c.title}</option>
                   ))}
                 </select>
-                <Input placeholder="Tìm mã HS hoặc họ tên..." className="w-48" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
+                <Input placeholder="Tìm mã HS hoặc họ tên..." className="w-full border-2 sm:w-48" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
               </div>
             </CardHeader>
-            <CardContent className="overflow-x-auto">
+            <CardContent className="overflow-x-auto pt-3">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -2580,11 +2581,12 @@ export function AdminDashboard() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1.5">
-                          <Button variant="outline" size="sm" onClick={() => setActivityStudent({ id: s.id, name: s.full_name })}>Lịch sử</Button>
-                          <Button variant="outline" size="sm" onClick={() => setEditStudent({ ...s })}>Sửa</Button>
+                          <Button variant="outline" size="sm" className="border-2 border-sky-300 font-bold text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-300 dark:hover:bg-sky-950/60" onClick={() => setActivityStudent({ id: s.id, name: s.full_name })}>Lịch sử</Button>
+                          <Button variant="outline" size="sm" className="border-2 border-indigo-300 font-bold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:text-indigo-300 dark:hover:bg-indigo-950/60" onClick={() => setEditStudent({ ...s })}>Sửa</Button>
                           <Button
                             variant="outline"
                             size="sm"
+                            className="border-2 border-amber-300 font-bold text-amber-800 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/60"
                             onClick={() =>
                               setResetPwModal({
                                 open: true,
@@ -2597,14 +2599,14 @@ export function AdminDashboard() {
                           >
                             <KeyRound className="mr-1 h-3.5 w-3.5" /> Đặt / Đổi MK
                           </Button>
-                          <Button variant="outline" size="sm" onClick={() => apiRequest('/api/admin/students/update', 'POST', { userId: s.id, status: s.status === 'locked' ? 'active' : 'locked' }).then(() => loadDashboard())}>
+                          <Button variant="outline" size="sm" className="border-2 border-slate-300 font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => apiRequest('/api/admin/students/update', 'POST', { userId: s.id, status: s.status === 'locked' ? 'active' : 'locked' }).then(() => loadDashboard())}>
                             {s.status === 'locked' ? 'Mở khóa' : 'Khóa'}
                           </Button>
-                          <Button variant="outline" size="sm" onClick={() => apiRequest('/api/admin/students/revoke-sessions', 'POST', { userId: s.id }).then(() => { notify('Đã thu hồi phiên.'); loadDashboard(); })}>Thu hồi phiên</Button>
+                          <Button variant="outline" size="sm" className="border-2 border-slate-300 font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => apiRequest('/api/admin/students/revoke-sessions', 'POST', { userId: s.id }).then(() => { notify('Đã thu hồi phiên.'); loadDashboard(); })}>Thu hồi phiên</Button>
                           <Button
                             variant="outline"
                             size="sm"
-                            className="border-rose-300 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-800 dark:hover:bg-rose-950/60"
+                            className="border-2 border-rose-300 font-bold text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-700 dark:text-rose-300 dark:hover:bg-rose-950/60"
                             onClick={async () => {
                               if (
                                 !confirm(
@@ -2650,14 +2652,15 @@ export function AdminDashboard() {
         {/* SECTION 2.5: ĐẤU TRƯỜNG XP & XẾP HẠNG */}
         {activeSection === 'arena' && (
           <div className="space-y-4">
-            <Card>
-              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-base">
+            <Card className="border-2 border-amber-300/80 bg-white shadow-sm dark:border-amber-800/70 dark:bg-slate-900/90">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-amber-200/70 pb-3 dark:border-amber-900/50">
+                <CardTitle className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
                   <Trophy className="h-4 w-4 text-amber-500" /> Bảng Xếp Hạng Tổng XP Toàn Lớp
                 </CardTitle>
                 <Button
                   variant="outline"
                   size="sm"
+                  className="border-2 font-bold"
                   onClick={() =>
                     apiRequest<{ ok: true; overallLeaderboard: ArenaOverallEntry[]; attempts: any[] }>(
                       `/api/admin/arena${arenaChapterFilter ? `?chapterId=${encodeURIComponent(arenaChapterFilter)}` : ''}`,
@@ -2753,11 +2756,11 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-base">Điểm Bài Tổng Hợp Lần 1 theo Chương</CardTitle>
+            <Card className="border-2 border-slate-200/90 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900/90">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3 dark:border-slate-800">
+                <CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">Điểm Bài Tổng Hợp Lần 1 theo Chương</CardTitle>
                 <select
-                  className="h-9 rounded-md border border-[#DCE7E5] bg-white px-2.5 text-xs font-medium dark:border-[#163838] dark:bg-[#071314]"
+                  className="h-9 max-w-full rounded-lg border-2 border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                   value={arenaChapterFilter}
                   onChange={(e) => {
                     const nextCh = e.target.value;
@@ -2846,10 +2849,10 @@ export function AdminDashboard() {
         {/* SECTION 3: SAO LƯU */}
         {activeSection === 'backups' && (
           <div className="space-y-4">
-          <Card>
-            <CardHeader><CardTitle className="text-base">Sao lưu & Khôi phục dữ liệu (D1)</CardTitle></CardHeader>
-            <CardContent className="flex flex-wrap gap-3">
-              <Button onClick={async () => {
+          <Card className="border-2 border-rose-200/90 bg-white shadow-sm dark:border-rose-800/70 dark:bg-slate-900/90">
+            <CardHeader className="border-b border-rose-100 pb-3 dark:border-rose-900/50"><CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">Sao lưu & Khôi phục dữ liệu (D1)</CardTitle></CardHeader>
+            <CardContent className="flex flex-wrap gap-3 pt-4">
+              <Button className="bg-teal-600 font-bold text-white shadow-xs hover:bg-teal-700" onClick={async () => {
                 const res = await apiRequest('/api/admin/backup/export', 'GET');
                 const blob = new Blob([JSON.stringify(res, null, 2)], { type: 'application/json' });
                 const a = document.createElement('a');
@@ -2858,7 +2861,7 @@ export function AdminDashboard() {
                 a.click();
                 notify('Đã tải bản sao lưu D1 về máy!');
               }}><Download className="mr-1.5 h-4 w-4" /> Tải bản sao lưu JSON</Button>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium hover:bg-slate-50">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-2 border-amber-300 bg-amber-50/60 px-3 py-2 text-sm font-bold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
                 Khôi phục từ file JSON
                 <input type="file" accept="application/json" className="hidden" onChange={async (e) => {
                   const f = e.target.files?.[0];
@@ -2880,28 +2883,28 @@ export function AdminDashboard() {
         {activeSection === 'system' && (
           <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <CardHeader><CardTitle className="text-base">Tình trạng Cloudflare D1 & Google Drive</CardTitle></CardHeader>
-              <CardContent className="space-y-2.5 text-sm">
+            <Card className="border-2 border-slate-200/90 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900/90">
+              <CardHeader className="border-b border-slate-200/80 pb-3 dark:border-slate-800"><CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">Tình trạng Cloudflare D1 & Google Drive</CardTitle></CardHeader>
+              <CardContent className="space-y-2.5 pt-4 text-sm text-slate-800 dark:text-slate-200">
                 <div><strong>Cloudflare D1:</strong> <Badge className="bg-emerald-100 text-emerald-800">{d1Bound ? 'Đã kết nối' : 'Chưa kết nối'}</Badge></div>
-                <div><strong>Thư mục gốc Drive:</strong> {data.settings.root_folder_id || 'Chưa tạo'}</div>
+                <div className="break-all"><strong>Thư mục gốc Drive:</strong> {data.settings.root_folder_id || 'Chưa tạo'}</div>
                 {driveQuota && <div><strong>Dung lượng Drive:</strong> {driveQuota.usageGB} / {driveQuota.limitTB}</div>}
-                <Button size="sm" onClick={checkDriveQuota}>Kiểm tra kết nối & Dung lượng Drive</Button>
+                <Button size="sm" className="bg-teal-600 font-bold text-white shadow-xs hover:bg-teal-700" onClick={checkDriveQuota}>Kiểm tra kết nối & Dung lượng Drive</Button>
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-base">Thống kê hệ thống</CardTitle></CardHeader>
-              <CardContent className="grid grid-cols-2 gap-2 text-sm">
-                <div className="rounded border p-2"><span className="text-xs text-slate-500">Khối lớp</span><div className="text-lg font-bold">{data.catalog.courses.length}</div></div>
-                <div className="rounded border p-2"><span className="text-xs text-slate-500">Chủ đề / Video</span><div className="text-lg font-bold">{data.catalog.topics.length} / {data.catalog.videos.length}</div></div>
-                <div className="rounded border p-2"><span className="text-xs text-slate-500">Tài khoản HS</span><div className="text-lg font-bold">{data.students.length}</div></div>
-                <div className="rounded border p-2"><span className="text-xs text-slate-500">Nhật ký gần đây</span><div className="text-lg font-bold">{data.audits.length}</div></div>
+            <Card className="border-2 border-slate-200/90 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900/90">
+              <CardHeader className="border-b border-slate-200/80 pb-3 dark:border-slate-800"><CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">Thống kê hệ thống</CardTitle></CardHeader>
+              <CardContent className="grid grid-cols-2 gap-2.5 pt-4 text-sm">
+                <div className="rounded-xl border-2 border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-slate-700 dark:bg-slate-950/60"><span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Khối lớp</span><div className="text-lg font-extrabold text-slate-900 dark:text-white">{data.catalog.courses.length}</div></div>
+                <div className="rounded-xl border-2 border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-slate-700 dark:bg-slate-950/60"><span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Chủ đề / Video</span><div className="text-lg font-extrabold text-slate-900 dark:text-white">{data.catalog.topics.length} / {data.catalog.videos.length}</div></div>
+                <div className="rounded-xl border-2 border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-slate-700 dark:bg-slate-950/60"><span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Tài khoản HS</span><div className="text-lg font-extrabold text-slate-900 dark:text-white">{data.students.length}</div></div>
+                <div className="rounded-xl border-2 border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-slate-700 dark:bg-slate-950/60"><span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Nhật ký gần đây</span><div className="text-lg font-extrabold text-slate-900 dark:text-white">{data.audits.length}</div></div>
               </CardContent>
             </Card>
           </div>
-          <Card>
-            <CardHeader><CardTitle className="text-base">Nhật ký hoạt động (25 mục gần nhất)</CardTitle></CardHeader>
-            <CardContent className="overflow-x-auto">
+          <Card className="border-2 border-slate-200/90 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900/90">
+            <CardHeader className="border-b border-slate-200/80 pb-3 dark:border-slate-800"><CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">Nhật ký hoạt động (25 mục gần nhất)</CardTitle></CardHeader>
+            <CardContent className="overflow-x-auto pt-3">
               <Table>
                 <TableHeader><TableRow><TableHead>Thời gian</TableHead><TableHead>Tác nhân</TableHead><TableHead>Hành động</TableHead><TableHead>Kết quả</TableHead></TableRow></TableHeader>
                 <TableBody>
@@ -3297,7 +3300,7 @@ export function AdminDashboard() {
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
             Hệ thống chỉ lưu bản băm một chiều (PBKDF2), <b>không lưu mật khẩu gốc</b>. Vui lòng sao chép hoặc tải CSV để gửi riêng cho từng học sinh ngay bây giờ.
           </div>
-          <div className="max-h-64 overflow-y-auto">
+          <div className="max-h-64 overflow-x-auto overflow-y-auto">
             <Table>
               <TableHeader>
                 <TableRow>

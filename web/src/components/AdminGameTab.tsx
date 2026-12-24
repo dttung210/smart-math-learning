@@ -620,14 +620,16 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="overflow-hidden border-2 border-amber-300/80 bg-white shadow-sm dark:border-amber-700/70 dark:bg-slate-900/90">
+        <CardHeader className="flex flex-col gap-3 border-b border-amber-200/70 bg-amber-50/50 pb-4 dark:border-amber-900/60 dark:bg-amber-950/25 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Gamepad2 className="h-5 w-5 text-teal-600" />
-              Kho Trò Chơi Toán Học (Tách biệt hoàn toàn khỏi Ôn Lý thuyết)
+            <CardTitle className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                <Gamepad2 className="h-5 w-5" />
+              </span>
+              <span>Kho Trò Chơi Toán Học (Tách biệt hoàn toàn khỏi Ôn Lý thuyết)</span>
             </CardTitle>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300">
               Quản lý câu hỏi Trắc nghiệm & Lý thuyết dùng riêng cho tab <strong>Trò chơi (VioEdu)</strong>. Dán hoặc
               tải file Word (<code>.docx</code>), Text (<code>.txt</code>), Excel (<code>.csv</code>) để thêm câu hỏi nhanh.
             </p>
@@ -636,6 +638,7 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
             <Button
               variant="outline"
               size="sm"
+              className="border-2 border-amber-300 bg-white font-bold text-amber-800 hover:bg-amber-50 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-300 dark:hover:bg-amber-950/60"
               onClick={() => {
                 const firstCh = chaptersInGrade.find((c) => c.chapter_id === chapterFilter) || chaptersInGrade[0];
                 setBulkGrade(gradeFilter);
@@ -644,17 +647,17 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
                 setBulkOpen(true);
               }}
             >
-              <Upload className="mr-1.5 h-4 w-4 text-teal-600" />
+              <Upload className="mr-1.5 h-4 w-4 text-amber-600 dark:text-amber-400" />
               Nhập từ Word / CSV
             </Button>
-            <Button size="sm" className="bg-teal-600 hover:bg-teal-700" onClick={openNewQuestionModal}>
+            <Button size="sm" className="bg-teal-600 font-bold text-white shadow-xs hover:bg-teal-700" onClick={openNewQuestionModal}>
               <Plus className="mr-1.5 h-4 w-4" />
               Thêm 1 câu hỏi
             </Button>
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-4">
           {/* Grade Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
             {[6, 7, 8, 9].map((g) => (
@@ -663,7 +666,11 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
                 type="button"
                 variant={gradeFilter === g ? 'default' : 'outline'}
                 size="sm"
-                className={gradeFilter === g ? 'bg-teal-600 hover:bg-teal-700' : ''}
+                className={
+                  gradeFilter === g
+                    ? 'border-2 border-teal-600 bg-teal-600 font-extrabold text-white shadow-xs hover:bg-teal-700'
+                    : 'border-2 border-slate-200 font-bold text-slate-700 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:text-slate-200 dark:hover:border-teal-700 dark:hover:bg-teal-950/50'
+                }
                 onClick={() => {
                   setGradeFilter(g);
                   setChapterFilter('');
@@ -674,8 +681,9 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
             ))}
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
+              className="border-2 border-slate-200 font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               onClick={() => void loadOverview(gradeFilter, chapterFilter)}
             >
               <RefreshCw className={`mr-1 h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -693,10 +701,10 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
                 return (
                   <div
                     key={ch.chapter_id}
-                    className={`flex flex-col justify-between rounded-xl border p-3 transition ${
+                    className={`flex flex-col justify-between rounded-2xl border-2 p-3 transition-all hover:-translate-y-0.5 hover:shadow-md ${
                       isSelected
-                        ? 'border-teal-500 bg-teal-50/70 dark:bg-teal-950/30'
-                        : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+                        ? 'border-teal-500 bg-teal-50/70 shadow-xs dark:border-teal-500 dark:bg-teal-950/35'
+                        : 'border-slate-200/90 bg-white dark:border-slate-700/80 dark:bg-slate-900'
                     }`}
                   >
                     <button
@@ -705,32 +713,35 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
                       className="text-left"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2">
+                        <span className="line-clamp-2 text-xs font-extrabold text-slate-900 dark:text-white">
                           {ch.chapter_title}
                         </span>
-                        <Badge variant={isOpen ? 'default' : 'secondary'} className="shrink-0 text-[10px]">
+                        <Badge
+                          variant={isOpen ? 'default' : 'secondary'}
+                          className={`shrink-0 text-[10px] font-bold ${isOpen ? 'bg-emerald-600 text-white hover:bg-emerald-600' : ''}`}
+                        >
                           {isOpen ? 'Đang mở' : 'Đang ẩn'}
                         </Badge>
                       </div>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] text-slate-500">
-                        <span>Tổng: <strong>{ch.total_count ?? 0}</strong></span>
-                        <span>• Lý thuyết: <strong>{ch.theory_count ?? 0}</strong></span>
-                        <span>• Bài tập: <strong>{ch.practice_count ?? 0}</strong></span>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                        <span>Tổng: <strong className="text-slate-900 dark:text-white">{ch.total_count ?? 0}</strong></span>
+                        <span>• Lý thuyết: <strong className="text-slate-900 dark:text-white">{ch.theory_count ?? 0}</strong></span>
+                        <span>• Bài tập: <strong className="text-slate-900 dark:text-white">{ch.practice_count ?? 0}</strong></span>
                       </div>
                     </button>
 
-                    <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2 dark:border-slate-800">
+                    <div className="mt-2.5 flex items-center justify-between border-t border-slate-200/80 pt-2 dark:border-slate-800">
                       <button
                         type="button"
                         onClick={() => setChapterFilter(isSelected ? '' : ch.chapter_id)}
-                        className="text-[11px] font-semibold text-teal-700 hover:underline dark:text-teal-400"
+                        className="text-[11px] font-bold text-teal-700 hover:underline dark:text-teal-300"
                       >
                         {isSelected ? '✓ Đang lọc chặng này' : 'Lọc câu hỏi →'}
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleToggleChapterStatus(ch)}
-                        className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 rounded-lg border-2 border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700 transition hover:border-amber-300 hover:bg-amber-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-amber-700"
                       >
                         {isOpen ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                         {isOpen ? 'Ẩn chặng' : 'Mở chặng'}
@@ -745,54 +756,54 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
       </Card>
 
       {/* Questions Bank List */}
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle className="text-sm font-bold">
+      <Card className="border-2 border-slate-200/90 bg-white shadow-sm dark:border-slate-700/80 dark:bg-slate-900/90">
+        <CardHeader className="flex flex-col gap-3 border-b border-slate-200/80 pb-3.5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+          <CardTitle className="text-sm font-extrabold text-slate-900 dark:text-white">
             Danh sách Câu hỏi ({filteredQuestions.length})
             {chapterFilter && (
               <button
                 type="button"
                 onClick={() => setChapterFilter('')}
-                className="ml-2 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                className="ml-2 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
                 Bỏ lọc chặng ✕
               </button>
             )}
           </CardTitle>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as 'all' | 'practice' | 'theory')}
-              className="h-8 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-900"
+              className="h-8 rounded-lg border-2 border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
               <option value="all">Tất cả loại câu</option>
               <option value="practice">Trắc nghiệm vận dụng</option>
               <option value="theory">Lý thuyết kiểm tra bài</option>
             </select>
-            <div className="relative">
+            <div className="relative flex-1 sm:flex-initial">
               <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm nội dung câu hỏi..."
-                className="h-8 w-52 pl-8 text-xs"
+                className="h-8 w-full border-2 pl-8 text-xs sm:w-52"
               />
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-3 pt-4">
           {filteredQuestions.length === 0 ? (
-            <div className="py-10 text-center text-sm text-slate-500">
+            <div className="py-10 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
               Không tìm thấy câu hỏi nào phù hợp với bộ lọc hiện tại.
             </div>
           ) : (
-            <div className="max-h-[540px] space-y-2.5 overflow-y-auto pr-1">
+            <div className="max-h-[540px] space-y-2.5 overflow-x-auto overflow-y-auto pr-1">
               {filteredQuestions.slice(0, 120).map((q) => (
                 <div
                   key={q.id}
-                  className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900/60"
+                  className="rounded-2xl border-2 border-slate-200/90 bg-slate-50/60 p-3.5 text-xs transition hover:border-teal-300 dark:border-slate-700/80 dark:bg-slate-950/60 dark:hover:border-teal-700"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -814,7 +825,7 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-7 px-2 text-xs"
+                        className="h-7 border-2 border-sky-300 px-2 text-xs font-bold text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-300 dark:hover:bg-sky-950/60"
                         onClick={() =>
                           setEditModal({
                             open: true,
@@ -841,7 +852,7 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-7 px-2 text-xs text-rose-600 hover:bg-rose-50"
+                        className="h-7 border-2 border-rose-300 px-2 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-700 dark:text-rose-300 dark:hover:bg-rose-950/60"
                         onClick={() => void handleDeleteQuestion(q.id)}
                       >
                         <Trash2 className="h-3 w-3" />
@@ -885,37 +896,37 @@ export function AdminGameTab({ notify }: { notify: (msg: string) => void }) {
       </Card>
 
       {/* Game Leaderboard Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-sm font-bold">
+      <Card className="border-2 border-amber-300/70 bg-white shadow-sm dark:border-amber-800/70 dark:bg-slate-900/90">
+        <CardHeader className="border-b border-amber-200/70 pb-3 dark:border-amber-900/50">
+          <CardTitle className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
             <Trophy className="h-4 w-4 text-amber-500" />
             Bảng Xếp Hạng Học Sinh trong Trò Chơi ({overview?.leaderboard?.length || 0})
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-3">
           {(overview?.leaderboard || []).length === 0 ? (
-            <p className="text-xs text-slate-500">Chưa có học sinh nào thi Lần 1 trong Trò chơi.</p>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Chưa có học sinh nào thi Lần 1 trong Trò chơi.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[520px] text-left text-xs">
                 <thead>
-                  <tr className="border-b text-slate-500">
-                    <th className="py-2 pr-3">Hạng</th>
-                    <th className="py-2 pr-3">Mã HS</th>
-                    <th className="py-2 pr-3">Họ và tên</th>
-                    <th className="py-2 pr-3 text-right">Tổng Sao</th>
-                    <th className="py-2 pr-3 text-right">Kim cương</th>
-                    <th className="py-2 text-right">Tổng XP</th>
+                  <tr className="border-b-2 border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                    <th className="py-2 pr-3 font-extrabold">Hạng</th>
+                    <th className="py-2 pr-3 font-extrabold">Mã HS</th>
+                    <th className="py-2 pr-3 font-extrabold">Họ và tên</th>
+                    <th className="py-2 pr-3 text-right font-extrabold">Tổng Sao</th>
+                    <th className="py-2 pr-3 text-right font-extrabold">Kim cương</th>
+                    <th className="py-2 text-right font-extrabold">Tổng XP</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800">
                   {(overview?.leaderboard || []).map((r, i) => (
-                    <tr key={r.user_id}>
-                      <td className="py-2 pr-3 font-bold">#{r.rank || i + 1}</td>
-                      <td className="py-2 pr-3 font-mono">{r.code}</td>
-                      <td className="py-2 pr-3 font-semibold">{r.full_name}</td>
-                      <td className="py-2 pr-3 text-right">{r.total_stars ?? 0} ⭐</td>
-                      <td className="py-2 pr-3 text-right">{r.diamonds} 💎</td>
+                    <tr key={r.user_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                      <td className="py-2 pr-3 font-extrabold text-slate-900 dark:text-white">#{r.rank || i + 1}</td>
+                      <td className="py-2 pr-3 font-mono font-semibold text-slate-700 dark:text-slate-300">{r.code}</td>
+                      <td className="py-2 pr-3 font-bold text-slate-900 dark:text-slate-100">{r.full_name}</td>
+                      <td className="py-2 pr-3 text-right font-semibold">{r.total_stars ?? 0} ⭐</td>
+                      <td className="py-2 pr-3 text-right font-semibold">{r.diamonds} 💎</td>
                       <td className="py-2 text-right font-extrabold text-teal-700 dark:text-teal-300">
                         {r.total_xp} XP
                       </td>

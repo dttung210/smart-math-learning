@@ -216,14 +216,14 @@ export function AdminCourseTracksPanel({
   return (
     <div className="space-y-4">
       {/* Top Toolbar for Exam Prep / Custom Course */}
-      <Card className="border-[#DCE7E5] bg-white shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+      <Card className="border-2 border-teal-300/80 bg-white shadow-sm dark:border-teal-800/70 dark:bg-[#0B2223]">
         <CardContent className="space-y-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Bố cục chuyên đề lớp: <span className="text-teal-700 dark:text-teal-300">{course.title}</span>
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                 Nhập trực tiếp <strong>Tên chủ đề</strong> kèm <strong>Link (YouTube / Google Drive)</strong> ngay
                 trong từng nhóm. Học sinh khi vào lớp này sẽ thấy đúng cấu trúc từng nhóm bên dưới.
               </p>
@@ -235,21 +235,21 @@ export function AdminCourseTracksPanel({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm nhanh chủ đề hoặc video..."
-                className="h-9 bg-[#F4F7F6] pl-8 text-xs dark:bg-[#071314]"
+                className="h-9 border-2 bg-[#F4F7F6] pl-8 text-xs dark:bg-[#071314]"
               />
             </div>
           </div>
 
           {/* Group filter pills + Inline Create Track */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3 dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setSelectedTrackId('all')}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                className={`rounded-full border-2 px-3 py-1 text-xs font-bold transition ${
                   selectedTrackId === 'all'
-                    ? 'bg-teal-600 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-200'
+                    ? 'border-teal-600 bg-teal-600 text-white shadow-xs'
+                    : 'border-slate-200 bg-slate-100 text-slate-700 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                 }`}
               >
                 Tất cả nhóm ({trackChapters.length})
@@ -259,10 +259,10 @@ export function AdminCourseTracksPanel({
                   key={ch.id}
                   type="button"
                   onClick={() => setSelectedTrackId(ch.id)}
-                  className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                  className={`rounded-full border-2 px-3 py-1 text-xs font-bold transition ${
                     selectedTrackId === ch.id
-                      ? 'bg-teal-600 text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-200'
+                      ? 'border-teal-600 bg-teal-600 text-white shadow-xs'
+                      : 'border-slate-200 bg-slate-100 text-slate-700 hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   }`}
                 >
                   {idx + 1}. {ch.title}
@@ -270,12 +270,12 @@ export function AdminCourseTracksPanel({
               ))}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex w-full items-center gap-1.5 sm:w-auto">
               <Input
                 value={newTrackTitle}
                 onChange={(e) => setNewTrackTitle(e.target.value)}
                 placeholder="Tên nhóm mới (VD: Luyện đề 10)..."
-                className="h-8 w-52 bg-[#F4F7F6] text-xs dark:bg-[#071314]"
+                className="h-8 flex-1 border-2 bg-[#F4F7F6] text-xs dark:bg-[#071314] sm:w-52 sm:flex-initial"
               />
               <Button
                 type="button"
@@ -283,7 +283,7 @@ export function AdminCourseTracksPanel({
                 variant="outline"
                 disabled={creatingTrack || !newTrackTitle.trim()}
                 onClick={() => void handleCreateTrack()}
-                className="h-8 border-teal-300 text-xs font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
+                className="h-8 shrink-0 border-2 border-teal-400 text-xs font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-700 dark:text-teal-300 dark:hover:bg-teal-950/60"
               >
                 <FolderPlus className="mr-1 h-3.5 w-3.5" /> Thêm nhóm
               </Button>
@@ -321,8 +321,8 @@ export function AdminCourseTracksPanel({
           const isBusy = busyTrackId === ch.id;
           const accentBorder =
             idx % 2 === 0
-              ? 'border-t-4 border-t-teal-600 border-[#DCE7E5] dark:border-[#163838]'
-              : 'border-t-4 border-t-purple-600 border-[#DCE7E5] dark:border-[#163838]';
+              ? 'border-2 border-t-4 border-teal-200/90 border-t-teal-600 dark:border-teal-800/70 dark:border-t-teal-400'
+              : 'border-2 border-t-4 border-purple-200/90 border-t-purple-600 dark:border-purple-800/70 dark:border-t-purple-400';
 
           return (
             <Card key={ch.id} className={`shadow-sm dark:bg-[#0B2223] ${accentBorder}`}>

@@ -128,15 +128,15 @@ function IconPickerPanel({
   onClose: () => void;
 }) {
   return (
-    <div className="mt-2 rounded-2xl border border-teal-900/15 bg-white p-3 shadow-lg dark:border-teal-700/60 dark:bg-[#0B1E20]">
+    <div className="mt-2 rounded-2xl border-2 border-cyan-400/45 bg-white/98 p-3 shadow-lg dark:border-cyan-500/40 dark:bg-slate-900/98">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-[11px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+        <span className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
           Chèn Icon cảm xúc &amp; Ký hiệu Toán
         </span>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+          className="rounded-lg p-1 text-slate-500 transition hover:bg-cyan-50 hover:text-cyan-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-cyan-200"
           title="Đóng bảng Icon"
         >
           <X className="h-3.5 w-3.5" />
@@ -144,14 +144,14 @@ function IconPickerPanel({
       </div>
       <div className="space-y-2.5">
         <div>
-          <div className="mb-1 text-[10px] font-bold text-slate-400">Cảm xúc</div>
-          <div className="flex flex-wrap gap-1">
+          <div className="mb-1 text-[10px] font-bold text-slate-500 dark:text-slate-400">Cảm xúc</div>
+          <div className="flex flex-wrap gap-1.5">
             {QUICK_EMOJIS.map((emoji) => (
               <button
                 key={emoji}
                 type="button"
                 onClick={() => onPick(emoji)}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-100 bg-slate-50/80 text-base transition hover:scale-110 hover:border-teal-300 hover:bg-teal-50 dark:border-teal-900/40 dark:bg-[#071617] dark:hover:bg-teal-950"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-cyan-200/80 bg-cyan-50/50 text-base transition hover:scale-110 hover:border-cyan-400 hover:bg-cyan-100/80 dark:border-cyan-800/60 dark:bg-slate-800/90 dark:hover:border-cyan-500 dark:hover:bg-cyan-950"
                 title={`Chèn ${emoji}`}
               >
                 {emoji}
@@ -160,14 +160,14 @@ function IconPickerPanel({
           </div>
         </div>
         <div>
-          <div className="mb-1 text-[10px] font-bold text-slate-400">Ký hiệu Toán học</div>
-          <div className="flex flex-wrap gap-1">
+          <div className="mb-1 text-[10px] font-bold text-slate-500 dark:text-slate-400">Ký hiệu Toán học</div>
+          <div className="flex flex-wrap gap-1.5">
             {QUICK_MATH_ICONS.map((sym) => (
               <button
                 key={sym}
                 type="button"
                 onClick={() => onPick(sym)}
-                className="flex h-8 min-w-8 items-center justify-center rounded-xl border border-slate-100 bg-slate-50/80 px-2 font-mono text-sm font-bold text-teal-800 transition hover:scale-105 hover:border-teal-300 hover:bg-teal-50 dark:border-teal-900/40 dark:bg-[#071617] dark:text-teal-200 dark:hover:bg-teal-950"
+                className="flex h-8 min-w-8 items-center justify-center rounded-xl border border-cyan-200/80 bg-cyan-50/50 px-2 font-mono text-sm font-bold text-cyan-900 transition hover:scale-105 hover:border-cyan-400 hover:bg-cyan-100/80 dark:border-cyan-800/60 dark:bg-slate-800/90 dark:text-cyan-200 dark:hover:border-cyan-500 dark:hover:bg-cyan-950"
                 title={`Chèn ${sym}`}
               >
                 {sym}
@@ -367,18 +367,18 @@ export function ForumView({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-sm font-medium text-slate-500">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-teal-600" /> Đang mở Cộng đồng Diễn đàn Toán học...
+      <div className="flex items-center justify-center py-20 text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <Loader2 className="mr-2 h-5 w-5 animate-spin text-cyan-600 dark:text-cyan-400" /> Đang mở Cộng đồng Diễn đàn Toán học...
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="app-surface mx-auto max-w-lg rounded-3xl border border-rose-200 p-7 text-center dark:border-rose-900">
-        <h2 className="text-base font-extrabold text-rose-600">Không thể tải Diễn đàn</h2>
+      <div className="mx-auto max-w-lg rounded-3xl border-2 border-rose-300 bg-white/95 p-7 text-center shadow-lg dark:border-rose-700/70 dark:bg-slate-900/95">
+        <h2 className="text-base font-extrabold text-rose-600 dark:text-rose-400">Không thể tải Diễn đàn</h2>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{loadError}</p>
-        <Button variant="outline" size="sm" className="mt-4 rounded-xl" onClick={() => loadForum()}>
+        <Button variant="outline" size="sm" className="mt-4 rounded-xl border-2" onClick={() => loadForum()}>
           <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Thử tải lại
         </Button>
       </div>
@@ -387,20 +387,20 @@ export function ForumView({
 
   if (unauth) {
     return (
-      <div className="app-surface mx-auto max-w-lg rounded-3xl border border-teal-900/10 p-8 text-center dark:border-teal-300/15">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg">
+      <div className="mx-auto max-w-lg rounded-3xl border-2 border-cyan-400/50 bg-white/95 p-8 text-center shadow-xl dark:border-cyan-500/40 dark:bg-slate-900/95">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-500 via-cyan-500 to-teal-600 text-white shadow-lg shadow-cyan-500/30">
           <Users className="h-8 w-8" />
         </div>
         <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">Diễn đàn Hỏi bài Toán học</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
           Không gian thảo luận bài khó dành riêng cho học sinh và giáo viên trong lớp. Đăng nhập để đăng ảnh đề bài và
           nhận lời giải cùng mọi người.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
-          <Button className="rounded-2xl bg-teal-600 font-bold text-white hover:bg-teal-700" onClick={onGoStudent}>
+          <Button className="nexus-glow-btn rounded-2xl bg-gradient-to-r from-sky-600 to-teal-600 font-bold text-white hover:brightness-110" onClick={onGoStudent}>
             <KeyRound className="mr-1.5 h-4 w-4" /> Đăng nhập Học sinh
           </Button>
-          <Button variant="outline" className="rounded-2xl font-semibold" onClick={onGoAdmin}>
+          <Button variant="outline" className="rounded-2xl border-2 font-semibold" onClick={onGoAdmin}>
             <GraduationCap className="mr-1.5 h-4 w-4" /> Đăng nhập Giáo viên
           </Button>
         </div>
@@ -425,10 +425,10 @@ export function ForumView({
         : posts.filter((p) => p.grade_tag === gradeFilter);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      {/* VISIONOS FORUM HEADER BANNER */}
+    <div className="mx-auto max-w-6xl space-y-5 overflow-x-clip">
+      {/* EDTECH STUDIO 3D — CYAN/SKY-TEAL FORUM HEADER BANNER */}
       <VisionTabBanner
-        tone="emerald"
+        tone="cyan"
         badge="Cộng đồng lớp học • Hỗ trợ dán ảnh Ctrl+V"
         title={`Diễn đàn Hỏi bài & Giải đáp (${posts.length} bài đang hoạt động)`}
         description="Trao đổi bài khó, đăng câu hỏi ẩn danh hoặc kèm ảnh chụp bài làm — Thầy Tùng và bạn bè giải đáp trực tiếp."
@@ -437,7 +437,7 @@ export function ForumView({
           <Button
             variant="outline"
             size="sm"
-            className="nexus-glass h-10 rounded-full px-4 text-xs font-extrabold text-foreground hover:border-primary"
+            className="h-10 rounded-full border-2 border-cyan-500/45 bg-white/95 px-4 text-xs font-extrabold text-cyan-900 shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-500 hover:bg-cyan-50 dark:border-cyan-400/40 dark:bg-slate-900/90 dark:text-cyan-200 dark:hover:bg-cyan-950"
             onClick={() => loadForum()}
           >
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Làm mới
@@ -447,14 +447,14 @@ export function ForumView({
 
       <div className="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)]">
       {/* LEFT STICKY APP SIDEBAR */}
-      <aside className="space-y-4 lg:sticky lg:top-24">
-        <div className="nexus-glass rounded-3xl p-4">
-          <div className="flex items-start gap-2 rounded-2xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200">
-            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+      <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
+        <div className="rounded-3xl border-2 border-cyan-500/35 bg-white/94 p-4 shadow-[0_14px_34px_-16px_rgba(14,165,233,0.28)] backdrop-blur-xl dark:border-cyan-400/30 dark:bg-slate-900/92">
+          <div className="flex items-start gap-2 rounded-2xl border-2 border-amber-300/80 bg-amber-50/95 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-600/50 dark:bg-amber-950/55 dark:text-amber-200">
+            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
             <span>Bài đăng &amp; ảnh tự động xóa sau 10 ngày để bảng tin luôn gọn nhẹ.</span>
           </div>
 
-          <div className="mt-4 hidden text-[11px] font-extrabold uppercase tracking-wider text-primary lg:block">
+          <div className="mt-4 hidden text-[11px] font-extrabold uppercase tracking-wider text-cyan-700 dark:text-cyan-300 lg:block">
             Chủ đề thảo luận
           </div>
           <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
@@ -466,17 +466,19 @@ export function ForumView({
                   type="button"
                   onClick={() => setGradeFilter(g)}
                   className={cn(
-                    'flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all',
+                    'flex shrink-0 items-center justify-between gap-2 rounded-xl border-2 px-3 py-2 text-xs font-bold transition-all',
                     active
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'bg-white/90 text-slate-700 ring-1 ring-indigo-100 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-[#0A1424] dark:text-slate-300 dark:ring-indigo-900/50'
+                      ? 'border-cyan-600 bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600 text-white shadow-[0_4px_12px_-4px_rgba(8,145,178,0.6)] dark:border-cyan-400'
+                      : 'border-cyan-200/80 bg-cyan-50/45 text-slate-700 hover:border-cyan-400 hover:bg-cyan-50 hover:text-cyan-900 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-cyan-500/60 dark:hover:bg-cyan-950/60 dark:hover:text-cyan-200'
                   )}
                 >
                   <span>{g}</span>
                   <span
                     className={cn(
-                      'rounded-full px-1.5 py-0.5 text-[10px] tabular-nums',
-                      active ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                      'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums',
+                      active
+                        ? 'bg-white/25 text-white'
+                        : 'bg-white text-cyan-800 ring-1 ring-cyan-200 dark:bg-slate-900 dark:text-cyan-300 dark:ring-cyan-800'
                     )}
                   >
                     {tagCounts[g] || 0}
@@ -490,32 +492,34 @@ export function ForumView({
 
       {/* RIGHT MAIN STUDY FEED */}
       <div className="min-w-0 space-y-4">
-        {/* Post Composer Card — NEXUS Glassmorphism */}
-        <div className="nexus-glass zone-indigo rounded-3xl p-4 sm:p-5">
+        {/* Post Composer Card — Cyan/Sky-Teal EdTech Studio 3D Zone */}
+        <div className="rounded-3xl border-2 border-cyan-500/45 bg-gradient-to-br from-cyan-50/90 via-white/96 to-sky-50/85 p-4 shadow-[0_16px_36px_-16px_rgba(6,182,212,0.32)] backdrop-blur-xl sm:p-5 dark:border-cyan-400/35 dark:from-cyan-950/50 dark:via-slate-900/95 dark:to-sky-950/45">
           <form onSubmit={handleCreatePost} className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
                 <span
                   className={cn(
-                    'flex h-8 w-8 items-center justify-center rounded-2xl text-xs font-extrabold text-white shadow-xs',
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-xs font-extrabold text-white shadow-sm ring-2',
                     actor?.role === 'admin'
-                      ? 'bg-gradient-to-br from-amber-500 to-teal-600'
+                      ? 'bg-gradient-to-br from-amber-500 via-teal-600 to-emerald-600 ring-amber-300/70'
                       : postAnonymous
-                        ? 'bg-slate-700'
-                        : 'bg-teal-600'
+                        ? 'bg-slate-700 ring-slate-400/50'
+                        : 'bg-gradient-to-br from-sky-500 to-cyan-600 ring-cyan-300/60'
                   )}
                 >
                   {actor?.role === 'admin' ? (
-                    'GV'
+                    <Crown className="h-4 w-4" />
                   ) : postAnonymous ? (
                     <EyeOff className="h-4 w-4" />
                   ) : (
                     actor?.name.slice(0, 1).toUpperCase()
                   )}
                 </span>
-                <span>{actor?.role === 'student' && postAnonymous ? 'Học sinh ẩn danh' : actor?.name}</span>
+                <span className="truncate">{actor?.role === 'student' && postAnonymous ? 'Học sinh ẩn danh' : actor?.name}</span>
                 {actor?.role === 'admin' && (
-                  <Badge className="bg-teal-600 text-[10px] text-white hover:bg-teal-600">Giáo viên</Badge>
+                  <Badge className="inline-flex items-center gap-1 border border-teal-400/50 bg-gradient-to-r from-teal-600 to-emerald-600 text-[10px] font-extrabold text-white shadow-xs hover:from-teal-600 hover:to-emerald-600">
+                    <GraduationCap className="h-3 w-3" /> Giáo viên
+                  </Badge>
                 )}
                 {actor?.role === 'student' && (
                   <button
@@ -523,10 +527,10 @@ export function ForumView({
                     onClick={() => setPostAnonymous((v) => !v)}
                     aria-pressed={postAnonymous}
                     className={cn(
-                      'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition',
+                      'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition',
                       postAnonymous
-                        ? 'bg-slate-800 text-white shadow-xs dark:bg-amber-900/70 dark:text-amber-200'
-                        : 'bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071617] dark:text-slate-300'
+                        ? 'border-slate-700 bg-slate-800 text-white shadow-xs dark:border-amber-500/70 dark:bg-amber-900/75 dark:text-amber-200'
+                        : 'border-cyan-300/80 bg-white/90 text-cyan-800 hover:border-cyan-500 hover:bg-cyan-50 dark:border-cyan-800 dark:bg-slate-800/90 dark:text-cyan-200 dark:hover:bg-cyan-950'
                     )}
                     title="Chuyển chế độ Hiện tên thật hoặc Đăng ẩn danh với bạn bè"
                   >
@@ -543,12 +547,12 @@ export function ForumView({
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="hidden items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-300 sm:inline-flex">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="hidden items-center gap-1 rounded-full border border-cyan-300/70 bg-cyan-50 px-2.5 py-1 text-[10px] font-extrabold text-cyan-800 dark:border-cyan-700/70 dark:bg-cyan-950/70 dark:text-cyan-200 sm:inline-flex">
                   <Sparkles className="h-3 w-3" /> Hỗ trợ Ctrl+V dán ảnh
                 </span>
                 <select
-                  className="rounded-xl border border-teal-900/15 bg-[#F4F8F7] px-3 py-1.5 text-xs font-bold text-teal-800 dark:border-teal-300/15 dark:bg-[#061314] dark:text-teal-300"
+                  className="rounded-xl border-2 border-cyan-300/80 bg-white px-3 py-1.5 text-xs font-bold text-cyan-900 shadow-2xs transition focus:border-cyan-500 dark:border-cyan-700/70 dark:bg-slate-900 dark:text-cyan-200"
                   value={postGrade}
                   onChange={(e) => setPostGrade(e.target.value)}
                 >
@@ -562,14 +566,14 @@ export function ForumView({
             </div>
 
             {actor?.role === 'student' && postAnonymous && (
-              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/90 px-3 py-2 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
+              <div className="rounded-2xl border-2 border-slate-300/80 bg-slate-100/90 px-3 py-2 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
                 Các bạn cùng lớp sẽ thấy bài dưới tên <strong>Học sinh ẩn danh</strong>. Thầy Tùng vẫn xem được danh tính để hỗ trợ khi cần.
               </div>
             )}
 
             <textarea
               rows={3}
-              className="w-full rounded-2xl border border-slate-200/80 bg-[#F4F8F7]/80 p-3.5 text-sm transition focus:border-teal-500 focus:bg-white focus:outline-none dark:border-teal-900/50 dark:bg-[#061314] dark:text-slate-100"
+              className="w-full rounded-2xl border-2 border-cyan-200/90 bg-white/95 p-3.5 text-sm text-slate-900 shadow-inner transition placeholder:text-slate-400 focus:border-cyan-500 focus:bg-white focus:outline-none dark:border-cyan-800/70 dark:bg-slate-950/90 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-400"
               placeholder="Em đang thắc mắc bài nào? Gõ đề bài hoặc dán ảnh chụp (Ctrl+V) để cả lớp và thầy cùng giải đáp..."
               value={postContent}
               onChange={(e) => setPostContent(e.target.value)}
@@ -591,12 +595,12 @@ export function ForumView({
             />
 
             {postImage && (
-              <div className="relative inline-block rounded-2xl border border-amber-200 bg-amber-50/50 p-1.5 dark:border-amber-900">
-                <img src={postImage} alt="Ảnh đính kèm" className="max-h-52 rounded-xl object-contain" />
+              <div className="relative inline-block max-w-full overflow-hidden rounded-2xl border-2 border-cyan-400/70 bg-white/95 p-2 shadow-md dark:border-cyan-500/50 dark:bg-slate-950/90">
+                <img src={postImage} alt="Ảnh đính kèm" className="max-h-52 max-w-full rounded-xl object-contain" />
                 <button
                   type="button"
                   onClick={() => setPostImage(null)}
-                  className="absolute right-3 top-3 rounded-full bg-black/75 p-1.5 text-white hover:bg-rose-600"
+                  className="absolute right-3 top-3 rounded-full bg-slate-950/80 p-1.5 text-white shadow transition hover:bg-rose-600"
                   title="Gỡ ảnh"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -604,7 +608,7 @@ export function ForumView({
               </div>
             )}
 
-            {postError && <div className="text-xs font-semibold text-rose-600">{postError}</div>}
+            {postError && <div className="text-xs font-semibold text-rose-600 dark:text-rose-400">{postError}</div>}
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -629,7 +633,7 @@ export function ForumView({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="rounded-xl text-xs font-bold text-teal-700 hover:bg-teal-50 dark:text-teal-300"
+                  className="rounded-xl border-2 border-cyan-300/80 bg-white/95 text-xs font-bold text-cyan-800 hover:border-cyan-500 hover:bg-cyan-50 dark:border-cyan-700/70 dark:bg-slate-900 dark:text-cyan-200 dark:hover:bg-cyan-950"
                   onClick={() => postFileRef.current?.click()}
                 >
                   <ImagePlus className="mr-1.5 h-4 w-4" /> Đính kèm ảnh đề bài
@@ -638,7 +642,7 @@ export function ForumView({
                   type="button"
                   variant={showPostIconPicker ? 'secondary' : 'outline'}
                   size="sm"
-                  className="rounded-xl text-xs font-bold text-slate-700 hover:bg-teal-50 dark:text-slate-200"
+                  className="rounded-xl border-2 border-amber-300/80 bg-white/95 text-xs font-bold text-slate-800 hover:border-amber-400 hover:bg-amber-50 dark:border-amber-700/60 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-amber-950/50"
                   onClick={() => setShowPostIconPicker((v) => !v)}
                 >
                   <SmilePlus className="mr-1.5 h-4 w-4 text-amber-500" /> Chọn Icon
@@ -647,7 +651,7 @@ export function ForumView({
               <Button
                 type="submit"
                 size="sm"
-                className="rounded-xl bg-teal-600 px-4 font-bold text-white shadow-sm hover:bg-teal-700"
+                className="nexus-glow-btn rounded-xl bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600 px-4 font-extrabold text-white shadow-md hover:-translate-y-0.5 hover:brightness-110"
                 disabled={postBusy || (!postContent.trim() && !postImage)}
               >
                 {postBusy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-3.5 w-3.5" />}
@@ -665,7 +669,7 @@ export function ForumView({
 
         {/* Feed Threads */}
         {visiblePosts.length === 0 ? (
-          <div className="app-surface rounded-3xl border border-dashed border-slate-200 py-14 text-center text-sm text-slate-500 dark:border-teal-900">
+          <div className="rounded-3xl border-2 border-dashed border-cyan-300/80 bg-white/85 py-14 text-center text-sm font-medium text-slate-600 dark:border-cyan-800/70 dark:bg-slate-900/80 dark:text-slate-300">
             Chưa có bài đăng nào trong chủ đề này. Em hãy là người đầu tiên đặt câu hỏi!
           </div>
         ) : (
@@ -678,25 +682,25 @@ export function ForumView({
                 <article
                   key={p.id}
                   className={cn(
-                    'nexus-glass rounded-[1.75rem] p-4 sm:p-5',
+                    'rounded-[1.75rem] border-2 p-4 shadow-[0_12px_30px_-16px_rgba(15,23,42,0.22)] transition-all sm:p-5',
                     p.author_role === 'admin'
-                      ? 'zone-emerald'
+                      ? 'border-teal-500/65 bg-gradient-to-br from-teal-50/90 via-white/98 to-amber-50/45 dark:border-teal-400/50 dark:from-teal-950/55 dark:via-slate-900/95 dark:to-amber-950/20'
                       : p.is_anonymous
-                        ? 'zone-indigo'
-                        : ''
+                        ? 'border-sky-400/55 bg-gradient-to-br from-sky-50/85 via-white/98 to-slate-50/90 dark:border-sky-500/45 dark:from-sky-950/45 dark:via-slate-900/95 dark:to-slate-900/95'
+                        : 'border-cyan-500/35 bg-white/96 dark:border-cyan-500/30 dark:bg-slate-900/94'
                   )}
                 >
                   {/* Author Header */}
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                       <div
                         className={cn(
-                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xs font-extrabold text-white shadow-xs',
+                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xs font-extrabold text-white shadow-sm ring-2',
                           p.author_role === 'admin'
-                            ? 'bg-gradient-to-br from-amber-500 to-teal-600 ring-2 ring-amber-300/60'
+                            ? 'bg-gradient-to-br from-amber-500 via-teal-600 to-emerald-600 ring-amber-300/70'
                             : p.is_anonymous
-                              ? 'bg-slate-700 dark:bg-slate-800'
-                              : 'bg-slate-600'
+                              ? 'bg-slate-700 ring-slate-400/40 dark:bg-slate-800'
+                              : 'bg-gradient-to-br from-sky-500 to-cyan-600 ring-cyan-300/60'
                         )}
                       >
                         {p.author_role === 'admin' ? (
@@ -707,40 +711,49 @@ export function ForumView({
                           p.author_name.slice(0, 1).toUpperCase()
                         )}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white">
-                          <span>{p.author_name}</span>
+                          <span className="break-words">{p.author_name}</span>
                           {p.author_role === 'admin' ? (
-                            <Badge className="bg-teal-600 text-[10px] text-white hover:bg-teal-600">Giáo viên</Badge>
+                            <Badge className="inline-flex items-center gap-1 border border-teal-400/50 bg-gradient-to-r from-teal-600 to-emerald-600 text-[10px] font-extrabold text-white shadow-xs hover:from-teal-600 hover:to-emerald-600">
+                              <GraduationCap className="h-3 w-3" /> Giáo viên
+                            </Badge>
                           ) : p.is_anonymous ? (
                             <>
-                              <Badge variant="outline" className="border-slate-300 text-[10px] font-bold text-slate-600 dark:border-slate-600 dark:text-slate-300">
+                              <Badge variant="outline" className="border-slate-400 bg-slate-100 text-[10px] font-bold text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
                                 Ẩn danh
                               </Badge>
                               {p.is_mine && (
-                                <Badge className="bg-teal-50 text-[10px] font-bold text-teal-700 hover:bg-teal-50 dark:bg-teal-950 dark:text-teal-300">
+                                <Badge className="border border-cyan-300 bg-cyan-50 text-[10px] font-bold text-cyan-800 hover:bg-cyan-50 dark:border-cyan-700 dark:bg-cyan-950 dark:text-cyan-200">
                                   Bài của em
                                 </Badge>
                               )}
                               {p.real_author_hint && (
-                                <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
+                                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900 dark:bg-amber-950/70 dark:text-amber-200">
                                   GV xem: {p.real_author_hint}
                                 </span>
                               )}
                             </>
-                          ) : p.author_code ? (
-                            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-slate-800">
-                              {p.author_code}
-                            </span>
-                          ) : null}
-                          <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                          ) : (
+                            <>
+                              <Badge variant="outline" className="border-sky-300/80 bg-sky-50/90 text-[10px] font-bold text-sky-800 dark:border-sky-700/70 dark:bg-sky-950/60 dark:text-sky-200">
+                                Học sinh
+                              </Badge>
+                              {p.author_code && (
+                                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                  {p.author_code}
+                                </span>
+                              )}
+                            </>
+                          )}
+                          <span className="rounded-full border border-cyan-300/70 bg-cyan-50 px-2 py-0.5 text-[10px] font-extrabold text-cyan-800 dark:border-cyan-700/70 dark:bg-cyan-950/70 dark:text-cyan-200">
                             {p.grade_tag}
                           </span>
                         </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                           <span>{(p.created_at || '').slice(0, 16).replace('T', ' ')}</span>
                           <span>&bull;</span>
-                          <span className="font-medium text-amber-600 dark:text-amber-400">
+                          <span className="font-semibold text-amber-700 dark:text-amber-400">
                             {formatRemaining10d(p.expires_at)}
                           </span>
                         </div>
@@ -751,7 +764,7 @@ export function ForumView({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 w-8 rounded-xl p-0 text-rose-500 hover:bg-rose-50 hover:text-rose-700"
+                        className="h-8 w-8 shrink-0 rounded-xl p-0 text-rose-500 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/60"
                         title="Xóa bài đăng"
                         onClick={async () => {
                           if (!confirm('Xóa bài đăng này khỏi Diễn đàn?')) return;
@@ -771,18 +784,20 @@ export function ForumView({
                     </p>
                   )}
                   {p.image_url && (
-                    <img
-                      src={p.image_url}
-                      alt="Ảnh bài tập"
-                      onClick={() => setZoomImg(p.image_url || null)}
-                      className="mt-3 max-h-96 w-full cursor-zoom-in rounded-2xl border border-slate-200/80 bg-slate-50 object-contain dark:border-slate-700 dark:bg-slate-900"
-                    />
+                    <div className="mt-3 overflow-hidden rounded-2xl border-2 border-cyan-200/90 bg-slate-100/90 p-1.5 shadow-sm transition hover:border-cyan-400 dark:border-cyan-800/70 dark:bg-slate-950/90 dark:hover:border-cyan-500">
+                      <img
+                        src={p.image_url}
+                        alt="Ảnh bài tập"
+                        onClick={() => setZoomImg(p.image_url || null)}
+                        className="max-h-96 w-full max-w-full cursor-zoom-in rounded-xl bg-white/80 object-contain dark:bg-slate-900/70"
+                      />
+                    </div>
                   )}
 
                   {/* Interaction Strip & 5-Reaction Bar */}
-                  <div className="relative mt-3.5 space-y-2 border-y border-slate-100 py-2.5 dark:border-teal-900/40">
+                  <div className="relative mt-3.5 space-y-2 border-y border-cyan-200/70 py-2.5 dark:border-cyan-900/50">
                     {openReactionPostId === p.id && (
-                      <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-teal-900/10 bg-[#F4F8F7] p-1.5 shadow-sm dark:border-teal-700/50 dark:bg-[#071617]">
+                      <div className="flex flex-wrap items-center gap-1 rounded-2xl border-2 border-cyan-300/70 bg-cyan-50/75 p-1.5 shadow-sm dark:border-cyan-700/60 dark:bg-slate-950/90">
                         {REACTION_META.map((rx) => {
                           const selected = p.myReaction === rx.key;
                           return (
@@ -794,7 +809,7 @@ export function ForumView({
                                 'inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold transition hover:scale-105',
                                 selected
                                   ? rx.activeClass
-                                  : 'bg-white text-slate-700 hover:bg-teal-50 dark:bg-[#0B1E20] dark:text-slate-200'
+                                  : 'bg-white text-slate-700 hover:bg-cyan-50 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-cyan-950'
                               )}
                             >
                               <span>{rx.emoji}</span>
@@ -811,10 +826,10 @@ export function ForumView({
                           type="button"
                           onClick={() => handleReactPost(p.id, p.myReaction || 'like')}
                           className={cn(
-                            'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition',
+                            'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition',
                             activeReactionMeta
-                              ? activeReactionMeta.activeClass
-                              : 'bg-slate-100/80 text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:bg-[#071617] dark:text-slate-300'
+                              ? cn('border-transparent', activeReactionMeta.activeClass)
+                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'
                           )}
                         >
                           <span>{activeReactionMeta ? activeReactionMeta.emoji : '👍'}</span>
@@ -826,18 +841,18 @@ export function ForumView({
                           type="button"
                           onClick={() => setOpenReactionPostId((cur) => (cur === p.id ? null : p.id))}
                           className={cn(
-                            'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition',
+                            'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition',
                             openReactionPostId === p.id
-                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                              : 'bg-slate-100/80 text-slate-600 hover:bg-amber-50 hover:text-amber-700 dark:bg-[#071617] dark:text-slate-300'
+                              ? 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'
                           )}
                           title="Mở thanh chọn 5 biểu cảm"
                         >
                           <SmilePlus className="h-3.5 w-3.5" />
                           <span>Cảm xúc</span>
                         </button>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/80 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-[#071617] dark:text-slate-300">
-                          <MessageSquare className="h-3.5 w-3.5 text-teal-600" />
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-200/80 bg-cyan-50/70 px-3 py-1 text-xs font-bold text-cyan-800 dark:border-cyan-800/70 dark:bg-cyan-950/60 dark:text-cyan-200">
+                          <MessageSquare className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
                           {p.comments.length} bình luận
                         </span>
                       </div>
@@ -847,7 +862,7 @@ export function ForumView({
                           {reactionSummary.map((r) => (
                             <span
                               key={r.key}
-                              className="inline-flex items-center gap-0.5 rounded-full bg-slate-100/90 px-2 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-[#071617] dark:text-slate-300"
+                              className="inline-flex items-center gap-0.5 rounded-full border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                               title={r.label}
                             >
                               <span>{r.emoji}</span>
@@ -861,63 +876,91 @@ export function ForumView({
 
                   {/* Comments Thread */}
                   {p.comments.length > 0 && (
-                    <div className="mt-3 space-y-2 border-l-2 border-teal-200/80 pl-3 dark:border-teal-800/70">
+                    <div className="mt-3 space-y-2.5 border-l-2 border-cyan-400/70 pl-3 dark:border-cyan-500/60">
                       {p.comments.map((cm) => {
                         const canDelCm = Boolean(cm.can_delete ?? (actor?.role === 'admin' || actor?.id === cm.author_id));
                         const isPinned = Boolean(p.pinned_comment_id && p.pinned_comment_id === cm.id);
+                        const isTeacherReply = cm.author_role === 'admin';
                         return (
                           <div
                             key={cm.id}
                             className={cn(
-                              'rounded-2xl p-3 text-sm',
+                              'rounded-2xl border-2 p-3 text-sm transition-colors',
                               isPinned
-                                ? 'border-2 border-amber-400 bg-amber-50/90 shadow-sm dark:border-amber-500/80 dark:bg-amber-950/35'
-                                : cm.author_role === 'admin'
-                                  ? 'bg-teal-50/90 ring-1 ring-teal-200 dark:bg-teal-950/50 dark:ring-teal-800'
-                                  : 'bg-[#F4F8F7] dark:bg-[#071617]'
+                                ? 'border-amber-400 bg-gradient-to-br from-amber-50/95 via-white to-amber-50/70 shadow-md dark:border-amber-400/85 dark:from-amber-950/45 dark:via-slate-900/95 dark:to-amber-950/30'
+                                : isTeacherReply
+                                  ? 'border-teal-500/70 bg-gradient-to-br from-teal-50/95 via-emerald-50/60 to-white shadow-sm dark:border-teal-400/55 dark:from-teal-950/65 dark:via-emerald-950/35 dark:to-slate-900/95'
+                                  : 'border-cyan-200/85 bg-slate-50/85 dark:border-slate-700/85 dark:bg-slate-800/75'
                             )}
                           >
                             {isPinned && (
-                              <div className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black text-slate-950 shadow-2xs">
+                              <div className="mb-2 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black text-slate-950 shadow-2xs">
                                 <Pin className="h-3 w-3" /> LỜI GIẢI CHUẨN ĐƯỢC THẦY GHIM
                               </div>
                             )}
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                              <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-white">
-                                <span>{cm.author_name}</span>
-                                {cm.author_role === 'admin' ? (
-                                  <Badge className="bg-teal-600 text-[10px] text-white hover:bg-teal-600">Giáo viên</Badge>
+                              <div className="flex min-w-0 flex-wrap items-center gap-1.5 font-bold text-slate-900 dark:text-white">
+                                <span
+                                  className={cn(
+                                    'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold text-white shadow-2xs',
+                                    isTeacherReply
+                                      ? 'bg-gradient-to-br from-amber-500 to-teal-600'
+                                      : cm.is_anonymous
+                                        ? 'bg-slate-600'
+                                        : 'bg-gradient-to-br from-sky-500 to-cyan-600'
+                                  )}
+                                >
+                                  {isTeacherReply ? (
+                                    <Crown className="h-3 w-3" />
+                                  ) : cm.is_anonymous ? (
+                                    <EyeOff className="h-3 w-3" />
+                                  ) : (
+                                    cm.author_name.slice(0, 1).toUpperCase()
+                                  )}
+                                </span>
+                                <span className="break-words">{cm.author_name}</span>
+                                {isTeacherReply ? (
+                                  <Badge className="inline-flex items-center gap-1 border border-teal-400/50 bg-gradient-to-r from-teal-600 to-emerald-600 text-[10px] font-extrabold text-white shadow-2xs hover:from-teal-600 hover:to-emerald-600">
+                                    <GraduationCap className="h-3 w-3" /> Giáo viên
+                                  </Badge>
                                 ) : cm.is_anonymous ? (
                                   <>
-                                    <Badge variant="outline" className="border-slate-300 text-[10px] font-semibold text-slate-500 dark:border-slate-600">
+                                    <Badge variant="outline" className="border-slate-400 bg-white text-[10px] font-bold text-slate-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300">
                                       Ẩn danh
                                     </Badge>
                                     {cm.is_mine && (
-                                      <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                                      <span className="rounded bg-cyan-100 px-1.5 py-0.5 text-[10px] font-bold text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300">
                                         Của em
                                       </span>
                                     )}
                                     {cm.real_author_hint && (
-                                      <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-normal text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
                                         GV xem: {cm.real_author_hint}
                                       </span>
                                     )}
                                   </>
-                                ) : cm.author_code ? (
-                                  <span className="font-mono text-[10px] font-normal text-slate-400">
-                                    {cm.author_code}
-                                  </span>
-                                ) : null}
+                                ) : (
+                                  <>
+                                    <Badge variant="outline" className="border-sky-300/80 bg-sky-50 text-[10px] font-bold text-sky-800 dark:border-sky-700/70 dark:bg-sky-950/60 dark:text-sky-200">
+                                      Học sinh
+                                    </Badge>
+                                    {cm.author_code && (
+                                      <span className="font-mono text-[10px] font-normal text-slate-500 dark:text-slate-400">
+                                        {cm.author_code}
+                                      </span>
+                                    )}
+                                  </>
+                                )}
                               </div>
-                              <div className="flex items-center gap-2 text-[11px] text-slate-400">
+                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                                 <button
                                   type="button"
                                   onClick={() => handleLikeComment(p.id, cm.id)}
                                   className={cn(
                                     'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold transition',
                                     cm.likedByMe
-                                      ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300'
-                                      : 'text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400'
+                                      ? 'bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-300'
+                                      : 'text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-300 dark:hover:bg-rose-950/50'
                                   )}
                                   title="Thả tim bình luận"
                                 >
@@ -933,7 +976,7 @@ export function ForumView({
                                       'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold transition',
                                       isPinned
                                         ? 'bg-amber-400 text-slate-950'
-                                        : 'bg-slate-200/80 text-slate-700 hover:bg-amber-200 dark:bg-slate-800 dark:text-slate-200'
+                                        : 'bg-slate-200/90 text-slate-700 hover:bg-amber-200 dark:bg-slate-700 dark:text-slate-200'
                                     )}
                                     title={isPinned ? 'Bỏ ghim Lời giải chuẩn' : 'Ghim làm Lời giải chuẩn'}
                                   >
@@ -961,17 +1004,19 @@ export function ForumView({
                               </div>
                             </div>
                             {cm.content && cm.content !== '[Hình ảnh lời giải]' && (
-                              <p className="mt-1 whitespace-pre-wrap break-words text-slate-800 dark:text-slate-100">
+                              <p className="mt-1.5 whitespace-pre-wrap break-words text-slate-800 dark:text-slate-100">
                                 {cm.content}
                               </p>
                             )}
                             {cm.image_url && (
-                              <img
-                                src={cm.image_url}
-                                alt="Ảnh lời giải"
-                                onClick={() => setZoomImg(cm.image_url || null)}
-                                className="mt-2 max-h-56 cursor-zoom-in rounded-xl border border-slate-200 bg-white object-contain"
-                              />
+                              <div className="mt-2 inline-block max-w-full overflow-hidden rounded-2xl border-2 border-cyan-200/85 bg-white p-1 shadow-xs transition hover:border-cyan-400 dark:border-cyan-800/65 dark:bg-slate-950">
+                                <img
+                                  src={cm.image_url}
+                                  alt="Ảnh lời giải"
+                                  onClick={() => setZoomImg(cm.image_url || null)}
+                                  className="max-h-56 max-w-full cursor-zoom-in rounded-xl object-contain"
+                                />
+                              </div>
                             )}
                           </div>
                         );
@@ -982,15 +1027,15 @@ export function ForumView({
                   {/* Comment Input */}
                   <div className="mt-3 space-y-2">
                     {commentImages[p.id] && (
-                      <div className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-1.5">
+                      <div className="inline-flex max-w-full items-center gap-2 rounded-2xl border-2 border-cyan-300/80 bg-cyan-50/75 p-1.5 dark:border-cyan-700/70 dark:bg-cyan-950/60">
                         <img
                           src={commentImages[p.id] || ''}
                           alt="Xem trước"
-                          className="h-10 w-10 rounded-lg object-cover"
+                          className="h-11 w-11 rounded-xl border border-white/80 object-cover shadow-2xs"
                         />
                         <button
                           type="button"
-                          className="text-xs text-rose-600"
+                          className="rounded-lg p-1 text-rose-600 transition hover:bg-rose-100 dark:text-rose-400 dark:hover:bg-rose-950"
                           onClick={() => setCommentImages((prev) => ({ ...prev, [p.id]: null }))}
                         >
                           <X className="h-4 w-4" />
@@ -999,7 +1044,7 @@ export function ForumView({
                     )}
                     <div className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
                       <label
-                        className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-teal-200 bg-teal-50/80 px-2.5 text-xs font-bold text-teal-700 hover:bg-teal-100 dark:border-teal-800/70 dark:bg-[#071617] dark:text-teal-300"
+                        className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border-2 border-cyan-300/80 bg-cyan-50/80 px-2.5 text-xs font-bold text-cyan-800 transition hover:border-cyan-500 hover:bg-cyan-100 dark:border-cyan-800/75 dark:bg-slate-800 dark:text-cyan-200 dark:hover:bg-cyan-950"
                         title="Đính kèm ảnh lời giải (hoặc Ctrl+V để dán ảnh)"
                       >
                         <ImagePlus className="h-4 w-4 shrink-0" />
@@ -1023,10 +1068,10 @@ export function ForumView({
                         type="button"
                         onClick={() => setOpenCommentIconPostId((cur) => (cur === p.id ? null : p.id))}
                         className={cn(
-                          'inline-flex h-10 shrink-0 items-center justify-center rounded-xl border px-2.5 transition',
+                          'inline-flex h-10 shrink-0 items-center justify-center rounded-xl border-2 px-2.5 transition',
                           openCommentIconPostId === p.id
-                            ? 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                            : 'border-slate-200 bg-[#F4F8F7] text-amber-600 hover:bg-amber-50 dark:border-teal-900/50 dark:bg-[#071617] dark:text-amber-400'
+                            ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-950/70 dark:text-amber-300'
+                            : 'border-slate-200 bg-white text-amber-600 hover:border-amber-300 hover:bg-amber-50 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-400'
                         )}
                         title="Chèn Icon vào bình luận"
                       >
@@ -1038,10 +1083,10 @@ export function ForumView({
                           onClick={() => setCommentAnon((prev) => ({ ...prev, [p.id]: !prev[p.id] }))}
                           aria-pressed={Boolean(commentAnon[p.id])}
                           className={cn(
-                            'inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold transition',
+                            'inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border-2 px-2.5 text-[11px] font-bold transition',
                             commentAnon[p.id]
-                              ? 'border-slate-700 bg-slate-800 text-white dark:border-amber-700 dark:bg-amber-900/70 dark:text-amber-200'
-                              : 'border-slate-200 bg-[#F4F8F7] text-slate-600 hover:bg-slate-100 dark:border-teal-900/50 dark:bg-[#071617] dark:text-slate-300'
+                              ? 'border-slate-700 bg-slate-800 text-white dark:border-amber-600 dark:bg-amber-900/75 dark:text-amber-200'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-cyan-400 hover:bg-cyan-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                           )}
                           title="Bình luận ẩn danh"
                         >
@@ -1050,7 +1095,7 @@ export function ForumView({
                         </button>
                       )}
                       <Input
-                        className="h-10 min-w-[140px] flex-1 rounded-xl bg-[#F4F8F7] text-sm dark:bg-[#071617]"
+                        className="h-10 min-w-[120px] flex-1 rounded-xl border-2 border-cyan-200/80 bg-white text-sm focus:border-cyan-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                         placeholder={commentAnon[p.id] ? 'Viết hoặc dán ảnh (Ctrl+V) ẩn danh...' : 'Viết lời giải hoặc dán ảnh (Ctrl+V)...'}
                         value={commentDrafts[p.id] || ''}
                         onChange={(e) => setCommentDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))}
@@ -1079,7 +1124,7 @@ export function ForumView({
                       />
                       <Button
                         size="sm"
-                        className="h-10 shrink-0 rounded-xl bg-teal-600 px-3.5 text-white hover:bg-teal-700"
+                        className="nexus-glow-btn h-10 shrink-0 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 px-3.5 text-white hover:brightness-110"
                         disabled={commentBusyId === p.id || (!(commentDrafts[p.id] || '').trim() && !commentImages[p.id])}
                         onClick={() => handleSendComment(p.id)}
                       >

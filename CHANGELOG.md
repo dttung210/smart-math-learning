@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v55.0 — Plan Nhỏ 4: Nâng Cấp EdTech Studio 3D Cho Tab Diễn Đàn, MathVerse & Giáo Viên — Hoàn Tất Master Plan v52–v55 — 2026-12-25
+- **Tab Diễn đàn EdTech Studio 3D (`web/src/components/ForumView.tsx`)**:
+  - Nâng cấp nhận diện vùng cyan/sky-teal (`VisionTabBanner tone="cyan"`), khung thẻ `border-2` sắc nét Sáng/Tối cho thanh bên, trình soạn câu hỏi, bảng tin câu hỏi và luồng bình luận.
+  - Phân biệt rõ ràng phản hồi của **Giáo viên** (nền nổi bật + huy hiệu gradient + ghim lời giải chuẩn) so với **Học sinh**, nâng cấp khung xem trước ảnh đính kèm sắc nét và bảo đảm 0 tràn ngang trên mobile (`390×844`).
+- **Tab MathVerse 3D (`web/src/components/MathVerseView.tsx`)**:
+  - Nâng cấp nhận diện vùng emerald-cosmic với khung `border-2` sắc nét Sáng/Tối cho khu vực Hero, lưới đánh giá Bento 2×2, 3 bước hướng dẫn và nút khởi chạy 3D nổi bật (`hover:-translate-y-1`); giữ nguyên toàn bộ 3 ảnh minh họa, auto-carousel và đường dẫn `https://dttung210.github.io/tungmathverse/`.
+- **Tab Giáo viên / Quản trị EdTech Studio 3D (`AdminDashboard.tsx`, `AdminStudentTracking.tsx`, `AdminCourseTracksPanel.tsx`, `AdminFlashcardsTab.tsx`, `AdminGameTab.tsx`)**:
+  - Nâng cấp thẻ đăng nhập Admin, thanh điều hướng studio, 4 thẻ KPI mã màu, các bảng quản lý Khóa học, Học sinh, Theo dõi 10 ngày & Kho Game với khung `border-2` sắc nét Sáng/Tối, nút thao tác phân màu rõ ràng và toàn bộ bảng/danh sách nằm trong vùng `overflow-x-auto` chống tràn ngang tuyệt đối.
+- **Tổng kiểm thử & Hoàn tất Master Plan v52–v55**: `npm run check` PASS (**10/10** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v54.0 — Plan Nhỏ 3: Nâng Cấp Giao Diện EdTech Studio 3D Cho Trang Chủ, Tab Học Sinh & Tab Lý Thuyết Đồng Bộ Khung Câu Hỏi 4 Tầng — 2026-12-25
 - **Trang chủ EdTech Studio 3D (`web/src/components/HomeLanding.tsx`)**:
   - Cập nhật số liệu & nội dung nổi bật theo cột mốc thực tế: **4.134+ Câu hỏi chuẩn SGK KNTT**, **350+ Hình vẽ SVG sắc nét**, **4 Game 3D 60fps liên hoàn** (Bản đồ 3D & 3 Kỹ năng Combo) cùng **35 Kỳ Quan MathVerse 3D**.

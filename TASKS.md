@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v55.0 (Plan Nhỏ 4: Nâng cấp EdTech Studio 3D cho Tab Diễn đàn, MathVerse & Giáo viên — Hoàn tất Master Plan v52–v55)**:
+  - Nâng cấp `web/src/components/ForumView.tsx` (nhận diện cyan/sky-teal, phân biệt nổi bật bình luận Giáo viên vs Học sinh, khung ảnh đính kèm `border-2`, 0 tràn ngang mobile) & `web/src/components/MathVerseView.tsx` (emerald-cosmic, thẻ đánh giá `border-2`, nút CTA 3D nổi bật, giữ nguyên carousel & link MathVerse).
+  - Nâng cấp toàn bộ khu vực Giáo viên/Quản trị (`AdminDashboard.tsx`, `AdminStudentTracking.tsx`, `AdminCourseTracksPanel.tsx`, `AdminFlashcardsTab.tsx`, `AdminGameTab.tsx`) theo hệ thống **EdTech Studio 3D** (`border-2`, tương phản Sáng/Tối chuẩn, nút thao tác phân màu, `overflow-x-auto` chống tràn ngang).
+  - Tổng kiểm thử cuối cùng Master Plan v52–v55: `npm run check` (**10/10** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`) và Production `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v54.0 (Plan Nhỏ 3: Nâng cấp giao diện EdTech Studio 3D cho Trang chủ, Tab Học sinh & Tab Lý thuyết đồng bộ khung câu hỏi 4 tầng)**:
   - Nâng cấp `web/src/components/HomeLanding.tsx`: cập nhật cột mốc **4.134+ câu**, **350+ SVG**, **4 Game 3D 60fps**, phân 4 vùng chức năng mã màu rõ ràng (sky/violet/amber/teal), tương phản WCAG Sáng/Tối và bảo toàn 100% E2E `homeVisualAuditOk`.
   - Nâng cấp `web/src/components/StudentPortal.tsx`: thanh tiến độ gradient (`Đã học X/Y bài • Z%`), phân khung Video 16:9 + bộ 4 tab học tập (`Danh mục bài giảng`, `Infographic`, `Thẻ lật 3D`, `Tóm tắt`) và thanh hành động nhanh (**Luyện Lý thuyết**, **Đấu trường Game 3D**, **Thẻ lật 3D**).

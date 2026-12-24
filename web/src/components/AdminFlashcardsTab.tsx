@@ -124,15 +124,15 @@ export function AdminFlashcardsTab({
 
   return (
     <div className="space-y-4">
-      <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
-        <CardHeader className="pb-3">
+      <Card className="border-2 border-emerald-300/80 bg-white shadow-sm dark:border-emerald-800/70 dark:bg-[#0B2223]">
+        <CardHeader className="border-b border-emerald-200/70 bg-emerald-50/50 pb-3 dark:border-emerald-900/60 dark:bg-emerald-950/25">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle className="flex items-center gap-2 text-base font-bold text-teal-900 dark:text-teal-200">
-                <Layers className="h-5 w-5 text-teal-600" />
+              <CardTitle className="flex items-center gap-2 text-base font-extrabold text-teal-950 dark:text-teal-200">
+                <Layers className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                 Quản lý Ghép cặp Lý thuyết (Thẻ lật &amp; Nối ô theo Chương)
               </CardTitle>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300">
                 Tổng kho hiện có <strong>{flashcards.length}</strong> cặp thẻ lý thuyết dùng cho trò chơi Thẻ lật, Nối ô
                 2 bên, Đúng/Sai và Đấu trường Lý thuyết chương của học sinh. Hỗ trợ công thức Toán <code>$...$</code>.
               </p>
@@ -140,7 +140,7 @@ export function AdminFlashcardsTab({
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-4">
           {/* Course pills */}
           <div className="flex flex-wrap gap-1.5">
             {courses.map((c) => {
@@ -151,10 +151,10 @@ export function AdminFlashcardsTab({
                   key={c.id}
                   type="button"
                   onClick={() => setSelectedCourseId(c.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-xs font-bold transition ${
                     active
-                      ? 'bg-teal-600 text-white shadow-sm'
-                      : 'bg-[#F4F7F6] text-slate-700 hover:bg-teal-50 hover:text-teal-700 dark:bg-[#071314] dark:text-slate-300'
+                      ? 'border-teal-600 bg-teal-600 text-white shadow-xs'
+                      : 'border-slate-200 bg-[#F4F7F6] text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-slate-700 dark:bg-[#071314] dark:text-slate-200'
                   }`}
                 >
                   <span>{c.title}</span>
@@ -171,16 +171,16 @@ export function AdminFlashcardsTab({
           </div>
 
           {/* Chapter selector */}
-          <div className="grid gap-3 rounded-xl border border-[#DCE7E5] bg-[#F4F7F6]/70 p-3 sm:grid-cols-[1fr_auto] sm:items-center dark:border-[#163838] dark:bg-[#071314]">
+          <div className="grid gap-3 rounded-2xl border-2 border-slate-200/90 bg-[#F4F7F6]/70 p-3 sm:grid-cols-[1fr_auto] sm:items-center dark:border-[#163838] dark:bg-[#071314]">
             <div>
-              <Label htmlFor="fcChapterSelect" className="mb-1 block text-[11px] font-bold uppercase text-slate-500">
+              <Label htmlFor="fcChapterSelect" className="mb-1 block text-[11px] font-extrabold uppercase text-slate-600 dark:text-slate-300">
                 Chọn Chương ({chaptersInCourse.length} chương)
               </Label>
               <select
                 id="fcChapterSelect"
                 value={selectedChapterId}
                 onChange={(e) => setSelectedChapterId(e.target.value)}
-                className="w-full rounded-lg border border-[#DCE7E5] bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-teal-500 dark:border-[#163838] dark:bg-[#0B2223] dark:text-slate-100"
+                className="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-teal-500 dark:border-[#163838] dark:bg-[#0B2223] dark:text-slate-100"
               >
                 {chaptersInCourse.length === 0 ? (
                   <option value="">Lớp này chưa có Chương</option>
@@ -202,7 +202,7 @@ export function AdminFlashcardsTab({
 
       {/* Add new card form + preview */}
       {selectedChapterId && (
-        <Card className="border-dashed border-teal-300 bg-teal-50/30 shadow-sm dark:border-teal-800 dark:bg-teal-950/20">
+        <Card className="border-2 border-dashed border-teal-400 bg-teal-50/40 shadow-sm dark:border-teal-700 dark:bg-teal-950/25">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-bold text-teal-900 dark:text-teal-200">
               + Thêm cặp thẻ mới vào: {currentChapter?.title}
@@ -255,15 +255,15 @@ export function AdminFlashcardsTab({
       )}
 
       {/* Cards Grid */}
-      <Card className="border-[#DCE7E5] shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
+      <Card className="border-2 border-slate-200/90 bg-white shadow-sm dark:border-[#163838] dark:bg-[#0B2223]">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-bold">
+          <CardTitle className="text-sm font-extrabold text-slate-900 dark:text-white">
             Danh sách Cặp thẻ Ghép cặp ({currentChapterCards.length} cặp)
           </CardTitle>
         </CardHeader>
         <CardContent>
           {currentChapterCards.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-500">
+            <p className="py-8 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
               Chương này chưa có cặp thẻ lý thuyết nào. Thầy có thể thêm nhanh ở khung phía trên.
             </p>
           ) : (
@@ -271,10 +271,10 @@ export function AdminFlashcardsTab({
               {currentChapterCards.map((fc, i) => (
                 <div
                   key={fc.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[#D9E7E4] bg-white p-3 text-xs shadow-xs dark:border-[#173B3B] dark:bg-[#071314]"
+                  className="flex items-center justify-between gap-2 rounded-2xl border-2 border-slate-200/90 bg-white p-3 text-xs shadow-xs transition hover:border-teal-300 dark:border-[#173B3B] dark:bg-[#071314] dark:hover:border-teal-700"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="font-semibold text-slate-800 dark:text-slate-100">
+                    <div className="font-semibold text-slate-900 dark:text-slate-100">
                       <span className="mr-1.5 font-mono text-[10px] text-slate-400">#{i + 1}</span>
                       <RichMathText text={fc.card_a} className="inline" />
                     </div>
@@ -286,7 +286,7 @@ export function AdminFlashcardsTab({
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-7 px-2 text-xs"
+                      className="h-7 border-2 border-sky-300 px-2 text-xs font-bold text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-300 dark:hover:bg-sky-950/60"
                       onClick={() =>
                         setEditModal({
                           open: true,
@@ -302,7 +302,7 @@ export function AdminFlashcardsTab({
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-7 px-2 text-rose-600 hover:bg-rose-50"
+                      className="h-7 border-2 border-rose-300 px-2 text-rose-600 hover:bg-rose-50 dark:border-rose-700 dark:text-rose-300 dark:hover:bg-rose-950/60"
                       onClick={async () => {
                         if (!confirm('Xóa vĩnh viễn cặp thẻ lý thuyết này?')) return;
                         await apiRequest('/api/admin/flashcards/delete', 'POST', { id: fc.id });
