@@ -1110,41 +1110,105 @@ function maskForumAuthor(row, viewer) {
   };
 }
 
+function normalizeSingleHashtag(raw) {
+  if (raw == null) return '';
+  return String(raw)
+    .trim()
+    .replace(/^#+/, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}_]/gu, '')
+    .slice(0, 30);
+}
+
+export function extractAndNormalizeHashtags(explicitTags, text) {
+  const seen = new Set();
+  const out = [];
+  const pushTag = (raw) => {
+    const norm = normalizeSingleHashtag(raw);
+    if (!norm || seen.has(norm) || out.length >= 8) return;
+    seen.add(norm);
+    out.push(norm);
+  };
+
+  if (Array.isArray(explicitTags)) {
+    for (const item of explicitTags) pushTag(item);
+  } else if (typeof explicitTags === 'string' && explicitTags.trim()) {
+    for (const token of explicitTags.split(/[\s,;]+/)) pushTag(token);
+  }
+
+  const textStr = Array.isArray(text) ? text.filter(Boolean).join(' ') : String(text || '');
+  if (textStr) {
+    const re = /(?:^|[^\p{L}\p{N}_/])#([\p{L}\p{N}_]{1,30})/gu;
+    let m;
+    while ((m = re.exec(textStr)) !== null) {
+      pushTag(m[1]);
+      if (out.length >= 8) break;
+    }
+  }
+  return out;
+}
+
+function parseStoredHashtags(raw) {
+  if (!raw || typeof raw !== 'string') return [];
+  return extractAndNormalizeHashtags(raw.split(','), '');
+}
+
 app.get('/api/forum/posts', async (c) => {
   const auth = await requireForumActor(c);
   if (auth.errorRes) return auth.errorRes;
   const db = c.env.DB;
   await purgeExpiredForumPosts(db);
 
-  const [postsRes, commentsRes, likesRes, commentLikesRes] = await db.batch([
-    db.prepare(
-      `SELECT id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, pinned_comment_id, created_at, expires_at
-       FROM forum_posts
-       WHERE expires_at > datetime('now')
-       ORDER BY created_at DESC
-       LIMIT 50`
-    ),
-    db.prepare(
-      `SELECT c.id, c.post_id, c.author_id, c.author_role, c.author_name, c.author_code, c.content, c.image_url, c.is_anonymous, c.created_at
-       FROM forum_comments c
-       JOIN forum_posts p ON c.post_id = p.id
-       WHERE p.expires_at > datetime('now')
-       ORDER BY c.created_at ASC`
-    ),
-    db.prepare(
-      `SELECT l.post_id, l.user_id, l.reaction
-       FROM forum_likes l
-       JOIN forum_posts p ON l.post_id = p.id
-       WHERE p.expires_at > datetime('now')`
-    ),
-    db.prepare(
-      `SELECT cl.comment_id, cl.user_id
-       FROM forum_comment_likes cl
-       JOIN forum_comments c ON cl.comment_id = c.id
-       JOIN forum_posts p ON c.post_id = p.id
-       WHERE p.expires_at > datetime('now')`
-    ),
-  ]);
+  const rawTagFilter = c.req.query('tag') || '';
+  const tagFilter = normalizeSingleHashtag(rawTagFilter);
+
+  const buildBatch = (withPinAndTags) =>
+    db.batch([
+      db.prepare(
+        withPinAndTags
+          ? `SELECT id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, pinned_comment_id, is_pinned, hashtags, created_at, expires_at
+             FROM forum_posts
+             WHERE expires_at > datetime('now')
+             ORDER BY COALESCE(is_pinned, 0) DESC, created_at DESC
+             LIMIT 50`
+          : `SELECT id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, pinned_comment_id, created_at, expires_at
+             FROM forum_posts
+             WHERE expires_at > datetime('now')
+             ORDER BY created_at DESC
+             LIMIT 50`
+      ),
+      db.prepare(
+        `SELECT c.id, c.post_id, c.author_id, c.author_role, c.author_name, c.author_code, c.content, c.image_url, c.is_anonymous, c.created_at
+         FROM forum_comments c
+         JOIN forum_posts p ON c.post_id = p.id
+         WHERE p.expires_at > datetime('now')
+         ORDER BY c.created_at ASC`
+      ),
+      db.prepare(
+        `SELECT l.post_id, l.user_id, l.reaction
+         FROM forum_likes l
+         JOIN forum_posts p ON l.post_id = p.id
+         WHERE p.expires_at > datetime('now')`
+      ),
+      db.prepare(
+        `SELECT cl.comment_id, cl.user_id
+         FROM forum_comment_likes cl
+         JOIN forum_comments c ON cl.comment_id = c.id
+         JOIN forum_posts p ON c.post_id = p.id
+         WHERE p.expires_at > datetime('now')`
+      ),
+    ]);
+
+  let postsRes, commentsRes, likesRes, commentLikesRes;
+  try {
+    [postsRes, commentsRes, likesRes, commentLikesRes] = await buildBatch(true);
+  } catch (err) {
+    if (String(err?.message || err).toLowerCase().includes('no such column')) {
+      [postsRes, commentsRes, likesRes, commentLikesRes] = await buildBatch(false);
+    } else {
+      throw err;
+    }
+  }
 
   const commentLikesCount = {};
   const commentLikedByMe = new Set();
@@ -1179,7 +1243,8 @@ app.get('/api/forum/posts', async (c) => {
     if (lk.user_id === auth.actor.id) myReactionByPost[lk.post_id] = rType;
   }
 
-  const posts = (postsRes.results || []).map((p) => {
+  const tagCounts = new Map();
+  const allPosts = (postsRes.results || []).map((p) => {
     const pinnedId = String(p.pinned_comment_id || '');
     const rawComments = commentsByPost[p.id] || [];
     const sortedComments = pinnedId
@@ -1188,6 +1253,11 @@ app.get('/api/forum/posts', async (c) => {
           ...rawComments.filter((cm) => cm.id !== pinnedId),
         ]
       : rawComments;
+    const storedTags = parseStoredHashtags(p.hashtags);
+    const hashtags = storedTags.length > 0 ? storedTags : extractAndNormalizeHashtags([], p.content);
+    for (const tag of hashtags) {
+      tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+    }
     return {
       id: p.id,
       ...maskForumAuthor(p, auth.actor),
@@ -1195,6 +1265,8 @@ app.get('/api/forum/posts', async (c) => {
       content: p.content,
       image_url: p.image_url,
       pinned_comment_id: pinnedId,
+      is_pinned: Boolean(Number(p.is_pinned) === 1),
+      hashtags,
       created_at: p.created_at,
       expires_at: p.expires_at,
       likeCount: likeCountByPost[p.id] || 0,
@@ -1205,8 +1277,46 @@ app.get('/api/forum/posts', async (c) => {
     };
   });
 
-  return jsonRes(c, { ok: true, actor: auth.actor, posts });
+  const popularTags = Array.from(tagCounts.entries())
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+    .slice(0, 20);
+
+  const filteredPosts = tagFilter
+    ? allPosts.filter((p) => p.hashtags.includes(tagFilter))
+    : allPosts;
+
+  const posts = [...filteredPosts].sort((a, b) => (b.is_pinned ? 1 : 0) - (a.is_pinned ? 1 : 0));
+
+  return jsonRes(c, { ok: true, actor: auth.actor, posts, popularTags });
 });
+
+async function handleForumPostPin(c) {
+  const admin = await requireAdminSession(c);
+  if (admin.errorRes) return admin.errorRes;
+  const db = c.env.DB;
+  const postId = c.req.param('id');
+  const body = await c.req.json().catch(() => ({}));
+  const existing = await db
+    .prepare('SELECT id, is_pinned FROM forum_posts WHERE id = ?')
+    .bind(postId)
+    .first();
+  if (!existing) {
+    return jsonRes(c, { ok: false, error: 'Không tìm thấy bài viết.' }, 404);
+  }
+  const nextPinned = typeof body?.pinned === 'boolean'
+    ? (body.pinned ? 1 : 0)
+    : (Number(existing.is_pinned) === 1 ? 0 : 1);
+  await db
+    .prepare('UPDATE forum_posts SET is_pinned = ? WHERE id = ?')
+    .bind(nextPinned, postId)
+    .run();
+  await audit(db, admin.sub, 'admin', nextPinned ? 'FORUM_PIN_POST' : 'FORUM_UNPIN_POST', postId, 'OK');
+  return jsonRes(c, { ok: true, id: postId, is_pinned: Boolean(nextPinned) });
+}
+
+app.post('/api/forum/posts/:id/pin', handleForumPostPin);
+app.post('/api/forum/questions/:id/pin', handleForumPostPin);
 
 app.post('/api/forum/posts/:id/pin-comment', async (c) => {
   const auth = await requireForumActor(c);
@@ -1243,17 +1353,33 @@ app.post('/api/forum/posts', async (c) => {
 
   const gradeTag = String(body.gradeTag || 'Chung').trim().slice(0, 40) || 'Chung';
   const isAnonymous = body.isAnonymous === true && auth.actor.role === 'student' ? 1 : 0;
+  const hashtags = extractAndNormalizeHashtags(body.hashtags, [body.title, content]);
+  const hashtagsCsv = hashtags.join(',');
   const id = makeId('FRM');
   const nowIso = new Date().toISOString();
   const expiresIso = new Date(Date.now() + 10 * 24 * 3600 * 1000).toISOString();
 
-  await db
-    .prepare(
-      `INSERT INTO forum_posts (id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, expires_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+10 days'))`
-    )
-    .bind(id, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, gradeTag, content, imgCheck.value, isAnonymous)
-    .run();
+  try {
+    await db
+      .prepare(
+        `INSERT INTO forum_posts (id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, hashtags, expires_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+10 days'))`
+      )
+      .bind(id, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, gradeTag, content, imgCheck.value, isAnonymous, hashtagsCsv)
+      .run();
+  } catch (err) {
+    if (String(err?.message || err).toLowerCase().includes('no such column')) {
+      await db
+        .prepare(
+          `INSERT INTO forum_posts (id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, expires_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+10 days'))`
+        )
+        .bind(id, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, gradeTag, content, imgCheck.value, isAnonymous)
+        .run();
+    } else {
+      throw err;
+    }
+  }
 
   const row = {
     author_id: auth.actor.id,
@@ -1271,6 +1397,8 @@ app.post('/api/forum/posts', async (c) => {
       grade_tag: gradeTag,
       content,
       image_url: imgCheck.value,
+      is_pinned: false,
+      hashtags,
       created_at: nowIso,
       expires_at: expiresIso,
       likeCount: 0,

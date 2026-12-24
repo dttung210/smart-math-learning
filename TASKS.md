@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v57.0 (Plan Nhỏ 2: Diễn đàn Pro — Ghim bài, Hashtag lọc nhanh, Ảnh bài viết lớn sắc nét, Modal Zoom +/- & Download ảnh)**:
+  - Áp dụng `web/migrations/0052_forum_pin_hashtags_v57.sql` (`is_pinned`, `hashtags`, index `idx_forum_posts_pinned_created`) lên cả D1 `--local` & `--remote`.
+  - Cập nhật `web/worker/index.mjs` & `web/tests/worker.test.mjs`: `extractAndNormalizeHashtags`, `GET /api/forum/posts` (`?tag=`, sắp xếp bài ghim lên đầu, `popularTags`), `POST /api/forum/posts` (lưu hashtags), `POST /api/forum/questions/:id/pin` (`requireAdminSession` + CSRF), **13/13** unit tests PASS.
+  - Nâng cấp `web/src/components/ForumView.tsx`: 8 chip hashtag gợi ý + ô nhập tự do, sidebar lọc **Chủ đề Hashtag**, huy hiệu `📌 Đã ghim bởi Thầy Tùng` + nút Ghim/Bỏ ghim cho Giáo viên, ảnh bài viết lớn `max-h-[520px] object-contain` không cắt xén, và Pro Lightbox Modal (Zoom `50%–300%`, Drag-to-Pan, Wheel Zoom, phím tắt `+`/`-`/`0`/`Esc`, nút `⬇ Tải ảnh về`).
+  - Kiểm thử `npm run check` (**13/13** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v56.0 (Plan Nhỏ 1: Sửa triệt để HTTP 500 Video Watchers + Sửa dính layout `MagicGlassCard` Ảnh 2 + Bảng Lịch sử đăng nhập HS theo Tên/Mã/Lớp)**:
   - Sửa lỗi `ReferenceError: requireAdmin is not defined` sang `requireAdminSession(c)` + `try/catch` dự phòng SQL trên `GET /api/admin/analytics/video-watchers` & `GET /api/admin/students/:userId/activity`, đồng thời xây dựng `GET /api/admin/analytics/login-history` trong `web/worker/index.mjs` và bổ sung unit test 401 trong `web/tests/worker.test.mjs` (**11/11** PASS).
   - Sửa triệt để lỗi dính/chồng layout `MagicGlassCard` Ảnh 2 (`nexus-primitives.tsx`, `TheoryLabView.tsx`, `HomeLanding.tsx`, `MathToolsView.tsx`) bằng cách đưa toàn bộ lớp `flex`/`space-y-*` vào wrapper con bên trong `MagicGlassCard`.

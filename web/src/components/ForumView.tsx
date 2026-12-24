@@ -2,14 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Clock,
   Crown,
+  Download,
   EyeOff,
   GraduationCap,
+  Hash,
   Heart,
   ImagePlus,
   KeyRound,
   Loader2,
+  Maximize2,
   MessageSquare,
+  Minus,
   Pin,
+  Plus,
   RefreshCw,
   Send,
   SmilePlus,
@@ -18,6 +23,7 @@ import {
   UserCheck,
   Users,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import { apiRequest, compressImageToDataUrl } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -68,6 +74,8 @@ interface ForumPost {
   content: string;
   image_url?: string | null;
   pinned_comment_id?: string;
+  is_pinned?: boolean | number;
+  hashtags?: string[];
   created_at: string;
   expires_at: string;
   likeCount: number;
@@ -77,7 +85,50 @@ interface ForumPost {
   comments: ForumComment[];
 }
 
+interface PopularForumTag {
+  tag: string;
+  count: number;
+}
+
 const GRADE_TAGS = ['Chung', 'Toán 6', 'Toán 7', 'Toán 8', 'Toán 9', 'Ôn thi vào 10'] as const;
+
+const SUGGESTED_HASHTAGS = [
+  'toan6',
+  'toan7',
+  'toan8',
+  'toan9',
+  'hinhhoc',
+  'daiso',
+  'onthi10',
+  'meohoc',
+] as const;
+
+function normalizeHashtag(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^#+/, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}_]/gu, '')
+    .slice(0, 32);
+}
+
+function combineComposerHashtags(selected: string[], customInput: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const add = (raw: string) => {
+    const clean = normalizeHashtag(raw);
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    out.push(clean);
+  };
+  for (const t of selected) add(t);
+  for (const part of customInput.split(/[\s,]+/)) add(part);
+  return out.slice(0, 8);
+}
+
+function isPostPinned(post: ForumPost): boolean {
+  return Boolean(post.is_pinned && post.is_pinned !== 0);
+}
 
 const REACTION_META: {
   key: ForumReactionKey;
@@ -192,6 +243,66 @@ function formatRemaining10d(expiresAt: string): string {
   return `Còn ${Math.max(1, hours)} giờ`;
 }
 
+function resolveImageExt(mimeOrUrl: string): string {
+  const mimeMatch = mimeOrUrl.match(/image\/([a-zA-Z0-9.+-]+)/i);
+  if (mimeMatch) {
+    const raw = mimeMatch[1].toLowerCase();
+    if (raw === 'jpeg') return 'jpg';
+    if (raw === 'svg+xml') return 'svg';
+    if (raw === 'png' || raw === 'webp' || raw === 'gif' || raw === 'bmp' || raw === 'avif') {
+      return raw;
+    }
+  }
+  const urlExtMatch = mimeOrUrl.split('?')[0].match(/\.(png|jpe?g|webp|gif|svg|bmp|avif)$/i);
+  if (urlExtMatch) {
+    const ext = urlExtMatch[1].toLowerCase();
+    return ext === 'jpeg' ? 'jpg' : ext;
+  }
+  return 'png';
+}
+
+function triggerAnchorDownload(href: string, filename: string, newTabFallback = false) {
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = filename;
+  if (newTabFallback) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+async function downloadForumImage(url: string, filenameBase = 'anh-dien-dan-toan'): Promise<void> {
+  if (!url) return;
+  const safeBase =
+    filenameBase
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 64) || 'anh-dien-dan-toan';
+
+  if (url.startsWith('data:')) {
+    const ext = resolveImageExt(url);
+    triggerAnchorDownload(url, `${safeBase}.${ext}`);
+    return;
+  }
+
+  try {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob = await res.blob();
+    const ext = resolveImageExt(blob.type || url);
+    const objectUrl = URL.createObjectURL(blob);
+    triggerAnchorDownload(objectUrl, `${safeBase}.${ext}`);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 2500);
+  } catch {
+    const ext = resolveImageExt(url);
+    triggerAnchorDownload(url, `${safeBase}.${ext}`, true);
+  }
+}
+
 export function ForumView({
   onGoStudent,
   onGoAdmin,
@@ -204,10 +315,14 @@ export function ForumView({
   const [loadError, setLoadError] = useState('');
   const [actor, setActor] = useState<ForumActor | null>(null);
   const [posts, setPosts] = useState<ForumPost[]>([]);
+  const [popularTags, setPopularTags] = useState<PopularForumTag[]>([]);
   const [gradeFilter, setGradeFilter] = useState<string>('Tất cả');
+  const [activeTagFilter, setActiveTagFilter] = useState<string | null>(null);
 
   const [postContent, setPostContent] = useState('');
   const [postGrade, setPostGrade] = useState<string>('Chung');
+  const [postSelectedTags, setPostSelectedTags] = useState<string[]>([]);
+  const [postCustomTags, setPostCustomTags] = useState('');
   const [postImage, setPostImage] = useState<string | null>(null);
   const [postAnonymous, setPostAnonymous] = useState(false);
   const [showPostIconPicker, setShowPostIconPicker] = useState(false);
@@ -221,13 +336,82 @@ export function ForumView({
   const [openCommentIconPostId, setOpenCommentIconPostId] = useState<string | null>(null);
   const [openReactionPostId, setOpenReactionPostId] = useState<string | null>(null);
   const [commentBusyId, setCommentBusyId] = useState<string | null>(null);
-  const [zoomImg, setZoomImg] = useState<string | null>(null);
+  const [pinBusyId, setPinBusyId] = useState<string | null>(null);
+  const [zoomImg, setZoomImg] = useState<{ url: string; filenameBase: string } | null>(null);
+  const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef<{ x: number; y: number; origX: number; origY: number } | null>(null);
 
-  async function loadForum() {
+  function openLightbox(url: string, filenameBase = 'anh-dien-dan-toan') {
+    setZoomLevel(1);
+    setPanOffset({ x: 0, y: 0 });
+    setIsDragging(false);
+    dragStartRef.current = null;
+    setZoomImg({ url, filenameBase });
+  }
+
+  function closeLightbox() {
+    setZoomImg(null);
+    setZoomLevel(1);
+    setPanOffset({ x: 0, y: 0 });
+    setIsDragging(false);
+    dragStartRef.current = null;
+  }
+
+  function adjustZoom(delta: number) {
+    setZoomLevel((prev) => {
+      const next = Math.min(3, Math.max(0.5, Math.round((prev + delta) * 100) / 100));
+      if (next <= 1) {
+        setPanOffset({ x: 0, y: 0 });
+      }
+      return next;
+    });
+  }
+
+  function resetZoomFit() {
+    setZoomLevel(1);
+    setPanOffset({ x: 0, y: 0 });
+  }
+
+  function toggleDoubleClickZoom() {
+    setZoomLevel((prev) => {
+      const next = prev > 1 ? 1 : 2;
+      setPanOffset({ x: 0, y: 0 });
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    if (!zoomImg) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        adjustZoom(0.25);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        adjustZoom(-0.25);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        resetZoomFit();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeLightbox();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomImg]);
+
+  async function loadForum(tagOverride?: string | null) {
+    const targetTag = tagOverride !== undefined ? tagOverride : activeTagFilter;
     setLoading(true);
     setLoadError('');
     try {
-      const r = await fetch('/api/forum/posts', { method: 'GET', credentials: 'same-origin' });
+      const url = targetTag
+        ? `/api/forum/posts?tag=${encodeURIComponent(targetTag)}`
+        : '/api/forum/posts';
+      const r = await fetch(url, { method: 'GET', credentials: 'same-origin' });
       const data = await r.json().catch(() => ({ ok: false }));
       if (r.status === 401) {
         setUnauth(true);
@@ -239,6 +423,9 @@ export function ForumView({
       }
       setActor(data.actor);
       setPosts(data.posts || []);
+      if (Array.isArray(data.popularTags)) {
+        setPopularTags(data.popularTags);
+      }
       setUnauth(false);
     } catch (err: any) {
       setLoadError(err?.message || 'Không tải được Diễn đàn. Vui lòng thử lại.');
@@ -247,8 +434,21 @@ export function ForumView({
     }
   }
 
+  function handleSelectTagFilter(rawTag: string | null) {
+    const normalized = rawTag ? normalizeHashtag(rawTag) : null;
+    const nextTag = normalized && normalized === activeTagFilter ? null : normalized || null;
+    setActiveTagFilter(nextTag);
+    void loadForum(nextTag);
+  }
+
+  function toggleComposerSuggestedTag(tag: string) {
+    setPostSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  }
+
   useEffect(() => {
-    loadForum();
+    void loadForum(null);
   }, []);
 
   async function handleCreatePost(e: React.FormEvent) {
@@ -256,15 +456,31 @@ export function ForumView({
     if ((!postContent.trim() && !postImage) || postBusy) return;
     setPostBusy(true);
     setPostError('');
+    const hashtags = combineComposerHashtags(postSelectedTags, postCustomTags);
     try {
       const res = await apiRequest<{ ok: true; post: ForumPost }>('/api/forum/posts', 'POST', {
         content: postContent.trim(),
         gradeTag: postGrade,
         imageUrl: postImage,
         isAnonymous: actor?.role === 'student' ? postAnonymous : false,
+        hashtags,
       });
       setPosts((prev) => [res.post, ...prev]);
+      if (Array.isArray(res.post.hashtags) && res.post.hashtags.length > 0) {
+        setPopularTags((prev) => {
+          const map = new Map<string, number>(prev.map((item) => [normalizeHashtag(item.tag), item.count]));
+          for (const t of res.post.hashtags || []) {
+            const clean = normalizeHashtag(t);
+            if (clean) map.set(clean, (map.get(clean) || 0) + 1);
+          }
+          return Array.from(map.entries())
+            .map(([tag, count]) => ({ tag, count }))
+            .sort((a, b) => b.count - a.count);
+        });
+      }
       setPostContent('');
+      setPostSelectedTags([]);
+      setPostCustomTags('');
       setPostImage(null);
       setShowPostIconPicker(false);
     } catch (err: any) {
@@ -272,6 +488,25 @@ export function ForumView({
     } finally {
       setPostBusy(false);
     }
+  }
+
+  async function handleTogglePinPost(post: ForumPost) {
+    if (actor?.role !== 'admin' || pinBusyId === post.id) return;
+    setPinBusyId(post.id);
+    const nextPinned = !isPostPinned(post);
+    try {
+      const res = await apiRequest<{ ok: true; id?: string; is_pinned?: boolean | number }>(
+        `/api/forum/questions/${encodeURIComponent(post.id)}/pin`,
+        'POST',
+        { pinned: nextPinned }
+      );
+      const resolvedPinned =
+        res && res.is_pinned !== undefined ? Boolean(res.is_pinned) : nextPinned;
+      setPosts((prev) =>
+        prev.map((x) => (x.id === post.id ? { ...x, is_pinned: resolvedPinned } : x))
+      );
+    } catch {}
+    setPinBusyId(null);
   }
 
   async function handleReactPost(postId: string, reaction: ForumReactionKey = 'like') {
@@ -417,12 +652,46 @@ export function ForumView({
     tagCounts[g] = posts.filter((p) => p.grade_tag === g).length;
   }
 
-  const visiblePosts =
+  const gradeFilteredPosts =
     gradeFilter === 'Tất cả'
       ? posts
       : gradeFilter === 'Chưa có lời giải'
         ? posts.filter((p) => p.comments.length === 0)
         : posts.filter((p) => p.grade_tag === gradeFilter);
+
+  const tagFilteredPosts = activeTagFilter
+    ? gradeFilteredPosts.filter((p) =>
+        (p.hashtags || []).map((t) => normalizeHashtag(t)).includes(activeTagFilter)
+      )
+    : gradeFilteredPosts;
+
+  const visiblePosts = [...tagFilteredPosts].sort((a, b) => {
+    const ap = isPostPinned(a) ? 1 : 0;
+    const bp = isPostPinned(b) ? 1 : 0;
+    return bp - ap;
+  });
+
+  const sidebarHashtags: PopularForumTag[] = (() => {
+    const countMap = new Map<string, number>();
+    for (const item of popularTags) {
+      const clean = normalizeHashtag(item.tag);
+      if (clean) countMap.set(clean, item.count);
+    }
+    const ordered: PopularForumTag[] = [];
+    const seen = new Set<string>();
+    for (const item of popularTags) {
+      const clean = normalizeHashtag(item.tag);
+      if (!clean || seen.has(clean)) continue;
+      seen.add(clean);
+      ordered.push({ tag: clean, count: item.count });
+    }
+    for (const sug of SUGGESTED_HASHTAGS) {
+      if (seen.has(sug)) continue;
+      seen.add(sug);
+      ordered.push({ tag: sug, count: countMap.get(sug) || 0 });
+    }
+    return ordered;
+  })();
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 overflow-x-clip">
@@ -486,6 +755,54 @@ export function ForumView({
                 </button>
               );
             })}
+          </div>
+          <div className="mt-4 border-t border-cyan-200/70 pt-3.5 dark:border-slate-700/70">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
+              <span className="inline-flex items-center gap-1">
+                <Hash className="h-3.5 w-3.5" /> Chủ đề Hashtag
+              </span>
+              {activeTagFilter && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectTagFilter(null)}
+                  className="text-[10px] font-bold normal-case text-rose-600 hover:underline dark:text-rose-400"
+                >
+                  Xóa lọc
+                </button>
+              )}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {sidebarHashtags.map(({ tag, count }) => {
+                const active = activeTagFilter === tag;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => handleSelectTagFilter(tag)}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-all',
+                      active
+                        ? 'border-cyan-600 bg-gradient-to-r from-sky-600 to-teal-600 text-white shadow-xs dark:border-cyan-400'
+                        : 'border-cyan-200/90 bg-cyan-50/60 text-cyan-900 hover:border-cyan-400 hover:bg-cyan-100/80 dark:border-slate-700 dark:bg-slate-800/80 dark:text-cyan-200 dark:hover:border-cyan-500/70 dark:hover:bg-cyan-950/60'
+                    )}
+                  >
+                    <span>#{tag}</span>
+                    {count > 0 && (
+                      <span
+                        className={cn(
+                          'rounded-full px-1 text-[10px] font-extrabold tabular-nums',
+                          active
+                            ? 'bg-white/25 text-white'
+                            : 'bg-white/90 text-cyan-700 dark:bg-slate-900 dark:text-cyan-300'
+                        )}
+                      >
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </aside>
@@ -594,6 +911,42 @@ export function ForumView({
               maxLength={2000}
             />
 
+            {/* Post Composer Hashtags */}
+            <div className="space-y-2 rounded-2xl border border-cyan-200/80 bg-white/80 p-2.5 dark:border-cyan-800/60 dark:bg-slate-950/55">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-cyan-800 dark:text-cyan-300">
+                  <Hash className="h-3.5 w-3.5" /> Gắn thẻ:
+                </span>
+                {SUGGESTED_HASHTAGS.map((tag) => {
+                  const selected = postSelectedTags.includes(tag);
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => toggleComposerSuggestedTag(tag)}
+                      aria-pressed={selected}
+                      className={cn(
+                        'rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition',
+                        selected
+                          ? 'border-cyan-600 bg-gradient-to-r from-sky-600 to-teal-600 text-white shadow-2xs dark:border-cyan-400'
+                          : 'border-cyan-200 bg-cyan-50/70 text-cyan-800 hover:border-cyan-400 hover:bg-cyan-100 dark:border-cyan-800/80 dark:bg-slate-900 dark:text-cyan-200 dark:hover:border-cyan-500'
+                      )}
+                    >
+                      #{tag}
+                    </button>
+                  );
+                })}
+              </div>
+              <Input
+                type="text"
+                value={postCustomTags}
+                onChange={(e) => setPostCustomTags(e.target.value)}
+                placeholder="Thêm #hashtag tùy chọn, cách nhau bằng dấu cách..."
+                className="h-8 rounded-xl border border-cyan-200/90 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:border-cyan-500 dark:border-cyan-800/70 dark:bg-slate-900 dark:text-slate-100"
+                maxLength={160}
+              />
+            </div>
+
             {postImage && (
               <div className="relative inline-block max-w-full overflow-hidden rounded-2xl border-2 border-cyan-400/70 bg-white/95 p-2 shadow-md dark:border-cyan-500/50 dark:bg-slate-950/90">
                 <img src={postImage} alt="Ảnh đính kèm" className="max-h-52 max-w-full rounded-xl object-contain" />
@@ -667,15 +1020,44 @@ export function ForumView({
           </form>
         </div>
 
+        {/* Active Hashtag Filter Bar */}
+        {activeTagFilter && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-cyan-400/70 bg-cyan-50/90 px-3.5 py-2 text-xs font-bold text-cyan-900 shadow-xs dark:border-cyan-500/60 dark:bg-cyan-950/60 dark:text-cyan-100">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-sky-600 to-teal-600 px-3 py-1 text-xs font-extrabold text-white shadow-2xs">
+                <span>Đang lọc: #{activeTagFilter}</span>
+                <button
+                  type="button"
+                  onClick={() => handleSelectTagFilter(null)}
+                  className="ml-0.5 rounded-full px-1 leading-none text-white/90 transition hover:bg-white/25 hover:text-white"
+                  aria-label="Bỏ lọc hashtag"
+                  title="Bỏ lọc hashtag"
+                >
+                  ×
+                </button>
+              </span>
+              <span className="text-[11px] font-semibold text-cyan-800/85 dark:text-cyan-200/85">
+                ({visiblePosts.length} bài viết)
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Feed Threads */}
         {visiblePosts.length === 0 ? (
           <div className="rounded-3xl border-2 border-dashed border-cyan-300/80 bg-white/85 py-14 text-center text-sm font-medium text-slate-600 dark:border-cyan-800/70 dark:bg-slate-900/80 dark:text-slate-300">
-            Chưa có bài đăng nào trong chủ đề này. Em hãy là người đầu tiên đặt câu hỏi!
+            {activeTagFilter
+              ? `Chưa có bài đăng nào gắn thẻ #${activeTagFilter}.`
+              : 'Chưa có bài đăng nào trong chủ đề này. Em hãy là người đầu tiên đặt câu hỏi!'}
           </div>
         ) : (
           <div className="space-y-4">
             {visiblePosts.map((p) => {
               const canDeletePost = Boolean(p.can_delete ?? (actor?.role === 'admin' || actor?.id === p.author_id));
+              const pinned = isPostPinned(p);
+              const postTags = Array.isArray(p.hashtags)
+                ? p.hashtags.map((t) => normalizeHashtag(t)).filter(Boolean)
+                : [];
               const activeReactionMeta = REACTION_META.find((r) => r.key === p.myReaction) || null;
               const reactionSummary = REACTION_META.filter((r) => (p.reactionCounts?.[r.key] || 0) > 0);
               return (
@@ -683,13 +1065,23 @@ export function ForumView({
                   key={p.id}
                   className={cn(
                     'rounded-[1.75rem] border-2 p-4 shadow-[0_12px_30px_-16px_rgba(15,23,42,0.22)] transition-all sm:p-5',
-                    p.author_role === 'admin'
-                      ? 'border-teal-500/65 bg-gradient-to-br from-teal-50/90 via-white/98 to-amber-50/45 dark:border-teal-400/50 dark:from-teal-950/55 dark:via-slate-900/95 dark:to-amber-950/20'
-                      : p.is_anonymous
-                        ? 'border-sky-400/55 bg-gradient-to-br from-sky-50/85 via-white/98 to-slate-50/90 dark:border-sky-500/45 dark:from-sky-950/45 dark:via-slate-900/95 dark:to-slate-900/95'
-                        : 'border-cyan-500/35 bg-white/96 dark:border-cyan-500/30 dark:bg-slate-900/94'
+                    pinned
+                      ? 'border-amber-400 bg-gradient-to-br from-amber-50/95 via-white/98 to-yellow-50/75 shadow-[0_14px_34px_-14px_rgba(245,158,11,0.38)] ring-1 ring-amber-300/65 dark:border-amber-400/80 dark:from-amber-950/45 dark:via-slate-900/95 dark:to-yellow-950/25 dark:ring-amber-500/35'
+                      : p.author_role === 'admin'
+                        ? 'border-teal-500/65 bg-gradient-to-br from-teal-50/90 via-white/98 to-amber-50/45 dark:border-teal-400/50 dark:from-teal-950/55 dark:via-slate-900/95 dark:to-amber-950/20'
+                        : p.is_anonymous
+                          ? 'border-sky-400/55 bg-gradient-to-br from-sky-50/85 via-white/98 to-slate-50/90 dark:border-sky-500/45 dark:from-sky-950/45 dark:via-slate-900/95 dark:to-slate-900/95'
+                          : 'border-cyan-500/35 bg-white/96 dark:border-cyan-500/30 dark:bg-slate-900/94'
                   )}
                 >
+                  {pinned && (
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/80 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-3 py-1 text-[11px] font-black text-slate-950 shadow-xs">
+                        <span>📌 Đã ghim bởi Thầy Tùng</span>
+                      </span>
+                    </div>
+                  )}
+
                   {/* Author Header */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-3">
@@ -760,21 +1152,45 @@ export function ForumView({
                       </div>
                     </div>
 
-                    {canDeletePost && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 shrink-0 rounded-xl p-0 text-rose-500 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/60"
-                        title="Xóa bài đăng"
-                        onClick={async () => {
-                          if (!confirm('Xóa bài đăng này khỏi Diễn đàn?')) return;
-                          await apiRequest(`/api/forum/posts/${encodeURIComponent(p.id)}/delete`, 'POST', {});
-                          setPosts((prev) => prev.filter((x) => x.id !== p.id));
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    )}
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {actor?.role === 'admin' && (
+                        <button
+                          type="button"
+                          disabled={pinBusyId === p.id}
+                          onClick={() => void handleTogglePinPost(p)}
+                          title={pinned ? 'Bỏ ghim bài viết' : 'Ghim bài viết lên đầu Diễn đàn'}
+                          className={cn(
+                            'inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-[11px] font-extrabold transition',
+                            pinned
+                              ? 'border-amber-400 bg-amber-100 text-amber-950 hover:bg-amber-200 dark:border-amber-500/70 dark:bg-amber-950/70 dark:text-amber-200 dark:hover:bg-amber-900/70'
+                              : 'border-cyan-300/80 bg-white text-slate-700 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-amber-500/70 dark:hover:bg-amber-950/50'
+                          )}
+                        >
+                          {pinBusyId === p.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : pinned ? (
+                            <span>Bỏ ghim</span>
+                          ) : (
+                            <span>📌 Ghim bài</span>
+                          )}
+                        </button>
+                      )}
+                      {canDeletePost && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 shrink-0 rounded-xl p-0 text-rose-500 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/60"
+                          title="Xóa bài đăng"
+                          onClick={async () => {
+                            if (!confirm('Xóa bài đăng này khỏi Diễn đàn?')) return;
+                            await apiRequest(`/api/forum/posts/${encodeURIComponent(p.id)}/delete`, 'POST', {});
+                            setPosts((prev) => prev.filter((x) => x.id !== p.id));
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
                   </div>
 
                   {/* Post Content */}
@@ -784,13 +1200,63 @@ export function ForumView({
                     </p>
                   )}
                   {p.image_url && (
-                    <div className="mt-3 overflow-hidden rounded-2xl border-2 border-cyan-200/90 bg-slate-100/90 p-1.5 shadow-sm transition hover:border-cyan-400 dark:border-cyan-800/70 dark:bg-slate-950/90 dark:hover:border-cyan-500">
-                      <img
-                        src={p.image_url}
-                        alt="Ảnh bài tập"
-                        onClick={() => setZoomImg(p.image_url || null)}
-                        className="max-h-96 w-full max-w-full cursor-zoom-in rounded-xl bg-white/80 object-contain dark:bg-slate-900/70"
-                      />
+                    <div className="mt-3 overflow-hidden rounded-2xl border-2 border-cyan-200/90 bg-slate-50/80 shadow-sm transition hover:border-cyan-400 dark:border-cyan-800/70 dark:bg-slate-900/60 dark:hover:border-cyan-500">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-200/70 bg-white/90 px-3 py-1.5 dark:border-cyan-900/60 dark:bg-slate-950/75">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                          <ZoomIn className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
+                          <span>Nhấn vào ảnh để phóng to chi tiết</span>
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openLightbox(p.image_url!, `dien-dan-bai-${p.id.slice(0, 8)}`)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-cyan-300/90 bg-cyan-50/90 px-2.5 py-1 text-[11px] font-extrabold text-cyan-900 transition hover:border-cyan-500 hover:bg-cyan-100 dark:border-cyan-700/80 dark:bg-cyan-950/70 dark:text-cyan-200 dark:hover:border-cyan-500 dark:hover:bg-cyan-900/70"
+                            title="Mở ảnh ở chế độ phóng to chi tiết"
+                          >
+                            <span>🔍 Phóng to</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void downloadForumImage(p.image_url!, `dien-dan-bai-${p.id.slice(0, 8)}`)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/80 bg-emerald-50/95 px-2.5 py-1 text-[11px] font-extrabold text-emerald-800 transition hover:border-emerald-500 hover:bg-emerald-100 dark:border-emerald-700/80 dark:bg-emerald-950/70 dark:text-emerald-200 dark:hover:border-emerald-500 dark:hover:bg-emerald-900/70"
+                            title="Tải ảnh bài tập về máy"
+                          >
+                            <span>⬇ Tải ảnh</span>
+                          </button>
+                        </div>
+                      </div>
+                      <div className="p-2">
+                        <img
+                          src={p.image_url}
+                          alt="Ảnh bài tập"
+                          onClick={() => openLightbox(p.image_url!, `dien-dan-bai-${p.id.slice(0, 8)}`)}
+                          className="max-h-[520px] w-full cursor-zoom-in rounded-2xl bg-slate-50/80 object-contain dark:bg-slate-900/60"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {postTags.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      {postTags.map((tag) => {
+                        const isFiltered = activeTagFilter === tag;
+                        return (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => handleSelectTagFilter(tag)}
+                            className={cn(
+                              'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition',
+                              isFiltered
+                                ? 'border-cyan-600 bg-gradient-to-r from-sky-600 to-teal-600 text-white shadow-2xs dark:border-cyan-400'
+                                : 'border-cyan-200/90 bg-cyan-50/75 text-cyan-800 hover:border-cyan-400 hover:bg-cyan-100 dark:border-cyan-800/70 dark:bg-cyan-950/60 dark:text-cyan-200 dark:hover:border-cyan-500'
+                            )}
+                            title={`Lọc các bài viết theo #${tag}`}
+                          >
+                            #{tag}
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
 
@@ -1009,12 +1475,12 @@ export function ForumView({
                               </p>
                             )}
                             {cm.image_url && (
-                              <div className="mt-2 inline-block max-w-full overflow-hidden rounded-2xl border-2 border-cyan-200/85 bg-white p-1 shadow-xs transition hover:border-cyan-400 dark:border-cyan-800/65 dark:bg-slate-950">
+                              <div className="mt-2 inline-block max-w-full overflow-hidden rounded-2xl border-2 border-cyan-200/85 bg-slate-50/80 p-1.5 shadow-xs transition hover:border-cyan-400 dark:border-cyan-800/65 dark:bg-slate-900/70">
                                 <img
                                   src={cm.image_url}
                                   alt="Ảnh lời giải"
-                                  onClick={() => setZoomImg(cm.image_url || null)}
-                                  className="max-h-56 max-w-full cursor-zoom-in rounded-xl object-contain"
+                                  onClick={() => openLightbox(cm.image_url!, `dien-dan-loi-giai-${cm.id.slice(0, 8)}`)}
+                                  className="max-h-72 max-w-full cursor-zoom-in rounded-xl object-contain"
                                 />
                               </div>
                             )}
@@ -1148,16 +1614,159 @@ export function ForumView({
       </div>
       </div>
 
-      {/* Zoom Image Modal */}
-      <Dialog open={!!zoomImg} onOpenChange={(o) => !o && setZoomImg(null)}>
-        <DialogContent className="max-w-3xl p-3 sm:p-4">
-          <DialogHeader>
-            <DialogTitle className="text-sm">Xem ảnh chi tiết</DialogTitle>
-          </DialogHeader>
-          {zoomImg && (
-            <div className="max-h-[78vh] overflow-auto rounded-xl bg-slate-100 p-2 dark:bg-slate-900">
-              <img src={zoomImg} alt="Ảnh chi tiết" className="mx-auto max-h-[74vh] w-auto object-contain" />
+      {/* Pro Zoom Image Lightbox Modal */}
+      <Dialog open={!!zoomImg} onOpenChange={(o) => !o && closeLightbox()}>
+        <DialogContent
+          showCloseButton={false}
+          className="flex max-h-[94vh] w-[96vw] max-w-[96vw] flex-col gap-0 overflow-hidden rounded-2xl border-2 border-cyan-500/40 bg-slate-950 p-0 text-white shadow-2xl sm:max-w-[92vw] lg:max-w-6xl"
+        >
+          {/* Top Pro Toolbar */}
+          <DialogHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-slate-800 bg-slate-900/95 px-3 py-2.5 text-left sm:px-4">
+            <div className="flex items-center gap-2.5">
+              <DialogTitle className="text-sm font-extrabold tracking-tight text-white sm:text-base">
+                Xem ảnh chi tiết
+              </DialogTitle>
+              <span
+                className="inline-flex items-center rounded-full border border-cyan-500/50 bg-cyan-950/80 px-2.5 py-0.5 font-mono text-xs font-extrabold tabular-nums text-cyan-200"
+                aria-live="polite"
+              >
+                {Math.round(zoomLevel * 100)}%
+              </span>
             </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                disabled={zoomLevel <= 0.5}
+                onClick={() => adjustZoom(-0.25)}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-xs font-bold text-slate-100 transition hover:border-cyan-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-45"
+                title="Thu nhỏ (-)"
+              >
+                <Minus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Thu nhỏ</span>
+              </button>
+              <button
+                type="button"
+                disabled={zoomLevel >= 3}
+                onClick={() => adjustZoom(0.25)}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-xs font-bold text-slate-100 transition hover:border-cyan-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-45"
+                title="Phóng to (+)"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Phóng to</span>
+              </button>
+              <button
+                type="button"
+                onClick={resetZoomFit}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-xs font-bold text-slate-100 transition hover:border-cyan-500 hover:bg-slate-700"
+                title="Khớp khung 100% (0)"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+                <span>100%</span>
+                <span className="hidden md:inline">Khớp khung</span>
+              </button>
+              {zoomImg && (
+                <button
+                  type="button"
+                  onClick={() => void downloadForumImage(zoomImg.url, zoomImg.filenameBase)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-400/70 bg-gradient-to-r from-emerald-600 to-teal-600 px-3 text-xs font-extrabold text-white shadow-sm transition hover:brightness-110"
+                  title="Tải ảnh về máy"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>⬇ Tải ảnh về</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={closeLightbox}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-500/60 bg-rose-600/90 px-2.5 text-xs font-extrabold text-white transition hover:bg-rose-500"
+                title="Đóng (Esc)"
+              >
+                <X className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Đóng</span>
+              </button>
+            </div>
+          </DialogHeader>
+
+          {/* Interactive Zoom & Pan Viewport */}
+          {zoomImg && (
+            <>
+              <div
+                onWheel={(e) => {
+                  e.stopPropagation();
+                  adjustZoom(e.deltaY < 0 ? 0.25 : -0.25);
+                }}
+                onDoubleClick={toggleDoubleClickZoom}
+                onPointerDown={(e) => {
+                  if (zoomLevel <= 1) return;
+                  e.preventDefault();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setIsDragging(true);
+                  dragStartRef.current = {
+                    x: e.clientX,
+                    y: e.clientY,
+                    origX: panOffset.x,
+                    origY: panOffset.y,
+                  };
+                }}
+                onPointerMove={(e) => {
+                  if (!isDragging || !dragStartRef.current) return;
+                  const dx = e.clientX - dragStartRef.current.x;
+                  const dy = e.clientY - dragStartRef.current.y;
+                  setPanOffset({
+                    x: dragStartRef.current.origX + dx,
+                    y: dragStartRef.current.origY + dy,
+                  });
+                }}
+                onPointerUp={(e) => {
+                  if (isDragging) {
+                    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                      e.currentTarget.releasePointerCapture(e.pointerId);
+                    }
+                    setIsDragging(false);
+                    dragStartRef.current = null;
+                  }
+                }}
+                onPointerCancel={(e) => {
+                  if (isDragging) {
+                    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                      e.currentTarget.releasePointerCapture(e.pointerId);
+                    }
+                    setIsDragging(false);
+                    dragStartRef.current = null;
+                  }
+                }}
+                className={cn(
+                  'relative flex h-[74vh] w-full select-none items-center justify-center overflow-hidden bg-slate-950 p-3 touch-none sm:h-[78vh]',
+                  zoomLevel > 1
+                    ? isDragging
+                      ? 'cursor-grabbing'
+                      : 'cursor-grab'
+                    : 'cursor-zoom-in'
+                )}
+              >
+                <img
+                  src={zoomImg.url}
+                  alt="Ảnh chi tiết"
+                  draggable={false}
+                  style={{
+                    transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) scale(${zoomLevel})`,
+                    transition: isDragging ? 'none' : 'transform 140ms ease-out',
+                  }}
+                  className="max-h-full max-w-full rounded-xl object-contain shadow-lg will-change-transform"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-900/95 px-3 py-2 text-[11px] text-slate-300 sm:px-4">
+                <span>
+                  Cuộn chuột hoặc <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px]">+</kbd>{' '}
+                  <kbd className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px]">-</kbd> để thu phóng • Nháy đúp ảnh 100% ↔ 200%
+                </span>
+                <span className="text-cyan-300">
+                  {zoomLevel > 1 ? 'Đang phóng to: giữ chuột & kéo để di chuyển ảnh' : 'Nhấn Esc để đóng'}
+                </span>
+              </div>
+            </>
           )}
         </DialogContent>
       </Dialog>

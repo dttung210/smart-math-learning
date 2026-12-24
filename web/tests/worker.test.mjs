@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker from '../worker/index.mjs';
+import worker, { extractAndNormalizeHashtags } from '../worker/index.mjs';
 const req=(path,method='GET')=>new Request('https://example.test'+path,{method});
 test('health is explicit about unfinished admin',async()=>{
  const r=await worker.fetch(req('/api/health'),{});
@@ -334,4 +334,31 @@ test('admin analytics endpoints reject unauthenticated requests with 401', async
  assert.equal(rWatchers.status, 401);
  const rLoginHistory = await worker.fetch(req('/api/admin/analytics/login-history'), env);
  assert.equal(rLoginHistory.status, 401);
+});
+
+test('forum pin endpoint rejects unauthenticated and cross-origin requests with 401/403', async () => {
+ const env = { DB: {}, GOOGLE_CLIENT_ID: 'test-client-id', OWNER_EMAIL: 'owner@example.test' };
+ const rQuestions = await worker.fetch(req('/api/forum/questions/test/pin', 'POST'), env);
+ assert.ok([401, 403].includes(rQuestions.status), `Expected 401/403, got ${rQuestions.status}`);
+ const rPosts = await worker.fetch(req('/api/forum/posts/test/pin', 'POST'), env);
+ assert.ok([401, 403].includes(rPosts.status), `Expected 401/403, got ${rPosts.status}`);
+ const rCsrf = await worker.fetch(
+  new Request('https://example.test/api/forum/questions/test/pin', {
+   method: 'POST',
+   headers: { origin: 'https://evil.example' },
+  }),
+  env
+ );
+ assert.equal(rCsrf.status, 403);
+});
+
+test('extractAndNormalizeHashtags normalizes, deduplicates, supports Vietnamese, and caps at 8 tags', () => {
+ const tags = extractAndNormalizeHashtags(
+  ['#Toan9', 'hinh_hoc', 'TOAN9', '  #OnThi10! '],
+  'Hỏi bài #meohoc #Toán_9 #hinh_hoc xem https://example.test/x#anchor (#daiso) #t1 #t2 #t3 #t4'
+ );
+ assert.deepEqual(tags, ['toan9', 'hinh_hoc', 'onthi10', 'meohoc', 'toán_9', 'daiso', 't1', 't2']);
+ assert.equal(tags.length, 8);
+ assert.deepEqual(extractAndNormalizeHashtags('#toan8, hinhhoc #TOAN8', ''), ['toan8', 'hinhhoc']);
+ assert.deepEqual(extractAndNormalizeHashtags(null, ''), []);
 });

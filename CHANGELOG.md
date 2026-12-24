@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v57.0 — Plan Nhỏ 2: Diễn Đàn Pro — Ghim Bài, Hashtag Lọc Nhanh, Ảnh Bài Viết Lớn Sắc Nét, Modal Zoom +/- & Download Ảnh — 2026-12-25
+- **D1 Migration & API Ghim bài + Hashtag (`web/migrations/0052_forum_pin_hashtags_v57.sql`, `web/worker/index.mjs`, `web/tests/worker.test.mjs`)**:
+  - Áp dụng đồng bộ `0052_forum_pin_hashtags_v57.sql` lên cả D1 `--local` & `--remote` (`smart-math-learning-dev`): thêm `is_pinned INTEGER NOT NULL DEFAULT 0`, `hashtags TEXT NOT NULL DEFAULT ''` và chỉ mục `idx_forum_posts_pinned_created` cho bảng `forum_posts`.
+  - Bổ sung helper chuẩn hóa `extractAndNormalizeHashtags` (hỗ trợ tiếng Việt có dấu, loại trùng, giới hạn 8 tag), nâng cấp `GET /api/forum/posts` (hỗ trợ `?tag=`, ưu tiên bài ghim `COALESCE(is_pinned, 0) DESC`, trả `is_pinned`, `hashtags[]`, `popularTags`), nâng cấp `POST /api/forum/posts` (tự hợp nhất `hashtags` + `#tag` trong tiêu đề/nội dung), và bổ sung `POST /api/forum/questions/:id/pin` (+ alias `/api/forum/posts/:id/pin`) bảo vệ bằng `requireAdminSession` + CSRF.
+  - Bổ sung 2 unit test mới kiểm tra bảo vệ `401/403` cho endpoint ghim bài và chuẩn hóa `extractAndNormalizeHashtags` (`13/13` PASS).
+- **Giao diện Diễn đàn Pro (`web/src/components/ForumView.tsx`)**:
+  - **Ghim bài & Hashtag**: 8 chip hashtag gợi ý 1 chạm (`#toan6`..`#meohoc`) + ô nhập `#hashtag` tùy chọn khi đăng bài; thanh lọc **Chủ đề Hashtag** trong sidebar + chip `Đang lọc: #tag ×`; khung vàng nổi bật + huy hiệu `📌 Đã ghim bởi Thầy Tùng` và nút `📌 Ghim bài` / `Bỏ ghim` cho Giáo viên.
+  - **Ảnh bài viết lớn sắc nét & Modal Zoom Pro**: hiển thị ảnh đính kèm full-width `max-h-[520px] w-full object-contain` trong khung `border-2` không cắt xén kèm thanh thao tác `🔍 Phóng to` & `⬇ Tải ảnh`; nâng cấp modal **Xem ảnh chi tiết** với Zoom `50%–300%` (bước `25%`), cuộn chuột phóng to/thu nhỏ, kéo ảnh (Drag-to-Pan), nhấp đúp `100% ↔ 200%`, phím tắt `+`/`-`/`0`/`Esc` và nút **`⬇ Tải ảnh về`** an toàn cho cả `data:image` & URL.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**13/13** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `forumUpgradeTested: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v56.0 — Plan Nhỏ 1: Sửa Triệt Để HTTP 500 Video Watchers + Sửa Dính Layout `MagicGlassCard` Ảnh 2 + Bảng Lịch Sử Đăng Nhập HS Theo Tên/Mã/Lớp — 2026-12-25
 - **Sửa triệt để HTTP 500 trên API theo dõi học sinh (`web/worker/index.mjs`, `web/tests/worker.test.mjs`)**:
   - Xác định nguyên nhân gốc gây HTTP 500 trên `GET /api/admin/analytics/video-watchers` và `GET /api/admin/students/:userId/activity`: gọi hàm chưa định nghĩa `requireAdmin(c)` (`ReferenceError`). Thay bằng `requireAdminSession(c)` (`if (admin.errorRes) return admin.errorRes;`) kèm `try/catch` và truy vấn SQL dự phòng an toàn.
