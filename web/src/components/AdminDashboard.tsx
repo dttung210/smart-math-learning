@@ -1118,21 +1118,21 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* CRISP NAVY ADMIN CONSOLE HEADER (Editorial Contrast Studio) */}
-      <div className="overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900 px-5 py-4 text-white shadow-md dark:bg-slate-950">
+      {/* VIBRANT EMERALD-TEAL-ROYAL ADMIN CONSOLE HEADER */}
+      <div className="overflow-hidden rounded-2xl border border-emerald-400/30 bg-gradient-to-r from-emerald-700 via-teal-700 to-blue-800 px-5 py-4 text-white shadow-lg dark:from-emerald-950 dark:via-teal-950 dark:to-blue-950">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-sky-300 ring-1 ring-white/15">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-emerald-200 ring-1 ring-white/25 backdrop-blur-xs">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-lg font-extrabold text-white">Quản trị SMART MATH LEARNING</h1>
-                <span className="rounded-md bg-primary px-2 py-0.5 text-[10px] font-black text-primary-foreground">
+                <span className="rounded-md bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950 shadow-xs">
                   CONSOLE
                 </span>
               </div>
-              <div className="text-xs text-slate-300">
+              <div className="text-xs text-emerald-100/95">
                 Giáo viên: <span className="font-bold text-white">{adminEmail}</span>
               </div>
             </div>
@@ -1141,7 +1141,7 @@ export function AdminDashboard() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl border-white/25 bg-white/10 font-bold text-white hover:bg-white/20 hover:text-white"
+              className="rounded-xl border-white/30 bg-white/15 font-bold text-white hover:bg-white/25 hover:text-white"
               onClick={() => loadDashboard()}
             >
               <RefreshCw className="mr-1.5 h-4 w-4" /> Làm mới
@@ -1149,7 +1149,7 @@ export function AdminDashboard() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl border-rose-400/60 bg-rose-500/20 font-bold text-white hover:bg-rose-500/35 hover:text-white"
+              className="rounded-xl border-rose-300/60 bg-rose-500/25 font-bold text-white hover:bg-rose-500/40 hover:text-white"
               onClick={handleLogout}
             >
               <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
@@ -1158,34 +1158,40 @@ export function AdminDashboard() {
         </div>
       </div>
 
-      {/* CRISP 4-CARD KPI STRIP */}
+      {/* 4-COLOR VIBRANT KPI STRIP (Sky / Emerald / Violet / Amber) */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => setActiveSection('content')}
-          className="editorial-card flex items-center gap-3 bg-white px-4 py-3 text-left dark:bg-slate-900"
+          className="editorial-card overflow-hidden border-sky-300 bg-white text-left dark:border-sky-700/80 dark:bg-slate-900"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
-            <BookOpen className="h-4 w-4" />
-          </span>
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold text-muted-foreground">Khối lớp</div>
-            <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">{data.catalog.courses.length}</div>
+          <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-sky-500 to-blue-600" />
+          <div className="flex items-center gap-3 px-4 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-xs">
+              <BookOpen className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold text-sky-700 dark:text-sky-300">Khối lớp</div>
+              <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">{data.catalog.courses.length}</div>
+            </div>
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveSection('content')}
-          className="editorial-card flex items-center gap-3 bg-white px-4 py-3 text-left dark:bg-slate-900"
+          className="editorial-card overflow-hidden border-emerald-300 bg-white text-left dark:border-emerald-700/80 dark:bg-slate-900"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-            <Video className="h-4 w-4" />
-          </span>
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold text-muted-foreground">Video xuất bản</div>
-            <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">
-              {publishedVideosCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.catalog.videos.length}</span>
+          <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-600" />
+          <div className="flex items-center gap-3 px-4 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs">
+              <Video className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Video xuất bản</div>
+              <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">
+                {publishedVideosCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.catalog.videos.length}</span>
+              </div>
             </div>
           </div>
         </button>
@@ -1193,15 +1199,18 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('students')}
-          className="editorial-card flex items-center gap-3 bg-white px-4 py-3 text-left dark:bg-slate-900"
+          className="editorial-card overflow-hidden border-violet-300 bg-white text-left dark:border-violet-700/80 dark:bg-slate-900"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400">
-            <Users className="h-4 w-4" />
-          </span>
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold text-muted-foreground">Học sinh</div>
-            <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">
-              {activeStudentsCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.students.length}</span>
+          <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-violet-500 to-indigo-600" />
+          <div className="flex items-center gap-3 px-4 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-xs">
+              <Users className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold text-violet-700 dark:text-violet-300">Học sinh</div>
+              <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">
+                {activeStudentsCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.students.length}</span>
+              </div>
             </div>
           </div>
         </button>
@@ -1210,37 +1219,40 @@ export function AdminDashboard() {
           type="button"
           onClick={() => setActiveSection('qa')}
           className={cn(
-            'editorial-card flex items-center gap-3 px-4 py-3 text-left',
+            'editorial-card overflow-hidden text-left',
             pendingQuestionsCount > 0
-              ? 'border-amber-400 bg-amber-50/70 dark:border-amber-500/70 dark:bg-amber-950/40'
-              : 'bg-white dark:bg-slate-900'
+              ? 'border-amber-400 bg-amber-50/70 dark:border-amber-500/80 dark:bg-amber-950/40'
+              : 'border-amber-300 bg-white dark:border-amber-700/80 dark:bg-slate-900'
           )}
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
-            <MessageCircleQuestion className="h-4 w-4" />
-          </span>
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold text-muted-foreground">Hỏi đáp chờ</div>
-            <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">
-              {pendingQuestionsCount}<span className="text-xs font-semibold text-muted-foreground"> / {questionsList.length}</span>
+          <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-500 to-orange-600" />
+          <div className="flex items-center gap-3 px-4 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-xs">
+              <MessageCircleQuestion className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">Hỏi đáp chờ</div>
+              <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">
+                {pendingQuestionsCount}<span className="text-xs font-semibold text-muted-foreground"> / {questionsList.length}</span>
+              </div>
             </div>
           </div>
         </button>
       </div>
 
-      {/* HORIZONTAL STRIPE-STYLE ADMIN NAVIGATION BAR (100% WIDTH WORKSPACE BELOW) */}
-      <div className="editorial-card bg-white p-2 dark:bg-slate-900">
+      {/* HORIZONTAL MULTI-GRADIENT ADMIN NAVIGATION BAR (100% WIDTH WORKSPACE BELOW) */}
+      <div className="editorial-card border-emerald-200/90 bg-white p-2 dark:border-emerald-800/70 dark:bg-slate-900">
         <nav className="no-scrollbar flex flex-wrap items-center gap-1.5" aria-label="Menu quản trị">
           {(
             [
-              { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length },
-              { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length },
-              { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2 },
-              { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
-              { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length },
-              { id: 'arena', label: 'Đấu trường XP', icon: Trophy },
-              { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup },
-              { id: 'system', label: 'Hệ thống', icon: ShieldCheck },
+              { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length, activeCls: 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/25' },
+              { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length, activeCls: 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-teal-500/25' },
+              { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2, activeCls: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-orange-500/25' },
+              { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0, activeCls: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-md shadow-rose-500/25' },
+              { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length, activeCls: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/25' },
+              { id: 'arena', label: 'Đấu trường XP', icon: Trophy, activeCls: 'bg-gradient-to-r from-yellow-500 to-amber-600 text-white shadow-md shadow-amber-500/25' },
+              { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup, activeCls: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25' },
+              { id: 'system', label: 'Hệ thống', icon: ShieldCheck, activeCls: 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-indigo-500/25' },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
@@ -1262,7 +1274,7 @@ export function AdminDashboard() {
                 className={cn(
                   'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition-all sm:text-sm',
                   isAct
-                    ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                    ? cn(item.activeCls, 'font-bold')
                     : 'font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
                 )}
               >
@@ -1273,7 +1285,7 @@ export function AdminDashboard() {
                     className={cn(
                       'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums',
                       isAct
-                        ? 'bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950'
+                        ? 'bg-white/25 text-white'
                         : isAlert
                           ? 'bg-rose-500 text-white'
                           : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
@@ -1294,7 +1306,7 @@ export function AdminDashboard() {
           {activeSection === 'content' && (
             <div className="space-y-4">
               {/* 1. GRADE PILL TABS (.editorial-card) */}
-              <div className="editorial-card flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 dark:bg-slate-900">
+              <div className="editorial-card flex flex-wrap items-center justify-between gap-3 border-sky-200 bg-white p-3.5 dark:border-sky-800/70 dark:bg-slate-900">
                 <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lọc theo khối lớp">
                   <button
                     type="button"
@@ -1307,12 +1319,12 @@ export function AdminDashboard() {
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs transition-all sm:text-sm',
                       selCourse === ''
-                        ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
-                        : 'bg-slate-100 font-semibold text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                        ? 'bg-gradient-to-r from-sky-600 to-blue-600 font-bold text-white shadow-sm'
+                        : 'bg-slate-100 font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-900 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                     )}
                   >
                     Tất cả
-                    <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] tabular-nums', selCourse === '' ? 'bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950' : 'bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-200')}>
+                    <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] tabular-nums', selCourse === '' ? 'bg-white/25 text-white' : 'bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-200')}>
                       {videosEnriched.length}
                     </span>
                   </button>
@@ -1325,8 +1337,8 @@ export function AdminDashboard() {
                         className={cn(
                           'inline-flex items-center rounded-xl transition-all',
                           isAct
-                            ? 'bg-slate-900 text-white shadow-sm dark:bg-primary dark:text-slate-950'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                            ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm'
+                            : 'bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-900 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                         )}
                       >
                         <button
@@ -1346,9 +1358,9 @@ export function AdminDashboard() {
                           }}
                           className="inline-flex items-center gap-1.5 py-1.5 pl-3.5 pr-1.5 text-xs font-semibold sm:text-sm"
                         >
-                          <span className={cn('h-2 w-2 rounded-full', ADMIN_COURSE_DOT[c.cover_theme || 'teal'] || 'bg-teal-500', isAct ? 'ring-1 ring-white dark:ring-slate-950' : '')} />
+                          <span className={cn('h-2 w-2 rounded-full', ADMIN_COURSE_DOT[c.cover_theme || 'teal'] || 'bg-teal-500', isAct ? 'ring-1 ring-white' : '')} />
                           <span>{c.title}</span>
-                          <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] tabular-nums', isAct ? 'bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950' : 'bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-200')}>
+                          <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] tabular-nums', isAct ? 'bg-white/25 text-white' : 'bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-200')}>
                             {cnt}
                           </span>
                         </button>
@@ -1812,7 +1824,7 @@ export function AdminDashboard() {
                           onClick={() => setVideoStatusFilter(st.id)}
                           className={`rounded-lg px-2.5 py-1 transition-colors ${
                             videoStatusFilter === st.id
-                              ? 'bg-slate-900 font-bold text-white shadow-xs dark:bg-primary dark:text-slate-950'
+                              ? 'bg-gradient-to-r from-sky-600 to-blue-600 font-bold text-white shadow-xs'
                               : 'font-semibold text-slate-700 hover:text-slate-950 dark:text-slate-300'
                           }`}
                         >
@@ -1965,7 +1977,7 @@ export function AdminDashboard() {
                       className={cn(
                         'rounded-lg px-2.5 py-1 transition-colors',
                         qaStatusFilter === 'all'
-                          ? 'bg-slate-900 font-bold text-white shadow-xs dark:bg-primary dark:text-slate-950'
+                          ? 'bg-gradient-to-r from-rose-500 to-orange-500 font-bold text-white shadow-xs'
                           : 'font-semibold text-slate-700 dark:text-slate-300'
                       )}
                     >
@@ -1977,7 +1989,7 @@ export function AdminDashboard() {
                       className={cn(
                         'rounded-lg px-2.5 py-1 transition-colors',
                         qaStatusFilter === 'pending'
-                          ? 'bg-slate-900 font-bold text-white shadow-xs dark:bg-primary dark:text-slate-950'
+                          ? 'bg-gradient-to-r from-amber-500 to-orange-600 font-bold text-white shadow-xs'
                           : 'font-semibold text-slate-700 dark:text-slate-300'
                       )}
                     >
@@ -2870,7 +2882,7 @@ export function AdminDashboard() {
           <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
             <CardHeader className="border-b border-slate-200 bg-slate-50/70 pb-3 dark:border-slate-700 dark:bg-slate-800/60"><CardTitle className="text-base font-extrabold text-foreground dark:text-white">Sao lưu & Khôi phục dữ liệu (D1)</CardTitle></CardHeader>
             <CardContent className="flex flex-wrap gap-3 pt-4">
-              <Button className="editorial-btn-primary font-bold" onClick={async () => {
+              <Button className="btn-vibrant-amber font-bold" onClick={async () => {
                 const res = await apiRequest('/api/admin/backup/export', 'GET');
                 const blob = new Blob([JSON.stringify(res, null, 2)], { type: 'application/json' });
                 const a = document.createElement('a');
@@ -2907,7 +2919,7 @@ export function AdminDashboard() {
                 <div><strong>Cloudflare D1:</strong> <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{d1Bound ? 'Đã kết nối' : 'Chưa kết nối'}</Badge></div>
                 <div className="break-all"><strong>Thư mục gốc Drive:</strong> {data.settings.root_folder_id || 'Chưa tạo'}</div>
                 {driveQuota && <div><strong>Dung lượng Drive:</strong> {driveQuota.usageGB} / {driveQuota.limitTB}</div>}
-                <Button size="sm" className="editorial-btn-primary font-bold" onClick={checkDriveQuota}>Kiểm tra kết nối & Dung lượng Drive</Button>
+                <Button size="sm" className="btn-vibrant-emerald font-bold" onClick={checkDriveQuota}>Kiểm tra kết nối & Dung lượng Drive</Button>
               </CardContent>
             </Card>
             <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">

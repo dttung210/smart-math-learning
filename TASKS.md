@@ -2,6 +2,13 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v75.0 (Vibrant Gradient Studio — Plan 03: Đồng bộ Trò chơi, MathVerse, Diễn đàn & Quản trị Giáo viên — Hoàn tất v73.0–v75.0)**:
+  - Nâng cấp `web/src/components/GameView.tsx`: 3 tab phụ 3 màu gradient, bộ chọn Khối 6–9 đồng bộ 4 màu Trang chủ, Cửa hàng/Nhiệm vụ/BXH viền màu & độ hiếm RPG + nút `.btn-vibrant-*`, bảo toàn Navy Arena 4 Ải & `vioEduGameTested`.
+  - Nâng cấp `web/src/components/MathVerseView.tsx`: Banner & CTA Vũ trụ Cyan–Indigo–Violet, Carousel viền cyan, 4 thẻ điểm nổi bật & 3 bước đa sắc.
+  - Nâng cấp `web/src/components/ForumView.tsx`: Banner Hồng San Hô–Cam Đào, Sidebar lọc khối 4 màu & Hashtag 5 màu tươi sáng, bài Ghim Hổ phách–Vàng Kim, nút `.btn-vibrant-rose`, bảo toàn `forumUpgradeTested` & Lightbox.
+  - Nâng cấp `web/src/components/AdminDashboard.tsx`: Banner Lục Bảo–Xanh Hoàng Gia, 4 KPI 4 màu rực rỡ, thanh tab ngang đa sắc theo từng tab quản trị, giữ nguyên thẻ Video chuẩn Ảnh 2, `AdminVideoWatchersCard` & `AdminLoginHistoryCard`.
+  - Tổng kiểm thử cuối cùng Vibrant Gradient Studio (`v73.0–v75.0`): `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v74.0 (Vibrant Gradient Studio — Plan 02: Cổng Học sinh Ngọc Lam–Xanh Biển & Phòng Lý thuyết Tím–Hồng Ngọc)**:
   - Nâng cấp `web/src/components/StudentPortal.tsx`: Banner Gradient Ngọc Lam–Xanh Biển sâu, thanh lọc gradient Ngọc Lam–Lục Bảo, 4 thẻ Khóa học Toán 6–9 đồng bộ 4 màu chuyển sắc khớp Trang chủ (ảnh bìa, viền, thanh tiến độ, nút `.btn-vibrant-*`) + huy hiệu Vàng Kim khóa Nâng cao, 4 tab Classroom sáng 4 gradient riêng, bảo toàn 100% `YT.Player`.
   - Nâng cấp `web/src/components/TheoryLabView.tsx`: Banner Gradient Tím Chàm–Hồng Ngọc + nút Hướng dẫn 4 bước `.btn-vibrant-amber`, bộ chọn 5 khối sáng 5 màu định danh (`Toán 6–9` & `Ôn thi vào 10`), lưới 2 cột thẻ chương trắng đặc có dải nhấn `h-1.5` + viền + badge + CTA gradient theo trạng thái chẩn đoán / màu khối, đồng bộ nút gradient trong Focus Quiz & Báo cáo 3 màu.

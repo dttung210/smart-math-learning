@@ -1,5 +1,18 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v75.0 — Vibrant Gradient Studio (Plan 03): Đồng Bộ Màu Chuyển Sắc Rực Rỡ Cho Trò Chơi, MathVerse, Diễn Đàn & Quản Trị Giáo Viên — Hoàn Tất v73.0–v75.0 — 2026-12-25
+- **Tab Trò chơi 3D RPG (`web/src/components/GameView.tsx`)**:
+  - 3 Tab phụ sáng 3 màu gradient riêng biệt (`Chiến dịch 4 Chặng` Amber→Orange, `Bảng Xếp Hạng` Yellow→Amber, `Đổi Khung Avatar` Violet→Pink); bộ chọn Khối lớp (`Toán 6–9`) đồng bộ 4 màu chuyển sắc khớp 100% Trang chủ & Tab Học sinh.
+  - Cửa hàng RPG, Nhiệm vụ, Điểm danh 7 ngày, Thử thách nhanh & BXH nâng cấp viền màu đậm, dải nhấn `h-1.5` theo độ hiếm RPG & nút `.btn-vibrant-*` trên thân thẻ `.editorial-card` trắng đặc, giữ nguyên Navy Arena 4 Ải & Top HUD (`vioEduGameTested`).
+- **Tab MathVerse 3D (`web/src/components/MathVerseView.tsx`)**:
+  - Banner đầu trang & CTA cuối trang chuyển sang Gradient Vũ trụ Cyan–Indigo–Violet sâu rực rỡ với nút `.btn-vibrant-cosmic` / `.btn-vibrant-amber` tới `https://dttung210.github.io/tungmathverse/`.
+  - Carousel ảnh minh họa (3 ảnh tự chuyển `3800ms`) có viền cyan & dot active gradient; 4 thẻ điểm nổi bật & 3 bước trải nghiệm tô 4 bộ màu gradient riêng (Cyan, Violet, Amber, Emerald).
+- **Tab Diễn đàn Cộng đồng (`web/src/components/ForumView.tsx`)**:
+  - Banner đầu trang Gradient Hồng San Hô – Cam Đào rực rỡ; Sidebar lọc Khối lớp dùng đúng màu định danh Toán 6–9; chip Hashtag luân phiên 5 bảng màu tươi sáng; bài Ghim nổi bật viền Hổ phách + huy hiệu Vàng Kim, nút gửi bài & bình luận `.btn-vibrant-rose`; bảo toàn 100% Forum Pro & Lightbox (`forumUpgradeTested`).
+- **Tab Quản trị Giáo viên (`web/src/components/AdminDashboard.tsx`)**:
+  - Banner Console Header Gradient Lục Bảo – Xanh Hoàng Gia; 4 thẻ KPI 4 màu rực rỡ (Sky, Emerald, Violet, Amber) với dải nhấn `h-1.5` & icon badge gradient; thanh tab quản trị nằm ngang mỗi tab sáng 1 màu gradient riêng biệt khi active; giữ nguyên thẻ Video chuẩn Ảnh 2 (`hqdefault.jpg`), `AdminVideoWatchersCard` & `AdminLoginHistoryCard`.
+- **Tổng kiểm thử & Hoàn tất Vibrant Gradient Studio (v73.0–v75.0)**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v74.0 — Vibrant Gradient Studio (Plan 02): Cổng Học Sinh Ngọc Lam–Xanh Biển 4 Màu Khối & Phòng Lý Thuyết Tím–Hồng Ngọc — 2026-12-25
 - **Cổng Học sinh rực rỡ (`web/src/components/StudentPortal.tsx`)**:
   - **Banner đầu trang & Mục tiêu ngày**: Nâng cấp sang Gradient Ngọc Lam – Xanh Biển sâu (`from-cyan-700 via-teal-700 to-sky-800 dark:from-cyan-950 dark:via-teal-950 dark:to-sky-950`) với badge rực rỡ cho Mục tiêu ngày, XP & Kim cương và nút Đấu trường `.btn-vibrant-amber`.

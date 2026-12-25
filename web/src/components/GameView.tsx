@@ -76,6 +76,20 @@ interface GameRankedAttempt {
   passed: number;
 }
 
+const GAME_GRADE_GRADIENT: Record<number, string> = {
+  6: 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/25',
+  7: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/25',
+  8: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25',
+  9: 'bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-md shadow-violet-500/25',
+};
+
+const GAME_GRADE_TOPBAR: Record<number, string> = {
+  6: 'bg-gradient-to-r from-sky-500 to-blue-600',
+  7: 'bg-gradient-to-r from-emerald-500 to-teal-600',
+  8: 'bg-gradient-to-r from-amber-500 to-orange-600',
+  9: 'bg-gradient-to-r from-violet-500 to-pink-600',
+};
+
 function isStageDoneForTier(stageDone: number | undefined | null, tier: 1 | 2 | 3): boolean {
   return (Number(stageDone || 0) & (1 << (tier - 1))) !== 0;
 }
@@ -1832,16 +1846,16 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </div>
       </motion.div>
 
-      {/* EDITORIAL SUB-TAB & GRADE NAVIGATION BAR */}
-      <div className="editorial-card flex flex-wrap items-center justify-between gap-3 bg-white p-3 dark:bg-slate-900">
+      {/* VIBRANT SUB-TAB & 4-GRADE NAVIGATION BAR */}
+      <div className="editorial-card flex flex-wrap items-center justify-between gap-3 border-amber-200/90 bg-white p-3 dark:border-amber-800/60 dark:bg-slate-900">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSubTab('map')}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs transition ${
               subTab === 'map'
-                ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
-                : 'bg-slate-100 font-semibold text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                ? 'bg-gradient-to-r from-amber-500 to-orange-600 font-bold text-white shadow-md shadow-orange-500/25'
+                : 'bg-slate-100 font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-900 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -1852,8 +1866,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             onClick={() => setSubTab('leaderboard')}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs transition ${
               subTab === 'leaderboard'
-                ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
-                : 'bg-slate-100 font-semibold text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                ? 'bg-gradient-to-r from-yellow-500 to-amber-600 font-bold text-white shadow-md shadow-amber-500/25'
+                : 'bg-slate-100 font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-900 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             <Trophy className="h-3.5 w-3.5" />
@@ -1864,8 +1878,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             onClick={() => setSubTab('shop')}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs transition ${
               subTab === 'shop'
-                ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
-                : 'bg-slate-100 font-semibold text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                ? 'bg-gradient-to-r from-violet-600 to-pink-600 font-bold text-white shadow-md shadow-violet-500/25'
+                : 'bg-slate-100 font-semibold text-slate-700 hover:bg-violet-50 hover:text-violet-900 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             <ShoppingBag className="h-3.5 w-3.5" />
@@ -1878,6 +1892,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Khối lớp:</span>
             {(hub?.grades || []).map((g) => {
               const activeGrade = g === selectedGrade;
+              const gradCls =
+                GAME_GRADE_GRADIENT[g] || 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md';
               return (
                 <button
                   key={`top-grade-${g}`}
@@ -1889,7 +1905,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   }}
                   className={`rounded-xl px-3 py-1.5 text-xs transition ${
                     activeGrade
-                      ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                      ? `${gradCls} font-bold`
                       : 'bg-slate-100 font-semibold text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -2020,8 +2036,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
                 {/* LEFT STICKY COLUMN: EDITORIAL CHAPTER RAIL + COLLAPSIBLE REWARDS DRAWER + WEEKLY TOURNAMENT */}
                 <aside className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3">
-                  {/* 1. CRISP EDITORIAL CHAPTER SELECTOR RAIL */}
-                  <div className="editorial-card bg-white p-4 dark:bg-slate-900">
+                  {/* 1. VIBRANT CHAPTER SELECTOR RAIL */}
+                  <div className="editorial-card overflow-hidden border-sky-200 bg-white dark:border-sky-800/70 dark:bg-slate-900">
+                    <div aria-hidden="true" className={`h-1.5 w-full ${GAME_GRADE_TOPBAR[selectedGrade] || 'bg-gradient-to-r from-sky-500 to-blue-600'}`} />
+                    <div className="p-4">
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="text-[10px] font-black uppercase tracking-wider text-primary">
@@ -2034,7 +2052,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                       <button
                         type="button"
                         onClick={() => setGuideOpen(true)}
-                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-black text-slate-950 shadow-xs transition hover:bg-amber-300"
+                        className="btn-vibrant-amber inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-black"
                       >
                         <BookOpen className="h-3 w-3" /> Luật 4 Ải
                       </button>
@@ -2055,14 +2073,14 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                             }}
                             className={`flex min-w-0 w-full items-center gap-2.5 rounded-xl border p-2.5 text-left transition-all ${
                               active
-                                ? 'border-slate-900 bg-slate-900 text-white shadow-sm dark:border-primary dark:bg-primary/15 dark:text-white'
+                                ? `border-transparent ${GAME_GRADE_GRADIENT[selectedGrade] || 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md'}`
                                 : 'border-slate-200 bg-slate-50/70 text-foreground hover:border-primary/60 hover:bg-white dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800'
                             }`}
                           >
                             <span
                               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-display text-[11px] font-black ${
                                 active
-                                  ? 'bg-primary text-primary-foreground'
+                                  ? 'bg-white/25 text-white'
                                   : cnt === 4
                                     ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                     : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
@@ -2073,17 +2091,17 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-xs font-extrabold">{st.chapter_title}</div>
                               <div className="mt-1 flex items-center gap-1.5">
-                                <div className={`h-1.5 flex-1 overflow-hidden rounded-full ${active ? 'bg-white/20' : 'bg-slate-200 dark:bg-slate-700'}`}>
+                                <div className={`h-1.5 flex-1 overflow-hidden rounded-full ${active ? 'bg-white/25' : 'bg-slate-200 dark:bg-slate-700'}`}>
                                   <div
                                     className={`h-full rounded-full transition-all ${
-                                      active ? 'bg-sky-400' : 'bg-primary'
+                                      active ? 'bg-white' : 'bg-gradient-to-r from-emerald-500 to-teal-500'
                                     }`}
                                     style={{ width: `${(cnt / 4) * 100}%` }}
                                   />
                                 </div>
                                 <span
                                   className={`shrink-0 text-[10px] font-extrabold tabular-nums ${
-                                    active ? 'text-sky-200' : 'text-muted-foreground'
+                                    active ? 'text-white/95' : 'text-muted-foreground'
                                   }`}
                                 >
                                   {cnt}/4 {p?.crown_earned ? '👑' : ''}
@@ -2094,15 +2112,17 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         );
                       })}
                     </div>
+                    </div>
                   </div>
 
                   {/* 2. COLLAPSIBLE 7-DAY CHECK-IN & DAILY QUESTS DRAWER (.editorial-card) */}
-                  <div className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
+                  <div className="editorial-card overflow-hidden border-amber-300 bg-white dark:border-amber-700/80 dark:bg-slate-900">
+                    <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-500 to-orange-500" />
                     <button
                       type="button"
                       onClick={() => setRewardsDrawerOpen((open) => !open)}
                       aria-expanded={rewardsDrawerOpen}
-                      className="flex w-full items-center justify-between gap-2 px-4 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                      className="flex w-full items-center justify-between gap-2 px-4 py-3.5 text-left transition hover:bg-amber-50/50 dark:hover:bg-slate-800/60"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
@@ -2117,13 +2137,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         {claimableRewardsCount > 0 && (
-                          <span className="relative inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
-                            <span className="h-1.5 w-1.5 animate-ping rounded-full bg-rose-600" />
+                          <span className="relative inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 text-[10px] font-black text-white">
+                            <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
                             {claimableRewardsCount}
                           </span>
                         )}
                         <ChevronDown
-                          className={`h-4 w-4 text-primary transition-transform duration-200 ${
+                          className={`h-4 w-4 text-amber-600 transition-transform duration-200 dark:text-amber-400 ${
                             rewardsDrawerOpen ? 'rotate-180' : ''
                           }`}
                         />
@@ -2135,7 +2155,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         {/* 7-Day Check-In */}
                         <div className="space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-black uppercase tracking-wide text-primary">
+                            <span className="text-[11px] font-black uppercase tracking-wide text-amber-700 dark:text-amber-300">
                               Rương Điểm Danh 7 Ngày
                             </span>
                             <button
@@ -2145,7 +2165,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                               className={`shrink-0 rounded-xl px-3 py-1 text-[11px] font-black transition ${
                                 hub?.wallet?.checked_in_today
                                   ? 'cursor-not-allowed bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                  : 'editorial-btn-primary'
+                                  : 'btn-vibrant-amber'
                               }`}
                             >
                               {hub?.wallet?.checked_in_today
@@ -2634,14 +2654,16 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                     })}
                   </div>
 
-                  {/* COMPACT QUICK CHAPTER CHALLENGE BAR (.editorial-card) */}
+                  {/* COMPACT QUICK CHAPTER CHALLENGE BAR (Vibrant Emerald) */}
                   {(() => {
                     const quickAttempt = attemptByChapter.get(activeCampaignChapter.chapter_id);
                     return (
-                      <div className="editorial-card flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3.5 dark:bg-slate-900">
+                      <div className="editorial-card overflow-hidden border-emerald-300 bg-white dark:border-emerald-700/80 dark:bg-slate-900">
+                        <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
+                        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-black uppercase text-primary ring-1 ring-primary/25">
+                            <span className="rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-2.5 py-0.5 text-[10px] font-black uppercase text-white">
                               ⚡ Thử thách nhanh Chương
                             </span>
                             <span className="truncate text-xs font-extrabold text-foreground dark:text-white">
@@ -2663,7 +2685,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                             type="button"
                             disabled={loadingRound}
                             onClick={() => void startStageRound(activeCampaignChapter)}
-                            className="editorial-btn-primary inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-50"
+                            className="btn-vibrant-emerald inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-50"
                           >
                             <Trophy className="h-3.5 w-3.5" />
                             Chinh phục ngay • Tính XP
@@ -2673,12 +2695,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                             type="button"
                             disabled={loadingRound}
                             onClick={() => void startStageRound(activeCampaignChapter)}
-                            className="editorial-btn-primary inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-50"
+                            className="btn-vibrant-sky inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-50"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
                             Chơi lại luyện tập (0 XP)
                           </button>
                         )}
+                        </div>
                       </div>
                     );
                   })()}
@@ -2689,17 +2712,17 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </div>
       )}
 
-      {/* TAB 2: EDITORIAL LEADERBOARD & NAVY PODIUM */}
+      {/* TAB 2: VIBRANT LEADERBOARD & NAVY PODIUM */}
       {subTab === 'leaderboard' && (
         <div className="space-y-6">
-          <div className="editorial-card flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3.5 dark:bg-slate-900">
+          <div className="editorial-card flex flex-wrap items-center justify-between gap-3 border-amber-300 bg-white px-4 py-3.5 dark:border-amber-700/80 dark:bg-slate-900">
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
-                  { id: 'ranked', label: '🏆 Top Điểm BXH' },
-                  { id: 'xp', label: '⚡ Top Tổng XP' },
-                  { id: 'blitz', label: '🔥 Top Siêu tốc 60s' },
-                  { id: 'tower', label: '🏰 Top Leo Tháp' },
+                  { id: 'ranked', label: '🏆 Top Điểm BXH', activeCls: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25' },
+                  { id: 'xp', label: '⚡ Top Tổng XP', activeCls: 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/25' },
+                  { id: 'blitz', label: '🔥 Top Siêu tốc 60s', activeCls: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-md shadow-rose-500/25' },
+                  { id: 'tower', label: '🏰 Top Leo Tháp', activeCls: 'bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-md shadow-violet-500/25' },
                 ] as const
               ).map((m) => (
                 <button
@@ -2708,7 +2731,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   onClick={() => setLbMetric(m.id)}
                   className={`rounded-xl px-3.5 py-1.5 text-xs transition ${
                     lbMetric === m.id
-                      ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                      ? `${m.activeCls} font-bold`
                       : 'bg-slate-100 font-semibold text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -2717,23 +2740,29 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               ))}
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {[0, 6, 7, 8, 9].map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => {
-                    setLbGradeFilter(g);
-                    void loadHub(true, g);
-                  }}
-                  className={`rounded-xl px-3 py-1.5 text-xs transition ${
-                    lbGradeFilter === g
-                      ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
-                      : 'bg-slate-100 font-semibold text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                  }`}
-                >
-                  {g === 0 ? 'Toàn trường' : `Khối Toán ${g}`}
-                </button>
-              ))}
+              {[0, 6, 7, 8, 9].map((g) => {
+                const activeCls =
+                  g === 0
+                    ? 'bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-md'
+                    : GAME_GRADE_GRADIENT[g] || 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md';
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => {
+                      setLbGradeFilter(g);
+                      void loadHub(true, g);
+                    }}
+                    className={`rounded-xl px-3 py-1.5 text-xs transition ${
+                      lbGradeFilter === g
+                        ? `${activeCls} font-bold`
+                        : 'bg-slate-100 font-semibold text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {g === 0 ? 'Toàn trường' : `Khối Toán ${g}`}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -2987,11 +3016,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         </div>
       )}
 
-      {/* TAB 3: KHO BÁU ĐỔI THƯỞNG (EDITORIAL CONTRAST STUDIO) */}
+      {/* TAB 3: KHO BÁU ĐỔI THƯỞNG (VIBRANT RPG RARITY STUDIO) */}
       {subTab === 'shop' && (
         <div className="space-y-6">
           {/* 3.1. 12 KHUNG AVATAR */}
-          <div className="editorial-card bg-white p-5 dark:bg-slate-900 sm:p-6">
+          <div className="editorial-card overflow-hidden border-violet-300 bg-white dark:border-violet-700/80 dark:bg-slate-900">
+            <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500" />
+            <div className="p-5 sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-extrabold text-foreground dark:text-white">
@@ -3001,8 +3032,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   Mọi khung Avatar từ <strong>1.000 💎 đến 2.500 💎</strong> đều phát hiệu ứng hào quang &amp; ngôi sao lấp lánh xoay quanh khung trên toàn hệ thống!
                 </p>
               </div>
-              <div className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-extrabold text-foreground dark:border-slate-700 dark:bg-slate-800 dark:text-white">
-                <Gem className="h-4 w-4 text-primary" /> Đang có: {myDiamonds} Kim cương • 🏅 {hub?.wallet?.chapter_medals || 0} Huy chương
+              <div className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-violet-300 bg-violet-50 px-4 py-2 text-sm font-extrabold text-violet-900 dark:border-violet-700 dark:bg-violet-950/50 dark:text-violet-200">
+                <Gem className="h-4 w-4 text-violet-600 dark:text-violet-300" /> Đang có: {myDiamonds} Kim cương • 🏅 {hub?.wallet?.chapter_medals || 0} Huy chương
               </div>
             </div>
 
@@ -3017,22 +3048,25 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   frame.cost >= 1000
                     ? 'bg-gradient-to-r from-amber-400 to-fuchsia-500 text-white shadow-sm'
                     : frame.cost >= 300
-                      ? 'bg-primary/12 text-primary'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+                      ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white'
+                      : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200';
+                const frameBorder = equipped
+                  ? 'border-emerald-500 bg-emerald-50/50 dark:border-emerald-400 dark:bg-emerald-950/30'
+                  : frame.cost >= 1000
+                    ? 'border-amber-300 bg-white dark:border-amber-700/80 dark:bg-slate-800/70'
+                    : frame.cost >= 300
+                      ? 'border-sky-300 bg-white dark:border-sky-700/80 dark:bg-slate-800/70'
+                      : 'border-slate-200 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/60';
                 return (
                   <div
                     key={frame.id}
-                    className={`relative flex flex-col justify-between rounded-2xl border p-4 transition ${
-                      equipped
-                        ? 'border-emerald-500 bg-emerald-50/50 dark:border-emerald-400 dark:bg-emerald-950/30'
-                        : 'border-slate-200 bg-slate-50/70 hover:border-primary/60 hover:bg-white dark:border-slate-700 dark:bg-slate-800/60 dark:hover:bg-slate-800'
-                    }`}
+                    className={`relative flex flex-col justify-between rounded-2xl border-[1.5px] p-4 transition hover:-translate-y-0.5 ${frameBorder}`}
                   >
                     <div className="flex items-center justify-between gap-2 pb-2">
                       <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black ${rarityClass}`}>
                         {rarityLabel}
                       </span>
-                      <span className="text-xs font-extrabold text-primary">
+                      <span className="text-xs font-extrabold text-violet-700 dark:text-violet-300">
                         {frame.cost === 0 ? 'Miễn phí' : `${frame.cost.toLocaleString('vi-VN')} 💎`}
                       </span>
                     </div>
@@ -3054,7 +3088,9 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         equipped
                           ? 'bg-emerald-600 text-white'
                           : unlocked || canAfford
-                            ? 'editorial-btn-primary'
+                            ? frame.cost >= 1000
+                              ? 'btn-vibrant-amber'
+                              : 'btn-vibrant-violet'
                             : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
                       }`}
                     >
@@ -3064,10 +3100,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 );
               })}
             </div>
+            </div>
           </div>
 
           {/* 3.2. LINH VẬT ĐỒNG HÀNH (PET COMPANION) */}
-          <div className="editorial-card bg-white p-5 dark:bg-slate-900">
+          <div className="editorial-card overflow-hidden border-sky-300 bg-white dark:border-sky-700/80 dark:bg-slate-900">
+            <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-sky-500 to-cyan-500" />
+            <div className="p-5">
             <h3 className="text-base font-extrabold text-foreground dark:text-white">
               🐾 Linh Vật Đồng Hành (Bay lơ lửng cạnh Khung Avatar của em!)
             </h3>
@@ -3079,10 +3118,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 return (
                   <div
                     key={pet.id}
-                    className={`flex flex-col justify-between rounded-2xl border p-4 ${
+                    className={`flex flex-col justify-between rounded-2xl border-[1.5px] p-4 ${
                       equipped
                         ? 'border-emerald-500 bg-emerald-50/50 dark:border-emerald-400 dark:bg-emerald-950/30'
-                        : 'border-slate-200 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/60'
+                        : 'border-sky-200 bg-slate-50/70 dark:border-sky-800/70 dark:bg-slate-800/60'
                     }`}
                   >
                     <div>
@@ -3090,13 +3129,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         <motion.span
                           animate={{ y: [0, -5, 0] }}
                           transition={{ duration: 1.8, repeat: Infinity }}
-                          className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-2xl shadow-sm ring-2 ring-primary/50"
+                          className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-2xl shadow-sm ring-2 ring-sky-400/70"
                         >
                           {pet.emoji}
                         </motion.span>
                         <div>
                           <div className="text-sm font-extrabold text-foreground dark:text-white">{pet.name}</div>
-                          <div className="text-xs font-extrabold text-primary">
+                          <div className="text-xs font-extrabold text-sky-600 dark:text-sky-400">
                             {pet.cost.toLocaleString('vi-VN')} 💎
                           </div>
                         </div>
@@ -3111,7 +3150,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         equipped
                           ? 'bg-emerald-600 text-white'
                           : unlocked || canAfford
-                            ? 'editorial-btn-primary'
+                            ? 'btn-vibrant-sky'
                             : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
                       }`}
                     >
@@ -3121,10 +3160,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 );
               })}
             </div>
+            </div>
           </div>
 
           {/* 3.3. 6 DANH HIỆU VIP GẮN TRÊN BẢNG VÀNG */}
-          <div className="editorial-card bg-white p-5 dark:bg-slate-900">
+          <div className="editorial-card overflow-hidden border-amber-300 bg-white dark:border-amber-700/80 dark:bg-slate-900">
+            <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-500 to-orange-500" />
+            <div className="p-5">
             <h3 className="text-base font-extrabold text-foreground dark:text-white">
               👑 Danh Hiệu VIP Phát Sáng (6 Danh Hiệu • Hiển thị cạnh tên trên Bảng Vàng)
             </h3>
@@ -3136,13 +3178,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 return (
                   <div
                     key={t.id}
-                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/60"
+                    className="flex flex-col justify-between rounded-2xl border border-amber-200 bg-slate-50/70 p-4 dark:border-amber-800/70 dark:bg-slate-800/60"
                   >
                     <div>
                       <span className={`inline-block rounded-full px-3 py-1 text-xs font-extrabold ${t.badgeClass}`}>
                         {t.name}
                       </span>
-                      <div className="mt-2 text-xs font-bold text-primary">
+                      <div className="mt-2 text-xs font-bold text-amber-700 dark:text-amber-300">
                         Giá: {t.cost.toLocaleString('vi-VN')} 💎
                       </div>
                     </div>
@@ -3154,7 +3196,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         equipped
                           ? 'bg-emerald-600 text-white'
                           : unlocked || canAfford
-                            ? 'editorial-btn-primary'
+                            ? 'btn-vibrant-amber'
                             : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
                       }`}
                     >
@@ -3164,10 +3206,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 );
               })}
             </div>
+            </div>
           </div>
 
           {/* 3.4. GIAO DIỆN NỀN HỒ SƠ CAO CẤP (800 – 3.000 💎) */}
-          <div className="editorial-card bg-white p-5 dark:bg-slate-900">
+          <div className="editorial-card overflow-hidden border-indigo-300 bg-white dark:border-indigo-700/80 dark:bg-slate-900">
+            <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-cyan-500 to-indigo-600" />
+            <div className="p-5">
             <h3 className="text-base font-extrabold text-foreground dark:text-white">
               🎨 Giao Diện Nền Hồ Sơ Cao Cấp (0 – 3.000 💎 • Thay đổi trực tiếp Banner Hồ sơ của em!)
             </h3>
@@ -3209,7 +3254,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                           equipped
                             ? 'bg-emerald-600 text-white'
                             : unlocked || canAfford
-                              ? 'editorial-btn-primary'
+                              ? 'btn-vibrant-cosmic'
                               : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
                         }`}
                       >
@@ -3226,10 +3271,13 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 );
               })}
             </div>
+            </div>
           </div>
 
           {/* 3.5. TỦ BẢO VẬT HUYỀN THOẠI TOÁN HỌC (1.000 – 3.500 💎) */}
-          <div className="editorial-card bg-white p-5 dark:bg-slate-900">
+          <div className="editorial-card overflow-hidden border-amber-400 bg-white dark:border-amber-600/80 dark:bg-slate-900">
+            <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500" />
+            <div className="p-5">
             <h3 className="text-base font-extrabold text-foreground dark:text-white">
               🏆 Tủ Bảo Vật Huyền Thoại Toán Học (1.000 – 3.500 💎 • Biểu Tượng Đỉnh Cao Vinh Quang)
             </h3>
@@ -3274,7 +3322,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         owned
                           ? 'bg-emerald-500 text-slate-950'
                           : canAfford
-                            ? 'bg-amber-400 text-slate-950 shadow hover:bg-amber-300'
+                            ? 'btn-vibrant-amber'
                             : 'bg-white/10 text-slate-300'
                       }`}
                     >
@@ -3290,7 +3338,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
 
             {(hub?.redemptions || []).length > 0 && (
-              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800/60">
+              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 dark:border-amber-800/70 dark:bg-slate-800/60">
                 <div className="mb-2 text-xs font-extrabold text-foreground dark:text-amber-200">
                   🏆 Bảo Vật Huyền Thoại em đã sở hữu ({(hub?.redemptions || []).length}):
                 </div>
@@ -3309,9 +3357,12 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 </div>
               </div>
             )}
+            </div>
           </div>
           {/* 3.6. PHÒNG TRUYỀN THỐNG HUY HIỆU */}
-          <div className="editorial-card bg-white p-5 dark:bg-slate-900">
+          <div className="editorial-card overflow-hidden border-emerald-300 bg-white dark:border-emerald-700/80 dark:bg-slate-900">
+            <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
+            <div className="p-5">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-extrabold text-foreground dark:text-white">
@@ -3356,6 +3407,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   </div>
                 );
               })}
+            </div>
             </div>
           </div>
         </div>
