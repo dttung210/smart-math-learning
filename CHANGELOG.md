@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v64.0 — Plan Nhỏ 1: Tự Động Nhận Diện Học Xong Video YouTube + Nút & Modal Hướng Dẫn Học Tập Phòng Lý Thuyết — 2026-12-25
+- **Tự động nhận diện học xong Video YouTube (`web/src/components/StudentPortal.tsx`)**:
+  - Bổ sung bộ nạp singleton `loadYouTubeIframeApi()` (`https://www.youtube.com/iframe_api`) với timeout 6 giây + fallback mượt sang `<iframe>` chuẩn (`ytFallback`) khi tải API lỗi hoặc bị chặn mạng.
+  - Gắn `window.YT.Player` cho video YouTube (`enablejsapi: 1`, `origin: window.location.origin`), theo dõi tiến độ mỗi 2 giây (`watchPct`), tự động gọi `markVideoAutoCompleted(videoId)` khi video kết thúc (`ENDED`, state `0`) hoặc đạt `>= 90%` thời lượng; chống gọi lặp bằng `Set` ref + `watchedIdsRef`, gửi `POST /api/student/progress` (`{ videoId, watched: true }`), hiển thị banner/toast chúc mừng 5 giây (`🎉 Chúc mừng! Hệ thống đã tự động ghi nhận em học xong video (+10 XP • +5 💎)`) và dọn sạch `destroy()` + `clearInterval` khi chuyển bài hoặc rời trang.
+  - Hiển thị huy hiệu trạng thái (`✓ Đã hoàn thành (Tự động ghi nhận)` / `🔄 Tự động đánh dấu khi xem hết ({watchPct}%)`) ngay dưới khung video, đồng thời giữ nguyên nút đánh dấu thủ công cho video Drive và bảo toàn mọi E2E selector.
+- **Nút & Modal Hướng dẫn học tập Phòng Lý thuyết (`web/src/components/TheoryLabView.tsx`)**:
+  - Bổ sung nút nổi bật **`📖 Hướng dẫn học tập`** ngay tiêu đề Phòng Lý thuyết (`VisionTabBanner` `rightSlot`, tương thích desktop/mobile, sắc nét cả Light & Dark Mode).
+  - Xây dựng **Modal Hướng dẫn học tập 4 Bước** phong cách **Gaming Arena Neon** (`role="dialog"`, `aria-modal="true"`, đóng bằng nút `×`, bấm nền ngoài, phím `Escape` hoặc nút CTA `Đã hiểu, bắt đầu học ngay!`, đồng thời tạm khóa phím tắt làm bài khi mở modal): Bước 1 (Chọn Lớp & Chương 20/25/30 câu), Bước 2 (Đề KaTeX + `🔍 Phóng to hình` + phím tắt `1–4`/`A–D`), Bước 3 (Bản đồ 3 màu 🟢 ≥80% / 🟡 50–79% / 🔴 <50%), Bước 4 (`▶ Xem ngay Video bài này` + Thẻ lật 3D + `+15 XP tiến bộ`).
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v63.0 — Plan Nhỏ 4: MathVerse Cyber-Neon Portal, Tab Giáo Viên Command Center Neon & AppHeader + Nút 3D Neon Toàn Web — Hoàn Tất Master Plan v60–v63 — 2026-12-25
 - **MathVerse Cyber-Neon Portal (`web/src/components/MathVerseView.tsx`)**:
   - Nâng cấp cổng không gian 3D sang phong cách **Cyber-Neon Portal** ngọc lục bảo (`dark:bg-[#070b14]/90`, `border-2 border-emerald-400/50`, `dark:shadow-[0_0_28px_rgba(16,185,129,0.22)]`), thẻ đánh giá Bento phát sáng emerald-cyan, 3 bước hướng dẫn & nút khởi chạy 3D xúc giác; bảo toàn 100% 3 ảnh minh họa, auto-carousel và đường dẫn `https://dttung210.github.io/tungmathverse/`.

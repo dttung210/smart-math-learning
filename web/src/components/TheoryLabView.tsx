@@ -172,6 +172,7 @@ export function TheoryLabView({
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
+  const [showGuideModal, setShowGuideModal] = useState(false);
 
   async function loadChapters() {
     setLoading(true);
@@ -194,23 +195,27 @@ export function TheoryLabView({
     void loadChapters();
   }, []);
 
-  // Escape closes Zoom Lightbox Modal
+  // Escape closes Zoom Lightbox Modal or 4-Step Study Guide Modal
   useEffect(() => {
-    if (!zoomImageUrl) return;
+    if (!zoomImageUrl && !showGuideModal) return;
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        setZoomImageUrl(null);
+        if (zoomImageUrl) {
+          setZoomImageUrl(null);
+        } else if (showGuideModal) {
+          setShowGuideModal(false);
+        }
       }
     };
     window.addEventListener('keydown', onEsc);
     return () => window.removeEventListener('keydown', onEsc);
-  }, [zoomImageUrl]);
+  }, [zoomImageUrl, showGuideModal]);
 
   // Keyboard shortcuts for Focus Quiz Studio: 1-4 / A-D to answer, Left/Right arrows to navigate
-  // Disabled when zoom modal is open or an input/textarea/select is focused
+  // Disabled when zoom/guide modal is open or an input/textarea/select is focused
   useEffect(() => {
-    if (!activeChapter || questions.length === 0 || result || zoomImageUrl) return;
+    if (!activeChapter || questions.length === 0 || result || zoomImageUrl || showGuideModal) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
@@ -237,7 +242,7 @@ export function TheoryLabView({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeChapter, questions, currentIdx, result, zoomImageUrl]);
+  }, [activeChapter, questions, currentIdx, result, zoomImageUrl, showGuideModal]);
 
   async function startChapterQuiz(chapterId: string) {
     setQuizLoading(true);
@@ -951,16 +956,26 @@ export function TheoryLabView({
         }
         icon={<Brain className="h-6 w-6 sm:h-7 sm:w-7" />}
         rightSlot={
-          <div className="nexus-glass flex items-center gap-3 rounded-2xl px-4 py-2.5">
-            <div className="text-right">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                Mức chẩn đoán
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setShowGuideModal(true)}
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-cyan-500/85 bg-gradient-to-r from-cyan-50 via-sky-50 to-indigo-50 px-4 text-xs font-extrabold text-slate-900 shadow-[0_3px_0_rgba(14,116,144,0.35),0_0_16px_rgba(6,182,212,0.22)] transition-all hover:-translate-y-0.5 hover:border-cyan-500 hover:shadow-[0_4px_0_rgba(14,116,144,0.4),0_0_22px_rgba(6,182,212,0.34)] active:translate-y-[1px] dark:border-cyan-400/80 dark:bg-gradient-to-r dark:from-cyan-500/20 dark:via-indigo-500/25 dark:to-violet-500/25 dark:text-cyan-50 dark:shadow-[0_3px_0_rgba(8,145,178,0.55),0_0_18px_rgba(34,211,238,0.3)] dark:hover:border-cyan-300 dark:hover:shadow-[0_4px_0_rgba(8,145,178,0.65),0_0_26px_rgba(34,211,238,0.45)] sm:text-sm"
+            >
+              <span aria-hidden="true">📖</span>
+              <span>Hướng dẫn học tập</span>
+            </button>
+            <div className="nexus-glass flex items-center gap-3 rounded-2xl px-4 py-2.5">
+              <div className="text-right">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                  Mức chẩn đoán
+                </div>
+                <div className="font-display text-sm font-extrabold text-violet-700 dark:text-violet-300">
+                  {quizCount} câu / chương
+                </div>
               </div>
-              <div className="font-display text-sm font-extrabold text-violet-700 dark:text-violet-300">
-                {quizCount} câu / chương
-              </div>
+              <Sparkles className="h-5 w-5 text-violet-600 dark:text-violet-300" />
             </div>
-            <Sparkles className="h-5 w-5 text-violet-600 dark:text-violet-300" />
           </div>
         }
       />
@@ -1234,6 +1249,170 @@ export function TheoryLabView({
           </div>
         );
       })()}
+
+      {/* 4-STEP STUDY GUIDE MODAL — GAMING ARENA NEON */}
+      {showGuideModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="theory-guide-modal-title"
+          onClick={() => setShowGuideModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border-2 border-violet-500/75 bg-white text-slate-900 shadow-[0_0_40px_rgba(139,92,246,0.28)] dark:border-cyan-400/65 dark:bg-[#070b14] dark:text-slate-100 dark:shadow-[0_0_48px_rgba(34,211,238,0.26)]"
+          >
+            {/* Top Neon Accent Strip */}
+            <div
+              aria-hidden="true"
+              className="h-1.5 w-full shrink-0 bg-gradient-to-r from-cyan-400 via-violet-500 to-fuchsia-500"
+            />
+
+            {/* Modal Header */}
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200/85 px-5 py-4 dark:border-slate-800/90 sm:px-6 sm:py-5">
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-cyan-800 dark:border-cyan-400/45 dark:bg-cyan-500/15 dark:text-cyan-200">
+                  <Sparkles className="h-3 w-3" /> Phòng Lý Thuyết • Lộ Trình 4 Bước
+                </span>
+                <h2
+                  id="theory-guide-modal-title"
+                  className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-xl"
+                >
+                  📖 Hướng dẫn học tập Phòng Lý Thuyết
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Đóng hướng dẫn"
+                onClick={() => setShowGuideModal(false)}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-300/90 bg-slate-100 text-slate-700 transition hover:border-rose-400 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-rose-400/80 dark:hover:bg-rose-950/60 dark:hover:text-rose-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Modal Body: 4 Steps */}
+            <div className="space-y-3.5 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
+              {/* Bước 1 */}
+              <div className="rounded-2xl border-2 border-cyan-400/55 bg-cyan-50/60 p-4 dark:border-cyan-500/45 dark:bg-cyan-950/25">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 font-display text-xs font-black text-white shadow-[0_0_12px_rgba(6,182,212,0.45)]">
+                    01
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-cyan-100">
+                      Bước 1 — Chọn Lớp &amp; Chương
+                    </h3>
+                    <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                      Chọn đúng khối lớp (<strong className="text-slate-900 dark:text-white">Toán 6–9 KNTT</strong> hoặc{' '}
+                      <strong className="text-slate-900 dark:text-white">Ôn thi vào 10</strong>) và số câu chẩn đoán (
+                      <code className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-bold text-cyan-900 dark:text-cyan-200">
+                        20 / 25 / 30 câu
+                      </code>
+                      ).
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bước 2 */}
+              <div className="rounded-2xl border-2 border-violet-400/55 bg-violet-50/60 p-4 dark:border-violet-500/45 dark:bg-violet-950/25">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 font-display text-xs font-black text-white shadow-[0_0_12px_rgba(139,92,246,0.45)]">
+                    02
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-violet-100">
+                      Bước 2 — Làm bài Chẩn đoán Lý thuyết
+                    </h3>
+                    <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                      Đọc đề KaTeX, bấm{' '}
+                      <span className="inline-flex items-center rounded-md border border-violet-400/50 bg-white/90 px-1.5 py-0.5 font-bold text-violet-800 dark:bg-slate-900 dark:text-violet-200">
+                        🔍 Phóng to hình
+                      </span>{' '}
+                      nếu câu có hình SVG, chọn đáp án bằng chuột hoặc phím tắt{' '}
+                      <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+                        1–4
+                      </kbd>{' '}
+                      /{' '}
+                      <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+                        A–D
+                      </kbd>
+                      .
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bước 3 */}
+              <div className="rounded-2xl border-2 border-amber-400/55 bg-amber-50/60 p-4 dark:border-amber-500/45 dark:bg-amber-950/20">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 font-display text-xs font-black text-slate-950 shadow-[0_0_12px_rgba(245,158,11,0.45)]">
+                    03
+                  </div>
+                  <div className="min-w-0 space-y-2">
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-amber-100">
+                      Bước 3 — Đọc bản đồ 3 màu từng bài học
+                    </h3>
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 font-bold text-emerald-900 dark:text-emerald-200">
+                        🟢 <strong>Vững kiến thức</strong> (≥ 80%)
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/45 bg-amber-500/15 px-2.5 py-1 font-bold text-amber-900 dark:text-amber-200">
+                        🟡 <strong>Cần ôn thêm</strong> (50–79%)
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 font-bold text-rose-900 dark:text-rose-200">
+                        🔴 <strong>Hổng kiến thức</strong> (&lt; 50%)
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bước 4 */}
+              <div className="rounded-2xl border-2 border-emerald-400/55 bg-emerald-50/60 p-4 dark:border-emerald-500/45 dark:bg-emerald-950/25">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 font-display text-xs font-black text-white shadow-[0_0_12px_rgba(16,185,129,0.45)]">
+                    04
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-emerald-100">
+                      Bước 4 — Vá lỗ hổng bằng Video &amp; Thẻ lật 3D
+                    </h3>
+                    <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                      Bấm{' '}
+                      <strong className="rounded-md bg-emerald-600/15 px-1.5 py-0.5 text-emerald-900 dark:text-emerald-200">
+                        ▶ Xem ngay Video bài này
+                      </strong>{' '}
+                      ở các bài đỏ/vàng (hệ thống tự động ghi nhận khi xem hết video!), ôn công thức nhanh bằng{' '}
+                      <strong className="text-slate-900 dark:text-white">Thẻ lật 3D</strong>, rồi kiểm tra lại để nhận thưởng{' '}
+                      <strong className="rounded-md bg-amber-500/20 px-1.5 py-0.5 text-amber-900 dark:text-amber-200">
+                        +15 XP tiến bộ
+                      </strong>
+                      !
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/85 bg-slate-50/85 px-5 py-3.5 dark:border-slate-800/90 dark:bg-[#0b1120]/90 sm:px-6">
+              <span className="hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 sm:inline">
+                Mẹo: Nhấn <kbd className="rounded border border-slate-300 px-1 py-0.5 font-mono text-[10px] dark:border-slate-700">Esc</kbd> hoặc bấm ra ngoài để đóng
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowGuideModal(false)}
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 px-6 text-xs font-extrabold text-white shadow-[0_3px_0_rgba(49,46,129,0.85),0_0_20px_rgba(99,102,241,0.4)] transition hover:brightness-110 active:translate-y-[1px] active:shadow-[0_1px_0_rgba(49,46,129,0.85)] sm:w-auto sm:text-sm"
+              >
+                <CheckCircle2 className="h-4 w-4" /> Đã hiểu, bắt đầu học ngay!
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

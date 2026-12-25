@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v64.0 (Plan Nhỏ 1: Tự động nhận diện học xong Video YouTube + Nút & Modal Hướng dẫn học tập Phòng Lý thuyết)**:
+  - Nâng cấp `web/src/components/StudentPortal.tsx`: bộ nạp singleton `loadYouTubeIframeApi()` (timeout 6s + fallback `<iframe>`), `YT.Player` với polling 2s tự động ghi nhận hoàn thành khi `ENDED` (`0`) hoặc `>= 90%`, chống gọi lặp bằng `Set` ref + `watchedIdsRef`, `POST /api/student/progress`, banner/toast 5s (`+10 XP • +5 💎`), huy hiệu trạng thái `🔄 Tự động đánh dấu khi xem hết ({watchPct}%)` / `✓ Đã hoàn thành (Tự động ghi nhận)` và dọn sạch `destroy()` + interval khi chuyển video/unmount.
+  - Nâng cấp `web/src/components/TheoryLabView.tsx`: nút `📖 Hướng dẫn học tập` trong `VisionTabBanner` `rightSlot` và **Modal Hướng dẫn học tập 4 Bước** phong cách Gaming Arena Neon (`role="dialog"`, đóng bằng `×`/backdrop/`Escape`/CTA `Đã hiểu, bắt đầu học ngay!`, bảo toàn 100% E2E selectors).
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v63.0 (Plan Nhỏ 4: MathVerse Cyber-Neon Portal, Tab Giáo viên Command Center Neon & AppHeader + Nút 3D Neon — Hoàn tất Master Plan v60–v63)**:
   - Nâng cấp `web/src/components/MathVerseView.tsx` sang **Cyber-Neon Portal** ngọc lục bảo (bảo toàn 3 ảnh minh họa, auto-carousel & link `tungmathverse`).
   - Nâng cấp `web/src/components/AdminDashboard.tsx` & `web/src/components/AdminStudentTracking.tsx` sang **Command Center Neon** (Command Console, 4 KPI, sidebar, `AdminVideoWatchersCard`, `AdminLoginHistoryCard`, `AdminStudentActivityDialog`).

@@ -77,6 +77,92 @@ interface StudentInfo {
   expires_at: string | null;
 }
 
+interface YTPlayerInstance {
+  destroy: () => void;
+  getCurrentTime: () => number;
+  getDuration: () => number;
+  getPlayerState?: () => number;
+}
+
+interface YTPlayerEvent {
+  data: number;
+  target: YTPlayerInstance;
+}
+
+interface YTNamespace {
+  Player: new (
+    element: HTMLElement,
+    options: {
+      width: string;
+      height: string;
+      videoId: string;
+      playerVars?: Record<string, string | number>;
+      events?: {
+        onReady?: (event: { target: YTPlayerInstance }) => void;
+        onStateChange?: (event: YTPlayerEvent) => void;
+        onError?: (event: { data: number }) => void;
+      };
+    }
+  ) => YTPlayerInstance;
+}
+
+declare global {
+  interface Window {
+    YT?: YTNamespace;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
+let ytIframeApiPromise: Promise<YTNamespace | null> | null = null;
+
+function loadYouTubeIframeApi(): Promise<YTNamespace | null> {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  if (window.YT && typeof window.YT.Player === 'function') {
+    return Promise.resolve(window.YT);
+  }
+  if (ytIframeApiPromise) return ytIframeApiPromise;
+
+  ytIframeApiPromise = new Promise<YTNamespace | null>((resolve) => {
+    let settled = false;
+    const finish = (yt: YTNamespace | null) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      if (!yt) ytIframeApiPromise = null;
+      resolve(yt);
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      finish(window.YT && typeof window.YT.Player === 'function' ? window.YT : null);
+    }, 6000);
+
+    const prevReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      try {
+        prevReady?.();
+      } catch {
+        // ignore previous callback error
+      }
+      finish(window.YT && typeof window.YT.Player === 'function' ? window.YT : null);
+    };
+
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src="https://www.youtube.com/iframe_api"]'
+    );
+    if (!existingScript) {
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.async = true;
+      script.onerror = () => finish(null);
+      document.head.appendChild(script);
+    } else if (window.YT && typeof window.YT.Player === 'function') {
+      finish(window.YT);
+    }
+  });
+
+  return ytIframeApiPromise;
+}
+
 const COVER_STYLES: Record<string, { grad: string; btn: string; bar: string; barGrad: string; border: string; glow: string; tex: string; tag: string }> = {
   sky:     { grad: 'from-sky-900 via-sky-700 to-cyan-500',      btn: 'bg-gradient-to-r from-sky-500 to-cyan-500 border-b-[3px] border-sky-700 hover:brightness-110 active:translate-y-0.5 active:border-b',       bar: 'bg-sky-500',     barGrad: 'from-sky-400 via-cyan-400 to-teal-300',     border: 'border-sky-400/85 hover:border-sky-500 dark:border-cyan-400/40 dark:hover:border-cyan-400/90',           glow: 'hover:shadow-[0_0_24px_rgba(34,211,238,0.26)] dark:hover:shadow-[0_0_28px_rgba(34,211,238,0.35)]', tex: 'a(b + c) = ab + ac',     tag: 'Số học & Hình phẳng' },
   cyan:    { grad: 'from-cyan-900 via-sky-700 to-teal-500',     btn: 'bg-gradient-to-r from-cyan-500 to-teal-500 border-b-[3px] border-cyan-700 hover:brightness-110 active:translate-y-0.5 active:border-b',     bar: 'bg-cyan-500',    barGrad: 'from-cyan-400 via-sky-400 to-teal-300',     border: 'border-cyan-400/85 hover:border-cyan-500 dark:border-cyan-400/40 dark:hover:border-cyan-300/90',       glow: 'hover:shadow-[0_0_24px_rgba(6,182,212,0.26)] dark:hover:shadow-[0_0_28px_rgba(34,211,238,0.36)]', tex: 'S = \\pi R^2',          tag: 'Hình học trực quan' },
@@ -196,7 +282,35 @@ export function StudentPortal({
   const [watchedIds, setWatchedIds] = useState<string[]>([]);
   const [syncingProgress, setSyncingProgress] = useState(false);
   const [xpToast, setXpToast] = useState<string>('');
+  const [watchPct, setWatchPct] = useState(0);
+  const [ytFallback, setYtFallback] = useState(false);
+  const [autoCompleteBanner, setAutoCompleteBanner] = useState('');
   const [expandedChapters, setExpandedChapters] = useState<Record<string, boolean>>({});
+
+  // YouTube IFrame API refs
+  const ytHostRef = useRef<HTMLDivElement | null>(null);
+  const ytPlayerRef = useRef<YTPlayerInstance | null>(null);
+  const ytPollRef = useRef<number | null>(null);
+  const autoCompletedRef = useRef<Set<string>>(new Set());
+  const watchedIdsRef = useRef<string[]>([]);
+  const studentRef = useRef<StudentInfo | null>(null);
+  const autoBannerTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    watchedIdsRef.current = watchedIds;
+  }, [watchedIds]);
+
+  useEffect(() => {
+    studentRef.current = student;
+  }, [student]);
+
+  useEffect(() => {
+    return () => {
+      if (autoBannerTimerRef.current) {
+        window.clearTimeout(autoBannerTimerRef.current);
+      }
+    };
+  }, []);
 
   // Likes & Comments state
   const [likeCount, setLikeCount] = useState(0);
@@ -420,9 +534,35 @@ export function StudentPortal({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  async function markVideoAutoCompleted(videoId: string) {
+    if (!studentRef.current) return;
+    if (autoCompletedRef.current.has(videoId) || watchedIdsRef.current.includes(videoId)) return;
+    autoCompletedRef.current.add(videoId);
+    setWatchedIds((prev) => (prev.includes(videoId) ? prev : [...prev, videoId]));
+    setWatchPct(100);
+    try {
+      await apiRequest<{ ok: true; xpAwarded?: number }>('/api/student/progress', 'POST', {
+        videoId,
+        watched: true,
+      });
+      setAutoCompleteBanner('🎉 Chúc mừng! Hệ thống đã tự động ghi nhận em học xong video (+10 XP • +5 💎)');
+      if (autoBannerTimerRef.current) window.clearTimeout(autoBannerTimerRef.current);
+      autoBannerTimerRef.current = window.setTimeout(() => {
+        setAutoCompleteBanner('');
+        autoBannerTimerRef.current = null;
+      }, 5000);
+    } catch {
+      autoCompletedRef.current.delete(videoId);
+      setWatchedIds((prev) => prev.filter((id) => id !== videoId));
+    }
+  }
+
   async function toggleWatched(videoId: string) {
     if (!student || syncingProgress) return;
     const nextWatched = !watchedIds.includes(videoId);
+    if (!nextWatched) {
+      autoCompletedRef.current.delete(videoId);
+    }
     setWatchedIds((prev) => (nextWatched ? [...prev, videoId] : prev.filter((id) => id !== videoId)));
     setSyncingProgress(true);
     try {
@@ -497,6 +637,9 @@ export function StudentPortal({
     setStudentView('library');
     setCurrentVideo(null);
     setWatchedIds([]);
+    autoCompletedRef.current.clear();
+    setWatchPct(0);
+    setAutoCompleteBanner('');
     setLastVideoId(null);
     setSelectedChapterId('');
     setTheaterMode(false);
@@ -574,6 +717,113 @@ export function StudentPortal({
       ? `https://www.youtube.com/watch?v=${encodeURIComponent(currentYouTubeId)}`
       : `https://drive.google.com/file/d/${encodeURIComponent(currentVideo.drive_file_id)}/view`
     : '';
+
+  useEffect(() => {
+    const activeVideoId = currentVideo?.video_id || '';
+    const clearPoll = () => {
+      if (ytPollRef.current !== null) {
+        window.clearInterval(ytPollRef.current);
+        ytPollRef.current = null;
+      }
+    };
+    const destroyPlayer = () => {
+      clearPoll();
+      if (ytPlayerRef.current) {
+        try {
+          ytPlayerRef.current.destroy();
+        } catch {
+          // ignore destroy error on detached iframe
+        }
+        ytPlayerRef.current = null;
+      }
+      if (ytHostRef.current) {
+        ytHostRef.current.innerHTML = '';
+      }
+    };
+
+    setWatchPct(0);
+    setYtFallback(false);
+
+    if (studentView !== 'classroom' || !isCurrentYouTube || !currentYouTubeId || !activeVideoId) {
+      destroyPlayer();
+      return;
+    }
+
+    let alive = true;
+
+    loadYouTubeIframeApi().then((YT) => {
+      if (!alive) return;
+      if (!YT || !ytHostRef.current) {
+        setYtFallback(true);
+        return;
+      }
+
+      destroyPlayer();
+      const mountEl = document.createElement('div');
+      mountEl.className = 'h-full w-full';
+      ytHostRef.current.appendChild(mountEl);
+
+      const checkPlaybackProgress = (player: YTPlayerInstance | null) => {
+        if (!player) return;
+        try {
+          const cur = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+          const dur = typeof player.getDuration === 'function' ? player.getDuration() : 0;
+          if (dur > 0) {
+            const pct = Math.min(100, Math.max(0, Math.round((cur / dur) * 100)));
+            setWatchPct(pct);
+            if (cur / dur >= 0.9) {
+              clearPoll();
+              markVideoAutoCompleted(activeVideoId);
+            }
+          }
+        } catch {
+          // ignore transient YT player read errors
+        }
+      };
+
+      try {
+        ytPlayerRef.current = new YT.Player(mountEl, {
+          width: '100%',
+          height: '100%',
+          videoId: currentYouTubeId,
+          playerVars: {
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            enablejsapi: 1,
+            origin: window.location.origin,
+          },
+          events: {
+            onStateChange: (event) => {
+              if (!alive) return;
+              const state = event.data;
+              if (state === 0) {
+                clearPoll();
+                setWatchPct(100);
+                markVideoAutoCompleted(activeVideoId);
+              } else if (state === 1) {
+                clearPoll();
+                checkPlaybackProgress(ytPlayerRef.current || event.target);
+                ytPollRef.current = window.setInterval(() => {
+                  checkPlaybackProgress(ytPlayerRef.current || event.target);
+                }, 2000);
+              } else {
+                clearPoll();
+              }
+            },
+          },
+        });
+      } catch {
+        destroyPlayer();
+        setYtFallback(true);
+      }
+    });
+
+    return () => {
+      alive = false;
+      destroyPlayer();
+    };
+  }, [studentView, isCurrentYouTube, currentYouTubeId, currentVideo?.video_id]);
 
   const courseRows = useMemo(
     () => (selectedCourseId ? rows.filter((r) => r.course_id === selectedCourseId) : rows),
@@ -743,6 +993,24 @@ export function StudentPortal({
       {xpToast && (
         <div className="fixed right-4 top-20 z-50 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-400 to-yellow-300 px-4 py-2.5 text-xs font-black text-slate-950 shadow-xl sm:text-sm">
           {xpToast}
+        </div>
+      )}
+      {autoCompleteBanner && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="auto-complete-toast"
+          className="fixed right-4 top-20 z-50 flex max-w-md items-center gap-2.5 rounded-2xl border-2 border-emerald-300 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-4 py-3 text-xs font-black text-white shadow-[0_12px_32px_-6px_rgba(16,185,129,0.55)] sm:text-sm"
+        >
+          <span className="flex-1">{autoCompleteBanner}</span>
+          <button
+            type="button"
+            aria-label="Đóng thông báo"
+            onClick={() => setAutoCompleteBanner('')}
+            className="rounded-full p-0.5 text-white/85 transition hover:bg-white/20 hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
       {announcements.length > 0 && (
@@ -1387,13 +1655,22 @@ export function StudentPortal({
 
           <div className="relative aspect-video w-full bg-slate-950">
             {currentVideo ? (
-              <iframe
-                src={previewUrl}
-                title={currentVideo.video_title}
-                className="h-full w-full border-0"
-                allow="autoplay; fullscreen"
-                allowFullScreen
-              />
+              isCurrentYouTube && currentYouTubeId && !ytFallback ? (
+                <div
+                  ref={ytHostRef}
+                  data-testid="youtube-player-host"
+                  aria-label={currentVideo.video_title}
+                  className="h-full w-full"
+                />
+              ) : (
+                <iframe
+                  src={previewUrl}
+                  title={currentVideo.video_title}
+                  className="h-full w-full border-0"
+                  allow="autoplay; fullscreen"
+                  allowFullScreen
+                />
+              )
             ) : (
               <div className="flex h-full flex-col items-center justify-center p-6 text-center text-slate-300">
                 <PlayCircle className="mb-2 h-12 w-12 text-teal-300" />
@@ -1401,6 +1678,20 @@ export function StudentPortal({
               </div>
             )}
           </div>
+
+          {autoCompleteBanner && (
+            <div className="flex items-center justify-between gap-2 border-t border-emerald-400/60 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-amber-400/20 px-4 py-2 text-xs font-extrabold text-emerald-900 dark:text-emerald-200">
+              <span>{autoCompleteBanner}</span>
+              <button
+                type="button"
+                aria-label="Ẩn thông báo hoàn thành"
+                onClick={() => setAutoCompleteBanner('')}
+                className="rounded-full p-0.5 opacity-75 hover:opacity-100"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
 
           {/* Unified Modern Studio Control Bar directly under video */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 border-y-2 border-slate-200/85 bg-slate-50/90 px-4 py-3 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/80">
@@ -1446,15 +1737,32 @@ export function StudentPortal({
                   <Heart className={cn('mr-1 h-3.5 w-3.5', likedByMe ? 'fill-rose-500 text-rose-500' : '')} />
                   {likeCount > 0 ? likeCount : 'Thích'}
                 </Button>
+                {isCurrentWatched ? (
+                  <span
+                    data-testid="video-auto-status-pill"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-emerald-400/75 bg-emerald-500/15 px-3.5 text-xs font-extrabold text-emerald-800 dark:border-emerald-600/70 dark:bg-emerald-500/20 dark:text-emerald-200"
+                  >
+                    ✓ Đã hoàn thành (Tự động ghi nhận)
+                  </span>
+                ) : isCurrentYouTube && !ytFallback ? (
+                  <span
+                    data-testid="video-auto-status-pill"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-sky-300/80 bg-sky-500/10 px-3.5 text-xs font-extrabold tabular-nums text-sky-800 dark:border-cyan-500/40 dark:bg-cyan-500/15 dark:text-cyan-200"
+                  >
+                    🔄 Tự động đánh dấu khi xem hết ({watchPct}%)
+                  </span>
+                ) : null}
                 <Button
                   variant="outline"
                   size="sm"
                   disabled={syncingProgress}
                   className={cn(
-                    'h-9 rounded-full px-3.5 text-xs font-extrabold',
+                    'h-9 rounded-full px-3 text-xs font-bold',
                     isCurrentWatched
-                      ? 'border-emerald-400 bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/20 dark:border-emerald-700 dark:text-emerald-200'
-                      : 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15'
+                      ? 'border-emerald-300/70 bg-card text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300'
+                      : isCurrentYouTube && !ytFallback
+                        ? 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-primary'
+                        : 'border-primary/40 bg-primary/10 font-extrabold text-primary hover:bg-primary/15'
                   )}
                   onClick={() => toggleWatched(currentVideo.video_id)}
                 >
