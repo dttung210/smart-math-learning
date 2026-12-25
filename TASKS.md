@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v74.0 (Vibrant Gradient Studio — Plan 02: Cổng Học sinh Ngọc Lam–Xanh Biển & Phòng Lý thuyết Tím–Hồng Ngọc)**:
+  - Nâng cấp `web/src/components/StudentPortal.tsx`: Banner Gradient Ngọc Lam–Xanh Biển sâu, thanh lọc gradient Ngọc Lam–Lục Bảo, 4 thẻ Khóa học Toán 6–9 đồng bộ 4 màu chuyển sắc khớp Trang chủ (ảnh bìa, viền, thanh tiến độ, nút `.btn-vibrant-*`) + huy hiệu Vàng Kim khóa Nâng cao, 4 tab Classroom sáng 4 gradient riêng, bảo toàn 100% `YT.Player`.
+  - Nâng cấp `web/src/components/TheoryLabView.tsx`: Banner Gradient Tím Chàm–Hồng Ngọc + nút Hướng dẫn 4 bước `.btn-vibrant-amber`, bộ chọn 5 khối sáng 5 màu định danh (`Toán 6–9` & `Ôn thi vào 10`), lưới 2 cột thẻ chương trắng đặc có dải nhấn `h-1.5` + viền + badge + CTA gradient theo trạng thái chẩn đoán / màu khối, đồng bộ nút gradient trong Focus Quiz & Báo cáo 3 màu.
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v73.0 (Vibrant Gradient Studio — Plan 01: 5 Dải Nền Chuyển Sắc, 6 Nút Gradient, Header Đa Sắc Theo Tab & Trang Chủ 5 Vùng Rực Rỡ)**:
   - Nâng cấp `web/src/index.css`: bổ sung 5 dải nền full-bleed Light/Dark (`.band-hero-vibrant`, `.band-sky-indigo`, `.band-mint-emerald`, `.band-amber-rose`, `.band-cosmic-cta`), 6 nút bấm chuyển sắc (`.btn-vibrant-sky`/`.btn-vibrant-emerald`/`.btn-vibrant-violet`/`.btn-vibrant-amber`/`.btn-vibrant-rose`/`.btn-vibrant-cosmic`) và `.header-rainbow-bar`.
   - Nâng cấp `web/src/App.tsx`: Header đa sắc theo từng tab active (desktop & mobile dock) kèm dải viền đa sắc `2px` dưới đáy Sticky Header, giữ 0px cắt chữ `1280px`.

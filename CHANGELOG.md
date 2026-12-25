@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v74.0 — Vibrant Gradient Studio (Plan 02): Cổng Học Sinh Ngọc Lam–Xanh Biển 4 Màu Khối & Phòng Lý Thuyết Tím–Hồng Ngọc — 2026-12-25
+- **Cổng Học sinh rực rỡ (`web/src/components/StudentPortal.tsx`)**:
+  - **Banner đầu trang & Mục tiêu ngày**: Nâng cấp sang Gradient Ngọc Lam – Xanh Biển sâu (`from-cyan-700 via-teal-700 to-sky-800 dark:from-cyan-950 dark:via-teal-950 dark:to-sky-950`) với badge rực rỡ cho Mục tiêu ngày, XP & Kim cương và nút Đấu trường `.btn-vibrant-amber`.
+  - **Thanh lọc & 4 Thẻ Khóa học Toán 6–9 đồng bộ màu Trang chủ**: Thanh lọc viền cyan với nút active gradient Ngọc Lam–Lục Bảo; 4 khối lớp đồng bộ cả ảnh bìa KaTeX, viền thẻ, thanh tiến độ và nút `Vào học ngay` theo 4 dải màu (Lớp 6 Sky–Blue `.btn-vibrant-sky`, Lớp 7 Emerald–Teal `.btn-vibrant-emerald`, Lớp 8 Amber–Orange `.btn-vibrant-amber`, Lớp 9 Violet–Pink `.btn-vibrant-violet`), khóa Nâng cao gắn huy hiệu Vàng Kim.
+  - **Classroom 4-Tab Sidebar**: 4 tab chế độ học sáng 4 gradient riêng (`Danh mục` Sky→Blue, `Infographic` Violet→Pink, `Thẻ lật 3D` Amber→Orange, `Tóm tắt` Emerald→Teal), bảo toàn 100% `YT.Player` auto-complete, Infographic 200% & Thẻ lật 3D.
+- **Phòng Lý thuyết rực rỡ (`web/src/components/TheoryLabView.tsx`)**:
+  - **Banner Tím Chàm – Hồng Ngọc & Hướng dẫn 4 bước**: Chuyển tiêu đề sang gradient `from-violet-700 via-purple-700 to-fuchsia-700` kèm nút **Hướng dẫn học tập 4 bước** `.btn-vibrant-amber` và modal 4 bước đa sắc.
+  - **Bộ chọn 5 Khối lớp & Lưới 2 cột Thẻ Chương**: 5 khối sáng 5 màu gradient định danh (`Toán 6` Sky, `Toán 7` Emerald, `Toán 8` Amber, `Toán 9` Violet, `Ôn thi vào 10` Rose); từng thẻ chương trắng đặc `.editorial-card` có dải nhấn gradient `h-1.5` trên cùng + viền màu đậm + badge & nút CTA gradient theo trạng thái (`Đạt ≥ 80%` Emerald, `Cần ôn 50–79%` Amber, `Hổng < 50%` Rose, `Chưa kiểm tra` khớp đúng màu khối đang chọn).
+  - **Làm bài & Báo cáo 3 màu**: Đồng bộ nút chuyển câu `.btn-vibrant-violet`, nộp bài `.btn-vibrant-emerald`, xem lại Video bài hổng/cần ôn `.btn-vibrant-rose`/`.btn-vibrant-amber` và Video đề xuất `.btn-vibrant-sky`.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v73.0 — Vibrant Gradient Studio (Plan 01): Hệ Thống 5 Dải Màu Chuyển Sắc, 6 Nút Gradient, Header Đa Sắc Theo Tab & Trang Chủ 5 Vùng Rực Rỡ — 2026-12-25
 - **Hệ thống Dải Nền & Nút Chuyển Sắc Rực Rỡ (`web/src/index.css`)**:
   - Bổ sung 5 dải nền full-bleed hỗ trợ đầy đủ Light & Dark Mode: `.band-hero-vibrant`, `.band-sky-indigo`, `.band-mint-emerald`, `.band-amber-rose`, `.band-cosmic-cta` (bảo toàn 100% các lớp `.band-white`/`.band-slate`/`.band-navy`/`.editorial-card`).

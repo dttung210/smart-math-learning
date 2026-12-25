@@ -117,29 +117,84 @@ const LESSON_STATUS_META: Record<
 > = {
   weak: {
     label: 'Hổng < 50% — Cần học lại',
-    badgeClass: 'bg-rose-600 text-white',
-    barClass: 'bg-rose-500',
+    badgeClass: 'bg-gradient-to-r from-rose-600 to-orange-500 text-white shadow-sm',
+    barClass: 'bg-gradient-to-r from-rose-500 to-orange-500',
     cardClass:
-      'border border-slate-200 border-l-4 border-l-rose-600 bg-white dark:border-slate-700 dark:border-l-rose-500 dark:bg-slate-900',
+      'border border-rose-200 border-l-4 border-l-rose-600 bg-white dark:border-rose-800/70 dark:border-l-rose-500 dark:bg-slate-900',
     pctClass: 'text-rose-700 dark:text-rose-300',
   },
   review: {
     label: 'Cần ôn (50–79%)',
-    badgeClass: 'bg-amber-500 text-slate-950',
-    barClass: 'bg-amber-500',
+    badgeClass: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm',
+    barClass: 'bg-gradient-to-r from-amber-500 to-orange-500',
     cardClass:
-      'border border-slate-200 border-l-4 border-l-amber-500 bg-white dark:border-slate-700 dark:border-l-amber-400 dark:bg-slate-900',
+      'border border-amber-200 border-l-4 border-l-amber-500 bg-white dark:border-amber-800/70 dark:border-l-amber-400 dark:bg-slate-900',
     pctClass: 'text-amber-800 dark:text-amber-300',
   },
   mastered: {
     label: 'Đạt ≥ 80% — Vững kiến thức',
-    badgeClass: 'bg-emerald-600 text-white',
-    barClass: 'bg-emerald-500',
+    badgeClass: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm',
+    barClass: 'bg-gradient-to-r from-emerald-500 to-teal-500',
     cardClass:
-      'border border-slate-200 border-l-4 border-l-emerald-600 bg-white dark:border-slate-700 dark:border-l-emerald-500 dark:bg-slate-900',
+      'border border-emerald-200 border-l-4 border-l-emerald-600 bg-white dark:border-emerald-800/70 dark:border-l-emerald-500 dark:bg-slate-900',
     pctClass: 'text-emerald-700 dark:text-emerald-300',
   },
 };
+
+interface CourseVibrantPalette {
+  activeClass: string;
+  barClass: string;
+  borderClass: string;
+  btnClass: string;
+  ringTone: 'emerald' | 'amber' | 'cyan' | 'violet';
+}
+
+function getCourseVibrantPalette(title?: string): CourseVibrantPalette {
+  const t = (title || '').toLowerCase();
+  if (t.includes('10') || t.includes('vào 10')) {
+    return {
+      activeClass: 'bg-gradient-to-r from-rose-600 to-orange-500 text-white shadow-md shadow-rose-500/25',
+      barClass: 'bg-gradient-to-r from-rose-500 to-orange-500',
+      borderClass: 'border-rose-300 dark:border-rose-700/80',
+      btnClass: 'btn-vibrant-rose',
+      ringTone: 'amber',
+    };
+  }
+  if (t.includes('6')) {
+    return {
+      activeClass: 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/25',
+      barClass: 'bg-gradient-to-r from-sky-500 to-blue-600',
+      borderClass: 'border-sky-300 dark:border-sky-700/80',
+      btnClass: 'btn-vibrant-sky',
+      ringTone: 'cyan',
+    };
+  }
+  if (t.includes('7')) {
+    return {
+      activeClass: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/25',
+      barClass: 'bg-gradient-to-r from-emerald-500 to-teal-600',
+      borderClass: 'border-emerald-300 dark:border-emerald-700/80',
+      btnClass: 'btn-vibrant-emerald',
+      ringTone: 'emerald',
+    };
+  }
+  if (t.includes('8')) {
+    return {
+      activeClass: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25',
+      barClass: 'bg-gradient-to-r from-amber-500 to-orange-600',
+      borderClass: 'border-amber-300 dark:border-amber-700/80',
+      btnClass: 'btn-vibrant-amber',
+      ringTone: 'amber',
+    };
+  }
+  return {
+    activeClass: 'bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-md shadow-violet-500/25',
+    barClass: 'bg-gradient-to-r from-violet-500 to-pink-600',
+    borderClass: 'border-violet-300 dark:border-violet-700/80',
+    btnClass: 'btn-vibrant-violet',
+    ringTone: 'violet',
+  };
+}
 
 function resolveLessonStatus(item: LessonBreakdownItem): LessonBreakdownItem['status'] {
   if (typeof item.pct === 'number') {
@@ -320,7 +375,7 @@ export function TheoryLabView({
           <button
             type="button"
             onClick={() => void startChapterQuiz(activeChapter.id)}
-            className="editorial-btn-primary inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-xs font-extrabold"
+            className="btn-vibrant-violet inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-xs font-extrabold"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Kiểm tra lại Chương này
           </button>
@@ -452,7 +507,10 @@ export function TheoryLabView({
                             chapterTitle: activeChapter.title,
                           })
                         }
-                        className="editorial-btn-primary inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold"
+                        className={cn(
+                          'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold',
+                          level === 'weak' ? 'btn-vibrant-rose' : 'btn-vibrant-amber'
+                        )}
                       >
                         <Play className="h-3.5 w-3.5 fill-current" /> Xem ngay Video bài này
                       </button>
@@ -532,7 +590,7 @@ export function TheoryLabView({
                         chapterTitle: activeChapter.title,
                       })
                     }
-                    className="editorial-btn-primary inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold"
+                    className="btn-vibrant-sky inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" /> Xem ngay bài giảng này
                   </button>
@@ -651,12 +709,12 @@ export function TheoryLabView({
               </div>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                 <div
-                  className="h-full rounded-full bg-primary transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
             </div>
-            <span className="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-extrabold text-white tabular-nums dark:bg-primary dark:text-slate-950">
+            <span className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm tabular-nums">
               Đã chọn {answeredCount}/{questions.length}
             </span>
           </div>
@@ -672,10 +730,10 @@ export function TheoryLabView({
                 <div className="space-y-3 border-b border-slate-200 pb-4 dark:border-slate-700">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-1 text-xs font-extrabold text-white tabular-nums dark:bg-primary dark:text-slate-950">
+                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-1 text-xs font-extrabold text-white shadow-sm tabular-nums">
                         Câu {safeIdx + 1}/{questions.length}
                       </span>
-                      <span className="inline-flex max-w-full items-center truncate rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                      <span className="inline-flex max-w-full items-center truncate rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-[11px] font-bold text-violet-900 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-200">
                         {activeQ.unitTitle || activeChapter.title}
                       </span>
                     </div>
@@ -692,7 +750,7 @@ export function TheoryLabView({
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                     <div
-                      className="h-full rounded-full bg-primary transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 transition-all duration-300"
                       style={{ width: `${Math.max(4, Math.round(((safeIdx + 1) / questions.length) * 100))}%` }}
                     />
                   </div>
@@ -781,7 +839,7 @@ export function TheoryLabView({
                     type="button"
                     disabled={safeIdx >= questions.length - 1}
                     onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                    className="editorial-btn-primary inline-flex h-11 items-center gap-1.5 rounded-xl px-6 text-xs font-extrabold disabled:opacity-40"
+                    className="btn-vibrant-violet inline-flex h-11 items-center gap-1.5 rounded-xl px-6 text-xs font-extrabold disabled:opacity-40"
                   >
                     Câu tiếp theo <ArrowRight className="h-4 w-4" />
                   </button>
@@ -814,7 +872,7 @@ export function TheoryLabView({
                       className={cn(
                         'flex h-10 items-center justify-center rounded-xl text-xs font-extrabold transition-all',
                         isCurrent
-                          ? 'bg-slate-900 text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-sm'
                           : isAnswered
                             ? 'border border-emerald-500 bg-emerald-50 text-emerald-900 dark:border-emerald-500/70 dark:bg-emerald-950/60 dark:text-emerald-200'
                             : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white'
@@ -857,7 +915,7 @@ export function TheoryLabView({
                   type="button"
                   disabled={submitting || answeredCount === 0}
                   onClick={() => void handleSubmitQuiz()}
-                  className="editorial-btn-primary inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-xs font-extrabold disabled:opacity-50 sm:text-sm"
+                  className="btn-vibrant-emerald inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-xs font-extrabold disabled:opacity-50 sm:text-sm"
                 >
                   {submitting ? (
                     <>
@@ -914,30 +972,31 @@ export function TheoryLabView({
   }
 
   // =========================================================================
-  // MÀN HÌNH 1: BẢN ĐỒ CHƯƠNG PHÒNG LÝ THUYẾT (EDITORIAL CONTRAST STUDIO)
+  // MÀN HÌNH 1: BẢN ĐỒ CHƯƠNG PHÒNG LÝ THUYẾT (VIBRANT GRADIENT STUDIO)
   // =========================================================================
   const courseChapters = currentCourse?.chapters || [];
   const passedChapters = courseChapters.filter((ch) => ch.lastResult?.passed).length;
   const attemptedChapters = courseChapters.filter((ch) => Boolean(ch.lastResult)).length;
   const masteryPct = courseChapters.length > 0 ? Math.round((passedChapters / courseChapters.length) * 100) : 0;
+  const currentPalette = getCourseVibrantPalette(currentCourse?.title);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-8">
-      {/* 1. TIÊU ĐỀ PHÒNG LÝ THUYẾT — KHỐI NAVY ĐẬM SẮC NÉT */}
-      <section className="rounded-2xl border border-slate-700/80 bg-slate-900 p-5 text-white shadow-md dark:bg-slate-950 sm:p-7">
+      {/* 1. BANNER TIÊU ĐỀ PHÒNG LÝ THUYẾT — GRADIENT TÍM CHÀM – HỒNG NGỌC */}
+      <section className="rounded-2xl border border-violet-500/30 bg-gradient-to-r from-violet-700 via-purple-700 to-fuchsia-700 p-5 text-white shadow-lg dark:from-violet-950 dark:via-purple-950 dark:to-fuchsia-950 sm:p-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/35 sm:h-14 sm:w-14">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-amber-200 ring-1 ring-white/25 backdrop-blur-xs sm:h-14 sm:w-14">
               <Brain className="h-6 w-6 sm:h-7 sm:w-7" />
             </div>
             <div className="min-w-0 space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/35 bg-sky-500/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-sky-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-fuchsia-100">
                 Phòng Lý Thuyết • Chẩn Đoán &amp; Đề Xuất Video Học Lại
               </span>
               <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                 Kiểm Tra Lý Thuyết Tổng Hợp Theo Chương
               </h1>
-              <p className="max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+              <p className="max-w-2xl text-xs leading-relaxed text-violet-100/95 sm:text-sm">
                 Làm nhanh bài kiểm tra thuần lý thuyết của từng chương → Hệ thống tự phát hiện chính xác mảng kiến thức em còn hổng, tạo{' '}
                 <strong className="text-white">Thẻ lật 3D ôn câu sai</strong> và đề xuất ngay{' '}
                 <strong className="text-white">Video bài giảng liên quan</strong> để em học lại.
@@ -949,21 +1008,21 @@ export function TheoryLabView({
             <button
               type="button"
               onClick={() => setShowGuideModal(true)}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 text-xs font-extrabold text-slate-900 shadow-sm transition hover:bg-slate-100 active:scale-[0.98] sm:text-sm"
+              className="btn-vibrant-amber inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold sm:text-sm"
             >
-              <BookOpen className="h-4 w-4 text-sky-600" />
+              <BookOpen className="h-4 w-4" />
               <span>Hướng dẫn học tập 4 bước</span>
             </button>
-            <div className="flex items-center gap-2.5 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-2.5">
+            <div className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 backdrop-blur-xs">
               <div className="text-right">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-violet-200">
                   Mức chẩn đoán
                 </div>
-                <div className="font-display text-sm font-extrabold text-sky-300 tabular-nums">
+                <div className="font-display text-sm font-extrabold text-white tabular-nums">
                   {quizCount} câu / chương
                 </div>
               </div>
-              <Sparkles className="h-4 w-4 text-sky-300" />
+              <Sparkles className="h-4 w-4 text-amber-300" />
             </div>
           </div>
         </div>
@@ -977,10 +1036,10 @@ export function TheoryLabView({
 
       {loading ? (
         <div className="flex items-center justify-center py-16 text-sm font-bold text-slate-600 dark:text-slate-300">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-primary" /> Đang tải bản đồ Chương lý thuyết...
+          <Loader2 className="mr-2 h-5 w-5 animate-spin text-violet-600 dark:text-violet-400" /> Đang tải bản đồ Chương lý thuyết...
         </div>
       ) : courses.length === 0 ? (
-        <div className="editorial-card bg-white p-8 text-center dark:bg-slate-900">
+        <div className="editorial-card border-violet-200 bg-white p-8 text-center dark:border-violet-800/70 dark:bg-slate-900">
           <Sparkles className="mx-auto h-10 w-10 text-amber-500" />
           <h2 className="mt-3 font-display text-lg font-extrabold text-slate-900 dark:text-white">
             Chưa có Chương lý thuyết nào được mở
@@ -991,13 +1050,14 @@ export function TheoryLabView({
         </div>
       ) : (
         <div className="space-y-6">
-          {/* 2. BỘ CHỌN KHỐI LỚP & MỨC CHẨN ĐOÁN — THẺ TRẮNG ĐẶC .editorial-card */}
-          <div className="editorial-card bg-white p-2.5 dark:bg-slate-900 sm:p-3.5">
+          {/* 2. BỘ CHỌN KHỐI LỚP & SỐ CÂU — 5 MÀU GRADIENT ĐỊNH DANH */}
+          <div className="editorial-card border-violet-200 bg-white p-2.5 dark:border-violet-800/70 dark:bg-slate-900 sm:p-3.5">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 {courses.map((cr) => {
                   const active = currentCourse?.id === cr.id;
                   const doneCnt = cr.chapters.filter((ch) => ch.lastResult?.passed).length;
+                  const pal = getCourseVibrantPalette(cr.title);
                   return (
                     <button
                       key={cr.id}
@@ -1006,7 +1066,7 @@ export function TheoryLabView({
                       className={cn(
                         'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm',
                         active
-                          ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          ? pal.activeClass
                           : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                       )}
                     >
@@ -1015,7 +1075,7 @@ export function TheoryLabView({
                         className={cn(
                           'rounded-full px-2 py-0.5 text-[10px] font-black tabular-nums',
                           active
-                            ? 'bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950'
+                            ? 'bg-white/25 text-white'
                             : 'bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-200'
                         )}
                       >
@@ -1039,7 +1099,7 @@ export function TheoryLabView({
                       className={cn(
                         'rounded-lg px-3 py-1.5 text-xs font-bold transition-all',
                         quizCount === cnt
-                          ? 'bg-slate-900 text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          ? currentPalette.activeClass
                           : 'text-slate-700 hover:bg-white/80 dark:text-slate-200 dark:hover:bg-slate-700'
                       )}
                     >
@@ -1057,7 +1117,7 @@ export function TheoryLabView({
                   percent={masteryPct}
                   size={48}
                   strokeWidth={5}
-                  tone={masteryPct >= 80 ? 'emerald' : 'cyan'}
+                  tone={masteryPct >= 80 ? 'emerald' : currentPalette.ringTone}
                   label={`${masteryPct}%`}
                 />
                 <div className="min-w-0">
@@ -1073,7 +1133,7 @@ export function TheoryLabView({
               <div className="w-full sm:w-56">
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                   <div
-                    className="h-full rounded-full bg-primary transition-all duration-500"
+                    className={cn('h-full rounded-full transition-all duration-500', currentPalette.barClass)}
                     style={{ width: `${Math.max(masteryPct > 0 ? 6 : 0, masteryPct)}%` }}
                   />
                 </div>
@@ -1081,7 +1141,7 @@ export function TheoryLabView({
             </div>
           </div>
 
-          {/* 3. LƯỚI THẺ CHƯƠNG — LƯỚI 2 CỘT 3 TẦNG GỌN GÀNG (.editorial-card) */}
+          {/* 3. LƯỚI 2 CỘT THẺ CHƯƠNG — DẢI NHẤN GRADIENT + VIỀN MÀU ĐẬM + NÚT GRADIENT */}
           <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
             {courseChapters.map((ch, idx) => {
               const pct = ch.lastResult ? ch.lastResult.pct : 0;
@@ -1093,105 +1153,139 @@ export function TheoryLabView({
                     : 'weak'
                 : 'new';
 
+              const chapterBarClass =
+                chapterLevel === 'mastered'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                  : chapterLevel === 'review'
+                    ? 'bg-gradient-to-r from-amber-500 to-orange-500'
+                    : chapterLevel === 'weak'
+                      ? 'bg-gradient-to-r from-rose-500 to-orange-500'
+                      : currentPalette.barClass;
+
+              const chapterBorderClass =
+                chapterLevel === 'mastered'
+                  ? 'border-emerald-300 dark:border-emerald-700/80'
+                  : chapterLevel === 'review'
+                    ? 'border-amber-300 dark:border-amber-700/80'
+                    : chapterLevel === 'weak'
+                      ? 'border-rose-300 dark:border-rose-700/80'
+                      : currentPalette.borderClass;
+
+              const chapterBtnClass =
+                chapterLevel === 'mastered'
+                  ? 'btn-vibrant-emerald'
+                  : chapterLevel === 'review'
+                    ? 'btn-vibrant-amber'
+                    : chapterLevel === 'weak'
+                      ? 'btn-vibrant-rose'
+                      : currentPalette.btnClass;
+
               return (
                 <div
                   key={ch.id}
-                  className="editorial-card flex flex-col justify-between gap-4 bg-white p-5 dark:bg-slate-900"
+                  className={cn(
+                    'editorial-card flex flex-col justify-between overflow-hidden bg-white dark:bg-slate-900',
+                    chapterBorderClass
+                  )}
                 >
-                  {/* TẦNG TRÊN: Số thứ tự chương + Badge trạng thái + Số câu & Video */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex h-8 min-w-[34px] items-center justify-center rounded-lg bg-slate-900 px-2 font-display text-xs font-black text-white dark:bg-slate-800 dark:text-slate-100">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span
-                        className={cn(
-                          'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-extrabold',
-                          chapterLevel === 'mastered'
-                            ? 'bg-emerald-600 text-white'
+                  <div className={cn('h-1.5 w-full shrink-0', chapterBarClass)} />
+                  <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+                    {/* TẦNG TRÊN: Số thứ tự chương gradient + Badge trạng thái + Số câu & Video */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={cn(
+                            'inline-flex h-8 min-w-[34px] items-center justify-center rounded-lg px-2 font-display text-xs font-black text-white shadow-sm',
+                            chapterBarClass
+                          )}
+                        >
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span
+                          className={cn(
+                            'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-extrabold',
+                            chapterLevel === 'mastered'
+                              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white'
+                              : chapterLevel === 'review'
+                                ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white'
+                                : chapterLevel === 'weak'
+                                  ? 'bg-gradient-to-r from-rose-600 to-orange-500 text-white'
+                                  : 'border border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                          )}
+                        >
+                          {chapterLevel === 'mastered'
+                            ? `✓ Đạt ${pct}%`
                             : chapterLevel === 'review'
-                              ? 'bg-amber-500 text-slate-950'
+                              ? `⚠ Cần ôn ${pct}%`
                               : chapterLevel === 'weak'
-                                ? 'bg-rose-600 text-white'
-                                : 'border border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                        )}
-                      >
-                        {chapterLevel === 'mastered'
-                          ? `✓ Đạt ${pct}%`
-                          : chapterLevel === 'review'
-                            ? `⚠ Cần ôn ${pct}%`
-                            : chapterLevel === 'weak'
-                              ? `✗ Hổng ${pct}%`
-                              : 'Chưa kiểm tra'}
+                                ? `✗ Hổng ${pct}%`
+                                : 'Chưa kiểm tra'}
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                        {ch.totalPool} câu • {ch.videoCount} video
                       </span>
                     </div>
-                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                      {ch.totalPool} câu • {ch.videoCount} video
-                    </span>
-                  </div>
 
-                  {/* TẦNG GIỮA: Tên chương sắc nét + Tiến độ 3 màu nếu đã làm */}
-                  <div className="space-y-2.5">
-                    <h3 className="font-display text-base font-extrabold leading-snug break-words text-slate-900 dark:text-white">
-                      {ch.title}
-                    </h3>
-                    {ch.lastResult ? (
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
-                          <span>
-                            Kết quả gần nhất: <strong className="text-slate-900 dark:text-white">{ch.lastResult.score}/{ch.lastResult.total}</strong> câu đúng
-                          </span>
-                          <span
-                            className={cn(
-                              'font-black tabular-nums',
-                              chapterLevel === 'mastered'
-                                ? 'text-emerald-700 dark:text-emerald-300'
-                                : chapterLevel === 'review'
-                                  ? 'text-amber-700 dark:text-amber-300'
-                                  : 'text-rose-700 dark:text-rose-300'
-                            )}
-                          >
-                            {pct}%
-                          </span>
+                    {/* TẦNG GIỮA: Tên chương sắc nét + Tiến độ 3 màu nếu đã làm */}
+                    <div className="space-y-2.5">
+                      <h3 className="font-display text-base font-extrabold leading-snug break-words text-slate-900 dark:text-white">
+                        {ch.title}
+                      </h3>
+                      {ch.lastResult ? (
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            <span>
+                              Kết quả gần nhất: <strong className="text-slate-900 dark:text-white">{ch.lastResult.score}/{ch.lastResult.total}</strong> câu đúng
+                            </span>
+                            <span
+                              className={cn(
+                                'font-black tabular-nums',
+                                chapterLevel === 'mastered'
+                                  ? 'text-emerald-700 dark:text-emerald-300'
+                                  : chapterLevel === 'review'
+                                    ? 'text-amber-700 dark:text-amber-300'
+                                    : 'text-rose-700 dark:text-rose-300'
+                              )}
+                            >
+                              {pct}%
+                            </span>
+                          </div>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                            <div
+                              className={cn('h-full rounded-full transition-all duration-500', chapterBarClass)}
+                              style={{ width: `${Math.max(4, Math.min(100, pct))}%` }}
+                            />
+                          </div>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                          <div
-                            className={cn(
-                              'h-full rounded-full transition-all duration-500',
-                              chapterLevel === 'mastered'
-                                ? 'bg-emerald-500'
-                                : chapterLevel === 'review'
-                                  ? 'bg-amber-500'
-                                  : 'bg-rose-500'
-                            )}
-                            style={{ width: `${Math.max(4, Math.min(100, pct))}%` }}
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                        Chẩn đoán nhanh kiến thức cốt lõi của chương và nhận bản đồ lỗ hổng 3 màu kèm video ôn tập.
-                      </p>
-                    )}
-                  </div>
-
-                  {/* TẦNG DƯỚI: Nút CTA đồng bộ 1 màu nhấn chính editorial-btn-primary */}
-                  <div className="flex items-center justify-end border-t border-slate-200 pt-3.5 dark:border-slate-700">
-                    <button
-                      type="button"
-                      disabled={quizLoading}
-                      onClick={() => void startChapterQuiz(ch.id)}
-                      className="editorial-btn-primary inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl px-5 text-xs font-extrabold disabled:opacity-50 sm:w-auto"
-                    >
-                      {quizLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        <>
-                          {ch.lastResult ? 'Kiểm tra lại Chương' : 'Kiểm tra Lý thuyết ngay'}{' '}
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </>
+                        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                          Chẩn đoán nhanh kiến thức cốt lõi của chương và nhận bản đồ lỗ hổng 3 màu kèm video ôn tập.
+                        </p>
                       )}
-                    </button>
+                    </div>
+
+                    {/* TẦNG DƯỚI: Nút CTA gradient khớp trạng thái / màu khối lớp */}
+                    <div className="flex items-center justify-end border-t border-slate-200 pt-3.5 dark:border-slate-700">
+                      <button
+                        type="button"
+                        disabled={quizLoading}
+                        onClick={() => void startChapterQuiz(ch.id)}
+                        className={cn(
+                          'inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl px-5 text-xs font-extrabold disabled:opacity-50 sm:w-auto',
+                          chapterBtnClass
+                        )}
+                      >
+                        {quizLoading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <>
+                            {ch.lastResult ? 'Kiểm tra lại Chương' : 'Kiểm tra Lý thuyết ngay'}{' '}
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -1200,7 +1294,7 @@ export function TheoryLabView({
         </div>
       )}
 
-      {/* 4-STEP STUDY GUIDE MODAL — EDITORIAL CONTRAST STUDIO */}
+      {/* 4-STEP STUDY GUIDE MODAL — VIBRANT GRADIENT STUDIO */}
       {showGuideModal && (
         <div
           role="dialog"
@@ -1211,13 +1305,13 @@ export function TheoryLabView({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-violet-300 bg-white text-slate-900 shadow-2xl dark:border-violet-800 dark:bg-slate-900 dark:text-slate-100"
           >
-            {/* Modal Header (Navy) */}
-            <div className="flex items-start justify-between gap-3 bg-slate-900 px-5 py-4 text-white dark:bg-slate-950 sm:px-6 sm:py-5">
+            {/* Modal Header (Violet–Fuchsia Gradient) */}
+            <div className="flex items-start justify-between gap-3 bg-gradient-to-r from-violet-700 via-purple-700 to-fuchsia-700 px-5 py-4 text-white dark:from-violet-950 dark:via-purple-950 dark:to-fuchsia-950 sm:px-6 sm:py-5">
               <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-500/15 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-200">
-                  <Sparkles className="h-3 w-3" /> Phòng Lý Thuyết • Lộ Trình 4 Bước
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-fuchsia-100">
+                  <Sparkles className="h-3 w-3 text-amber-300" /> Phòng Lý Thuyết • Lộ Trình 4 Bước
                 </span>
                 <h2
                   id="theory-guide-modal-title"
@@ -1230,7 +1324,7 @@ export function TheoryLabView({
                 type="button"
                 aria-label="Đóng hướng dẫn"
                 onClick={() => setShowGuideModal(false)}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-200 transition hover:bg-slate-700 hover:text-white"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white transition hover:bg-white/20"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1239,9 +1333,9 @@ export function TheoryLabView({
             {/* Modal Body: 4 Steps */}
             <div className="space-y-3 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
               {/* Bước 1 */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70">
+              <div className="rounded-xl border border-sky-200 bg-slate-50 p-4 dark:border-sky-800/70 dark:bg-slate-800/70">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 font-display text-xs font-black text-white dark:bg-primary dark:text-slate-950">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-sky-600 to-blue-600 font-display text-xs font-black text-white shadow-sm">
                     01
                   </div>
                   <div className="min-w-0 space-y-1">
@@ -1261,9 +1355,9 @@ export function TheoryLabView({
               </div>
 
               {/* Bước 2 */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70">
+              <div className="rounded-xl border border-violet-200 bg-slate-50 p-4 dark:border-violet-800/70 dark:bg-slate-800/70">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 font-display text-xs font-black text-white dark:bg-primary dark:text-slate-950">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 font-display text-xs font-black text-white shadow-sm">
                     02
                   </div>
                   <div className="min-w-0 space-y-1">
@@ -1290,9 +1384,9 @@ export function TheoryLabView({
               </div>
 
               {/* Bước 3 */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70">
+              <div className="rounded-xl border border-amber-200 bg-slate-50 p-4 dark:border-amber-800/70 dark:bg-slate-800/70">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 font-display text-xs font-black text-white dark:bg-primary dark:text-slate-950">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 font-display text-xs font-black text-white shadow-sm">
                     03
                   </div>
                   <div className="min-w-0 space-y-2">
@@ -1300,13 +1394,13 @@ export function TheoryLabView({
                       Bước 3 — Đọc bản đồ 3 màu từng bài học
                     </h3>
                     <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 font-bold text-white">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-2.5 py-1 font-bold text-white">
                         Đạt ≥ 80%
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 font-bold text-slate-950">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-2.5 py-1 font-bold text-white">
                         Cần ôn 50–79%
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-1 font-bold text-white">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-rose-600 to-orange-500 px-2.5 py-1 font-bold text-white">
                         Hổng &lt; 50%
                       </span>
                     </div>
@@ -1315,9 +1409,9 @@ export function TheoryLabView({
               </div>
 
               {/* Bước 4 */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70">
+              <div className="rounded-xl border border-emerald-200 bg-slate-50 p-4 dark:border-emerald-800/70 dark:bg-slate-800/70">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 font-display text-xs font-black text-white dark:bg-primary dark:text-slate-950">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 font-display text-xs font-black text-white shadow-sm">
                     04
                   </div>
                   <div className="min-w-0 space-y-1">
@@ -1349,7 +1443,7 @@ export function TheoryLabView({
               <button
                 type="button"
                 onClick={() => setShowGuideModal(false)}
-                className="editorial-btn-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-6 text-xs font-extrabold sm:w-auto sm:text-sm"
+                className="btn-vibrant-violet inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-6 text-xs font-extrabold sm:w-auto sm:text-sm"
               >
                 <CheckCircle2 className="h-4 w-4" /> Đã hiểu, bắt đầu học ngay!
               </button>

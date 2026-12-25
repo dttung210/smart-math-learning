@@ -163,11 +163,34 @@ function loadYouTubeIframeApi(): Promise<YTNamespace | null> {
   return ytIframeApiPromise;
 }
 
-const GRADE_COVER_GRADIENTS: Record<string, string> = {
-  '6': 'from-slate-800 via-sky-900 to-sky-700',
-  '7': 'from-slate-800 via-teal-900 to-teal-700',
-  '8': 'from-slate-800 via-emerald-900 to-emerald-700',
-  '9': 'from-slate-900 via-indigo-900 to-indigo-700',
+const GRADE_VIBRANT_THEME: Record<
+  string,
+  { cover: string; border: string; bar: string; btn: string }
+> = {
+  '6': {
+    cover: 'from-sky-600 via-blue-600 to-cyan-500',
+    border: 'border-sky-300 dark:border-sky-700/80',
+    bar: 'from-sky-500 to-blue-600',
+    btn: 'btn-vibrant-sky',
+  },
+  '7': {
+    cover: 'from-emerald-600 via-teal-600 to-cyan-500',
+    border: 'border-emerald-300 dark:border-emerald-700/80',
+    bar: 'from-emerald-500 to-teal-600',
+    btn: 'btn-vibrant-emerald',
+  },
+  '8': {
+    cover: 'from-amber-500 via-orange-600 to-rose-500',
+    border: 'border-amber-300 dark:border-amber-700/80',
+    bar: 'from-amber-500 to-orange-600',
+    btn: 'btn-vibrant-amber',
+  },
+  '9': {
+    cover: 'from-violet-600 via-purple-600 to-pink-600',
+    border: 'border-violet-300 dark:border-violet-700/80',
+    bar: 'from-violet-500 to-pink-600',
+    btn: 'btn-vibrant-violet',
+  },
 };
 
 const COVER_STYLES: Record<string, { grad: string; tex: string; tag: string }> = {
@@ -1180,30 +1203,32 @@ export function StudentPortal({
             transition={{ duration: 0.24 }}
             className="space-y-6"
           >
-            {/* CRISP NAVY DAILY GOAL & CONTINUE BANNER */}
-            <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900 p-5 text-white shadow-md dark:bg-slate-950 sm:p-6">
+            {/* VIBRANT CYAN-TEAL-SKY DAILY GOAL & CONTINUE BANNER */}
+            <div className="relative overflow-hidden rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-700 via-teal-700 to-sky-800 p-5 text-white shadow-lg dark:from-cyan-950 dark:via-teal-950 dark:to-sky-950 sm:p-6">
               <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/15 px-3 py-1 text-[11px] font-extrabold text-amber-200">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-3 py-1 text-[11px] font-extrabold text-white shadow-sm">
                       🔥 Mục tiêu hôm nay: Xem 1 Video + Vượt 1 Ải 3D
                     </span>
-                    {overallPct === 100 ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black text-slate-950 shadow-xs">
+                      ⚡ +10 XP / Video
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/25 px-2.5 py-0.5 text-[10px] font-extrabold text-cyan-100 ring-1 ring-cyan-300/50">
+                      💎 +5 Kim cương
+                    </span>
+                    {overallPct === 100 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
                         <Trophy className="h-3 w-3" /> Chinh phục toàn tập
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/40 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-200">
-                        <Zap className="h-3 w-3" /> Trung tâm Học tập
                       </span>
                     )}
                   </div>
 
                   <div>
                     <h2 className="font-display text-lg font-extrabold tracking-tight text-white sm:text-2xl">
-                      Chào mừng trở lại, <span className="text-sky-300">{student.full_name}</span>!
+                      Chào mừng trở lại, <span className="text-amber-300">{student.full_name}</span>!
                     </h2>
-                    <p className="mt-1 truncate text-xs text-slate-300 sm:text-sm">
+                    <p className="mt-1 truncate text-xs text-cyan-50/95 sm:text-sm">
                       {activeResumeTarget
                         ? `Sẵn sàng tiếp nối: ${activeResumeTarget.video_title}`
                         : 'Chọn một lớp học bên dưới hoặc bước vào Đấu trường 3D RPG để rèn luyện ngay!'}
@@ -1212,18 +1237,18 @@ export function StudentPortal({
 
                   <div className="max-w-xl space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-extrabold text-sky-200">
+                      <span className="font-extrabold text-white">
                         Đã chinh phục {totalAllWatched}/{totalAllVideos} bài &bull; {overallPct}%
                       </span>
-                      <span className="font-semibold text-slate-300">
+                      <span className="font-semibold text-cyan-100">
                         {totalAllVideos > totalAllWatched
                           ? `Còn ${totalAllVideos - totalAllWatched} bài để hoàn thành`
                           : 'Phong độ đỉnh cao!'}
                       </span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800 ring-1 ring-white/15">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-950/40 ring-1 ring-white/25">
                       <div
-                        className="h-full rounded-full bg-sky-400 transition-all duration-500"
+                        className="h-full rounded-full bg-gradient-to-r from-amber-300 via-emerald-300 to-cyan-200 transition-all duration-500"
                         style={{ width: `${overallPct}%` }}
                       />
                     </div>
@@ -1236,7 +1261,7 @@ export function StudentPortal({
                     size="sm"
                     disabled={!activeResumeTarget && enrolledCourses.length === 0}
                     onClick={handleResumeOrStart}
-                    className="h-11 flex-1 rounded-xl bg-white px-5 text-xs font-extrabold text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-100 sm:flex-none sm:text-sm"
+                    className="h-11 flex-1 rounded-xl bg-white px-5 text-xs font-extrabold text-slate-950 shadow-md transition hover:-translate-y-0.5 hover:bg-slate-100 sm:flex-none sm:text-sm"
                   >
                     ▶ Tiếp tục bài đang học
                   </Button>
@@ -1244,7 +1269,7 @@ export function StudentPortal({
                     type="button"
                     size="sm"
                     onClick={handleGoGame3D}
-                    className="h-11 flex-1 rounded-xl border border-white/25 bg-white/10 px-5 text-xs font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-white/20 sm:flex-none sm:text-sm"
+                    className="btn-vibrant-amber h-11 flex-1 rounded-xl px-5 text-xs font-extrabold sm:flex-none sm:text-sm"
                   >
                     ⚔️ Vào Đấu trường 3D RPG
                   </Button>
@@ -1253,10 +1278,10 @@ export function StudentPortal({
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-12">
-            {/* LEFT MAIN COLUMN (8/12): FILTER + EDITORIAL COURSE CARDS */}
+            {/* LEFT MAIN COLUMN (8/12): FILTER + VIBRANT 4-GRADE COURSE CARDS */}
             <div className="min-w-0 space-y-5 lg:col-span-8">
-              {/* CRISP SOLID FILTER & SEARCH BAR */}
-              <div className="editorial-card flex flex-wrap items-center justify-between gap-3 bg-white p-3 dark:bg-slate-900 sm:p-4">
+              {/* VIBRANT FILTER & SEARCH BAR */}
+              <div className="editorial-card flex flex-wrap items-center justify-between gap-3 border-cyan-200 bg-white p-3 dark:border-cyan-800/70 dark:bg-slate-900 sm:p-4">
                 <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
                   {(
                     [
@@ -1273,8 +1298,8 @@ export function StudentPortal({
                       className={cn(
                         'shrink-0 rounded-xl px-3.5 py-1.5 text-xs transition-all',
                         courseFilter === tab.id
-                          ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
-                          : 'bg-slate-100 font-semibold text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                          ? 'bg-gradient-to-r from-cyan-600 to-emerald-600 font-bold text-white shadow-md shadow-teal-500/20'
+                          : 'bg-slate-100 font-semibold text-slate-700 hover:bg-cyan-50 hover:text-cyan-900 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                       )}
                     >
                       {tab.label}
@@ -1307,7 +1332,7 @@ export function StudentPortal({
                 </div>
               </div>
 
-              {/* EDITORIAL COURSE CARDS */}
+              {/* 4-GRADE VIBRANT COURSE CARDS */}
               {filteredCourseCards.length === 0 ? (
                 <div className="editorial-card bg-white py-14 text-center dark:bg-slate-900">
                   <FolderOpen className="mx-auto mb-2.5 h-10 w-10 text-primary/60" />
@@ -1332,7 +1357,13 @@ export function StudentPortal({
                       : 'teal';
                     const theme = COVER_STYLES[themeKey];
                     const gradeInfo = getGradeInfo(c, isAdv);
-                    const coverGrad = (gradeInfo.grade && GRADE_COVER_GRADIENTS[gradeInfo.grade]) || theme.grad;
+                    const gradeVibrant =
+                      (gradeInfo.grade && GRADE_VIBRANT_THEME[gradeInfo.grade]) || {
+                        cover: theme.grad,
+                        border: 'border-cyan-300 dark:border-cyan-700/80',
+                        bar: 'from-cyan-500 to-teal-600',
+                        btn: 'btn-vibrant-sky',
+                      };
                     const formulaTex = gradeInfo.tex || theme.tex;
                     const subtitleTag = gradeInfo.tag || theme.tag;
                     const pct = c.totalVideos > 0 ? Math.round((c.watchedVideos / c.totalVideos) * 100) : 0;
@@ -1341,13 +1372,16 @@ export function StudentPortal({
                       <div
                         key={c.id}
                         onClick={() => openCourseClassroom(c.id)}
-                        className="editorial-card group flex cursor-pointer flex-col gap-4 overflow-hidden bg-white p-4 dark:bg-slate-900 sm:flex-row sm:items-center sm:gap-5 sm:p-5"
+                        className={cn(
+                          'editorial-card group flex cursor-pointer flex-col gap-4 overflow-hidden bg-white p-4 dark:bg-slate-900 sm:flex-row sm:items-center sm:gap-5 sm:p-5',
+                          gradeVibrant.border
+                        )}
                       >
-                        {/* Left Visual Formula Cover (4 Muted Academic Grade Tones) */}
+                        {/* Left Visual Formula Cover (Vibrant 4-Grade Gradient) */}
                         <div
                           className={cn(
-                            'relative flex h-28 w-full shrink-0 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br p-3.5 text-white shadow-sm sm:h-28 sm:w-44',
-                            coverGrad
+                            'relative flex h-28 w-full shrink-0 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br p-3.5 text-white shadow-md sm:h-28 sm:w-44',
+                            gradeVibrant.cover
                           )}
                         >
                           {isCustomImg ? (
@@ -1358,10 +1392,10 @@ export function StudentPortal({
                             />
                           ) : (
                             <>
-                              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-40" />
+                              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-35" />
                               <GradeGeometrySvg grade={gradeInfo.grade} />
                               <div className="relative flex items-center justify-between gap-1">
-                                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-extrabold backdrop-blur-xs">
+                                <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold backdrop-blur-xs">
                                   {gradeInfo.badge}
                                 </span>
                                 {pct === 100 && (
@@ -1373,7 +1407,7 @@ export function StudentPortal({
                               <div className="relative text-center text-sm font-bold tracking-tight drop-shadow-xs">
                                 <MathFormula tex={formulaTex} />
                               </div>
-                              <div className="relative truncate text-[10px] font-medium text-white/85">
+                              <div className="relative truncate text-[10px] font-medium text-white/90">
                                 {subtitleTag}
                               </div>
                             </>
@@ -1383,6 +1417,11 @@ export function StudentPortal({
                         {/* Center Course Details */}
                         <div className="min-w-0 flex-1 space-y-2">
                           <div className="flex flex-wrap items-center gap-1.5">
+                            {isAdv && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-950 shadow-xs">
+                                ★ Nâng cao
+                              </span>
+                            )}
                             <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                               {c.totalVideos} video bài giảng
                             </span>
@@ -1418,11 +1457,11 @@ export function StudentPortal({
                                 {pct === 100 ? 'Xuất sắc!' : c.totalVideos - c.watchedVideos > 0 ? `Còn ${c.totalVideos - c.watchedVideos} bài` : ''}
                               </span>
                             </div>
-                            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                               <div
                                 className={cn(
-                                  'h-full rounded-full transition-all duration-300',
-                                  pct === 100 ? 'bg-emerald-500' : 'bg-primary'
+                                  'h-full rounded-full bg-gradient-to-r transition-all duration-300',
+                                  pct === 100 ? 'from-emerald-500 to-teal-500' : gradeVibrant.bar
                                 )}
                                 style={{ width: `${pct}%` }}
                               />
@@ -1430,18 +1469,21 @@ export function StudentPortal({
                           </div>
                         </div>
 
-                        {/* Right Progress Ring + Unified Single-Accent CTA */}
+                        {/* Right Progress Ring + Matched Grade Vibrant CTA */}
                         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 pt-3 dark:border-slate-800 sm:flex-col sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
                           <VisionProgressRing
                             percent={pct}
                             size={56}
                             strokeWidth={5}
-                            tone={pct === 100 ? 'emerald' : 'cyan'}
+                            tone={pct === 100 ? 'emerald' : isAdv ? 'amber' : 'cyan'}
                             label={`${pct}%`}
                           />
                           <Button
                             size="sm"
-                            className="editorial-btn-primary h-9 rounded-xl px-4 text-xs font-extrabold transition group-hover:translate-x-0.5"
+                            className={cn(
+                              'h-9 rounded-xl px-4 text-xs font-extrabold transition group-hover:translate-x-0.5',
+                              gradeVibrant.btn
+                            )}
                           >
                             {pct === 100 ? 'Ôn lại ngay →' : pct > 0 ? 'Học tiếp →' : 'Vào học ngay →'}
                           </Button>
@@ -2008,7 +2050,7 @@ export function StudentPortal({
                       className={cn(
                         'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition-all',
                         rightTab === 'catalog'
-                          ? 'bg-slate-900 font-extrabold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          ? 'bg-gradient-to-r from-sky-600 to-blue-600 font-extrabold text-white shadow-sm'
                           : 'font-bold text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800'
                       )}
                     >
@@ -2021,7 +2063,7 @@ export function StudentPortal({
                       className={cn(
                         'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition-all',
                         rightTab === 'infographic'
-                          ? 'bg-slate-900 font-extrabold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          ? 'bg-gradient-to-r from-violet-600 to-pink-600 font-extrabold text-white shadow-sm'
                           : 'font-bold text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800'
                       )}
                     >
@@ -2032,8 +2074,8 @@ export function StudentPortal({
                           className={cn(
                             'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold',
                             rightTab === 'infographic'
-                              ? 'bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950'
-                              : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100'
+                              ? 'bg-white/25 text-white'
+                              : 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200'
                           )}
                         >
                           {lessonInfs.length}
@@ -2049,7 +2091,7 @@ export function StudentPortal({
                       className={cn(
                         'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition-all',
                         rightTab === 'flashcards'
-                          ? 'bg-slate-900 font-extrabold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          ? 'bg-gradient-to-r from-amber-500 to-orange-600 font-extrabold text-white shadow-sm'
                           : 'font-bold text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800'
                       )}
                     >
@@ -2060,8 +2102,8 @@ export function StudentPortal({
                           className={cn(
                             'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold',
                             rightTab === 'flashcards'
-                              ? 'bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950'
-                              : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100'
+                              ? 'bg-white/25 text-white'
+                              : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
                           )}
                         >
                           {chapterCards.length}
@@ -2074,7 +2116,7 @@ export function StudentPortal({
                       className={cn(
                         'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition-all',
                         rightTab === 'summary'
-                          ? 'bg-slate-900 font-extrabold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          ? 'bg-gradient-to-r from-emerald-600 to-teal-600 font-extrabold text-white shadow-sm'
                           : 'font-bold text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800'
                       )}
                     >
