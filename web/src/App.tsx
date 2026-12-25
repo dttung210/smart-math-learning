@@ -178,6 +178,8 @@ export default function App() {
     lessonTitle: string;
     chapterTitle: string;
   } | null>(null);
+  const [theoryDiagnosticSession, setTheoryDiagnosticSession] = useState<any>(null);
+  const [theoryWatchedVideoIds, setTheoryWatchedVideoIds] = useState<string[]>([]);
   const [logoFailed, setLogoFailed] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
@@ -666,6 +668,10 @@ export default function App() {
         {view === 'theory' && isAuthenticated && (
           <Suspense fallback={<PageSkeleton />}>
             <TheoryLabView
+              savedSession={theoryDiagnosticSession}
+              onSaveSession={setTheoryDiagnosticSession}
+              sessionWatchedVideoIds={theoryWatchedVideoIds}
+              onClearSessionWatched={() => setTheoryWatchedVideoIds([])}
               onWatchVideo={(videoId, context) => {
                 setPendingVideoId(videoId);
                 setRemediationContext(context || null);
@@ -693,6 +699,9 @@ export default function App() {
               remediationContext={remediationContext}
               onDismissRemediation={() => setRemediationContext(null)}
               onBackToTheoryLab={() => navigate('theory')}
+              onMarkTheoryVideoWatched={(vidId) =>
+                setTheoryWatchedVideoIds((prev) => (prev.includes(vidId) ? prev : [...prev, vidId]))
+              }
             />
           </Suspense>
         )}

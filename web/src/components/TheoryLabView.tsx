@@ -205,30 +205,73 @@ function resolveLessonStatus(item: LessonBreakdownItem): LessonBreakdownItem['st
   return item.status;
 }
 
+export interface SavedTheoryDiagnosticSession {
+  selectedCourseId: string;
+  activeChapter: { id: string; title: string; course_title: string };
+  result: SubmitResult;
+  flippedMap: Record<string, boolean>;
+  lastOpenedVideoId?: string;
+}
+
 export function TheoryLabView({
   onWatchVideo,
   onGoStudent,
+  savedSession = null,
+  onSaveSession,
+  sessionWatchedVideoIds = [],
+  onClearSessionWatched,
 }: {
   onWatchVideo: (videoId: string, context?: { lessonTitle: string; chapterTitle: string }) => void;
   onGoStudent: () => void;
+  savedSession?: SavedTheoryDiagnosticSession | null;
+  onSaveSession?: (session: SavedTheoryDiagnosticSession | null) => void;
+  sessionWatchedVideoIds?: string[];
+  onClearSessionWatched?: () => void;
 }) {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [courses, setCourses] = useState<TheoryCourseGroup[]>([]);
-  const [selectedCourseId, setSelectedCourseId] = useState<string>('');
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(savedSession?.selectedCourseId || '');
   const [quizCount, setQuizCount] = useState<20 | 25 | 30>(20);
 
-  // Active quiz state
+  // Active quiz state (auto-restored from parent state when returning from watching a remediation video)
   const [quizLoading, setQuizLoading] = useState(false);
-  const [activeChapter, setActiveChapter] = useState<{ id: string; title: string; course_title: string } | null>(null);
+  const [activeChapter, setActiveChapter] = useState<{ id: string; title: string; course_title: string } | null>(
+    savedSession?.activeChapter || null
+  );
   const [questions, setQuestions] = useState<TheoryQuizQuestion[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<SubmitResult | null>(null);
-  const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
+  const [result, setResult] = useState<SubmitResult | null>(savedSession?.result || null);
+  const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>(savedSession?.flippedMap || {});
+  const [lastOpenedVideoId, setLastOpenedVideoId] = useState<string>(savedSession?.lastOpenedVideoId || '');
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
   const [showGuideModal, setShowGuideModal] = useState(false);
+
+  // Persist active diagnostic result in parent App state across tab switches
+  useEffect(() => {
+    if (!onSaveSession) return;
+    if (activeChapter && result) {
+      onSaveSession({
+        selectedCourseId,
+        activeChapter,
+        result,
+        flippedMap,
+        lastOpenedVideoId,
+      });
+    }
+  }, [selectedCourseId, activeChapter, result, flippedMap, lastOpenedVideoId, onSaveSession]);
+
+  // When returning from StudentPortal after watching a video, scroll smoothly to the recommended video list
+  useEffect(() => {
+    if (!savedSession?.lastOpenedVideoId || !activeChapter || !result) return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById('theory-remediation-videos');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   async function loadChapters() {
     setLoading(true);
@@ -301,6 +344,9 @@ export function TheoryLabView({
   }, [activeChapter, questions, currentIdx, result, zoomImageUrl, showGuideModal]);
 
   async function startChapterQuiz(chapterId: string) {
+    onSaveSession?.(null);
+    onClearSessionWatched?.();
+    setLastOpenedVideoId('');
     setQuizLoading(true);
     setErrorMsg('');
     setResult(null);
@@ -359,12 +405,32 @@ export function TheoryLabView({
   // MÀN HÌNH 3: PHIẾU CHẨN ĐOÁN 3 MÀU & ĐỀ XUẤT VIDEO HỌC LẠI
   // =========================================================================
   if (activeChapter && result) {
+    const isVideoWatchedInSession = (vidId: string, apiWatched?: boolean) =>
+      Boolean(apiWatched) || sessionWatchedVideoIds.includes(vidId);
+    const nextUnwatchedVideoId =
+      result.recommendedVideos.find((v) => !isVideoWatchedInSession(v.video_id, v.watched))?.video_id || null;
+
+    const handleOpenDiagnosticVideo = (videoId: string, context: { lessonTitle: string; chapterTitle: string }) => {
+      setLastOpenedVideoId(videoId);
+      onSaveSession?.({
+        selectedCourseId,
+        activeChapter,
+        result,
+        flippedMap,
+        lastOpenedVideoId: videoId,
+      });
+      onWatchVideo(videoId, context);
+    };
+
     return (
       <div className="mx-auto max-w-5xl space-y-6 overflow-x-clip pb-8">
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <button
             type="button"
             onClick={() => {
+              onSaveSession?.(null);
+              onClearSessionWatched?.();
+              setLastOpenedVideoId('');
               setActiveChapter(null);
               setResult(null);
             }}
@@ -498,23 +564,38 @@ export function TheoryLabView({
                       </div>
                     </div>
 
-                    {primaryVideo && level !== 'mastered' && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onWatchVideo(primaryVideo.video_id, {
-                            lessonTitle: item.unit_title,
-                            chapterTitle: activeChapter.title,
-                          })
-                        }
-                        className={cn(
-                          'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold',
-                          level === 'weak' ? 'btn-vibrant-rose' : 'btn-vibrant-amber'
-                        )}
-                      >
-                        <Play className="h-3.5 w-3.5 fill-current" /> Xem ngay Video bài này
-                      </button>
-                    )}
+                    {primaryVideo && level !== 'mastered' && (() => {
+                      const alreadyWatched = isVideoWatchedInSession(primaryVideo.video_id, primaryVideo.watched);
+                      return (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleOpenDiagnosticVideo(primaryVideo.video_id, {
+                              lessonTitle: item.unit_title,
+                              chapterTitle: activeChapter.title,
+                            })
+                          }
+                          className={cn(
+                            'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold',
+                            alreadyWatched
+                              ? 'btn-vibrant-emerald'
+                              : level === 'weak'
+                                ? 'btn-vibrant-rose'
+                                : 'btn-vibrant-amber'
+                          )}
+                        >
+                          {alreadyWatched ? (
+                            <>
+                              <CheckCircle2 className="h-3.5 w-3.5" /> Đã xem xong • Xem lại
+                            </>
+                          ) : (
+                            <>
+                              <Play className="h-3.5 w-3.5 fill-current" /> Xem ngay Video bài này
+                            </>
+                          )}
+                        </button>
+                      );
+                    })()}
                   </div>
                 );
               })}
@@ -523,7 +604,7 @@ export function TheoryLabView({
         )}
 
         {/* ĐỀ XUẤT VIDEO HỌC LẠI LIÊN QUAN */}
-        <div className="editorial-card bg-white p-5 dark:bg-slate-900 sm:p-6">
+        <div id="theory-remediation-videos" className="editorial-card scroll-mt-24 bg-white p-5 dark:bg-slate-900 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3.5 dark:border-slate-700">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-primary dark:text-slate-950">
@@ -534,10 +615,15 @@ export function TheoryLabView({
                   Video Bài Giảng Đề Xuất Học Lại
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Tự động chọn từ chính chương {activeChapter.title} dựa trên các câu lý thuyết em vừa làm
+                  Tự động chọn từ chính chương {activeChapter.title} • Đánh dấu tự động sau khi xem xong để xem tiếp video kế
                 </p>
               </div>
             </div>
+            {result.recommendedVideos.length > 0 && (
+              <span className="rounded-full bg-violet-100 px-3 py-1 text-[11px] font-extrabold text-violet-900 dark:bg-violet-950/70 dark:text-violet-200">
+                Đã xem {result.recommendedVideos.filter((v) => isVideoWatchedInSession(v.video_id, v.watched)).length}/{result.recommendedVideos.length} video
+              </span>
+            )}
           </div>
 
           {result.recommendedVideos.length === 0 ? (
@@ -549,53 +635,87 @@ export function TheoryLabView({
             </div>
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {result.recommendedVideos.map((vid) => (
-                <div
-                  key={vid.video_id}
-                  className="flex flex-col justify-between gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-slate-400 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-slate-500"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
-                      <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-white dark:bg-slate-700 dark:text-slate-100">
-                        {vid.unit_title || vid.lesson_title}
-                      </span>
-                      {typeof vid.lesson_pct === 'number' && (
-                        <span
-                          className={cn(
-                            'rounded-full px-2 py-0.5',
-                            vid.lesson_pct < 50
-                              ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-200'
-                              : vid.lesson_pct < 80
-                                ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200'
-                                : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
-                          )}
-                        >
-                          Đạt {vid.lesson_pct}%
-                        </span>
-                      )}
-                      {!vid.watched && (
-                        <span className="rounded-full bg-rose-100 px-2 py-0.5 text-rose-800 dark:bg-rose-950/70 dark:text-rose-200">
-                          Chưa xem
-                        </span>
-                      )}
-                    </div>
-                    <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">{vid.video_title}</h4>
-                    <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">💡 {vid.reason}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onWatchVideo(vid.video_id, {
-                        lessonTitle: vid.unit_title || vid.lesson_title,
-                        chapterTitle: activeChapter.title,
-                      })
-                    }
-                    className="btn-vibrant-sky inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold"
+              {result.recommendedVideos.map((vid) => {
+                const watchedDone = isVideoWatchedInSession(vid.video_id, vid.watched);
+                const isNextUp = !watchedDone && vid.video_id === nextUnwatchedVideoId;
+                return (
+                  <div
+                    key={vid.video_id}
+                    className={cn(
+                      'flex flex-col justify-between gap-3.5 rounded-xl border p-4 transition',
+                      watchedDone
+                        ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-700/80 dark:bg-emerald-950/30'
+                        : isNextUp
+                          ? 'border-2 border-violet-500 bg-violet-50/70 shadow-md dark:border-violet-400 dark:bg-violet-950/35'
+                          : 'border-slate-200 bg-slate-50/70 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-slate-500'
+                    )}
                   >
-                    <Play className="h-3.5 w-3.5 fill-current" /> Xem ngay bài giảng này
-                  </button>
-                </div>
-              ))}
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
+                        <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-white dark:bg-slate-700 dark:text-slate-100">
+                          {vid.unit_title || vid.lesson_title}
+                        </span>
+                        {typeof vid.lesson_pct === 'number' && (
+                          <span
+                            className={cn(
+                              'rounded-full px-2 py-0.5',
+                              vid.lesson_pct < 50
+                                ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-200'
+                                : vid.lesson_pct < 80
+                                  ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200'
+                                  : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
+                            )}
+                          >
+                            Đạt {vid.lesson_pct}%
+                          </span>
+                        )}
+                        {watchedDone ? (
+                          <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-white">
+                            ✓ Đã xem xong
+                          </span>
+                        ) : isNextUp ? (
+                          <span className="rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-2.5 py-0.5 text-white">
+                            ▶ Video tiếp theo cần xem
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-rose-800 dark:bg-rose-950/70 dark:text-rose-200">
+                            Chưa xem
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">{vid.video_title}</h4>
+                      <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">💡 {vid.reason}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleOpenDiagnosticVideo(vid.video_id, {
+                          lessonTitle: vid.unit_title || vid.lesson_title,
+                          chapterTitle: activeChapter.title,
+                        })
+                      }
+                      className={cn(
+                        'inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold',
+                        watchedDone ? 'btn-vibrant-emerald' : isNextUp ? 'btn-vibrant-violet' : 'btn-vibrant-sky'
+                      )}
+                    >
+                      {watchedDone ? (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Đã xem • Xem lại bài giảng
+                        </>
+                      ) : isNextUp ? (
+                        <>
+                          <Play className="h-3.5 w-3.5 fill-current" /> Xem ngay bài giảng này (Tiếp theo)
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-3.5 w-3.5 fill-current" /> Xem ngay bài giảng này
+                        </>
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

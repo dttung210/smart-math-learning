@@ -265,12 +265,14 @@ export function StudentPortal({
   remediationContext = null,
   onDismissRemediation,
   onBackToTheoryLab,
+  onMarkTheoryVideoWatched,
 }: {
   initialVideoId?: string | null;
   onConsumedInitialVideo?: () => void;
   remediationContext?: { lessonTitle: string; chapterTitle: string } | null;
   onDismissRemediation?: () => void;
   onBackToTheoryLab?: () => void;
+  onMarkTheoryVideoWatched?: (videoId: string) => void;
 } = {}) {
   const [checking, setChecking] = useState(true);
   const [student, setStudent] = useState<StudentInfo | null>(null);
@@ -575,6 +577,7 @@ export function StudentPortal({
         videoId,
         watched: true,
       });
+      onMarkTheoryVideoWatched?.(videoId);
       setAutoCompleteBanner('🎉 Chúc mừng! Hệ thống đã tự động ghi nhận em học xong video (+10 XP • +5 💎)');
       if (autoBannerTimerRef.current) window.clearTimeout(autoBannerTimerRef.current);
       autoBannerTimerRef.current = window.setTimeout(() => {
@@ -600,6 +603,9 @@ export function StudentPortal({
         videoId,
         watched: nextWatched,
       });
+      if (nextWatched) {
+        onMarkTheoryVideoWatched?.(videoId);
+      }
       if (res?.xpAwarded && res.xpAwarded > 0) {
         setXpToast(`⚡ +${res.xpAwarded} XP Học Tập! Tiếp tục phát huy nhé!`);
         window.setTimeout(() => setXpToast(''), 3200);
@@ -1587,18 +1593,18 @@ export function StudentPortal({
         );
       })()}
 
-      {studentView === 'classroom' && remediationContext && (
-        <div className="nexus-glass zone-cyan flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] px-5 py-3.5 sm:px-6">
+      {remediationContext && (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-400/40 bg-gradient-to-r from-violet-700 via-purple-700 to-fuchsia-700 px-5 py-3.5 text-white shadow-lg dark:from-violet-950 dark:via-purple-950 dark:to-fuchsia-950 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-600 text-white shadow-xs">
-              <Brain className="h-4 w-4" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-amber-300 shadow-xs ring-1 ring-white/25">
+              <Brain className="h-5 w-5" />
             </span>
             <div className="min-w-0 text-xs">
-              <div className="font-extrabold text-foreground">
-                Đang ôn lại lỗ hổng: {remediationContext.lessonTitle}
+              <div className="font-extrabold text-white">
+                Đang ôn lỗ hổng Lý thuyết: {remediationContext.lessonTitle}
               </div>
-              <div className="truncate text-[11px] font-medium text-muted-foreground">
-                {remediationContext.chapterTitle} • Xem xong nhớ quay lại Phòng Lý thuyết kiểm tra lại (+15 XP nếu tăng điểm)!
+              <div className="truncate text-[11px] font-medium text-violet-100">
+                {remediationContext.chapterTitle} • Xem xong bấm nút bên phải để quay về đúng danh sách Video cần xem tiếp!
               </div>
             </div>
           </div>
@@ -1606,11 +1612,10 @@ export function StudentPortal({
             {onBackToTheoryLab && (
               <Button
                 size="sm"
-                variant="outline"
-                className="h-8 rounded-full border-primary/40 bg-card px-3.5 text-xs font-extrabold text-primary hover:bg-primary/10"
+                className="h-9 rounded-xl bg-white px-4 text-xs font-extrabold text-violet-900 shadow-sm hover:bg-violet-50"
                 onClick={onBackToTheoryLab}
               >
-                <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Quay lại Phòng Lý thuyết kiểm tra lại
+                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Quay lại danh sách Video Chẩn đoán
               </Button>
             )}
             {onDismissRemediation && (
@@ -1618,7 +1623,7 @@ export function StudentPortal({
                 type="button"
                 onClick={onDismissRemediation}
                 aria-label="Đóng thanh nhắc ôn tập"
-                className="rounded-full p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                className="rounded-full p-1.5 text-violet-100 transition hover:bg-white/15 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1703,16 +1708,27 @@ export function StudentPortal({
           </div>
 
           {autoCompleteBanner && (
-            <div className="flex items-center justify-between gap-2 border-t border-emerald-400/60 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-amber-400/20 px-4 py-2 text-xs font-extrabold text-emerald-900 dark:text-emerald-200">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-400/60 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-amber-400/20 px-4 py-2.5 text-xs font-extrabold text-emerald-900 dark:text-emerald-200">
               <span>{autoCompleteBanner}</span>
-              <button
-                type="button"
-                aria-label="Ẩn thông báo hoàn thành"
-                onClick={() => setAutoCompleteBanner('')}
-                className="rounded-full p-0.5 opacity-75 hover:opacity-100"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
+              <div className="flex items-center gap-2">
+                {remediationContext && onBackToTheoryLab && (
+                  <button
+                    type="button"
+                    onClick={onBackToTheoryLab}
+                    className="btn-vibrant-violet inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-[11px] font-extrabold"
+                  >
+                    <ArrowLeft className="h-3 w-3" /> Quay lại xem Video tiếp theo
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label="Ẩn thông báo hoàn thành"
+                  onClick={() => setAutoCompleteBanner('')}
+                  className="rounded-full p-0.5 opacity-75 hover:opacity-100"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           )}
 
