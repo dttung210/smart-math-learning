@@ -343,11 +343,20 @@ export function GameCampaignPlayer({
     setBusy(true);
     try {
       let passed = false;
-      if (stageNum === 1) passed = finalCorrect >= Math.ceil(total * 0.5);
-      else if (stageNum === 2) passed = finalCorrect >= Math.min(8, total);
-      else if (stageNum === 3) passed = finalHearts > 0 && finalCorrect >= Math.min(6, total);
-      else if (stageNum === 4) passed = finalBossHp <= 0 || (finalHearts > 0 && finalCorrect >= Math.ceil(total * 0.6));
-      if (timeUp && stageNum === 2) passed = finalCorrect >= Math.min(8, total);
+      if (finalHearts <= 0) {
+        passed = false;
+      } else if (stageNum === 1) {
+        passed = finalCorrect >= Math.ceil(total * 0.5);
+      } else if (stageNum === 2) {
+        passed = finalCorrect >= Math.min(8, total);
+      } else if (stageNum === 3) {
+        passed = finalCorrect >= Math.min(6, total);
+      } else if (stageNum === 4) {
+        passed = finalBossHp <= 0 || finalCorrect >= Math.ceil(total * 0.6);
+      }
+      if (timeUp && stageNum === 2) {
+        passed = finalHearts > 0 && finalCorrect >= Math.min(8, total);
+      }
 
       const res = await apiRequest<CampaignCompleteRes>('/api/game/campaign/complete', 'POST', {
         chapterId: payload.chapterId,
@@ -433,7 +442,7 @@ export function GameCampaignPlayer({
   }
 
   function handleMatchPickRight(rightId: string) {
-    if (!selectedLeft || matchedPairIds.includes(rightId)) return;
+    if (!selectedLeft || matchedPairIds.includes(rightId) || busy || result || finishedRef.current) return;
     if (selectedLeft === rightId) {
       const baseGained = 20 + Math.min(liveCombo, 5) * 5;
       const rangerBoosted =
@@ -466,15 +475,24 @@ export function GameCampaignPlayer({
       setSelectedLeft(null);
       showMatchDelta('shield', '🛡️ Đỡ lỗi!');
       triggerStage3DEvent('wrong', '🛡️ Đỡ lỗi!');
-      showSkillToast(`🛡️ Khiên Bảo Vệ đỡ lỗi nối cặp — Giữ nguyên Combo x${liveCombo}!`);
+      showSkillToast(`🛡️ Khiên Bảo Vệ đỡ lỗi nối cặp — Giữ nguyên Combo x${liveCombo} & bảo vệ Tim!`);
     } else {
+      const nextHearts = Math.max(0, hearts - 1);
+      setHearts(nextHearts);
       setMatchScore((prev) => Math.max(0, prev - 10));
       setMatchMistakes((prev) => prev + 1);
       setLiveCombo(0);
       setWrongMatchFlash(true);
-      showMatchDelta('penalty', '-10 điểm');
+      showMatchDelta('penalty', nextHearts === 0 ? '💔 Hết 3 mạng!' : '-10 điểm • -1 ❤️');
       setSelectedLeft(null);
-      triggerStage3DEvent('wrong', '-10 điểm');
+      triggerStage3DEvent(
+        nextHearts === 0 ? 'defeat' : 'wrong',
+        nextHearts === 0 ? 'Hết 3 mạng!' : '-1 ❤️ • -10đ'
+      );
+      if (nextHearts === 0) {
+        void finishStage(correctCount, items.length, maxCombo, false, bossHp, 0);
+        return;
+      }
       window.setTimeout(() => {
         setWrongMatchFlash(false);
       }, 650);
@@ -594,40 +612,31 @@ export function GameCampaignPlayer({
         explanation,
       });
     } else {
-      if (stageNum === 3 || stageNum === 4) {
-        if (shieldCharges > 0) {
-          setShieldCharges((c) => Math.max(0, c - 1));
-          triggerStage3DEvent('wrong', '🛡️ Đỡ đòn');
-          setFeedback({
-            ok: false,
-            msg: `🛡️ Khiên Bảo Vệ đã đỡ đòn giúp em! (Đáp án đúng: ${correctLabel})`,
-            explanation,
-          });
-        } else {
-          nextHearts = Math.max(0, hearts - 1);
-          setHearts(nextHearts);
-          if (nextHearts === 0) shouldFinishNow = true;
-          triggerStage3DEvent(nextHearts === 0 ? 'defeat' : 'wrong', '-1 ❤️');
-          setFeedback({
-            ok: false,
-            msg: `Chưa đúng (-1 ❤️)! Đáp án chuẩn là ${correctLabel}.`,
-            explanation,
-          });
-        }
-      } else if (shieldCharges > 0) {
+      if (shieldCharges > 0) {
         setShieldCharges((c) => Math.max(0, c - 1));
-        triggerStage3DEvent('wrong', '🛡️ Đỡ lỗi!');
-        showSkillToast(`🛡️ Khiên Bảo Vệ đã đỡ lỗi — Giữ nguyên Combo x${liveCombo}!`);
+        triggerStage3DEvent('wrong', '🛡️ Đỡ đòn');
+        if (stageNum === 1 || stageNum === 2) {
+          showSkillToast(`🛡️ Khiên Bảo Vệ đã đỡ đòn giúp em — Giữ nguyên Combo x${liveCombo}!`);
+        }
         setFeedback({
           ok: false,
-          msg: `🛡️ Khiên Bảo Vệ đã đỡ lỗi & giữ nguyên Combo x${liveCombo}! (Đáp án đúng: ${correctLabel})`,
+          msg: `🛡️ Khiên Bảo Vệ đã đỡ đòn giúp em! (Đáp án đúng: ${correctLabel})`,
           explanation,
         });
       } else {
-        triggerStage3DEvent('wrong', 'Chưa đúng!');
+        nextHearts = Math.max(0, hearts - 1);
+        setHearts(nextHearts);
+        if (nextHearts === 0) shouldFinishNow = true;
+        triggerStage3DEvent(
+          nextHearts === 0 ? 'defeat' : 'wrong',
+          nextHearts === 0 ? 'Hết 3 mạng!' : '-1 ❤️'
+        );
         setFeedback({
           ok: false,
-          msg: `Chưa đúng! Đáp án chuẩn là ${correctLabel}.`,
+          msg:
+            nextHearts === 0
+              ? `💔 Hết 3 mạng! Đáp án chuẩn là ${correctLabel}.`
+              : `Chưa đúng (-1 ❤️)! Đáp án chuẩn là ${correctLabel}.`,
           explanation,
         });
       }
@@ -804,6 +813,23 @@ export function GameCampaignPlayer({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <span
+            data-testid="campaign-hearts-hud"
+            aria-label={`Số mạng còn lại: ${hearts}/${maxHearts}`}
+            title={`Còn ${hearts}/${maxHearts} mạng — Sai 1 câu mất 1 tim, hết mạng là thua ngay!`}
+            className={`inline-flex items-center gap-1 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold tabular-nums transition-colors ${
+              hearts <= 1
+                ? 'animate-pulse border-rose-500 bg-rose-600 text-white shadow-[0_0_12px_rgba(244,63,94,0.55)]'
+                : 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-500/70 dark:bg-rose-950/70 dark:text-rose-200'
+            }`}
+          >
+            <span className="tracking-tight" aria-hidden="true">
+              {Array.from({ length: maxHearts }, (_, i) => (i < hearts ? '❤️' : '🖤')).join(' ')}
+            </span>
+            <span className="ml-0.5 font-black">
+              {hearts}/{maxHearts}
+            </span>
+          </span>
           {freezeSecondsLeft > 0 && (
             <span className="inline-flex items-center gap-1 rounded-xl border border-cyan-300 bg-cyan-500/20 px-2.5 py-1.5 text-xs font-black text-cyan-800 shadow-sm dark:border-cyan-400/70 dark:bg-cyan-950/80 dark:text-cyan-200">
               <Snowflake className="h-3.5 w-3.5 animate-spin" /> ❄️ Đóng băng {freezeSecondsLeft}s
@@ -1005,6 +1031,7 @@ export function GameCampaignPlayer({
           <p className="mt-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300">
             Trả lời đúng <strong className="text-teal-700 dark:text-teal-300">{correctCount}/{items.length}</strong> câu
             {maxCombo >= 2 ? ` • Chuỗi Combo x${maxCombo}` : ''}
+            {!result.passed && hearts <= 0 ? ' • 💔 Đã hết mạng!' : ''}
           </p>
           {stageNum === 1 && (
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">

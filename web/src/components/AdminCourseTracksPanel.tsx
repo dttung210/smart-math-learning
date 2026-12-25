@@ -38,14 +38,18 @@ function getLinkMeta(driveFileId: string) {
     const ytId = driveFileId.slice(3);
     return {
       isYt: true,
+      ytId,
       shortLabel: `youtu.be/${ytId}`,
       externalUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`,
+      thumbUrl: `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`,
     };
   }
   return {
     isYt: false,
+    ytId: '',
     shortLabel: `drive.google.com/file/d/${driveFileId.slice(0, 12)}...`,
     externalUrl: `https://drive.google.com/file/d/${encodeURIComponent(driveFileId)}/view`,
+    thumbUrl: '',
   };
 }
 
@@ -327,16 +331,16 @@ export function AdminCourseTracksPanel({
           return (
             <Card key={ch.id} className={`shadow-sm dark:bg-[#0B2223] ${accentBorder}`}>
               <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                   <span
-                    className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold text-white ${
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-white ${
                       idx % 2 === 0 ? 'bg-teal-600' : 'bg-purple-600'
                     }`}
                   >
                     {idx + 1}
                   </span>
-                  <div>
-                    <CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">
+                  <div className="min-w-0 flex-1">
+                    <CardTitle className="break-words text-base font-extrabold text-slate-900 dark:text-white">
                       {ch.title}
                     </CardTitle>
                     <p className="text-[11px] text-slate-500">
@@ -345,7 +349,7 @@ export function AdminCourseTracksPanel({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <Button
                     type="button"
                     variant="outline"
@@ -461,24 +465,24 @@ export function AdminCourseTracksPanel({
                       return (
                         <div
                           key={tp.id}
-                          className="rounded-xl border border-[#DCE7E5] bg-white p-3 transition hover:border-teal-300 dark:border-[#163838] dark:bg-[#071314]"
+                          className="min-w-0 overflow-hidden rounded-xl border border-[#DCE7E5] bg-white p-3 transition hover:border-teal-300 dark:border-[#163838] dark:bg-[#071314]"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex min-w-0 items-center gap-2">
-                              <span className="inline-flex h-6 min-w-[26px] items-center justify-center rounded-md bg-teal-50 px-1.5 font-mono text-[11px] font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                              <span className="inline-flex h-6 min-w-[26px] shrink-0 items-center justify-center rounded-md bg-teal-50 px-1.5 font-mono text-[11px] font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
                                 #{tIdx + 1}
                               </span>
-                              <span className="font-bold text-sm text-slate-900 dark:text-white">
+                              <span className="min-w-0 break-words text-sm font-bold text-slate-900 dark:text-white">
                                 {tp.title}
                               </span>
                               {tp.status !== 'published' && (
-                                <Badge variant="secondary" className="text-[10px]">
+                                <Badge variant="secondary" className="shrink-0 text-[10px]">
                                   Đang ẩn
                                 </Badge>
                               )}
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
                               <Button
                                 type="button"
                                 variant="outline"
@@ -526,121 +530,189 @@ export function AdminCourseTracksPanel({
                             </div>
                           </div>
 
-                          {/* Existing Links / Videos under this Topic */}
+                          {/* Existing Links / Videos under this Topic — Clean Image-2 Card Layout */}
                           {tpVideos.length > 0 && (
-                            <div className="mt-2.5 space-y-1.5 border-t border-slate-100 pt-2 dark:border-slate-800">
+                            <div className="mt-3 space-y-2.5 border-t border-slate-100 pt-3 dark:border-slate-800">
                               {tpVideos.map((v) => {
                                 const linkMeta = getLinkMeta(v.drive_file_id);
                                 const isPub = v.status === 'published';
+                                const breadcrumbPath = [
+                                  v.courseTitle || course.title,
+                                  v.chapterTitle || ch.title,
+                                  v.topicTitle || tp.title,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' › ');
+
                                 return (
                                   <div
                                     key={v.id}
-                                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F4F7F6]/80 px-2.5 py-2 text-xs dark:bg-[#0B2223]"
+                                    className="rounded-2xl border-2 border-slate-200/90 bg-[#F8FBFA] p-3 shadow-xs transition-all hover:border-teal-400 hover:shadow-sm dark:border-[#173B3B] dark:bg-[#0B2223] dark:hover:border-teal-600"
                                   >
-                                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                                      {linkMeta.isYt ? (
-                                        <Badge className="bg-rose-100 text-[10px] text-rose-700 hover:bg-rose-100">
-                                          YouTube
-                                        </Badge>
-                                      ) : (
-                                        <Badge className="bg-sky-100 text-[10px] text-sky-700 hover:bg-sky-100">
-                                          Drive
-                                        </Badge>
-                                      )}
-                                      <Video className="h-3.5 w-3.5 shrink-0 text-teal-600" />
-                                      <span className="font-semibold text-slate-800 dark:text-slate-100">
-                                        {v.title}
-                                      </span>
-                                      <a
-                                        href={linkMeta.externalUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex max-w-[230px] items-center gap-1 truncate font-mono text-[11px] text-teal-700 hover:underline dark:text-teal-300"
-                                        title={linkMeta.externalUrl}
-                                      >
-                                        <Link2 className="h-3 w-3 shrink-0" />
-                                        {linkMeta.shortLabel}
-                                      </a>
-                                      <Badge
-                                        variant={isPub ? 'default' : 'secondary'}
-                                        className={`text-[10px] ${isPub ? 'bg-emerald-600' : ''}`}
-                                      >
-                                        {isPub ? 'Xuất bản' : 'Đang ẩn'}
-                                      </Badge>
-                                    </div>
-
-                                    <div className="flex flex-wrap items-center gap-1">
-                                      <Button
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                                      {/* Left: 16:9 YouTube Thumbnail or Drive Placeholder */}
+                                      <button
                                         type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-6 px-2 text-[11px] text-amber-700"
                                         onClick={() => onPreviewVideo(v.title, v.drive_file_id)}
+                                        title="Bấm để xem thử video ngay"
+                                        className="group relative aspect-video w-36 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-900 shadow-xs sm:w-40 dark:border-slate-700"
                                       >
-                                        <Play className="mr-1 h-2.5 w-2.5" /> Xem
-                                      </Button>
-                                      <a href={linkMeta.externalUrl} target="_blank" rel="noopener noreferrer">
-                                        <Button type="button" variant="outline" size="sm" className="h-6 px-2 text-[11px]">
-                                          <ExternalLink className="mr-1 h-2.5 w-2.5" /> Mở link
-                                        </Button>
-                                      </a>
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-6 px-2 text-[11px]"
-                                        onClick={() => {
-                                          navigator.clipboard?.writeText(linkMeta.externalUrl);
-                                          notify('Đã chép link video!');
-                                        }}
-                                      >
-                                        <Copy className="h-2.5 w-2.5" />
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-6 px-2 text-[11px]"
-                                        onClick={() => onEditVideo(v.id, v.title, linkMeta.externalUrl)}
-                                      >
-                                        Đổi link
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-6 px-2 text-[11px]"
-                                        onClick={async () => {
-                                          await apiRequest('/api/admin/video/publish', 'POST', {
-                                            videoId: v.id,
-                                            status: isPub ? 'hidden' : 'published',
-                                            confirmedShareWarning: !isPub ? true : undefined,
-                                          });
-                                          await onReload();
-                                        }}
-                                      >
-                                        {isPub ? <EyeOff className="mr-1 h-2.5 w-2.5" /> : <Eye className="mr-1 h-2.5 w-2.5" />}
-                                        {isPub ? 'Ẩn' : 'Hiện'}
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-6 px-2 text-[11px] text-rose-600 hover:bg-rose-50"
-                                        onClick={async () => {
-                                          if (!confirm(`Xóa video "${v.title}" khỏi chủ đề này?`)) return;
-                                          await apiRequest('/api/admin/node/delete', 'POST', {
-                                            level: 'video',
-                                            id: v.id,
-                                            permanent: true,
-                                            confirmed: true,
-                                          });
-                                          notify('Đã xóa video.');
-                                          await onReload();
-                                        }}
-                                      >
-                                        <Trash2 className="h-2.5 w-2.5" />
-                                      </Button>
+                                        {linkMeta.thumbUrl ? (
+                                          <img
+                                            src={linkMeta.thumbUrl}
+                                            alt={v.title}
+                                            loading="lazy"
+                                            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                                          />
+                                        ) : (
+                                          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-teal-700 to-emerald-900 text-white">
+                                            <Video className="h-6 w-6 opacity-90" />
+                                            <span className="mt-1 text-[10px] font-semibold">Google Drive</span>
+                                          </div>
+                                        )}
+                                        <span className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100">
+                                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-teal-700 shadow">
+                                            <Play className="ml-0.5 h-4 w-4 fill-current" />
+                                          </span>
+                                        </span>
+                                      </button>
+
+                                      {/* Right: 3-Row Info & Action Stack */}
+                                      <div className="min-w-0 flex-1 space-y-2">
+                                        {/* Row 1: Bold Video Title + Platform Pill + Status Pill */}
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <span className="break-words text-sm font-bold text-slate-900 dark:text-slate-100">
+                                            {v.title}
+                                          </span>
+                                          {linkMeta.isYt ? (
+                                            <Badge className="bg-rose-100 text-[10px] font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-950/70 dark:text-rose-300">
+                                              YouTube
+                                            </Badge>
+                                          ) : (
+                                            <Badge className="bg-sky-100 text-[10px] font-semibold text-sky-700 hover:bg-sky-100 dark:bg-sky-950/70 dark:text-sky-300">
+                                              Drive
+                                            </Badge>
+                                          )}
+                                          {isPub ? (
+                                            <Badge className="bg-emerald-100 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:text-emerald-300">
+                                              Xuất bản
+                                            </Badge>
+                                          ) : (
+                                            <Badge variant="secondary" className="text-[10px] font-semibold">
+                                              Đang ẩn
+                                            </Badge>
+                                          )}
+                                        </div>
+
+                                        {/* Row 2: Course / Track / Topic Breadcrumb Path */}
+                                        <div className="break-words text-xs font-medium text-teal-700 dark:text-cyan-300">
+                                          {breadcrumbPath}
+                                        </div>
+
+                                        {/* Row 3: Short Link Pill + All Action Buttons (flex-wrap so ZERO clip) */}
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <div className="flex max-w-full items-center gap-1.5 rounded-lg border border-[#D9E7E4] bg-white px-2.5 py-1 text-xs dark:border-[#173B3B] dark:bg-[#071314]">
+                                            <Link2 className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
+                                            <a
+                                              href={linkMeta.externalUrl}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              title={linkMeta.externalUrl}
+                                              className="max-w-[180px] truncate font-mono text-[11px] font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300 sm:max-w-[240px]"
+                                            >
+                                              {linkMeta.shortLabel}
+                                            </a>
+                                          </div>
+
+                                          <a href={linkMeta.externalUrl} target="_blank" rel="noopener noreferrer">
+                                            <Button
+                                              type="button"
+                                              variant="outline"
+                                              size="sm"
+                                              className="h-7 gap-1 border-teal-200 px-2 text-[11px] font-semibold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
+                                              title="Mở link gốc ở tab mới để kiểm tra"
+                                            >
+                                              <ExternalLink className="h-3 w-3" /> Mở link
+                                            </Button>
+                                          </a>
+
+                                          <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 gap-1 px-2 text-[11px]"
+                                            title="Chép đường dẫn video"
+                                            onClick={() => {
+                                              navigator.clipboard?.writeText(linkMeta.externalUrl);
+                                              notify('Đã chép link video!');
+                                            }}
+                                          >
+                                            <Copy className="h-3 w-3" /> Chép
+                                          </Button>
+
+                                          <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 gap-1 border-amber-200 px-2 text-[11px] font-semibold text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
+                                            onClick={() => onPreviewVideo(v.title, v.drive_file_id)}
+                                          >
+                                            <Play className="h-3 w-3" /> Xem thử
+                                          </Button>
+
+                                          <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 gap-1 border-sky-300 px-2 text-[11px] font-semibold text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-300"
+                                            onClick={() => onEditVideo(v.id, v.title, linkMeta.externalUrl)}
+                                          >
+                                            Đổi link
+                                          </Button>
+
+                                          <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 gap-1 border-amber-300 px-2 text-[11px] font-semibold text-amber-800 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300"
+                                            onClick={async () => {
+                                              await apiRequest('/api/admin/video/publish', 'POST', {
+                                                videoId: v.id,
+                                                status: isPub ? 'hidden' : 'published',
+                                                confirmedShareWarning: !isPub ? true : undefined,
+                                              });
+                                              await onReload();
+                                            }}
+                                          >
+                                            {isPub ? (
+                                              <EyeOff className="h-3 w-3" />
+                                            ) : (
+                                              <Eye className="h-3 w-3" />
+                                            )}
+                                            {isPub ? 'Ẩn' : 'Hiện'}
+                                          </Button>
+
+                                          <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 gap-1 border-rose-200 px-2 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300"
+                                            onClick={async () => {
+                                              if (!confirm(`Xóa video "${v.title}" khỏi chủ đề này?`)) return;
+                                              await apiRequest('/api/admin/node/delete', 'POST', {
+                                                level: 'video',
+                                                id: v.id,
+                                                permanent: true,
+                                                confirmed: true,
+                                              });
+                                              notify('Đã xóa video.');
+                                              await onReload();
+                                            }}
+                                          >
+                                            <Trash2 className="h-3 w-3" /> Xóa
+                                          </Button>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
                                 );

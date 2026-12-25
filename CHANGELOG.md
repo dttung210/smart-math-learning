@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v68.0 — Đồng Bộ Thẻ Video Chuẩn Ảnh 2 Cho Toán Nâng Cao & Toàn Hệ Thống + Chế Độ 3 Mạng Cho Cả 4 Ải Game — 2026-12-25
+- **Đồng bộ thẻ Video chuẩn Ảnh 2 (không cắt nút) trên Toán nâng cao & Toàn bộ trang Quản trị (`web/src/components/AdminCourseTracksPanel.tsx`, `web/src/components/AdminDashboard.tsx`)**:
+  - Chuẩn hóa mọi thẻ video trong `AdminCourseTracksPanel.tsx` (Toán nâng cao / Lộ trình theo chuyên đề) và `renderVideoRow` trong `AdminDashboard.tsx` sang bố cục 2 phần `flex-col gap-3 sm:flex-row sm:items-start` với `overflow-hidden`: ảnh thu nhỏ 16:9 YouTube `hqdefault.jpg` (`w-36 sm:w-40 aspect-video shrink-0 rounded-xl`, hoặc khung Google Drive kèm nút Play khi rê chuột) ở bên trái và khối 3 dòng bên phải (`min-w-0 flex-1 space-y-2`).
+  - Dòng 1: tiêu đề đậm `break-words` + huy hiệu `YouTube`/`Drive` + trạng thái `Xuất bản`/`Đang ẩn` (kèm lượt thích & bình luận trên bảng quản trị tổng); Dòng 2: đường dẫn breadcrumb màu teal/cyan rõ ràng; Dòng 3: `flex-wrap` gồm link rút gọn + đầy đủ nút thao tác (`Mở link`, `Chép`, `Xem thử`, `Đổi link` / `Sửa / Đổi link`, `Ẩn`/`Hiện`/`Xuất bản`, `Xóa`) đảm bảo 0 nút bị cắt xén trên mọi kích thước màn hình.
+  - Gia cố các hàng tiêu đề chương & chủ đề với `flex-wrap`, `min-w-0`, `break-words` và `overflow-hidden`.
+- **Chế độ 3 mạng (3-Lives Mode) xuyên suốt cả 4 Ải Game (`web/src/components/GameCampaignPlayer.tsx`)**:
+  - Hiển thị nổi bật thanh Tim `campaign-hearts-hud` (`❤️`/`🖤` + `hearts/maxHearts`, nhấp nháy đỏ cảnh báo khi còn `<= 1` tim) ngay trên Top HUD ở cả 4 Ải (`stageNum` 1–4; Hiệp Sĩ có nội tại 4 tim, mặc định 3 tim), đồng bộ với `<GameStage3DCanvas />`.
+  - **Ải 1 (Nối cặp)**: sai khi không còn Khiên sẽ trừ `-10 điểm`, reset Combo và mất 1 tim (`-1 ❤️`); nếu có Khiên (`shieldCharges > 0`) sẽ đỡ lỗi và bảo vệ tim; hết tim (`nextHearts === 0`) lập tức kích hoạt sự kiện `defeat` (`Hết 3 mạng!`) và kết thúc ải với `passed: false`.
+  - **Cả 4 Ải (Câu hỏi trắc nghiệm / Đúng-Sai)**: trả lời sai sẽ tiêu hao 1 Khiên nếu có (`🛡️ Khiên Bảo Vệ đã đỡ đòn giúp em!`), ngược lại mất 1 tim và không cho chọn lại câu sai; khi `nextHearts === 0` kết thúc ngay ải (`shouldFinishNow = true`) và `finishStage` luôn ép `passed = false` nếu `finalHearts <= 0` (kể cả khi `timeUp`).
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v67.0 — Plan Nhỏ 4: Tái Cấu Trúc Mạnh Mẽ Tab Game 2 Cột Thông Minh — Hoàn Tất Master Plan v64–v67 — 2026-12-25
 - **Tái cấu trúc Tab Game Thành Đấu Trường Chỉ Huy 2 Cột Thông Minh (`web/src/components/GameView.tsx`)**:
   - **Top Command HUD 1 dòng gọn sắc nét**: Avatar lấp lánh (`avatar_frame`) + Tên + huy hiệu `LV. X` + thanh tiến độ XP bên trái; 3 pill chỉ số phát sáng neon (`🏆 Điểm BXH`, `⚡ XP`, `💎 Kim cương`), thanh chuyển 3 tab (`🗺️ Chiến dịch 4 Chặng`, `🏆 Bảng Xếp Hạng`, `💎 Đổi Khung Avatar`) và nút tiện ích bên phải.

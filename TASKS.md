@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v68.0 (Đồng bộ thẻ Video chuẩn Ảnh 2 cho Toán nâng cao & Toàn hệ thống + Chế độ 3 mạng cho cả 4 Ải Game)**:
+  - Chuẩn hóa toàn bộ thẻ video quản trị trong `web/src/components/AdminCourseTracksPanel.tsx` & `web/src/components/AdminDashboard.tsx` theo chuẩn Ảnh 2: ảnh thu nhỏ 16:9 YouTube `hqdefault.jpg` (`w-36 sm:w-40`) bên trái + khối 3 dòng bên phải (`flex-wrap`, `min-w-0`, `break-words`, `overflow-hidden`) gồm tiêu đề/huy hiệu, breadcrumb teal/cyan và toàn bộ nút thao tác không bị cắt xén.
+  - Áp dụng **Chế độ 3 mạng** thống nhất cho cả 4 Ải trong `web/src/components/GameCampaignPlayer.tsx`: hiển thị `campaign-hearts-hud` trên Top HUD ở cả 4 Ải, sai nối cặp hoặc sai câu hỏi (khi hết Khiên) trừ 1 tim, không cho thử lại câu sai, hết mạng (`hearts === 0`) thua ngay (`passed: false`, sự kiện `defeat`).
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v67.0 (Plan Nhỏ 4: Tái cấu trúc mạnh mẽ Tab Game 2 Cột Thông Minh — Hoàn tất Master Plan v64–v67)**:
   - Tái thiết kế `web/src/components/GameView.tsx` thành **Smart 2-Column Command Arena**: Top Command HUD 1 dòng (Avatar + `LV. X` + XP bar + 3 pill `🏆 Điểm BXH` / `⚡ XP` / `💎 Kim cương` + 3 tab chuyển đổi), cột trái cố định (`lg:sticky`) chứa thanh chọn Chương + ngăn kéo thu gọn `🎁 Điểm danh 7 ngày & Nhiệm vụ hôm nay` + Giải đấu Tuần, cột phải chứa 3 Thẻ Cấp Độ Neon -> dải chọn 3 Hệ Anh Hùng RPG 1 dòng -> `<GameSagaMap3D />` -> lưới 2×2 4 Ải RPG thống nhất -> thanh Thử thách nhanh Chương (`Chinh phục ngay • Tính XP`), bảo toàn BXH Podium Top 1–2–3, `Đổi Khung Avatar` và 0 tràn ngang mobile.
   - Tổng kiểm thử cuối cùng Master Plan v64–v67: `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.

@@ -859,7 +859,7 @@ export function AdminDashboard() {
         shortLabel: `youtu.be/${ytId}`,
         externalUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`,
         embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0`,
-        thumbUrl: `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/mqdefault.jpg`,
+        thumbUrl: `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`,
       };
     }
     return {
@@ -877,19 +877,22 @@ export function AdminDashboard() {
   ) => {
     const isPub = v.status === 'published';
     const urls = getVideoUrls(v.drive_file_id);
+    const breadcrumbPath = v.isAdvanced
+      ? [v.courseTitle, v.chapterTitle, v.topicTitle].filter(Boolean).join(' › ')
+      : [v.courseTitle, v.chapterTitle, v.lessonTitle, v.topicTitle].filter(Boolean).join(' › ');
     return (
       <div
         key={v.id}
-        className="flex flex-col gap-3 rounded-2xl border-2 border-slate-200/90 bg-white p-3.5 shadow-xs transition-all hover:border-teal-400 hover:shadow-md dark:border-[#173B3B] dark:bg-[#071314] dark:hover:border-teal-600"
+        className="flex flex-col gap-3 overflow-hidden rounded-2xl border-2 border-slate-200/90 bg-white p-3.5 shadow-xs transition-all hover:border-teal-400 hover:shadow-md dark:border-[#173B3B] dark:bg-[#071314] dark:hover:border-teal-600"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-start gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+          <div className="flex shrink-0 items-start gap-2">
             {orderControls}
             <button
               type="button"
               onClick={() => setVideoPreviewModal({ open: true, title: v.title, driveFileId: v.drive_file_id })}
               title="Bấm để xem thử video ngay"
-              className="group relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl border border-[#D9E7E4] bg-slate-900 shadow-xs sm:w-32 dark:border-[#173B3B]"
+              className="group relative aspect-video w-36 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-900 shadow-xs sm:w-40 dark:border-slate-700"
             >
               {urls.thumbUrl ? (
                 <img
@@ -900,8 +903,8 @@ export function AdminDashboard() {
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-teal-700 to-emerald-900 text-white">
-                  <Video className="h-5 w-5 opacity-90" />
-                  <span className="mt-0.5 text-[10px] font-semibold">Google Drive</span>
+                  <Video className="h-6 w-6 opacity-90" />
+                  <span className="mt-1 text-[10px] font-semibold">Google Drive</span>
                 </div>
               )}
               <span className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100">
@@ -910,98 +913,100 @@ export function AdminDashboard() {
                 </span>
               </span>
             </button>
+          </div>
 
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold text-slate-900 dark:text-slate-100">{v.title}</span>
+          <div className="min-w-0 flex-1 space-y-2">
+            {/* Row 1: Bold title + YouTube/Drive pill + Status pill + Like/Comment counters */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <span className="break-words font-bold text-slate-900 dark:text-slate-100">{v.title}</span>
                 {urls.isYt ? (
-                  <Badge className="bg-rose-100 text-[10px] text-rose-700 hover:bg-rose-100">YouTube</Badge>
+                  <Badge className="bg-rose-100 text-[10px] font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-950/70 dark:text-rose-300">
+                    YouTube
+                  </Badge>
                 ) : (
-                  <Badge className="bg-sky-100 text-[10px] text-sky-700 hover:bg-sky-100">Drive</Badge>
+                  <Badge className="bg-sky-100 text-[10px] font-semibold text-sky-700 hover:bg-sky-100 dark:bg-sky-950/70 dark:text-sky-300">
+                    Drive
+                  </Badge>
                 )}
                 {renderBadge(v.status)}
               </div>
 
-              <div className="truncate text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-semibold text-teal-700 dark:text-teal-300">{v.courseTitle}</span>
-                {v.isAdvanced
-                  ? ` › ${v.topicTitle}`
-                  : ` › ${v.chapterTitle} › ${v.lessonTitle} › ${v.topicTitle}`}
+              <div className="flex shrink-0 items-center gap-1.5">
+                <span
+                  className="inline-flex h-7 items-center gap-1 rounded-full bg-rose-50 px-2.5 text-xs font-semibold tabular-nums text-rose-700 ring-1 ring-rose-200/70 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800"
+                  title="Lượt thích"
+                >
+                  <Heart className="h-3 w-3 fill-rose-500 text-rose-500" /> {likeCounts[v.id] || 0}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openCommentsModal(v.id, v.title)}
+                  className="inline-flex h-7 items-center gap-1 rounded-full bg-teal-50 px-2.5 text-xs font-semibold tabular-nums text-teal-700 ring-1 ring-teal-200/70 transition-colors hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-300 dark:ring-teal-800"
+                  title="Xem bình luận học sinh"
+                >
+                  <MessageSquare className="h-3 w-3" /> {commentCounts[v.id] || 0}
+                </button>
               </div>
+            </div>
 
-              {/* Ô truy cập link nhanh & kiểm tra */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <div className="flex max-w-full items-center gap-1.5 rounded-lg border border-[#D9E7E4] bg-[#F6FAF9] px-2.5 py-1 text-xs dark:border-[#173B3B] dark:bg-[#0B2223]">
-                  <Link2 className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
-                  <a
-                    href={urls.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={urls.externalUrl}
-                    className="max-w-[190px] truncate font-mono text-[11px] font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300 sm:max-w-[260px]"
-                  >
-                    {urls.shortLabel}
-                  </a>
-                </div>
-                <a href={urls.externalUrl} target="_blank" rel="noopener noreferrer">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-7 gap-1 border-teal-200 px-2 text-[11px] font-semibold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
-                    title="Mở link gốc ở tab mới để kiểm tra"
-                  >
-                    <ExternalLink className="h-3 w-3" /> Mở link
-                  </Button>
+            {/* Row 2: Breadcrumb path */}
+            <div className="break-words text-xs font-medium text-teal-700 dark:text-cyan-300">
+              {breadcrumbPath}
+            </div>
+
+            {/* Row 3: Short link pill + Quick link controls + Management buttons (flex-wrap so ZERO clip) */}
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <div className="flex max-w-full items-center gap-1.5 rounded-lg border border-[#D9E7E4] bg-[#F6FAF9] px-2.5 py-1 text-xs dark:border-[#173B3B] dark:bg-[#0B2223]">
+                <Link2 className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
+                <a
+                  href={urls.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={urls.externalUrl}
+                  className="max-w-[180px] truncate font-mono text-[11px] font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300 sm:max-w-[240px]"
+                >
+                  {urls.shortLabel}
                 </a>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7 gap-1 px-2 text-[11px]"
-                  title="Chép đường dẫn video"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(urls.externalUrl);
-                    notify('Đã chép link video!');
-                  }}
-                >
-                  <Copy className="h-3 w-3" /> Chép
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7 gap-1 border-amber-200 px-2 text-[11px] font-semibold text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
-                  onClick={() => setVideoPreviewModal({ open: true, title: v.title, driveFileId: v.drive_file_id })}
-                >
-                  <Play className="h-3 w-3" /> Xem thử
-                </Button>
               </div>
-            </div>
-          </div>
 
-          <div className="flex flex-col items-end gap-2">
-            {/* Cụm tương tác */}
-            <div className="flex items-center gap-1.5">
-              <span
-                className="inline-flex h-7 items-center gap-1 rounded-full bg-rose-50 px-2.5 text-xs font-semibold tabular-nums text-rose-700 ring-1 ring-rose-200/70 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-800"
-                title="Lượt thích"
-              >
-                <Heart className="h-3 w-3 fill-rose-500 text-rose-500" /> {likeCounts[v.id] || 0}
-              </span>
-              <button
-                type="button"
-                onClick={() => openCommentsModal(v.id, v.title)}
-                className="inline-flex h-7 items-center gap-1 rounded-full bg-teal-50 px-2.5 text-xs font-semibold tabular-nums text-teal-700 ring-1 ring-teal-200/70 transition-colors hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-300 dark:ring-teal-800"
-                title="Xem bình luận học sinh"
-              >
-                <MessageSquare className="h-3 w-3" /> {commentCounts[v.id] || 0}
-              </button>
-            </div>
+              <a href={urls.externalUrl} target="_blank" rel="noopener noreferrer">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7 gap-1 border-teal-200 px-2 text-[11px] font-semibold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
+                  title="Mở link gốc ở tab mới để kiểm tra"
+                >
+                  <ExternalLink className="h-3 w-3" /> Mở link
+                </Button>
+              </a>
 
-            {/* Cụm quản lý */}
-            <div className="flex flex-wrap justify-end gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 gap-1 px-2 text-[11px]"
+                title="Chép đường dẫn video"
+                onClick={() => {
+                  navigator.clipboard?.writeText(urls.externalUrl);
+                  notify('Đã chép link video!');
+                }}
+              >
+                <Copy className="h-3 w-3" /> Chép
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 gap-1 border-amber-200 px-2 text-[11px] font-semibold text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
+                onClick={() => setVideoPreviewModal({ open: true, title: v.title, driveFileId: v.drive_file_id })}
+              >
+                <Play className="h-3 w-3" /> Xem thử
+              </Button>
+
               {!isPub ? (
                 <Button
                   size="sm"
-                  className="h-8 bg-emerald-600 text-xs font-bold text-white shadow-xs hover:bg-emerald-700"
+                  className="h-7 bg-emerald-600 px-2.5 text-[11px] font-bold text-white shadow-xs hover:bg-emerald-700"
                   onClick={async () => {
                     if (v.drive_file_id.startsWith('yt:')) {
                       await apiRequest('/api/admin/video/publish', 'POST', { videoId: v.id, status: 'published' });
@@ -1018,7 +1023,7 @@ export function AdminDashboard() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 border-2 border-amber-300 text-xs font-bold text-amber-800 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/60"
+                  className="h-7 border-2 border-amber-300 px-2 text-[11px] font-bold text-amber-800 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-950/60"
                   onClick={async () => {
                     let tok = '';
                     if (!v.drive_file_id.startsWith('yt:')) {
@@ -1031,10 +1036,11 @@ export function AdminDashboard() {
                   Ẩn
                 </Button>
               )}
+
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 border-2 border-sky-300 text-xs font-bold text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-300 dark:hover:bg-sky-950/60"
+                className="h-7 border-2 border-sky-300 px-2 text-[11px] font-bold text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-300 dark:hover:bg-sky-950/60"
                 onClick={() =>
                   setVideoEditModal({
                     open: true,
@@ -1046,10 +1052,11 @@ export function AdminDashboard() {
               >
                 Sửa / Đổi link
               </Button>
+
               <Button
                 variant="destructive"
                 size="sm"
-                className="h-8 text-xs font-bold shadow-xs"
+                className="h-7 px-2.5 text-[11px] font-bold shadow-xs"
                 onClick={() => {
                   if (confirm('Xóa video này khỏi danh mục?')) {
                     apiRequest('/api/admin/node/delete', 'POST', {
