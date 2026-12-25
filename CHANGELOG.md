@@ -1,5 +1,19 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v72.0 — Plan 04: Đồng Bộ Editorial Contrast Studio Cho Tab Trò Chơi, MathVerse, Diễn Đàn & Quản Trị Giáo Viên — Hoàn Tất Big Update v69.0–v72.0 — 2026-12-25
+- **Tab Trò chơi 3D RPG (`web/src/components/GameView.tsx`)**:
+  - Giữ nguyên khí chất Navy Arena đậm sắc nét cho Top Command HUD, Chiến trường Chương 4 Ải Liên Hoàn (3 Cấp độ, 3 Hệ Anh Hùng RPG, Bản đồ 3D, 3 Mạng, Xếp hạng 1 lần/cấp) & Bục Vinh Quang Top 1–2–3.
+  - Đồng bộ toàn bộ vỏ phân vùng bên ngoài sang `.editorial-card` trắng đặc sắc nét: thanh điều hướng tab phụ & bộ chọn Khối lớp (`Toán 6–9`) dùng nút active tương phản tuyệt đối (`bg-slate-900 text-white dark:bg-primary dark:text-slate-950 font-bold shadow-sm`), cột chọn Chương, Điểm danh 7 ngày & Nhiệm vụ, thanh Thử thách nhanh theo chương, bảng BXH Hạng 4+ và Cửa hàng đổi thưởng / Huy hiệu dùng `.editorial-card` với CTA đồng bộ `editorial-btn-primary`.
+- **Tab MathVerse 3D (`web/src/components/MathVerseView.tsx`)**:
+  - Nâng cấp khối mở đầu sang Header Navy đậm sắc nét, giữ nguyên liên kết `https://dttung210.github.io/tungmathverse/` nổi bật với `editorial-btn-primary`.
+  - Đóng khung Carousel ảnh minh họa tự chuyển động (3 ảnh + auto-play + pause on hover + thumbnails), lưới 4 thẻ điểm nổi bật (dải nhấn mảnh `h-1.5` trên cùng) và Hướng dẫn 3 bước trong `.editorial-card` trắng đặc, kết thúc bằng khối CTA Navy đậm.
+- **Tab Diễn đàn Cộng đồng (`web/src/components/ForumView.tsx`)**:
+  - Chuyển đầu trang sang Header Navy đậm kèm nút `Đăng câu hỏi mới` (`editorial-btn-primary`), bỏ hoàn toàn nền pastel loang lổ; chuyển Sidebar lọc lớp & Hashtag, Form đăng bài, bài ghim (`📌 Đã ghim bởi Thầy Tùng`), từng thẻ bài viết & bình luận sang `.editorial-card` trắng đặc với nút lọc active tương phản cao (`bg-slate-900 text-white dark:bg-primary dark:text-slate-950`). Giữ nguyên 100% Ghim bài, Hashtag, ảnh lớn & Lightbox Zoom/Pan/Download.
+- **Tab Quản trị Giáo viên (`web/src/components/AdminDashboard.tsx`)**:
+  - Nâng cấp theo phong cách Stripe Dashboard Editorial: Header Navy đậm + 4 thẻ KPI `.editorial-card`, thay thanh tab dọc bằng thanh tab quản trị nằm ngang trong `.editorial-card` (`p-2`, nút active `bg-slate-900 text-white dark:bg-primary dark:text-slate-950`) mở rộng 100% chiều ngang cho nội dung bên dưới.
+  - Chuẩn hóa toàn bộ khu vực Quản lý Khóa học/Video (giữ nguyên thẻ Video chuẩn Ảnh 2), Hộp thư, Quản lý Học sinh (giữ nguyên `AdminVideoWatchersCard` & `AdminLoginHistoryCard`), Sao lưu D1 & Hệ thống sang `.editorial-card` trắng đặc và nút CTA `editorial-btn-primary`.
+- **Tổng kiểm thử & Hoàn tất Big Update Editorial Contrast Studio (v69.0–v72.0)**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`, giảm CSS từ 525 kB xuống 338 kB), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v71.0 — Plan 03: Tái Thiết Kế Cổng Học Sinh & Phòng Chẩn Đoán Lý Thuyết Chuẩn Editorial Contrast Studio — 2026-12-25
 - **Cổng Học sinh (`web/src/components/StudentPortal.tsx`)**:
   - **Khối chào & Mục tiêu ngày**: Đặt trên bề mặt Navy đậm sắc nét (`bg-slate-900 dark:bg-slate-950 text-white border border-slate-700/80 rounded-2xl shadow-md`), tách biệt rõ với thanh Sticky Header và không lặp tiêu đề khóa học trong subtitle.
