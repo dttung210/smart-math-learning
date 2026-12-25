@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v67.0 (Plan Nhỏ 4: Tái cấu trúc mạnh mẽ Tab Game 2 Cột Thông Minh — Hoàn tất Master Plan v64–v67)**:
+  - Tái thiết kế `web/src/components/GameView.tsx` thành **Smart 2-Column Command Arena**: Top Command HUD 1 dòng (Avatar + `LV. X` + XP bar + 3 pill `🏆 Điểm BXH` / `⚡ XP` / `💎 Kim cương` + 3 tab chuyển đổi), cột trái cố định (`lg:sticky`) chứa thanh chọn Chương + ngăn kéo thu gọn `🎁 Điểm danh 7 ngày & Nhiệm vụ hôm nay` + Giải đấu Tuần, cột phải chứa 3 Thẻ Cấp Độ Neon -> dải chọn 3 Hệ Anh Hùng RPG 1 dòng -> `<GameSagaMap3D />` -> lưới 2×2 4 Ải RPG thống nhất -> thanh Thử thách nhanh Chương (`Chinh phục ngay • Tính XP`), bảo toàn BXH Podium Top 1–2–3, `Đổi Khung Avatar` và 0 tràn ngang mobile.
+  - Tổng kiểm thử cuối cùng Master Plan v64–v67: `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v66.0 (Plan Nhỏ 3: Đổi tên đồng bộ 4 Game gắn Anh Hùng xuyên suốt & Nâng cấp Chặng 2 Hành Lang Chớp Nhoáng nhân vật 3D lướt năng lượng)**:
   - Chuẩn hóa tên 4 Ải đồng bộ trên `web/worker/index.mjs`, `web/src/components/game3d/rpgHero.ts`, `GameView.tsx`, `GameSagaMap3D.tsx`, `GameStage3DCanvas.tsx`, `GameCampaignPlayer.tsx`: `🌉 Cầu Pha Lê Tri Thức`, `⚡ Hành Lang Chớp Nhoáng`, `🗼 Tháp Ánh Sáng Thử Thách`, `⚔️ Đấu Trường Trùm Cuối`, kèm huy hiệu Anh Hùng tham chiến & nhãn Canvas 3D.
   - Nâng cấp `web/src/components/game3d/stage2Race3D.ts`: thay xe đua bằng `drawHeroEnergySurfer` (`drawRpgHeroAvatar3D` cưỡi Ván Khiên `knight` / Vòng Ma Pháp `mage` / Cánh Gió `ranger`), nhảy parabol vượt tia laser với `drawDynamicShadow`, phản hồi va chạm laser đỏ, `drawVictoryPortal3D` và bảo toàn 0 NaN/rò rỉ.

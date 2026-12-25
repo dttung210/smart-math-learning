@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v67.0 — Plan Nhỏ 4: Tái Cấu Trúc Mạnh Mẽ Tab Game 2 Cột Thông Minh — Hoàn Tất Master Plan v64–v67 — 2026-12-25
+- **Tái cấu trúc Tab Game Thành Đấu Trường Chỉ Huy 2 Cột Thông Minh (`web/src/components/GameView.tsx`)**:
+  - **Top Command HUD 1 dòng gọn sắc nét**: Avatar lấp lánh (`avatar_frame`) + Tên + huy hiệu `LV. X` + thanh tiến độ XP bên trái; 3 pill chỉ số phát sáng neon (`🏆 Điểm BXH`, `⚡ XP`, `💎 Kim cương`), thanh chuyển 3 tab (`🗺️ Chiến dịch 4 Chặng`, `🏆 Bảng Xếp Hạng`, `💎 Đổi Khung Avatar`) và nút tiện ích bên phải.
+  - **Đấu trường Chiến dịch 2 Cột (`lg:grid-cols-12`)**:
+    - **Cột trái cố định (`lg:sticky lg:top-24 lg:col-span-4 xl:col-span-3`)**: Thanh chọn Chương gọn đẹp kèm bộ chọn khối `Toán 6–9`, thanh tiến độ `X/4`, huy hiệu/vương miện, ngăn kéo thu gọn **`🎁 Điểm danh 7 ngày & Nhiệm vụ hôm nay`** (mặc định thu gọn, có chấm sáng báo phần thưởng chưa nhận) và thẻ Giải đấu Tuần `x1.5 💎`.
+    - **Cột phải trung tâm (`lg:col-span-8 xl:col-span-9`)**: Đầu trang Chương + **3 Thẻ Cấp Độ Neon** (`Tân Binh x1`, `Cao Thủ x1.5`, `Huyền Thoại x2.5 + 👑`), **dải chọn 3 Hệ Anh Hùng RPG 1 dòng** đặt ngay trên **Bản đồ 3D `<GameSagaMap3D />`** (đổi Anh Hùng cập nhật 3D ngay lập tức), **lưới 2×2 4 Thẻ Ải RPG thống nhất** (`🌉 Cầu Pha Lê Tri Thức`, `⚡ Hành Lang Chớp Nhoáng`, `🗼 Tháp Ánh Sáng Thử Thách`, `⚔️ Đấu Trường Trùm Cuối`) kèm trạng thái lượt BXH, huy hiệu Anh Hùng & nút 3D `Vào Ải`, và thanh **Thử thách nhanh Chương** (`Chinh phục ngay • Tính XP` / `Chơi lại luyện tập`).
+  - Bảo toàn trọn vẹn tab BXH Podium Top 1–2–3, Kho Báu `Đổi Khung Avatar`, mọi modal & 0 tràn ngang mobile (`overflow-x-clip`).
+- **Tổng kiểm thử & Hoàn tất Master Plan v64–v67**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v66.0 — Plan Nhỏ 3: Đổi Tên Đồng Bộ 4 Game Gắn Anh Hùng Xuyên Suốt & Nâng Cấp Chặng 2 Hành Lang Chớp Nhoáng Nhân Vật 3D Lướt Năng Lượng — 2026-12-25
 - **Đổi tên đồng bộ 4 Game theo hành trình Anh Hùng RPG (`web/worker/index.mjs`, `web/src/components/game3d/rpgHero.ts`, `GameView.tsx`, `GameSagaMap3D.tsx`, `GameStage3DCanvas.tsx`, `GameCampaignPlayer.tsx`)**:
   - Chuẩn hóa xuyên suốt toàn hệ thống (API Worker, hội thoại RPG, thẻ 4 Ải, Bản đồ 3D `GameSagaMap3D`, huy hiệu Canvas 3D `{hero.icon} {hero.shortName} • {stageMeta.name}`, thanh tiến độ 4 chặng liền mạch):
