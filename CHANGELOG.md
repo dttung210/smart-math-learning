@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v69.0 — Plan 01: Editorial Contrast Studio 3-Layer Design System, Full-width Sticky Header & 3 Disciplined Palettes — 2026-12-25
+- **Hệ thống Thiết kế 3 Tầng Editorial Contrast Studio (`web/src/index.css`, `web/src/components/ui/nexus-primitives.tsx`)**:
+  - Thiết lập 3 gói màu kỷ luật chuẩn 60–30–10 với tương phản cao cho cả Sáng & Tối: `ocean` (mặc định: Navy `#0F172A` + Sky-Cyan `#0284C7`, kèm bí danh `teal`), `royal` (`#1D4ED8`, kèm bí danh `blue`) và `emerald` (`#0F766E`), đảm bảo 0 lỗi nút trắng-trên-trắng.
+  - Bổ sung bộ token 3 tầng nền `--band-white` / `--band-slate` / `--band-navy` cùng các lớp dùng lại `.band-white`, `.band-slate`, `.band-navy`, `.editorial-card`, `.editorial-btn-primary`, `.editorial-header`; nâng cấp `.nexus-glass`/`.zone-*` và các thành phần `MagicGlassCard`, `VisionTabBanner`, `GlowPillButton` sang bề mặt rắn sắc nét (`border-[1.5px] border-slate-300/90 bg-white dark:border-slate-700 dark:bg-[#162032]`) kèm viền nhấn trên cùng kỷ luật, bảo toàn `w-full` và `@media (prefers-reduced-motion: reduce)` + KaTeX.
+- **Header Dính Toàn Chiều Rộng & 3 Gói Màu Kỷ Luật (`web/src/App.tsx`)**:
+  - Thay thế thanh pill nổi bằng Full-width Sticky Header (`sticky top-0 z-40 w-full border-b-[1.5px] bg-white/95 dark:bg-[#0B1120]/95`, nội dung `h-16 max-w-[1320px]`), không còn che nội dung; thống nhất 1 màu nhấn `bg-primary text-primary-foreground` cho toàn bộ tab đang hoạt động và menu `Khám phá`.
+  - Chuẩn hóa `PaletteId = 'ocean' | 'royal' | 'emerald'` với `normalizePalette()` ánh xạ mượt giá trị cũ (`blue -> royal`, `emerald -> emerald`, còn lại -> `ocean`), giữ gọn các nút `Cài App`, `Gói màu`, `Sáng/Tối`, mobile dock 0 tràn ngang (`390×844`) và `<main>` toàn chiều rộng cho Trang chủ.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v68.0 — Đồng Bộ Thẻ Video Chuẩn Ảnh 2 Cho Toán Nâng Cao & Toàn Hệ Thống + Chế Độ 3 Mạng Cho Cả 4 Ải Game — 2026-12-25
 - **Đồng bộ thẻ Video chuẩn Ảnh 2 (không cắt nút) trên Toán nâng cao & Toàn bộ trang Quản trị (`web/src/components/AdminCourseTracksPanel.tsx`, `web/src/components/AdminDashboard.tsx`)**:
   - Chuẩn hóa mọi thẻ video trong `AdminCourseTracksPanel.tsx` (Toán nâng cao / Lộ trình theo chuyên đề) và `renderVideoRow` trong `AdminDashboard.tsx` sang bố cục 2 phần `flex-col gap-3 sm:flex-row sm:items-start` với `overflow-hidden`: ảnh thu nhỏ 16:9 YouTube `hqdefault.jpg` (`w-36 sm:w-40 aspect-video shrink-0 rounded-xl`, hoặc khung Google Drive kèm nút Play khi rê chuột) ở bên trái và khối 3 dòng bên phải (`min-w-0 flex-1 space-y-2`).

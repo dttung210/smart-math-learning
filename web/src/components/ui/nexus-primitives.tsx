@@ -5,34 +5,23 @@ import { cn } from '@/lib/utils';
 export type GlassZoneTone = 'default' | 'cyan' | 'emerald' | 'violet' | 'amber' | 'indigo' | 'rose';
 
 /**
- * Apple macOS Sequoia Living Mesh Morph Backdrop
- * Smoothly morphing organic light pools (60fps GPU) behind frosted glass cards.
+ * Subtle Editorial Ambient Backdrop (disciplined low-noise depth)
  */
 export function AuroraFluidBackground() {
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden opacity-80 select-none">
-      {/* Top-Left Living Sky/Teal Morph Pool */}
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden opacity-45 select-none dark:opacity-55">
       <div
-        className="apple-mesh-morph absolute -left-[10%] -top-[14%] h-[620px] w-[760px] blur-[110px]"
+        className="apple-mesh-morph absolute -left-[10%] -top-[14%] h-[560px] w-[680px] blur-[120px]"
         style={{
           background:
-            'radial-gradient(ellipse at center, var(--aurora-1, rgba(14, 165, 233, 0.28)) 0%, transparent 70%)',
+            'radial-gradient(ellipse at center, var(--aurora-1, rgba(2, 132, 199, 0.12)) 0%, transparent 70%)',
         }}
       />
-      {/* Mid-Right Living Violet/Indigo Morph Pool */}
       <div
-        className="apple-mesh-morph-reverse absolute -right-[10%] top-[18%] h-[640px] w-[740px] blur-[120px]"
+        className="apple-mesh-morph-reverse absolute -right-[10%] top-[20%] h-[560px] w-[660px] blur-[130px]"
         style={{
           background:
-            'radial-gradient(ellipse at center, var(--aurora-2, rgba(139, 92, 246, 0.22)) 0%, transparent 72%)',
-        }}
-      />
-      {/* Bottom-Left Living Emerald/Teal Morph Pool */}
-      <div
-        className="apple-mesh-morph absolute -bottom-[18%] left-[18%] h-[560px] w-[760px] blur-[120px]"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, var(--aurora-3, rgba(20, 184, 166, 0.24)) 0%, transparent 72%)',
+            'radial-gradient(ellipse at center, var(--aurora-2, rgba(15, 23, 42, 0.08)) 0%, transparent 72%)',
         }}
       />
     </div>
@@ -40,7 +29,7 @@ export function AuroraFluidBackground() {
 }
 
 /**
- * MorphReveal — Smooth 60fps Scroll-Triggered Morph Entrance
+ * MorphReveal — Smooth 60fps Scroll-Triggered Entrance
  */
 export function MorphReveal({
   children,
@@ -53,10 +42,10 @@ export function MorphReveal({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.985 }}
+      initial={{ opacity: 0, y: 18, scale: 0.99 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.42, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -77,29 +66,35 @@ export function LiquidMorphOrb({
     <div
       aria-hidden="true"
       className={cn(
-        'apple-mesh-morph pointer-events-none opacity-35 blur-3xl select-none',
+        'apple-mesh-morph pointer-events-none opacity-25 blur-3xl select-none',
         sizeClass,
         className
       )}
       style={{
-        background: 'radial-gradient(circle, var(--aurora-stroke, #0f766e) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, var(--aurora-stroke, #0284c7) 0%, transparent 70%)',
       }}
     />
   );
 }
 
-const ZONE_TONE_CLASS: Record<GlassZoneTone, string> = {
+/**
+ * Crisp Editorial Contrast Studio Top-Accent Rim per Tone
+ * Keeps the card surface pure solid white (#FFFFFF) / dark navy (#162032)
+ * instead of washed-out translucent pastel tint.
+ */
+const EDITORIAL_TONE_ACCENT: Record<GlassZoneTone, string> = {
   default: '',
-  cyan: 'zone-cyan',
-  emerald: 'zone-emerald',
-  violet: 'zone-violet',
-  amber: 'zone-amber',
-  indigo: 'zone-indigo',
-  rose: 'zone-rose',
+  cyan: 'border-t-[3px] border-t-sky-600 dark:border-t-sky-400',
+  emerald: 'border-t-[3px] border-t-teal-700 dark:border-t-teal-400',
+  violet: 'border-t-[3px] border-t-violet-700 dark:border-t-violet-400',
+  amber: 'border-t-[3px] border-t-amber-600 dark:border-t-amber-400',
+  indigo: 'border-t-[3px] border-t-blue-700 dark:border-t-blue-400',
+  rose: 'border-t-[3px] border-t-rose-600 dark:border-t-rose-400',
 };
 
 /**
- * MagicGlassCard — Apple VisionOS Specular Glass Card with Tinted Zone & Cursor Spotlight
+ * MagicGlassCard — Upgraded to Editorial Contrast Studio Solid Surface Card
+ * Preserves all exported props and `w-full` inner wrapper.
  */
 export function MagicGlassCard({
   children,
@@ -130,24 +125,19 @@ export function MagicGlassCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setSpot((prev) => ({ ...prev, active: false }))}
       className={cn(
-        'nexus-glass relative overflow-hidden rounded-3xl transition-all duration-300',
-        ZONE_TONE_CLASS[tone],
+        'relative overflow-hidden rounded-[1.25rem] border-[1.5px] border-slate-300/90 bg-white shadow-[0_10px_28px_-12px_rgba(15,23,42,0.14),0_2px_6px_-1px_rgba(15,23,42,0.06)] transition-all duration-200 dark:border-slate-700 dark:bg-[#162032] dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]',
+        EDITORIAL_TONE_ACCENT[tone],
         featured && 'nexus-featured-card',
-        hoverLift && 'vision-card-hover',
+        hoverLift && 'vision-card-hover hover:border-slate-400/90 dark:hover:border-slate-500',
         className
       )}
     >
-      {/* Top Specular Refraction Rim */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/30"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-px rounded-3xl transition-opacity duration-300"
+        className="pointer-events-none absolute -inset-px rounded-[1.25rem] transition-opacity duration-300"
         style={{
           opacity: spot.active ? 1 : 0,
-          background: `radial-gradient(380px circle at ${spot.x}px ${spot.y}px, var(--spotlight-color, rgba(15, 118, 110, 0.14)), transparent 65%)`,
+          background: `radial-gradient(360px circle at ${spot.x}px ${spot.y}px, var(--spotlight-color, rgba(2, 132, 199, 0.07)), transparent 65%)`,
         }}
       />
       <div className="relative z-10 h-full w-full">{children}</div>
@@ -156,27 +146,27 @@ export function MagicGlassCard({
 }
 
 const BANNER_ICON_BG: Record<GlassZoneTone, string> = {
-  default: 'from-teal-500 to-cyan-600 shadow-teal-500/30',
-  cyan: 'from-sky-500 to-cyan-600 shadow-sky-500/30',
-  emerald: 'from-emerald-500 to-teal-600 shadow-emerald-500/30',
-  violet: 'from-violet-500 to-indigo-600 shadow-violet-500/30',
-  amber: 'from-amber-500 to-orange-500 shadow-amber-500/30',
-  indigo: 'from-indigo-500 to-blue-600 shadow-indigo-500/30',
-  rose: 'from-rose-500 to-pink-600 shadow-rose-500/30',
+  default: 'bg-sky-600 text-white shadow-sky-600/25 dark:bg-sky-500 dark:text-slate-950',
+  cyan: 'bg-sky-600 text-white shadow-sky-600/25 dark:bg-sky-500 dark:text-slate-950',
+  emerald: 'bg-teal-700 text-white shadow-teal-700/25 dark:bg-teal-400 dark:text-slate-950',
+  violet: 'bg-violet-700 text-white shadow-violet-700/25 dark:bg-violet-400 dark:text-slate-950',
+  amber: 'bg-amber-600 text-white shadow-amber-600/25 dark:bg-amber-400 dark:text-slate-950',
+  indigo: 'bg-blue-700 text-white shadow-blue-700/25 dark:bg-blue-400 dark:text-slate-950',
+  rose: 'bg-rose-600 text-white shadow-rose-600/25 dark:bg-rose-400 dark:text-slate-950',
 };
 
 const BANNER_BADGE_CLASS: Record<GlassZoneTone, string> = {
-  default: 'bg-teal-600/12 text-teal-800 border-teal-500/30 dark:bg-teal-400/15 dark:text-teal-200',
-  cyan: 'bg-sky-600/12 text-sky-800 border-sky-500/30 dark:bg-sky-400/15 dark:text-sky-200',
-  emerald: 'bg-emerald-600/12 text-emerald-800 border-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-200',
-  violet: 'bg-violet-600/12 text-violet-800 border-violet-500/30 dark:bg-violet-400/15 dark:text-violet-200',
-  amber: 'bg-amber-600/14 text-amber-900 border-amber-500/35 dark:bg-amber-400/15 dark:text-amber-200',
-  indigo: 'bg-indigo-600/12 text-indigo-800 border-indigo-500/30 dark:bg-indigo-400/15 dark:text-indigo-200',
-  rose: 'bg-rose-600/12 text-rose-800 border-rose-500/30 dark:bg-rose-400/15 dark:text-rose-200',
+  default: 'bg-sky-50 text-sky-900 border-sky-200 dark:bg-sky-950/70 dark:text-sky-200 dark:border-sky-800/80',
+  cyan: 'bg-sky-50 text-sky-900 border-sky-200 dark:bg-sky-950/70 dark:text-sky-200 dark:border-sky-800/80',
+  emerald: 'bg-teal-50 text-teal-900 border-teal-200 dark:bg-teal-950/70 dark:text-teal-200 dark:border-teal-800/80',
+  violet: 'bg-violet-50 text-violet-900 border-violet-200 dark:bg-violet-950/70 dark:text-violet-200 dark:border-violet-800/80',
+  amber: 'bg-amber-50 text-amber-950 border-amber-300 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-800/80',
+  indigo: 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/70 dark:text-blue-200 dark:border-blue-800/80',
+  rose: 'bg-rose-50 text-rose-900 border-rose-200 dark:bg-rose-950/70 dark:text-rose-200 dark:border-rose-800/80',
 };
 
 /**
- * VisionTabBanner — Unified Apple VisionOS Frosted Glass Header for every inner tab
+ * VisionTabBanner — Unified Editorial Contrast Studio Header for inner tabs
  */
 export function VisionTabBanner({
   tone = 'cyan',
@@ -197,12 +187,11 @@ export function VisionTabBanner({
 }) {
   return (
     <MagicGlassCard tone={tone} featured className={cn('p-5 sm:p-7', className)}>
-      <LiquidMorphOrb size="md" className="absolute -right-12 -top-12 opacity-40" />
       <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-4">
           <div
             className={cn(
-              'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg ring-1 ring-white/40 sm:h-14 sm:w-14',
+              'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-md sm:h-14 sm:w-14',
               BANNER_ICON_BG[tone]
             )}
           >
@@ -262,12 +251,12 @@ export function VisionProgressRing({
 
   const strokeColor =
     tone === 'amber'
-      ? '#f59e0b'
+      ? '#d97706'
       : tone === 'cyan'
         ? '#0284c7'
         : tone === 'violet'
-          ? '#7c3aed'
-          : '#059669';
+          ? '#6d28d9'
+          : '#0f766e';
 
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
@@ -279,7 +268,7 @@ export function VisionProgressRing({
           fill="none"
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-foreground/10"
+          className="text-foreground/12"
         />
         <motion.circle
           cx={size / 2}
@@ -322,8 +311,8 @@ export function GlowPillButton({
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all duration-150',
         variant === 'primary'
-          ? 'nexus-glow-btn bg-primary text-primary-foreground hover:-translate-y-0.5 hover:brightness-110 active:translate-y-[2px]'
-          : 'nexus-glass text-foreground hover:-translate-y-0.5 active:scale-[0.98]',
+          ? 'editorial-btn-primary'
+          : 'border-[1.5px] border-slate-300 bg-white text-foreground shadow-sm hover:-translate-y-0.5 hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-[#162032] dark:hover:bg-slate-800',
         className
       )}
     >

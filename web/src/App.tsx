@@ -79,18 +79,19 @@ function PageSkeleton() {
   );
 }
 
-type PaletteId = 'teal' | 'blue' | 'violet' | 'emerald' | 'amber' | 'rose';
+type PaletteId = 'ocean' | 'royal' | 'emerald';
 
 const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
-  { id: 'teal', label: 'Ngọc Lục Bảo (Mặc định)', dot: 'bg-[#0F766E] dark:bg-teal-400' },
-  { id: 'blue', label: 'Xanh Apple Blue', dot: 'bg-[#2563EB] dark:bg-blue-400' },
-  { id: 'violet', label: 'Tím Linear Indigo', dot: 'bg-[#6D28D9] dark:bg-violet-400' },
-  { id: 'emerald', label: 'Xanh Rừng Sâu', dot: 'bg-[#059669] dark:bg-emerald-400' },
-  { id: 'amber', label: 'Hổ Phách Ấm', dot: 'bg-[#D97706] dark:bg-amber-400' },
-  { id: 'rose', label: 'Hồng Đỏ Tinh Tế', dot: 'bg-[#E11D48] dark:bg-rose-400' },
+  { id: 'ocean', label: 'Navy – Ngọc Lam (Mặc định)', dot: 'bg-[#0284C7] dark:bg-sky-400' },
+  { id: 'royal', label: 'Xanh Hoàng Gia', dot: 'bg-[#1D4ED8] dark:bg-blue-400' },
+  { id: 'emerald', label: 'Lục Bảo Học Thuật', dot: 'bg-[#0F766E] dark:bg-teal-400' },
 ];
 
-const ALL_PALETTE_IDS: PaletteId[] = COLOR_PALETTES.map((p) => p.id);
+function normalizePalette(raw: string | null): PaletteId {
+  if (raw === 'royal' || raw === 'blue') return 'royal';
+  if (raw === 'emerald') return 'emerald';
+  return 'ocean';
+}
 
 export default function App() {
   const [view, setView] = useState<AppView>(() => {
@@ -116,10 +117,9 @@ export default function App() {
   });
   const [palette, setPalette] = useState<PaletteId>(() => {
     try {
-      const saved = window.localStorage.getItem('sml_palette') as PaletteId | null;
-      return saved && ALL_PALETTE_IDS.includes(saved) ? saved : 'teal';
+      return normalizePalette(window.localStorage.getItem('sml_palette'));
     } catch {
-      return 'teal';
+      return 'ocean';
     }
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -313,9 +313,9 @@ export default function App() {
     <div className="relative flex min-h-screen flex-col overflow-x-clip text-foreground transition-colors">
       <AuroraFluidBackground />
 
-      {/* Gaming Arena Neon Floating Pill Navbar (v63.0) */}
-      <header className="pwa-safe-top sticky top-0 z-40 px-2 pt-2 sm:px-4 md:pt-3">
-        <div className="vision-pill-nav mx-auto flex max-w-[1320px] items-center justify-between gap-2 rounded-2xl px-3 py-2 transition-[border-color,box-shadow,background-color] duration-200 sm:gap-2.5 sm:px-5 md:rounded-full dark:border-cyan-400/35 dark:bg-[#070b14]/90 dark:shadow-[0_0_24px_rgba(34,211,238,0.16)]">
+      {/* Editorial Contrast Studio — Full-width Sticky Header */}
+      <header className="pwa-safe-top sticky top-0 z-40 w-full border-b-[1.5px] border-slate-200/90 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B1120]/95">
+        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-2 px-3 sm:px-5">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -323,7 +323,7 @@ export default function App() {
           >
             <div className="relative shrink-0">
               {logoFailed ? (
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-teal-500 text-xs font-extrabold tracking-tight text-slate-950 shadow-sm ring-2 ring-cyan-500/40 dark:ring-cyan-400/60 dark:shadow-[0_0_12px_rgba(34,211,238,0.35)]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-extrabold tracking-tight text-primary-foreground shadow-sm ring-2 ring-primary/30">
                   TT
                 </div>
               ) : (
@@ -331,13 +331,13 @@ export default function App() {
                   src={brandLogoUrl}
                   alt="Toán Thầy Tùng"
                   onError={() => setLogoFailed(true)}
-                  className="h-9 w-9 rounded-full bg-[#FCF9EC] object-cover shadow-sm ring-2 ring-cyan-500/40 transition-transform duration-200 group-hover:scale-105 dark:ring-cyan-400/60 dark:shadow-[0_0_12px_rgba(34,211,238,0.35)]"
+                  className="h-9 w-9 rounded-full bg-[#FCF9EC] object-cover shadow-sm ring-2 ring-primary/35 transition-transform duration-200 group-hover:scale-105"
                 />
               )}
             </div>
             <div className="min-w-0">
               <strong className="block whitespace-nowrap text-xs font-extrabold tracking-tight text-foreground sm:text-sm">
-                TOÁN <span className="text-primary dark:text-cyan-300">THẦY TÙNG</span>
+                TOÁN <span className="text-primary">THẦY TÙNG</span>
               </strong>
               <small className="hidden truncate text-[10px] font-medium text-muted-foreground 2xl:block">
                 Học Toán THCS &amp; Ôn thi vào 10
@@ -345,11 +345,11 @@ export default function App() {
             </div>
           </button>
 
-          {/* Adaptive Navigation: Desktop Centered Pill Rail (with Khám phá ▾ dropdown) <-> Mobile Floating Bottom Dock */}
+          {/* Adaptive Navigation: Desktop Unified Primary Pill Rail <-> Mobile Floating Bottom Dock */}
           <nav
             aria-label="Điều hướng chính"
             className={cn(
-              'vision-pill-nav pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl p-1.5 md:static md:flex md:shrink-0 md:items-center md:gap-0.5 md:overflow-visible md:rounded-full md:border md:border-slate-200/80 md:bg-slate-100/85 md:p-1 md:shadow-none dark:border-cyan-400/35 dark:bg-[#070b14]/92 dark:shadow-[0_0_24px_rgba(34,211,238,0.16)] dark:md:border-cyan-400/20 dark:md:bg-slate-900/70 dark:md:shadow-none lg:gap-1',
+              'vision-pill-nav pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl p-1.5 md:static md:flex md:shrink-0 md:items-center md:gap-0.5 md:overflow-visible md:rounded-full md:border md:border-slate-200/90 md:bg-slate-100/90 md:p-1 md:shadow-none dark:md:border-slate-800 dark:md:bg-slate-900/80 dark:md:shadow-none lg:gap-1',
               isAuthenticated ? 'flex items-center justify-between gap-0.5 overflow-x-auto no-scrollbar' : 'grid grid-cols-3'
             )}
           >
@@ -357,22 +357,6 @@ export default function App() {
               const Icon = item.icon;
               const isActive = view === item.id;
               const isInDesktopDropdown = item.id === 'tools' || item.id === 'mathverse';
-              const activeBg =
-                item.id === 'student'
-                  ? 'bg-sky-600 shadow-[0_2px_10px_rgba(2,132,199,0.35)] dark:bg-sky-500 dark:shadow-[0_0_16px_rgba(56,189,248,0.55)]'
-                  : item.id === 'theory'
-                    ? 'bg-emerald-600 shadow-[0_2px_10px_rgba(5,150,105,0.35)] dark:bg-emerald-500 dark:shadow-[0_0_16px_rgba(52,211,153,0.55)]'
-                    : item.id === 'game'
-                      ? 'bg-amber-600 shadow-[0_2px_10px_rgba(217,119,6,0.35)] dark:bg-amber-500 dark:shadow-[0_0_16px_rgba(251,191,36,0.55)]'
-                      : item.id === 'tools'
-                        ? 'bg-violet-600 shadow-[0_2px_10px_rgba(124,58,237,0.35)] dark:bg-violet-500 dark:shadow-[0_0_16px_rgba(167,139,250,0.55)]'
-                        : item.id === 'mathverse'
-                          ? 'bg-cyan-600 shadow-[0_2px_10px_rgba(8,145,178,0.35)] dark:bg-cyan-500 dark:shadow-[0_0_16px_rgba(34,211,238,0.6)]'
-                          : item.id === 'forum'
-                            ? 'bg-indigo-600 shadow-[0_2px_10px_rgba(79,70,229,0.35)] dark:bg-indigo-500 dark:shadow-[0_0_16px_rgba(129,140,248,0.55)]'
-                            : item.id === 'admin'
-                              ? 'bg-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.3)] dark:bg-slate-700 dark:ring-1 dark:ring-cyan-400/40 dark:shadow-[0_0_14px_rgba(34,211,238,0.3)]'
-                              : 'bg-primary shadow-[0_2px_10px_rgba(15,118,110,0.32)] dark:shadow-[0_0_18px_rgba(34,211,238,0.5)]';
               return (
                 <button
                   key={item.id}
@@ -386,17 +370,15 @@ export default function App() {
                     isInDesktopDropdown && 'md:hidden',
                     isAuthenticated && 'min-w-[46px] md:min-w-0',
                     isActive
-                      ? item.id === 'home'
-                        ? 'text-primary-foreground'
-                        : 'text-white'
-                      : 'text-slate-600 hover:bg-white/80 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-cyan-400/10 dark:hover:text-cyan-200'
+                      ? 'text-primary-foreground'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                   )}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="appNavPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className={cn('absolute inset-0 -z-10 rounded-xl md:rounded-full', activeBg)}
+                      className="absolute inset-0 -z-10 rounded-xl bg-primary shadow-sm md:rounded-full"
                     />
                   )}
                   <Icon className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
@@ -424,20 +406,15 @@ export default function App() {
                   className={cn(
                     'relative z-0 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold transition-[color,background-color,transform] duration-150 lg:px-3 xl:px-3.5',
                     view === 'tools' || view === 'mathverse'
-                      ? 'text-white'
-                      : 'text-slate-600 hover:bg-white/80 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-cyan-400/10 dark:hover:text-cyan-200'
+                      ? 'text-primary-foreground'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                   )}
                 >
                   {(view === 'tools' || view === 'mathverse') && (
                     <motion.span
                       layoutId="appNavPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className={cn(
-                        'absolute inset-0 -z-10 rounded-full',
-                        view === 'mathverse'
-                          ? 'bg-cyan-600 shadow-[0_2px_10px_rgba(8,145,178,0.35)] dark:bg-cyan-500 dark:shadow-[0_0_16px_rgba(34,211,238,0.6)]'
-                          : 'bg-violet-600 shadow-[0_2px_10px_rgba(124,58,237,0.35)] dark:bg-violet-500 dark:shadow-[0_0_16px_rgba(167,139,250,0.55)]'
-                      )}
+                      className="absolute inset-0 -z-10 rounded-full bg-primary shadow-sm"
                     />
                   )}
                   <Compass className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
@@ -451,17 +428,19 @@ export default function App() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.97 }}
                       transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute right-0 top-11 z-50 w-56 rounded-2xl border-2 border-border bg-popover p-2 text-popover-foreground shadow-2xl backdrop-blur-xl dark:border-cyan-400/30 dark:bg-[#0a1020]/95 dark:shadow-[0_12px_36px_rgba(0,0,0,0.75),0_0_20px_rgba(34,211,238,0.14)] lg:left-0 lg:right-auto"
+                      className="absolute right-0 top-11 z-50 w-56 rounded-2xl border-[1.5px] border-slate-200 bg-white p-2 text-popover-foreground shadow-xl dark:border-slate-700 dark:bg-[#162032] lg:left-0 lg:right-auto"
                     >
                       <button
                         type="button"
                         onClick={() => navigate('tools')}
                         className={cn(
                           'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
-                          view === 'tools' ? 'bg-violet-600 text-white' : 'text-foreground hover:bg-muted'
+                          view === 'tools'
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                         )}
                       >
-                        <Calculator className={cn('h-4 w-4 shrink-0', view === 'tools' ? 'text-white' : 'text-violet-500')} />
+                        <Calculator className={cn('h-4 w-4 shrink-0', view === 'tools' ? 'text-primary-foreground' : 'text-primary')} />
                         <div>
                           <div>Công cụ Toán</div>
                           <div className="text-[10px] font-medium opacity-75">GeoGebra 3D/2D &amp; Vinacal</div>
@@ -472,10 +451,12 @@ export default function App() {
                         onClick={() => navigate('mathverse')}
                         className={cn(
                           'mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
-                          view === 'mathverse' ? 'bg-cyan-600 text-white' : 'text-foreground hover:bg-muted'
+                          view === 'mathverse'
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                         )}
                       >
-                        <Box className={cn('h-4 w-4 shrink-0', view === 'mathverse' ? 'text-white' : 'text-cyan-500')} />
+                        <Box className={cn('h-4 w-4 shrink-0', view === 'mathverse' ? 'text-primary-foreground' : 'text-primary')} />
                         <div>
                           <div>MathVerse 3D</div>
                           <div className="text-[10px] font-medium opacity-75">Bảo tàng &amp; 35 Kỳ Quan 3D</div>
@@ -493,7 +474,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => void handleInstallAppClick()}
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-primary/45 bg-primary/10 px-2.5 text-xs font-extrabold text-primary shadow-2xs transition hover:bg-primary/20 dark:border-cyan-400/40 dark:bg-cyan-400/10 dark:text-cyan-300 dark:hover:bg-cyan-400/20 dark:hover:shadow-[0_0_12px_rgba(34,211,238,0.28)]"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-primary/40 bg-primary/10 px-2.5 text-xs font-extrabold text-primary transition hover:bg-primary/15"
                 title="Cài ứng dụng Toán Thầy Tùng lên điện thoại / máy tính"
                 aria-label="Cài ứng dụng Toán Thầy Tùng"
               >
@@ -510,8 +491,8 @@ export default function App() {
                   setExploreOpen(false);
                 }}
                 aria-label="Chọn gói màu sắc"
-                title="Chọn 6 gói màu chủ đạo"
-                className="flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition hover:border-primary dark:border-cyan-400/25 dark:bg-slate-900/80 dark:hover:border-cyan-400/60 dark:hover:shadow-[0_0_12px_rgba(34,211,238,0.25)]"
+                title="Chọn 3 gói màu chủ đạo"
+                className="flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200/90 bg-white px-2.5 text-xs font-extrabold text-slate-700 transition hover:border-primary hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary dark:hover:text-white"
               >
                 <Palette className="h-4 w-4 shrink-0 text-primary" />
                 <span className="hidden 2xl:inline">Gói màu</span>
@@ -523,17 +504,17 @@ export default function App() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.97 }}
                     transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute right-0 top-12 z-50 w-64 rounded-3xl border border-border bg-popover p-3 text-popover-foreground shadow-2xl backdrop-blur-xl dark:border-cyan-400/30 dark:bg-[#0a1020]/95 dark:shadow-[0_12px_36px_rgba(0,0,0,0.75),0_0_20px_rgba(34,211,238,0.14)]"
+                    className="absolute right-0 top-12 z-50 w-64 rounded-2xl border-[1.5px] border-slate-200 bg-white p-3 text-popover-foreground shadow-xl dark:border-slate-700 dark:bg-[#162032]"
                   >
                     <div className="flex items-center justify-between px-1 pb-2">
                       <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                        6 Gói Màu Chủ Đạo
+                        3 Gói Màu Chủ Đạo
                       </span>
                       <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
                         60–30–10
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="flex flex-col gap-1.5">
                       {COLOR_PALETTES.map((p) => {
                         const isPicked = palette === p.id;
                         return (
@@ -542,10 +523,10 @@ export default function App() {
                             type="button"
                             onClick={() => selectPalette(p.id)}
                             className={cn(
-                              'flex items-center gap-2 rounded-2xl border px-2.5 py-2 text-left text-[11px] font-bold transition',
+                              'flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-bold transition',
                               isPicked
-                                ? 'border-primary bg-primary/12 text-foreground shadow-2xs ring-1 ring-primary/30'
-                                : 'border-border/70 bg-card/70 text-foreground hover:border-primary/50 hover:bg-muted'
+                                ? 'border-primary bg-primary/10 text-foreground shadow-2xs ring-1 ring-primary/25'
+                                : 'border-slate-200/80 bg-slate-50/70 text-foreground hover:border-primary/50 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-900/60 dark:hover:bg-slate-800'
                             )}
                           >
                             <span
@@ -556,7 +537,7 @@ export default function App() {
                             >
                               {isPicked && <Check className="h-3 w-3 stroke-[3]" />}
                             </span>
-                            <span className="truncate">{p.label.split(' (')[0]}</span>
+                            <span className="truncate">{p.label}</span>
                           </button>
                         );
                       })}
@@ -570,7 +551,7 @@ export default function App() {
               onClick={toggleDarkMode}
               aria-label={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
               title={darkMode ? 'Đang ở Chế độ Tối • Bấm để chuyển sang Chế độ Sáng' : 'Đang ở Chế độ Sáng • Bấm để chuyển sang Chế độ Tối'}
-              className="flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-border bg-card/85 px-2.5 text-xs font-extrabold text-foreground shadow-2xs transition-all hover:border-primary dark:border-cyan-400/25 dark:bg-slate-900/80 dark:text-amber-300 dark:hover:border-cyan-400/60 dark:hover:shadow-[0_0_12px_rgba(34,211,238,0.25)]"
+              className="flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-slate-200/90 bg-white px-2.5 text-xs font-extrabold text-slate-700 transition-all hover:border-primary hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300 dark:hover:border-primary"
             >
               {darkMode ? <Sun className="h-4 w-4 shrink-0" /> : <Moon className="h-4 w-4 shrink-0" />}
               <span className="hidden 2xl:inline">{darkMode ? 'Sáng' : 'Tối'}</span>
@@ -579,7 +560,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigate('student')}
-                className="neon-btn-3d hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-2 text-xs font-extrabold text-primary-foreground lg:inline-flex"
+                className="editorial-btn-primary hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-extrabold lg:inline-flex"
               >
                 Vào học <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -588,7 +569,12 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 pb-28 pt-5 sm:px-6 sm:pt-6 md:pb-12">
+      <main
+        className={cn(
+          'w-full flex-1',
+          view !== 'home' && 'mx-auto max-w-[1440px] px-3 pb-28 pt-5 sm:px-6 sm:pt-6 md:pb-12'
+        )}
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={view}
@@ -789,7 +775,12 @@ export default function App() {
         </div>
       )}
 
-      <footer className="mt-6 border-t border-border/70 bg-card/85 pb-24 pt-8 text-xs text-muted-foreground backdrop-blur-md md:pb-8">
+      <footer
+        className={cn(
+          'border-t border-slate-200/90 bg-white pb-24 pt-8 text-xs text-muted-foreground dark:border-slate-800 dark:bg-[#0B1120] md:pb-8',
+          view !== 'home' && 'mt-6'
+        )}
+      >
         <div className="mx-auto grid max-w-[1320px] gap-6 px-5 sm:px-6 md:grid-cols-3 md:items-start">
           {/* Cột 1: Thương hiệu */}
           <div className="space-y-2.5">

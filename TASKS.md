@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v69.0 (Plan 01: Editorial Contrast Studio 3-Layer Design System, Full-width Sticky Header & 3 Disciplined Palettes)**:
+  - Nâng cấp `web/src/index.css` & `web/src/components/ui/nexus-primitives.tsx`: thiết lập 3 gói màu kỷ luật (`ocean` mặc định `#0284C7` + alias `teal`, `royal` `#1D4ED8` + alias `blue`, `emerald` `#0F766E`), 3 tầng nền `.band-white` / `.band-slate` / `.band-navy`, `.editorial-card`, `.editorial-btn-primary`, `.editorial-header` và bề mặt rắn sắc nét cho `MagicGlassCard`, `VisionTabBanner`, `GlowPillButton` (bảo toàn `w-full`, KaTeX & `prefers-reduced-motion`).
+  - Nâng cấp `web/src/App.tsx`: thay thanh pill nổi bằng Full-width Sticky Header (`h-16 max-w-[1320px]`), thống nhất 1 màu nhấn `bg-primary text-primary-foreground` cho mọi tab đang chọn & menu `Khám phá`, chuẩn hóa 3 gói màu qua `normalizePalette()`, và mở toàn chiều rộng `<main>` cho Trang chủ.
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v68.0 (Đồng bộ thẻ Video chuẩn Ảnh 2 cho Toán nâng cao & Toàn hệ thống + Chế độ 3 mạng cho cả 4 Ải Game)**:
   - Chuẩn hóa toàn bộ thẻ video quản trị trong `web/src/components/AdminCourseTracksPanel.tsx` & `web/src/components/AdminDashboard.tsx` theo chuẩn Ảnh 2: ảnh thu nhỏ 16:9 YouTube `hqdefault.jpg` (`w-36 sm:w-40`) bên trái + khối 3 dòng bên phải (`flex-wrap`, `min-w-0`, `break-words`, `overflow-hidden`) gồm tiêu đề/huy hiệu, breadcrumb teal/cyan và toàn bộ nút thao tác không bị cắt xén.
   - Áp dụng **Chế độ 3 mạng** thống nhất cho cả 4 Ải trong `web/src/components/GameCampaignPlayer.tsx`: hiển thị `campaign-hearts-hud` trên Top HUD ở cả 4 Ải, sai nối cặp hoặc sai câu hỏi (khi hết Khiên) trừ 1 tim, không cho thử lại câu sai, hết mạng (`hearts === 0`) thua ngay (`passed: false`, sự kiện `defeat`).
