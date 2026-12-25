@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v70.0 — Plan 02: Trang Chủ Editorial 5 Dải Nền Xen Kẽ (.band-white / .band-slate / .band-navy), Try-It Lab Tương Phản Cao & Lộ Trình 4 Khối — 2026-12-25
+- **Trang chủ 5 Vùng Full-Bleed Xen Kẽ (`web/src/components/HomeLanding.tsx`)**:
+  - **Vùng 1 — Hero Banner (`.band-white`)**: Bố cục 2 cột thoáng rộng với `<h1>` tương phản chuẩn (`text-foreground dark:text-white`), nút CTA chính `editorial-btn-primary`, lưới 4 chỉ số nổi khối `.editorial-card` và khung ảnh 3D Học viện 16:9 sắc nét.
+  - **Vùng 2 — 3 Không gian Học tập 3D (`.band-slate`)**: 3 thẻ trắng đặc `.editorial-card` (`overflow-hidden`) nổi bật trên nền Xám-Xanh, mỗi thẻ có dải viền nhấn mảnh `h-1.5` trên cùng (`sky-600` / `amber-500` / `violet-600`) nhưng đồng bộ cả 3 nút CTA về 1 màu nhấn chính `editorial-btn-primary`.
+  - **Vùng 3 — Góc Học thử 1 chạm Try-It Lab (`.band-white`)**: Khắc phục triệt để lỗi mất chữ trắng-trên-trắng ở bộ chọn `Toán 6–9` & tab chế độ bằng nút active `bg-slate-900 text-white dark:bg-primary dark:text-slate-950 font-extrabold`; loại bỏ nền pastel mờ, chuyển cả 2 thẻ Trắc nghiệm KaTeX & Thẻ lật 3D sang `.editorial-card` trắng đặc có thanh tiêu đề đầu thẻ `bg-slate-50 dark:bg-slate-800/70 border-b` sắc nét (giữ mặc định Toán 9 KaTeX & `aria-label="Chạm để lật thử thẻ lý thuyết"`).
+  - **Vùng 4 — Lộ trình 4 Khối Toán 6–9 KNTT (`.band-slate`)**: Bộ chọn 4 khối lớp tương phản cao (`bg-slate-900 text-white dark:bg-primary dark:text-slate-950`) kết hợp thẻ chi tiết `.editorial-card` trắng đặc có header bar & CTA `editorial-btn-primary`.
+  - **Vùng 5 — Khối CTA cuối trang (`.band-navy`)**: Dải nền Navy đậm full-bleed tạo điểm chốt sang trọng với chữ trắng sắc nét, nút CTA tương phản cao & 3 thẻ bước tham gia lớp học.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v69.0 — Plan 01: Editorial Contrast Studio 3-Layer Design System, Full-width Sticky Header & 3 Disciplined Palettes — 2026-12-25
 - **Hệ thống Thiết kế 3 Tầng Editorial Contrast Studio (`web/src/index.css`, `web/src/components/ui/nexus-primitives.tsx`)**:
   - Thiết lập 3 gói màu kỷ luật chuẩn 60–30–10 với tương phản cao cho cả Sáng & Tối: `ocean` (mặc định: Navy `#0F172A` + Sky-Cyan `#0284C7`, kèm bí danh `teal`), `royal` (`#1D4ED8`, kèm bí danh `blue`) và `emerald` (`#0F766E`), đảm bảo 0 lỗi nút trắng-trên-trắng.

@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v70.0 (Plan 02: Trang chủ Editorial 5 dải nền xen kẽ `.band-white`/`.band-slate`/`.band-navy`, Try-It Lab tương phản cao & Lộ trình 4 khối)**:
+  - Tái cấu trúc `web/src/components/HomeLanding.tsx` thành chuỗi 5 `<section>` full-bleed xen kẽ (`band-white` → `band-slate` → `band-white` → `band-slate` → `band-navy`, container `max-w-[1280px]`): Hero 2 cột (`h1` `text-foreground dark:text-white`) + 3 thẻ Visual Showcase 3D viền mảnh trên cùng & CTA đồng bộ `editorial-btn-primary` + Try-It Lab bỏ nền pastel và khắc phục trắng-trên-trắng nút `Toán 6–9` (`bg-slate-900 text-white dark:bg-primary dark:text-slate-950`) + Lộ trình 4 khối KNTT trên `.band-slate` + Final CTA `.band-navy`.
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v69.0 (Plan 01: Editorial Contrast Studio 3-Layer Design System, Full-width Sticky Header & 3 Disciplined Palettes)**:
   - Nâng cấp `web/src/index.css` & `web/src/components/ui/nexus-primitives.tsx`: thiết lập 3 gói màu kỷ luật (`ocean` mặc định `#0284C7` + alias `teal`, `royal` `#1D4ED8` + alias `blue`, `emerald` `#0F766E`), 3 tầng nền `.band-white` / `.band-slate` / `.band-navy`, `.editorial-card`, `.editorial-btn-primary`, `.editorial-header` và bề mặt rắn sắc nét cho `MagicGlassCard`, `VisionTabBanner`, `GlowPillButton` (bảo toàn `w-full`, KaTeX & `prefers-reduced-motion`).
   - Nâng cấp `web/src/App.tsx`: thay thanh pill nổi bằng Full-width Sticky Header (`h-16 max-w-[1320px]`), thống nhất 1 màu nhấn `bg-primary text-primary-foreground` cho mọi tab đang chọn & menu `Khám phá`, chuẩn hóa 3 gói màu qua `normalizePalette()`, và mở toàn chiều rộng `<main>` cho Trang chủ.
