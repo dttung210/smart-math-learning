@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v71.0 — Plan 03: Tái Thiết Kế Cổng Học Sinh & Phòng Chẩn Đoán Lý Thuyết Chuẩn Editorial Contrast Studio — 2026-12-25
+- **Cổng Học sinh (`web/src/components/StudentPortal.tsx`)**:
+  - **Khối chào & Mục tiêu ngày**: Đặt trên bề mặt Navy đậm sắc nét (`bg-slate-900 dark:bg-slate-950 text-white border border-slate-700/80 rounded-2xl shadow-md`), tách biệt rõ với thanh Sticky Header và không lặp tiêu đề khóa học trong subtitle.
+  - **Thanh lọc & tìm kiếm**: Bọc trong `.editorial-card` trắng đặc (`p-3 sm:p-4`) với nút lọc đang chọn tương phản cao (`bg-slate-900 text-white dark:bg-primary dark:text-slate-950 font-bold shadow-sm`).
+  - **Lưới thẻ Khóa học & Chi tiết bài giảng**: Toàn bộ thẻ dùng `.editorial-card` trắng đặc (`overflow-hidden`), giữ 4 tông màu học thuật trầm dịu phân biệt Lớp 6–9 ở riêng ảnh bìa công thức KaTeX và đồng bộ toàn bộ nút `Vào học ngay` về 1 màu nhấn chính `editorial-btn-primary`. Màn hình Video Player + Sidebar + 4 tab chế độ học (`Danh mục bài giảng`, `Infographic`, `Thẻ lật 3D`, `Tóm tắt`) bỏ hoàn toàn nền pastel, giữ nguyên 100% logic `YT.Player` tự động ghi nhận học xong, Infographic 200% & Thẻ lật 3D.
+- **Phòng Chẩn đoán Lý thuyết (`web/src/components/TheoryLabView.tsx`)**:
+  - **Tiêu đề & Hướng dẫn học tập 4 bước**: Chuyển khối tiêu đề sang Navy đậm sắc nét (`bg-slate-900 dark:bg-slate-950 text-white`), giữ nút & modal Hướng dẫn học tập 4 bước nổi bật chuẩn Editorial Contrast Studio.
+  - **Bộ chọn khối lớp & Lưới thẻ Chương 2 cột 3 tầng**: Bộ chọn khối (`Toán 6–9 / Ôn thi vào 10`) và số câu đặt trong `.editorial-card` với nút active `bg-slate-900 text-white dark:bg-primary dark:text-slate-950`. Loại bỏ hoàn toàn nền tím pastel; dùng lưới 2 cột `grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5`, mỗi thẻ là `.editorial-card` trắng đặc 3 tầng (số thứ tự + badge trạng thái + số câu/video → tiêu đề + thanh tiến độ 3 màu → nút CTA đồng bộ `editorial-btn-primary`, 0 đè chữ/nút).
+  - **Màn hình Làm bài & Báo cáo 3 màu**: Focus Quiz Studio KaTeX, bảng câu hỏi sticky, báo cáo lỗ hổng 3 màu (`Đạt ≥ 80%` / `Cần ôn 50–79%` / `Hổng < 50%` + nút mở Video đúng bài học), đề xuất Video & Thẻ lật 3D nâng cấp đồng bộ sang `.editorial-card` trắng đặc sắc nét.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v70.0 — Plan 02: Trang Chủ Editorial 5 Dải Nền Xen Kẽ (.band-white / .band-slate / .band-navy), Try-It Lab Tương Phản Cao & Lộ Trình 4 Khối — 2026-12-25
 - **Trang chủ 5 Vùng Full-Bleed Xen Kẽ (`web/src/components/HomeLanding.tsx`)**:
   - **Vùng 1 — Hero Banner (`.band-white`)**: Bố cục 2 cột thoáng rộng với `<h1>` tương phản chuẩn (`text-foreground dark:text-white`), nút CTA chính `editorial-btn-primary`, lưới 4 chỉ số nổi khối `.editorial-card` và khung ảnh 3D Học viện 16:9 sắc nét.

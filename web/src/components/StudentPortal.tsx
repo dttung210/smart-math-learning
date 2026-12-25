@@ -163,16 +163,23 @@ function loadYouTubeIframeApi(): Promise<YTNamespace | null> {
   return ytIframeApiPromise;
 }
 
-const COVER_STYLES: Record<string, { grad: string; btn: string; bar: string; barGrad: string; border: string; glow: string; tex: string; tag: string }> = {
-  sky:     { grad: 'from-sky-900 via-sky-700 to-cyan-500',      btn: 'bg-gradient-to-r from-sky-500 to-cyan-500 border-b-[3px] border-sky-700 hover:brightness-110 active:translate-y-0.5 active:border-b',       bar: 'bg-sky-500',     barGrad: 'from-sky-400 via-cyan-400 to-teal-300',     border: 'border-sky-400/85 hover:border-sky-500 dark:border-cyan-400/40 dark:hover:border-cyan-400/90',           glow: 'hover:shadow-[0_0_24px_rgba(34,211,238,0.26)] dark:hover:shadow-[0_0_28px_rgba(34,211,238,0.35)]', tex: 'a(b + c) = ab + ac',     tag: 'Số học & Hình phẳng' },
-  cyan:    { grad: 'from-cyan-900 via-sky-700 to-teal-500',     btn: 'bg-gradient-to-r from-cyan-500 to-teal-500 border-b-[3px] border-cyan-700 hover:brightness-110 active:translate-y-0.5 active:border-b',     bar: 'bg-cyan-500',    barGrad: 'from-cyan-400 via-sky-400 to-teal-300',     border: 'border-cyan-400/85 hover:border-cyan-500 dark:border-cyan-400/40 dark:hover:border-cyan-300/90',       glow: 'hover:shadow-[0_0_24px_rgba(6,182,212,0.26)] dark:hover:shadow-[0_0_28px_rgba(34,211,238,0.36)]', tex: 'S = \\pi R^2',          tag: 'Hình học trực quan' },
-  teal:    { grad: 'from-teal-950 via-teal-700 to-emerald-500', btn: 'bg-gradient-to-r from-teal-500 to-emerald-500 border-b-[3px] border-teal-700 hover:brightness-110 active:translate-y-0.5 active:border-b',     bar: 'bg-teal-500',    barGrad: 'from-teal-400 via-emerald-400 to-cyan-300', border: 'border-teal-400/85 hover:border-teal-500 dark:border-teal-400/40 dark:hover:border-teal-300/90',       glow: 'hover:shadow-[0_0_24px_rgba(20,184,166,0.26)] dark:hover:shadow-[0_0_28px_rgba(45,212,191,0.35)]', tex: '\\frac{a}{b} = \\frac{c}{d}', tag: 'Đại số & Tam giác' },
-  emerald: { grad: 'from-emerald-950 via-emerald-700 to-green-500', btn: 'bg-gradient-to-r from-emerald-500 to-green-500 border-b-[3px] border-emerald-700 hover:brightness-110 active:translate-y-0.5 active:border-b', bar: 'bg-emerald-500', barGrad: 'from-emerald-400 via-teal-400 to-green-300', border: 'border-emerald-400/85 hover:border-emerald-500 dark:border-emerald-400/40 dark:hover:border-emerald-300/90', glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.26)] dark:hover:shadow-[0_0_28px_rgba(52,211,153,0.35)]', tex: '(a+b)^2 = a^2+2ab+b^2', tag: 'Hằng đẳng thức & Thalès' },
-  indigo:  { grad: 'from-slate-900 via-indigo-800 to-blue-600', btn: 'bg-gradient-to-r from-indigo-500 to-blue-500 border-b-[3px] border-indigo-700 hover:brightness-110 active:translate-y-0.5 active:border-b', bar: 'bg-indigo-500',  barGrad: 'from-indigo-400 via-blue-400 to-cyan-300',  border: 'border-indigo-400/85 hover:border-indigo-500 dark:border-indigo-400/40 dark:hover:border-indigo-300/90', glow: 'hover:shadow-[0_0_24px_rgba(99,102,241,0.26)] dark:hover:shadow-[0_0_28px_rgba(129,140,248,0.35)]', tex: '\\Delta = b^2 - 4ac',    tag: 'Phương trình & Đường tròn' },
-  amber:   { grad: 'from-amber-900 via-amber-600 to-yellow-500',btn: 'bg-gradient-to-r from-amber-500 to-orange-500 border-b-[3px] border-amber-700 hover:brightness-110 active:translate-y-0.5 active:border-b',   bar: 'bg-amber-500',   barGrad: 'from-amber-400 via-orange-400 to-yellow-300', border: 'border-amber-400/90 hover:border-amber-500 dark:border-amber-400/45 dark:hover:border-amber-300/90',   glow: 'hover:shadow-[0_0_24px_rgba(245,158,11,0.28)] dark:hover:shadow-[0_0_28px_rgba(251,191,36,0.35)]', tex: '\\text{ƯCLN}\\cdot\\text{BCNN} = ab', tag: 'Chuyên đề nâng cao' },
-  orange:  { grad: 'from-orange-950 via-orange-600 to-amber-500',btn: 'bg-gradient-to-r from-orange-500 to-amber-500 border-b-[3px] border-orange-700 hover:brightness-110 active:translate-y-0.5 active:border-b', bar: 'bg-orange-500',  barGrad: 'from-orange-400 via-amber-400 to-yellow-300', border: 'border-orange-400/90 hover:border-orange-500 dark:border-orange-400/45 dark:hover:border-orange-300/90', glow: 'hover:shadow-[0_0_24px_rgba(249,115,22,0.28)] dark:hover:shadow-[0_0_28px_rgba(251,146,60,0.35)]', tex: '|x-a|+|x-b|\\ge|a-b|',   tag: 'Bồi dưỡng học sinh giỏi' },
-  rose:    { grad: 'from-rose-950 via-rose-700 to-pink-500',    btn: 'bg-gradient-to-r from-rose-500 to-pink-500 border-b-[3px] border-rose-700 hover:brightness-110 active:translate-y-0.5 active:border-b',     bar: 'bg-rose-500',    barGrad: 'from-rose-400 via-pink-400 to-fuchsia-300', border: 'border-rose-400/85 hover:border-rose-500 dark:border-rose-400/45 dark:hover:border-rose-300/90',       glow: 'hover:shadow-[0_0_24px_rgba(244,63,94,0.26)] dark:hover:shadow-[0_0_28px_rgba(251,113,133,0.35)]', tex: 'a^3+b^3+c^3 = 3abc',     tag: 'Tư duy đại số chuyên sâu' },
-  purple:  { grad: 'from-purple-950 via-purple-700 to-fuchsia-500',btn: 'bg-gradient-to-r from-purple-500 to-fuchsia-500 border-b-[3px] border-purple-700 hover:brightness-110 active:translate-y-0.5 active:border-b', bar: 'bg-purple-500',  barGrad: 'from-purple-400 via-fuchsia-400 to-pink-300', border: 'border-purple-400/85 hover:border-purple-500 dark:border-fuchsia-400/45 dark:hover:border-fuchsia-300/90', glow: 'hover:shadow-[0_0_24px_rgba(192,38,211,0.26)] dark:hover:shadow-[0_0_28px_rgba(232,121,249,0.35)]', tex: 'x_1+x_2 = -\\frac{b}{a}',tag: 'Luyện thi vào lớp 10' },
+const GRADE_COVER_GRADIENTS: Record<string, string> = {
+  '6': 'from-slate-800 via-sky-900 to-sky-700',
+  '7': 'from-slate-800 via-teal-900 to-teal-700',
+  '8': 'from-slate-800 via-emerald-900 to-emerald-700',
+  '9': 'from-slate-900 via-indigo-900 to-indigo-700',
+};
+
+const COVER_STYLES: Record<string, { grad: string; tex: string; tag: string }> = {
+  sky:     { grad: 'from-slate-800 via-sky-900 to-sky-700',         tex: 'a(b + c) = ab + ac',     tag: 'Số học & Hình phẳng' },
+  cyan:    { grad: 'from-slate-800 via-sky-900 to-teal-700',        tex: 'S = \\pi R^2',           tag: 'Hình học trực quan' },
+  teal:    { grad: 'from-slate-800 via-teal-900 to-teal-700',       tex: '\\frac{a}{b} = \\frac{c}{d}', tag: 'Đại số & Tam giác' },
+  emerald: { grad: 'from-slate-800 via-emerald-900 to-emerald-700', tex: '(a+b)^2 = a^2+2ab+b^2',  tag: 'Hằng đẳng thức & Thalès' },
+  indigo:  { grad: 'from-slate-900 via-indigo-900 to-indigo-700',   tex: '\\Delta = b^2 - 4ac',    tag: 'Phương trình & Đường tròn' },
+  amber:   { grad: 'from-slate-900 via-slate-800 to-amber-800',     tex: '\\text{ƯCLN}\\cdot\\text{BCNN} = ab', tag: 'Chuyên đề nâng cao' },
+  orange:  { grad: 'from-slate-900 via-slate-800 to-orange-800',    tex: '|x-a|+|x-b|\\ge|a-b|',   tag: 'Bồi dưỡng học sinh giỏi' },
+  rose:    { grad: 'from-slate-900 via-slate-800 to-rose-800',      tex: 'a^3+b^3+c^3 = 3abc',     tag: 'Tư duy đại số chuyên sâu' },
+  purple:  { grad: 'from-slate-900 via-indigo-950 to-purple-800',   tex: 'x_1+x_2 = -\\frac{b}{a}',tag: 'Luyện thi vào lớp 10' },
 };
 
 function getGradeInfo(course: StudentCourseCard, isAdv: boolean) {
@@ -1037,34 +1044,30 @@ export function StudentPortal({
           ))}
         </div>
       )}
-      <div className="nexus-glass zone-cyan relative overflow-hidden rounded-[1.75rem] p-5 sm:p-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/30"
-        />
+      <div className="editorial-card relative overflow-hidden bg-white p-4 dark:bg-slate-900 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             {studentView === 'classroom' && (
               <Button
                 variant="outline"
                 size="sm"
-                className="shrink-0 rounded-xl border-teal-200 font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
+                className="shrink-0 rounded-xl border-slate-300 font-bold text-foreground hover:border-primary hover:text-primary dark:border-slate-700"
                 onClick={() => setStudentView('library')}
               >
                 <LayoutGrid className="mr-1.5 h-4 w-4" /> Tất cả lớp học
               </Button>
             )}
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-md">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
               <BookOpen className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 font-bold text-slate-900 dark:text-white">
+              <div className="flex flex-wrap items-center gap-2 font-bold text-foreground dark:text-white">
                 <span className="truncate">{student.full_name}</span>
-                <Badge className="rounded-lg bg-teal-50 font-mono text-teal-800 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-200">
+                <Badge className="rounded-lg bg-slate-100 font-mono text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200">
                   {student.code}
                 </Badge>
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
+              <div className="text-xs text-muted-foreground">
                 Hạn học tập: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
               </div>
             </div>
@@ -1073,7 +1076,7 @@ export function StudentPortal({
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Button
               size="sm"
-              className="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 font-bold text-white shadow-sm hover:from-amber-600 hover:to-orange-600"
+              className="editorial-btn-primary rounded-xl font-bold"
               onClick={() => {
                 setArenaChapterId(currentVideo?.chapter_id);
                 setArenaOpen(true);
@@ -1082,21 +1085,22 @@ export function StudentPortal({
               <Crown className="mr-1.5 h-4 w-4" /> Bảng Xếp Hạng &amp; Điểm XP
             </Button>
             <Button
+              variant="outline"
               size="sm"
-              className="rounded-xl bg-amber-500 font-bold text-white shadow-sm hover:bg-amber-600"
+              className="rounded-xl border-slate-300 font-bold text-foreground hover:border-primary hover:text-primary dark:border-slate-700"
               onClick={() => {
                 setQaOpen(true);
                 setQaFeedback('');
                 loadMyQuestions().catch(() => {});
               }}
             >
-              <MessageCircleQuestion className="mr-1.5 h-4 w-4" /> Hỏi giáo viên
+              <MessageCircleQuestion className="mr-1.5 h-4 w-4 text-primary" /> Hỏi giáo viên
             </Button>
             {resumeRow && (studentView === 'library' || currentVideo?.video_id !== resumeRow.video_id) && (
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-xl border-teal-200 font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950"
+                className="rounded-xl border-slate-300 font-bold text-foreground hover:border-primary hover:text-primary dark:border-slate-700"
                 onClick={() => {
                   setSelectedCourseId(resumeRow.course_id);
                   setSelectedChapterId('');
@@ -1104,13 +1108,13 @@ export function StudentPortal({
                   setStudentView('classroom');
                 }}
               >
-                <History className="mr-1.5 h-4 w-4" /> Tiếp tục bài đang dở
+                <History className="mr-1.5 h-4 w-4 text-primary" /> Tiếp tục bài đang dở
               </Button>
             )}
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl border-slate-200 hover:border-rose-300 hover:text-rose-600 dark:border-teal-800/60"
+              className="rounded-xl border-slate-300 hover:border-rose-400 hover:text-rose-600 dark:border-slate-700"
               onClick={handleLogout}
             >
               <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
@@ -1119,7 +1123,7 @@ export function StudentPortal({
         </div>
 
         {studentView === 'classroom' && courseRows.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-4 border-t-2 border-sky-200/70 pt-3.5 dark:border-sky-500/25">
+          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-200 pt-3.5 dark:border-slate-800">
             <VisionProgressRing
               percent={coursePct}
               size={58}
@@ -1129,14 +1133,14 @@ export function StudentPortal({
             />
             <div className="min-w-0 flex-1">
               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-extrabold text-foreground/90">
+                <span className="inline-flex items-center gap-1.5 font-extrabold text-foreground">
                   <span>Tiến độ khóa học đang xem</span>
                   {coursePct === 100 ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 ring-1 ring-emerald-500/30 dark:text-emerald-300">
                       <Trophy className="h-3 w-3" /> Hoàn thành 100%
                     </span>
                   ) : coursePct > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-extrabold text-sky-700 ring-1 ring-sky-500/30 dark:text-sky-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 text-[10px] font-extrabold text-primary ring-1 ring-primary/25">
                       <Zap className="h-3 w-3" /> Đang tiến bộ
                     </span>
                   ) : null}
@@ -1145,13 +1149,11 @@ export function StudentPortal({
                   Đã học {courseWatchedCount}/{courseRows.length} bài &bull; {coursePct}%
                 </span>
               </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/85 ring-1 ring-slate-300/60 dark:bg-slate-800/90 dark:ring-slate-700/70">
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                 <div
                   className={cn(
-                    'h-full rounded-full bg-gradient-to-r shadow-xs transition-all duration-300',
-                    coursePct === 100
-                      ? 'from-emerald-500 via-teal-400 to-green-400'
-                      : 'from-sky-500 via-teal-500 to-emerald-400'
+                    'h-full rounded-full transition-all duration-300',
+                    coursePct === 100 ? 'bg-emerald-500' : 'bg-primary'
                   )}
                   style={{ width: `${coursePct}%` }}
                 />
@@ -1161,7 +1163,7 @@ export function StudentPortal({
         )}
       </div>
 
-      {/* VIEW 1: GAMING ARENA NEON STUDENT HUB */}
+      {/* VIEW 1: EDITORIAL CONTRAST STUDIO — STUDENT HUB */}
       {studentView === 'library' && (() => {
         const totalAllVideos = enrolledCourses.reduce((sum, item) => sum + item.totalVideos, 0);
         const totalAllWatched = enrolledCourses.reduce((sum, item) => sum + item.watchedVideos, 0);
@@ -1178,26 +1180,12 @@ export function StudentPortal({
             transition={{ duration: 0.24 }}
             className="space-y-6"
           >
-            {/* DAILY GOAL & BLAZING STREAK COMMAND BANNER */}
-            <div className="relative overflow-hidden rounded-[2rem] border-2 border-cyan-400/50 bg-gradient-to-br from-slate-950 via-[#0b1224] to-slate-900 p-5 text-white shadow-[0_0_28px_rgba(34,211,238,0.18)] sm:p-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/90 to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-cyan-500/15 blur-3xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-amber-500/10 blur-3xl"
-              />
-              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-35" />
-
+            {/* CRISP NAVY DAILY GOAL & CONTINUE BANNER */}
+            <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900 p-5 text-white shadow-md dark:bg-slate-950 sm:p-6">
               <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-rose-500/20 px-3 py-1 text-[11px] font-extrabold text-amber-200 shadow-[0_0_16px_rgba(251,146,60,0.28)]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/15 px-3 py-1 text-[11px] font-extrabold text-amber-200">
                       🔥 Mục tiêu hôm nay: Xem 1 Video + Vượt 1 Ải 3D
                     </span>
                     {overallPct === 100 ? (
@@ -1205,15 +1193,15 @@ export function StudentPortal({
                         <Trophy className="h-3 w-3" /> Chinh phục toàn tập
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-cyan-200">
-                        <Zap className="h-3 w-3" /> Arena Command Center
+                      <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/40 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-sky-200">
+                        <Zap className="h-3 w-3" /> Trung tâm Học tập
                       </span>
                     )}
                   </div>
 
                   <div>
                     <h2 className="font-display text-lg font-extrabold tracking-tight text-white sm:text-2xl">
-                      Chào mừng trở lại, <span className="bg-gradient-to-r from-cyan-300 via-teal-200 to-amber-300 bg-clip-text text-transparent">{student.full_name}</span>!
+                      Chào mừng trở lại, <span className="text-sky-300">{student.full_name}</span>!
                     </h2>
                     <p className="mt-1 truncate text-xs text-slate-300 sm:text-sm">
                       {activeResumeTarget
@@ -1224,18 +1212,18 @@ export function StudentPortal({
 
                   <div className="max-w-xl space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-extrabold text-cyan-200">
+                      <span className="font-extrabold text-sky-200">
                         Đã chinh phục {totalAllWatched}/{totalAllVideos} bài &bull; {overallPct}%
                       </span>
-                      <span className="font-bold text-slate-400">
+                      <span className="font-semibold text-slate-300">
                         {totalAllVideos > totalAllWatched
-                          ? `Còn ${totalAllVideos - totalAllWatched} bài để lên đỉnh`
+                          ? `Còn ${totalAllVideos - totalAllWatched} bài để hoàn thành`
                           : 'Phong độ đỉnh cao!'}
                       </span>
                     </div>
-                    <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800/95 p-0.5 ring-1 ring-cyan-400/35">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800 ring-1 ring-white/15">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 shadow-[0_0_12px_rgba(34,211,238,0.65)] transition-all duration-500"
+                        className="h-full rounded-full bg-sky-400 transition-all duration-500"
                         style={{ width: `${overallPct}%` }}
                       />
                     </div>
@@ -1248,7 +1236,7 @@ export function StudentPortal({
                     size="sm"
                     disabled={!activeResumeTarget && enrolledCourses.length === 0}
                     onClick={handleResumeOrStart}
-                    className="h-11 flex-1 rounded-2xl border-b-4 border-cyan-700 bg-gradient-to-r from-cyan-400 via-sky-400 to-teal-400 px-5 text-xs font-black text-slate-950 shadow-[0_0_22px_rgba(34,211,238,0.45)] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5 active:border-b-2 sm:flex-none sm:text-sm"
+                    className="h-11 flex-1 rounded-xl bg-white px-5 text-xs font-extrabold text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-100 sm:flex-none sm:text-sm"
                   >
                     ▶ Tiếp tục bài đang học
                   </Button>
@@ -1256,7 +1244,7 @@ export function StudentPortal({
                     type="button"
                     size="sm"
                     onClick={handleGoGame3D}
-                    className="h-11 flex-1 rounded-2xl border-b-4 border-amber-700 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-5 text-xs font-black text-white shadow-[0_0_22px_rgba(249,115,22,0.42)] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5 active:border-b-2 sm:flex-none sm:text-sm"
+                    className="h-11 flex-1 rounded-xl border border-white/25 bg-white/10 px-5 text-xs font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-white/20 sm:flex-none sm:text-sm"
                   >
                     ⚔️ Vào Đấu trường 3D RPG
                   </Button>
@@ -1265,10 +1253,10 @@ export function StudentPortal({
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-12">
-            {/* LEFT MAIN COLUMN (8/12): FILTER + CYBER-NEON COURSE CARDS */}
-            <div className="min-w-0 space-y-6 lg:col-span-8">
-              {/* CLEAN FILTER & SEARCH RAIL */}
-              <div className="nexus-glass flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] border-2 border-slate-200/90 p-3 dark:border-cyan-500/30">
+            {/* LEFT MAIN COLUMN (8/12): FILTER + EDITORIAL COURSE CARDS */}
+            <div className="min-w-0 space-y-5 lg:col-span-8">
+              {/* CRISP SOLID FILTER & SEARCH BAR */}
+              <div className="editorial-card flex flex-wrap items-center justify-between gap-3 bg-white p-3 dark:bg-slate-900 sm:p-4">
                 <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
                   {(
                     [
@@ -1283,10 +1271,10 @@ export function StudentPortal({
                       type="button"
                       onClick={() => setCourseFilter(tab.id)}
                       className={cn(
-                        'shrink-0 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all',
+                        'shrink-0 rounded-xl px-3.5 py-1.5 text-xs transition-all',
                         courseFilter === tab.id
-                          ? 'bg-primary text-primary-foreground shadow-[0_0_14px_rgba(20,184,166,0.35)]'
-                          : 'bg-card/80 text-muted-foreground ring-1 ring-border/70 hover:text-foreground'
+                          ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          : 'bg-slate-100 font-semibold text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                       )}
                     >
                       {tab.label}
@@ -1298,7 +1286,7 @@ export function StudentPortal({
                   <div className="relative min-w-0 flex-1 sm:flex-none">
                     <Search className="absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      className="h-8 w-full rounded-full bg-card/85 pl-8 text-xs sm:w-48"
+                      className="h-8 w-full rounded-xl bg-slate-50 pl-8 text-xs dark:bg-slate-800 sm:w-48"
                       placeholder="Tìm lớp học..."
                       value={courseQuery}
                       onChange={(e) => setCourseQuery(e.target.value)}
@@ -1307,7 +1295,7 @@ export function StudentPortal({
                   <div className="flex items-center gap-1 text-xs">
                     <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" />
                     <select
-                      className="h-8 rounded-full border border-border bg-card/85 px-2.5 text-xs font-semibold text-foreground"
+                      className="h-8 rounded-xl border border-slate-300 bg-slate-50 px-2.5 text-xs font-semibold text-foreground dark:border-slate-700 dark:bg-slate-800"
                       value={courseSort}
                       onChange={(e) => setCourseSort(e.target.value as any)}
                     >
@@ -1319,9 +1307,9 @@ export function StudentPortal({
                 </div>
               </div>
 
-              {/* HORIZONTAL CYBER-NEON COURSE CARDS */}
+              {/* EDITORIAL COURSE CARDS */}
               {filteredCourseCards.length === 0 ? (
-                <div className="nexus-glass rounded-3xl py-14 text-center">
+                <div className="editorial-card bg-white py-14 text-center dark:bg-slate-900">
                   <FolderOpen className="mx-auto mb-2.5 h-10 w-10 text-primary/60" />
                   <p className="text-sm font-semibold text-muted-foreground">
                     {enrolledCourses.length === 0
@@ -1344,6 +1332,7 @@ export function StudentPortal({
                       : 'teal';
                     const theme = COVER_STYLES[themeKey];
                     const gradeInfo = getGradeInfo(c, isAdv);
+                    const coverGrad = (gradeInfo.grade && GRADE_COVER_GRADIENTS[gradeInfo.grade]) || theme.grad;
                     const formulaTex = gradeInfo.tex || theme.tex;
                     const subtitleTag = gradeInfo.tag || theme.tag;
                     const pct = c.totalVideos > 0 ? Math.round((c.watchedVideos / c.totalVideos) * 100) : 0;
@@ -1352,18 +1341,13 @@ export function StudentPortal({
                       <div
                         key={c.id}
                         onClick={() => openCourseClassroom(c.id)}
-                        className={cn(
-                          'nexus-glass group flex cursor-pointer flex-col gap-4 rounded-[1.75rem] border-2 p-4 transition-all duration-200 hover:-translate-y-1 sm:flex-row sm:items-center sm:gap-5 sm:p-5 dark:bg-slate-950/80',
-                          pct === 100
-                            ? 'border-emerald-400/90 hover:border-emerald-500 hover:shadow-[0_0_24px_rgba(16,185,129,0.28)] dark:border-emerald-400/50 dark:hover:border-emerald-300/90 dark:hover:shadow-[0_0_28px_rgba(52,211,153,0.35)]'
-                            : cn(theme.border, theme.glow)
-                        )}
+                        className="editorial-card group flex cursor-pointer flex-col gap-4 overflow-hidden bg-white p-4 dark:bg-slate-900 sm:flex-row sm:items-center sm:gap-5 sm:p-5"
                       >
-                        {/* Left Visual Formula Tile */}
+                        {/* Left Visual Formula Cover (4 Muted Academic Grade Tones) */}
                         <div
                           className={cn(
-                            'relative flex h-28 w-full shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br p-3.5 text-white shadow-md ring-1 ring-white/30 sm:h-28 sm:w-44',
-                            theme.grad
+                            'relative flex h-28 w-full shrink-0 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br p-3.5 text-white shadow-sm sm:h-28 sm:w-44',
+                            coverGrad
                           )}
                         >
                           {isCustomImg ? (
@@ -1374,10 +1358,10 @@ export function StudentPortal({
                             />
                           ) : (
                             <>
-                              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
+                              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-40" />
                               <GradeGeometrySvg grade={gradeInfo.grade} />
                               <div className="relative flex items-center justify-between gap-1">
-                                <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold backdrop-blur-sm">
+                                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-extrabold backdrop-blur-xs">
                                   {gradeInfo.badge}
                                 </span>
                                 {pct === 100 && (
@@ -1386,7 +1370,7 @@ export function StudentPortal({
                                   </span>
                                 )}
                               </div>
-                              <div className="relative text-center text-sm font-bold tracking-tight drop-shadow-sm">
+                              <div className="relative text-center text-sm font-bold tracking-tight drop-shadow-xs">
                                 <MathFormula tex={formulaTex} />
                               </div>
                               <div className="relative truncate text-[10px] font-medium text-white/85">
@@ -1399,7 +1383,7 @@ export function StudentPortal({
                         {/* Center Course Details */}
                         <div className="min-w-0 flex-1 space-y-2">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-extrabold text-primary ring-1 ring-primary/25 dark:bg-cyan-500/15 dark:text-cyan-300 dark:ring-cyan-400/35">
+                            <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                               {c.totalVideos} video bài giảng
                             </span>
                             {pct === 100 ? (
@@ -1411,15 +1395,15 @@ export function StudentPortal({
                                 <Zap className="h-3 w-3" /> Đang học &bull; {pct}%
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/12 px-2.5 py-0.5 text-[10px] font-extrabold text-sky-700 ring-1 ring-sky-500/30 dark:text-cyan-300">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-extrabold text-primary ring-1 ring-primary/25">
                                 <Sparkles className="h-3 w-3" /> Sẵn sàng học
                               </span>
                             )}
                           </div>
-                          <h2 className="font-display text-base font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary dark:group-hover:text-cyan-300 sm:text-lg">
+                          <h2 className="font-display text-base font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary dark:text-white sm:text-lg">
                             {c.title}
                           </h2>
-                          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                          <p className="line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                             {c.description ||
                               (isAdv
                                 ? 'Chuyên đề toán học chuyên sâu theo từng dạng bài.'
@@ -1427,18 +1411,18 @@ export function StudentPortal({
                           </p>
                           <div className="space-y-1 pt-0.5">
                             <div className="flex items-center justify-between gap-2 text-[11px]">
-                              <span className="font-extrabold tabular-nums text-foreground/85">
+                              <span className="font-extrabold tabular-nums text-foreground dark:text-slate-200">
                                 Đã học {c.watchedVideos}/{c.totalVideos} bài &bull; {pct}%
                               </span>
-                              <span className="font-bold text-muted-foreground">
+                              <span className="font-semibold text-muted-foreground">
                                 {pct === 100 ? 'Xuất sắc!' : c.totalVideos - c.watchedVideos > 0 ? `Còn ${c.totalVideos - c.watchedVideos} bài` : ''}
                               </span>
                             </div>
-                            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/90 ring-1 ring-slate-300/70 dark:bg-slate-900 dark:ring-cyan-500/25">
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                               <div
                                 className={cn(
-                                  'h-full rounded-full bg-gradient-to-r shadow-[0_0_10px_rgba(34,211,238,0.45)] transition-all duration-300',
-                                  pct === 100 ? 'from-emerald-400 via-teal-400 to-green-300' : theme.barGrad
+                                  'h-full rounded-full transition-all duration-300',
+                                  pct === 100 ? 'bg-emerald-500' : 'bg-primary'
                                 )}
                                 style={{ width: `${pct}%` }}
                               />
@@ -1446,21 +1430,18 @@ export function StudentPortal({
                           </div>
                         </div>
 
-                        {/* Right Progress Ring + Tactile 3D Pill CTA */}
-                        <div className="flex shrink-0 items-center justify-between gap-3 border-t-2 border-border/60 pt-3 sm:flex-col sm:border-l-2 sm:border-t-0 sm:pl-4 sm:pt-0">
+                        {/* Right Progress Ring + Unified Single-Accent CTA */}
+                        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 pt-3 dark:border-slate-800 sm:flex-col sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
                           <VisionProgressRing
                             percent={pct}
                             size={56}
                             strokeWidth={5}
-                            tone={pct === 100 ? 'emerald' : isAdv ? 'amber' : 'cyan'}
+                            tone={pct === 100 ? 'emerald' : 'cyan'}
                             label={`${pct}%`}
                           />
                           <Button
                             size="sm"
-                            className={cn(
-                              'h-9 rounded-full px-4 text-xs font-extrabold text-white shadow-md transition group-hover:translate-x-0.5',
-                              theme.btn
-                            )}
+                            className="editorial-btn-primary h-9 rounded-xl px-4 text-xs font-extrabold transition group-hover:translate-x-0.5"
                           >
                             {pct === 100 ? 'Ôn lại ngay →' : pct > 0 ? 'Học tiếp →' : 'Vào học ngay →'}
                           </Button>
@@ -1472,10 +1453,10 @@ export function StudentPortal({
               )}
             </div>
 
-            {/* RIGHT STICKY COLUMN (4/12): LEARNING CONTROL PANEL */}
-            <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
-              <div className="nexus-glass zone-indigo rounded-[1.75rem] border-2 border-indigo-300/80 p-5 sm:p-6 dark:border-cyan-400/35 dark:bg-slate-950/80 dark:shadow-[0_0_24px_rgba(34,211,238,0.12)]">
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
+            {/* RIGHT STICKY COLUMN (4/12): CRISP EDITORIAL CONTROL PANEL */}
+            <aside className="space-y-5 lg:sticky lg:top-20 lg:col-span-4">
+              <div className="editorial-card bg-white p-5 dark:bg-slate-900 sm:p-6">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-primary">
                   Bảng Điều Khiển Học Tập
                 </div>
                 <div className="mt-4 flex items-center gap-4">
@@ -1488,33 +1469,33 @@ export function StudentPortal({
                     sublabel="Tổng tiến độ"
                   />
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="font-display text-base font-extrabold text-foreground">
+                    <div className="font-display text-base font-extrabold text-foreground dark:text-white">
                       {overallPct === 0
                         ? 'Bắt đầu bài đầu tiên!'
                         : overallPct >= 80
                           ? 'Phong độ tuyệt vời!'
                           : 'Tiếp tục giữ nhịp nhé!'}
                     </div>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
+                    <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                       Mỗi video xem xong tự động cộng <strong>+10 XP</strong> &amp; <strong>+5 💎</strong> vào hồ sơ học sinh.
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-2xl bg-card/85 p-2.5 ring-1 ring-border/70 dark:bg-slate-900/90 dark:ring-cyan-500/25">
-                    <div className="font-display text-lg font-extrabold text-foreground">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800/70">
+                    <div className="font-display text-lg font-extrabold text-foreground dark:text-white">
                       {enrolledCourses.length}
                     </div>
                     <div className="text-[10px] font-bold text-muted-foreground">Lớp mở</div>
                   </div>
-                  <div className="rounded-2xl bg-card/85 p-2.5 ring-1 ring-border/70 dark:bg-slate-900/90 dark:ring-emerald-500/25">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800/70">
                     <div className="font-display text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
                       {totalAllWatched}
                     </div>
                     <div className="text-[10px] font-bold text-muted-foreground">Đã xem</div>
                   </div>
-                  <div className="rounded-2xl bg-card/85 p-2.5 ring-1 ring-border/70 dark:bg-slate-900/90 dark:ring-amber-500/25">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800/70">
                     <div className="font-display text-lg font-extrabold text-amber-600 dark:text-amber-400">
                       {inProgressCount}
                     </div>
@@ -1523,8 +1504,8 @@ export function StudentPortal({
                 </div>
               </div>
 
-              <div className="nexus-glass zone-amber rounded-[1.75rem] border-2 border-amber-300/85 p-5 space-y-3 dark:border-amber-400/35 dark:bg-slate-950/80 dark:shadow-[0_0_24px_rgba(251,191,36,0.1)]">
-                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              <div className="editorial-card space-y-3 bg-white p-5 dark:bg-slate-900">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-primary">
                   <Sparkles className="h-4 w-4" />
                   <span>Tiện ích nhanh cho em</span>
                 </div>
@@ -1534,7 +1515,7 @@ export function StudentPortal({
                     setArenaChapterId(currentVideo?.chapter_id);
                     setArenaOpen(true);
                   }}
-                  className="flex w-full items-center justify-between rounded-2xl bg-card/90 px-4 py-3 text-left text-xs font-extrabold text-foreground ring-1 ring-border/70 transition hover:-translate-y-0.5 hover:ring-amber-500/70 dark:bg-slate-900/90 dark:hover:shadow-[0_0_16px_rgba(251,191,36,0.2)]"
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left text-xs font-extrabold text-foreground transition hover:-translate-y-0.5 hover:border-primary hover:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:hover:border-primary"
                 >
                   <span className="flex items-center gap-2.5">
                     <Crown className="h-4 w-4 text-amber-500" />
@@ -1549,7 +1530,7 @@ export function StudentPortal({
                     setQaFeedback('');
                     loadMyQuestions().catch(() => {});
                   }}
-                  className="flex w-full items-center justify-between rounded-2xl bg-card/90 px-4 py-3 text-left text-xs font-extrabold text-foreground ring-1 ring-border/70 transition hover:-translate-y-0.5 hover:ring-cyan-500/70 dark:bg-slate-900/90 dark:hover:shadow-[0_0_16px_rgba(34,211,238,0.2)]"
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left text-xs font-extrabold text-foreground transition hover:-translate-y-0.5 hover:border-primary hover:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:hover:border-primary"
                 >
                   <span className="flex items-center gap-2.5">
                     <MessageCircleQuestion className="h-4 w-4 text-primary" />
@@ -1618,15 +1599,15 @@ export function StudentPortal({
               : 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
         )}
       >
-        <Card className="overflow-hidden rounded-3xl border-2 border-sky-400/90 bg-card/95 shadow-[0_18px_42px_-16px_rgba(14,165,233,0.28)] dark:border-cyan-400/50 dark:bg-[#070d1c]/95 dark:shadow-[0_0_32px_rgba(34,211,238,0.16)]">
-          {/* Gaming Arena Neon Video Zone Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-sky-300/85 bg-gradient-to-r from-sky-50 via-cyan-50/85 to-teal-50 px-4 py-2.5 dark:border-cyan-500/35 dark:from-slate-950 dark:via-[#0b1930] dark:to-cyan-950/60">
+        <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
+          {/* Editorial Contrast Video Zone Header */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-700 dark:bg-slate-800/70">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-sky-600 to-cyan-500 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-[0_0_12px_rgba(34,211,238,0.4)]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-primary-foreground">
                 <PlayCircle className="h-3 w-3" /> Video 16:9
               </span>
               {currentVideo && (
-                <span className="truncate text-xs font-bold text-slate-800 dark:text-cyan-100">
+                <span className="truncate text-xs font-bold text-foreground dark:text-slate-100">
                   {currentVideo.chapter_title}
                 </span>
               )}
@@ -1636,8 +1617,8 @@ export function StudentPortal({
                 className={cn(
                   'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ring-1',
                   isCurrentWatched
-                    ? 'bg-emerald-500/15 text-emerald-700 ring-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-300 dark:shadow-[0_0_10px_rgba(52,211,153,0.25)]'
-                    : 'bg-white/90 text-slate-700 ring-slate-300/80 dark:bg-slate-900/90 dark:text-cyan-200 dark:ring-cyan-500/35'
+                    ? 'bg-emerald-500/15 text-emerald-700 ring-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-300'
+                    : 'bg-white text-slate-700 ring-slate-300 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-600'
                 )}
               >
                 {isCurrentWatched ? (
@@ -1693,24 +1674,24 @@ export function StudentPortal({
             </div>
           )}
 
-          {/* Unified Modern Studio Control Bar directly under video */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-y-2 border-slate-200/85 bg-slate-50/90 px-4 py-3 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/80">
+          {/* Unified Editorial Control Bar directly under video */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-y border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60">
             <div className="flex items-center gap-1.5">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 rounded-full px-3.5 text-xs font-bold"
+                className="h-9 rounded-xl px-3.5 text-xs font-bold"
                 disabled={currentIdx <= 0}
                 onClick={() => currentIdx > 0 && selectVideo(flatVideos[currentIdx - 1])}
               >
                 <ChevronLeft className="mr-1 h-3.5 w-3.5" /> Trước
               </Button>
-              <span className="rounded-full bg-card px-2.5 py-1 text-xs font-extrabold tabular-nums text-foreground ring-1 ring-border/70">
+              <span className="rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-extrabold tabular-nums text-foreground dark:border-slate-700 dark:bg-slate-900">
                 {currentIdx >= 0 ? `${currentIdx + 1} / ${flatVideos.length}` : '0 / 0'}
               </span>
               <Button
                 size="sm"
-                className="nexus-glow-btn h-9 rounded-full bg-primary px-4 text-xs font-extrabold text-primary-foreground hover:brightness-110"
+                className="editorial-btn-primary h-9 rounded-xl px-4 text-xs font-extrabold"
                 disabled={currentIdx === -1 || currentIdx >= flatVideos.length - 1}
                 onClick={() =>
                   currentIdx >= 0 && currentIdx < flatVideos.length - 1 && selectVideo(flatVideos[currentIdx + 1])
@@ -1874,28 +1855,19 @@ export function StudentPortal({
                   {currentVideo.video_title}
                 </h1>
 
-                {/* Compact EdTech Studio 3D Quick Action Strip */}
-                <div
-                  className={cn(
-                    'mt-4 flex flex-wrap items-center justify-between gap-3.5 rounded-2xl border-2 px-4 py-3 transition-all sm:px-5',
-                    isCurrentWatched
-                      ? 'border-emerald-300/90 bg-gradient-to-r from-emerald-50/95 via-teal-50/85 to-amber-50/90 dark:border-emerald-500/45 dark:from-emerald-950/60 dark:via-teal-950/50 dark:to-amber-950/45'
-                      : 'border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-sky-50/80 to-amber-50/85 dark:border-indigo-500/40 dark:from-indigo-950/55 dark:via-slate-900/80 dark:to-amber-950/45'
-                  )}
-                >
+                {/* Compact Editorial Quick Action Strip */}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3.5 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60 sm:px-5">
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <span
                       className={cn(
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-xs',
-                        isCurrentWatched
-                          ? 'bg-gradient-to-br from-emerald-500 to-teal-600'
-                          : 'bg-gradient-to-br from-indigo-500 to-violet-600'
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white shadow-xs',
+                        isCurrentWatched ? 'bg-emerald-600' : 'bg-primary'
                       )}
                     >
                       <Zap className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-foreground">
+                      <div className="text-xs font-extrabold text-foreground dark:text-white">
                         {isCurrentWatched
                           ? 'Đã xong video! Luyện tập ngay để chốt kiến thức'
                           : 'Bước tiếp theo sau khi xem bài giảng'}
@@ -1910,17 +1882,18 @@ export function StudentPortal({
                       type="button"
                       size="sm"
                       onClick={handleGoTheoryLab}
-                      className="h-8 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-3.5 text-xs font-extrabold text-white shadow-xs transition hover:-translate-y-0.5 hover:brightness-110"
+                      className="editorial-btn-primary h-8 rounded-xl px-3.5 text-xs font-extrabold"
                     >
                       <Brain className="mr-1.5 h-3.5 w-3.5" /> Luyện Lý thuyết
                     </Button>
                     <Button
                       type="button"
+                      variant="outline"
                       size="sm"
                       onClick={handleGoGame3D}
-                      className="h-8 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 px-3.5 text-xs font-extrabold text-white shadow-xs transition hover:-translate-y-0.5 hover:brightness-110"
+                      className="h-8 rounded-xl border-slate-300 bg-white px-3.5 text-xs font-extrabold text-foreground hover:border-primary hover:text-primary dark:border-slate-600 dark:bg-slate-900 dark:text-white"
                     >
-                      <Gamepad2 className="mr-1.5 h-3.5 w-3.5" /> Đấu trường Game 3D
+                      <Gamepad2 className="mr-1.5 h-3.5 w-3.5 text-primary" /> Đấu trường Game 3D
                     </Button>
                     {flashcards.some((fc) => fc.chapter_id === currentVideo.chapter_id) && (
                       <Button
@@ -1931,9 +1904,9 @@ export function StudentPortal({
                           setTheaterMode(false);
                           setRightTab('flashcards');
                         }}
-                        className="h-8 rounded-full border-violet-300 bg-white/90 px-3 text-xs font-extrabold text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:bg-violet-950/60 dark:text-violet-200"
+                        className="h-8 rounded-xl border-slate-300 bg-white px-3 text-xs font-extrabold text-foreground hover:border-primary hover:text-primary dark:border-slate-600 dark:bg-slate-900 dark:text-white"
                       >
-                        <Layers className="mr-1 h-3.5 w-3.5" /> Thẻ lật 3D
+                        <Layers className="mr-1 h-3.5 w-3.5 text-primary" /> Thẻ lật 3D
                       </Button>
                     )}
                   </div>
@@ -2004,18 +1977,7 @@ export function StudentPortal({
           )}
         </Card>
 
-        <Card
-          className={cn(
-            'rounded-3xl border-2 border-t-4 shadow-md transition-colors lg:sticky lg:top-24',
-            rightTab === 'infographic'
-              ? 'border-amber-400/95 border-t-amber-500 bg-[#FFF9E8] dark:border-amber-400/55 dark:border-t-amber-400 dark:bg-[#171208] dark:shadow-[0_0_26px_rgba(251,191,36,0.14)]'
-              : rightTab === 'flashcards'
-                ? 'border-violet-400/95 border-t-violet-600 bg-[#F5F2FF] dark:border-violet-400/55 dark:border-t-violet-400 dark:bg-[#130d24] dark:shadow-[0_0_26px_rgba(167,139,250,0.16)]'
-                : rightTab === 'summary'
-                  ? 'border-emerald-400/95 border-t-emerald-600 bg-[#ECFDF5] dark:border-emerald-400/55 dark:border-t-emerald-400 dark:bg-[#071c17] dark:shadow-[0_0_26px_rgba(52,211,153,0.15)]'
-                  : 'border-teal-400/90 border-t-teal-600 bg-[#EBF7F6] dark:border-cyan-400/50 dark:border-t-cyan-400 dark:bg-[#071422] dark:shadow-[0_0_28px_rgba(34,211,238,0.15)]'
-          )}
-        >
+        <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900 lg:sticky lg:top-20">
           {(() => {
             const lessonInfs = currentVideo
               ? infographics.filter((inf) => inf.lesson_id === currentVideo.lesson_id)
@@ -2038,16 +2000,16 @@ export function StudentPortal({
 
             return (
               <>
-                <CardHeader className="pb-3">
-                  <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-2xs dark:border-slate-700/80 dark:bg-[#061315]">
+                <CardHeader className="border-b border-slate-200 bg-slate-50/80 pb-3 dark:border-slate-700 dark:bg-slate-800/60">
+                  <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-300 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-900/80">
                     <button
                       type="button"
                       onClick={() => setRightTab('catalog')}
                       className={cn(
-                        'inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition-all',
+                        'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition-all',
                         rightTab === 'catalog'
-                          ? 'bg-teal-600 text-white shadow-sm'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-teal-700 dark:text-slate-300 dark:hover:bg-slate-800/70'
+                          ? 'bg-slate-900 font-extrabold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          : 'font-bold text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800'
                       )}
                     >
                       <BookOpen className="h-3.5 w-3.5 shrink-0" />
@@ -2057,10 +2019,10 @@ export function StudentPortal({
                       type="button"
                       onClick={() => setRightTab('infographic')}
                       className={cn(
-                        'inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition-all',
+                        'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition-all',
                         rightTab === 'infographic'
-                          ? 'bg-amber-500 text-white shadow-sm'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-amber-700 dark:text-slate-300 dark:hover:bg-slate-800/70'
+                          ? 'bg-slate-900 font-extrabold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          : 'font-bold text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800'
                       )}
                     >
                       <ImageIcon className="h-3.5 w-3.5 shrink-0" />
@@ -2070,8 +2032,8 @@ export function StudentPortal({
                           className={cn(
                             'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold',
                             rightTab === 'infographic'
-                              ? 'bg-white/25 text-white'
-                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200'
+                              ? 'bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950'
+                              : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100'
                           )}
                         >
                           {lessonInfs.length}
@@ -2085,10 +2047,10 @@ export function StudentPortal({
                         setFlashcardFlipped(false);
                       }}
                       className={cn(
-                        'inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition-all',
+                        'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition-all',
                         rightTab === 'flashcards'
-                          ? 'bg-violet-600 text-white shadow-sm'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-slate-800/70'
+                          ? 'bg-slate-900 font-extrabold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          : 'font-bold text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800'
                       )}
                     >
                       <Layers className="h-3.5 w-3.5 shrink-0" />
@@ -2098,8 +2060,8 @@ export function StudentPortal({
                           className={cn(
                             'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold',
                             rightTab === 'flashcards'
-                              ? 'bg-white/25 text-white'
-                              : 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200'
+                              ? 'bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950'
+                              : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100'
                           )}
                         >
                           {chapterCards.length}
@@ -2110,10 +2072,10 @@ export function StudentPortal({
                       type="button"
                       onClick={() => setRightTab('summary')}
                       className={cn(
-                        'inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-extrabold transition-all',
+                        'inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition-all',
                         rightTab === 'summary'
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800/70'
+                          ? 'bg-slate-900 font-extrabold text-white shadow-sm dark:bg-primary dark:text-slate-950'
+                          : 'font-bold text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800'
                       )}
                     >
                       <FileText className="h-3.5 w-3.5 shrink-0" />
@@ -2126,15 +2088,15 @@ export function StudentPortal({
                       <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                         Lọc trạng thái
                       </span>
-                      <div className="inline-flex rounded-lg bg-[#F4F7F6] p-0.5 text-xs ring-1 ring-[#DCE7E5] dark:bg-[#071314] dark:ring-[#163838]">
+                      <div className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-xs dark:border-slate-700 dark:bg-slate-900">
                         <button
                           type="button"
                           onClick={() => setWatchFilter('all')}
                           className={cn(
-                            'rounded-md px-2.5 py-1 font-medium transition-colors',
+                            'rounded-md px-2.5 py-1 transition-colors',
                             watchFilter === 'all'
-                              ? 'bg-white text-teal-700 shadow-xs dark:bg-[#0B2223] dark:text-teal-300'
-                              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                              ? 'bg-slate-900 font-bold text-white shadow-xs dark:bg-primary dark:text-slate-950'
+                              : 'font-medium text-slate-700 hover:text-slate-950 dark:text-slate-300'
                           )}
                         >
                           Tất cả
@@ -2143,10 +2105,10 @@ export function StudentPortal({
                           type="button"
                           onClick={() => setWatchFilter('unwatched')}
                           className={cn(
-                            'rounded-md px-2.5 py-1 font-medium transition-colors',
+                            'rounded-md px-2.5 py-1 transition-colors',
                             watchFilter === 'unwatched'
-                              ? 'bg-white text-teal-700 shadow-xs dark:bg-[#0B2223] dark:text-teal-300'
-                              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                              ? 'bg-slate-900 font-bold text-white shadow-xs dark:bg-primary dark:text-slate-950'
+                              : 'font-medium text-slate-700 hover:text-slate-950 dark:text-slate-300'
                           )}
                         >
                           Chưa xem
@@ -2401,8 +2363,8 @@ export function StudentPortal({
                                           className={cn(
                                             'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-all',
                                             isActive
-                                              ? 'border-l-4 border-teal-600 bg-teal-50 font-semibold text-teal-900 ring-1 ring-teal-300 dark:border-cyan-400 dark:bg-cyan-950/75 dark:text-cyan-100 dark:ring-cyan-400/45 dark:shadow-[0_0_14px_rgba(34,211,238,0.18)]'
-                                              : 'bg-white text-slate-700 hover:bg-teal-50/50 dark:bg-[#0B2223] dark:text-slate-300 dark:hover:bg-slate-800/70'
+                                              ? 'border-l-4 border-primary bg-primary/10 font-bold text-foreground ring-1 ring-primary/30 dark:bg-primary/15 dark:text-white'
+                                              : 'bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                                           )}
                                         >
                                           <span className="font-mono text-[11px] tabular-nums text-slate-400">
