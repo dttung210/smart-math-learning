@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v66.0 (Plan Nhỏ 3: Đổi tên đồng bộ 4 Game gắn Anh Hùng xuyên suốt & Nâng cấp Chặng 2 Hành Lang Chớp Nhoáng nhân vật 3D lướt năng lượng)**:
+  - Chuẩn hóa tên 4 Ải đồng bộ trên `web/worker/index.mjs`, `web/src/components/game3d/rpgHero.ts`, `GameView.tsx`, `GameSagaMap3D.tsx`, `GameStage3DCanvas.tsx`, `GameCampaignPlayer.tsx`: `🌉 Cầu Pha Lê Tri Thức`, `⚡ Hành Lang Chớp Nhoáng`, `🗼 Tháp Ánh Sáng Thử Thách`, `⚔️ Đấu Trường Trùm Cuối`, kèm huy hiệu Anh Hùng tham chiến & nhãn Canvas 3D.
+  - Nâng cấp `web/src/components/game3d/stage2Race3D.ts`: thay xe đua bằng `drawHeroEnergySurfer` (`drawRpgHeroAvatar3D` cưỡi Ván Khiên `knight` / Vòng Ma Pháp `mage` / Cánh Gió `ranger`), nhảy parabol vượt tia laser với `drawDynamicShadow`, phản hồi va chạm laser đỏ, `drawVictoryPortal3D` và bảo toàn 0 NaN/rò rỉ.
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `vioEduGameTested: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v65.0 (Plan Nhỏ 2: Bộ 4 Ảnh Minh Họa 3D mới & Xây dựng lại Trang chủ Visual Showcase 4 tầng)**:
   - Bổ sung 4 ảnh minh họa 3D vào `web/public/images/`: `home-hero-academy-3d.jpg`, `home-classroom-3d.jpg`, `home-rpg-arena-3d.jpg`, `home-theory-lab-3d.jpg`.
   - Xây dựng lại `web/src/components/HomeLanding.tsx` thành **Visual Showcase 4 Tầng** (Tầng 1: Hero Banner 2 cột + ảnh 3D 16:9 khung neon; Tầng 2: 3 thẻ Visual Showcase 3D `grid-cols-1 md:grid-cols-3`; Tầng 3: Interactive Try-It Lab KaTeX Quiz & Thẻ lật 3D; Tầng 4: Lộ trình 4 khối lớp KNTT Toán 6–9 & Final CTA; `text-foreground dark:text-white` đảm bảo tương phản Light/Dark & `overflow-x-clip`).

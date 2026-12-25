@@ -2138,8 +2138,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             const campaignStages = [
               {
                 num: 1 as const,
-                name: 'Ải 1 • Khai Phá Lý Thuyết',
-                desc: '8 cặp ghép thẻ (2 đợt) + 8 câu Đúng/Sai (3 phút)',
+                name: 'Ải 1 • 🌉 Cầu Pha Lê Tri Thức',
+                desc: '8 cặp ghép thẻ (2 đợt) + 8 câu Đúng/Sai (3 phút) — Khai thông Cầu Pha Lê Tri Thức',
                 reward: tierRewards.s1,
                 done: s1,
                 unlocked: true,
@@ -2149,8 +2149,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               },
               {
                 num: 2 as const,
-                name: 'Ải 2 • Đường Đua Tia Chớp',
-                desc: '18 câu trộn Trắc nghiệm + Đúng/Sai trong 3 phút (Combo +5s)',
+                name: 'Ải 2 • ⚡ Hành Lang Chớp Nhoáng',
+                desc: '18 câu trộn Trắc nghiệm + Đúng/Sai trong 3 phút (Combo +5s) — Bứt tốc Hành Lang Chớp Nhoáng',
                 reward: tierRewards.s2,
                 done: s2,
                 unlocked: s1,
@@ -2160,8 +2160,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               },
               {
                 num: 3 as const,
-                name: 'Ải 3 • Tháp Thử Thách 3 Tim',
-                desc: 'Leo 10 tầng tăng độ khó trong 3 phút với 3 tim → Chìa khóa Boss',
+                name: 'Ải 3 • 🗼 Tháp Ánh Sáng Thử Thách',
+                desc: 'Leo 10 tầng Tháp Ánh Sáng trong 3 phút với 3–4 tim → Đoạt Chìa khóa Trùm Cuối',
                 reward: tierRewards.s3,
                 done: s3,
                 unlocked: s2,
@@ -2171,8 +2171,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               },
               {
                 num: 4 as const,
-                name: 'Ải 4 • Đại Chiến Boss Chương',
-                desc: '12 câu Sân khấu 2D tổng hợp 3 dạng (3 phút) — Hạ gục Boss!',
+                name: 'Ải 4 • ⚔️ Đấu Trường Trùm Cuối',
+                desc: '12 câu Sân khấu 3D tổng hợp 3 dạng (3 phút) — Hạ gục Trùm Cuối Chương!',
                 reward: tierRewards.s4,
                 done: s4,
                 unlocked: s3,
@@ -2616,6 +2616,11 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                               </span>
                               <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300">
                                 {st.reward}
+                              </span>
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${RPG_HEROES[selectedHeroClass].badgeClass}`}
+                              >
+                                {RPG_HEROES[selectedHeroClass].icon} {RPG_HEROES[selectedHeroClass].shortName}
                               </span>
                               {stageRanked ? (
                                 <span className="inline-flex items-center rounded-full border border-emerald-400/70 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:border-emerald-400/60 dark:bg-emerald-500/20 dark:text-emerald-200">

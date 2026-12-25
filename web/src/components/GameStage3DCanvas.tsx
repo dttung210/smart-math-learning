@@ -5,15 +5,16 @@ import { renderStage2Race3D } from './game3d/stage2Race3D';
 import { renderStage3Tower3D } from './game3d/stage3Tower3D';
 import { renderStage4Boss3D } from './game3d/stage4Boss3D';
 import { drawSkillOverlays3D } from './game3d/fx3dHelpers';
+import { RPG_HEROES } from './game3d/rpgHero';
 import type { SceneRenderState, Stage3DAction, Stage3DProps } from './game3d/types';
 
 const SOUND_STORAGE_KEY = 'sml_game3d_sound';
 
 const STAGE_3D_LABELS: Record<1 | 2 | 3 | 4, { name: string; accent: string }> = {
-  1: { name: 'Cầu Ánh Sáng 3D', accent: 'from-teal-500/90 to-cyan-600/90' },
-  2: { name: 'Đường Đua Neon 3D', accent: 'from-amber-500/90 to-orange-600/90' },
-  3: { name: 'Tháp Ánh Sáng 3D', accent: 'from-violet-500/90 to-indigo-600/90' },
-  4: { name: 'Đấu Trường Boss 3D', accent: 'from-rose-600/90 to-orange-600/90' },
+  1: { name: '🌉 Cầu Pha Lê Tri Thức', accent: 'from-teal-500/90 to-cyan-600/90' },
+  2: { name: '⚡ Hành Lang Chớp Nhoáng', accent: 'from-amber-500/90 to-orange-600/90' },
+  3: { name: '🗼 Tháp Ánh Sáng Thử Thách', accent: 'from-violet-500/90 to-indigo-600/90' },
+  4: { name: '⚔️ Đấu Trường Trùm Cuối', accent: 'from-rose-600/90 to-orange-600/90' },
 };
 
 const TIER_LABELS: Record<1 | 2 | 3, string> = {
@@ -348,6 +349,7 @@ export function GameStage3DCanvas(props: Stage3DProps) {
   }, []);
 
   const stageMeta = STAGE_3D_LABELS[props.stageNum];
+  const hero = RPG_HEROES[props.heroClass || 'knight'];
   const tier = props.tier || 1;
 
   return (
@@ -379,7 +381,7 @@ export function GameStage3DCanvas(props: Stage3DProps) {
           <span
             className={`inline-flex items-center rounded-xl bg-gradient-to-r px-2.5 py-1 text-[11px] font-extrabold text-white shadow-md backdrop-blur-md ${stageMeta.accent}`}
           >
-            {stageMeta.name}
+            {hero.icon} {hero.shortName} • {stageMeta.name}
           </span>
           <span className="inline-flex items-center rounded-xl border border-white/20 bg-slate-950/75 px-2 py-1 text-[11px] font-bold text-slate-100 backdrop-blur-md">
             {TIER_LABELS[tier]}

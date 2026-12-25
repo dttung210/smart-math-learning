@@ -3720,16 +3720,22 @@ app.get('/api/game/campaign/stage', async (c) => {
   if (tier > tierUnlocked) {
     return jsonRes(c, { ok: false, error: `Hãy hoàn thành Cấp ${tier - 1} của Chương này để mở khóa Cấp ${tier}!` }, 403);
   }
+  const CAMPAIGN_STAGE_TITLES = {
+    1: '🌉 Cầu Pha Lê Tri Thức',
+    2: '⚡ Hành Lang Chớp Nhoáng',
+    3: '🗼 Tháp Ánh Sáng Thử Thách',
+    4: '⚔️ Đấu Trường Trùm Cuối',
+  };
   const tierBit = 1 << (tier - 1);
   if (stageNum > 1) {
     const prevCol = `stage${stageNum - 1}_done`;
     if ((Number(prog?.[prevCol] || 0) & tierBit) === 0) {
       const lockMsg =
         stageNum === 2
-          ? `Hãy hoàn thành Ải 1 (Khai Phá Lý Thuyết) ở Cấp ${tier} để mở khóa Ải 2!`
+          ? `Hãy hoàn thành Ải 1 (Cầu Pha Lê Tri Thức) ở Cấp ${tier} để mở khóa Ải 2 (Hành Lang Chớp Nhoáng)!`
           : stageNum === 3
-            ? `Hãy hoàn thành Ải 2 (Đường Đua Tia Chớp) ở Cấp ${tier} để mở khóa Ải 3!`
-            : `Hãy hoàn thành Ải 3 (Tháp Thử Thách) ở Cấp ${tier} để mở khóa Ải 4 (Đại Chiến Boss)!`;
+            ? `Hãy hoàn thành Ải 2 (Hành Lang Chớp Nhoáng) ở Cấp ${tier} để mở khóa Ải 3 (Tháp Ánh Sáng Thử Thách)!`
+            : `Hãy hoàn thành Ải 3 (Tháp Ánh Sáng Thử Thách) ở Cấp ${tier} để mở khóa Ải 4 (Đấu Trường Trùm Cuối)!`;
       return jsonRes(c, { ok: false, error: lockMsg }, 403);
     }
   }
@@ -3752,7 +3758,7 @@ app.get('/api/game/campaign/stage', async (c) => {
   }
   const chapterTitle = String(rawQs[0].chapter_title || '');
 
-  // STAGE 1: Khai Phá Lý Thuyết (8 Flashcard Pairs in 2 waves + 8 True/False, 5 phút = 300s)
+  // STAGE 1: Cầu Pha Lê Tri Thức (8 Flashcard Pairs in 2 waves + 8 True/False, 3 phút = 180s)
   if (stageNum === 1) {
     const allQs = selectTieredQuestions(rawQs, tier, Math.min(8, rawQs.length), excludeIdSet, excludePatternSet);
     let pairs = [];
@@ -3779,6 +3785,7 @@ app.get('/api/game/campaign/stage', async (c) => {
     return jsonRes(c, {
       ok: true,
       stageNum: 1,
+      stageTitle: CAMPAIGN_STAGE_TITLES[1],
       tier,
       timeLimitSec: 180,
       grade: gradeNum,
@@ -3789,7 +3796,7 @@ app.get('/api/game/campaign/stage', async (c) => {
     });
   }
 
-  // STAGE 2: Đường Đua Tia Chớp 3 Phút (18 Mixed MCQ + TF, phân tầng 3 cấp)
+  // STAGE 2: Hành Lang Chớp Nhoáng (18 Mixed MCQ + TF, phân tầng 3 cấp, 3 phút)
   if (stageNum === 2) {
     const subset = selectTieredQuestions(rawQs, tier, Math.min(18, rawQs.length), excludeIdSet, excludePatternSet);
     const items = subset.map((q, idx) =>
@@ -3812,10 +3819,10 @@ app.get('/api/game/campaign/stage', async (c) => {
             pattern_key: q.pattern_key || null,
           }
     );
-    return jsonRes(c, { ok: true, stageNum: 2, tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
+    return jsonRes(c, { ok: true, stageNum: 2, stageTitle: CAMPAIGN_STAGE_TITLES[2], tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
   }
 
-  // STAGE 3: Tháp Thử Thách 3 Tim (10 Progressive Questions, 3 phút)
+  // STAGE 3: Tháp Ánh Sáng Thử Thách (10 Progressive Questions, 3 phút)
   if (stageNum === 3) {
     const ordered = selectTieredQuestions(rawQs, tier, Math.min(10, rawQs.length), excludeIdSet, excludePatternSet);
     const items = ordered.map((q, idx) =>
@@ -3838,10 +3845,10 @@ app.get('/api/game/campaign/stage', async (c) => {
             pattern_key: q.pattern_key || null,
           }
     );
-    return jsonRes(c, { ok: true, stageNum: 3, tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
+    return jsonRes(c, { ok: true, stageNum: 3, stageTitle: CAMPAIGN_STAGE_TITLES[3], tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
   }
 
-  // STAGE 4: Đại Chiến Boss Chương (12 Mixed Theory + TF + MCQ Practice, 3 phút)
+  // STAGE 4: Đấu Trường Trùm Cuối (12 Mixed Theory + TF + MCQ Practice, 3 phút)
   const subset = selectTieredQuestions(rawQs, tier, Math.min(12, rawQs.length), excludeIdSet, excludePatternSet);
   const items = subset.map((q, idx) =>
     idx === 2 || idx === 5 || idx === 8 || idx === 11
@@ -3863,7 +3870,7 @@ app.get('/api/game/campaign/stage', async (c) => {
           pattern_key: q.pattern_key || null,
         }
   );
-  return jsonRes(c, { ok: true, stageNum: 4, tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
+  return jsonRes(c, { ok: true, stageNum: 4, stageTitle: CAMPAIGN_STAGE_TITLES[4], tier, timeLimitSec: 180, grade: gradeNum, chapterId, chapterTitle, items });
 });
 
 app.post('/api/game/campaign/complete', async (c) => {

@@ -47,10 +47,10 @@ interface DustParticle {
 }
 
 const STAGE_PILL_LABELS: Record<StageNum, string> = {
-  1: 'Ải 1',
-  2: 'Ải 2',
-  3: 'Ải 3',
-  4: 'Ải 4 Boss',
+  1: 'Ải 1: Cầu Pha Lê',
+  2: 'Ải 2: Hành Lang',
+  3: 'Ải 3: Tháp Ánh Sáng',
+  4: 'Ải 4: Trùm Cuối',
 };
 
 const TIER_META: Record<
@@ -934,18 +934,22 @@ function drawIslandLabel(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
+  canvasWidth: number,
   stage: SagaStageNode,
   isHovered: boolean,
   isActive: boolean,
 ): void {
+  const compact = canvasWidth < 540;
   const label = STAGE_PILL_LABELS[stage.stageNum];
   ctx.save();
-  ctx.font = `700 ${isHovered ? 11.5 : 10.5}px system-ui, -apple-system, sans-serif`;
+  const fontSize = compact ? (isHovered ? 9.5 : 8.8) : isHovered ? 11 : 10;
+  ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
   const textW = ctx.measureText(label).width;
-  const padX = 8;
+  const padX = compact ? 5 : 7;
   const boxW = textW + padX * 2;
-  const boxH = 18;
-  const bx = x - boxW / 2;
+  const boxH = compact ? 16 : 18;
+  const clampedX = Math.max(boxW / 2 + 4, Math.min(canvasWidth - boxW / 2 - 4, x));
+  const bx = clampedX - boxW / 2;
   const by = y;
 
   ctx.fillStyle = isHovered
@@ -967,7 +971,7 @@ function drawIslandLabel(
   ctx.fillStyle = stage.unlocked ? '#f8fafc' : '#94a3b8';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, x, by + boxH / 2 + 0.5);
+  ctx.fillText(label, clampedX, by + boxH / 2 + 0.5);
   ctx.restore();
 }
 
@@ -1256,7 +1260,7 @@ export function GameSagaMap3D({
         }
 
         // Floating stage label below crystal tip
-        drawIslandLabel(ctx, pos.x, pos.y + pos.ry * 1.95 + 4, stage, isHovered, isActive);
+        drawIslandLabel(ctx, pos.x, pos.y + pos.ry * 1.95 + 4, width, stage, isHovered, isActive);
       }
 
       // 6. Subtle floating ambient cosmic dust
@@ -1328,8 +1332,7 @@ export function GameSagaMap3D({
       {/* Hover stage title tooltip */}
       {hoveredNode && (
         <div className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 hidden sm:flex items-center gap-1.5 rounded-full bg-slate-950/85 border border-cyan-400/40 px-3 py-0.5 text-[11px] text-cyan-100 shadow-md backdrop-blur-md whitespace-nowrap">
-          <span className="font-bold text-amber-300">{STAGE_PILL_LABELS[hoveredNode.stageNum]}:</span>
-          <span className="truncate max-w-[260px]">{hoveredNode.title}</span>
+          <span className="truncate max-w-[300px] font-bold text-amber-200">{hoveredNode.title}</span>
           {!hoveredNode.unlocked && (
             <span className="text-violet-300 text-[10px]">(Chưa mở khóa)</span>
           )}
@@ -1338,7 +1341,7 @@ export function GameSagaMap3D({
 
       {/* Compact accessible bottom overlay pill buttons synced with canvas hover */}
       <div
-        className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-1.5 sm:gap-2"
+        className="absolute inset-x-2 bottom-2 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5"
         role="group"
         aria-label="Chọn ải trong chiến dịch"
       >
@@ -1396,7 +1399,7 @@ export function GameSagaMap3D({
               onBlur={() =>
                 setHoveredStage((prev) => (prev === stage.stageNum ? null : prev))
               }
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold backdrop-blur-md transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${pillStyle}`}
+              className={`inline-flex items-center gap-1 rounded-full border px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold backdrop-blur-md transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${pillStyle}`}
             >
               {!stage.unlocked ? (
                 <Lock className="w-3 h-3 shrink-0 opacity-80" />

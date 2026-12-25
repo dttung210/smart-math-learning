@@ -1,5 +1,11 @@
 import type { SceneRenderState } from './types';
-import { drawDynamicShadow, drawComboEvolutionAura, drawVictoryPortal3D } from './fx3dHelpers';
+import {
+  drawDynamicShadow,
+  drawComboEvolutionAura,
+  drawVictoryPortal3D,
+  drawRpgHeroAvatar3D,
+  type RpgHeroClass,
+} from './fx3dHelpers';
 
 interface RaceParticle {
   x: number;
@@ -34,6 +40,7 @@ let roadScroll = 0;
 let smoothProgress = 0;
 let initializedProgress = false;
 let lastConfettiTime = 0;
+let lastTrailTime = 0;
 
 function clamp(v: number, min: number, max: number): number {
   return v < min ? min : v > max ? max : v;
@@ -48,6 +55,13 @@ function pushParticle(p: RaceParticle): void {
     particles.shift();
   }
   particles.push(p);
+}
+
+function pushFloatingBanner(b: FloatingBanner): void {
+  if (floatingBanners.length >= 8) {
+    floatingBanners.shift();
+  }
+  floatingBanners.push(b);
 }
 
 function drawRoundedRect(
@@ -70,22 +84,28 @@ function drawRoundedRect(
 
 function seedEventEffects(
   type: SceneRenderState['actionType'],
-  carX: number,
-  carY: number,
+  heroX: number,
+  heroY: number,
   width: number,
   height: number,
   combo: number,
+  heroClass: RpgHeroClass,
   deltaText?: string
 ): void {
   const scaleFactor = clamp(Math.min(width, height) / 220, 0.65, 1.35);
 
   if (type === 'correct') {
-    const colors = ['#38bdf8', '#22d3ee', '#fde047', '#f59e0b', '#e0f2fe'];
+    const colors =
+      heroClass === 'mage'
+        ? ['#e879f9', '#c084fc', '#38bdf8', '#a855f7', '#fae8ff']
+        : heroClass === 'ranger'
+        ? ['#a3e635', '#34d399', '#10b981', '#bef264', '#ecfccb']
+        : ['#fde047', '#f59e0b', '#38bdf8', '#22d3ee', '#fef9c3'];
     for (let i = 0; i < 24; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       pushParticle({
-        x: carX + side * (8 + Math.random() * 14) * scaleFactor,
-        y: carY + (Math.random() - 0.3) * 10 * scaleFactor,
+        x: heroX + side * (8 + Math.random() * 14) * scaleFactor,
+        y: heroY + (Math.random() - 0.3) * 10 * scaleFactor,
         vx: side * (30 + Math.random() * 95) * scaleFactor,
         vy: (20 + Math.random() * 70) * scaleFactor,
         size: (2.6 + Math.random() * 3.8) * scaleFactor,
@@ -100,13 +120,19 @@ function seedEventEffects(
     const label =
       deltaText ||
       (combo >= 2 ? `NITRO! +Combo x${combo}` : 'NITRO!');
-    floatingBanners.push({
-      x: carX,
-      y: carY - 34 * scaleFactor,
+    const bannerGlow =
+      heroClass === 'mage'
+        ? '#c026d3'
+        : heroClass === 'ranger'
+        ? '#10b981'
+        : '#06b6d4';
+    pushFloatingBanner({
+      x: heroX,
+      y: heroY - 38 * scaleFactor,
       vy: -38 * scaleFactor,
       text: label,
       color: '#fef08a',
-      glow: '#06b6d4',
+      glow: bannerGlow,
       life: 0,
       maxLife: 1.05,
       scale: scaleFactor,
@@ -117,8 +143,8 @@ function seedEventEffects(
       const ang = -Math.PI * 0.9 + Math.random() * Math.PI * 0.8;
       const spd = (55 + Math.random() * 130) * scaleFactor;
       pushParticle({
-        x: carX + (Math.random() - 0.5) * 24 * scaleFactor,
-        y: carY - 8 * scaleFactor,
+        x: heroX + (Math.random() - 0.5) * 24 * scaleFactor,
+        y: heroY - 8 * scaleFactor,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - 20 * scaleFactor,
         size: (2.5 + Math.random() * 3.6) * scaleFactor,
@@ -130,9 +156,9 @@ function seedEventEffects(
         vrot: (Math.random() - 0.5) * 14,
       });
     }
-    floatingBanners.push({
-      x: carX,
-      y: carY - 30 * scaleFactor,
+    pushFloatingBanner({
+      x: heroX,
+      y: heroY - 34 * scaleFactor,
       vy: -26 * scaleFactor,
       text: deltaText || 'VA CHẠM!',
       color: '#fecdd3',
@@ -143,7 +169,7 @@ function seedEventEffects(
     });
   } else if (type === 'victory') {
     spawnConfettiBurst(width * 0.5, height * 0.42, scaleFactor);
-    floatingBanners.push({
+    pushFloatingBanner({
       x: width * 0.5,
       y: height * 0.36,
       vy: -20 * scaleFactor,
@@ -154,6 +180,67 @@ function seedEventEffects(
       maxLife: 1.6,
       scale: scaleFactor * 1.15,
     });
+  }
+}
+
+function emitMountTrail(
+  heroX: number,
+  mountY: number,
+  mountW: number,
+  heroClass: RpgHeroClass,
+  isNitro: boolean
+): void {
+  const s = clamp(mountW / 90, 0.65, 1.3);
+  if (heroClass === 'knight') {
+    // Twin golden-blue thruster sparks
+    for (const side of [-1, 1]) {
+      pushParticle({
+        x: heroX + side * mountW * 0.2 + (Math.random() - 0.5) * 4,
+        y: mountY + mountW * 0.08,
+        vx: side * (6 + Math.random() * 14) * s,
+        vy: (isNitro ? 95 : 46) * s + Math.random() * 24,
+        size: (isNitro ? 2.8 : 2.0) * s,
+        life: 0,
+        maxLife: isNitro ? 0.32 : 0.24,
+        color: Math.random() > 0.45 ? '#fde047' : '#38bdf8',
+        shape: Math.random() > 0.5 ? 'spark' : 'flame',
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 8,
+      });
+    }
+  } else if (heroClass === 'mage') {
+    // Orbiting violet-cyan stardust trail
+    const ang = Math.random() * Math.PI * 2;
+    pushParticle({
+      x: heroX + Math.cos(ang) * mountW * 0.42,
+      y: mountY + Math.sin(ang) * mountW * 0.13,
+      vx: (Math.random() - 0.5) * 26 * s,
+      vy: (isNitro ? 72 : 34) * s,
+      size: (isNitro ? 2.9 : 2.1) * s,
+      life: 0,
+      maxLife: isNitro ? 0.42 : 0.32,
+      color: Math.random() > 0.45 ? '#e879f9' : '#67e8f9',
+      shape: 'flame',
+      rot: 0,
+      vrot: 0,
+    });
+  } else {
+    // Emerald-lime aero slipstream sparks
+    for (const side of [-1, 1]) {
+      pushParticle({
+        x: heroX + side * mountW * 0.34,
+        y: mountY + mountW * 0.05,
+        vx: side * (12 + Math.random() * 16) * s,
+        vy: (isNitro ? 105 : 52) * s,
+        size: (isNitro ? 2.6 : 1.9) * s,
+        life: 0,
+        maxLife: isNitro ? 0.3 : 0.22,
+        color: Math.random() > 0.45 ? '#a3e635' : '#34d399',
+        shape: 'spark',
+        rot: Math.PI * 0.5,
+        vrot: 0,
+      });
+    }
   }
 }
 
@@ -730,67 +817,383 @@ function getCarClassTheme(heroClass: 'knight' | 'mage' | 'ranger' = 'knight'): C
   };
 }
 
-function drawCyberCar(
+function drawKnightShieldHoverboard(
   ctx: CanvasRenderingContext2D,
-  carX: number,
+  x: number,
+  y: number,
+  mountW: number,
+  mountH: number,
+  time: number,
+  isNitro: boolean,
+  isWrong: boolean,
+  actionAge: number
+): void {
+  const pulse = 0.5 + 0.5 * Math.sin(time * 7);
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Twin rear golden-blue thrusters & Nitro plasma jets
+  for (const side of [-1, 1]) {
+    const tx = side * mountW * 0.22;
+    const ty = mountH * 0.24;
+    const flameLen = isNitro
+      ? mountH * (1.55 + 0.55 * Math.sin(time * 44 + side)) * (1 - actionAge * 0.42)
+      : mountH * (0.45 + 0.14 * Math.sin(time * 24 + side));
+    const flameW = isNitro ? mountW * 0.105 : mountW * 0.055;
+
+    if (flameLen > 2) {
+      const fGrad = ctx.createLinearGradient(tx, ty, tx, ty + flameLen);
+      fGrad.addColorStop(0, '#ffffff');
+      fGrad.addColorStop(0.28, '#fde047');
+      fGrad.addColorStop(0.68, isNitro ? '#38bdf8' : '#0284c7');
+      fGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = fGrad;
+      ctx.beginPath();
+      ctx.moveTo(tx - flameW, ty);
+      ctx.lineTo(tx + flameW, ty);
+      ctx.lineTo(tx, ty + flameLen);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Metallic thruster pod nozzle
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(tx, ty - mountH * 0.04, mountW * 0.08, mountH * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 3D beveled lower rim of Golden-Cyan Shield Hoverboard
+  ctx.fillStyle = '#92400e';
+  ctx.beginPath();
+  ctx.moveTo(0, -mountH * 0.52);
+  ctx.lineTo(mountW * 0.5, -mountH * 0.12);
+  ctx.lineTo(mountW * 0.4, mountH * 0.36);
+  ctx.lineTo(0, mountH * 0.48);
+  ctx.lineTo(-mountW * 0.4, mountH * 0.36);
+  ctx.lineTo(-mountW * 0.5, -mountH * 0.12);
+  ctx.closePath();
+  ctx.fill();
+
+  // Top sculpted energy shield deck
+  const deckGrad = ctx.createLinearGradient(0, -mountH * 0.56, 0, mountH * 0.36);
+  deckGrad.addColorStop(0, isWrong ? '#fda4af' : '#fef08a');
+  deckGrad.addColorStop(0.35, isWrong ? '#e11d48' : '#0284c7');
+  deckGrad.addColorStop(0.8, '#1e3a8a');
+  deckGrad.addColorStop(1, '#0f172a');
+
+  ctx.beginPath();
+  ctx.moveTo(0, -mountH * 0.58);
+  ctx.lineTo(mountW * 0.48, -mountH * 0.18);
+  ctx.lineTo(mountW * 0.38, mountH * 0.24);
+  ctx.lineTo(0, mountH * 0.35);
+  ctx.lineTo(-mountW * 0.38, mountH * 0.24);
+  ctx.lineTo(-mountW * 0.48, -mountH * 0.18);
+  ctx.closePath();
+  ctx.fillStyle = deckGrad;
+  ctx.fill();
+
+  ctx.strokeStyle = isWrong ? '#fb7185' : isNitro ? '#fef08a' : '#fbbf24';
+  ctx.shadowColor = isWrong ? '#ef4444' : '#38bdf8';
+  ctx.shadowBlur = isNitro ? 14 : 8;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Glowing cyan energy core inlay on board
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = `rgba(165, 243, 252, ${(0.65 + pulse * 0.3).toFixed(3)})`;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, -mountH * 0.38);
+  ctx.lineTo(mountW * 0.28, -mountH * 0.08);
+  ctx.lineTo(mountW * 0.21, mountH * 0.15);
+  ctx.lineTo(0, mountH * 0.22);
+  ctx.lineTo(-mountW * 0.21, mountH * 0.15);
+  ctx.lineTo(-mountW * 0.28, -mountH * 0.08);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawMageArcaneCircleMount(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  mountW: number,
+  mountH: number,
+  time: number,
+  isNitro: boolean,
+  isWrong: boolean,
+  actionAge: number
+): void {
+  const rx = mountW * (isNitro ? 0.58 : 0.52);
+  const ry = mountH * (isNitro ? 0.46 : 0.4);
+  const pulse = 0.5 + 0.5 * Math.sin(time * 6.2);
+
+  ctx.save();
+  ctx.translate(x, y + mountH * 0.06);
+
+  // Downward arcane thrust plume on Nitro
+  if (isNitro) {
+    const jetLen = mountH * (1.4 + 0.35 * Math.sin(time * 36)) * (1 - actionAge * 0.45);
+    if (jetLen > 2) {
+      const jGrad = ctx.createLinearGradient(0, 0, 0, jetLen);
+      jGrad.addColorStop(0, 'rgba(240, 171, 252, 0.85)');
+      jGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.45)');
+      jGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.fillStyle = jGrad;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.55, 0);
+      ctx.lineTo(rx * 0.55, 0);
+      ctx.lineTo(0, jetLen);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  // Translucent arcane platform fill
+  const discGrad = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
+  discGrad.addColorStop(0, isWrong ? 'rgba(244, 63, 94, 0.48)' : 'rgba(103, 232, 249, 0.45)');
+  discGrad.addColorStop(0.55, isWrong ? 'rgba(190, 18, 60, 0.3)' : 'rgba(168, 85, 247, 0.32)');
+  discGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+  ctx.fillStyle = discGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx * 1.08, ry * 1.08, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Outer spinning violet-magenta ring
+  ctx.save();
+  ctx.scale(1, ry / Math.max(1, rx));
+  ctx.rotate(time * (isNitro ? 4.4 : 2.1));
+
+  ctx.strokeStyle = isWrong ? '#fb7185' : isNitro ? '#f0abfc' : '#c084fc';
+  ctx.shadowColor = isWrong ? '#ef4444' : '#d946ef';
+  ctx.shadowBlur = isNitro ? 14 : 9;
+  ctx.lineWidth = 2.6;
+  ctx.setLineDash([rx * 0.42, rx * 0.16]);
+  ctx.beginPath();
+  ctx.arc(0, 0, rx, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Inner counter-spinning cyan magic sigil (6-point star)
+  ctx.rotate(-time * (isNitro ? 7.6 : 3.8));
+  ctx.setLineDash([]);
+  ctx.strokeStyle = isWrong ? '#fda4af' : '#67e8f9';
+  ctx.shadowColor = '#22d3ee';
+  ctx.shadowBlur = 8;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx * 0.72, 0, Math.PI * 2);
+  ctx.stroke();
+
+  for (let tri = 0; tri < 2; tri++) {
+    const offset = tri * (Math.PI / 3);
+    ctx.beginPath();
+    for (let v = 0; v < 3; v++) {
+      const a = offset + (v * Math.PI * 2) / 3;
+      const px = Math.cos(a) * rx * 0.68;
+      const py = Math.sin(a) * rx * 0.68;
+      if (v === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 6 orbiting glowing arcane runes around the perimeter
+  for (let i = 0; i < 6; i++) {
+    const a = time * (isNitro ? 4.2 : 2.2) + (i * Math.PI * 2) / 6;
+    const gx = Math.cos(a) * rx * 1.06;
+    const gy = Math.sin(a) * ry * 1.06;
+    const depth = 0.65 + 0.45 * ((Math.sin(a) + 1) * 0.5);
+    const rSize = (2.6 + pulse * 0.9) * depth;
+
+    ctx.fillStyle = i % 2 === 0 ? '#fae8ff' : '#67e8f9';
+    ctx.beginPath();
+    ctx.moveTo(gx, gy - rSize * 1.3);
+    ctx.lineTo(gx + rSize, gy);
+    ctx.lineTo(gx, gy + rSize * 1.3);
+    ctx.lineTo(gx - rSize, gy);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawRangerWindSkisMount(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  mountW: number,
+  mountH: number,
+  time: number,
+  isNitro: boolean,
+  isWrong: boolean,
+  actionAge: number
+): void {
+  const wingPulse = Math.sin(time * (isNitro ? 14 : 6.5)) * 0.08;
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Swept-back translucent Emerald-Lime Energy Wind Wings + aerodynamic slipstream ribbons
+  for (const side of [-1, 1] as const) {
+    ctx.save();
+    ctx.scale(side, 1);
+
+    // Aerodynamic neon slipstream ribbon trailing behind each wingtip
+    const ribbonLen = mountH * (isNitro ? 1.85 : 1.05);
+    const wave = Math.sin(time * 16 + side) * mountW * 0.06;
+    ctx.strokeStyle = isWrong
+      ? 'rgba(251, 113, 133, 0.72)'
+      : isNitro
+      ? 'rgba(190, 242, 100, 0.88)'
+      : 'rgba(52, 211, 153, 0.68)';
+    ctx.lineWidth = isNitro ? 2.6 : 1.8;
+    ctx.beginPath();
+    ctx.moveTo(mountW * 0.54, -mountH * 0.08);
+    ctx.bezierCurveTo(
+      mountW * 0.66 + wave,
+      mountH * 0.45,
+      mountW * 0.44 - wave,
+      mountH * 0.95,
+      mountW * 0.52 + wave * 0.5,
+      ribbonLen
+    );
+    ctx.stroke();
+
+    // Energy wind wing blade
+    ctx.rotate(wingPulse);
+    const wingGrad = ctx.createLinearGradient(mountW * 0.14, 0, mountW * 0.66, -mountH * 0.32);
+    wingGrad.addColorStop(0, isWrong ? 'rgba(244, 63, 94, 0.8)' : 'rgba(163, 230, 53, 0.82)');
+    wingGrad.addColorStop(0.55, isWrong ? 'rgba(225, 29, 72, 0.45)' : 'rgba(16, 185, 129, 0.55)');
+    wingGrad.addColorStop(1, 'rgba(16, 185, 129, 0.05)');
+    ctx.fillStyle = wingGrad;
+    ctx.beginPath();
+    ctx.moveTo(mountW * 0.16, mountH * 0.1);
+    ctx.quadraticCurveTo(mountW * 0.46, -mountH * 0.42, mountW * 0.68, -mountH * 0.2);
+    ctx.quadraticCurveTo(mountW * 0.48, mountH * 0.14, mountW * 0.18, mountH * 0.24);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = isWrong ? '#fda4af' : '#bef264';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Sleek 3D Aero-Ski blade under each foot
+    const skiX = mountW * 0.2;
+    const skiGrad = ctx.createLinearGradient(skiX, -mountH * 0.55, skiX, mountH * 0.42);
+    skiGrad.addColorStop(0, '#ecfccb');
+    skiGrad.addColorStop(0.35, '#10b981');
+    skiGrad.addColorStop(1, '#064e3b');
+    ctx.fillStyle = skiGrad;
+    ctx.beginPath();
+    ctx.moveTo(skiX - mountW * 0.05, -mountH * 0.54);
+    ctx.lineTo(skiX + mountW * 0.06, -mountH * 0.34);
+    ctx.lineTo(skiX + mountW * 0.08, mountH * 0.34);
+    ctx.lineTo(skiX - mountW * 0.07, mountH * 0.38);
+    ctx.lineTo(skiX - mountW * 0.09, -mountH * 0.34);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = isWrong ? '#fb7185' : isNitro ? '#d9f99d' : '#34d399';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Nitro emerald-lime jet under ski tail
+    const jetLen = isNitro
+      ? mountH * (1.35 + 0.4 * Math.sin(time * 40 + side)) * (1 - actionAge * 0.42)
+      : mountH * 0.35;
+    if (jetLen > 2) {
+      const jGrad = ctx.createLinearGradient(skiX, mountH * 0.32, skiX, mountH * 0.32 + jetLen);
+      jGrad.addColorStop(0, '#ffffff');
+      jGrad.addColorStop(0.35, '#a3e635');
+      jGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = jGrad;
+      ctx.beginPath();
+      ctx.moveTo(skiX - mountW * 0.06, mountH * 0.32);
+      ctx.lineTo(skiX + mountW * 0.06, mountH * 0.32);
+      ctx.lineTo(skiX, mountH * 0.32 + jetLen);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawHeroEnergySurfer(
+  ctx: CanvasRenderingContext2D,
+  heroX: number,
   groundY: number,
-  carW: number,
+  mountW: number,
   vaultY: number,
+  vaultNorm: number,
   joltY: number,
+  swayLean: number,
   time: number,
   actionType: SceneRenderState['actionType'],
   actionAge: number,
   combo: number,
-  heroClass: 'knight' | 'mage' | 'ranger' = 'knight'
+  heroClass: RpgHeroClass = 'knight'
 ): void {
   const isNitro = actionType === 'correct' && actionAge < 0.85;
   const isWrong = actionType === 'wrong' && actionAge < 0.75;
-  const carH = carW * 0.42;
-  const x = carX;
-  const y = groundY - vaultY + joltY;
+  const mountH = mountW * 0.42;
+  const hoverBob = Math.sin(time * 4.8) * (mountW * 0.032) + (isNitro ? mountW * 0.035 : 0);
+  const x = heroX;
+  const mountY = groundY - vaultY + joltY - hoverBob;
+  const heroR = clamp(mountW * 0.35, 17, 42);
+  const heroY = mountY - heroR * 0.92;
   const theme = getCarClassTheme(heroClass);
 
   ctx.save();
 
-  // Twin volumetric headlight cones forward onto highway
+  // Forward volumetric energy beam onto corridor floor
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  for (const side of [-1, 1]) {
-    const hx = x + side * carW * 0.34;
-    const hy = y - carH * 0.35;
-    const coneLen = carW * 1.15;
-    const coneGrad = ctx.createLinearGradient(hx, hy, hx + side * carW * 0.14, hy - coneLen);
-    coneGrad.addColorStop(0, isWrong ? 'rgba(251, 113, 133, 0.32)' : theme.headlightRgba);
-    coneGrad.addColorStop(1, 'rgba(103, 232, 249, 0)');
-    ctx.fillStyle = coneGrad;
-    ctx.beginPath();
-    ctx.moveTo(hx - carW * 0.06, hy);
-    ctx.lineTo(hx + carW * 0.06, hy);
-    ctx.lineTo(hx + side * carW * 0.25 + carW * 0.22, hy - coneLen);
-    ctx.lineTo(hx + side * carW * 0.25 - carW * 0.22, hy - coneLen);
-    ctx.closePath();
-    ctx.fill();
-  }
+  const coneLen = mountW * 1.1;
+  const coneGrad = ctx.createLinearGradient(x, mountY - mountH * 0.25, x, mountY - coneLen);
+  coneGrad.addColorStop(0, isWrong ? 'rgba(251, 113, 133, 0.34)' : theme.headlightRgba);
+  coneGrad.addColorStop(1, 'rgba(103, 232, 249, 0)');
+  ctx.fillStyle = coneGrad;
+  ctx.beginPath();
+  ctx.moveTo(x - mountW * 0.24, mountY - mountH * 0.2);
+  ctx.lineTo(x + mountW * 0.24, mountY - mountH * 0.2);
+  ctx.lineTo(x + mountW * 0.48, mountY - coneLen);
+  ctx.lineTo(x - mountW * 0.48, mountY - coneLen);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 
-  // Crisp 3D dynamic contact shadow on asphalt (shrinks as car vaults over hurdle!)
-  const shadowScale = clamp(1 - vaultY / (carH * 2.2), 0.42, 1);
+  // Crisp 3D dynamic contact shadow on asphalt (shrinks dynamically with vault height!)
+  const totalHeight = Math.max(0, vaultY + hoverBob);
+  const shadowScale = clamp(1 - totalHeight / (mountW * 0.78), 0.34, 1);
   drawDynamicShadow(
     ctx,
     x,
-    groundY + carH * 0.08,
-    carW * 0.62 * shadowScale,
-    carH * 0.25 * shadowScale,
-    0.7 * shadowScale
+    groundY + mountH * 0.1,
+    mountW * 0.6 * shadowScale,
+    mountH * 0.24 * shadowScale,
+    0.72 * shadowScale
   );
 
-  // Combo Evolution speed-aura around cyber car when combo >= 3 / >= 5
-  if (combo >= 3) {
-    drawComboEvolutionAura(ctx, x, y - carH * 0.34, carW * 0.64, combo, time);
-  }
-
-  // Class-themed Neon underglow
-  const underGrad = ctx.createRadialGradient(x, y + carH * 0.05, carW * 0.08, x, y + carH * 0.05, carW * 0.68);
+  // Class-themed neon underglow on corridor surface
+  const underGrad = ctx.createRadialGradient(
+    x,
+    groundY + mountH * 0.05,
+    mountW * 0.08,
+    x,
+    groundY + mountH * 0.05,
+    mountW * 0.66 * shadowScale
+  );
   underGrad.addColorStop(
     0,
     isWrong
@@ -802,192 +1205,59 @@ function drawCyberCar(
   underGrad.addColorStop(1, theme.underglowFade);
   ctx.fillStyle = underGrad;
   ctx.beginPath();
-  ctx.ellipse(x, y + carH * 0.06, carW * 0.68, carH * 0.34, 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    x,
+    groundY + mountH * 0.06,
+    mountW * 0.66 * shadowScale,
+    mountH * 0.3 * shadowScale,
+    0,
+    0,
+    Math.PI * 2
+  );
   ctx.fill();
 
-  // Warning ring on wrong impact
+  // Combo Evolution Aura behind hero when combo >= 3 / >= 5
+  if (combo >= 3) {
+    drawComboEvolutionAura(ctx, x, heroY, heroR * 1.48, combo, time);
+  }
+
+  // Apply gentle banking lean & vault lift scale to mount + hero together
+  ctx.save();
+  ctx.translate(x, mountY);
+  ctx.rotate(swayLean);
+  const vaultScale = 1 + vaultNorm * 0.08;
+  ctx.scale(vaultScale, vaultScale);
+
+  // 1. Class-specific 3D Energy Mount / Hovercraft
+  if (heroClass === 'mage') {
+    drawMageArcaneCircleMount(ctx, 0, 0, mountW, mountH, time, isNitro, isWrong, actionAge);
+  } else if (heroClass === 'ranger') {
+    drawRangerWindSkisMount(ctx, 0, 0, mountW, mountH, time, isNitro, isWrong, actionAge);
+  } else {
+    drawKnightShieldHoverboard(ctx, 0, 0, mountW, mountH, time, isNitro, isWrong, actionAge);
+  }
+
+  // 2. Chosen 3D RPG Hero standing atop the energy mount
+  drawRpgHeroAvatar3D(ctx, 0, -heroR * 0.92, heroR, heroClass, time, actionType, actionAge);
+
+  ctx.restore();
+
+  // Crimson laser-barrier impact flash ring on wrong
   if (isWrong) {
-    const wt = actionAge / 0.75;
+    const wt = clamp(actionAge / 0.75, 0, 1);
     ctx.strokeStyle = `rgba(239, 68, 68, ${(1 - wt).toFixed(3)})`;
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.ellipse(
       x,
-      y - carH * 0.12,
-      carW * (0.52 + wt * 0.45),
-      carH * (0.45 + wt * 0.4),
+      mountY - heroR * 0.45,
+      mountW * (0.48 + wt * 0.48),
+      mountH * (0.55 + wt * 0.46),
       0,
       0,
       Math.PI * 2
     );
     ctx.stroke();
-  }
-
-  // Rear wide tires
-  ctx.fillStyle = '#09090b';
-  const tireW = carW * 0.17;
-  const tireH = carH * 0.38;
-  drawRoundedRect(ctx, x - carW * 0.49, y - tireH * 0.68, tireW, tireH, 3);
-  ctx.fill();
-  drawRoundedRect(ctx, x + carW * 0.49 - tireW, y - tireH * 0.68, tireW, tireH, 3);
-  ctx.fill();
-
-  // Lower sculpted cyber chassis body
-  const chassisGrad = ctx.createLinearGradient(x, y - carH * 0.72, x, y + carH * 0.12);
-  chassisGrad.addColorStop(0, '#312e81');
-  chassisGrad.addColorStop(0.5, '#1e1b4b');
-  chassisGrad.addColorStop(1, '#0f172a');
-
-  ctx.beginPath();
-  ctx.moveTo(x - carW * 0.48, y - carH * 0.15);
-  ctx.lineTo(x - carW * 0.44, y - carH * 0.56);
-  ctx.lineTo(x - carW * 0.27, y - carH * 0.72);
-  ctx.lineTo(x + carW * 0.27, y - carH * 0.72);
-  ctx.lineTo(x + carW * 0.44, y - carH * 0.56);
-  ctx.lineTo(x + carW * 0.48, y - carH * 0.15);
-  ctx.lineTo(x + carW * 0.42, y + carH * 0.08);
-  ctx.lineTo(x - carW * 0.42, y + carH * 0.08);
-  ctx.closePath();
-  ctx.fillStyle = chassisGrad;
-  ctx.fill();
-
-  ctx.strokeStyle = isWrong ? '#fb7185' : isNitro ? theme.trimNitro : theme.trimIdle;
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
-
-  // Sloped tinted cyber canopy with class-themed reflection
-  const glassGrad = ctx.createLinearGradient(x, y - carH * 1.02, x, y - carH * 0.62);
-  glassGrad.addColorStop(0, theme.canopyTop);
-  glassGrad.addColorStop(0.45, '#312e81');
-  glassGrad.addColorStop(1, '#0f172a');
-
-  ctx.beginPath();
-  ctx.moveTo(x - carW * 0.28, y - carH * 0.64);
-  ctx.lineTo(x - carW * 0.19, y - carH * 0.96);
-  ctx.lineTo(x + carW * 0.19, y - carH * 0.96);
-  ctx.lineTo(x + carW * 0.28, y - carH * 0.64);
-  ctx.closePath();
-  ctx.fillStyle = glassGrad;
-  ctx.fill();
-  ctx.strokeStyle = theme.canopyStroke;
-  ctx.lineWidth = 1.1;
-  ctx.stroke();
-
-  // Crisp glowing class emblem on the car canopy
-  ctx.save();
-  const emY = y - carH * 0.8;
-  const emR = Math.max(3.2, carW * 0.072);
-  ctx.translate(x, emY);
-  ctx.shadowColor = theme.emblemGlow;
-  ctx.shadowBlur = isNitro ? 12 : 7;
-  ctx.fillStyle = theme.emblemPrimary;
-  ctx.strokeStyle = theme.trimNitro;
-  ctx.lineWidth = 1;
-  if (heroClass === 'knight') {
-    // Golden shield crest
-    ctx.beginPath();
-    ctx.moveTo(0, -emR);
-    ctx.lineTo(emR * 0.85, -emR * 0.42);
-    ctx.lineTo(emR * 0.65, emR * 0.45);
-    ctx.lineTo(0, emR * 0.95);
-    ctx.lineTo(-emR * 0.65, emR * 0.45);
-    ctx.lineTo(-emR * 0.85, -emR * 0.42);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  } else if (heroClass === 'mage') {
-    // 4-point arcane star
-    ctx.beginPath();
-    for (let k = 0; k < 8; k++) {
-      const a = (k * Math.PI) / 4;
-      const rad = k % 2 === 0 ? emR * 1.12 : emR * 0.38;
-      if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
-      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
-    }
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    // Twin wind-arrow chevron emblem
-    ctx.beginPath();
-    ctx.moveTo(0, -emR * 1.05);
-    ctx.lineTo(emR * 0.95, emR * 0.35);
-    ctx.lineTo(emR * 0.35, emR * 0.35);
-    ctx.lineTo(0, -emR * 0.25);
-    ctx.lineTo(-emR * 0.35, emR * 0.35);
-    ctx.lineTo(-emR * 0.95, emR * 0.35);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
-
-  // Sleek rear cyber wing spoiler
-  ctx.fillStyle = '#0f172a';
-  ctx.strokeStyle = theme.spoilerStroke;
-  ctx.lineWidth = 1.4;
-  drawRoundedRect(ctx, x - carW * 0.46, y - carH * 0.76, carW * 0.92, carH * 0.12, 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Combo wingtip neon ribbons when combo >= 3
-  if (combo >= 3) {
-    ctx.save();
-    ctx.strokeStyle = theme.trimNitro;
-    ctx.lineWidth = 2;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(x + side * carW * 0.45, y - carH * 0.7);
-      ctx.lineTo(
-        x + side * carW * 0.56,
-        y - carH * 0.52 + Math.sin(time * 18 + side) * 4
-      );
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // Glowing full-width cyberpunk tail light bar
-  ctx.save();
-  ctx.shadowColor = '#ff2a6d';
-  ctx.shadowBlur = 12;
-  ctx.fillStyle = '#ff2a6d';
-  drawRoundedRect(ctx, x - carW * 0.39, y - carH * 0.44, carW * 0.78, carH * 0.12, 2);
-  ctx.fill();
-  ctx.fillStyle = '#ffe4e6';
-  ctx.fillRect(x - carW * 0.34, y - carH * 0.41, carW * 0.68, carH * 0.05);
-  ctx.restore();
-
-  // Twin exhaust nozzles & Class-themed Nitro flame jets
-  for (const side of [-1, 1]) {
-    const ex = x + side * carW * 0.2;
-    const ey = y - carH * 0.06;
-    ctx.fillStyle = '#09090b';
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(ex, ey, carW * 0.055, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Idle subtle class exhaust glow OR huge class-themed Nitro flame jet
-    const flameLen = isNitro
-      ? carH * (0.95 + 0.45 * Math.sin(time * 42 + side)) * (1 - actionAge * 0.45)
-      : carH * (0.18 + 0.08 * Math.sin(time * 24 + side));
-    const flameW = isNitro ? carW * 0.095 : carW * 0.04;
-
-    if (flameLen > 2) {
-      const fGrad = ctx.createLinearGradient(ex, ey, ex, ey + flameLen);
-      fGrad.addColorStop(0, '#ffffff');
-      fGrad.addColorStop(0.3, theme.flameMid);
-      fGrad.addColorStop(0.7, isNitro ? theme.flameOuterNitro : theme.flameOuterIdle);
-      fGrad.addColorStop(1, theme.flameTipFade);
-      ctx.fillStyle = fGrad;
-      ctx.beginPath();
-      ctx.moveTo(ex - flameW, ey);
-      ctx.lineTo(ex + flameW, ey);
-      ctx.lineTo(ex, ey + flameLen);
-      ctx.closePath();
-      ctx.fill();
-    }
   }
 
   ctx.restore();
@@ -1112,9 +1382,7 @@ function drawHudPillsAndProgress(
   // Top-left caption pill
   const total = Math.max(1, props.totalSteps || 1);
   const step = clamp(props.currentStep, 0, total);
-  const leftText = compact
-    ? `Outrun 3D • ${step}/${total}`
-    : `Đường Đua Outrun 3D • ${step}/${total}`;
+  const leftText = `⚡ Hành Lang Chớp Nhoáng • ${step}/${total}`;
   const leftW = ctx.measureText(leftText).width + (compact ? 22 : 28);
 
   drawRoundedRect(ctx, padX, padY, leftW, pillH, pillH * 0.5);
@@ -1190,11 +1458,14 @@ function drawHudPillsAndProgress(
 
 export function renderStage2Race3D(state: SceneRenderState): void {
   const { ctx, width, height, time, dt, props, actionAge, actionType, shakeX, shakeY } = state;
-  if (width <= 0 || height <= 0) return;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
 
-  const safeDt = clamp(dt || 0.016, 0.001, 0.05);
+  const safeTime = Number.isFinite(time) ? time : 0;
+  const safeAge = Number.isFinite(actionAge) ? Math.max(0, actionAge) : 999;
+  const safeDt = clamp(Number.isFinite(dt) && dt > 0 ? dt : 0.016, 0.001, 0.05);
   const parallaxX = Number.isFinite(state.parallaxX) ? clamp(state.parallaxX!, -1, 1) : 0;
   const parallaxY = Number.isFinite(state.parallaxY) ? clamp(state.parallaxY!, -1, 1) : 0;
+  const heroClass: RpgHeroClass = props.heroClass ?? 'knight';
   const targetProgress = clamp(
     Number.isFinite(props.progress)
       ? props.progress
@@ -1212,8 +1483,8 @@ export function renderStage2Race3D(state: SceneRenderState): void {
     smoothProgress = lerp(smoothProgress, targetProgress, 1 - Math.exp(-8 * safeDt));
   }
 
-  const isNitro = actionType === 'correct' && actionAge < 0.85;
-  const isWrong = actionType === 'wrong' && actionAge < 0.75;
+  const isNitro = actionType === 'correct' && safeAge < 0.85;
+  const isWrong = actionType === 'wrong' && safeAge < 0.75;
   const isVictory = actionType === 'victory';
 
   // Highway scroll speed accelerates sharply on Nitro and slows briefly on collision
@@ -1229,8 +1500,23 @@ export function renderStage2Race3D(state: SceneRenderState): void {
   const horizonY = height * 0.43 + parallaxY * height * 0.035;
   const cx = width * 0.5;
   const vpX = cx + parallaxX * width * 0.045;
-  const carGroundY = height * 0.87;
-  const carW = clamp(Math.min(width * 0.22, height * 0.44), 52, 132);
+  const heroGroundY = height * 0.87;
+  const mountW = clamp(Math.min(width * 0.22, height * 0.44), 52, 132);
+  const gentleSwayX = Math.sin(safeTime * 2.1) * (width * 0.008);
+  const swayLean = Math.cos(safeTime * 2.1) * 0.045;
+
+  // Smooth parabolic vault on `correct`, brief jolt on `wrong`
+  let vaultY = 0;
+  let vaultNorm = 0;
+  if (isNitro && safeAge < 0.74) {
+    const vt = clamp(safeAge / 0.74, 0, 1);
+    vaultNorm = 4 * vt * (1 - vt);
+    vaultY = vaultNorm * mountW * 0.46;
+  }
+  let joltY = 0;
+  if (isWrong) {
+    joltY = Math.sin((safeAge / 0.75) * Math.PI) * mountW * 0.14;
+  }
 
   // Trigger particles & floating banners on eventSeq change
   if (props.eventSeq !== lastEventSeq) {
@@ -1243,18 +1529,26 @@ export function renderStage2Race3D(state: SceneRenderState): void {
       seedEventEffects(
         actionType,
         cx,
-        carGroundY - carW * 0.14,
+        heroGroundY - mountW * 0.24,
         width,
         height,
         props.combo,
+        heroClass,
         props.lastDeltaText
       );
     }
   }
 
+  // Continuous class-specific mount trail particles (capped pool)
+  const trailInterval = isNitro ? 0.032 : 0.065;
+  if (safeTime - lastTrailTime >= trailInterval) {
+    lastTrailTime = safeTime;
+    emitMountTrail(cx + gentleSwayX, heroGroundY - vaultY + joltY, mountW, heroClass, isNitro);
+  }
+
   // Victory confetti fireworks
-  if (isVictory && time - lastConfettiTime > 0.6) {
-    lastConfettiTime = time;
+  if (isVictory && safeTime - lastConfettiTime > 0.6) {
+    lastConfettiTime = safeTime;
     const scaleFactor = clamp(Math.min(width, height) / 220, 0.65, 1.35);
     spawnConfettiBurst(
       cx + (Math.random() - 0.5) * width * 0.45,
@@ -1264,10 +1558,10 @@ export function renderStage2Race3D(state: SceneRenderState): void {
   }
 
   ctx.save();
-  ctx.translate(shakeX, shakeY);
+  ctx.translate(Number.isFinite(shakeX) ? shakeX : 0, Number.isFinite(shakeY) ? shakeY : 0);
 
   // 1. Vibrant synthwave sunset sky & striped glowing sun (with 3D depth parallax)
-  drawSynthwaveSkyAndSun(ctx, width, height, horizonY, time, parallaxX, parallaxY);
+  drawSynthwaveSkyAndSun(ctx, width, height, horizonY, safeTime, parallaxX, parallaxY);
 
   // 2. Perspective 3D neon grid hills & layered mountain silhouettes
   drawNeonGridHills(ctx, width, height, horizonY, vpX, roadScroll, parallaxX);
@@ -1286,7 +1580,7 @@ export function renderStage2Race3D(state: SceneRenderState): void {
   // 4. Checkered finish arch approaching as progress -> 1 (+ 3D Victory Portal on victory)
   if (smoothProgress > 0.25 || isVictory) {
     const archDepth = isVictory
-      ? clamp(0.78 + Math.sin(time * 2.2) * 0.04, 0.72, 0.86)
+      ? clamp(0.78 + Math.sin(safeTime * 2.2) * 0.04, 0.72, 0.86)
       : lerp(0.14, 0.82, clamp((smoothProgress - 0.25) / 0.75, 0, 1));
     const archP = archDepth * archDepth;
     const archCx = lerp(vpX, cx, archP);
@@ -1298,8 +1592,8 @@ export function renderStage2Race3D(state: SceneRenderState): void {
         archCx,
         archY - archH * 0.46,
         clamp(archH * 0.56, 22, Math.min(width, height) * 0.24),
-        time,
-        actionAge
+        safeTime,
+        safeAge
       );
     }
     drawCheckeredFinishArch(
@@ -1310,20 +1604,20 @@ export function renderStage2Race3D(state: SceneRenderState): void {
       topHalfW,
       botHalfW,
       archDepth,
-      time,
+      safeTime,
       isVictory
     );
   }
 
   // 5. Perspective 3D glowing laser hurdle
   if (!isVictory) {
-    let hurdleDepth = 0.44 + Math.sin(time * 1.4) * 0.03;
+    let hurdleDepth = 0.44 + Math.sin(safeTime * 1.4) * 0.03;
     if (isNitro) {
-      // Hurdle rushes rapidly under the vaulting car
-      hurdleDepth = lerp(0.45, 1.15, clamp(actionAge / 0.55, 0, 1));
+      // Hurdle rushes rapidly under the vaulting hero
+      hurdleDepth = lerp(0.45, 1.15, clamp(safeAge / 0.55, 0, 1));
     } else if (isWrong) {
-      // Hurdle flashes right in front of the car on impact
-      hurdleDepth = lerp(0.74, 0.56, clamp(actionAge / 0.75, 0, 1));
+      // Hurdle flashes right in front of the hero on impact
+      hurdleDepth = lerp(0.74, 0.56, clamp(safeAge / 0.75, 0, 1));
     }
     const hurdleCx = lerp(vpX, cx, clamp(hurdleDepth * hurdleDepth, 0, 1));
     drawLaserHurdle(
@@ -1334,43 +1628,35 @@ export function renderStage2Race3D(state: SceneRenderState): void {
       topHalfW,
       botHalfW,
       hurdleDepth,
-      time,
+      safeTime,
       isWrong
     );
   }
 
-  // 6. Sleek 3D-shaded cyber racing car (vaults cleanly on correct, jolts back on wrong)
-  let vaultY = 0;
-  if (isNitro && actionAge < 0.72) {
-    vaultY = Math.sin((actionAge / 0.72) * Math.PI) * carW * 0.34;
-  }
-  let joltY = 0;
-  if (isWrong) {
-    joltY = Math.sin((actionAge / 0.75) * Math.PI) * carW * 0.14;
-  }
-  const gentleSwayX = Math.sin(time * 2.1) * (width * 0.008);
-
-  drawCyberCar(
+  // 6. Chosen 3D RPG Hero Energy-Surfing on class-specific 3D mount
+  drawHeroEnergySurfer(
     ctx,
     cx + gentleSwayX,
-    carGroundY,
-    carW,
+    heroGroundY,
+    mountW,
     vaultY,
+    vaultNorm,
     joltY,
-    time,
+    swayLean,
+    safeTime,
     actionType,
-    actionAge,
+    safeAge,
     props.combo,
-    props.heroClass ?? 'knight'
+    heroClass
   );
 
-  // 7. Radial Nitro speed lines
-  const nitroIntensity = isNitro ? clamp(1 - actionAge / 0.85, 0, 1) : 0;
-  drawNitroSpeedLines(ctx, width, height, horizonY, time, nitroIntensity, props.heroClass ?? 'knight');
+  // 7. Radial class-colored Nitro speed lines
+  const nitroIntensity = isNitro ? clamp(1 - safeAge / 0.85, 0, 1) : 0;
+  drawNitroSpeedLines(ctx, width, height, horizonY, safeTime, nitroIntensity, heroClass);
 
-  // 8. Red impact screen-edge flash on wrong
-  if (isWrong && actionAge < 0.35) {
-    const flashAlpha = (1 - actionAge / 0.35) * 0.24;
+  // 8. Crimson laser-barrier impact flash on wrong
+  if (isWrong && safeAge < 0.35) {
+    const flashAlpha = (1 - safeAge / 0.35) * 0.26;
     ctx.fillStyle = `rgba(239, 68, 68, ${flashAlpha.toFixed(3)})`;
     ctx.fillRect(-16, -16, width + 32, height + 32);
   }

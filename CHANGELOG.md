@@ -1,5 +1,22 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v66.0 — Plan Nhỏ 3: Đổi Tên Đồng Bộ 4 Game Gắn Anh Hùng Xuyên Suốt & Nâng Cấp Chặng 2 Hành Lang Chớp Nhoáng Nhân Vật 3D Lướt Năng Lượng — 2026-12-25
+- **Đổi tên đồng bộ 4 Game theo hành trình Anh Hùng RPG (`web/worker/index.mjs`, `web/src/components/game3d/rpgHero.ts`, `GameView.tsx`, `GameSagaMap3D.tsx`, `GameStage3DCanvas.tsx`, `GameCampaignPlayer.tsx`)**:
+  - Chuẩn hóa xuyên suốt toàn hệ thống (API Worker, hội thoại RPG, thẻ 4 Ải, Bản đồ 3D `GameSagaMap3D`, huy hiệu Canvas 3D `{hero.icon} {hero.shortName} • {stageMeta.name}`, thanh tiến độ 4 chặng liền mạch):
+    - Ải 1: **`🌉 Cầu Pha Lê Tri Thức`**
+    - Ải 2: **`⚡ Hành Lang Chớp Nhoáng`**
+    - Ải 3: **`🗼 Tháp Ánh Sáng Thử Thách`**
+    - Ải 4: **`⚔️ Đấu Trường Trùm Cuối`**
+  - Bổ sung `CAMPAIGN_STAGE_TITLES` (`stageTitle`) và cập nhật thông báo mở khóa tuần tự trong `/api/game/campaign/stage` mà vẫn bảo toàn 100% cấu trúc API & 15/15 unit test.
+  - Bổ sung huy hiệu Anh Hùng đang tham chiến trên 4 thẻ Ải trong `GameView.tsx`, giữ trọn vẹn mọi nút `Vào Ải` & E2E selector.
+- **Nâng cấp Chặng 2 `⚡ Hành Lang Chớp Nhoáng` — Nhân vật 3D Lướt Năng Lượng (`web/src/components/game3d/stage2Race3D.ts`)**:
+  - Thay thế xe đua thông thường bằng `drawHeroEnergySurfer` hiển thị trực tiếp **Anh Hùng 3D RPG đã chọn** (`drawRpgHeroAvatar3D`) cưỡi phương tiện năng lượng riêng từng hệ kèm hạt tia năng lượng có giới hạn bộ nhớ:
+    - **`⚔️ Hiệp Sĩ`** (`knight`): lướt **Ván Khiên Năng Lượng Vàng-Cyan** (`drawKnightShieldHoverboard`) với động cơ phản lực đôi.
+    - **`🧙 Pháp Sư`** (`mage`): bay trên **Vòng Ma Pháp Tím-Cyan** (`drawMageArcaneCircleMount`) xoay kèm ký tự cổ ngữ phát sáng.
+    - **`🏹 Thần Tốc`** (`ranger`): trượt trên **Cánh Gió / Ván Lướt Năng Lượng Lục Bảo** (`drawRangerWindSkisMount`) cùng dải khí động học neon.
+  - Khi trả lời đúng (`correct`): Anh Hùng nhảy parabol mượt mà vượt chướng ngại laser 3D với bóng đổ động (`drawDynamicShadow`) thu phóng theo độ cao + vệt Nitro theo màu hệ; khi sai (`wrong`): hiệu ứng va chạm laser đỏ + tia lửa; giữ nguyên cổng chiến thắng `drawVictoryPortal3D` và đầy đủ bộ lọc an toàn `Number.isFinite` / kích thước > 0.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `vioEduGameTested: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v65.0 — Plan Nhỏ 2: Bộ 4 Ảnh Minh Họa 3D Mới & Xây Dựng Lại Trang Chủ Visual Showcase 4 Tầng — 2026-12-25
 - **Bộ 4 Ảnh Minh Họa 3D Mới (`web/public/images/`)**:
   - Bổ sung 4 ảnh minh họa 3D chất lượng cao: `home-hero-academy-3d.jpg`, `home-classroom-3d.jpg`, `home-rpg-arena-3d.jpg`, và `home-theory-lab-3d.jpg`.

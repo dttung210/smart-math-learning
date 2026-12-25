@@ -57,6 +57,7 @@ export interface CampaignMixedItem {
 export interface CampaignStagePayload {
   ok: boolean;
   stageNum: 1 | 2 | 3 | 4;
+  stageTitle?: string;
   tier?: 1 | 2 | 3;
   timeLimitSec?: number;
   grade: number;
@@ -105,10 +106,10 @@ interface GameCampaignPlayerProps {
 }
 
 const STAGE_TITLES: Record<number, { title: string; badge: string; tone: string }> = {
-  1: { title: 'Ải 1 • Khai Phá Lý Thuyết (3 Phút)', badge: '8 cặp thẻ (2 đợt) + 8 Đúng/Sai', tone: 'bg-teal-600' },
-  2: { title: 'Ải 2 • Đường Đua Tia Chớp (3 Phút)', badge: '18 câu trộn • Combo +5s', tone: 'bg-amber-600' },
-  3: { title: 'Ải 3 • Tháp Thử Thách 3 Tim (3 Phút)', badge: '10 Tầng tăng độ khó', tone: 'bg-sky-600' },
-  4: { title: 'Ải 4 • Đại Chiến Boss Chương (3 Phút)', badge: '12 câu Sân khấu 3D Boss', tone: 'bg-rose-600' },
+  1: { title: 'Ải 1 • 🌉 Cầu Pha Lê Tri Thức (3 Phút)', badge: '8 cặp thẻ (2 đợt) + 8 Đúng/Sai', tone: 'bg-teal-600' },
+  2: { title: 'Ải 2 • ⚡ Hành Lang Chớp Nhoáng (3 Phút)', badge: '18 câu trộn • Combo +5s', tone: 'bg-amber-600' },
+  3: { title: 'Ải 3 • 🗼 Tháp Ánh Sáng Thử Thách (3 Phút)', badge: '10 Tầng tăng độ khó', tone: 'bg-sky-600' },
+  4: { title: 'Ải 4 • ⚔️ Đấu Trường Trùm Cuối (3 Phút)', badge: '12 câu Sân khấu 3D Trùm Cuối', tone: 'bg-rose-600' },
 };
 
 const BOSS_NAMES_BY_GRADE: Record<number, string> = {
@@ -550,7 +551,7 @@ export function GameCampaignPlayer({
           triggerStage3DEvent('correct', nextCombo >= 3 ? `Combo x${nextCombo}` : 'Chính xác!');
         }
         if (usedDouble) {
-          showSkillToast('⚡ x2 Tia Chớp kích hoạt! +5 giây thưởng!');
+          showSkillToast('⚡ x2 Hành Lang Chớp Nhoáng kích hoạt! +5 giây thưởng!');
         }
       } else if (stageNum === 4) {
         const baseDmg = nextCombo >= 3 ? 25 : 15;
@@ -571,7 +572,7 @@ export function GameCampaignPlayer({
         );
       } else if (stageNum === 3) {
         if (usedDouble) {
-          showSkillToast(`⚡ x2 Tháp Thử Thách! Siêu Combo x${nextCombo} (+5s)!`);
+          showSkillToast(`⚡ x2 Tháp Ánh Sáng! Siêu Combo x${nextCombo} (+5s)!`);
           setSecondsLeft((s) => s + 5);
           triggerStage3DEvent('correct', `⚡ x2 Combo x${nextCombo}!`);
         } else {
@@ -580,7 +581,7 @@ export function GameCampaignPlayer({
       } else {
         if (usedDouble) {
           setSecondsLeft((s) => s + 5);
-          showSkillToast('⚡ x2 Khai Phá! +5 giây thưởng!');
+          showSkillToast('⚡ x2 Cầu Pha Lê Tri Thức! +5 giây thưởng!');
           triggerStage3DEvent('correct', '⚡ x2 +5s!');
         } else {
           triggerStage3DEvent('correct', nextCombo >= 3 ? `Combo x${nextCombo}` : 'Chính xác!');
@@ -1139,10 +1140,10 @@ export function GameCampaignPlayer({
             </div>
             <div className="relative grid grid-cols-4 gap-1.5 sm:gap-2">
               {[
-                { num: 1 as const, short: 'Ải 1', label: 'Cầu Pha Lê' },
-                { num: 2 as const, short: 'Ải 2', label: 'Đường Đua' },
-                { num: 3 as const, short: 'Ải 3', label: 'Tháp Ánh Sáng' },
-                { num: 4 as const, short: 'Ải 4', label: 'Đấu Boss' },
+                { num: 1 as const, short: 'Ải 1', label: '🌉 Cầu Pha Lê' },
+                { num: 2 as const, short: 'Ải 2', label: '⚡ Hành Lang' },
+                { num: 3 as const, short: 'Ải 3', label: '🗼 Tháp Ánh Sáng' },
+                { num: 4 as const, short: 'Ải 4', label: '⚔️ Trùm Cuối' },
               ].map((step, stepIdx) => {
                 const isConquered = result.passed ? step.num <= stageNum : step.num < stageNum;
                 const isNewlyUnlocked = result.passed && stageNum < 4 && step.num === stageNum + 1;
@@ -1242,7 +1243,7 @@ export function GameCampaignPlayer({
                       Phần 1/2 • Ghép Cặp Lý Thuyết — Đợt {matchWave + 1}/{totalWaves} ({matchedPairIds.length}/{pairs.length} cặp)
                     </span>
                     <h3 className="mt-1.5 text-base font-extrabold text-slate-950 dark:text-white">
-                      Chạm 1 ô bên Trái rồi chạm ô tương ứng bên Phải để xe vượt rào chắn!
+                      Chạm 1 ô bên Trái rồi chạm ô tương ứng bên Phải để anh hùng vượt Cầu Pha Lê!
                     </h3>
                   </div>
                   <div className="relative flex flex-wrap items-center gap-2">
