@@ -67,6 +67,28 @@ const NAV_ITEMS: Array<{
   { id: 'admin', label: 'Giáo viên', mobileLabel: 'Giáo viên', icon: Settings },
 ];
 
+const TAB_ACTIVE_GRADIENTS: Record<AppView, string> = {
+  home: 'bg-gradient-to-r from-sky-600 to-indigo-600 shadow-md shadow-indigo-500/25',
+  student: 'bg-gradient-to-r from-cyan-600 to-emerald-600 shadow-md shadow-teal-500/25',
+  theory: 'bg-gradient-to-r from-violet-600 to-pink-600 shadow-md shadow-violet-500/25',
+  game: 'bg-gradient-to-r from-amber-500 to-orange-600 shadow-md shadow-orange-500/25',
+  tools: 'bg-gradient-to-r from-cyan-500 to-indigo-600 shadow-md shadow-cyan-500/25',
+  mathverse: 'bg-gradient-to-r from-cyan-500 to-indigo-600 shadow-md shadow-cyan-500/25',
+  forum: 'bg-gradient-to-r from-rose-500 to-orange-500 shadow-md shadow-rose-500/25',
+  admin: 'bg-gradient-to-r from-emerald-600 to-blue-700 shadow-md shadow-emerald-500/25',
+};
+
+const TAB_ICON_ACCENTS: Record<AppView, string> = {
+  home: 'text-sky-600 dark:text-sky-400',
+  student: 'text-teal-600 dark:text-teal-400',
+  theory: 'text-violet-600 dark:text-violet-400',
+  game: 'text-amber-600 dark:text-amber-400',
+  tools: 'text-cyan-600 dark:text-cyan-400',
+  mathverse: 'text-cyan-600 dark:text-cyan-400',
+  forum: 'text-rose-600 dark:text-rose-400',
+  admin: 'text-blue-600 dark:text-blue-400',
+};
+
 function PageSkeleton() {
   return (
     <div className="space-y-5 animate-pulse">
@@ -313,8 +335,8 @@ export default function App() {
     <div className="relative flex min-h-screen flex-col overflow-x-clip text-foreground transition-colors">
       <AuroraFluidBackground />
 
-      {/* Editorial Contrast Studio — Full-width Sticky Header */}
-      <header className="pwa-safe-top sticky top-0 z-40 w-full border-b-[1.5px] border-slate-200/90 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B1120]/95">
+      {/* Vibrant Gradient Studio — Full-width Sticky Header + 2px Rainbow Bottom Bar */}
+      <header className="pwa-safe-top sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md dark:bg-[#0B1120]/95">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-2 px-3 sm:px-5">
           <button
             type="button"
@@ -323,7 +345,7 @@ export default function App() {
           >
             <div className="relative shrink-0">
               {logoFailed ? (
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-extrabold tracking-tight text-primary-foreground shadow-sm ring-2 ring-primary/30">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-sky-600 to-indigo-600 text-xs font-extrabold tracking-tight text-white shadow-sm ring-2 ring-sky-500/35">
                   TT
                 </div>
               ) : (
@@ -337,7 +359,7 @@ export default function App() {
             </div>
             <div className="min-w-0">
               <strong className="block whitespace-nowrap text-xs font-extrabold tracking-tight text-foreground sm:text-sm">
-                TOÁN <span className="text-primary">THẦY TÙNG</span>
+                TOÁN <span className="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent dark:from-sky-400 dark:to-indigo-400">THẦY TÙNG</span>
               </strong>
               <small className="hidden truncate text-[10px] font-medium text-muted-foreground 2xl:block">
                 Học Toán THCS &amp; Ôn thi vào 10
@@ -345,7 +367,7 @@ export default function App() {
             </div>
           </button>
 
-          {/* Adaptive Navigation: Desktop Unified Primary Pill Rail <-> Mobile Floating Bottom Dock */}
+          {/* Adaptive Navigation: Desktop Multi-Accent Vibrant Pill Rail <-> Mobile Floating Bottom Dock */}
           <nav
             aria-label="Điều hướng chính"
             className={cn(
@@ -370,18 +392,26 @@ export default function App() {
                     isInDesktopDropdown && 'md:hidden',
                     isAuthenticated && 'min-w-[46px] md:min-w-0',
                     isActive
-                      ? 'text-primary-foreground'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                      ? 'text-white'
+                      : 'text-slate-700 hover:bg-white/90 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                   )}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="appNavPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-xl bg-primary shadow-sm md:rounded-full"
+                      className={cn(
+                        'absolute inset-0 -z-10 rounded-xl md:rounded-full',
+                        TAB_ACTIVE_GRADIENTS[item.id]
+                      )}
                     />
                   )}
-                  <Icon className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
+                  <Icon
+                    className={cn(
+                      'h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4',
+                      isActive ? 'text-white' : TAB_ICON_ACCENTS[item.id]
+                    )}
+                  />
                   <span className="md:hidden">{item.mobileLabel}</span>
                   <span className="hidden md:inline">{item.label}</span>
                 </button>
@@ -406,18 +436,23 @@ export default function App() {
                   className={cn(
                     'relative z-0 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold transition-[color,background-color,transform] duration-150 lg:px-3 xl:px-3.5',
                     view === 'tools' || view === 'mathverse'
-                      ? 'text-primary-foreground'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                      ? 'text-white'
+                      : 'text-slate-700 hover:bg-white/90 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                   )}
                 >
                   {(view === 'tools' || view === 'mathverse') && (
                     <motion.span
                       layoutId="appNavPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-primary shadow-sm"
+                      className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 shadow-md shadow-cyan-500/25"
                     />
                   )}
-                  <Compass className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
+                  <Compass
+                    className={cn(
+                      'h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4',
+                      view === 'tools' || view === 'mathverse' ? 'text-white' : 'text-cyan-600 dark:text-cyan-400'
+                    )}
+                  />
                   <span>Khám phá</span>
                   <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-150', exploreOpen && 'rotate-180')} />
                 </button>
@@ -436,11 +471,11 @@ export default function App() {
                         className={cn(
                           'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
                           view === 'tools'
-                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-sm'
                             : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                         )}
                       >
-                        <Calculator className={cn('h-4 w-4 shrink-0', view === 'tools' ? 'text-primary-foreground' : 'text-primary')} />
+                        <Calculator className={cn('h-4 w-4 shrink-0', view === 'tools' ? 'text-white' : 'text-cyan-600 dark:text-cyan-400')} />
                         <div>
                           <div>Công cụ Toán</div>
                           <div className="text-[10px] font-medium opacity-75">GeoGebra 3D/2D &amp; Vinacal</div>
@@ -452,11 +487,11 @@ export default function App() {
                         className={cn(
                           'mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
                           view === 'mathverse'
-                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-sm'
                             : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                         )}
                       >
-                        <Box className={cn('h-4 w-4 shrink-0', view === 'mathverse' ? 'text-primary-foreground' : 'text-primary')} />
+                        <Box className={cn('h-4 w-4 shrink-0', view === 'mathverse' ? 'text-white' : 'text-indigo-600 dark:text-indigo-400')} />
                         <div>
                           <div>MathVerse 3D</div>
                           <div className="text-[10px] font-medium opacity-75">Bảo tàng &amp; 35 Kỳ Quan 3D</div>
@@ -567,6 +602,11 @@ export default function App() {
             )}
           </div>
         </div>
+        {/* 2px Vibrant Rainbow Accent Bar under Sticky Header */}
+        <div
+          aria-hidden="true"
+          className="header-rainbow-bar h-[2px] w-full bg-gradient-to-r from-sky-500 via-emerald-500 to-violet-600"
+        />
       </header>
 
       <main

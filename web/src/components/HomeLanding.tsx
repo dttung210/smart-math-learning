@@ -225,6 +225,51 @@ interface HomeSummary {
   topThree?: Array<{ fullName: string; totalXp: number }>;
 }
 
+const GRADE_VIBRANT_STYLES: Record<
+  string,
+  {
+    activeGradient: string;
+    cardBorder: string;
+    headerTint: string;
+    btnClass: string;
+    iconText: string;
+    stepBadge: string;
+  }
+> = {
+  '6': {
+    activeGradient: 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/25',
+    cardBorder: 'border-sky-300 dark:border-sky-700/80',
+    headerTint: 'bg-gradient-to-r from-sky-50 to-blue-50 dark:from-sky-950/60 dark:to-blue-950/60',
+    btnClass: 'btn-vibrant-sky',
+    iconText: 'text-sky-600 dark:text-sky-400',
+    stepBadge: 'bg-gradient-to-br from-sky-600 to-blue-600 text-white',
+  },
+  '7': {
+    activeGradient: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/25',
+    cardBorder: 'border-emerald-300 dark:border-emerald-700/80',
+    headerTint: 'bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/60 dark:to-teal-950/60',
+    btnClass: 'btn-vibrant-emerald',
+    iconText: 'text-emerald-600 dark:text-emerald-400',
+    stepBadge: 'bg-gradient-to-br from-emerald-600 to-teal-600 text-white',
+  },
+  '8': {
+    activeGradient: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25',
+    cardBorder: 'border-amber-300 dark:border-amber-700/80',
+    headerTint: 'bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/60 dark:to-orange-950/60',
+    btnClass: 'btn-vibrant-amber',
+    iconText: 'text-amber-600 dark:text-amber-400',
+    stepBadge: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white',
+  },
+  '9': {
+    activeGradient: 'bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-md shadow-violet-500/25',
+    cardBorder: 'border-violet-300 dark:border-violet-700/80',
+    headerTint: 'bg-gradient-to-r from-violet-50 to-fuchsia-50 dark:from-violet-950/60 dark:to-fuchsia-950/60',
+    btnClass: 'btn-vibrant-violet',
+    iconText: 'text-violet-600 dark:text-violet-400',
+    stepBadge: 'bg-gradient-to-br from-violet-600 to-pink-600 text-white',
+  },
+};
+
 const SHOWCASE_CARDS = [
   {
     num: '01',
@@ -234,10 +279,12 @@ const SHOWCASE_CARDS = [
     imageAlt: 'Phòng học Video và Infographic 3D Toán Thầy Tùng',
     tag: 'Video 16:9 • Thẻ lật 3D',
     cta: 'Vào phòng học',
-    topBar: 'bg-sky-600 dark:bg-sky-400',
+    cardBorder: 'border-sky-300 dark:border-sky-700/80',
+    topBar: 'bg-gradient-to-r from-sky-500 to-cyan-500',
     badgeClass:
       'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/40 dark:bg-sky-950/70 dark:text-sky-200',
     numClass: 'text-sky-600 dark:text-sky-400',
+    btnClass: 'btn-vibrant-sky',
     icon: Video,
     actionKey: 'student' as const,
   },
@@ -249,10 +296,12 @@ const SHOWCASE_CARDS = [
     imageAlt: 'Đấu trường 4 Game 3D RPG Toán Thầy Tùng',
     tag: '3 Hệ Anh Hùng • 60fps',
     cta: 'Vào Đấu trường',
-    topBar: 'bg-amber-500 dark:bg-amber-400',
+    cardBorder: 'border-amber-300 dark:border-amber-700/80',
+    topBar: 'bg-gradient-to-r from-amber-500 to-orange-500',
     badgeClass:
       'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/70 dark:text-amber-200',
     numClass: 'text-amber-600 dark:text-amber-400',
+    btnClass: 'btn-vibrant-amber',
     icon: Gamepad2,
     actionKey: 'game' as const,
   },
@@ -264,10 +313,12 @@ const SHOWCASE_CARDS = [
     imageAlt: 'Phòng Chẩn đoán Lý thuyết 3D Toán Thầy Tùng',
     tag: 'Bản đồ 3 màu • 350+ SVG',
     cta: 'Chẩn đoán ngay',
-    topBar: 'bg-violet-600 dark:bg-violet-400',
+    cardBorder: 'border-violet-300 dark:border-violet-700/80',
+    topBar: 'bg-gradient-to-r from-violet-500 to-pink-500',
     badgeClass:
       'border-violet-200 bg-violet-50 text-violet-900 dark:border-violet-500/40 dark:bg-violet-950/70 dark:text-violet-200',
     numClass: 'text-violet-600 dark:text-violet-400',
+    btnClass: 'btn-vibrant-violet',
     icon: Brain,
     actionKey: 'student' as const,
   },
@@ -316,6 +367,7 @@ export function HomeLanding({
 
   const currentChallenge = MINI_CHALLENGES.find((c) => c.id === challengeGrade) || MINI_CHALLENGES[3];
   const currentTrack = GRADE_TRACKS.find((t) => t.id === activeTrackId) || GRADE_TRACKS[3];
+  const activeTrackStyle = GRADE_VIBRANT_STYLES[currentTrack.id] || GRADE_VIBRANT_STYLES['9'];
   const isCorrect = pickedOption === currentChallenge.correctKey;
   const studentLevel =
     homeSummary?.authenticated && homeSummary.student
@@ -329,9 +381,9 @@ export function HomeLanding({
   return (
     <div className="w-full overflow-x-clip">
       {/* ===================================================================== */}
-      {/* BAND 1: EDITORIAL WHITE HERO BANNER (.band-white)                     */}
+      {/* BAND 1: VIBRANT HERO BANNER (.band-hero-vibrant)                      */}
       {/* ===================================================================== */}
-      <section className="band-white w-full border-t-0 py-8 sm:py-12 lg:py-16">
+      <section className="band-hero-vibrant w-full border-t-0 py-8 sm:py-12 lg:py-16">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
           {/* THÔNG BÁO GHIM CỦA THẦY TÙNG */}
           {announcements.length > 0 && (
@@ -339,9 +391,9 @@ export function HomeLanding({
               {announcements.map((ann) => (
                 <div
                   key={ann.id}
-                  className="editorial-card flex items-center gap-3 rounded-2xl px-4 py-3 text-xs font-medium text-foreground sm:text-sm"
+                  className="editorial-card flex items-center gap-3 rounded-2xl border-sky-300 bg-white px-4 py-3 text-xs font-medium text-foreground dark:border-sky-700/80 dark:bg-slate-900 sm:text-sm"
                 >
-                  <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+                  <span className="btn-vibrant-sky shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold">
                     Thông báo
                   </span>
                   <span className="min-w-0 flex-1 break-words">{ann.content}</span>
@@ -351,23 +403,23 @@ export function HomeLanding({
           )}
 
           <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column: Typography, Value Prop, 4-Metric Editorial Grid, High-Contrast CTAs */}
+            {/* Left Column: Typography, Value Prop, 4-Color Metric Grid, Vibrant CTAs */}
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-6 lg:col-span-6"
             >
-              <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border-[1.5px] border-slate-300 bg-slate-50 py-1.5 pl-2 pr-4 text-xs font-extrabold tracking-wide text-slate-800 shadow-2xs dark:border-slate-700 dark:bg-[#162032] dark:text-slate-100">
+              <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border-[1.5px] border-sky-300 bg-white py-1.5 pl-2 pr-4 text-xs font-extrabold tracking-wide text-slate-800 shadow-2xs dark:border-sky-700/80 dark:bg-[#162032] dark:text-slate-100">
                 {!logoBroken ? (
                   <img
                     src={brandLogoUrl}
                     alt="Logo Toán Thầy Tùng"
                     onError={() => setLogoBroken(true)}
-                    className="h-6 w-6 shrink-0 rounded-full object-cover ring-2 ring-primary/40"
+                    className="h-6 w-6 shrink-0 rounded-full object-cover ring-2 ring-sky-500/50"
                   />
                 ) : (
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-600 to-indigo-600 text-[9px] font-bold text-white">
                     TT
                   </span>
                 )}
@@ -377,7 +429,7 @@ export function HomeLanding({
 
               <h1 className="font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-foreground dark:text-white sm:text-5xl lg:text-[3.25rem]">
                 Hiểu bản chất Toán học.{' '}
-                <span className="text-primary">Chinh phục mọi kỳ thi.</span>
+                <span className="text-sky-600 dark:text-sky-400">Chinh phục mọi kỳ thi.</span>
               </h1>
 
               <p className="max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
@@ -387,51 +439,63 @@ export function HomeLanding({
                 <strong className="font-bold text-foreground dark:text-white">Đấu trường 4 Game 3D RPG</strong>.
               </p>
 
-              {/* 4-Metric Crisp Editorial Stat Grid */}
+              {/* 4-Metric Vibrant Identity Stat Grid (Sky / Emerald / Amber / Violet) */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="editorial-card px-4 py-3.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
-                    <BookOpen className="h-3.5 w-3.5 shrink-0" /> Ngân hàng đề
+                <div className="editorial-card border-t-4 border-t-sky-500 bg-white px-4 py-3.5 dark:bg-slate-900">
+                  <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-xs">
+                      <BookOpen className="h-3.5 w-3.5" />
+                    </span>
+                    Ngân hàng đề
                   </div>
-                  <div className="font-display mt-1 text-base font-extrabold text-foreground dark:text-white sm:text-lg">
+                  <div className="font-display mt-1.5 text-base font-extrabold text-foreground dark:text-white sm:text-lg">
                     4.134+ Câu hỏi SGK
                   </div>
                 </div>
 
-                <div className="editorial-card px-4 py-3.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
-                    <Sparkles className="h-3.5 w-3.5 shrink-0" /> Hình học trực quan
+                <div className="editorial-card border-t-4 border-t-emerald-500 bg-white px-4 py-3.5 dark:bg-slate-900">
+                  <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs">
+                      <Sparkles className="h-3.5 w-3.5" />
+                    </span>
+                    Hình học trực quan
                   </div>
-                  <div className="font-display mt-1 text-base font-extrabold text-foreground dark:text-white sm:text-lg">
+                  <div className="font-display mt-1.5 text-base font-extrabold text-foreground dark:text-white sm:text-lg">
                     350+ Hình SVG
                   </div>
                 </div>
 
-                <div className="editorial-card px-4 py-3.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
-                    <Gamepad2 className="h-3.5 w-3.5 shrink-0" /> Thực chiến 60fps
+                <div className="editorial-card border-t-4 border-t-amber-500 bg-white px-4 py-3.5 dark:bg-slate-900">
+                  <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-xs">
+                      <Gamepad2 className="h-3.5 w-3.5" />
+                    </span>
+                    Thực chiến 60fps
                   </div>
-                  <div className="font-display mt-1 text-base font-extrabold text-foreground dark:text-white sm:text-lg">
+                  <div className="font-display mt-1.5 text-base font-extrabold text-foreground dark:text-white sm:text-lg">
                     4 Game 3D RPG
                   </div>
                 </div>
 
-                <div className="editorial-card px-4 py-3.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
-                    <Trophy className="h-3.5 w-3.5 shrink-0" /> Vinh danh lớp học
+                <div className="editorial-card border-t-4 border-t-violet-500 bg-white px-4 py-3.5 dark:bg-slate-900">
+                  <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-pink-600 text-white shadow-xs">
+                      <Trophy className="h-3.5 w-3.5" />
+                    </span>
+                    Vinh danh lớp học
                   </div>
-                  <div className="font-display mt-1 text-base font-extrabold text-foreground dark:text-white sm:text-lg">
+                  <div className="font-display mt-1.5 text-base font-extrabold text-foreground dark:text-white sm:text-lg">
                     Xếp hạng 3 Cấp
                   </div>
                 </div>
               </div>
 
-              {/* High-Contrast Editorial CTAs */}
+              {/* Vibrant Gradient CTAs */}
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={onGoStudent}
-                  className="editorial-btn-primary inline-flex h-12 items-center justify-center gap-2 rounded-xl px-7 text-sm font-extrabold"
+                  className="btn-vibrant-sky inline-flex h-12 items-center justify-center gap-2 rounded-xl px-7 text-sm font-extrabold"
                 >
                   {isAuthenticated ? 'Tiếp tục học ngay' : 'Đăng nhập Học sinh'}
                   <ArrowRight className="h-4 w-4" />
@@ -440,18 +504,18 @@ export function HomeLanding({
                 <button
                   type="button"
                   onClick={scrollToShowcase}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-slate-300 bg-white px-6 text-sm font-extrabold text-foreground shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary dark:border-slate-600 dark:bg-[#162032] dark:text-white dark:hover:border-primary dark:hover:text-primary"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-[1.5px] border-indigo-300 bg-white px-6 text-sm font-extrabold text-foreground shadow-xs transition-all hover:-translate-y-0.5 hover:border-indigo-500 hover:text-indigo-700 dark:border-indigo-700 dark:bg-[#162032] dark:text-white dark:hover:border-indigo-400"
                 >
-                  <Sparkles className="h-4 w-4 text-primary" />
+                  <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                   Khám phá ngay
                 </button>
               </div>
 
               {/* Personalized Student Bar when logged in */}
               {homeSummary?.authenticated && homeSummary.student && studentLevel && (
-                <div className="editorial-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <div className="editorial-card flex flex-wrap items-center justify-between gap-3 border-sky-300 bg-white px-4 py-3 dark:border-sky-700/80 dark:bg-slate-900">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-xs">
                       <Crown className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
@@ -475,14 +539,14 @@ export function HomeLanding({
               )}
             </motion.div>
 
-            {/* Right Column: Crisp 16:9 3D Hero Illustration inside Editorial Frame */}
+            {/* Right Column: Crisp 16:9 3D Hero Illustration inside Vibrant Bordered Frame */}
             <motion.div
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.48, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6"
             >
-              <div className="editorial-card group relative p-2.5 sm:p-3">
+              <div className="editorial-card group relative border-sky-300/90 bg-white p-2.5 dark:border-sky-700/80 dark:bg-slate-900 sm:p-3">
                 <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-slate-950">
                   <img
                     src="/images/home-hero-academy-3d.jpg"
@@ -526,12 +590,15 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 2: 3-CARD 3D VISUAL SHOWCASE GALLERY (.band-slate)               */}
+      {/* BAND 2: 3-CARD 3D VISUAL SHOWCASE GALLERY (.band-sky-indigo)          */}
       {/* ===================================================================== */}
-      <section id="showcase-gallery" className="band-slate w-full scroll-mt-20 py-14 sm:py-20">
+      <section
+        id="showcase-gallery"
+        className="band-sky-indigo w-full scroll-mt-20 border-y border-indigo-200/80 py-14 dark:border-indigo-900/60 sm:py-20"
+      >
         <div className="mx-auto max-w-[1280px] space-y-10 px-4 sm:px-6">
           <MorphReveal className="mx-auto max-w-2xl text-center">
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-white px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-primary shadow-2xs dark:border-primary/40 dark:bg-[#162032]">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-indigo-300 bg-white px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-indigo-700 shadow-2xs dark:border-indigo-700 dark:bg-[#162032] dark:text-indigo-300">
               <Sparkles className="h-3.5 w-3.5" /> 3 Không gian Học tập 3D
             </p>
             <h2 className="font-display mt-3 text-3xl font-extrabold text-foreground dark:text-white sm:text-4xl">
@@ -555,8 +622,8 @@ export function HomeLanding({
 
               return (
                 <MorphReveal key={card.num} delay={index * 0.06}>
-                  <article className="editorial-card group flex h-full flex-col overflow-hidden">
-                    {/* Thin Top Accent Bar: Sky / Amber / Violet */}
+                  <article className={cn('editorial-card group flex h-full flex-col overflow-hidden bg-white dark:bg-slate-900', card.cardBorder)}>
+                    {/* Vibrant Top Gradient Strip: Sky / Amber / Violet */}
                     <div aria-hidden="true" className={cn('h-1.5 w-full shrink-0', card.topBar)} />
 
                     <div className="flex flex-1 flex-col p-4">
@@ -602,7 +669,10 @@ export function HomeLanding({
                           <button
                             type="button"
                             onClick={handleAction}
-                            className="editorial-btn-primary inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold"
+                            className={cn(
+                              'inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold',
+                              card.btnClass
+                            )}
                           >
                             {card.cta} <ArrowRight className="h-3.5 w-3.5" />
                           </button>
@@ -618,13 +688,16 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 3: INTERACTIVE TRY-IT LAB (KATEX QUIZ + 3D FLIP CARD)            */}
+      {/* BAND 3: INTERACTIVE TRY-IT LAB (.band-mint-emerald)                   */}
       {/* ===================================================================== */}
-      <section id="try-it-lab" className="band-white w-full scroll-mt-20 py-14 sm:py-16">
+      <section
+        id="try-it-lab"
+        className="band-mint-emerald w-full scroll-mt-20 border-b border-emerald-200/80 py-14 dark:border-emerald-900/60 sm:py-16"
+      >
         <MorphReveal className="mx-auto max-w-[1280px] space-y-6 px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-primary dark:border-slate-700 dark:bg-slate-800">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-white px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:border-emerald-700 dark:bg-slate-900 dark:text-emerald-300">
                 <Sparkles className="h-3.5 w-3.5" /> Interactive Try-It Lab
               </span>
               <h2 className="font-display mt-2 text-2xl font-extrabold text-foreground dark:text-white sm:text-3xl">
@@ -632,10 +705,11 @@ export function HomeLanding({
               </h2>
             </div>
 
-            {/* High-Contrast Grade Selector (Zero white-on-white!) */}
-            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800/80">
+            {/* Vibrant Grade Selector (4 distinct gradients, always crisp text-white!) */}
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-emerald-300/80 bg-white/95 p-1 shadow-xs dark:border-emerald-800 dark:bg-slate-900">
               {MINI_CHALLENGES.map((item) => {
                 const active = challengeGrade === item.id;
+                const gStyle = GRADE_VIBRANT_STYLES[item.id] || GRADE_VIBRANT_STYLES['9'];
                 return (
                   <button
                     key={item.id}
@@ -647,10 +721,10 @@ export function HomeLanding({
                       setHeroCardFlipped(false);
                     }}
                     className={cn(
-                      'rounded-lg px-3 py-1.5 text-xs transition-colors sm:px-3.5',
+                      'rounded-lg px-3 py-1.5 text-xs transition-all sm:px-3.5',
                       active
-                        ? 'bg-slate-900 font-extrabold text-white shadow-sm dark:bg-primary dark:text-slate-950'
-                        : 'font-bold text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white'
+                        ? cn(gStyle.activeGradient, 'font-extrabold')
+                        : 'font-bold text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
                     )}
                   >
                     {item.gradeLabel}
@@ -662,16 +736,16 @@ export function HomeLanding({
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Left (7 cols): KaTeX Mini-Challenge + Infographic + Flashcard Tabs */}
-            <div className="editorial-card flex flex-col overflow-hidden bg-white dark:bg-slate-900 lg:col-span-7">
-              {/* Crisp Card Header Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-700 dark:bg-slate-800/70 sm:px-6">
+            <div className="editorial-card flex flex-col overflow-hidden border-teal-300 bg-white dark:border-teal-700/80 dark:bg-slate-900 lg:col-span-7">
+              {/* Tinted Teal→Sky Card Header Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-200/80 bg-gradient-to-r from-teal-50 to-sky-50 px-5 py-3.5 dark:border-teal-800/70 dark:from-teal-950/60 dark:to-sky-950/60 sm:px-6">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-foreground dark:text-white">
+                  <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-teal-500 to-sky-500" />
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-teal-900 dark:text-teal-200">
                     {currentChallenge.gradeLabel} • {currentChallenge.topic}
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-300 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-900/80">
+                <div className="grid grid-cols-3 gap-1 rounded-xl border border-teal-200/90 bg-white/90 p-1 dark:border-teal-800 dark:bg-slate-900/90">
                   {[
                     { id: 'quiz' as const, label: 'Giải nhanh' },
                     { id: 'infographic' as const, label: 'Infographic' },
@@ -686,8 +760,8 @@ export function HomeLanding({
                         className={cn(
                           'rounded-lg px-2.5 py-1.5 text-[11px] transition-colors sm:px-3 sm:text-xs',
                           active
-                            ? 'bg-slate-900 font-extrabold text-white shadow-sm dark:bg-primary dark:text-slate-950'
-                            : 'font-bold text-slate-700 hover:bg-white/80 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-700'
+                            ? 'bg-gradient-to-r from-emerald-600 to-teal-600 font-extrabold text-white shadow-sm'
+                            : 'font-bold text-slate-700 hover:bg-teal-50 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800'
                         )}
                       >
                         {tab.label}
@@ -730,7 +804,7 @@ export function HomeLanding({
                                   ? 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm dark:border-emerald-400 dark:bg-emerald-950/75 dark:text-emerald-100'
                                   : showWrong
                                     ? 'border-rose-600 bg-rose-50 text-rose-950 shadow-sm dark:border-rose-400 dark:bg-rose-950/75 dark:text-rose-100'
-                                    : 'border-slate-200 bg-white text-foreground hover:-translate-y-0.5 hover:border-primary hover:shadow-sm dark:border-slate-700 dark:bg-slate-800/60 dark:text-white dark:hover:border-primary'
+                                    : 'border-slate-200 bg-white text-foreground hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800/60 dark:text-white dark:hover:border-teal-400'
                               )}
                             >
                               <span
@@ -782,7 +856,7 @@ export function HomeLanding({
                       transition={{ duration: 0.22 }}
                       className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-6 text-center dark:border-slate-700 dark:bg-slate-800/50"
                     >
-                      <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-primary">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-700 dark:text-teal-300">
                         <ZoomIn className="h-4 w-4" /> {currentChallenge.infographicTitle}
                       </div>
                       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white px-4 py-6 text-lg font-bold text-foreground dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:text-xl">
@@ -836,13 +910,13 @@ export function HomeLanding({
             </div>
 
             {/* Right (5 cols): Dedicated 3D Flip Card */}
-            <div className="editorial-card flex flex-col overflow-hidden bg-white dark:bg-slate-900 lg:col-span-5">
-              {/* Crisp Card Header Bar */}
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-700 dark:bg-slate-800/70 sm:px-6">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-foreground dark:text-white">
+            <div className="editorial-card flex flex-col overflow-hidden border-violet-300 bg-white dark:border-violet-700/80 dark:bg-slate-900 lg:col-span-5">
+              {/* Tinted Violet→Fuchsia Card Header Bar */}
+              <div className="flex items-center justify-between gap-2 border-b border-violet-200/80 bg-gradient-to-r from-violet-50 to-fuchsia-50 px-5 py-3.5 dark:border-violet-800/70 dark:from-violet-950/60 dark:to-fuchsia-950/60 sm:px-6">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-violet-900 dark:text-violet-200">
                   Thẻ lật Lý thuyết 3D
                 </span>
-                <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-primary dark:border-slate-600 dark:bg-slate-900">
+                <span className="rounded-full bg-gradient-to-r from-violet-600 to-pink-600 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
                   Ghi nhớ sâu
                 </span>
               </div>
@@ -864,12 +938,12 @@ export function HomeLanding({
                       cardFlipped ? 'rotate-y-180' : ''
                     )}
                   >
-                    <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-slate-700 bg-slate-900 p-5 text-center text-white shadow-md">
-                      <span className="text-[11px] font-medium text-slate-300">Mặt trước • Chạm để lật</span>
+                    <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-indigo-500/40 bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 p-5 text-center text-white shadow-md">
+                      <span className="text-[11px] font-medium text-violet-200">Mặt trước • Chạm để lật</span>
                       <div className="mt-2.5 text-xl font-bold text-white">
                         <MathFormula tex="(A + B)^2 = \; ?" />
                       </div>
-                      <span className="mt-3 inline-flex items-center gap-1 text-xs text-slate-200">
+                      <span className="mt-3 inline-flex items-center gap-1 text-xs text-sky-200">
                         <RotateCw className="h-3.5 w-3.5" /> Lật xem đáp án
                       </span>
                     </div>
@@ -890,7 +964,7 @@ export function HomeLanding({
                     <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> 459+ Thẻ lý thuyết
                   </span>
                   {onGoForum && (
-                    <button type="button" onClick={onGoForum} className="font-bold text-primary hover:underline">
+                    <button type="button" onClick={onGoForum} className="font-bold text-violet-700 hover:underline dark:text-violet-300">
                       Hỏi đáp Diễn đàn →
                     </button>
                   )}
@@ -902,13 +976,15 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 4: 4-GRADE KNTT ROADMAP (TOÁN 6–9) (.band-slate)                 */}
+      {/* BAND 4: 4-GRADE KNTT ROADMAP (.band-amber-rose)                       */}
       {/* ===================================================================== */}
-      <section className="band-slate w-full border-y border-slate-300/80 py-14 dark:border-slate-800 sm:py-16">
+      <section className="band-amber-rose w-full border-b border-amber-200/80 py-14 dark:border-amber-900/50 sm:py-16">
         <MorphReveal className="mx-auto max-w-[1280px] space-y-6 px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-extrabold uppercase tracking-widest text-primary">Lộ trình chuẩn SGK KNTT</p>
+              <p className="text-xs font-extrabold uppercase tracking-widest text-amber-800 dark:text-amber-300">
+                Lộ trình chuẩn SGK KNTT
+              </p>
               <h2 className="font-display text-2xl font-extrabold text-foreground dark:text-white sm:text-3xl">
                 Lộ trình 4 Khối lớp Toán 6 – Toán 9
               </h2>
@@ -917,18 +993,19 @@ export function HomeLanding({
               <button
                 type="button"
                 onClick={onGoMathVerse}
-                className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-slate-300 bg-white px-4 py-1.5 text-xs font-extrabold text-foreground shadow-2xs transition hover:border-primary hover:text-primary dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:border-primary"
+                className="btn-vibrant-cosmic inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
               >
-                <Box className="h-3.5 w-3.5 text-primary" /> Khám phá Vũ trụ MathVerse 3D →
+                <Box className="h-3.5 w-3.5" /> Khám phá Vũ trụ MathVerse 3D →
               </button>
             )}
           </div>
 
-          {/* High-Contrast 4-Grade Selector Cards */}
+          {/* 4-Grade Vibrant Selector Cards (6 Sky, 7 Emerald, 8 Amber, 9 Violet) */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {GRADE_TRACKS.map((track) => {
               const active = activeTrackId === track.id;
               const TrackIcon = track.icon;
+              const gStyle = GRADE_VIBRANT_STYLES[track.id] || GRADE_VIBRANT_STYLES['9'];
               return (
                 <button
                   key={track.id}
@@ -938,26 +1015,26 @@ export function HomeLanding({
                   className={cn(
                     'flex flex-col items-start rounded-2xl border-[1.5px] p-4 text-left transition-all',
                     active
-                      ? 'border-slate-900 bg-slate-900 text-white shadow-md dark:border-primary dark:bg-primary dark:text-slate-950'
-                      : 'border-slate-300/90 bg-white text-foreground shadow-xs hover:-translate-y-0.5 hover:border-primary dark:border-slate-700 dark:bg-[#162032] dark:text-white dark:hover:border-primary'
+                      ? cn('border-transparent', gStyle.activeGradient)
+                      : 'border-slate-300/90 bg-white text-foreground shadow-xs hover:-translate-y-0.5 hover:border-amber-400 dark:border-slate-700 dark:bg-[#162032] dark:text-white dark:hover:border-amber-500'
                   )}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span
                       className={cn(
                         'inline-flex items-center gap-1.5 text-xs font-extrabold',
-                        active ? 'text-sky-300 dark:text-slate-950' : 'text-primary'
+                        active ? 'text-white/95' : gStyle.iconText
                       )}
                     >
                       <TrackIcon className="h-3.5 w-3.5" /> {track.gradeNum}
                     </span>
-                    {active && <span className="h-2 w-2 rounded-full bg-sky-400 dark:bg-slate-950" />}
+                    {active && <span className="h-2 w-2 rounded-full bg-white" />}
                   </div>
                   <div className="font-display mt-1.5 text-base font-extrabold">{track.label}</div>
                   <div
                     className={cn(
                       'mt-0.5 text-xs',
-                      active ? 'text-slate-200 dark:text-slate-900/80' : 'text-slate-600 dark:text-slate-300'
+                      active ? 'text-white/90' : 'text-slate-600 dark:text-slate-300'
                     )}
                   >
                     {track.shortDesc}
@@ -967,16 +1044,16 @@ export function HomeLanding({
             })}
           </div>
 
-          {/* Active Grade Detail Card (Solid Editorial Card) */}
-          <div className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-700 dark:bg-slate-800/70 sm:px-7">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-primary dark:border-slate-600 dark:bg-slate-900">
+          {/* Active Grade Detail Card (Matched Border, Header Tint & Gradient CTA!) */}
+          <div className={cn('editorial-card overflow-hidden bg-white dark:bg-slate-900', activeTrackStyle.cardBorder)}>
+            <div className={cn('flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5 dark:border-slate-700 sm:px-7', activeTrackStyle.headerTint)}>
+              <span className={cn('inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider dark:bg-slate-900', activeTrackStyle.cardBorder, activeTrackStyle.iconText)}>
                 {currentTrack.formulaBadge}
               </span>
               <button
                 type="button"
                 onClick={onGoStudent}
-                className="editorial-btn-primary inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold"
+                className={cn('inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold', activeTrackStyle.btnClass)}
               >
                 Vào {currentTrack.label} <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -1006,7 +1083,7 @@ export function HomeLanding({
                     key={ch}
                     className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 text-xs font-medium text-foreground transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:bg-white hover:shadow-sm dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-100 dark:hover:bg-slate-800"
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-[11px] font-extrabold text-white dark:bg-primary dark:text-slate-950">
+                    <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold', activeTrackStyle.stepBadge)}>
                       {idx + 1}
                     </span>
                     <span className="min-w-0 leading-relaxed">
@@ -1021,9 +1098,9 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 5: FULL-BLEED NAVY FINAL CTA BANNER (.band-navy)                 */}
+      {/* BAND 5: FULL-BLEED COSMIC FINAL CTA BANNER (.band-cosmic-cta)         */}
       {/* ===================================================================== */}
-      <section className="band-navy w-full py-14 text-white sm:py-16">
+      <section className="band-cosmic-cta w-full py-14 text-white sm:py-16">
         <MorphReveal className="mx-auto max-w-[1280px] px-4 sm:px-6">
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-5">
@@ -1033,10 +1110,10 @@ export function HomeLanding({
                     src={brandLogoUrl}
                     alt="Huy hiệu Toán Thầy Tùng"
                     onError={() => setLogoBroken(true)}
-                    className="h-12 w-12 rounded-full object-cover ring-2 ring-sky-400/60"
+                    className="h-12 w-12 rounded-full object-cover ring-2 ring-sky-400/70"
                   />
                 ) : (
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-sm font-bold text-white">
                     TT
                   </span>
                 )}
@@ -1052,7 +1129,7 @@ export function HomeLanding({
                 <button
                   type="button"
                   onClick={onGoStudent}
-                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-6 text-xs font-extrabold text-slate-950 shadow-md transition-all hover:-translate-y-0.5 hover:bg-slate-100 hover:shadow-lg"
+                  className="btn-vibrant-amber inline-flex h-11 items-center gap-2 rounded-xl px-6 text-xs font-extrabold"
                 >
                   {isAuthenticated ? 'Vào lớp học của em' : 'Đăng nhập Học sinh'} <ArrowRight className="h-4 w-4" />
                 </button>
@@ -1068,16 +1145,39 @@ export function HomeLanding({
 
             <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7">
               {[
-                { num: '01', title: 'Nhận mã HS', desc: 'Đăng nhập bằng mã học sinh (HS001...) do thầy cấp.' },
-                { num: '02', title: 'Học & Chẩn đoán', desc: 'Xem Video + Infographic và kiểm tra bản đồ lý thuyết 3 màu.' },
-                { num: '03', title: 'Thực chiến 3D', desc: 'Chinh phục 4 Game 3D RPG 60fps & Xếp hạng 3 cấp độ.' },
+                {
+                  num: '01',
+                  title: 'Nhận mã HS',
+                  desc: 'Đăng nhập bằng mã học sinh (HS001...) do thầy cấp.',
+                  badge: 'bg-gradient-to-br from-sky-500 to-cyan-500 text-white',
+                  border: 'hover:border-sky-400/70',
+                },
+                {
+                  num: '02',
+                  title: 'Học & Chẩn đoán',
+                  desc: 'Xem Video + Infographic và kiểm tra bản đồ lý thuyết 3 màu.',
+                  badge: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white',
+                  border: 'hover:border-amber-400/70',
+                },
+                {
+                  num: '03',
+                  title: 'Thực chiến 3D',
+                  desc: 'Chinh phục 4 Game 3D RPG 60fps & Xếp hạng 3 cấp độ.',
+                  badge: 'bg-gradient-to-br from-emerald-500 to-teal-500 text-white',
+                  border: 'hover:border-emerald-400/70',
+                },
               ].map((step) => (
                 <div
                   key={step.num}
-                  className="rounded-2xl border border-white/15 bg-white/5 p-5 transition-all hover:-translate-y-0.5 hover:border-sky-400/50 hover:bg-white/10"
+                  className={cn(
+                    'rounded-2xl border border-white/15 bg-white/8 p-5 backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:bg-white/12',
+                    step.border
+                  )}
                 >
-                  <span className="font-display text-xs font-extrabold text-sky-300">{step.num}</span>
-                  <h3 className="font-display mt-2 text-sm font-bold text-white">{step.title}</h3>
+                  <span className={cn('inline-flex h-7 w-7 items-center justify-center rounded-lg font-display text-xs font-extrabold shadow-xs', step.badge)}>
+                    {step.num}
+                  </span>
+                  <h3 className="font-display mt-3 text-sm font-bold text-white">{step.title}</h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-200">{step.desc}</p>
                 </div>
               ))}

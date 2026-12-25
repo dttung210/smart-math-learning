@@ -1,5 +1,19 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v73.0 — Vibrant Gradient Studio (Plan 01): Hệ Thống 5 Dải Màu Chuyển Sắc, 6 Nút Gradient, Header Đa Sắc Theo Tab & Trang Chủ 5 Vùng Rực Rỡ — 2026-12-25
+- **Hệ thống Dải Nền & Nút Chuyển Sắc Rực Rỡ (`web/src/index.css`)**:
+  - Bổ sung 5 dải nền full-bleed hỗ trợ đầy đủ Light & Dark Mode: `.band-hero-vibrant`, `.band-sky-indigo`, `.band-mint-emerald`, `.band-amber-rose`, `.band-cosmic-cta` (bảo toàn 100% các lớp `.band-white`/`.band-slate`/`.band-navy`/`.editorial-card`).
+  - Bổ sung 6 nút bấm chuyển sắc chữ trắng đổ bóng màu mượt mà kèm hỗ trợ `prefers-reduced-motion`: `.btn-vibrant-sky`, `.btn-vibrant-emerald`, `.btn-vibrant-violet`, `.btn-vibrant-amber`, `.btn-vibrant-rose`, `.btn-vibrant-cosmic`, cùng dải viền đa sắc `2px` `.header-rainbow-bar`.
+- **Header Đa Sắc Theo Từng Tab (`web/src/App.tsx`)**:
+  - Mỗi tab khi active phát sáng đúng màu gradient đặc trưng trên cả desktop nav lẫn mobile dock (`Trang chủ` sky→indigo, `Học sinh` cyan→emerald, `Lý thuyết` violet→pink, `Trò chơi` amber→orange, `Diễn đàn` rose→orange, `Khám phá/MathVerse` cyan→indigo, `Giáo viên` emerald→blue) cùng dải viền đa sắc `2px` chạy dưới đáy Sticky Header, giữ 0px cắt chữ ở `1280px` & 0 tràn ngang `390px`.
+- **Trang Chủ 5 Vùng Chuyển Sắc Rực Rỡ (`web/src/components/HomeLanding.tsx`)**:
+  - **Vùng 1 (`.band-hero-vibrant`)**: Giữ `<h1>` (`text-foreground dark:text-white`), nút CTA `.btn-vibrant-sky`, 4 thẻ chỉ số định danh 4 màu (Sky / Emerald / Amber / Violet).
+  - **Vùng 2 (`.band-sky-indigo`)**: 3 thẻ `.editorial-card` viền màu đậm + dải nhấn gradient trên đầu + 3 nút CTA gradient riêng từng phòng (`.btn-vibrant-sky`, `.btn-vibrant-amber`, `.btn-vibrant-violet`).
+  - **Vùng 3 (`.band-mint-emerald`)**: Bộ chọn `Toán 6–9` sáng 4 màu gradient định danh (`text-white font-extrabold`), 2 thẻ KaTeX & Thẻ lật 3D viền teal/violet có header tint chuyển sắc (giữ mặc định Toán 9 KaTeX & `aria-label="Chạm để lật thử thẻ lý thuyết"`).
+  - **Vùng 4 (`.band-amber-rose`)**: 4 nút chọn khối lớp sáng 4 gradient riêng, thẻ chi tiết lộ trình khớp màu viền & nút CTA theo đúng khối đang chọn.
+  - **Vùng 5 (`.band-cosmic-cta`)**: Nền Vũ trụ chuyển sắc, nút CTA `.btn-vibrant-amber` nổi bật & 3 thẻ bước 3 icon badge màu.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v72.0 — Plan 04: Đồng Bộ Editorial Contrast Studio Cho Tab Trò Chơi, MathVerse, Diễn Đàn & Quản Trị Giáo Viên — Hoàn Tất Big Update v69.0–v72.0 — 2026-12-25
 - **Tab Trò chơi 3D RPG (`web/src/components/GameView.tsx`)**:
   - Giữ nguyên khí chất Navy Arena đậm sắc nét cho Top Command HUD, Chiến trường Chương 4 Ải Liên Hoàn (3 Cấp độ, 3 Hệ Anh Hùng RPG, Bản đồ 3D, 3 Mạng, Xếp hạng 1 lần/cấp) & Bục Vinh Quang Top 1–2–3.

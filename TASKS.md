@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v73.0 (Vibrant Gradient Studio — Plan 01: 5 Dải Nền Chuyển Sắc, 6 Nút Gradient, Header Đa Sắc Theo Tab & Trang Chủ 5 Vùng Rực Rỡ)**:
+  - Nâng cấp `web/src/index.css`: bổ sung 5 dải nền full-bleed Light/Dark (`.band-hero-vibrant`, `.band-sky-indigo`, `.band-mint-emerald`, `.band-amber-rose`, `.band-cosmic-cta`), 6 nút bấm chuyển sắc (`.btn-vibrant-sky`/`.btn-vibrant-emerald`/`.btn-vibrant-violet`/`.btn-vibrant-amber`/`.btn-vibrant-rose`/`.btn-vibrant-cosmic`) và `.header-rainbow-bar`.
+  - Nâng cấp `web/src/App.tsx`: Header đa sắc theo từng tab active (desktop & mobile dock) kèm dải viền đa sắc `2px` dưới đáy Sticky Header, giữ 0px cắt chữ `1280px`.
+  - Nâng cấp `web/src/components/HomeLanding.tsx`: 5 vùng Trang chủ chuyển sắc rực rỡ với 4 thẻ chỉ số 4 màu, 3 thẻ không gian học tập 3 gradient riêng, Try-It Lab & Lộ trình 4 khối sáng 4 màu định danh Toán 6–9 và Final CTA `.band-cosmic-cta`.
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v72.0 (Plan 04: Đồng bộ Editorial Contrast Studio cho Game, MathVerse, Diễn đàn & Quản trị Giáo viên — Hoàn tất Big Update v69.0–v72.0)**:
   - Nâng cấp `web/src/components/GameView.tsx`: giữ khung Chiến trường Chương 3D, Top HUD & Podium Top 1–2–3 trên nền Navy đậm sắc nét; đồng bộ thanh tab phụ, bộ chọn Khối lớp (`Toán 6–9`), cột chọn Chương, Điểm danh/Nhiệm vụ, Thử thách nhanh, BXH Hạng 4+ & Cửa hàng sang `.editorial-card` trắng đặc + nút active tương phản cao + `editorial-btn-primary`, bảo toàn 100% `vioEduGameTested`.
   - Nâng cấp `web/src/components/MathVerseView.tsx`: Header Navy đậm + link `tungmathverse`, Carousel ảnh minh họa tự chuyển động trong `.editorial-card`, lưới 4 thẻ điểm nổi bật + Hướng dẫn 3 bước `.editorial-card` & CTA cuối Navy đậm.

@@ -328,6 +328,133 @@ html.dark body {
 }
 
 /* ========================================================================= */
+/* VIBRANT GRADIENT STUDIO v73: FULL-BLEED VIBRANT BANDS & BUTTONS           */
+/* ========================================================================= */
+.band-hero-vibrant {
+  background: linear-gradient(135deg, #F0F9FF 0%, #EEF2FF 52%, #ECFEFF 100%);
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.dark .band-hero-vibrant {
+  background: linear-gradient(135deg, #090E1A 0%, #0F172A 50%, #0B192E 100%);
+  border-top-color: rgba(43, 59, 84, 0.55);
+}
+
+.band-sky-indigo {
+  background: linear-gradient(135deg, #DBEAFE 0%, #E0E7FF 52%, #CFFAFE 100%);
+  border-top: 1px solid rgba(99, 102, 241, 0.24);
+  border-bottom: 1px solid rgba(99, 102, 241, 0.24);
+}
+
+.dark .band-sky-indigo {
+  background: linear-gradient(135deg, #0D1B35 0%, #16183A 55%, #0B253A 100%);
+  border-top-color: rgba(99, 102, 241, 0.34);
+  border-bottom-color: rgba(99, 102, 241, 0.34);
+}
+
+.band-mint-emerald {
+  background: linear-gradient(135deg, #D1FAE5 0%, #CCFBF1 52%, #E0F2FE 100%);
+  border-top: 1px solid rgba(16, 185, 129, 0.26);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.26);
+}
+
+.dark .band-mint-emerald {
+  background: linear-gradient(135deg, #082320 0%, #0A2729 55%, #0D1F33 100%);
+  border-top-color: rgba(16, 185, 129, 0.32);
+  border-bottom-color: rgba(16, 185, 129, 0.32);
+}
+
+.band-amber-rose {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FFEDD5 52%, #FCE7F3 100%);
+  border-top: 1px solid rgba(245, 158, 11, 0.3);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.dark .band-amber-rose {
+  background: linear-gradient(135deg, #24190C 0%, #261419 55%, #1E132B 100%);
+  border-top-color: rgba(245, 158, 11, 0.32);
+  border-bottom-color: rgba(245, 158, 11, 0.32);
+}
+
+.band-cosmic-cta {
+  background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 48%, #0C4A6E 100%);
+  color: #F8FAFC;
+}
+
+.dark .band-cosmic-cta {
+  background: linear-gradient(135deg, #050814 0%, #131136 50%, #072B42 100%);
+  color: #F8FAFC;
+}
+
+.btn-vibrant-sky,
+.btn-vibrant-emerald,
+.btn-vibrant-violet,
+.btn-vibrant-amber,
+.btn-vibrant-rose,
+.btn-vibrant-cosmic {
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.btn-vibrant-sky:hover:not(:disabled),
+.btn-vibrant-emerald:hover:not(:disabled),
+.btn-vibrant-violet:hover:not(:disabled),
+.btn-vibrant-amber:hover:not(:disabled),
+.btn-vibrant-rose:hover:not(:disabled),
+.btn-vibrant-cosmic:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.btn-vibrant-sky:active:not(:disabled),
+.btn-vibrant-emerald:active:not(:disabled),
+.btn-vibrant-violet:active:not(:disabled),
+.btn-vibrant-amber:active:not(:disabled),
+.btn-vibrant-rose:active:not(:disabled),
+.btn-vibrant-cosmic:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn-vibrant-sky {
+  background: linear-gradient(135deg, #0284C7 0%, #2563EB 100%);
+  box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.btn-vibrant-emerald {
+  background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
+  box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.btn-vibrant-violet {
+  background: linear-gradient(135deg, #7C3AED 0%, #DB2777 100%);
+  box-shadow: 0 6px 16px -4px rgba(124, 58, 237, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.btn-vibrant-amber {
+  background: linear-gradient(135deg, #EA580C 0%, #F59E0B 100%);
+  box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.btn-vibrant-rose {
+  background: linear-gradient(135deg, #E11D48 0%, #F97316 100%);
+  box-shadow: 0 6px 16px -4px rgba(225, 29, 72, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.btn-vibrant-cosmic {
+  background: linear-gradient(135deg, #06B6D4 0%, #4F46E5 100%);
+  box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.header-rainbow-bar {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, #0284C7 0%, #06B6D4 20%, #10B981 40%, #F59E0B 60%, #EC4899 80%, #7C3AED 100%);
+}
+
+/* ========================================================================= */
 /* FULL-WIDTH STICKY EDITORIAL HEADER & CLEANED NAV UTILITIES                */
 /* ========================================================================= */
 .editorial-header {
@@ -694,6 +821,18 @@ textarea:focus-visible {
   .editorial-card:hover,
   .editorial-btn-primary:hover:not(:disabled),
   .editorial-btn-primary:active:not(:disabled),
+  .btn-vibrant-sky:hover:not(:disabled),
+  .btn-vibrant-emerald:hover:not(:disabled),
+  .btn-vibrant-violet:hover:not(:disabled),
+  .btn-vibrant-amber:hover:not(:disabled),
+  .btn-vibrant-rose:hover:not(:disabled),
+  .btn-vibrant-cosmic:hover:not(:disabled),
+  .btn-vibrant-sky:active:not(:disabled),
+  .btn-vibrant-emerald:active:not(:disabled),
+  .btn-vibrant-violet:active:not(:disabled),
+  .btn-vibrant-amber:active:not(:disabled),
+  .btn-vibrant-rose:active:not(:disabled),
+  .btn-vibrant-cosmic:active:not(:disabled),
   .vision-card-hover:hover,
   .neon-card-glow:hover,
   .neon-btn-3d:hover:not(:disabled),
