@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-25
 
+- [x] **v65.0 (Plan Nhỏ 2: Bộ 4 Ảnh Minh Họa 3D mới & Xây dựng lại Trang chủ Visual Showcase 4 tầng)**:
+  - Bổ sung 4 ảnh minh họa 3D vào `web/public/images/`: `home-hero-academy-3d.jpg`, `home-classroom-3d.jpg`, `home-rpg-arena-3d.jpg`, `home-theory-lab-3d.jpg`.
+  - Xây dựng lại `web/src/components/HomeLanding.tsx` thành **Visual Showcase 4 Tầng** (Tầng 1: Hero Banner 2 cột + ảnh 3D 16:9 khung neon; Tầng 2: 3 thẻ Visual Showcase 3D `grid-cols-1 md:grid-cols-3`; Tầng 3: Interactive Try-It Lab KaTeX Quiz & Thẻ lật 3D; Tầng 4: Lộ trình 4 khối lớp KNTT Toán 6–9 & Final CTA; `text-foreground dark:text-white` đảm bảo tương phản Light/Dark & `overflow-x-clip`).
+  - Kiểm thử `npm run check` (**15/15** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v64.0 (Plan Nhỏ 1: Tự động nhận diện học xong Video YouTube + Nút & Modal Hướng dẫn học tập Phòng Lý thuyết)**:
   - Nâng cấp `web/src/components/StudentPortal.tsx`: bộ nạp singleton `loadYouTubeIframeApi()` (timeout 6s + fallback `<iframe>`), `YT.Player` với polling 2s tự động ghi nhận hoàn thành khi `ENDED` (`0`) hoặc `>= 90%`, chống gọi lặp bằng `Set` ref + `watchedIdsRef`, `POST /api/student/progress`, banner/toast 5s (`+10 XP • +5 💎`), huy hiệu trạng thái `🔄 Tự động đánh dấu khi xem hết ({watchPct}%)` / `✓ Đã hoàn thành (Tự động ghi nhận)` và dọn sạch `destroy()` + interval khi chuyển video/unmount.
   - Nâng cấp `web/src/components/TheoryLabView.tsx`: nút `📖 Hướng dẫn học tập` trong `VisionTabBanner` `rightSlot` và **Modal Hướng dẫn học tập 4 Bước** phong cách Gaming Arena Neon (`role="dialog"`, đóng bằng `×`/backdrop/`Escape`/CTA `Đã hiểu, bắt đầu học ngay!`, bảo toàn 100% E2E selectors).

@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v65.0 — Plan Nhỏ 2: Bộ 4 Ảnh Minh Họa 3D Mới & Xây Dựng Lại Trang Chủ Visual Showcase 4 Tầng — 2026-12-25
+- **Bộ 4 Ảnh Minh Họa 3D Mới (`web/public/images/`)**:
+  - Bổ sung 4 ảnh minh họa 3D chất lượng cao: `home-hero-academy-3d.jpg`, `home-classroom-3d.jpg`, `home-rpg-arena-3d.jpg`, và `home-theory-lab-3d.jpg`.
+- **Xây dựng lại Trang chủ Visual Showcase 4 Tầng (`web/src/components/HomeLanding.tsx`)**:
+  - **Tầng 1 — Hero Banner 2 cột**: Cột trái gồm tiêu đề `h1` sắc nét (`text-foreground dark:text-white`), mô tả giá trị cốt lõi, Cyber HUD 4 chỉ số (`4.134+ Câu hỏi SGK`, `350+ Hình SVG`, `4 Game 3D RPG`, `Xếp hạng 3 Cấp`) và 2 nút CTA 3D xúc giác (`Đăng nhập Học sinh`, `Khám phá ngay`); cột phải trình diễn ảnh 3D 16:9 `/images/home-hero-academy-3d.jpg` trong khung neon phát sáng cùng các pill thống kê nổi.
+  - **Tầng 2 — Bộ sưu tập 3 Thẻ Visual Showcase 3D (`grid-cols-1 md:grid-cols-3 gap-5`)**: 3 thẻ ảnh 16:9 có hiệu ứng phóng to khi di chuột & viền neon giới thiệu **01 Phòng học Video & Infographic 3D** (`/images/home-classroom-3d.jpg`), **02 Đấu trường 4 Game 3D RPG** (`/images/home-rpg-arena-3d.jpg`), và **03 Phòng Chẩn đoán Lý thuyết** (`/images/home-theory-lab-3d.jpg`).
+  - **Tầng 3 — Interactive Try-It Lab**: Giữ trọn vẹn phòng thử nghiệm Trắc nghiệm KaTeX + Infographic + Thẻ lật 3D (`aria-label="Chạm để lật thử thẻ lý thuyết"`), bảo toàn 100% E2E `homeVisualAuditOk`.
+  - **Tầng 4 — Lộ trình 4 Khối lớp KNTT (Toán 6–9) & Final CTA**: Thoáng đẹp, tương phản cao Sáng/Tối, 0 tràn ngang (`overflow-x-clip`).
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**15/15** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v64.0 — Plan Nhỏ 1: Tự Động Nhận Diện Học Xong Video YouTube + Nút & Modal Hướng Dẫn Học Tập Phòng Lý Thuyết — 2026-12-25
 - **Tự động nhận diện học xong Video YouTube (`web/src/components/StudentPortal.tsx`)**:
   - Bổ sung bộ nạp singleton `loadYouTubeIframeApi()` (`https://www.youtube.com/iframe_api`) với timeout 6 giây + fallback mượt sang `<iframe>` chuẩn (`ytFallback`) khi tải API lỗi hoặc bị chặn mạng.
