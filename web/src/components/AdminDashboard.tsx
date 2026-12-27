@@ -1028,7 +1028,7 @@ export function AdminDashboard() {
     return (
       <div
         key={v.id}
-        className="editorial-card flex flex-col gap-3 overflow-hidden bg-white p-3.5 dark:bg-slate-900"
+        className="book-frame flex flex-col gap-3 overflow-hidden rounded-2xl p-3.5"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
           <div className="flex shrink-0 items-start gap-2">
@@ -1263,21 +1263,21 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* VIBRANT EMERALD-TEAL-ROYAL ADMIN CONSOLE HEADER */}
-      <div className="overflow-hidden rounded-2xl border border-emerald-400/30 bg-gradient-to-r from-emerald-700 via-teal-700 to-blue-800 px-5 py-4 text-white shadow-lg dark:from-emerald-950 dark:via-teal-950 dark:to-blue-950">
+      {/* EDITORIAL BOOK INK-NAVY ADMIN CONSOLE HEADER */}
+      <div className="band-ink-navy overflow-hidden rounded-2xl px-5 py-4 text-white shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-emerald-200 ring-1 ring-white/25 backdrop-blur-xs">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-rose-300 ring-1 ring-white/25">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-lg font-extrabold text-white">Quản trị SMART MATH LEARNING</h1>
-                <span className="rounded-md bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950 shadow-xs">
+                <h1 className="font-editorial-serif text-lg font-extrabold text-white">Quản trị SMART MATH LEARNING</h1>
+                <span className="rounded-md bg-[#9F1239] px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
                   CONSOLE
                 </span>
               </div>
-              <div className="text-xs text-emerald-100/95">
+              <div className="text-xs text-stone-200">
                 Giáo viên: <span className="font-bold text-white">{adminEmail}</span>
               </div>
             </div>
@@ -1286,7 +1286,7 @@ export function AdminDashboard() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl border-white/30 bg-white/15 font-bold text-white hover:bg-white/25 hover:text-white"
+              className="rounded-xl border-white/30 bg-white/10 font-bold text-white hover:bg-white/20 hover:text-white"
               onClick={() => loadDashboard()}
             >
               <RefreshCw className="mr-1.5 h-4 w-4" /> Làm mới
@@ -1294,7 +1294,7 @@ export function AdminDashboard() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl border-rose-300/60 bg-rose-500/25 font-bold text-white hover:bg-rose-500/40 hover:text-white"
+              className="btn-book-crimson rounded-xl border-0 font-bold"
               onClick={handleLogout}
             >
               <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
@@ -1303,21 +1303,21 @@ export function AdminDashboard() {
         </div>
       </div>
 
-      {/* 4-COLOR VIBRANT KPI STRIP (Sky / Emerald / Violet / Amber) */}
+      {/* 4-CARD EDITORIAL BOOK KPI STRIP */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => setActiveSection('content')}
-          className="editorial-card overflow-hidden border-sky-300 bg-white text-left dark:border-sky-700/80 dark:bg-slate-900"
+          className="book-frame overflow-hidden rounded-2xl text-left"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-sky-500 to-blue-600" />
+          <div aria-hidden="true" className="h-1.5 w-full bg-[#0F172A] dark:bg-stone-200" />
           <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-xs">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F172A] text-white shadow-xs dark:bg-stone-100 dark:text-slate-900">
               <BookOpen className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-sky-700 dark:text-sky-300">Khối lớp</div>
-              <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">{data.catalog.courses.length}</div>
+              <div className="text-[11px] font-bold text-stone-600 dark:text-stone-300">Khối lớp</div>
+              <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">{data.catalog.courses.length}</div>
             </div>
           </div>
         </button>
@@ -1325,16 +1325,16 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('content')}
-          className="editorial-card overflow-hidden border-emerald-300 bg-white text-left dark:border-emerald-700/80 dark:bg-slate-900"
+          className="book-frame overflow-hidden rounded-2xl text-left"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-600" />
+          <div aria-hidden="true" className="h-1.5 w-full bg-[#047857]" />
           <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#047857] text-white shadow-xs">
               <Video className="h-4 w-4" />
             </span>
             <div className="min-w-0">
               <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Video xuất bản</div>
-              <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">
+              <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {publishedVideosCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.catalog.videos.length}</span>
               </div>
             </div>
@@ -1344,16 +1344,16 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('students')}
-          className="editorial-card overflow-hidden border-violet-300 bg-white text-left dark:border-violet-700/80 dark:bg-slate-900"
+          className="book-frame overflow-hidden rounded-2xl text-left"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-violet-500 to-indigo-600" />
+          <div aria-hidden="true" className="h-1.5 w-full bg-[#1D4ED8]" />
           <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-xs">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white shadow-xs">
               <Users className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-violet-700 dark:text-violet-300">Học sinh</div>
-              <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">
+              <div className="text-[11px] font-bold text-blue-700 dark:text-blue-300">Học sinh</div>
+              <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {activeStudentsCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.students.length}</span>
               </div>
             </div>
@@ -1363,21 +1363,16 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('qa')}
-          className={cn(
-            'editorial-card overflow-hidden text-left',
-            pendingQuestionsCount > 0
-              ? 'border-amber-400 bg-amber-50/70 dark:border-amber-500/80 dark:bg-amber-950/40'
-              : 'border-amber-300 bg-white dark:border-amber-700/80 dark:bg-slate-900'
-          )}
+          className="book-frame overflow-hidden rounded-2xl text-left"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-500 to-orange-600" />
+          <div aria-hidden="true" className="h-1.5 w-full bg-[#9F1239]" />
           <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-xs">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#9F1239] text-white shadow-xs">
               <MessageCircleQuestion className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">Hỏi đáp chờ</div>
-              <div className="text-base font-extrabold tabular-nums text-foreground dark:text-white">
+              <div className="text-[11px] font-bold text-[#9F1239] dark:text-rose-300">Hỏi đáp chờ</div>
+              <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {pendingQuestionsCount}<span className="text-xs font-semibold text-muted-foreground"> / {questionsList.length}</span>
               </div>
             </div>
@@ -1385,21 +1380,21 @@ export function AdminDashboard() {
         </button>
       </div>
 
-      {/* HORIZONTAL MULTI-GRADIENT ADMIN NAVIGATION BAR (100% WIDTH WORKSPACE BELOW) */}
-      <div className="editorial-card border-emerald-200/90 bg-white p-2 dark:border-emerald-800/70 dark:bg-slate-900">
+      {/* HORIZONTAL EDITORIAL BOOK ADMIN NAVIGATION BAR */}
+      <div className="book-frame rounded-2xl p-2">
         <nav className="no-scrollbar flex flex-wrap items-center gap-1.5" aria-label="Menu quản trị">
           {(() => {
             const totalDmUnread = dmThreads.reduce((sum, t) => sum + (t.unread_count || 0), 0);
             const navItems = [
-              { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length, activeCls: 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/25' },
-              { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length, activeCls: 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-teal-500/25' },
-              { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2, activeCls: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-orange-500/25' },
-              { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0, activeCls: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-md shadow-rose-500/25' },
-              { id: 'dm', label: 'Nhắn tin riêng', icon: Mail, count: totalDmUnread > 0 ? totalDmUnread : undefined, highlight: totalDmUnread > 0, activeCls: 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25' },
-              { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length, activeCls: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/25' },
-              { id: 'arena', label: 'Đấu trường XP', icon: Trophy, activeCls: 'bg-gradient-to-r from-yellow-500 to-amber-600 text-white shadow-md shadow-amber-500/25' },
-              { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup, activeCls: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25' },
-              { id: 'system', label: 'Hệ thống', icon: ShieldCheck, activeCls: 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-indigo-500/25' },
+              { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length },
+              { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length },
+              { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2 },
+              { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
+              { id: 'dm', label: 'Nhắn tin riêng', icon: Mail, count: totalDmUnread > 0 ? totalDmUnread : undefined, highlight: totalDmUnread > 0 },
+              { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length },
+              { id: 'arena', label: 'Đấu trường XP', icon: Trophy },
+              { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup },
+              { id: 'system', label: 'Hệ thống', icon: ShieldCheck },
             ] as const;
             return navItems.map((item) => {
               const Icon = item.icon;
@@ -1426,8 +1421,8 @@ export function AdminDashboard() {
                   className={cn(
                     'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition-all sm:text-sm',
                     isAct
-                      ? cn(item.activeCls, 'font-bold')
-                      : 'font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                      ? 'bg-[#9F1239] font-bold text-white shadow-sm'
+                      : 'font-semibold text-stone-700 hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800'
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -1458,8 +1453,8 @@ export function AdminDashboard() {
           {/* SECTION 1: HỌC LIỆU (CLEAN GRADE PILLS + FILTER + FULL-WIDTH VIDEO LIST) */}
           {activeSection === 'content' && (
             <div className="space-y-4">
-              {/* 1. GRADE PILL TABS (.editorial-card) */}
-              <div className="editorial-card flex flex-wrap items-center justify-between gap-3 border-sky-200 bg-white p-3.5 dark:border-sky-800/70 dark:bg-slate-900">
+              {/* 1. GRADE PILL TABS (.book-frame) */}
+              <div className="book-frame flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5">
                 <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lọc theo khối lớp">
                   <button
                     type="button"
@@ -1956,8 +1951,8 @@ export function AdminDashboard() {
                 );
               })()}
 
-              {/* 4. FULL-WIDTH FILTERED VIDEO LIST (.editorial-card) */}
-              <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
+              {/* 4. FULL-WIDTH FILTERED VIDEO LIST (.book-frame) */}
+              <Card className="book-frame overflow-hidden rounded-2xl">
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 pb-3 dark:border-slate-700 dark:bg-slate-800/60">
                   <div className="flex flex-wrap items-center gap-3">
                     <CardTitle className="text-base font-extrabold text-foreground dark:text-white">
@@ -2111,7 +2106,7 @@ export function AdminDashboard() {
             : questionsList;
           const activeQ = visibleQa.find((q) => q.id === selectedQaId) || visibleQa[0] || null;
           return (
-            <div className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
+            <div className="book-frame overflow-hidden rounded-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5 dark:border-slate-700 dark:bg-slate-800/60">
                 <div className="flex items-center gap-2">
                   <MessageCircleQuestion className="h-5 w-5 text-primary" />
@@ -2387,7 +2382,7 @@ export function AdminDashboard() {
             filteredThreads.length > 0 && filteredThreads.every((t) => dmSelectedIds.includes(t.student_id));
 
           return (
-            <div className="editorial-card overflow-hidden border-indigo-200 bg-white dark:border-indigo-800/70 dark:bg-slate-900">
+            <div className="book-frame overflow-hidden rounded-2xl">
               <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600" />
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5 dark:border-slate-700 dark:bg-slate-800/60">
                 <div className="flex items-center gap-2.5">
@@ -2790,9 +2785,9 @@ export function AdminDashboard() {
           <div className="space-y-4">
           {/* Thông báo Ghim Toàn Lớp & Chuyên cần học tập */}
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
-              <CardHeader className="border-b border-slate-200 bg-slate-50/70 pb-3 dark:border-slate-700 dark:bg-slate-800/60">
-                <CardTitle className="text-base font-extrabold text-foreground dark:text-white">📢 Thông báo Ghim đầu trang cho cả lớp</CardTitle>
+            <Card className="book-frame overflow-hidden rounded-2xl">
+              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70">
+                <CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">📢 Thông báo Ghim đầu trang cho cả lớp</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 pt-4">
                 <div className="flex flex-wrap gap-2">
@@ -2859,9 +2854,9 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
-              <CardHeader className="border-b border-slate-200 bg-slate-50/70 pb-3 dark:border-slate-700 dark:bg-slate-800/60">
-                <CardTitle className="text-base font-extrabold text-foreground dark:text-white">📊 Chuyên cần &amp; Top Bài giảng tương tác</CardTitle>
+            <Card className="book-frame overflow-hidden rounded-2xl">
+              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70">
+                <CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">📊 Chuyên cần &amp; Top Bài giảng tương tác</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 pt-4">
                 <div className="max-h-40 space-y-1.5 overflow-x-auto overflow-y-auto pr-1">
@@ -2898,8 +2893,8 @@ export function AdminDashboard() {
             </Card>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
-              <CardHeader className="border-b border-slate-200 bg-slate-50/70 pb-3 dark:border-slate-700 dark:bg-slate-800/60"><CardTitle className="text-base font-extrabold text-foreground dark:text-white">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>
+            <Card className="book-frame overflow-hidden rounded-2xl">
+              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>
               <CardContent className="space-y-3 pt-4">
                 <div><Label>Họ và tên *</Label><Input value={stName} onChange={(e) => setStName(e.target.value)} placeholder="VD: Nguyễn Văn An" className="mt-1 border-2" /></div>
                 <div>
@@ -3017,10 +3012,10 @@ export function AdminDashboard() {
             onClose={() => setActivityStudent(null)}
           />
 
-          <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 pb-3.5 dark:border-slate-700 dark:bg-slate-800/60">
+          <Card className="book-frame overflow-hidden rounded-2xl">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-[#FAF8F5] pb-3.5 dark:border-stone-800 dark:bg-stone-900/70">
               <div>
-                <CardTitle className="text-base font-extrabold text-slate-900 dark:text-white">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
+                <CardTitle className="font-editorial-serif text-base font-extrabold text-slate-900 dark:text-white">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
                 <p className="mt-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
                   Mật khẩu thầy tự đặt/vừa cấp được lưu tạm trên trình duyệt này để tiện tra cứu khi học sinh quên (máy chủ chỉ lưu mã băm bảo mật).
                 </p>
@@ -3443,8 +3438,8 @@ export function AdminDashboard() {
         {/* SECTION 3: SAO LƯU */}
         {activeSection === 'backups' && (
           <div className="space-y-4">
-          <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
-            <CardHeader className="border-b border-slate-200 bg-slate-50/70 pb-3 dark:border-slate-700 dark:bg-slate-800/60"><CardTitle className="text-base font-extrabold text-foreground dark:text-white">Sao lưu & Khôi phục dữ liệu (D1)</CardTitle></CardHeader>
+          <Card className="book-frame overflow-hidden rounded-2xl">
+            <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Sao lưu & Khôi phục dữ liệu (D1)</CardTitle></CardHeader>
             <CardContent className="flex flex-wrap gap-3 pt-4">
               <Button className="btn-vibrant-amber font-bold" onClick={async () => {
                 const res = await apiRequest('/api/admin/backup/export', 'GET');
@@ -3477,8 +3472,8 @@ export function AdminDashboard() {
         {activeSection === 'system' && (
           <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
-            <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
-              <CardHeader className="border-b border-slate-200 bg-slate-50/70 pb-3 dark:border-slate-700 dark:bg-slate-800/60"><CardTitle className="text-base font-extrabold text-foreground dark:text-white">Tình trạng Cloudflare D1 & Google Drive</CardTitle></CardHeader>
+            <Card className="book-frame overflow-hidden rounded-2xl">
+              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Tình trạng Cloudflare D1 & Google Drive</CardTitle></CardHeader>
               <CardContent className="space-y-2.5 pt-4 text-sm text-foreground dark:text-slate-200">
                 <div><strong>Cloudflare D1:</strong> <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{d1Bound ? 'Đã kết nối' : 'Chưa kết nối'}</Badge></div>
                 <div className="break-all"><strong>Thư mục gốc Drive:</strong> {data.settings.root_folder_id || 'Chưa tạo'}</div>
@@ -3486,8 +3481,8 @@ export function AdminDashboard() {
                 <Button size="sm" className="btn-vibrant-emerald font-bold" onClick={checkDriveQuota}>Kiểm tra kết nối & Dung lượng Drive</Button>
               </CardContent>
             </Card>
-            <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
-              <CardHeader className="border-b border-slate-200 bg-slate-50/70 pb-3 dark:border-slate-700 dark:bg-slate-800/60"><CardTitle className="text-base font-extrabold text-foreground dark:text-white">Thống kê hệ thống</CardTitle></CardHeader>
+            <Card className="book-frame overflow-hidden rounded-2xl">
+              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Thống kê hệ thống</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-2 gap-2.5 pt-4 text-sm">
                 <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-700 dark:bg-slate-800/60"><span className="text-xs font-semibold text-muted-foreground">Khối lớp</span><div className="text-lg font-extrabold text-foreground dark:text-white">{data.catalog.courses.length}</div></div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-700 dark:bg-slate-800/60"><span className="text-xs font-semibold text-muted-foreground">Chủ đề / Video</span><div className="text-lg font-extrabold text-foreground dark:text-white">{data.catalog.topics.length} / {data.catalog.videos.length}</div></div>
@@ -3496,8 +3491,8 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
           </div>
-          <Card className="editorial-card overflow-hidden bg-white dark:bg-slate-900">
-            <CardHeader className="border-b border-slate-200 bg-slate-50/70 pb-3 dark:border-slate-700 dark:bg-slate-800/60"><CardTitle className="text-base font-extrabold text-foreground dark:text-white">Nhật ký hoạt động (25 mục gần nhất)</CardTitle></CardHeader>
+          <Card className="book-frame overflow-hidden rounded-2xl">
+            <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Nhật ký hoạt động (25 mục gần nhất)</CardTitle></CardHeader>
             <CardContent className="overflow-x-auto pt-3">
               <Table>
                 <TableHeader><TableRow><TableHead>Thời gian</TableHead><TableHead>Tác nhân</TableHead><TableHead>Hành động</TableHead><TableHead>Kết quả</TableHead></TableRow></TableHeader>

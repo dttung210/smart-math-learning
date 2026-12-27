@@ -138,45 +138,14 @@ function isPostPinned(post: ForumPost): boolean {
   return Boolean(post.is_pinned && post.is_pinned !== 0);
 }
 
-function getForumGradeActiveClass(grade: string): string {
-  if (grade === 'Toán 6') return 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/20';
-  if (grade === 'Toán 7') return 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20';
-  if (grade === 'Toán 8') return 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/20';
-  if (grade === 'Toán 9') return 'bg-gradient-to-r from-violet-600 to-pink-600 text-white shadow-md shadow-violet-500/20';
-  if (grade === 'Chưa có lời giải') return 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-md shadow-rose-500/20';
-  return 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-md shadow-rose-500/20';
+function getForumGradeActiveClass(_grade: string): string {
+  return 'bg-[#9F1239] text-white font-bold shadow-sm';
 }
 
-const HASHTAG_VIBRANT_PALETTE = [
-  {
-    active: 'bg-gradient-to-r from-sky-600 to-blue-600 text-white border-transparent shadow-sm',
-    idle: 'border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100 dark:border-sky-800/80 dark:bg-sky-950/50 dark:text-sky-200 dark:hover:bg-sky-900/60',
-  },
-  {
-    active: 'bg-gradient-to-r from-violet-600 to-pink-600 text-white border-transparent shadow-sm',
-    idle: 'border-violet-200 bg-violet-50 text-violet-900 hover:bg-violet-100 dark:border-violet-800/80 dark:bg-violet-950/50 dark:text-violet-200 dark:hover:bg-violet-900/60',
-  },
-  {
-    active: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-transparent shadow-sm',
-    idle: 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-800/80 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-900/60',
-  },
-  {
-    active: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white border-transparent shadow-sm',
-    idle: 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-800/80 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/60',
-  },
-  {
-    active: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white border-transparent shadow-sm',
-    idle: 'border-rose-200 bg-rose-50 text-rose-900 hover:bg-rose-100 dark:border-rose-800/80 dark:bg-rose-950/50 dark:text-rose-200 dark:hover:bg-rose-900/60',
-  },
-] as const;
-
-function getHashtagChipClass(tag: string, active: boolean): string {
-  let hash = 0;
-  for (let i = 0; i < tag.length; i += 1) {
-    hash = (hash * 31 + tag.charCodeAt(i)) >>> 0;
-  }
-  const palette = HASHTAG_VIBRANT_PALETTE[hash % HASHTAG_VIBRANT_PALETTE.length];
-  return active ? palette.active : palette.idle;
+function getHashtagChipClass(_tag: string, active: boolean): string {
+  return active
+    ? 'bg-[#9F1239] text-white font-bold border-transparent shadow-sm'
+    : 'border-stone-300 bg-[#F2EDE4] text-stone-800 hover:bg-[#E7E0D3] dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700';
 }
 
 const REACTION_META: {
@@ -671,9 +640,9 @@ export function ForumView({
 
   if (loadError) {
     return (
-      <div className="editorial-card mx-auto max-w-lg border-t-4 border-t-rose-600 bg-white p-7 text-center dark:bg-slate-900">
-        <h2 className="font-display text-base font-extrabold text-rose-600 dark:text-rose-400">Không thể tải Diễn đàn</h2>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{loadError}</p>
+      <div className="book-frame mx-auto max-w-lg border-t-4 border-t-[#9F1239] bg-white p-7 text-center dark:bg-[#1C1917]">
+        <h2 className="font-editorial-serif text-base font-extrabold text-[#9F1239] dark:text-rose-400">Không thể tải Diễn đàn</h2>
+        <p className="mt-2 text-sm text-stone-600 dark:text-stone-300">{loadError}</p>
         <Button variant="outline" size="sm" className="mt-4 rounded-xl" onClick={() => loadForum()}>
           <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Thử tải lại
         </Button>
@@ -683,19 +652,19 @@ export function ForumView({
 
   if (unauth) {
     return (
-      <div className="editorial-card mx-auto max-w-lg bg-white p-8 text-center dark:bg-slate-900">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-md dark:bg-primary dark:text-slate-950">
+      <div className="book-frame mx-auto max-w-lg bg-white p-8 text-center dark:bg-[#1C1917]">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0F172A] text-white shadow-md dark:bg-[#9F1239]">
           <Users className="h-8 w-8" />
         </div>
-        <h1 className="font-display text-xl font-extrabold text-slate-900 dark:text-white">Diễn đàn Hỏi bài Toán học</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <h1 className="font-editorial-serif text-xl font-extrabold text-slate-900 dark:text-white">Diễn đàn Hỏi bài Toán học</h1>
+        <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
           Không gian thảo luận bài khó dành riêng cho học sinh và giáo viên trong lớp. Đăng nhập để đăng ảnh đề bài và
           nhận lời giải cùng mọi người.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           <button
             type="button"
-            className="btn-vibrant-rose inline-flex h-10 items-center justify-center rounded-xl px-4 text-xs font-extrabold"
+            className="btn-book-crimson inline-flex h-10 items-center justify-center rounded-xl px-4 text-xs font-extrabold"
             onClick={onGoStudent}
           >
             <KeyRound className="mr-1.5 h-4 w-4" /> Đăng nhập Học sinh
@@ -764,21 +733,21 @@ export function ForumView({
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-8">
-      {/* VIBRANT GRADIENT STUDIO — ROSE–PINK–ORANGE COMMUNITY HEADER */}
-      <section className="rounded-2xl border border-rose-400/30 bg-gradient-to-r from-rose-600 via-pink-600 to-orange-500 p-5 text-white shadow-lg dark:from-rose-950 dark:via-pink-950 dark:to-orange-950 sm:p-7">
+      {/* EDITORIAL BOOK V3 — NAVY INK COMMUNITY HEADER */}
+      <section className="band-ink-navy rounded-2xl border border-stone-700/70 p-5 shadow-md sm:p-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-amber-200 ring-1 ring-white/25 backdrop-blur-xs sm:h-14 sm:w-14">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-amber-200 sm:h-14 sm:w-14">
               <Users className="h-6 w-6 sm:h-7 sm:w-7" />
             </div>
             <div className="min-w-0 space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-rose-50">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-stone-200">
                 Cộng đồng lớp học • Hỗ trợ dán ảnh Ctrl+V
               </span>
-              <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              <h1 className="font-editorial-serif text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                 Diễn đàn Hỏi bài &amp; Giải đáp ({posts.length} bài đang hoạt động)
               </h1>
-              <p className="max-w-2xl text-xs leading-relaxed text-rose-50/90 sm:text-sm">
+              <p className="max-w-2xl text-xs leading-relaxed text-stone-300 sm:text-sm">
                 Trao đổi bài khó, đăng câu hỏi ẩn danh hoặc kèm ảnh chụp bài làm — Thầy Tùng và bạn bè giải đáp trực tiếp.
               </p>
             </div>
@@ -791,14 +760,14 @@ export function ForumView({
                 composerTextareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 composerTextareaRef.current?.focus();
               }}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-white px-4 text-xs font-extrabold text-rose-700 shadow-sm transition hover:bg-rose-50 active:scale-[0.98]"
+              className="btn-book-crimson inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold"
             >
               <Send className="h-3.5 w-3.5" /> Đăng câu hỏi mới
             </button>
             <button
               type="button"
               onClick={() => loadForum()}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 text-xs font-extrabold text-white backdrop-blur-xs transition hover:bg-white/20"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 text-xs font-extrabold text-white transition hover:bg-white/20"
             >
               <RefreshCw className="h-3.5 w-3.5" /> Làm mới
             </button>
@@ -807,9 +776,9 @@ export function ForumView({
       </section>
 
       <div className="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-6">
-      {/* LEFT STICKY SIDEBAR — VIBRANT MULTICOLOR FILTERS */}
+      {/* LEFT STICKY SIDEBAR — EDITORIAL BOOK V3 */}
       <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
-        <div className="editorial-card border-rose-200 bg-white p-5 dark:border-rose-800/70 dark:bg-slate-900">
+        <div className="book-frame bg-white p-5 dark:bg-[#1C1917]">
           <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
             <span>Bài viết &amp; tệp đính kèm trên Diễn đàn tự động lưu 10 ngày rồi xóa để bảng tin luôn gọn nhẹ.</span>
@@ -899,8 +868,8 @@ export function ForumView({
 
       {/* RIGHT MAIN STUDY FEED */}
       <div className="min-w-0 space-y-5">
-        {/* Post Composer Card — Crisp Solid .editorial-card */}
-        <div className="editorial-card border-rose-200 bg-white p-5 dark:border-rose-800/70 dark:bg-slate-900 sm:p-6">
+        {/* Post Composer Card — Editorial Book V3 */}
+        <div className="book-frame bg-white p-5 dark:bg-[#1C1917] sm:p-6">
           <form onSubmit={handleCreatePost} className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
@@ -1100,7 +1069,7 @@ export function ForumView({
               </div>
               <button
                 type="submit"
-                className="btn-vibrant-rose inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-extrabold disabled:opacity-50"
+                className="btn-book-crimson inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-extrabold disabled:opacity-50"
                 disabled={postBusy || (!postContent.trim() && !postImage && postStagedFiles.length === 0)}
               >
                 {postBusy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-3.5 w-3.5" />}
@@ -1118,9 +1087,9 @@ export function ForumView({
 
         {/* Active Hashtag Filter Bar */}
         {activeTagFilter && (
-          <div className="editorial-card flex flex-wrap items-center justify-between gap-2 border-rose-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 dark:border-rose-800/70 dark:bg-slate-900 dark:text-slate-100">
+          <div className="book-frame flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 dark:bg-[#1C1917] dark:text-stone-100">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 px-3 py-1 text-xs font-extrabold text-white shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9F1239] px-3 py-1 text-xs font-extrabold text-white shadow-sm">
                 <span>Đang lọc: #{activeTagFilter}</span>
                 <button
                   type="button"
@@ -1132,7 +1101,7 @@ export function ForumView({
                   ×
                 </button>
               </span>
-              <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+              <span className="text-[11px] font-semibold text-stone-600 dark:text-stone-300">
                 ({visiblePosts.length} bài viết)
               </span>
             </div>
@@ -1141,7 +1110,7 @@ export function ForumView({
 
         {/* Feed Threads */}
         {visiblePosts.length === 0 ? (
-          <div className="editorial-card border-dashed bg-white py-14 text-center text-sm font-medium text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+          <div className="book-frame border-dashed bg-white py-14 text-center text-sm font-medium text-stone-600 dark:bg-[#1C1917] dark:text-stone-300">
             {activeTagFilter
               ? `Chưa có bài đăng nào gắn thẻ #${activeTagFilter}.`
               : 'Chưa có bài đăng nào trong chủ đề này. Em hãy là người đầu tiên đặt câu hỏi!'}
@@ -1160,17 +1129,17 @@ export function ForumView({
                 <article
                   key={p.id}
                   className={cn(
-                    'editorial-card bg-white p-5 dark:bg-slate-900 sm:p-6',
+                    'book-frame bg-white p-5 dark:bg-[#1C1917] sm:p-6',
                     pinned
-                      ? 'border-amber-400 border-l-4 border-l-amber-500 dark:border-amber-600 dark:border-l-amber-400'
+                      ? 'border-l-4 border-l-[#9F1239] dark:border-l-rose-400'
                       : p.author_role === 'admin'
-                        ? 'border-sky-400 border-l-4 border-l-sky-600 dark:border-sky-600 dark:border-l-sky-400'
+                        ? 'border-l-4 border-l-[#0F172A] dark:border-l-stone-400'
                         : ''
                   )}
                 >
                   {pinned && (
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3 py-1 text-[11px] font-black text-white shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9F1239] px-3 py-1 text-[11px] font-black text-white shadow-sm">
                         <span>📌 Đã ghim bởi Thầy Tùng</span>
                       </span>
                     </div>
@@ -1685,7 +1654,7 @@ export function ForumView({
                       />
                       <button
                         type="button"
-                        className="btn-vibrant-rose inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-3.5 disabled:opacity-50"
+                        className="btn-book-crimson inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-3.5 disabled:opacity-50"
                         disabled={
                           commentBusyId === p.id ||
                           (!(commentDrafts[p.id] || '').trim() &&

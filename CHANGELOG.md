@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v82.0 — WebStudioVN Plan 04: Đồng Bộ `Editorial Book V3` Cho Diễn Đàn, MathVerse & Quản Trị Giáo Viên — Hoàn Tất Siêu Big Update WebStudioVN v79.0–v82.0 — 2026-12-28
+- **Diễn đàn Cộng đồng (`web/src/components/ForumView.tsx`)**:
+  - Tiêu đề `.band-ink-navy` với `Newsreader` (`font-editorial-serif`) & nút `Đăng câu hỏi mới` `.btn-book-crimson`; Sidebar, Form & Thẻ bài viết chuyển sang `.book-frame` nền trắng ngà, bộ lọc khối & Hashtag active `bg-[#9F1239] text-white`, chip Hashtag tông giấy ngà–mực trầm (`#F2EDE4`).
+  - Bài Ghim nhấn viền trái Đỏ Son (`border-l-4 border-l-[#9F1239]`), bài Giáo viên nhấn viền trái Navy, nút gửi bài & bình luận `.btn-book-crimson`; bảo toàn 100% `FileAttachmentStager`, `AttachmentList` (đa tệp TTL 10 ngày), Ghim bài, Hashtag, ảnh lớn & Lightbox (`forumUpgradeTested`).
+- **Vũ trụ MathVerse 3D (`web/src/components/MathVerseView.tsx`)**:
+  - Tiêu đề & khối CTA cuối `.band-ink-navy` với `font-editorial-serif` và liên kết `https://dttung210.github.io/tungmathverse/` dùng `.btn-book-crimson`; Carousel 3 ảnh minh họa (`3800ms`) đặt trong `.book-double-frame` (dot & thumbnail active `#9F1239`); 4 thẻ điểm nổi bật & 3 bước trải nghiệm `.book-frame` đánh số biên tập `01–04`.
+- **Quản trị Giáo viên (`web/src/components/AdminDashboard.tsx`)**:
+  - Console Header `.band-ink-navy` (`font-editorial-serif`), 4 thẻ KPI `.book-frame` (`tabular-nums`), thanh tab quản trị ngang `.book-frame` đồng bộ sắc độ Đỏ Son `bg-[#9F1239] text-white` khi active, bảng dữ liệu & panel quản trị `.book-frame` với `overflow-x-auto` riêng cho bảng rộng.
+  - Bảo toàn 100% Tab `Nhắn tin riêng` (Chat 1-1 & Gửi hàng loạt đa tệp `FileAttachmentStager`), thẻ Video chuẩn Ảnh 2 (`hqdefault.jpg`), `AdminVideoWatchersCard` & `AdminLoginHistoryCard`.
+- **Tổng kiểm thử & Hoàn tất Siêu Big Update WebStudioVN (v79.0–v82.0)**: `npm run check` PASS (**18/18** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `noTokenInWebStorage: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 kích thước màn hình (`360px`, `390px`, `768px`, `1024px`, `1440px`) 0 tràn ngang, deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v81.0 — WebStudioVN Plan 03: Đồng Bộ `Editorial Book V3` Cho Cổng Học Sinh, Phòng Lý Thuyết & Trò Chơi — 2026-12-28
 - **Cổng Học sinh (`web/src/components/StudentPortal.tsx`)**:
   - Nâng cấp Khung chào & Mục tiêu ngày sang `.band-ink-navy` (`Newsreader` `font-editorial-serif`), nút CTA `.btn-book-crimson`, giữ nguyên không lặp tiêu đề khóa học trong subtitle.

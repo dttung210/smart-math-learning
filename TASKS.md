@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v82.0 (WebStudioVN Plan 04: Đồng bộ `Editorial Book V3` cho Diễn đàn, MathVerse & Quản trị Giáo viên — Hoàn tất v79.0–v82.0)**:
+  - Nâng cấp `web/src/components/ForumView.tsx`: `.band-ink-navy` + `Newsreader`, `.book-frame`, bộ lọc Đỏ Son `#9F1239`, chip Hashtag tông giấy ngà–mực trầm, bài Ghim viền Đỏ Son, bảo toàn 100% `FileAttachmentStager`, `AttachmentList`, Lightbox & `forumUpgradeTested`.
+  - Nâng cấp `web/src/components/MathVerseView.tsx`: `.band-ink-navy` + link `tungmathverse` (`.btn-book-crimson`), Carousel trong `.book-double-frame`, 4 thẻ điểm nổi bật & 3 bước `.book-frame` đánh số `01–04`.
+  - Nâng cấp `web/src/components/AdminDashboard.tsx`: Console Header `.band-ink-navy`, 4 KPI & thanh tab ngang `.book-frame` đồng bộ `#9F1239`, bảng dữ liệu `.book-frame` + `overflow-x-auto`, bảo toàn 100% Tab `Nhắn tin riêng`, thẻ Video chuẩn Ảnh 2, `AdminVideoWatchersCard` & `AdminLoginHistoryCard`.
+  - Tổng kiểm thử cuối cùng Siêu Big Update WebStudioVN (`v79.0–v82.0`): `npm run check` (**18/18** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `noTokenInWebStorage: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360px`, `390px`, `768px`, `1024px`, `1440px`) 0 tràn ngang, deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v81.0 (WebStudioVN Plan 03: Đồng bộ `Editorial Book V3` cho Cổng Học sinh, Phòng Lý thuyết & Trò chơi)**:
   - Nâng cấp `web/src/components/StudentPortal.tsx`: `.band-ink-navy` + `Newsreader`, thanh lọc & 4 thẻ khóa học `.book-frame` (dải màu khối `h-1.5` + khung KaTeX giấy ngà + `.btn-book-crimson`), vỏ Classroom `.book-frame` bảo toàn 100% `<ClassroomVideoStage />` 60fps & `Tin nhắn riêng từ Thầy`.
   - Nâng cấp `web/src/components/TheoryLabView.tsx`: tiêu đề `.band-ink-navy`, bộ chọn 5 khối & lưới chương 2 cột `.book-frame` (`font-editorial-serif` + `.btn-book-crimson`/`.btn-book-ink`), bảo toàn 100% Chẩn đoán 3 màu, Video tự động đánh dấu & Hướng dẫn 4 bước.
