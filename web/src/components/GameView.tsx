@@ -1842,6 +1842,18 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               </button>
             </div>
+
+            <div className="hidden md:block w-48 lg:w-56 shrink-0 rounded-xl overflow-hidden border border-white/20 bg-[#FAF8F5] p-1 shadow-md">
+              <img
+                src="/images/home-arena-editorial.jpg"
+                alt="Minh họa Đấu trường 4 Game Toán Thầy Tùng"
+                width={1200}
+                height={675}
+                loading="lazy"
+                decoding="async"
+                className="aspect-video w-full rounded-lg object-cover"
+              />
+            </div>
           </div>
         </div>
       </motion.div>

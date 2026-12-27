@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v85.0 — Plan 03: Ảnh Minh Họa `Editorial Book` Cho Banner Diễn Đàn, Phòng Lý Thuyết & Đấu Trường Game — Hoàn Tất Bộ 8 Ảnh v83.0–v85.0 — 2026-12-28
+- **Phòng Chẩn đoán Lý thuyết (`web/src/components/TheoryLabView.tsx`)**:
+  - Bổ sung khung ảnh minh họa `Editorial Book` bên phải Banner `.band-ink-navy` (`hidden md:block w-52 lg:w-60`), tự động chọn ảnh theo khối lớp đang chọn (`/images/grade-6-editorial.jpg` → `grade-9-editorial.jpg`, fallback `/images/home-theory-editorial.jpg`), tự ẩn trên mobile `< 768px`.
+- **Diễn đàn Cộng đồng (`web/src/components/ForumView.tsx`)**:
+  - Bổ sung khung ảnh minh họa `/images/home-classroom-editorial.jpg` bên phải Banner `.band-ink-navy` (`hidden md:block w-52 lg:w-60`), tự ẩn trên mobile `< 768px`; bảo toàn 100% `forumUpgradeTested`, Upload đa tệp TTL 10 ngày, Ghim bài, Hashtag & Lightbox.
+- **Đấu trường Trò chơi (`web/src/components/GameView.tsx`)**:
+  - Bổ sung khung ảnh minh họa `/images/home-arena-editorial.jpg` ở góc phải Top Command HUD (`hidden md:block w-48 lg:w-56`), tự ẩn trên mobile `< 768px`; bảo toàn 100% `vioEduGameTested`, Chiến trường 4 Ải 3D, 3 Mạng & 3 Cấp độ.
+- **Tổng kiểm thử & Hoàn tất Bộ 8 Ảnh `Editorial Book` (v83.0–v85.0)**: `npm run check` PASS (**18/18** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360px`, `390px`, `768px`, `1024px`, `1440px`) 0 tràn ngang & toàn bộ ảnh `naturalWidth > 0`, deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v84.0 — Plan 02: Bộ 4 Ảnh Minh Họa Khối Lớp Toán 6–9 (`grade-{6,7,8,9}-editorial.jpg`) Trên Lộ Trình Trang Chủ & Thẻ Khóa Học — 2026-12-28
 - **Bộ 4 Ảnh Minh Họa Khối Lớp (`web/public/images/`)**:
   - Bổ sung 4 ảnh `Editorial Book Illustration` chuyên biệt cho từng khối lớp: `grade-6-editorial.jpg`, `grade-7-editorial.jpg`, `grade-8-editorial.jpg`, `grade-9-editorial.jpg`.

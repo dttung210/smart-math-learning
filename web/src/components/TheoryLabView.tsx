@@ -1099,6 +1099,14 @@ export function TheoryLabView({
   const attemptedChapters = courseChapters.filter((ch) => Boolean(ch.lastResult)).length;
   const masteryPct = courseChapters.length > 0 ? Math.round((passedChapters / courseChapters.length) * 100) : 0;
   const currentPalette = getCourseVibrantPalette(currentCourse?.title);
+  const bannerImageSrc = (() => {
+    const t = (currentCourse?.title || '').toLowerCase();
+    if (t.includes('6')) return '/images/grade-6-editorial.jpg';
+    if (t.includes('7')) return '/images/grade-7-editorial.jpg';
+    if (t.includes('8')) return '/images/grade-8-editorial.jpg';
+    if (t.includes('9') || t.includes('10') || t.includes('vào 10')) return '/images/grade-9-editorial.jpg';
+    return '/images/home-theory-editorial.jpg';
+  })();
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-8">
@@ -1125,24 +1133,37 @@ export function TheoryLabView({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 lg:shrink-0 lg:justify-end">
-            <button
-              type="button"
-              onClick={() => setShowGuideModal(true)}
-              className="btn-book-crimson inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold sm:text-sm"
-            >
-              <BookOpen className="h-4 w-4" />
-              <span>Hướng dẫn học tập 4 bước</span>
-            </button>
-            <div className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5">
-              <div className="text-right">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-stone-300">
-                  Mức chẩn đoán
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowGuideModal(true)}
+                className="btn-book-crimson inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold sm:text-sm"
+              >
+                <BookOpen className="h-4 w-4" />
+                <span>Hướng dẫn học tập 4 bước</span>
+              </button>
+              <div className="flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5">
+                <div className="text-right">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-stone-300">
+                    Mức chẩn đoán
+                  </div>
+                  <div className="font-editorial-serif text-sm font-extrabold text-white tabular-nums">
+                    {quizCount} câu / chương
+                  </div>
                 </div>
-                <div className="font-editorial-serif text-sm font-extrabold text-white tabular-nums">
-                  {quizCount} câu / chương
-                </div>
+                <Sparkles className="h-4 w-4 text-amber-300" />
               </div>
-              <Sparkles className="h-4 w-4 text-amber-300" />
+            </div>
+            <div className="hidden w-52 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-[#FAF8F5] p-1 shadow-md md:block lg:w-60">
+              <img
+                src={bannerImageSrc}
+                alt={`Minh họa ${currentCourse?.title || 'Phòng Lý thuyết'}`}
+                width={1200}
+                height={675}
+                loading="lazy"
+                decoding="async"
+                className="aspect-video w-full rounded-lg object-cover"
+              />
             </div>
           </div>
         </div>

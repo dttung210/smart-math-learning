@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v85.0 (Plan 03: Ảnh minh họa `Editorial Book` cho Banner Diễn đàn, Phòng Lý thuyết & Đấu trường Game — Hoàn tất Bộ 8 Ảnh v83.0–v85.0)**:
+  - Cập nhật `web/src/components/TheoryLabView.tsx`: khung ảnh minh họa bên phải Banner `.band-ink-navy` (`hidden md:block`) tự đổi theo khối lớp `grade-{6,7,8,9}-editorial.jpg` (fallback `home-theory-editorial.jpg`).
+  - Cập nhật `web/src/components/ForumView.tsx`: khung ảnh `home-classroom-editorial.jpg` bên phải Banner `.band-ink-navy` (`hidden md:block`), bảo toàn 100% `forumUpgradeTested` & Upload đa tệp.
+  - Cập nhật `web/src/components/GameView.tsx`: khung ảnh `home-arena-editorial.jpg` ở góc phải Top Command HUD (`hidden md:block`), bảo toàn 100% `vioEduGameTested` & Navy Arena 4 Ải 3D.
+  - Tổng kiểm thử cuối cùng Bộ 8 Ảnh `Editorial Book` (`v83.0–v85.0`): `npm run check` (**18/18** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360px`, `390px`, `768px`, `1024px`, `1440px`) 0 tràn ngang & toàn bộ ảnh `naturalWidth > 0`, deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v84.0 (Plan 02: Bộ 4 ảnh minh họa khối lớp Toán 6–9 `grade-{6,7,8,9}-editorial.jpg` trên Lộ trình Trang chủ & Thẻ Khóa học)**:
   - Bổ sung 4 ảnh vào `web/public/images/`: `grade-6-editorial.jpg`, `grade-7-editorial.jpg`, `grade-8-editorial.jpg`, `grade-9-editorial.jpg`.
   - Cập nhật `web/src/components/HomeLanding.tsx` (Dải 4): khung trưng bày ảnh khối đang chọn `aspect-video` (`loading="eager"`, `decoding="async"`) kèm chú thích `Minh họa trọng tâm Toán {id} • KNTT`.
