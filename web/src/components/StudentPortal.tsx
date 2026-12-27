@@ -63,7 +63,7 @@ import {
 import { FlashcardMatchModal, formatTimeMs } from '@/components/FlashcardMatchModal';
 import { ArenaModal } from '@/components/ArenaModal';
 import { ClassroomVideoStage } from '@/components/ui/ClassroomVideoStage';
-import { DEFAULT_COURSE_COVER, resolveCourseCoverImage } from '@/components/ui/TealGlassPrimitives';
+import { DEFAULT_COURSE_COVER, resolveCourseCoverImage, TealReveal } from '@/components/ui/TealGlassPrimitives';
 import {
   AttachmentList,
   FileAttachmentStager,
@@ -958,7 +958,7 @@ export function StudentPortal({
           ))}
         </div>
       )}
-      <div className="book-frame relative overflow-hidden rounded-2xl p-4 sm:p-5">
+      <div className="teal-glass-card relative overflow-hidden rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             {studentView === 'classroom' && (
@@ -1106,18 +1106,19 @@ export function StudentPortal({
             transition={{ duration: 0.24 }}
             className="space-y-6"
           >
-            {/* EDITORIAL INK-NAVY DAILY GOAL & CONTINUE BANNER */}
-            <div className="band-ink-navy relative overflow-hidden rounded-2xl p-5 text-white shadow-lg sm:p-6">
+            {/* TEAL DEEP GLASS DAILY GOAL & CONTINUE BANNER */}
+            <TealReveal>
+            <div className="teal-band-deep relative overflow-hidden rounded-2xl p-5 text-white shadow-lg sm:p-6">
               <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9F1239] px-3 py-1 text-[11px] font-extrabold text-white shadow-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-600/90 px-3 py-1 text-[11px] font-extrabold text-white shadow-sm ring-1 ring-teal-300/40">
                       🔥 Mục tiêu hôm nay: Xem 1 Video + Vượt 1 Ải 3D
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black text-slate-950 shadow-xs">
                       ⚡ +10 XP / Video
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-extrabold text-stone-100 ring-1 ring-white/25">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-extrabold text-teal-100 ring-1 ring-white/25">
                       💎 +5 Kim cương
                     </span>
                     {overallPct === 100 && (
@@ -1131,7 +1132,7 @@ export function StudentPortal({
                     <h2 className="font-editorial-serif text-lg font-extrabold tracking-tight text-white sm:text-2xl">
                       Chào mừng trở lại, <span className="text-amber-300">{student.full_name}</span>!
                     </h2>
-                    <p className="mt-1 truncate text-xs text-stone-200 sm:text-sm">
+                    <p className="mt-1 truncate text-xs text-teal-100/90 sm:text-sm">
                       {activeResumeTarget
                         ? `Sẵn sàng tiếp nối: ${activeResumeTarget.video_title}`
                         : 'Chọn một lớp học bên dưới hoặc bước vào Đấu trường 3D RPG để rèn luyện ngay!'}
@@ -1143,7 +1144,7 @@ export function StudentPortal({
                       <span className="font-extrabold text-white">
                         Đã chinh phục {totalAllWatched}/{totalAllVideos} bài &bull; {overallPct}%
                       </span>
-                      <span className="font-semibold text-stone-300">
+                      <span className="font-semibold text-teal-100/80">
                         {totalAllVideos > totalAllWatched
                           ? `Còn ${totalAllVideos - totalAllWatched} bài để hoàn thành`
                           : 'Phong độ đỉnh cao!'}
@@ -1151,7 +1152,7 @@ export function StudentPortal({
                     </div>
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/15 ring-1 ring-white/20">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-amber-300 via-emerald-300 to-rose-300 transition-all duration-500"
+                        className="h-full rounded-full bg-gradient-to-r from-amber-300 via-emerald-300 to-cyan-300 transition-all duration-500"
                         style={{ width: `${overallPct}%` }}
                       />
                     </div>
@@ -1164,7 +1165,7 @@ export function StudentPortal({
                     size="sm"
                     disabled={!activeResumeTarget && enrolledCourses.length === 0}
                     onClick={handleResumeOrStart}
-                    className="btn-book-crimson h-11 flex-1 rounded-xl px-5 text-xs font-extrabold sm:flex-none sm:text-sm"
+                    className="btn-teal-primary h-11 flex-1 rounded-xl px-5 text-xs font-extrabold sm:flex-none sm:text-sm"
                   >
                     ▶ Tiếp tục bài đang học
                   </Button>
@@ -1172,19 +1173,20 @@ export function StudentPortal({
                     type="button"
                     size="sm"
                     onClick={handleGoGame3D}
-                    className="h-11 flex-1 rounded-xl border border-white/30 bg-white/10 px-5 text-xs font-extrabold text-white transition hover:bg-white/20 sm:flex-none sm:text-sm"
+                    className="h-11 flex-1 rounded-xl border border-white/30 bg-white/10 px-5 text-xs font-extrabold text-white backdrop-blur-md transition hover:bg-white/20 sm:flex-none sm:text-sm"
                   >
                     ⚔️ Vào Đấu trường 3D RPG
                   </Button>
                 </div>
               </div>
             </div>
+            </TealReveal>
 
             <div className="grid items-start gap-6 lg:grid-cols-12">
-            {/* LEFT MAIN COLUMN (8/12): FILTER + EDITORIAL BOOK 4-GRADE COURSE CARDS */}
+            {/* LEFT MAIN COLUMN (8/12): FILTER + TEAL GLASS COURSE CARDS */}
             <div className="min-w-0 space-y-5 lg:col-span-8">
-              {/* BOOK-FRAME FILTER & SEARCH BAR */}
-              <div className="book-frame flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3 sm:p-4">
+              {/* TEAL-GLASS FILTER & SEARCH BAR */}
+              <div className="teal-glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3 sm:p-4">
                 <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
                   {(
                     [
@@ -1201,8 +1203,8 @@ export function StudentPortal({
                       className={cn(
                         'shrink-0 rounded-xl px-3.5 py-1.5 text-xs transition-all',
                         courseFilter === tab.id
-                          ? 'bg-[#9F1239] font-bold text-white shadow-sm'
-                          : 'bg-stone-100 font-semibold text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700'
+                          ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
+                          : 'bg-teal-50/80 font-semibold text-slate-700 hover:bg-teal-100/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                       )}
                     >
                       {tab.label}
@@ -1237,7 +1239,7 @@ export function StudentPortal({
 
               {/* 4-GRADE VIBRANT COURSE CARDS */}
               {filteredCourseCards.length === 0 ? (
-                <div className="book-frame rounded-2xl py-14 text-center">
+                <div className="teal-glass-card rounded-2xl py-14 text-center">
                   <FolderOpen className="mx-auto mb-2.5 h-10 w-10 text-primary/60" />
                   <p className="text-sm font-semibold text-muted-foreground">
                     {enrolledCourses.length === 0
@@ -1282,7 +1284,7 @@ export function StudentPortal({
                       <div
                         key={c.id}
                         onClick={() => openCourseClassroom(c.id)}
-                        className="book-frame group flex cursor-pointer flex-col overflow-hidden rounded-2xl"
+                        className="teal-glass-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl"
                       >
                         {/* Thin Top Grade Identity Accent Strip (h-1.5) */}
                         <div aria-hidden="true" className={cn('h-1.5 w-full shrink-0 bg-gradient-to-r', gradeVibrant.bar)} />
@@ -1390,7 +1392,7 @@ export function StudentPortal({
                           />
                           <Button
                             size="sm"
-                            className="btn-book-crimson h-9 rounded-xl px-4 text-xs font-extrabold transition group-hover:translate-x-0.5"
+                            className="btn-teal-primary h-9 rounded-xl px-4 text-xs font-extrabold transition group-hover:translate-x-0.5"
                           >
                             {pct === 100 ? 'Ôn lại ngay →' : pct > 0 ? 'Học tiếp →' : 'Vào học ngay →'}
                           </Button>
@@ -1405,7 +1407,7 @@ export function StudentPortal({
 
             {/* RIGHT STICKY COLUMN (4/12): CRISP EDITORIAL CONTROL PANEL */}
             <aside className="space-y-5 lg:sticky lg:top-20 lg:col-span-4">
-              <div className="book-frame rounded-2xl p-5 sm:p-6">
+              <div className="teal-glass-card rounded-2xl p-5 sm:p-6">
                 <div className="text-[11px] font-extrabold uppercase tracking-wider text-primary">
                   Bảng Điều Khiển Học Tập
                 </div>
@@ -1454,7 +1456,7 @@ export function StudentPortal({
                 </div>
               </div>
 
-              <div className="book-frame space-y-3 rounded-2xl p-5">
+              <div className="teal-glass-card space-y-3 rounded-2xl p-5">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-primary">
                   <Sparkles className="h-4 w-4" />
                   <span>Tiện ích nhanh cho em</span>
@@ -1565,7 +1567,7 @@ export function StudentPortal({
               : 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]'
         )}
       >
-        <Card className="book-frame overflow-hidden rounded-2xl">
+        <Card className="teal-glass-card overflow-hidden rounded-2xl">
           {/* Editorial Contrast Video Zone Header */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-700 dark:bg-slate-800/70">
             <div className="flex min-w-0 items-center gap-2">
@@ -1936,7 +1938,7 @@ export function StudentPortal({
           )}
         </Card>
 
-        <Card className="book-frame overflow-hidden rounded-2xl lg:sticky lg:top-20">
+        <Card className="teal-glass-card overflow-hidden rounded-2xl lg:sticky lg:top-20">
           {(() => {
             const lessonInfs = currentVideo
               ? infographics.filter((inf) => inf.lesson_id === currentVideo.lesson_id)

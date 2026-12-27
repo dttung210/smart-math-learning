@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v88.0 — Plan 03: Teal Glassmorphism & Motion Studio Cho Cổng Học Sinh, Phòng Lý Thuyết & Đấu Trường Trò Chơi — 2026-12-28
+- **Cổng Học sinh (`web/src/components/StudentPortal.tsx`)**:
+  - Banner chào & Mục tiêu ngày `.teal-band-deep` bọc trong `TealReveal` với CTA `.btn-teal-primary` (giữ nguyên không lặp tiêu đề khóa học trong subtitle).
+  - Thanh lọc, thẻ Khóa học, bảng Điều khiển sticky & 2 Card Classroom chuyển sang `.teal-glass-card`, nút lọc active dải Teal `from-[#0F766E] via-[#0D9488] to-[#0891B2]`, giữ nguyên `resolveCourseCoverImage` + `onError` fallback `DEFAULT_COURSE_COVER`, `<ClassroomVideoStage />` 60fps & `.video-focus-smooth` (tự tắt blur khi xem video), `Tin nhắn riêng từ Thầy Tùng`, Infographic 200% & Thẻ lật 3D.
+- **Phòng Chẩn đoán Lý thuyết (`web/src/components/TheoryLabView.tsx`)**:
+  - Banner đầu trang `.teal-band-deep` bọc trong `TealReveal` (giữ khung ảnh minh họa theo khối `hidden md:block` & nút Hướng dẫn 4 bước `.btn-teal-primary`); bộ chọn 5 khối (`Toán 6–9` + `Ôn thi vào 10`) & số câu bọc trong `.teal-glass-panel` với nút active dải Teal.
+  - Lưới 2 cột thẻ Chương, Focus Quiz Studio & Phiếu Chẩn đoán 3 màu chuyển sang `.teal-glass-card` (giữ nguyên dải nhấn 3 màu trạng thái `Đạt ≥ 80%`, `Cần ôn 50–79%`, `Hổng < 50%`, cơ chế tự đánh dấu video `savedSession` + `sessionWatchedVideoIds`, Thẻ lật 3D & phím tắt).
+- **Đấu trường Trò chơi 3D RPG (`web/src/components/GameView.tsx`)**:
+  - Top Command HUD `.teal-band-deep` bọc trong `TealReveal` (giữ `/images/home-arena-editorial.jpg` `hidden md:block`); thanh 3 Tab phụ & bộ chọn Khối lớp (`Toán 6–9`) bọc trong `.teal-glass-panel` với nút active dải Teal; cột Chương, Điểm danh 7 ngày, Nhiệm vụ, Thử thách nhanh (`.btn-teal-primary`/`.btn-teal-glass`), BXH 4+ & Kho Báu chuyển sang `.teal-glass-card`, giữ nguyên 100% Chiến trường 4 Ải 3D, 3 Mạng, 3 Cấp độ & `vioEduGameTested`.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**19/19** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v87.0 — Plan 02: Sticky Header Kính Mờ Teal & Trang Chủ Teal Glassmorphism 5 Mốc Lộ Trình (Toán 6–9 & Ôn Thi Vào 10) — 2026-12-28
 - **Sticky Header Kính Mờ Teal & Shell (`.teal-band-mist`, `web/src/App.tsx`)**:
   - Chuyển nền shell gốc sang `.teal-band-mist` (`#F0FDFA` / dark `#061418`), `<header>` dùng `.teal-glass-header` (kính mờ 18px) kèm dải viền đáy `from-teal-700 via-teal-500 to-cyan-400` và thương hiệu Deep Teal.

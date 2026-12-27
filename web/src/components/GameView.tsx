@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { TealReveal } from '@/components/ui/TealGlassPrimitives';
 import {
   Award,
   BookOpen,
@@ -1714,11 +1715,12 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       }
     >
     <div className="mx-auto max-w-7xl space-y-5 overflow-x-clip">
-      {/* SLEEK NAVY TOP COMMAND HUD (Editorial Contrast Studio) */}
-      <motion.div
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        className={`relative overflow-hidden rounded-2xl border border-slate-700/80 px-4 py-3.5 text-white shadow-lg sm:px-5 ${activeBanner.bgClass}`}
+      {/* TEAL DEEP GLASS TOP COMMAND HUD */}
+      <TealReveal>
+      <div
+        className={`teal-band-deep relative overflow-hidden rounded-2xl border border-teal-400/30 px-4 py-3.5 text-white shadow-lg sm:px-5 ${
+          activeBanner.id !== 'default' ? activeBanner.bgClass : ''
+        }`}
       >
         <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-30" />
         {activeBanner.sparkle && (
@@ -1856,18 +1858,19 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
+      </TealReveal>
 
-      {/* EDITORIAL BOOK SUB-TAB & 4-GRADE NAVIGATION BAR */}
-      <div className="book-frame flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
+      {/* TEAL GLASS SUB-TAB & 4-GRADE NAVIGATION BAR */}
+      <div className="teal-glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSubTab('map')}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs transition ${
               subTab === 'map'
-                ? 'bg-[#9F1239] font-bold text-white shadow-sm'
-                : 'bg-stone-100 font-semibold text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700'
+                ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
+                : 'bg-white/75 font-semibold text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -1878,8 +1881,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             onClick={() => setSubTab('leaderboard')}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs transition ${
               subTab === 'leaderboard'
-                ? 'bg-[#B45309] font-bold text-white shadow-sm'
-                : 'bg-stone-100 font-semibold text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700'
+                ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
+                : 'bg-white/75 font-semibold text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             <Trophy className="h-3.5 w-3.5" />
@@ -1890,8 +1893,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             onClick={() => setSubTab('shop')}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs transition ${
               subTab === 'shop'
-                ? 'bg-[#9F1239] font-bold text-white shadow-sm'
-                : 'bg-stone-100 font-semibold text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700'
+                ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
+                : 'bg-white/75 font-semibold text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             <ShoppingBag className="h-3.5 w-3.5" />
@@ -1915,8 +1918,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   }}
                   className={`rounded-xl px-3 py-1.5 text-xs transition ${
                     activeGrade
-                      ? 'bg-[#9F1239] font-bold text-white shadow-sm'
-                      : 'bg-stone-100 font-semibold text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700'
+                      ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
+                      : 'bg-white/75 font-semibold text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
                   Toán {g}
@@ -2046,8 +2049,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
                 {/* LEFT STICKY COLUMN: EDITORIAL CHAPTER RAIL + COLLAPSIBLE REWARDS DRAWER + WEEKLY TOURNAMENT */}
                 <aside className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3">
-                  {/* 1. EDITORIAL BOOK CHAPTER SELECTOR RAIL */}
-                  <div className="book-frame overflow-hidden rounded-2xl">
+                  {/* 1. TEAL GLASS CHAPTER SELECTOR RAIL */}
+                  <div className="teal-glass-card overflow-hidden rounded-2xl">
                     <div aria-hidden="true" className={`h-1.5 w-full ${GAME_GRADE_TOPBAR[selectedGrade] || 'bg-gradient-to-r from-sky-500 to-blue-600'}`} />
                     <div className="p-4">
                     <div className="mb-3 flex items-center justify-between gap-2">
@@ -2125,8 +2128,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                     </div>
                   </div>
 
-                  {/* 2. COLLAPSIBLE 7-DAY CHECK-IN & DAILY QUESTS DRAWER (.book-frame) */}
-                  <div className="book-frame overflow-hidden rounded-2xl">
+                  {/* 2. COLLAPSIBLE 7-DAY CHECK-IN & DAILY QUESTS DRAWER (.teal-glass-card) */}
+                  <div className="teal-glass-card overflow-hidden rounded-2xl">
                     <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-500 to-orange-500" />
                     <button
                       type="button"
@@ -2668,7 +2671,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                   {(() => {
                     const quickAttempt = attemptByChapter.get(activeCampaignChapter.chapter_id);
                     return (
-                      <div className="book-frame overflow-hidden rounded-2xl">
+                      <div className="teal-glass-card overflow-hidden rounded-2xl">
                         <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
                         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                         <div className="min-w-0 flex-1">
@@ -2695,7 +2698,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                             type="button"
                             disabled={loadingRound}
                             onClick={() => void startStageRound(activeCampaignChapter)}
-                            className="btn-book-crimson inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-50"
+                            className="btn-teal-primary inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-50"
                           >
                             <Trophy className="h-3.5 w-3.5" />
                             Chinh phục ngay • Tính XP
@@ -2705,7 +2708,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                             type="button"
                             disabled={loadingRound}
                             onClick={() => void startStageRound(activeCampaignChapter)}
-                            className="btn-book-ink inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-50"
+                            className="btn-teal-glass inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-50"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
                             Chơi lại luyện tập (0 XP)
@@ -2725,7 +2728,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       {/* TAB 2: VIBRANT LEADERBOARD & NAVY PODIUM */}
       {subTab === 'leaderboard' && (
         <div className="space-y-6">
-          <div className="book-frame flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5">
+          <div className="teal-glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5">
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
@@ -2894,8 +2897,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
           )}
 
-          {/* RANK 4+ EDITORIAL TABLE */}
-          <div className="book-frame rounded-2xl p-5">
+          {/* RANK 4+ TEAL GLASS TABLE */}
+          <div className="teal-glass-card rounded-2xl p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">
@@ -3030,7 +3033,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       {subTab === 'shop' && (
         <div className="space-y-6">
           {/* 3.1. 12 KHUNG AVATAR */}
-          <div className="book-frame overflow-hidden rounded-2xl">
+          <div className="teal-glass-card overflow-hidden rounded-2xl">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500" />
             <div className="p-5 sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -3114,7 +3117,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
 
           {/* 3.2. LINH VẬT ĐỒNG HÀNH (PET COMPANION) */}
-          <div className="book-frame overflow-hidden rounded-2xl">
+          <div className="teal-glass-card overflow-hidden rounded-2xl">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-sky-500 to-cyan-500" />
             <div className="p-5">
             <h3 className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">
@@ -3174,7 +3177,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
 
           {/* 3.3. 6 DANH HIỆU VIP GẮN TRÊN BẢNG VÀNG */}
-          <div className="book-frame overflow-hidden rounded-2xl">
+          <div className="teal-glass-card overflow-hidden rounded-2xl">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-500 to-orange-500" />
             <div className="p-5">
             <h3 className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">
@@ -3220,7 +3223,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
 
           {/* 3.4. GIAO DIỆN NỀN HỒ SƠ CAO CẤP (800 – 3.000 💎) */}
-          <div className="book-frame overflow-hidden rounded-2xl">
+          <div className="teal-glass-card overflow-hidden rounded-2xl">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-cyan-500 to-indigo-600" />
             <div className="p-5">
             <h3 className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">
@@ -3285,7 +3288,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           </div>
 
           {/* 3.5. TỦ BẢO VẬT HUYỀN THOẠI TOÁN HỌC (1.000 – 3.500 💎) */}
-          <div className="book-frame overflow-hidden rounded-2xl">
+          <div className="teal-glass-card overflow-hidden rounded-2xl">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500" />
             <div className="p-5">
             <h3 className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">
@@ -3370,7 +3373,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             </div>
           </div>
           {/* 3.6. PHÒNG TRUYỀN THỐNG HUY HIỆU */}
-          <div className="book-frame overflow-hidden rounded-2xl">
+          <div className="teal-glass-card overflow-hidden rounded-2xl">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
             <div className="p-5">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
