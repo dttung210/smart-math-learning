@@ -67,26 +67,29 @@ const NAV_ITEMS: Array<{
   { id: 'admin', label: 'Giáo viên', mobileLabel: 'Giáo viên', icon: Settings },
 ];
 
+const TEAL_ACTIVE_PILL =
+  'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] text-white font-bold shadow-md shadow-teal-600/20';
+
 const TAB_ACTIVE_GRADIENTS: Record<AppView, string> = {
-  home: 'bg-[#9F1239] text-white shadow-sm',
-  student: 'bg-[#0E7490] text-white shadow-sm',
-  theory: 'bg-[#6D28D9] text-white shadow-sm',
-  game: 'bg-[#B45309] text-white shadow-sm',
-  tools: 'bg-[#1D4ED8] text-white shadow-sm',
-  mathverse: 'bg-[#1D4ED8] text-white shadow-sm',
-  forum: 'bg-[#BE123C] text-white shadow-sm',
-  admin: 'bg-[#047857] text-white shadow-sm',
+  home: TEAL_ACTIVE_PILL,
+  student: TEAL_ACTIVE_PILL,
+  theory: TEAL_ACTIVE_PILL,
+  game: TEAL_ACTIVE_PILL,
+  tools: TEAL_ACTIVE_PILL,
+  mathverse: TEAL_ACTIVE_PILL,
+  forum: TEAL_ACTIVE_PILL,
+  admin: TEAL_ACTIVE_PILL,
 };
 
 const TAB_ICON_ACCENTS: Record<AppView, string> = {
-  home: 'text-[#9F1239] dark:text-rose-400',
-  student: 'text-[#0E7490] dark:text-cyan-400',
-  theory: 'text-[#6D28D9] dark:text-violet-400',
-  game: 'text-[#B45309] dark:text-amber-400',
-  tools: 'text-[#1D4ED8] dark:text-blue-400',
-  mathverse: 'text-[#1D4ED8] dark:text-blue-400',
-  forum: 'text-[#BE123C] dark:text-rose-400',
-  admin: 'text-[#047857] dark:text-emerald-400',
+  home: 'text-teal-700 dark:text-teal-300',
+  student: 'text-teal-700 dark:text-teal-300',
+  theory: 'text-teal-700 dark:text-teal-300',
+  game: 'text-teal-700 dark:text-teal-300',
+  tools: 'text-teal-700 dark:text-teal-300',
+  mathverse: 'text-teal-700 dark:text-teal-300',
+  forum: 'text-teal-700 dark:text-teal-300',
+  admin: 'text-teal-700 dark:text-teal-300',
 };
 
 function PageSkeleton() {
@@ -334,11 +337,11 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#FAF8F5] text-foreground transition-colors dark:bg-[#141210]">
+    <div className="teal-band-mist relative flex min-h-screen flex-col overflow-x-clip text-foreground transition-colors">
       <AuroraFluidBackground />
 
-      {/* Editorial Book Studio — Full-width Warm Ivory Sticky Header */}
-      <header className="pwa-safe-top sticky top-0 z-40 w-full border-b border-stone-300/80 bg-[#FAF8F5]/95 backdrop-blur-md dark:border-stone-800 dark:bg-[#141210]/95">
+      {/* Teal Glassmorphism Studio — Full-width Frosted Sticky Header */}
+      <header className="pwa-safe-top teal-glass-header sticky top-0 z-40 w-full">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-2 px-3 sm:px-5">
           <button
             type="button"
@@ -347,7 +350,7 @@ export default function App() {
           >
             <div className="relative shrink-0">
               {logoFailed ? (
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#9F1239] text-xs font-extrabold tracking-tight text-white shadow-sm ring-2 ring-[#9F1239]/30">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#0891B2] text-xs font-extrabold tracking-tight text-white shadow-sm ring-2 ring-teal-500/35">
                   TT
                 </div>
               ) : (
@@ -355,13 +358,13 @@ export default function App() {
                   src={brandLogoUrl}
                   alt="Toán Thầy Tùng"
                   onError={() => setLogoFailed(true)}
-                  className="h-9 w-9 rounded-full bg-[#FCF9EC] object-cover shadow-sm ring-2 ring-[#9F1239]/30 transition-transform duration-200 group-hover:scale-105"
+                  className="h-9 w-9 rounded-full bg-[#F0FDFA] object-cover shadow-sm ring-2 ring-teal-500/35 transition-transform duration-200 group-hover:scale-105"
                 />
               )}
             </div>
             <div className="min-w-0">
-              <strong className="font-editorial-serif block whitespace-nowrap text-xs font-extrabold tracking-tight text-slate-900 sm:text-sm dark:text-stone-100">
-                TOÁN <span className="text-[#9F1239] dark:text-rose-400">THẦY TÙNG</span>
+              <strong className="font-editorial-serif block whitespace-nowrap text-xs font-extrabold tracking-tight text-teal-900 sm:text-sm dark:text-teal-200">
+                TOÁN <span className="text-teal-700 dark:text-cyan-300">THẦY TÙNG</span>
               </strong>
               <small className="hidden truncate text-[10px] font-medium text-muted-foreground 2xl:block">
                 Học Toán THCS &amp; Ôn thi vào 10
@@ -369,11 +372,11 @@ export default function App() {
             </div>
           </button>
 
-          {/* Adaptive Navigation: Desktop Academic Pill Rail <-> Mobile Floating Bottom Dock */}
+          {/* Adaptive Navigation: Desktop Teal Glass Pill Rail <-> Mobile Floating Bottom Dock */}
           <nav
             aria-label="Điều hướng chính"
             className={cn(
-              'vision-pill-nav pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl p-1.5 md:static md:flex md:shrink-0 md:items-center md:gap-0.5 md:overflow-visible md:rounded-full md:border md:border-stone-300/80 md:bg-stone-100/90 md:p-1 md:shadow-none dark:md:border-stone-800 dark:md:bg-stone-900/80 dark:md:shadow-none lg:gap-1',
+              'vision-pill-nav pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl p-1.5 md:static md:flex md:shrink-0 md:items-center md:gap-0.5 md:overflow-visible md:rounded-full md:border md:border-teal-500/20 md:bg-white/75 md:p-1 md:shadow-none md:backdrop-blur-md dark:md:border-teal-400/20 dark:md:bg-slate-900/75 dark:md:shadow-none lg:gap-1',
               isAuthenticated ? 'flex items-center justify-between gap-0.5 overflow-x-auto no-scrollbar' : 'grid grid-cols-3'
             )}
           >
@@ -390,12 +393,12 @@ export default function App() {
                   onFocus={() => prefetchView(item.id)}
                   onClick={() => navigate(item.id)}
                   className={cn(
-                    'relative z-0 flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1.5 py-1.5 text-[9.5px] font-bold transition-[color,background-color,transform] duration-150 md:flex-row md:gap-1.5 md:rounded-full md:px-2.5 md:py-1.5 md:text-xs lg:px-3 xl:px-3.5',
+                    'relative z-0 flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1.5 py-1.5 text-[9.5px] font-bold transition-all duration-200 md:flex-row md:gap-1.5 md:rounded-full md:px-2.5 md:py-1.5 md:text-xs lg:px-3 xl:px-3.5',
                     isInDesktopDropdown && 'md:hidden',
                     isAuthenticated && 'min-w-[46px] md:min-w-0',
                     isActive
                       ? 'text-white'
-                      : 'text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 dark:text-stone-200 dark:hover:bg-stone-800 dark:hover:text-white'
+                      : 'text-slate-700 hover:bg-teal-500/10 hover:text-teal-800 dark:text-teal-100/80 dark:hover:text-teal-200'
                   )}
                 >
                   {isActive && (
@@ -436,23 +439,23 @@ export default function App() {
                     prefetchView('mathverse');
                   }}
                   className={cn(
-                    'relative z-0 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold transition-[color,background-color,transform] duration-150 lg:px-3 xl:px-3.5',
+                    'relative z-0 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold transition-all duration-200 lg:px-3 xl:px-3.5',
                     view === 'tools' || view === 'mathverse'
                       ? 'text-white'
-                      : 'text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 dark:text-stone-200 dark:hover:bg-stone-800 dark:hover:text-white'
+                      : 'text-slate-700 hover:bg-teal-500/10 hover:text-teal-800 dark:text-teal-100/80 dark:hover:text-teal-200'
                   )}
                 >
                   {(view === 'tools' || view === 'mathverse') && (
                     <motion.span
                       layoutId="appNavPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[#1D4ED8] shadow-sm"
+                      className={cn('absolute inset-0 -z-10 rounded-full', TEAL_ACTIVE_PILL)}
                     />
                   )}
                   <Compass
                     className={cn(
                       'h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4',
-                      view === 'tools' || view === 'mathverse' ? 'text-white' : 'text-[#1D4ED8] dark:text-blue-400'
+                      view === 'tools' || view === 'mathverse' ? 'text-white' : 'text-teal-700 dark:text-teal-300'
                     )}
                   />
                   <span>Khám phá</span>
@@ -465,7 +468,7 @@ export default function App() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.97 }}
                       transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute right-0 top-11 z-50 w-56 rounded-2xl border-[1.5px] border-stone-300/80 bg-[#FAF8F5] p-2 text-popover-foreground shadow-xl dark:border-stone-700 dark:bg-[#1C1917] lg:left-0 lg:right-auto"
+                      className="teal-glass-card absolute right-0 top-11 z-50 w-56 rounded-2xl p-2 text-popover-foreground shadow-xl lg:left-0 lg:right-auto"
                     >
                       <button
                         type="button"
@@ -473,11 +476,11 @@ export default function App() {
                         className={cn(
                           'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
                           view === 'tools'
-                            ? 'bg-[#1D4ED8] text-white shadow-sm'
-                            : 'text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 dark:text-stone-200 dark:hover:bg-stone-800 dark:hover:text-white'
+                            ? TEAL_ACTIVE_PILL
+                            : 'text-slate-700 hover:bg-teal-500/10 hover:text-teal-800 dark:text-teal-100/80 dark:hover:text-teal-200'
                         )}
                       >
-                        <Calculator className={cn('h-4 w-4 shrink-0', view === 'tools' ? 'text-white' : 'text-[#1D4ED8] dark:text-blue-400')} />
+                        <Calculator className={cn('h-4 w-4 shrink-0', view === 'tools' ? 'text-white' : 'text-teal-700 dark:text-teal-300')} />
                         <div>
                           <div>Công cụ Toán</div>
                           <div className="text-[10px] font-medium opacity-75">GeoGebra 3D/2D &amp; Vinacal</div>
@@ -489,11 +492,11 @@ export default function App() {
                         className={cn(
                           'mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
                           view === 'mathverse'
-                            ? 'bg-[#1D4ED8] text-white shadow-sm'
-                            : 'text-stone-700 hover:bg-stone-200/70 hover:text-stone-950 dark:text-stone-200 dark:hover:bg-stone-800 dark:hover:text-white'
+                            ? TEAL_ACTIVE_PILL
+                            : 'text-slate-700 hover:bg-teal-500/10 hover:text-teal-800 dark:text-teal-100/80 dark:hover:text-teal-200'
                         )}
                       >
-                        <Box className={cn('h-4 w-4 shrink-0', view === 'mathverse' ? 'text-white' : 'text-[#1D4ED8] dark:text-blue-400')} />
+                        <Box className={cn('h-4 w-4 shrink-0', view === 'mathverse' ? 'text-white' : 'text-teal-700 dark:text-teal-300')} />
                         <div>
                           <div>MathVerse 3D</div>
                           <div className="text-[10px] font-medium opacity-75">Bảo tàng &amp; 35 Kỳ Quan 3D</div>
@@ -604,10 +607,10 @@ export default function App() {
             )}
           </div>
         </div>
-        {/* 2px Editorial Book Crimson-Navy-Teal Accent Bar under Sticky Header */}
+        {/* 2px Teal Jade-Cyan Accent Bar under Sticky Header */}
         <div
           aria-hidden="true"
-          className="header-rainbow-bar h-[2px] w-full bg-gradient-to-r from-[#9F1239] via-[#0F172A] to-[#0E7490]"
+          className="header-rainbow-bar h-[2px] w-full bg-gradient-to-r from-teal-700 via-teal-500 to-cyan-400"
         />
       </header>
 

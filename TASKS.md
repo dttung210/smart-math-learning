@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v87.0 (Plan 02: Sticky Header Kính Mờ Teal & Trang Chủ Teal Glassmorphism 5 Mốc Lộ Trình)**:
+  - Nâng cấp `web/src/App.tsx`: shell `.teal-band-mist`, `<header>` `.teal-glass-header` kèm viền đáy Teal–Cyan, đồng bộ 100% nút tab active bằng dải Teal Ngọc Bích (`from-[#0F766E] via-[#0D9488] to-[#0891B2]`).
+  - Nâng cấp `web/src/components/HomeLanding.tsx`: 5 dải Teal Glassmorphism (`.teal-band-mist` ↔ `.teal-band-glass` ↔ `.teal-band-deep`), `TealReveal` & `TealGlassCard`, mở rộng Lộ trình lên **5 mốc** (`Toán 6–9` + `Ôn thi vào 10` kèm ảnh `/images/grade-10-editorial.jpg`), bảo toàn 100% `homeVisualAuditOk` & `overflow-x-clip`.
+  - Kiểm thử `npm run check` (**19/19** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v86.0 (Plan 01: Fix ảnh bìa Ôn thi vào 10 / lớp mới, Migration `cover_image` & Hệ nền tảng Teal Glassmorphism)**:
   - Áp dụng đồng bộ `web/migrations/0055_course_cover_image_v86.sql` (`cover_image TEXT` trên `courses`) lên D1 `--local` & `--remote`, cập nhật `GET /api/student/catalog` & thêm `POST /api/admin/courses/:id/cover` trong `web/worker/index.mjs` kèm unit test mới (**19/19** PASS).
   - Bổ sung `web/public/images/grade-10-editorial.jpg` & `grade-default-editorial.jpg`, mở rộng `web/src/index.css` với hệ Teal Glassmorphism (`.teal-band-*`, `.teal-glass-*`, `.btn-teal-*`) và tạo `web/src/components/ui/TealGlassPrimitives.tsx` (`resolveCourseCoverImage`, `COURSE_COVER_PRESETS`, `TealReveal`, `TealGlassCard`, `TealSectionHeader`).

@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v87.0 — Plan 02: Sticky Header Kính Mờ Teal & Trang Chủ Teal Glassmorphism 5 Mốc Lộ Trình (Toán 6–9 & Ôn Thi Vào 10) — 2026-12-28
+- **Sticky Header Kính Mờ Teal & Shell (`.teal-band-mist`, `web/src/App.tsx`)**:
+  - Chuyển nền shell gốc sang `.teal-band-mist` (`#F0FDFA` / dark `#061418`), `<header>` dùng `.teal-glass-header` (kính mờ 18px) kèm dải viền đáy `from-teal-700 via-teal-500 to-cyan-400` và thương hiệu Deep Teal.
+  - Đồng bộ 100% nút Tab đang chọn trên cả desktop nav lẫn mobile dock bằng dải Teal Ngọc Bích chủ đạo (`from-[#0F766E] via-[#0D9488] to-[#0891B2] text-white`), giữ 0px cắt chữ `1280px` & 0 tràn ngang `390px`.
+- **Trang Chủ Teal Glassmorphism & Motion Studio (`web/src/components/HomeLanding.tsx`)**:
+  - **Dải 1 (`.teal-band-mist`)**: Dùng `TealReveal` (`260ms`, `useReducedMotion()`), giữ `<h1>` `text-foreground dark:text-white`, cột trái (40%) `.teal-glass-card` + CTA `.btn-teal-primary` + 4 thẻ chỉ số thật; cột phải (60%) `.teal-glass-panel` với 2 tab **`Giải nhanh KaTeX`** (mặc định, `/images/home-hero-editorial.jpg`) và **`Thẻ Lật 3D & Học Viện`**.
+  - **Dải 2 (`.teal-band-glass`)**: 3 thẻ `TealGlassCard` nâng mượt chứa ảnh `home-*-editorial.jpg` (`loading="eager"`), chú thích `Hình 01–03` và nút `.btn-teal-primary`.
+  - **Dải 3 (`.teal-band-mist`)**: Infographic & Thẻ lật 3D kính mờ `.teal-glass-card` (giữ `aria-label="Chạm để lật thử thẻ lý thuyết"`).
+  - **Dải 4 (`.teal-band-glass`)**: Mở rộng từ 4 mốc lên **5 mốc lộ trình** (`Toán 6 | Toán 7 | Toán 8 | Toán 9 | Ôn thi vào 10` kèm ảnh `/images/grade-10-editorial.jpg` và nút active dải Teal Ngọc Bích).
+  - **Dải 5 (`.teal-band-deep`)**: Nền Deep Teal-Navy sang trọng với CTA `.btn-teal-primary` & 3 bước học kính mờ.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**19/19** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v86.0 — Plan 01: Fix Ảnh Bìa Khóa Học Ôn Thi Vào 10 / Lớp Mới, Migration `cover_image` & Hệ Nền Tảng Teal Glassmorphism (`TealGlassPrimitives.tsx`) — 2026-12-28
 - **Sửa Dứt Điểm Ảnh Bìa "Ôn thi vào 10" & Tùy Chỉnh Ảnh Bìa D1 (`0055_course_cover_image_v86.sql`, `web/worker/index.mjs`)**:
   - Áp dụng migration `0055_course_cover_image_v86.sql` (`ALTER TABLE courses ADD COLUMN cover_image TEXT`) đồng bộ lên cả D1 `--local` và `--remote`.

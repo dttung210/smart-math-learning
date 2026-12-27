@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { MorphReveal } from '@/components/ui/nexus-primitives';
+import { TealGlassCard, TealReveal } from '@/components/ui/TealGlassPrimitives';
 import { MathFormula, RichMathText } from '@/components/MathText';
 import { getGameLevelInfo } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -215,6 +216,25 @@ const GRADE_TRACKS: CurriculumTrack[] = [
     accent: 'amber',
     icon: Compass,
   },
+  {
+    id: '10',
+    gradeNum: 'Tuyển sinh',
+    label: 'Ôn thi vào 10',
+    shortDesc: 'Chuyên đề & Đề thi thử vào 10',
+    title: 'Ôn thi vào lớp 10 — Chuyên đề Trọng tâm & Luyện đề',
+    subtitle: 'Hệ thống 5 chuyên đề ăn điểm chắc chắn trong đề thi tuyển sinh vào lớp 10 công lập.',
+    formulaBadge: 'CHUYÊN ĐỀ TUYỂN SINH 10',
+    formula: 'x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1x_2',
+    recallNote: 'Biến đổi đối xứng nghiệm theo $S = x_1 + x_2$ và $P = x_1x_2$ giúp giải nhanh bài toán tham số $m$.',
+    chapters: [
+      'Chuyên đề 1: Rút gọn biểu thức chứa căn & Bài toán phụ',
+      'Chuyên đề 2: Giải bài toán bằng cách lập PT / Hệ PT',
+      'Chuyên đề 3: Hàm số bậc hai, Parabol & Định lý Viète',
+      'Chuyên đề 4–5: Tứ giác nội tiếp, Hình không gian & Luyện đề thi thử vào 10',
+    ],
+    accent: 'emerald',
+    icon: Trophy,
+  },
 ];
 
 interface HomeSummary {
@@ -384,9 +404,9 @@ export function HomeLanding({
   return (
     <div className="w-full overflow-x-clip">
       {/* ===================================================================== */}
-      {/* BAND 1: EDITORIAL BOOK V3 — MASTHEAD + 40% PROFILE / 60% DOUBLE FRAME */}
+      {/* BAND 1: TEAL GLASS HERO — MASTHEAD + 40% PROFILE / 60% GLASS PANEL    */}
       {/* ===================================================================== */}
-      <section className="band-paper w-full border-t-0 py-8 sm:py-12 lg:py-14">
+      <section className="teal-band-mist w-full border-t-0 py-8 sm:py-12 lg:py-14">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
           {/* THÔNG BÁO GHIM CỦA THẦY TÙNG */}
           {announcements.length > 0 && (
@@ -394,9 +414,9 @@ export function HomeLanding({
               {announcements.map((ann) => (
                 <div
                   key={ann.id}
-                  className="book-frame flex items-center gap-3 rounded-xl px-4 py-3 text-xs font-medium text-foreground sm:text-sm"
+                  className="teal-glass-card flex items-center gap-3 rounded-xl px-4 py-3 text-xs font-medium text-foreground sm:text-sm"
                 >
-                  <span className="btn-book-crimson shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold">
+                  <span className="btn-teal-primary shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold">
                     Thông báo
                   </span>
                   <span className="min-w-0 flex-1 break-words">{ann.content}</span>
@@ -405,69 +425,59 @@ export function HomeLanding({
             </div>
           )}
 
-          {/* Full-width Editorial Masthead */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="border-b border-stone-300/90 pb-6 dark:border-stone-800 sm:pb-8"
-          >
-            <div className="mb-3 inline-flex max-w-full items-center gap-2.5 rounded-full border border-stone-300 bg-white py-1 pl-2 pr-3.5 text-xs font-bold tracking-wide text-stone-800 dark:border-stone-700 dark:bg-[#1C1917] dark:text-stone-100">
+          {/* Full-width Teal Glass Masthead */}
+          <TealReveal className="border-b border-teal-500/20 pb-6 dark:border-teal-400/20 sm:pb-8">
+            <div className="mb-3 inline-flex max-w-full items-center gap-2.5 rounded-full border border-teal-500/25 bg-white/80 py-1 pl-2 pr-3.5 text-xs font-bold tracking-wide text-teal-900 backdrop-blur-md dark:border-teal-400/25 dark:bg-slate-900/80 dark:text-teal-100">
               {!logoBroken ? (
                 <img
                   src={brandLogoUrl}
                   alt="Logo Toán Thầy Tùng"
                   onError={() => setLogoBroken(true)}
-                  className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-[#9F1239]/40"
+                  className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-teal-600/40"
                 />
               ) : (
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#9F1239] text-[9px] font-bold text-white">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-700 text-[9px] font-bold text-white">
                   TT
                 </span>
               )}
-              <span className="truncate">Ấn phẩm Học tập • Toán THCS 6–9 &amp; Ôn thi vào 10 (KNTT)</span>
+              <span className="truncate">Học viện Toán Thầy Tùng • Toán THCS 6–9 &amp; Ôn thi vào 10 (KNTT)</span>
             </div>
 
             <h1 className="font-editorial-serif max-w-4xl text-3xl font-extrabold leading-[1.1] tracking-tight text-foreground dark:text-white sm:text-5xl lg:text-[3.35rem]">
               Hiểu bản chất Toán học.{' '}
-              <span className="text-[#9F1239] dark:text-rose-400">Chinh phục mọi kỳ thi.</span>
+              <span className="text-teal-700 dark:text-teal-300">Chinh phục mọi kỳ thi.</span>
             </h1>
-          </motion.div>
+          </TealReveal>
 
-          {/* 40% Left Profile & Book-Index Metrics / 60% Right Double-Framed Try-It */}
+          {/* 40% Left Profile & Teal Glass Metrics / 60% Right Frosted Panel */}
           <div className="mt-7 grid items-start gap-7 lg:grid-cols-12 lg:gap-8">
-            {/* Left Column (40% -> 5 cols): Hồ sơ sư phạm Thầy Tùng + CTA + Mục lục 4 chỉ số */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-5 lg:col-span-5"
-            >
-              <div className="book-frame rounded-xl p-5 sm:p-6">
-                <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#9F1239] dark:text-rose-400">
+            {/* Left Column (40% -> 5 cols): Hồ sơ sư phạm Thầy Tùng + CTA + 4 chỉ số */}
+            <TealReveal delay={0.04} className="space-y-5 lg:col-span-5">
+              <div className="teal-glass-card rounded-2xl p-5 sm:p-6">
+                <div className="text-[11px] font-extrabold uppercase tracking-widest text-teal-700 dark:text-teal-300">
                   Hồ sơ sư phạm • Thầy Tùng
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   Giáo viên Toán THCS trực tiếp biên soạn giáo án chuẩn sách Kết nối Tri thức, quay bài giảng video 60fps và theo sát từng bước trình bày bài làm của học sinh lớp 6–9.
                 </p>
 
-                {/* 4 Book-Index Metrics */}
-                <dl className="mt-5 divide-y divide-stone-200 border-y border-stone-200 text-xs dark:divide-stone-800 dark:border-stone-800">
+                {/* 4 Teal Glass Metrics */}
+                <dl className="mt-5 divide-y divide-teal-500/15 border-y border-teal-500/15 text-xs dark:divide-teal-400/15 dark:border-teal-400/15">
                   <div className="flex items-center justify-between py-2.5">
-                    <dt className="font-semibold text-stone-600 dark:text-stone-400">01. Ngân hàng câu hỏi SGK</dt>
-                    <dd className="font-editorial-serif text-sm font-extrabold text-foreground dark:text-white">4.134+ câu</dd>
+                    <dt className="font-semibold text-slate-600 dark:text-slate-300">01. Ngân hàng câu hỏi SGK</dt>
+                    <dd className="font-editorial-serif text-sm font-extrabold text-teal-900 dark:text-teal-200">4.134+ câu</dd>
                   </div>
                   <div className="flex items-center justify-between py-2.5">
-                    <dt className="font-semibold text-stone-600 dark:text-stone-400">02. Hình học trực quan</dt>
-                    <dd className="font-editorial-serif text-sm font-extrabold text-foreground dark:text-white">350+ hình SVG</dd>
+                    <dt className="font-semibold text-slate-600 dark:text-slate-300">02. Hình học trực quan</dt>
+                    <dd className="font-editorial-serif text-sm font-extrabold text-teal-900 dark:text-teal-200">350+ hình SVG</dd>
                   </div>
                   <div className="flex items-center justify-between py-2.5">
-                    <dt className="font-semibold text-stone-600 dark:text-stone-400">03. Thực chiến 60fps</dt>
-                    <dd className="font-editorial-serif text-sm font-extrabold text-foreground dark:text-white">4 Game 3D RPG</dd>
+                    <dt className="font-semibold text-slate-600 dark:text-slate-300">03. Thực chiến 60fps</dt>
+                    <dd className="font-editorial-serif text-sm font-extrabold text-teal-900 dark:text-teal-200">4 Game 3D RPG</dd>
                   </div>
                   <div className="flex items-center justify-between py-2.5">
-                    <dt className="font-semibold text-stone-600 dark:text-stone-400">04. Vinh danh lớp học</dt>
-                    <dd className="font-editorial-serif text-sm font-extrabold text-foreground dark:text-white">Xếp hạng 3 cấp</dd>
+                    <dt className="font-semibold text-slate-600 dark:text-slate-300">04. Vinh danh lớp học</dt>
+                    <dd className="font-editorial-serif text-sm font-extrabold text-teal-900 dark:text-teal-200">Xếp hạng 3 cấp</dd>
                   </div>
                 </dl>
 
@@ -476,7 +486,7 @@ export function HomeLanding({
                   <button
                     type="button"
                     onClick={onGoStudent}
-                    className="btn-book-crimson inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-extrabold"
+                    className="btn-teal-primary inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-extrabold"
                   >
                     {isAuthenticated ? 'Tiếp tục học ngay' : 'Đăng nhập Học sinh'}
                     <ArrowRight className="h-4 w-4" />
@@ -485,7 +495,7 @@ export function HomeLanding({
                   <button
                     type="button"
                     onClick={scrollToShowcase}
-                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 text-xs font-extrabold text-stone-800 transition-colors hover:border-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+                    className="btn-teal-glass inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold"
                   >
                     Khám phá
                   </button>
@@ -494,9 +504,9 @@ export function HomeLanding({
 
               {/* Personalized Student Bar when logged in */}
               {homeSummary?.authenticated && homeSummary.student && studentLevel && (
-                <div className="book-frame flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
+                <div className="teal-glass-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#9F1239] text-white">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
                       <Crown className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
@@ -518,33 +528,28 @@ export function HomeLanding({
                   </div>
                 </div>
               )}
-            </motion.div>
+            </TealReveal>
 
-            {/* Right Column (60% -> 7 cols): Khung Viền Đôi Sách In (.book-double-frame) */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.44, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-7"
-            >
-              <div className="book-double-frame rounded-2xl p-4 sm:p-6">
+            {/* Right Column (60% -> 7 cols): Khung Kính Mờ Teal (.teal-glass-panel) */}
+            <TealReveal delay={0.08} className="lg:col-span-7">
+              <div className="teal-glass-panel rounded-2xl p-4 sm:p-6">
                 {/* 2 Quick Switch Tabs */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3.5 dark:border-stone-800">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-500/20 pb-3.5 dark:border-teal-400/20">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[#9F1239]" />
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+                    <span className="h-2 w-2 rounded-full bg-teal-600 dark:bg-teal-400" />
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-teal-900 dark:text-teal-200">
                       {currentChallenge.gradeLabel} • {currentChallenge.topic}
                     </span>
                   </div>
-                  <div className="inline-flex gap-1 rounded-lg border border-stone-300 bg-stone-100 p-1 dark:border-stone-700 dark:bg-stone-900">
+                  <div className="inline-flex gap-1 rounded-lg border border-teal-500/20 bg-white/75 p-1 dark:border-teal-400/20 dark:bg-slate-900/75">
                     <button
                       type="button"
                       onClick={() => setHeroDemoTab('quiz')}
                       className={cn(
                         'rounded-md px-3 py-1.5 text-xs font-extrabold transition-colors',
                         heroDemoTab === 'quiz'
-                          ? 'bg-[#9F1239] text-white shadow-xs'
-                          : 'text-stone-700 hover:bg-white dark:text-stone-200 dark:hover:bg-stone-800'
+                          ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] text-white shadow-xs'
+                          : 'text-slate-700 hover:bg-teal-500/10 dark:text-teal-100 dark:hover:bg-teal-900/40'
                       )}
                     >
                       Giải nhanh KaTeX
@@ -555,8 +560,8 @@ export function HomeLanding({
                       className={cn(
                         'rounded-md px-3 py-1.5 text-xs font-extrabold transition-colors',
                         heroDemoTab === 'flashcard'
-                          ? 'bg-slate-900 text-white shadow-xs dark:bg-stone-100 dark:text-slate-900'
-                          : 'text-stone-700 hover:bg-white dark:text-stone-200 dark:hover:bg-stone-800'
+                          ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] text-white shadow-xs'
+                          : 'text-slate-700 hover:bg-teal-500/10 dark:text-teal-100 dark:hover:bg-teal-900/40'
                       )}
                     >
                       Thẻ Lật 3D &amp; Học Viện
@@ -752,30 +757,30 @@ export function HomeLanding({
                   </AnimatePresence>
                 </div>
               </div>
-            </motion.div>
+            </TealReveal>
           </div>
         </div>
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 2: 3 KHÔNG GIAN HỌC TẬP TRỰC QUAN (.band-paper-warm)             */}
+      {/* BAND 2: 3 KHÔNG GIAN HỌC TẬP TRỰC QUAN (.teal-band-glass)             */}
       {/* ===================================================================== */}
       <section
         id="showcase-gallery"
-        className="band-paper-warm w-full scroll-mt-20 border-y border-stone-300/80 py-14 dark:border-stone-800 sm:py-16"
+        className="teal-band-glass w-full scroll-mt-20 border-y border-teal-500/20 py-14 dark:border-teal-400/20 sm:py-16"
       >
         <div className="mx-auto max-w-[1280px] space-y-9 px-4 sm:px-6">
-          <MorphReveal className="mx-auto max-w-2xl text-center">
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#9F1239] dark:border-stone-700 dark:bg-[#1C1917] dark:text-rose-400">
+          <TealReveal className="mx-auto max-w-2xl text-center">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/25 bg-white/80 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-teal-800 backdrop-blur-md dark:border-teal-400/25 dark:bg-slate-900/80 dark:text-teal-200">
               <Sparkles className="h-3.5 w-3.5" /> 3 Không gian Học tập Trực quan
             </p>
             <h2 className="font-editorial-serif mt-3 text-3xl font-extrabold text-foreground dark:text-white sm:text-4xl">
               Trực quan hóa mọi kiến thức Toán học.
             </h2>
-            <p className="mt-2 text-sm text-stone-600 dark:text-stone-300 sm:text-base">
+            <p className="mt-2 text-sm text-slate-700 dark:text-slate-300 sm:text-base">
               Mỗi không gian được thiết kế chuyên biệt để học sinh vừa hiểu sâu bản chất, vừa hào hứng rèn luyện mỗi ngày.
             </p>
-          </MorphReveal>
+          </TealReveal>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {SHOWCASE_CARDS.map((card, index) => {
@@ -789,17 +794,17 @@ export function HomeLanding({
               };
 
               return (
-                <MorphReveal key={card.num} delay={index * 0.06}>
-                  <article className="book-frame group flex h-full flex-col overflow-hidden rounded-2xl">
-                    {/* Editorial Book Framed Illustration with Paper Margin & Caption Bar */}
-                    <div className="border-b border-stone-200 bg-[#FAF8F5] p-2.5 dark:border-stone-800 dark:bg-stone-900">
-                      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
+                <TealReveal key={card.num} delay={index * 0.06}>
+                  <TealGlassCard className="group flex h-full flex-col overflow-hidden p-0">
+                    {/* Framed Illustration with Paper Margin & Caption Bar */}
+                    <div className="border-b border-teal-500/15 bg-white/70 p-2.5 dark:border-teal-400/15 dark:bg-slate-900/70">
+                      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-teal-500/20 bg-slate-100 dark:border-teal-400/20 dark:bg-slate-800">
                         <img
                           src={card.image}
                           alt={card.imageAlt}
                           width={1200}
                           height={675}
-                          loading="lazy"
+                          loading="eager"
                           decoding="async"
                           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                         />
@@ -807,9 +812,9 @@ export function HomeLanding({
                           <Icon className="h-3 w-3" /> {card.num}
                         </span>
                       </div>
-                      <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] font-bold text-stone-700 dark:text-stone-300">
+                      <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">
                         <span className="font-editorial-serif truncate">{card.caption}</span>
-                        <span className="shrink-0 text-[10px] font-semibold text-[#9F1239] dark:text-rose-400">
+                        <span className="shrink-0 text-[10px] font-semibold text-teal-700 dark:text-teal-300">
                           {card.tag}
                         </span>
                       </div>
@@ -819,13 +824,13 @@ export function HomeLanding({
                       {/* Card Body */}
                       <div className="flex flex-1 flex-col justify-between">
                         <div>
-                          <div className="font-editorial-serif text-xs font-extrabold uppercase tracking-widest text-[#9F1239] dark:text-rose-400">
+                          <div className="font-editorial-serif text-xs font-extrabold uppercase tracking-widest text-teal-700 dark:text-teal-300">
                             Mục {card.num}
                           </div>
                           <h3 className="font-editorial-serif mt-1 text-lg font-extrabold leading-snug text-foreground dark:text-white">
                             {card.title}
                           </h3>
-                          <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                             {card.description}
                           </p>
                         </div>
@@ -834,18 +839,15 @@ export function HomeLanding({
                           <button
                             type="button"
                             onClick={handleAction}
-                            className={cn(
-                              'inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold',
-                              index === 0 ? 'btn-book-crimson' : 'btn-book-ink'
-                            )}
+                            className="btn-teal-primary inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold"
                           >
                             {card.cta} <ArrowRight className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
                     </div>
-                  </article>
-                </MorphReveal>
+                  </TealGlassCard>
+                </TealReveal>
               );
             })}
           </div>
@@ -853,16 +855,16 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 3: THẺ LẬT LÝ THUYẾT 3D & ÔN TẬP CÔNG THỨC (.band-paper)         */}
+      {/* BAND 3: THẺ LẬT LÝ THUYẾT 3D & ÔN TẬP CÔNG THỨC (.teal-band-mist)     */}
       {/* ===================================================================== */}
       <section
         id="try-it-lab"
-        className="band-paper w-full scroll-mt-20 border-b border-stone-300/80 py-14 dark:border-stone-800 sm:py-16"
+        className="teal-band-mist w-full scroll-mt-20 border-b border-teal-500/20 py-14 dark:border-teal-400/20 sm:py-16"
       >
-        <MorphReveal className="mx-auto max-w-[1280px] space-y-6 px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-4 dark:border-stone-800">
+        <TealReveal className="mx-auto max-w-[1280px] space-y-6 px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-teal-500/20 pb-4 dark:border-teal-400/20">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#9F1239] dark:text-rose-400">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-teal-700 dark:text-teal-300">
                 Ôn tập Công thức Trọng tâm
               </span>
               <h2 className="font-editorial-serif mt-1.5 text-2xl font-extrabold text-foreground dark:text-white sm:text-3xl">
@@ -873,7 +875,7 @@ export function HomeLanding({
               <button
                 type="button"
                 onClick={onGoForum}
-                className="text-xs font-extrabold text-[#9F1239] hover:underline dark:text-rose-400"
+                className="text-xs font-extrabold text-teal-700 hover:underline dark:text-teal-300"
               >
                 Hỏi đáp Diễn đàn →
               </button>
@@ -882,33 +884,33 @@ export function HomeLanding({
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Left (7 cols): Infographic công thức theo khối */}
-            <div className="book-frame flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-7">
+            <div className="teal-glass-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-7">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#9F1239] dark:text-rose-400">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">
                     <ZoomIn className="h-4 w-4" /> {currentChallenge.infographicTitle}
                   </span>
-                  <span className="rounded-md border border-stone-300 bg-[#FAF8F5] px-2.5 py-0.5 text-[11px] font-bold text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300">
+                  <span className="rounded-md border border-teal-500/25 bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-teal-900 dark:border-teal-400/25 dark:bg-slate-900 dark:text-teal-200">
                     {currentChallenge.gradeLabel}
                   </span>
                 </div>
 
-                <div className="mt-4 overflow-x-auto rounded-xl border border-stone-200 bg-[#FAF8F5] px-4 py-6 text-center text-lg font-bold text-foreground dark:border-stone-800 dark:bg-stone-900 dark:text-white sm:text-xl">
+                <div className="mt-4 overflow-x-auto rounded-xl border border-teal-500/20 bg-white/80 px-4 py-6 text-center text-lg font-bold text-foreground dark:border-teal-400/20 dark:bg-slate-900 dark:text-white sm:text-xl">
                   <MathFormula tex={currentChallenge.infographicFormula} />
                 </div>
-                <p className="mt-3 text-sm text-stone-600 dark:text-stone-300">
+                <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
                   <RichMathText text={currentChallenge.infographicTip} />
                 </p>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-3.5 text-xs text-stone-600 dark:border-stone-800 dark:text-stone-300">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-teal-500/15 pt-3.5 text-xs text-slate-600 dark:border-teal-400/15 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1.5 font-bold text-foreground dark:text-white">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> 459+ Thẻ lý thuyết &amp; Infographic
                 </span>
                 <button
                   type="button"
                   onClick={onGoStudent}
-                  className="font-extrabold text-slate-900 hover:underline dark:text-stone-100"
+                  className="font-extrabold text-teal-800 hover:underline dark:text-teal-200"
                 >
                   Vào Phòng Lý thuyết →
                 </button>
@@ -916,17 +918,17 @@ export function HomeLanding({
             </div>
 
             {/* Right (5 cols): Dedicated 3D Flip Card — ALWAYS in DOM for E2E */}
-            <div className="book-frame flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-5">
+            <div className="teal-glass-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-5">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-stone-100">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-teal-100">
                     Thẻ lật Lý thuyết 3D
                   </span>
-                  <span className="rounded-full bg-[#9F1239] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                  <span className="btn-teal-primary rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
                     Ghi nhớ sâu
                   </span>
                 </div>
-                <p className="mt-2 text-xs text-stone-600 dark:text-stone-300 sm:text-sm">
+                <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
                   Chạm vào tấm thẻ bên dưới để thử hiệu ứng lật 3D kiểm tra công thức chuẩn SGK.
                 </p>
               </div>
@@ -943,12 +945,12 @@ export function HomeLanding({
                     cardFlipped ? 'rotate-y-180' : ''
                   )}
                 >
-                  <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-stone-700 bg-[#0F172A] p-5 text-center text-white shadow-sm">
-                    <span className="text-[11px] font-medium text-stone-300">Mặt trước • Chạm để lật</span>
+                  <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-teal-500/40 bg-[#042F2E] p-5 text-center text-white shadow-sm">
+                    <span className="text-[11px] font-medium text-teal-200">Mặt trước • Chạm để lật</span>
                     <div className="mt-2.5 text-xl font-bold text-white">
                       <MathFormula tex="(A + B)^2 = \; ?" />
                     </div>
-                    <span className="mt-3 inline-flex items-center gap-1 text-xs text-rose-300">
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs text-teal-300">
                       <RotateCw className="h-3.5 w-3.5" /> Lật xem đáp án
                     </span>
                   </div>
@@ -965,36 +967,36 @@ export function HomeLanding({
               </button>
             </div>
           </div>
-        </MorphReveal>
+        </TealReveal>
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 4: LỘ TRÌNH 4 KHỐI TOÁN 6–9 CHUẨN SGK KNTT (.band-paper-warm)    */}
+      {/* BAND 4: LỘ TRÌNH 5 MỐC: TOÁN 6–9 & ÔN THI VÀO 10 (.teal-band-glass)   */}
       {/* ===================================================================== */}
-      <section className="band-paper-warm w-full border-b border-stone-300/80 py-14 dark:border-stone-800 sm:py-16">
-        <MorphReveal className="mx-auto max-w-[1280px] space-y-6 px-4 sm:px-6">
+      <section className="teal-band-glass w-full border-b border-teal-500/20 py-14 dark:border-teal-400/20 sm:py-16">
+        <TealReveal className="mx-auto max-w-[1280px] space-y-6 px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs font-extrabold uppercase tracking-widest text-[#9F1239] dark:text-rose-400">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-teal-700 dark:text-teal-300">
                 Mục lục Chương trình SGK KNTT
               </p>
               <h2 className="font-editorial-serif text-2xl font-extrabold text-foreground dark:text-white sm:text-3xl">
-                Lộ trình 4 Khối lớp Toán 6 – Toán 9
+                Lộ trình 5 Mốc: Toán 6 – Toán 9 &amp; Ôn thi vào 10
               </h2>
             </div>
             {onGoMathVerse && (
               <button
                 type="button"
                 onClick={onGoMathVerse}
-                className="btn-book-ink inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
+                className="btn-teal-glass inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
               >
                 <Box className="h-3.5 w-3.5" /> Khám phá Vũ trụ MathVerse 3D →
               </button>
             )}
           </div>
 
-          {/* 4-Grade High-Contrast Textbook Selector */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {/* 5-Milestone High-Contrast Teal Selector */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {GRADE_TRACKS.map((track) => {
               const active = activeTrackId === track.id;
               const TrackIcon = track.icon;
@@ -1007,15 +1009,15 @@ export function HomeLanding({
                   className={cn(
                     'flex flex-col items-start rounded-xl border-[1.5px] p-4 text-left transition-all',
                     active
-                      ? 'border-[#9F1239] bg-[#9F1239] text-white shadow-sm'
-                      : 'border-stone-300 bg-white text-foreground hover:border-stone-500 dark:border-stone-700 dark:bg-[#1C1917] dark:text-white dark:hover:border-stone-500'
+                      ? 'border-transparent bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-extrabold text-white shadow-md'
+                      : 'border-teal-500/20 bg-white/80 text-foreground backdrop-blur-md hover:border-teal-500/50 dark:border-teal-400/20 dark:bg-slate-900/75 dark:text-white'
                   )}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span
                       className={cn(
                         'inline-flex items-center gap-1.5 text-xs font-extrabold',
-                        active ? 'text-white/95' : 'text-[#9F1239] dark:text-rose-400'
+                        active ? 'text-white/95' : 'text-teal-700 dark:text-teal-300'
                       )}
                     >
                       <TrackIcon className="h-3.5 w-3.5" /> {track.gradeNum}
@@ -1026,7 +1028,7 @@ export function HomeLanding({
                   <div
                     className={cn(
                       'mt-0.5 text-xs',
-                      active ? 'text-white/90' : 'text-stone-600 dark:text-stone-300'
+                      active ? 'text-white/90' : 'text-slate-600 dark:text-slate-300'
                     )}
                   >
                     {track.shortDesc}
@@ -1036,16 +1038,16 @@ export function HomeLanding({
             })}
           </div>
 
-          {/* Active Grade Editorial Table-of-Contents Card */}
-          <div className="book-frame overflow-hidden rounded-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-[#FAF8F5] px-5 py-3.5 dark:border-stone-800 dark:bg-stone-900/70 sm:px-7">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#9F1239] dark:border-stone-700 dark:bg-stone-900 dark:text-rose-400">
+          {/* Active Grade Teal Glass Card */}
+          <div className="teal-glass-card overflow-hidden rounded-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-500/15 bg-white/60 px-5 py-3.5 dark:border-teal-400/15 dark:bg-slate-900/60 sm:px-7">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/25 bg-white px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-800 dark:border-teal-400/25 dark:bg-slate-900 dark:text-teal-200">
                 {currentTrack.formulaBadge}
               </span>
               <button
                 type="button"
                 onClick={onGoStudent}
-                className="btn-book-crimson inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold"
+                className="btn-teal-primary inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold"
               >
                 Vào {currentTrack.label} <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -1057,20 +1059,20 @@ export function HomeLanding({
                   <h3 className="font-editorial-serif text-xl font-extrabold text-foreground dark:text-white">
                     {currentTrack.title}
                   </h3>
-                  <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{currentTrack.subtitle}</p>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{currentTrack.subtitle}</p>
                 </div>
-                <div className="overflow-x-auto rounded-xl border border-stone-200 bg-[#FAF8F5] px-4 py-4 text-center dark:border-stone-800 dark:bg-stone-900">
+                <div className="overflow-x-auto rounded-xl border border-teal-500/20 bg-white/80 px-4 py-4 text-center dark:border-teal-400/20 dark:bg-slate-900">
                   <div className="text-lg font-bold text-foreground dark:text-white sm:text-xl">
                     <MathFormula tex={currentTrack.formula} />
                   </div>
-                  <p className="mt-2 text-xs text-stone-600 dark:text-stone-300">
+                  <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
                     <RichMathText text={currentTrack.recallNote} />
                   </p>
                 </div>
               </div>
 
               <div className="space-y-4 lg:col-span-7">
-                <div className="overflow-hidden rounded-xl border border-stone-200 bg-[#FAF8F5] p-2.5 dark:border-stone-800 dark:bg-stone-900">
+                <div className="overflow-hidden rounded-xl border border-teal-500/20 bg-white/80 p-2.5 dark:border-teal-400/20 dark:bg-slate-900">
                   <img
                     src={`/images/grade-${currentTrack.id}-editorial.jpg`}
                     alt={`Minh họa trọng tâm ${currentTrack.label} KNTT`}
@@ -1080,18 +1082,18 @@ export function HomeLanding({
                     decoding="async"
                     className="aspect-video w-full rounded-lg object-cover"
                   />
-                  <div className="flex items-center justify-between px-1 pt-2 text-[11px] font-bold text-stone-600 dark:text-stone-300">
+                  <div className="flex items-center justify-between px-1 pt-2 text-[11px] font-bold text-slate-600 dark:text-slate-300">
                     <span>Minh họa trọng tâm {currentTrack.label} • KNTT</span>
-                    <span className="text-[#9F1239] dark:text-rose-400">{currentTrack.gradeNum}</span>
+                    <span className="text-teal-700 dark:text-teal-300">{currentTrack.gradeNum}</span>
                   </div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {currentTrack.chapters.map((ch, idx) => (
                     <div
                       key={ch}
-                      className="flex items-start gap-2.5 rounded-xl border border-stone-200 bg-[#FAF8F5] p-3.5 text-xs font-medium text-foreground dark:border-stone-800 dark:bg-stone-900/60 dark:text-stone-100"
+                      className="flex items-start gap-2.5 rounded-xl border border-teal-500/20 bg-white/75 p-3.5 text-xs font-medium text-foreground dark:border-teal-400/20 dark:bg-slate-900/60 dark:text-slate-100"
                     >
-                      <span className="font-editorial-serif flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-900 text-xs font-extrabold text-white dark:bg-stone-100 dark:text-slate-900">
+                      <span className="font-editorial-serif flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-700 text-xs font-extrabold text-white">
                         {idx + 1}
                       </span>
                       <span className="min-w-0 leading-relaxed">
@@ -1103,14 +1105,14 @@ export function HomeLanding({
               </div>
             </div>
           </div>
-        </MorphReveal>
+        </TealReveal>
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 5: LỜI KẾT SƯ PHẠM & KHỐI CTA CUỐI TRANG (.band-ink-navy)        */}
+      {/* BAND 5: LỜI KẾT SƯ PHẠM & KHỐI CTA CUỐI TRANG (.teal-band-deep)       */}
       {/* ===================================================================== */}
-      <section className="band-ink-navy w-full py-14 text-white sm:py-16">
-        <MorphReveal className="mx-auto max-w-[1280px] px-4 sm:px-6">
+      <section className="teal-band-deep w-full py-14 text-white sm:py-16">
+        <TealReveal className="mx-auto max-w-[1280px] px-4 sm:px-6">
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-5">
               <div className="flex items-center gap-3.5">
@@ -1119,33 +1121,33 @@ export function HomeLanding({
                     src={brandLogoUrl}
                     alt="Huy hiệu Toán Thầy Tùng"
                     onError={() => setLogoBroken(true)}
-                    className="h-12 w-12 rounded-full object-cover ring-2 ring-rose-400/70"
+                    className="h-12 w-12 rounded-full object-cover ring-2 ring-teal-300/70"
                   />
                 ) : (
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#9F1239] text-sm font-bold text-white">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-600 text-sm font-bold text-white">
                     TT
                   </span>
                 )}
                 <div>
                   <div className="font-editorial-serif text-base font-extrabold text-white">TOÁN THẦY TÙNG</div>
-                  <div className="text-xs text-stone-300">Hiểu bản chất — Nhớ lâu — Thi chắc</div>
+                  <div className="text-xs text-teal-200">Hiểu bản chất — Nhớ lâu — Thi chắc</div>
                 </div>
               </div>
-              <p className="text-sm leading-relaxed text-stone-200">
+              <p className="text-sm leading-relaxed text-teal-50/90">
                 100% miễn phí cho học sinh lớp học Thầy Tùng — không quảng cáo, tối ưu mượt mà trên máy tính lẫn điện thoại PWA.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={onGoStudent}
-                  className="btn-book-crimson inline-flex h-11 items-center gap-2 rounded-xl px-6 text-xs font-extrabold"
+                  className="btn-teal-primary inline-flex h-11 items-center gap-2 rounded-xl px-6 text-xs font-extrabold"
                 >
                   {isAuthenticated ? 'Vào lớp học của em' : 'Đăng nhập Học sinh'} <ArrowRight className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={onGoAdmin}
-                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-xs font-bold text-white transition-all hover:bg-white/20"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-xs font-bold text-white backdrop-blur-md transition-all hover:bg-white/20"
                 >
                   <GraduationCap className="h-4 w-4" /> Khu vực Giáo viên
                 </button>
@@ -1172,27 +1174,27 @@ export function HomeLanding({
               ].map((step) => (
                 <div
                   key={step.num}
-                  className="rounded-xl border border-white/15 bg-white/5 p-5 transition-colors hover:border-rose-400/60 hover:bg-white/10"
+                  className="rounded-xl border border-white/20 bg-white/10 p-5 backdrop-blur-md transition-colors hover:border-teal-300/70 hover:bg-white/15"
                 >
-                  <span className="font-editorial-serif inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#9F1239] text-xs font-extrabold text-white">
+                  <span className="font-editorial-serif inline-flex h-7 w-7 items-center justify-center rounded-md bg-teal-600 text-xs font-extrabold text-white">
                     {step.num}
                   </span>
                   <h3 className="font-editorial-serif mt-3 text-sm font-bold text-white">{step.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-stone-300">{step.desc}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-teal-100/85">{step.desc}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-5 text-xs text-stone-300">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-5 text-xs text-teal-100/85">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Bảo mật phiên học sinh • Đúng khối lớp được cấp quyền
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" /> Bảo mật phiên học sinh • Đúng khối lớp được cấp quyền
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <MessageSquareHeart className="h-3.5 w-3.5 text-rose-300" /> Diễn đàn tự dọn sau 10 ngày • Chat 1–1 tự dọn sau 48h
+              <MessageSquareHeart className="h-3.5 w-3.5 text-teal-300" /> Diễn đàn tự dọn sau 10 ngày • Chat 1–1 tự dọn sau 48h
             </span>
           </div>
-        </MorphReveal>
+        </TealReveal>
       </section>
     </div>
   );
