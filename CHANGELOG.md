@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v81.0 — WebStudioVN Plan 03: Đồng Bộ `Editorial Book V3` Cho Cổng Học Sinh, Phòng Lý Thuyết & Trò Chơi — 2026-12-28
+- **Cổng Học sinh (`web/src/components/StudentPortal.tsx`)**:
+  - Nâng cấp Khung chào & Mục tiêu ngày sang `.band-ink-navy` (`Newsreader` `font-editorial-serif`), nút CTA `.btn-book-crimson`, giữ nguyên không lặp tiêu đề khóa học trong subtitle.
+  - Thanh lọc dùng `.book-frame` với nút active `bg-[#9F1239] text-white`; 4 thẻ Khóa học Toán 6–9 dùng `.book-frame` với dải nhận diện khối mảnh `h-1.5`, khung công thức KaTeX nền giấy ngà `#FAF8F5`, tiêu đề `font-editorial-serif` và nút `Vào học ngay` `.btn-book-crimson`.
+  - Đồng bộ vỏ Classroom & Modal sang `.book-frame`, bảo toàn 100% `<ClassroomVideoStage />` (60fps), `smoothVideoMode`, `Tin nhắn riêng từ Thầy` (`dmUnreadCount` + modal 2 chiều + `FileAttachmentStager`), Infographic 200%, Thẻ lật 3D & nút Quay lại Phòng Lý thuyết.
+- **Phòng Chẩn đoán Lý thuyết (`web/src/components/TheoryLabView.tsx`)**:
+  - Tiêu đề Phòng Lý thuyết `.band-ink-navy` (`Newsreader` `font-editorial-serif`) kèm nút & modal Hướng dẫn học tập 4 bước `.btn-book-crimson`; bộ chọn 5 khối lớp (`Toán 6–9` + `Ôn thi vào 10`) & số câu dùng `.book-frame` với nút active `bg-[#9F1239] text-white`.
+  - Lưới 2 cột thẻ Chương dùng `.book-frame` với dải nhấn mảnh `h-1.5`, số thứ tự `01, 02...` & tên chương `font-editorial-serif`, nút `.btn-book-crimson` / `.btn-book-ink`; bảo toàn 100% Phiếu Chẩn đoán 3 màu, đề xuất Video tự động đánh dấu (`savedSession` + `sessionWatchedVideoIds`), Thẻ lật 3D & Focus Quiz Studio.
+- **Đấu trường Trò chơi 3D RPG (`web/src/components/GameView.tsx`)**:
+  - Đồng bộ vỏ ngoài sang `Editorial Book` (`.book-frame` & `font-editorial-serif` cho 3 tab phụ, bộ chọn Khối lớp 6–9 với nút active `bg-[#9F1239] text-white`, cột chọn Chương, Điểm danh 7 ngày, Nhiệm vụ hôm nay, Thử thách nhanh `.btn-book-crimson`/`.btn-book-ink`, BXH 4+ & Kho Báu Avatar/Huy hiệu) trong khi giữ nguyên 100% Chiến trường Chương 4 Ải, Top HUD & Podium Top 1–2–3 Navy đậm (`vioEduGameTested`).
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**18/18** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `noTokenInWebStorage: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v80.0 — WebStudioVN Plan 02: Trang Sách Biên Tập (`Editorial Book V3`) Cho Trang Chủ, Sticky Header Giấy Ngà & Bộ Font Sách In Tiếng Việt — 2026-12-28
 - **Bộ Font Sách In Tiếng Việt & Lớp Bề Mặt `Editorial Book` (`web/index.html`, `web/src/index.css`)**:
   - Nạp Google Fonts đầy đủ dấu tiếng Việt `Newsreader` (600, 700, 800, italic 600) và `Be Vietnam Pro` (400–800) cùng `Plus Jakarta Sans` (giữ nguyên các thẻ `preconnect`/`dns-prefetch` YouTube), đặt nền mặc định Giấy Ngà `#FAF8F5` (dark `#141210`).

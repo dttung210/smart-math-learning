@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v81.0 (WebStudioVN Plan 03: Đồng bộ `Editorial Book V3` cho Cổng Học sinh, Phòng Lý thuyết & Trò chơi)**:
+  - Nâng cấp `web/src/components/StudentPortal.tsx`: `.band-ink-navy` + `Newsreader`, thanh lọc & 4 thẻ khóa học `.book-frame` (dải màu khối `h-1.5` + khung KaTeX giấy ngà + `.btn-book-crimson`), vỏ Classroom `.book-frame` bảo toàn 100% `<ClassroomVideoStage />` 60fps & `Tin nhắn riêng từ Thầy`.
+  - Nâng cấp `web/src/components/TheoryLabView.tsx`: tiêu đề `.band-ink-navy`, bộ chọn 5 khối & lưới chương 2 cột `.book-frame` (`font-editorial-serif` + `.btn-book-crimson`/`.btn-book-ink`), bảo toàn 100% Chẩn đoán 3 màu, Video tự động đánh dấu & Hướng dẫn 4 bước.
+  - Nâng cấp `web/src/components/GameView.tsx`: vỏ ngoài `.book-frame` + `font-editorial-serif` + nút lọc `bg-[#9F1239]` (3 tab phụ, khối 6–9, cột Chương, Điểm danh/Nhiệm vụ, Thử thách nhanh, BXH 4+ & Kho Báu), giữ nguyên 100% Navy Arena 4 Ải 3D & `vioEduGameTested`.
+  - Kiểm thử `npm run check` (**18/18** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `noTokenInWebStorage: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v80.0 (WebStudioVN Plan 02: Trang Sách Biên Tập `Editorial Book V3` cho Trang chủ, Sticky Header Giấy Ngà & Bộ Font Sách In)**:
   - Nâng cấp `web/index.html` & `web/src/index.css`: nạp Google Fonts `Newsreader` + `Be Vietnam Pro` đầy đủ dấu tiếng Việt, giữ nguyên preconnect YouTube & các lớp tab cũ, bổ sung `.font-editorial-serif`, `.band-paper`, `.band-paper-warm`, `.band-ink-navy`, `.book-frame`, `.book-double-frame`, `.btn-book-crimson` & `.btn-book-ink`.
   - Nâng cấp `web/src/App.tsx`: shell & Sticky Header Giấy Ngà `#FAF8F5` (dark `#141210`), thương hiệu `Newsreader`, tab Trang chủ Đỏ Son `#9F1239` & bảng màu trầm học thuật cho các tab trong app.
