@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v84.0 (Plan 02: Bộ 4 ảnh minh họa khối lớp Toán 6–9 `grade-{6,7,8,9}-editorial.jpg` trên Lộ trình Trang chủ & Thẻ Khóa học)**:
+  - Bổ sung 4 ảnh vào `web/public/images/`: `grade-6-editorial.jpg`, `grade-7-editorial.jpg`, `grade-8-editorial.jpg`, `grade-9-editorial.jpg`.
+  - Cập nhật `web/src/components/HomeLanding.tsx` (Dải 4): khung trưng bày ảnh khối đang chọn `aspect-video` (`loading="eager"`, `decoding="async"`) kèm chú thích `Minh họa trọng tâm Toán {id} • KNTT`.
+  - Cập nhật `web/src/components/StudentPortal.tsx`: ảnh bìa từng thẻ khóa học hiển thị ảnh khối lớp tương ứng kèm thẻ nhãn công thức KaTeX nền giấy ngà nổi ở góc dưới ảnh, bảo toàn 100% `<ClassroomVideoStage />` 60fps & `Tin nhắn riêng từ Thầy`.
+  - Kiểm thử `npm run check` (**18/18** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v83.0 (Bộ 4 ảnh minh họa `Editorial Book Illustration` 1200×675 & khung sách in chú thích biên tập trên Trang chủ)**:
   - Bổ sung 4 ảnh mới vào `web/public/images/`: `home-hero-editorial.jpg`, `home-classroom-editorial.jpg`, `home-arena-editorial.jpg`, `home-theory-editorial.jpg`.
   - Cập nhật `web/src/components/HomeLanding.tsx`: thay thế 4 ảnh cũ (`width={1200} height={675} decoding="async"`, `eager` cho Hero / `lazy` cho 3 Showcase), đặt 3 ảnh Showcase trong khung lề giấy `aspect-video` kèm thanh chú thích `Hình 01 • Phòng Học Video 60fps`, `Hình 02 • Đấu Trường 4 Game`, `Hình 03 • Chẩn Đoán 3 Màu`.

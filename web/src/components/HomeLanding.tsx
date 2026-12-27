@@ -1069,20 +1069,37 @@ export function HomeLanding({
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
-                {currentTrack.chapters.map((ch, idx) => (
-                  <div
-                    key={ch}
-                    className="flex items-start gap-2.5 rounded-xl border border-stone-200 bg-[#FAF8F5] p-3.5 text-xs font-medium text-foreground dark:border-stone-800 dark:bg-stone-900/60 dark:text-stone-100"
-                  >
-                    <span className="font-editorial-serif flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-900 text-xs font-extrabold text-white dark:bg-stone-100 dark:text-slate-900">
-                      {idx + 1}
-                    </span>
-                    <span className="min-w-0 leading-relaxed">
-                      <RichMathText text={ch} />
-                    </span>
+              <div className="space-y-4 lg:col-span-7">
+                <div className="overflow-hidden rounded-xl border border-stone-200 bg-[#FAF8F5] p-2.5 dark:border-stone-800 dark:bg-stone-900">
+                  <img
+                    src={`/images/grade-${currentTrack.id}-editorial.jpg`}
+                    alt={`Minh họa trọng tâm ${currentTrack.label} KNTT`}
+                    width={1200}
+                    height={675}
+                    loading="eager"
+                    decoding="async"
+                    className="aspect-video w-full rounded-lg object-cover"
+                  />
+                  <div className="flex items-center justify-between px-1 pt-2 text-[11px] font-bold text-stone-600 dark:text-stone-300">
+                    <span>Minh họa trọng tâm {currentTrack.label} • KNTT</span>
+                    <span className="text-[#9F1239] dark:text-rose-400">{currentTrack.gradeNum}</span>
                   </div>
-                ))}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {currentTrack.chapters.map((ch, idx) => (
+                    <div
+                      key={ch}
+                      className="flex items-start gap-2.5 rounded-xl border border-stone-200 bg-[#FAF8F5] p-3.5 text-xs font-medium text-foreground dark:border-stone-800 dark:bg-stone-900/60 dark:text-stone-100"
+                    >
+                      <span className="font-editorial-serif flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-900 text-xs font-extrabold text-white dark:bg-stone-100 dark:text-slate-900">
+                        {idx + 1}
+                      </span>
+                      <span className="min-w-0 leading-relaxed">
+                        <RichMathText text={ch} />
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

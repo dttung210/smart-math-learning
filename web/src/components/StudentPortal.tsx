@@ -1267,7 +1267,9 @@ export function StudentPortal({
                         btn: 'btn-vibrant-sky',
                       };
                     const formulaTex = gradeInfo.tex || theme.tex;
-                    const subtitleTag = gradeInfo.tag || theme.tag;
+                    const coverImageSrc = isCustomImg
+                      ? c.cover_theme
+                      : `/images/grade-${gradeInfo.grade || '9'}-editorial.jpg`;
                     const pct = c.totalVideos > 0 ? Math.round((c.watchedVideos / c.totalVideos) * 100) : 0;
 
                     return (
@@ -1280,33 +1282,32 @@ export function StudentPortal({
                         <div aria-hidden="true" className={cn('h-1.5 w-full shrink-0 bg-gradient-to-r', gradeVibrant.bar)} />
 
                         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
-                        {/* Left Editorial KaTeX Formula Card on Warm Paper */}
-                        <div className="relative flex h-28 w-full shrink-0 flex-col justify-between overflow-hidden rounded-xl border border-stone-200 bg-[#FAF8F5] p-3.5 text-foreground dark:border-stone-800 dark:bg-stone-900 dark:text-white sm:h-28 sm:w-44">
-                          {isCustomImg ? (
-                            <img
-                              src={c.cover_theme}
-                              alt={c.title}
-                              className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
-                          ) : (
-                            <>
-                              <div className="relative flex items-center justify-between gap-1">
-                                <span className="rounded-full bg-[#0F172A] px-2 py-0.5 text-[10px] font-extrabold text-white dark:bg-stone-100 dark:text-slate-900">
-                                  {gradeInfo.badge}
-                                </span>
-                                {pct === 100 && (
-                                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs">
-                                    <CheckCircle2 className="h-3.5 w-3.5" />
-                                  </span>
-                                )}
-                              </div>
-                              <div className="relative text-center text-sm font-bold tracking-tight text-foreground dark:text-white">
-                                <MathFormula tex={formulaTex} />
-                              </div>
-                              <div className="relative truncate text-[10px] font-semibold text-stone-600 dark:text-stone-400">
-                                {subtitleTag}
-                              </div>
-                            </>
+                        {/* Left Editorial Grade Illustration (aspect-video) + Compact KaTeX Label */}
+                        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-800 dark:bg-stone-900 sm:w-48">
+                          <img
+                            src={coverImageSrc}
+                            alt={c.title}
+                            width={1200}
+                            height={675}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-slate-950/20" />
+                          <div className="absolute left-2 top-2 right-2 flex items-center justify-between gap-1">
+                            <span className="rounded-full bg-[#0F172A]/90 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-xs backdrop-blur-xs">
+                              {gradeInfo.badge}
+                            </span>
+                            {pct === 100 && (
+                              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs">
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                              </span>
+                            )}
+                          </div>
+                          {!isCustomImg && (
+                            <div className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-lg border border-stone-300/80 bg-[#FAF8F5]/95 px-2.5 py-1 text-xs font-bold text-foreground shadow-sm dark:border-stone-700 dark:bg-stone-900/95 dark:text-white">
+                              <MathFormula tex={formulaTex} />
+                            </div>
                           )}
                         </div>
 

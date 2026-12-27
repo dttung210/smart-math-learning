@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v84.0 — Plan 02: Bộ 4 Ảnh Minh Họa Khối Lớp Toán 6–9 (`grade-{6,7,8,9}-editorial.jpg`) Trên Lộ Trình Trang Chủ & Thẻ Khóa Học — 2026-12-28
+- **Bộ 4 Ảnh Minh Họa Khối Lớp (`web/public/images/`)**:
+  - Bổ sung 4 ảnh `Editorial Book Illustration` chuyên biệt cho từng khối lớp: `grade-6-editorial.jpg`, `grade-7-editorial.jpg`, `grade-8-editorial.jpg`, `grade-9-editorial.jpg`.
+- **Lộ Trình 4 Khối Toán 6–9 Trang Chủ (`web/src/components/HomeLanding.tsx`)**:
+  - Bổ sung khung trưng bày ảnh minh họa tương ứng theo khối đang chọn (`/images/grade-${currentTrack.id}-editorial.jpg`, `width={1200} height={675} loading="eager" decoding="async"`, tỷ lệ `aspect-video`) đóng khung giấy ngà kèm chú thích `Minh họa trọng tâm Toán {id} • KNTT` ngay trong thẻ chi tiết lộ trình.
+- **Thẻ Khóa Học Cổng Học Sinh (`web/src/components/StudentPortal.tsx`)**:
+  - Nâng cấp ảnh bìa đầu mỗi thẻ khóa học sang hiển thị ảnh minh họa khối lớp `/images/grade-${grade}-editorial.jpg` (`aspect-video`, `width={1200} height={675} loading="lazy" decoding="async"`) kèm thẻ nhãn công thức KaTeX nền giấy ngà nổi ở góc dưới ảnh (`bg-[#FAF8F5]/95 dark:bg-stone-900/95`) và giữ nguyên badge số lượng video / Cơ bản / Nâng cao ở góc trên; bảo toàn 100% `<ClassroomVideoStage />` 60fps, `Tin nhắn riêng từ Thầy`, Infographic 200% & Thẻ lật 3D.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**18/18** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v83.0 — Bộ 4 Ảnh Minh Họa `Editorial Book Illustration` (1200×675) & Khung Sách In Chú Thích Biên Tập Trên Trang Chủ — 2026-12-28
 - **Bộ 4 Ảnh Minh Họa `Editorial Book Illustration` (`web/public/images/`)**:
   - Bổ sung 4 ảnh mới tối ưu dung lượng (92–135 KB, `1200×675`): `home-hero-editorial.jpg`, `home-classroom-editorial.jpg`, `home-arena-editorial.jpg`, `home-theory-editorial.jpg`.
