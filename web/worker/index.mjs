@@ -1054,6 +1054,96 @@ async function purgeExpiredForumPosts(db) {
   }
 }
 
+async function purgeExpiredAttachmentsAndDms(db) {
+  if (!db) return;
+  try {
+    await db.prepare("DELETE FROM file_attachments WHERE expires_at <= datetime('now')").run();
+  } catch {
+    // Ignore if table doesn't exist in minimal test mocks
+  }
+  try {
+    await db.prepare("DELETE FROM direct_messages WHERE expires_at <= datetime('now')").run();
+  } catch {
+    // Ignore if table doesn't exist in minimal test mocks
+  }
+}
+
+function parseAttachmentIdsJson(raw) {
+  if (!raw) return [];
+  let arr = raw;
+  if (typeof raw === 'string') {
+    try {
+      arr = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(arr)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of arr) {
+    const id = String(item || '').trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+
+function normalizeAttachmentIdsInput(rawIds) {
+  if (rawIds == null) return { ok: true, ids: [] };
+  if (!Array.isArray(rawIds)) return { ok: false, error: 'Danh sách tệp đính kèm không hợp lệ.' };
+  const out = [];
+  const seen = new Set();
+  for (const item of rawIds) {
+    const id = String(item || '').trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+  }
+  if (out.length > 3) {
+    return { ok: false, error: 'Tối đa 3 tệp đính kèm cho mỗi nội dung.' };
+  }
+  return { ok: true, ids: out };
+}
+
+async function fetchAttachmentMetadataMap(db, ids) {
+  const map = new Map();
+  if (!db || !Array.isArray(ids) || ids.length === 0) return map;
+  const uniqueIds = Array.from(new Set(ids.map((x) => String(x || '').trim()).filter(Boolean)));
+  if (uniqueIds.length === 0) return map;
+
+  const CHUNK_SIZE = 40;
+  for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+    const chunk = uniqueIds.slice(i, i + CHUNK_SIZE);
+    const placeholders = chunk.map(() => '?').join(', ');
+    try {
+      const res = await db
+        .prepare(
+          `SELECT id, scope, target_id, student_id, owner_role, owner_id, file_name, mime_type, file_size, drive_url, expires_at
+           FROM file_attachments
+           WHERE id IN (${placeholders}) AND expires_at > datetime('now')`
+        )
+        .bind(...chunk)
+        .all();
+      for (const row of res.results || []) {
+        map.set(row.id, {
+          id: row.id,
+          file_name: row.file_name,
+          mime_type: row.mime_type,
+          file_size: Number(row.file_size || 0),
+          drive_url: row.drive_url || null,
+          expires_at: row.expires_at,
+        });
+      }
+    } catch {
+      // Ignore if file_attachments table doesn't exist in minimal test mocks
+    }
+  }
+  return map;
+}
+
 async function requireForumActor(c) {
   const env = c.env || {};
   if (!env.DB) return { actor: null, errorRes: jsonRes(c, { ok: false, code: 'D1_NOT_CONFIGURED' }, 503) };
@@ -1166,7 +1256,7 @@ app.get('/api/forum/posts', async (c) => {
     db.batch([
       db.prepare(
         withPinAndTags
-          ? `SELECT id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, pinned_comment_id, is_pinned, hashtags, created_at, expires_at
+          ? `SELECT id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, attachment_ids_json, is_anonymous, pinned_comment_id, is_pinned, hashtags, created_at, expires_at
              FROM forum_posts
              WHERE expires_at > datetime('now')
              ORDER BY COALESCE(is_pinned, 0) DESC, created_at DESC
@@ -1178,11 +1268,17 @@ app.get('/api/forum/posts', async (c) => {
              LIMIT 50`
       ),
       db.prepare(
-        `SELECT c.id, c.post_id, c.author_id, c.author_role, c.author_name, c.author_code, c.content, c.image_url, c.is_anonymous, c.created_at
-         FROM forum_comments c
-         JOIN forum_posts p ON c.post_id = p.id
-         WHERE p.expires_at > datetime('now')
-         ORDER BY c.created_at ASC`
+        withPinAndTags
+          ? `SELECT c.id, c.post_id, c.author_id, c.author_role, c.author_name, c.author_code, c.content, c.image_url, c.attachment_ids_json, c.is_anonymous, c.created_at
+             FROM forum_comments c
+             JOIN forum_posts p ON c.post_id = p.id
+             WHERE p.expires_at > datetime('now')
+             ORDER BY c.created_at ASC`
+          : `SELECT c.id, c.post_id, c.author_id, c.author_role, c.author_name, c.author_code, c.content, c.image_url, c.is_anonymous, c.created_at
+             FROM forum_comments c
+             JOIN forum_posts p ON c.post_id = p.id
+             WHERE p.expires_at > datetime('now')
+             ORDER BY c.created_at ASC`
       ),
       db.prepare(
         `SELECT l.post_id, l.user_id, l.reaction
@@ -1210,6 +1306,15 @@ app.get('/api/forum/posts', async (c) => {
     }
   }
 
+  const allAttachmentIds = [];
+  for (const p of postsRes.results || []) {
+    allAttachmentIds.push(...parseAttachmentIdsJson(p.attachment_ids_json));
+  }
+  for (const cm of commentsRes.results || []) {
+    allAttachmentIds.push(...parseAttachmentIdsJson(cm.attachment_ids_json));
+  }
+  const attMap = await fetchAttachmentMetadataMap(db, allAttachmentIds);
+
   const commentLikesCount = {};
   const commentLikedByMe = new Set();
   for (const cl of commentLikesRes.results || []) {
@@ -1220,12 +1325,16 @@ app.get('/api/forum/posts', async (c) => {
   const commentsByPost = {};
   for (const cm of commentsRes.results || []) {
     if (!commentsByPost[cm.post_id]) commentsByPost[cm.post_id] = [];
+    const cmAttachments = parseAttachmentIdsJson(cm.attachment_ids_json)
+      .map((aid) => attMap.get(aid))
+      .filter(Boolean);
     commentsByPost[cm.post_id].push({
       id: cm.id,
       post_id: cm.post_id,
       ...maskForumAuthor(cm, auth.actor),
       content: cm.content,
       image_url: cm.image_url,
+      attachments: cmAttachments,
       created_at: cm.created_at,
       likeCount: commentLikesCount[cm.id] || 0,
       likedByMe: commentLikedByMe.has(cm.id),
@@ -1258,12 +1367,16 @@ app.get('/api/forum/posts', async (c) => {
     for (const tag of hashtags) {
       tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
     }
+    const postAttachments = parseAttachmentIdsJson(p.attachment_ids_json)
+      .map((aid) => attMap.get(aid))
+      .filter(Boolean);
     return {
       id: p.id,
       ...maskForumAuthor(p, auth.actor),
       grade_tag: p.grade_tag,
       content: p.content,
       image_url: p.image_url,
+      attachments: postAttachments,
       pinned_comment_id: pinnedId,
       is_pinned: Boolean(Number(p.is_pinned) === 1),
       hashtags,
@@ -1345,16 +1458,21 @@ app.post('/api/forum/posts', async (c) => {
   const rawContent = String(body.content || '').trim();
   const imgCheck = validateQaImage(body.imageUrl);
   if (imgCheck.error) return jsonRes(c, { ok: false, error: imgCheck.error }, 400);
-  if (!rawContent && !imgCheck.value) {
-    return jsonRes(c, { ok: false, error: 'Vui lòng nhập nội dung câu hỏi hoặc đính kèm ảnh bài tập.' }, 400);
+  const attCheck = normalizeAttachmentIdsInput(body.attachmentIds);
+  if (!attCheck.ok) return jsonRes(c, { ok: false, error: attCheck.error }, 400);
+  const attachmentIds = attCheck.ids;
+
+  if (!rawContent && !imgCheck.value && attachmentIds.length === 0) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập nội dung câu hỏi, đính kèm ảnh hoặc tệp tài liệu.' }, 400);
   }
-  const content = rawContent || '[Hình ảnh bài tập]';
+  const content = rawContent || (imgCheck.value ? '[Hình ảnh bài tập]' : '[Tệp đính kèm]');
   if (content.length > 2000) return jsonRes(c, { ok: false, error: 'Nội dung tối đa 2000 ký tự.' }, 400);
 
   const gradeTag = String(body.gradeTag || 'Chung').trim().slice(0, 40) || 'Chung';
   const isAnonymous = body.isAnonymous === true && auth.actor.role === 'student' ? 1 : 0;
   const hashtags = extractAndNormalizeHashtags(body.hashtags, [body.title, content]);
   const hashtagsCsv = hashtags.join(',');
+  const attachmentIdsJson = JSON.stringify(attachmentIds);
   const id = makeId('FRM');
   const nowIso = new Date().toISOString();
   const expiresIso = new Date(Date.now() + 10 * 24 * 3600 * 1000).toISOString();
@@ -1362,10 +1480,10 @@ app.post('/api/forum/posts', async (c) => {
   try {
     await db
       .prepare(
-        `INSERT INTO forum_posts (id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, is_anonymous, hashtags, expires_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+10 days'))`
+        `INSERT INTO forum_posts (id, author_id, author_role, author_name, author_code, grade_tag, content, image_url, attachment_ids_json, is_anonymous, hashtags, expires_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+10 days'))`
       )
-      .bind(id, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, gradeTag, content, imgCheck.value, isAnonymous, hashtagsCsv)
+      .bind(id, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, gradeTag, content, imgCheck.value, attachmentIdsJson, isAnonymous, hashtagsCsv)
       .run();
   } catch (err) {
     if (String(err?.message || err).toLowerCase().includes('no such column')) {
@@ -1380,6 +1498,9 @@ app.post('/api/forum/posts', async (c) => {
       throw err;
     }
   }
+
+  const attMap = await fetchAttachmentMetadataMap(db, attachmentIds);
+  const attachments = attachmentIds.map((aid) => attMap.get(aid)).filter(Boolean);
 
   const row = {
     author_id: auth.actor.id,
@@ -1397,6 +1518,7 @@ app.post('/api/forum/posts', async (c) => {
       grade_tag: gradeTag,
       content,
       image_url: imgCheck.value,
+      attachments,
       is_pinned: false,
       hashtags,
       created_at: nowIso,
@@ -1462,21 +1584,43 @@ app.post('/api/forum/posts/:id/comments', async (c) => {
   const rawContent = String(body.content || '').trim();
   const imgCheck = validateQaImage(body.imageUrl);
   if (imgCheck.error) return jsonRes(c, { ok: false, error: imgCheck.error }, 400);
-  if (!rawContent && !imgCheck.value) {
-    return jsonRes(c, { ok: false, error: 'Vui lòng nhập bình luận hoặc đính kèm ảnh lời giải.' }, 400);
+  const attCheck = normalizeAttachmentIdsInput(body.attachmentIds);
+  if (!attCheck.ok) return jsonRes(c, { ok: false, error: attCheck.error }, 400);
+  const attachmentIds = attCheck.ids;
+
+  if (!rawContent && !imgCheck.value && attachmentIds.length === 0) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập bình luận, đính kèm ảnh hoặc tệp tài liệu.' }, 400);
   }
-  const content = rawContent || '[Hình ảnh lời giải]';
+  const content = rawContent || (imgCheck.value ? '[Hình ảnh lời giải]' : '[Tệp đính kèm]');
   if (content.length > 1500) return jsonRes(c, { ok: false, error: 'Bình luận tối đa 1500 ký tự.' }, 400);
 
   const isAnonymous = body.isAnonymous === true && auth.actor.role === 'student' ? 1 : 0;
+  const attachmentIdsJson = JSON.stringify(attachmentIds);
   const id = makeId('FCM');
-  await db
-    .prepare(
-      `INSERT INTO forum_comments (id, post_id, author_id, author_role, author_name, author_code, content, image_url, is_anonymous)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .bind(id, postId, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, content, imgCheck.value, isAnonymous)
-    .run();
+  try {
+    await db
+      .prepare(
+        `INSERT INTO forum_comments (id, post_id, author_id, author_role, author_name, author_code, content, image_url, attachment_ids_json, is_anonymous)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(id, postId, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, content, imgCheck.value, attachmentIdsJson, isAnonymous)
+      .run();
+  } catch (err) {
+    if (String(err?.message || err).toLowerCase().includes('no such column')) {
+      await db
+        .prepare(
+          `INSERT INTO forum_comments (id, post_id, author_id, author_role, author_name, author_code, content, image_url, is_anonymous)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .bind(id, postId, auth.actor.id, auth.actor.role, auth.actor.name, auth.actor.code, content, imgCheck.value, isAnonymous)
+        .run();
+    } else {
+      throw err;
+    }
+  }
+
+  const attMap = await fetchAttachmentMetadataMap(db, attachmentIds);
+  const attachments = attachmentIds.map((aid) => attMap.get(aid)).filter(Boolean);
 
   const row = {
     author_id: auth.actor.id,
@@ -1494,6 +1638,7 @@ app.post('/api/forum/posts/:id/comments', async (c) => {
       ...maskForumAuthor(row, auth.actor),
       content,
       image_url: imgCheck.value,
+      attachments,
       created_at: new Date().toISOString(),
       likeCount: 0,
       likedByMe: false,
@@ -1553,6 +1698,464 @@ app.post('/api/forum/comments/:id/delete', async (c) => {
     db.prepare('DELETE FROM forum_comments WHERE id = ?').bind(commentId),
   ]);
   return jsonRes(c, { ok: true });
+});
+
+// ================= FILE ATTACHMENTS (FORUM + DM) =================
+
+const MAX_ATTACHMENT_BYTES = 1572864; // 1.5 MB
+
+const ALLOWED_ATTACHMENT_EXTS = new Set([
+  '.pdf',
+  '.doc',
+  '.docx',
+  '.xls',
+  '.xlsx',
+  '.ppt',
+  '.pptx',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.gif',
+  '.txt',
+  '.csv',
+  '.md',
+  '.zip',
+  '.rar',
+  '.7z',
+]);
+
+const BLOCKED_ATTACHMENT_EXTS = new Set([
+  '.exe',
+  '.bat',
+  '.cmd',
+  '.msi',
+  '.sh',
+  '.ps1',
+  '.vbs',
+  '.js',
+  '.html',
+  '.htm',
+  '.svg',
+  '.php',
+  '.scr',
+]);
+
+const BLOCKED_ATTACHMENT_MIMES = new Set([
+  'text/html',
+  'image/svg+xml',
+  'application/javascript',
+  'text/javascript',
+  'application/x-msdownload',
+  'application/x-executable',
+  'application/x-sh',
+  'application/x-httpd-php',
+]);
+
+const EXT_TO_MIME = {
+  '.pdf': 'application/pdf',
+  '.doc': 'application/msword',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xls': 'application/vnd.ms-excel',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.ppt': 'application/vnd.ms-powerpoint',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.txt': 'text/plain; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.zip': 'application/zip',
+  '.rar': 'application/vnd.rar',
+  '.7z': 'application/x-7z-compressed',
+};
+
+export function validateAttachmentInput({ fileName, mimeType, dataBase64, driveUrl }) {
+  const rawName = String(fileName || '').trim().replace(/[/\\:\x00-\x1f\x7f"]/g, '_').slice(0, 180);
+  const rawDriveUrl = String(driveUrl || '').trim();
+  const rawBase64 = String(dataBase64 || '').trim();
+  const rawMime = String(mimeType || '').trim().toLowerCase().split(';')[0];
+
+  if (rawMime && BLOCKED_ATTACHMENT_MIMES.has(rawMime)) {
+    return { ok: false, error: 'Định dạng tệp không được phép vì lý do bảo mật.' };
+  }
+
+  const checkExt = (name) => {
+    const clean = name.replace(/\.+$/, '');
+    const dotIdx = clean.lastIndexOf('.');
+    return dotIdx >= 0 ? clean.slice(dotIdx).toLowerCase() : '';
+  };
+
+  if (rawDriveUrl) {
+    let parsed;
+    try {
+      parsed = new URL(rawDriveUrl);
+    } catch {
+      return { ok: false, error: 'Liên kết Google Drive không hợp lệ.' };
+    }
+    if (
+      parsed.protocol !== 'https:' ||
+      (parsed.hostname !== 'drive.google.com' && parsed.hostname !== 'docs.google.com')
+    ) {
+      return { ok: false, error: 'Chỉ chấp nhận liên kết https://drive.google.com/ hoặc https://docs.google.com/.' };
+    }
+    if (rawDriveUrl.length > 1000) {
+      return { ok: false, error: 'Liên kết Google Drive quá dài.' };
+    }
+    const ext = rawName ? checkExt(rawName) : '';
+    if (ext && BLOCKED_ATTACHMENT_EXTS.has(ext)) {
+      return { ok: false, error: `Không cho phép đính kèm tệp đuôi ${ext}.` };
+    }
+    return {
+      ok: true,
+      fileName: rawName || 'Tài liệu Google Drive',
+      mimeType: rawMime || 'text/uri-list',
+      fileSize: 0,
+      dataBase64: null,
+      driveUrl: rawDriveUrl,
+    };
+  }
+
+  if (!rawBase64) {
+    return { ok: false, error: 'Vui lòng chọn tệp hoặc nhập liên kết Google Drive.' };
+  }
+
+  if (!rawName) {
+    return { ok: false, error: 'Thiếu tên tệp đính kèm.' };
+  }
+
+  const ext = checkExt(rawName);
+  if (BLOCKED_ATTACHMENT_EXTS.has(ext)) {
+    return { ok: false, error: `Không cho phép tải lên tệp nguy hiểm (${ext}).` };
+  }
+  if (!ext || !ALLOWED_ATTACHMENT_EXTS.has(ext)) {
+    return { ok: false, error: 'Định dạng tệp chưa được hỗ trợ.' };
+  }
+
+  const strippedB64 = rawBase64.replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+  if (!strippedB64 || strippedB64.length > 2100000 || strippedB64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(strippedB64)) {
+    return { ok: false, error: 'Dữ liệu tệp base64 không hợp lệ hoặc vượt quá giới hạn.' };
+  }
+
+  const padding = strippedB64.endsWith('==') ? 2 : strippedB64.endsWith('=') ? 1 : 0;
+  const decodedSize = Math.floor((strippedB64.length * 3) / 4) - padding;
+  if (decodedSize <= 0 || decodedSize > MAX_ATTACHMENT_BYTES) {
+    return { ok: false, error: 'Dung lượng tệp tối đa là 1.5 MB (1,572,864 bytes).' };
+  }
+
+  try {
+    atob(strippedB64);
+  } catch {
+    return { ok: false, error: 'Dữ liệu tệp base64 bị lỗi.' };
+  }
+
+  return {
+    ok: true,
+    fileName: rawName,
+    mimeType: rawMime && rawMime !== 'application/octet-stream' ? rawMime : EXT_TO_MIME[ext] || 'application/octet-stream',
+    fileSize: decodedSize,
+    dataBase64: strippedB64,
+    driveUrl: null,
+  };
+}
+
+app.post('/api/attachments/upload', async (c) => {
+  const auth = await requireForumActor(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  await purgeExpiredAttachmentsAndDms(db);
+
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const scope = String(body.scope || 'forum').trim().toLowerCase();
+  if (scope !== 'forum' && scope !== 'dm') {
+    return jsonRes(c, { ok: false, error: 'Phạm vi tệp đính kèm không hợp lệ (chỉ forum hoặc dm).' }, 400);
+  }
+
+  const targetId = body.targetId ?? body.target_id ?? null;
+  const rawStudentId = body.studentId ?? body.student_id ?? null;
+  const studentId =
+    scope === 'dm'
+      ? auth.actor.role === 'student'
+        ? auth.actor.id
+        : rawStudentId
+          ? String(rawStudentId).trim()
+          : null
+      : auth.actor.role === 'student'
+        ? auth.actor.id
+        : rawStudentId
+          ? String(rawStudentId).trim()
+          : null;
+
+  const valid = validateAttachmentInput({
+    fileName: body.fileName ?? body.file_name,
+    mimeType: body.mimeType ?? body.mime_type,
+    dataBase64: body.dataBase64 ?? body.data_base64,
+    driveUrl: body.driveUrl ?? body.drive_url,
+  });
+  if (!valid.ok) {
+    return jsonRes(c, { ok: false, error: valid.error }, 400);
+  }
+
+  const id = makeId('ATT');
+  const nowIso = new Date().toISOString();
+  const expiresIso = new Date(Date.now() + 10 * 24 * 3600 * 1000).toISOString();
+
+  await db
+    .prepare(
+      `INSERT INTO file_attachments (id, scope, target_id, student_id, owner_role, owner_id, file_name, mime_type, file_size, data_base64, drive_url, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+10 days'))`
+    )
+    .bind(
+      id,
+      scope,
+      targetId ? String(targetId).trim() : null,
+      studentId,
+      auth.actor.role,
+      auth.actor.id,
+      valid.fileName,
+      valid.mimeType,
+      valid.fileSize,
+      valid.dataBase64,
+      valid.driveUrl
+    )
+    .run();
+
+  return jsonRes(c, {
+    ok: true,
+    attachment: {
+      id,
+      scope,
+      target_id: targetId ? String(targetId).trim() : null,
+      student_id: studentId,
+      owner_role: auth.actor.role,
+      owner_id: auth.actor.id,
+      file_name: valid.fileName,
+      mime_type: valid.mimeType,
+      file_size: valid.fileSize,
+      drive_url: valid.driveUrl,
+      created_at: nowIso,
+      expires_at: expiresIso,
+    },
+  });
+});
+
+app.get('/api/attachments/:id', async (c) => {
+  const auth = await requireForumActor(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  const attId = c.req.param('id');
+
+  const att = await db
+    .prepare(
+      `SELECT id, scope, target_id, student_id, owner_role, owner_id, file_name, mime_type, file_size, data_base64, drive_url, expires_at
+       FROM file_attachments
+       WHERE id = ? AND expires_at > datetime('now')`
+    )
+    .bind(attId)
+    .first();
+
+  if (!att) {
+    return jsonRes(c, { ok: false, error: 'Không tìm thấy tệp đính kèm hoặc tệp đã hết hạn.' }, 404);
+  }
+
+  if (att.scope === 'dm' && auth.actor.role !== 'admin') {
+    let allowed = att.student_id === auth.actor.id || att.owner_id === auth.actor.id;
+    if (!allowed) {
+      try {
+        const dmMatch = await db
+          .prepare(
+            `SELECT attachment_ids_json FROM direct_messages
+             WHERE student_id = ? AND expires_at > datetime('now') AND attachment_ids_json LIKE ?
+             LIMIT 1`
+          )
+          .bind(auth.actor.id, `%"${att.id}"%`)
+          .first();
+        if (dmMatch && parseAttachmentIdsJson(dmMatch.attachment_ids_json).includes(att.id)) {
+          allowed = true;
+        }
+      } catch {
+        // Ignore if direct_messages not present in minimal test mocks
+      }
+    }
+    if (!allowed) {
+      return jsonRes(c, { ok: false, error: 'Bạn không có quyền truy cập tệp đính kèm này.' }, 403);
+    }
+  }
+
+  if (att.drive_url) {
+    return new Response(null, {
+      status: 302,
+      headers: secHeaders({ Location: att.drive_url }),
+    });
+  }
+
+  if (!att.data_base64) {
+    return jsonRes(c, { ok: false, error: 'Nội dung tệp không khả dụng.' }, 404);
+  }
+
+  const binStr = atob(att.data_base64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) {
+    bytes[i] = binStr.charCodeAt(i);
+  }
+
+  const safeHeaderName = String(att.file_name || 'attachment')
+    .replace(/[\r\n"\\/;]/g, '_')
+    .replace(/[^\x20-\x7e]/g, '_');
+
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      'Content-Type': att.mime_type || 'application/octet-stream',
+      'Content-Length': String(bytes.byteLength),
+      'Content-Disposition': `attachment; filename="${safeHeaderName}"; filename*=UTF-8''${encodeURIComponent(att.file_name || 'attachment')}`,
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'private, no-store',
+    },
+  });
+});
+
+// ================= STUDENT DIRECT MESSAGES =================
+
+app.get('/api/student/dm/messages', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  await purgeExpiredAttachmentsAndDms(db);
+
+  if (c.req.query('summary') === '1') {
+    const unreadRow = await db
+      .prepare(
+        `SELECT COUNT(*) AS cnt FROM direct_messages
+         WHERE student_id = ? AND sender_role = 'admin' AND read_by_student = 0 AND expires_at > datetime('now')`
+      )
+      .bind(auth.user.id)
+      .first();
+    return jsonRes(c, { ok: true, unreadCount: Number(unreadRow?.cnt || 0) });
+  }
+
+  const res = await db
+    .prepare(
+      `SELECT id, student_id, sender_role, sender_id, sender_name, message, attachment_ids_json, read_by_student, read_by_admin, created_at, expires_at
+       FROM direct_messages
+       WHERE student_id = ? AND expires_at > datetime('now')
+       ORDER BY created_at ASC`
+    )
+    .bind(auth.user.id)
+    .all();
+
+  await db
+    .prepare(
+      `UPDATE direct_messages SET read_by_student = 1
+       WHERE student_id = ? AND sender_role = 'admin' AND read_by_student = 0`
+    )
+    .bind(auth.user.id)
+    .run();
+
+  const rows = res.results || [];
+  const allAttIds = rows.flatMap((r) => parseAttachmentIdsJson(r.attachment_ids_json));
+  const attMap = await fetchAttachmentMetadataMap(db, allAttIds);
+
+  const messages = rows.map((r) => ({
+    id: r.id,
+    student_id: r.student_id,
+    sender_role: r.sender_role,
+    sender_id: r.sender_id,
+    sender_name: r.sender_name,
+    message: r.message,
+    attachments: parseAttachmentIdsJson(r.attachment_ids_json).map((aid) => attMap.get(aid)).filter(Boolean),
+    read_by_student: 1,
+    read_by_admin: Number(r.read_by_admin || 0),
+    created_at: r.created_at,
+    expires_at: r.expires_at,
+  }));
+
+  return jsonRes(c, { ok: true, unreadCount: 0, messages });
+});
+
+app.post('/api/student/dm/send', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+  await purgeExpiredAttachmentsAndDms(db);
+
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const message = String(body.message || '').trim();
+  if (message.length > 2000) {
+    return jsonRes(c, { ok: false, error: 'Tin nhắn tối đa 2000 ký tự.' }, 400);
+  }
+
+  const attCheck = normalizeAttachmentIdsInput(body.attachmentIds);
+  if (!attCheck.ok) return jsonRes(c, { ok: false, error: attCheck.error }, 400);
+  const attachmentIds = attCheck.ids;
+
+  if (!message && attachmentIds.length === 0) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập nội dung tin nhắn hoặc đính kèm tệp.' }, 400);
+  }
+
+  if (attachmentIds.length > 0) {
+    const placeholders = attachmentIds.map(() => '?').join(', ');
+    const ownedRes = await db
+      .prepare(
+        `SELECT id FROM file_attachments
+         WHERE id IN (${placeholders}) AND scope = 'dm' AND expires_at > datetime('now')
+           AND (student_id = ? OR owner_id = ?)`
+      )
+      .bind(...attachmentIds, auth.user.id, auth.user.id)
+      .all();
+    const ownedSet = new Set((ownedRes.results || []).map((r) => r.id));
+    if (ownedSet.size !== attachmentIds.length) {
+      return jsonRes(c, { ok: false, error: 'Có tệp đính kèm không hợp lệ hoặc không thuộc quyền sở hữu.' }, 403);
+    }
+  }
+
+  const id = makeId('DM');
+  const nowIso = new Date().toISOString();
+  const expiresIso = new Date(Date.now() + 10 * 24 * 3600 * 1000).toISOString();
+  const attachmentIdsJson = JSON.stringify(attachmentIds);
+
+  await db
+    .prepare(
+      `INSERT INTO direct_messages (id, student_id, sender_role, sender_id, sender_name, message, attachment_ids_json, read_by_student, read_by_admin, expires_at)
+       VALUES (?, ?, 'student', ?, ?, ?, ?, 1, 0, datetime('now', '+10 days'))`
+    )
+    .bind(id, auth.user.id, auth.user.id, auth.user.full_name, message, attachmentIdsJson)
+    .run();
+
+  const attMap = await fetchAttachmentMetadataMap(db, attachmentIds);
+  const attachments = attachmentIds.map((aid) => attMap.get(aid)).filter(Boolean);
+
+  return jsonRes(c, {
+    ok: true,
+    message: {
+      id,
+      student_id: auth.user.id,
+      sender_role: 'student',
+      sender_id: auth.user.id,
+      sender_name: auth.user.full_name,
+      message,
+      attachments,
+      read_by_student: 1,
+      read_by_admin: 0,
+      created_at: nowIso,
+      expires_at: expiresIso,
+    },
+  });
 });
 
 // ================= ADMIN AUTH =================
@@ -5636,6 +6239,234 @@ app.get('/api/admin/students/:userId/activity', async (c) => {
   }
 });
 
+// ================= ADMIN DIRECT MESSAGES =================
+
+app.get('/api/admin/dm/threads', async (c) => {
+  const db = c.env.DB;
+  await purgeExpiredAttachmentsAndDms(db);
+
+  const [studentsRes, enrollRes, dmRes] = await db.batch([
+    db.prepare(
+      `SELECT id, code, full_name, status
+       FROM users
+       WHERE role = 'student' AND status <> 'deleted'
+       ORDER BY full_name ASC, code ASC`
+    ),
+    db
+      .prepare(
+        `SELECT e.user_id, c.id AS course_id, c.title AS course_title
+         FROM enrollments e
+         JOIN courses c ON c.id = e.course_id
+         WHERE e.status = 'active'`
+      ),
+    db.prepare(
+      `SELECT id, student_id, sender_role, message, attachment_ids_json, read_by_admin, created_at
+       FROM direct_messages
+       WHERE expires_at > datetime('now')
+       ORDER BY created_at DESC`
+    ),
+  ]);
+
+  const gradeByUser = new Map();
+  for (const er of enrollRes.results || []) {
+    if (gradeByUser.has(er.user_id)) continue;
+    const m = `${er.course_title || ''} ${er.course_id || ''}`.match(/\b([6-9])\b|([6-9])/);
+    if (m) {
+      gradeByUser.set(er.user_id, m[1] || m[2]);
+    }
+  }
+
+  const dmStatsByStudent = new Map();
+  for (const dm of dmRes.results || []) {
+    let st = dmStatsByStudent.get(dm.student_id);
+    if (!st) {
+      const hasAtt = parseAttachmentIdsJson(dm.attachment_ids_json).length > 0;
+      st = {
+        last_message: dm.message || (hasAtt ? '[Tệp đính kèm]' : ''),
+        last_at: dm.created_at,
+        unread_count: 0,
+      };
+      dmStatsByStudent.set(dm.student_id, st);
+    }
+    if (dm.sender_role === 'student' && Number(dm.read_by_admin) === 0) {
+      st.unread_count += 1;
+    }
+  }
+
+  const threads = (studentsRes.results || []).map((s) => {
+    const stat = dmStatsByStudent.get(s.id);
+    return {
+      id: s.id,
+      student_id: s.id,
+      code: s.code,
+      full_name: s.full_name,
+      grade: gradeByUser.get(s.id) || '',
+      last_message: stat ? stat.last_message : '',
+      last_at: stat ? stat.last_at : null,
+      unread_count: stat ? stat.unread_count : 0,
+    };
+  });
+
+  threads.sort((a, b) => {
+    if (b.unread_count !== a.unread_count) return b.unread_count - a.unread_count;
+    if (a.last_at && b.last_at && a.last_at !== b.last_at) return b.last_at.localeCompare(a.last_at);
+    if (a.last_at && !b.last_at) return -1;
+    if (!a.last_at && b.last_at) return 1;
+    return String(a.full_name || '').localeCompare(String(b.full_name || ''));
+  });
+
+  return jsonRes(c, { ok: true, threads });
+});
+
+app.get('/api/admin/dm/messages', async (c) => {
+  const db = c.env.DB;
+  await purgeExpiredAttachmentsAndDms(db);
+
+  const studentId = String(c.req.query('studentId') || '').trim();
+  if (!studentId) {
+    return jsonRes(c, { ok: false, error: 'Thiếu studentId.' }, 400);
+  }
+
+  const res = await db
+    .prepare(
+      `SELECT id, student_id, sender_role, sender_id, sender_name, message, attachment_ids_json, read_by_student, read_by_admin, created_at, expires_at
+       FROM direct_messages
+       WHERE student_id = ? AND expires_at > datetime('now')
+       ORDER BY created_at ASC`
+    )
+    .bind(studentId)
+    .all();
+
+  await db
+    .prepare(
+      `UPDATE direct_messages SET read_by_admin = 1
+       WHERE student_id = ? AND sender_role = 'student' AND read_by_admin = 0`
+    )
+    .bind(studentId)
+    .run();
+
+  const rows = res.results || [];
+  const allAttIds = rows.flatMap((r) => parseAttachmentIdsJson(r.attachment_ids_json));
+  const attMap = await fetchAttachmentMetadataMap(db, allAttIds);
+
+  const messages = rows.map((r) => ({
+    id: r.id,
+    student_id: r.student_id,
+    sender_role: r.sender_role,
+    sender_id: r.sender_id,
+    sender_name: r.sender_name,
+    message: r.message,
+    attachments: parseAttachmentIdsJson(r.attachment_ids_json).map((aid) => attMap.get(aid)).filter(Boolean),
+    read_by_student: Number(r.read_by_student || 0),
+    read_by_admin: 1,
+    created_at: r.created_at,
+    expires_at: r.expires_at,
+  }));
+
+  return jsonRes(c, { ok: true, messages });
+});
+
+app.post('/api/admin/dm/send', async (c) => {
+  const db = c.env.DB;
+  await purgeExpiredAttachmentsAndDms(db);
+  const adminSub = c.get('adminSub') || 'admin';
+
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const rawIds = [];
+  if (Array.isArray(body.studentIds)) {
+    for (const sid of body.studentIds) rawIds.push(sid);
+  }
+  if (body.studentId) {
+    rawIds.push(body.studentId);
+  }
+  const targetStudentIds = Array.from(new Set(rawIds.map((x) => String(x || '').trim()).filter(Boolean)));
+  if (targetStudentIds.length === 0) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng chọn ít nhất 1 học sinh để gửi tin nhắn.' }, 400);
+  }
+  if (targetStudentIds.length > 100) {
+    return jsonRes(c, { ok: false, error: 'Chỉ được gửi tối đa 100 học sinh mỗi lần.' }, 400);
+  }
+
+  const message = String(body.message || '').trim();
+  if (message.length > 2000) {
+    return jsonRes(c, { ok: false, error: 'Tin nhắn tối đa 2000 ký tự.' }, 400);
+  }
+
+  const attCheck = normalizeAttachmentIdsInput(body.attachmentIds);
+  if (!attCheck.ok) return jsonRes(c, { ok: false, error: attCheck.error }, 400);
+  const attachmentIds = attCheck.ids;
+
+  if (!message && attachmentIds.length === 0) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập nội dung tin nhắn hoặc đính kèm tệp.' }, 400);
+  }
+
+  const attachmentIdsJson = JSON.stringify(attachmentIds);
+  const nowIso = new Date().toISOString();
+  const expiresIso = new Date(Date.now() + 10 * 24 * 3600 * 1000).toISOString();
+
+  const stmts = [];
+  const createdMessages = [];
+  for (const sid of targetStudentIds) {
+    const id = makeId('DM');
+    stmts.push(
+      db
+        .prepare(
+          `INSERT INTO direct_messages (id, student_id, sender_role, sender_id, sender_name, message, attachment_ids_json, read_by_student, read_by_admin, expires_at)
+           VALUES (?, ?, 'admin', ?, 'Giáo viên', ?, ?, 0, 1, datetime('now', '+10 days'))`
+        )
+        .bind(id, sid, adminSub, message, attachmentIdsJson)
+    );
+    createdMessages.push({
+      id,
+      student_id: sid,
+      sender_role: 'admin',
+      sender_id: adminSub,
+      sender_name: 'Giáo viên',
+      message,
+      read_by_student: 0,
+      read_by_admin: 1,
+      created_at: nowIso,
+      expires_at: expiresIso,
+    });
+  }
+
+  await db.batch(stmts);
+
+  const attMap = await fetchAttachmentMetadataMap(db, attachmentIds);
+  const attachments = attachmentIds.map((aid) => attMap.get(aid)).filter(Boolean);
+  for (const msg of createdMessages) {
+    msg.attachments = attachments;
+  }
+
+  return jsonRes(c, {
+    ok: true,
+    sentCount: createdMessages.length,
+    messages: createdMessages,
+  });
+});
+
+app.post('/api/admin/dm/delete', async (c) => {
+  const db = c.env.DB;
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+  const messageId = String(body.messageId || '').trim();
+  if (!messageId) {
+    return jsonRes(c, { ok: false, error: 'Thiếu messageId.' }, 400);
+  }
+  await db.prepare('DELETE FROM direct_messages WHERE id = ?').bind(messageId).run();
+  return jsonRes(c, { ok: true });
+});
+
 app.all('/api/*', (c) => jsonRes(c, { ok: false, code: 'NOT_FOUND' }, 404));
 
 app.all('*', async (c) => {
@@ -5649,6 +6480,7 @@ export default {
     if (env?.DB) {
       await purgeExpiredQuestions(env.DB);
       await purgeExpiredForumPosts(env.DB);
+      await purgeExpiredAttachmentsAndDms(env.DB);
       await purgeExpiredAccessLogs(env.DB);
     }
   },

@@ -1,5 +1,18 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v76.0 — Plan 01: Backend D1 Nhắn Tin Riêng 2 Chiều (Giáo Viên ↔ Học Sinh) & Hệ Thống Tệp Đính Kèm Đa Định Dạng (Tự Xóa Sau 10 Ngày) — 2026-12-27
+- **Migration D1 `0054_direct_messages_and_attachments_v76.sql` (`--local` & `--remote`)**:
+  - Tạo bảng `file_attachments` (`scope` `forum`/`dm`, `student_id`, `owner_role`/`owner_id`, `file_name`, `mime_type`, `file_size`, `data_base64`, `drive_url`, `expires_at`) & bảng `direct_messages` (nhắn tin riêng 2 chiều kèm `attachment_ids_json`, `read_by_student`, `read_by_admin`, `expires_at`) cùng các chỉ mục truy vấn tối ưu.
+  - Bổ sung cột `attachment_ids_json` cho `forum_posts` và `forum_comments` (tương thích ngược 100%).
+- **API Tệp Đính Kèm Bảo Mật & Tự Động Dọn Sau 10 Ngày (`web/worker/index.mjs`)**:
+  - `validateAttachmentInput` & `purgeExpiredAttachmentsAndDms(db)` (tích hợp cả `scheduled` cron): cho phép PDF, Word, Excel, PowerPoint, Ảnh, Văn bản, Nén (tối đa `1.5 MB` / `1,572,864 bytes` decoded base64) hoặc liên kết Google Drive hợp lệ (`https://drive.google.com/` / `https://docs.google.com/`); chặn tuyệt đối đuôi & MIME nguy hiểm (`.exe`, `.html`, `.svg`, `.js`, `.bat`, `.ps1`, v.v.).
+  - `POST /api/attachments/upload` (yêu cầu đăng nhập `requireForumActor` + kiểm tra CSRF, TTL `+10 days`) và `GET /api/attachments/:id` (cô lập quyền truy cập `dm` trả `403` cho học sinh khác, hỗ trợ tệp gửi hàng loạt, trả nhị phân kèm `Content-Disposition: attachment` + `X-Content-Type-Options: nosniff` + `Cache-Control: private, no-store` hoặc `302` redirect với `drive_url`).
+- **API Nhắn Tin Riêng 2 Chiều & Đa Tệp Diễn Đàn (`web/worker/index.mjs`)**:
+  - Admin: `GET /api/admin/dm/threads`, `GET /api/admin/dm/messages?studentId=...`, `POST /api/admin/dm/send` (hỗ trợ cả 1-1 `studentId` và gửi hàng loạt `studentIds` tối đa 100 HS/lần, tối đa 3 tệp), `POST /api/admin/dm/delete`.
+  - Học sinh: `GET /api/student/dm/messages` (hỗ trợ `?summary=1`), `POST /api/student/dm/send` (kèm kiểm tra quyền sở hữu tệp DM).
+  - Diễn đàn: mở rộng `GET /api/forum/posts`, `POST /api/forum/posts` & `POST /api/forum/posts/:id/comments` hỗ trợ tối đa 3 `attachmentIds` & hydrate `attachments`.
+- **Kiểm thử & Triển khai**: Bổ sung 3 unit test bảo mật mới trong `web/tests/worker.test.mjs` — `npm run check` PASS (**18/18** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v75.0 — Vibrant Gradient Studio (Plan 03): Đồng Bộ Màu Chuyển Sắc Rực Rỡ Cho Trò Chơi, MathVerse, Diễn Đàn & Quản Trị Giáo Viên — Hoàn Tất v73.0–v75.0 — 2026-12-25
 - **Tab Trò chơi 3D RPG (`web/src/components/GameView.tsx`)**:
   - 3 Tab phụ sáng 3 màu gradient riêng biệt (`Chiến dịch 4 Chặng` Amber→Orange, `Bảng Xếp Hạng` Yellow→Amber, `Đổi Khung Avatar` Violet→Pink); bộ chọn Khối lớp (`Toán 6–9`) đồng bộ 4 màu chuyển sắc khớp 100% Trang chủ & Tab Học sinh.

@@ -1,6 +1,11 @@
 # Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-Cập nhật lần cuối: 2026-12-25
+Cập nhật lần cuối: 2026-12-27
+
+- [x] **v76.0 (Plan 01: Backend D1 Nhắn tin riêng 2 chiều Giáo viên ↔ Học sinh & Hệ thống tệp đính kèm đa định dạng tự xóa sau 10 ngày)**:
+  - Áp dụng đồng bộ `web/migrations/0054_direct_messages_and_attachments_v76.sql` (`file_attachments`, `direct_messages`, chỉ mục & `attachment_ids_json` cho `forum_posts`/`forum_comments`) lên cả D1 `--local` & `--remote`.
+  - Bổ sung vào `web/worker/index.mjs`: `purgeExpiredAttachmentsAndDms` (kèm `scheduled` cron), `validateAttachmentInput` (chặn đuôi nguy hiểm, giới hạn 1.5 MB / link Drive), `POST /api/attachments/upload`, `GET /api/attachments/:id` (cô lập DM `403`, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`), đầy đủ API DM 2 chiều Admin/Student (hỗ trợ gửi 1-1 & hàng loạt tối đa 100 HS) và hỗ trợ đa tệp cho Diễn đàn.
+  - Bổ sung 3 unit test bảo mật mới trong `web/tests/worker.test.mjs`: `npm run check` (**18/18** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
 
 - [x] **v75.0 (Vibrant Gradient Studio — Plan 03: Đồng bộ Trò chơi, MathVerse, Diễn đàn & Quản trị Giáo viên — Hoàn tất v73.0–v75.0)**:
   - Nâng cấp `web/src/components/GameView.tsx`: 3 tab phụ 3 màu gradient, bộ chọn Khối 6–9 đồng bộ 4 màu Trang chủ, Cửa hàng/Nhiệm vụ/BXH viền màu & độ hiếm RPG + nút `.btn-vibrant-*`, bảo toàn Navy Arena 4 Ải & `vioEduGameTested`.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { extractAndNormalizeHashtags, computeRankedStagePoints } from '../worker/index.mjs';
+import worker, { extractAndNormalizeHashtags, computeRankedStagePoints, validateAttachmentInput } from '../worker/index.mjs';
 const req=(path,method='GET')=>new Request('https://example.test'+path,{method});
 test('health is explicit about unfinished admin',async()=>{
  const r=await worker.fetch(req('/api/health'),{});
@@ -434,4 +434,111 @@ test('campaign stage enforces sequential per-tier bitmask unlock for Tier 2 and 
  // Tier 3 Stage 2 is locked (403) because stage1_done is 3 (3 & 4 === 0)
  const rT3S2 = await worker.fetch(studentReq('/api/game/campaign/stage?chapterId=CH6_1&stageNum=2&tier=3'), { DB });
  assert.equal(rT3S2.status, 403);
+});
+
+test('attachments upload rejects unauthenticated requests (401) and blocks dangerous extensions (400)', async () => {
+ const DB = makeCampaignMockDB([]);
+
+ // Unauthenticated same-origin POST -> 401
+ const unauthRes = await worker.fetch(
+  new Request('https://example.test/api/attachments/upload', {
+   method: 'POST',
+   headers: { Origin: 'https://example.test', 'Content-Type': 'application/json' },
+   body: JSON.stringify({ scope: 'forum', fileName: 'baitap.pdf', dataBase64: btoa('hello') }),
+  }),
+  { DB }
+ );
+ assert.equal(unauthRes.status, 401);
+
+ // Authenticated student uploading .exe or .html -> 400
+ for (const badFile of ['payload.exe', 'evil.html', 'xss.svg']) {
+  const badRes = await worker.fetch(
+   new Request('https://example.test/api/attachments/upload', {
+    method: 'POST',
+    headers: {
+     Origin: 'https://example.test',
+     'Content-Type': 'application/json',
+     cookie: 'sml_student_sid=' + 'a'.repeat(40),
+    },
+    body: JSON.stringify({ scope: 'forum', fileName: badFile, dataBase64: btoa('MZ') }),
+   }),
+   { DB }
+  );
+  assert.equal(badRes.status, 400, `Expected 400 for ${badFile}`);
+ }
+
+ // validateAttachmentInput enforces 1.5MB cap & allows Drive links
+ const okDrive = validateAttachmentInput({ fileName: 'de-cuong.pdf', driveUrl: 'https://drive.google.com/file/d/abc/view' });
+ assert.equal(okDrive.ok, true);
+ const badDrive = validateAttachmentInput({ fileName: 'de-cuong.pdf', driveUrl: 'https://evil.example.com/file.pdf' });
+ assert.equal(badDrive.ok, false);
+});
+
+test('GET /api/attachments/:id rejects other student accessing dm attachment with 403', async () => {
+ const nowFuture = Math.floor(Date.now() / 1000) + 3600;
+ const DB = {
+  prepare(sql) {
+   return {
+    bind() {
+     return {
+      async first() {
+       if (sql.includes('FROM sessions')) return { token_hash: 'h', user_id: 'stu_other', expires_at: nowFuture, revoked_at: null };
+       if (sql.includes('FROM users')) return { id: 'stu_other', code: 'HS02', full_name: 'Other', status: 'active', expires_at: null };
+       if (sql.includes('FROM file_attachments')) {
+        return {
+         id: 'ATT_DM_1',
+         scope: 'dm',
+         target_id: null,
+         student_id: 'stu_owner',
+         owner_role: 'admin',
+         owner_id: 'adm_1',
+         file_name: 'secret.pdf',
+         mime_type: 'application/pdf',
+         file_size: 5,
+         data_base64: btoa('hello'),
+         drive_url: null,
+         expires_at: '2099-01-01T00:00:00Z',
+        };
+       }
+       return null;
+      },
+     };
+    },
+   };
+  },
+ };
+
+ const res = await worker.fetch(studentReq('/api/attachments/ATT_DM_1'), { DB });
+ assert.equal(res.status, 403);
+});
+
+test('admin dm endpoints reject unauthenticated requests with 401', async () => {
+ const DB = makeCampaignMockDB([]);
+ const env = { DB, GOOGLE_CLIENT_ID: 'gid', OWNER_EMAIL: 'owner@example.com' };
+
+ const r1 = await worker.fetch(req('/api/admin/dm/threads'), env);
+ assert.equal(r1.status, 401);
+
+ const r2 = await worker.fetch(req('/api/admin/dm/messages?studentId=u1'), env);
+ assert.equal(r2.status, 401);
+
+ const r3 = await worker.fetch(
+  new Request('https://example.test/api/admin/dm/send', {
+   method: 'POST',
+   headers: { Origin: 'https://example.test', 'Content-Type': 'application/json' },
+   body: JSON.stringify({ studentId: 'u1', message: 'hi' }),
+  }),
+  env
+ );
+ assert.equal(r3.status, 401);
+
+ const r4 = await worker.fetch(
+  new Request('https://example.test/api/admin/dm/delete', {
+   method: 'POST',
+   headers: { Origin: 'https://example.test', 'Content-Type': 'application/json' },
+   body: JSON.stringify({ messageId: 'DM_1' }),
+  }),
+  env
+ );
+ assert.equal(r4.status, 401);
 });
