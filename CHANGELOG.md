@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v80.0 — WebStudioVN Plan 02: Trang Sách Biên Tập (`Editorial Book V3`) Cho Trang Chủ, Sticky Header Giấy Ngà & Bộ Font Sách In Tiếng Việt — 2026-12-28
+- **Bộ Font Sách In Tiếng Việt & Lớp Bề Mặt `Editorial Book` (`web/index.html`, `web/src/index.css`)**:
+  - Nạp Google Fonts đầy đủ dấu tiếng Việt `Newsreader` (600, 700, 800, italic 600) và `Be Vietnam Pro` (400–800) cùng `Plus Jakarta Sans` (giữ nguyên các thẻ `preconnect`/`dns-prefetch` YouTube), đặt nền mặc định Giấy Ngà `#FAF8F5` (dark `#141210`).
+  - Bảo toàn 100% các lớp dùng cho tab bên trong app; bổ sung `.font-editorial-serif`, `.band-paper`, `.band-paper-warm`, `.band-ink-navy`, `.book-frame`, `.book-double-frame`, `.btn-book-crimson` (`#9F1239`) và `.btn-book-ink` (`#0F172A` / dark `#F8F5EE`).
+- **Sticky Header Giấy Ngà & Bảng Màu Học Thuật Trầm (`web/src/App.tsx`)**:
+  - Chuyển nền shell & Sticky Header sang Giấy Ngà `#FAF8F5` (dark `#141210`), thương hiệu `TOÁN THẦY TÙNG` dùng `font-editorial-serif` (`Newsreader`), dải đáy header thanh mảnh Đỏ Son – Navy – Ngọc Lam, tab Trang chủ Đỏ Son `#9F1239` và các tab chức năng giữ sắc độ trầm học thuật hài hòa, 0px cắt chữ `1280px` & 0 tràn ngang `390px`.
+- **Trang Chủ `Editorial Book V3` 40% / 60% (`web/src/components/HomeLanding.tsx`)**:
+  - **Dải 1 (`.band-paper`)**: Masthead `<h1>` dùng `font-editorial-serif text-foreground dark:text-white`; cột trái (40%) gồm Hồ sơ sư phạm Thầy Tùng, mục lục 4 chỉ số thật và CTA `Đăng nhập Học sinh` (`.btn-book-crimson`); cột phải (60%) là Khung viền đôi sách in (`.book-double-frame`) với 2 tab **`Giải nhanh KaTeX`** (mặc định: câu hỏi Toán 9 + chấm ngay A/B/C/D + ảnh `/images/home-hero-academy-3d.jpg`) và **`Thẻ Lật 3D & Học Viện`**.
+  - **Dải 2–5 xen kẽ rõ rệt**: `.band-paper-warm` (3 Không gian Học tập Trực quan `.book-frame` đánh số biên tập `01/02/03`) → `.band-paper` (Infographic + Thẻ lật 3D `aria-label="Chạm để lật thử thẻ lý thuyết"`) → `.band-paper-warm` (Lộ trình 4 Khối Toán 6–9 KNTT kiểu mục lục sách giáo khoa) → `.band-ink-navy` (Lời kết Sư phạm & CTA cuối trang).
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**18/18** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `noTokenInWebStorage: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v78.0 — Plan 03: Tối Ưu Hóa Phát Video Siêu Mượt 60fps & Cô Lập Re-render Classroom — Hoàn Tất Dự Án v76.0–v78.0 — 2026-12-27
 - **Preconnect & DNS Prefetch YouTube (`web/index.html`)**:
   - Bổ sung `<link rel="preconnect">` và `<link rel="dns-prefetch">` trong `<head>` cho `https://www.youtube-nocookie.com`, `https://www.youtube.com`, `https://i.ytimg.com`, `https://s.ytimg.com` giúp mở video bài giảng tức thì.

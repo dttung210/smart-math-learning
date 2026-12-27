@@ -1,6 +1,12 @@
 # Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-Cập nhật lần cuối: 2026-12-27
+Cập nhật lần cuối: 2026-12-28
+
+- [x] **v80.0 (WebStudioVN Plan 02: Trang Sách Biên Tập `Editorial Book V3` cho Trang chủ, Sticky Header Giấy Ngà & Bộ Font Sách In)**:
+  - Nâng cấp `web/index.html` & `web/src/index.css`: nạp Google Fonts `Newsreader` + `Be Vietnam Pro` đầy đủ dấu tiếng Việt, giữ nguyên preconnect YouTube & các lớp tab cũ, bổ sung `.font-editorial-serif`, `.band-paper`, `.band-paper-warm`, `.band-ink-navy`, `.book-frame`, `.book-double-frame`, `.btn-book-crimson` & `.btn-book-ink`.
+  - Nâng cấp `web/src/App.tsx`: shell & Sticky Header Giấy Ngà `#FAF8F5` (dark `#141210`), thương hiệu `Newsreader`, tab Trang chủ Đỏ Son `#9F1239` & bảng màu trầm học thuật cho các tab trong app.
+  - Tái thiết kế `web/src/components/HomeLanding.tsx` theo `DESIGN.md` (Hướng A — Biến thể V3): Masthead `Newsreader` + bố cục 40%/60% (`book-double-frame` Giải nhanh KaTeX + ảnh 3D) cùng 4 dải xen kẽ `.band-paper-warm` ↔ `.band-paper` ↔ `.band-paper-warm` ↔ `.band-ink-navy`.
+  - Kiểm thử `npm run check` (**18/18** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `noTokenInWebStorage: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
 
 - [x] **v78.0 (Plan 03: Tối ưu hóa phát Video siêu mượt 60fps & cô lập re-render Classroom — Hoàn tất dự án v76.0–v78.0)**:
   - Nâng cấp `web/index.html` & `web/src/index.css`: thêm `preconnect`/`dns-prefetch` YouTube, `.video-focus-smooth` (tắt `backdrop-filter`/animation nền khi xem video), `.video-stage-isolated` (`contain: layout paint`), và `.chapter-list-cv` (`content-visibility: auto`).
