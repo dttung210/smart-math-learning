@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v89.0 (Plan 04: Teal Glassmorphism cho Diễn đàn, MathVerse & Quản trị Giáo viên + Bộ chọn/Upload Ảnh bìa Lớp học — Hoàn tất v86.0–v89.0)**:
+  - Nâng cấp `web/src/components/ForumView.tsx`: `.teal-band-deep` + `TealReveal`, Sidebar `.teal-glass-panel`, Form & bài viết `.teal-glass-card`, bài Ghim viền Teal Ngọc Bích + huy hiệu Vàng Đồng, bảo toàn `FileAttachmentStager`, Lightbox & `forumUpgradeTested`.
+  - Nâng cấp `web/src/components/MathVerseView.tsx`: `.teal-band-deep` + `TealReveal`, Carousel `.teal-glass-panel`, 4 thẻ điểm nổi bật & 3 bước `TealGlassCard` / `.teal-glass-card`.
+  - Nâng cấp `web/src/components/AdminDashboard.tsx`: `.teal-band-deep` + `TealReveal`, `.teal-glass-panel` thanh tab & `.teal-glass-card` bảng dữ liệu, bổ sung nút & Modal **`Đổi Ảnh Bìa Khóa Học`** (8 mẫu `COURSE_COVER_PRESETS`, upload ảnh nén từ máy & khôi phục mặc định qua `POST /api/admin/courses/:id/cover`).
+  - Tổng kiểm thử cuối cùng `v86.0–v89.0`: `npm run check` (**19/19** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360px`, `390px`, `768px`, `1024px`, `1440px`) 0 tràn ngang & toàn bộ ảnh `naturalWidth > 0`, deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v88.0 (Plan 03: Teal Glassmorphism & Motion Studio cho Cổng Học sinh, Phòng Lý thuyết & Đấu trường Trò chơi)**:
   - Nâng cấp `web/src/components/StudentPortal.tsx`: `.teal-band-deep` + `TealReveal`, `.teal-glass-card`, nút active dải Teal & `.btn-teal-primary`, bảo toàn 100% `resolveCourseCoverImage`, `<ClassroomVideoStage />` 60fps & `.video-focus-smooth`, `Tin nhắn riêng từ Thầy`.
   - Nâng cấp `web/src/components/TheoryLabView.tsx`: `.teal-band-deep` + `TealReveal`, `.teal-glass-panel` bộ chọn 5 khối, `.teal-glass-card` thẻ Chương / Focus Quiz / Chẩn đoán 3 màu, bảo toàn `savedSession` + `sessionWatchedVideoIds`.

@@ -41,6 +41,12 @@ import {
   X,
 } from 'lucide-react';
 import { SortableList } from '@/components/SortableList';
+import {
+  COURSE_COVER_PRESETS,
+  DEFAULT_COURSE_COVER,
+  resolveCourseCoverImage,
+  TealReveal,
+} from '@/components/ui/TealGlassPrimitives';
 import { AdminCourseTracksPanel } from '@/components/AdminCourseTracksPanel';
 import { AdminFlashcardsTab } from '@/components/AdminFlashcardsTab';
 import { AdminGameTab } from '@/components/AdminGameTab';
@@ -139,6 +145,8 @@ export function AdminDashboard() {
   const [selTopic, setSelTopic] = useState('');
   const [videoQuery, setVideoQuery] = useState('');
   const [showTreeManager, setShowTreeManager] = useState(false);
+  const [coverModalCourse, setCoverModalCourse] = useState<(AdminNode & { cover_image?: string | null }) | null>(null);
+  const [coverBusy, setCoverBusy] = useState(false);
   const [activeSection, setActiveSection] = useState<'content' | 'flashcards' | 'qa' | 'dm' | 'students' | 'arena' | 'game' | 'backups' | 'system'>('content');
   const [arenaData, setArenaData] = useState<{ overallLeaderboard: ArenaOverallEntry[]; attempts: any[] } | null>(null);
   const [arenaChapterFilter, setArenaChapterFilter] = useState('');
@@ -1028,7 +1036,7 @@ export function AdminDashboard() {
     return (
       <div
         key={v.id}
-        className="book-frame flex flex-col gap-3 overflow-hidden rounded-2xl p-3.5"
+        className="teal-glass-card flex flex-col gap-3 overflow-hidden rounded-2xl p-3.5"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
           <div className="flex shrink-0 items-start gap-2">
@@ -1263,21 +1271,22 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* EDITORIAL BOOK INK-NAVY ADMIN CONSOLE HEADER */}
-      <div className="band-ink-navy overflow-hidden rounded-2xl px-5 py-4 text-white shadow-lg">
+      {/* TEAL DEEP GLASS ADMIN CONSOLE HEADER */}
+      <TealReveal>
+      <div className="teal-band-deep overflow-hidden rounded-2xl px-5 py-4 text-white shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-rose-300 ring-1 ring-white/25">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-teal-300 ring-1 ring-white/25">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-editorial-serif text-lg font-extrabold text-white">Quản trị SMART MATH LEARNING</h1>
-                <span className="rounded-md bg-[#9F1239] px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
+                <span className="rounded-md bg-teal-600 px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
                   CONSOLE
                 </span>
               </div>
-              <div className="text-xs text-stone-200">
+              <div className="text-xs text-teal-100/90">
                 Giáo viên: <span className="font-bold text-white">{adminEmail}</span>
               </div>
             </div>
@@ -1294,7 +1303,7 @@ export function AdminDashboard() {
             <Button
               variant="outline"
               size="sm"
-              className="btn-book-crimson rounded-xl border-0 font-bold"
+              className="btn-teal-primary rounded-xl border-0 font-bold"
               onClick={handleLogout}
             >
               <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
@@ -1302,21 +1311,22 @@ export function AdminDashboard() {
           </div>
         </div>
       </div>
+      </TealReveal>
 
-      {/* 4-CARD EDITORIAL BOOK KPI STRIP */}
+      {/* 4-CARD TEAL GLASS KPI STRIP */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => setActiveSection('content')}
-          className="book-frame overflow-hidden rounded-2xl text-left"
+          className="teal-glass-card overflow-hidden rounded-2xl text-left"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-[#0F172A] dark:bg-stone-200" />
+          <div aria-hidden="true" className="h-1.5 w-full bg-[#0F766E]" />
           <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F172A] text-white shadow-xs dark:bg-stone-100 dark:text-slate-900">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F766E] text-white shadow-xs">
               <BookOpen className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-stone-600 dark:text-stone-300">Khối lớp</div>
+              <div className="text-[11px] font-bold text-teal-800 dark:text-teal-300">Khối lớp</div>
               <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">{data.catalog.courses.length}</div>
             </div>
           </div>
@@ -1325,7 +1335,7 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('content')}
-          className="book-frame overflow-hidden rounded-2xl text-left"
+          className="teal-glass-card overflow-hidden rounded-2xl text-left"
         >
           <div aria-hidden="true" className="h-1.5 w-full bg-[#047857]" />
           <div className="flex items-center gap-3 px-4 py-3">
@@ -1344,15 +1354,15 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('students')}
-          className="book-frame overflow-hidden rounded-2xl text-left"
+          className="teal-glass-card overflow-hidden rounded-2xl text-left"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-[#1D4ED8]" />
+          <div aria-hidden="true" className="h-1.5 w-full bg-[#0891B2]" />
           <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white shadow-xs">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0891B2] text-white shadow-xs">
               <Users className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-blue-700 dark:text-blue-300">Học sinh</div>
+              <div className="text-[11px] font-bold text-cyan-800 dark:text-cyan-300">Học sinh</div>
               <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {activeStudentsCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.students.length}</span>
               </div>
@@ -1363,15 +1373,15 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('qa')}
-          className="book-frame overflow-hidden rounded-2xl text-left"
+          className="teal-glass-card overflow-hidden rounded-2xl text-left"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-[#9F1239]" />
+          <div aria-hidden="true" className="h-1.5 w-full bg-[#0D9488]" />
           <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#9F1239] text-white shadow-xs">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0D9488] text-white shadow-xs">
               <MessageCircleQuestion className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-[#9F1239] dark:text-rose-300">Hỏi đáp chờ</div>
+              <div className="text-[11px] font-bold text-teal-800 dark:text-teal-300">Hỏi đáp chờ</div>
               <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {pendingQuestionsCount}<span className="text-xs font-semibold text-muted-foreground"> / {questionsList.length}</span>
               </div>
@@ -1380,8 +1390,8 @@ export function AdminDashboard() {
         </button>
       </div>
 
-      {/* HORIZONTAL EDITORIAL BOOK ADMIN NAVIGATION BAR */}
-      <div className="book-frame rounded-2xl p-2">
+      {/* HORIZONTAL TEAL GLASS ADMIN NAVIGATION BAR */}
+      <div className="teal-glass-panel rounded-2xl p-2">
         <nav className="no-scrollbar flex flex-wrap items-center gap-1.5" aria-label="Menu quản trị">
           {(() => {
             const totalDmUnread = dmThreads.reduce((sum, t) => sum + (t.unread_count || 0), 0);
@@ -1421,8 +1431,8 @@ export function AdminDashboard() {
                   className={cn(
                     'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition-all sm:text-sm',
                     isAct
-                      ? 'bg-[#9F1239] font-bold text-white shadow-sm'
-                      : 'font-semibold text-stone-700 hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800'
+                      ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
+                      : 'font-semibold text-slate-700 hover:bg-teal-50 dark:text-slate-200 dark:hover:bg-slate-800'
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -1453,8 +1463,8 @@ export function AdminDashboard() {
           {/* SECTION 1: HỌC LIỆU (CLEAN GRADE PILLS + FILTER + FULL-WIDTH VIDEO LIST) */}
           {activeSection === 'content' && (
             <div className="space-y-4">
-              {/* 1. GRADE PILL TABS (.book-frame) */}
-              <div className="book-frame flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5">
+              {/* 1. GRADE PILL TABS (.teal-glass-panel) */}
+              <div className="teal-glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5">
                 <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lọc theo khối lớp">
                   <button
                     type="button"
@@ -1558,25 +1568,35 @@ export function AdminDashboard() {
 
                 <div className="flex flex-wrap items-center gap-2">
                   {selectedCourseObj && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="border-teal-200 text-xs font-semibold text-teal-700 hover:bg-teal-50"
-                      onClick={() =>
-                        setNodeModal({
-                          open: true,
-                          level: 'course',
-                          id: selectedCourseObj.id,
-                          title: selectedCourseObj.title,
-                          status: selectedCourseObj.status,
-                          sort_order: String(selectedCourseObj.sort_order),
-                          description: selectedCourseObj.description || '',
-                          cover_theme: selectedCourseObj.cover_theme || 'teal',
-                        })
-                      }
-                    >
-                      Đổi màu / Bìa
-                    </Button>
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-teal-200 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:border-teal-700 dark:text-teal-300"
+                        onClick={() =>
+                          setNodeModal({
+                            open: true,
+                            level: 'course',
+                            id: selectedCourseObj.id,
+                            title: selectedCourseObj.title,
+                            status: selectedCourseObj.status,
+                            sort_order: String(selectedCourseObj.sort_order),
+                            description: selectedCourseObj.description || '',
+                            cover_theme: selectedCourseObj.cover_theme || 'teal',
+                          })
+                        }
+                      >
+                        Đổi màu / Bìa
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="btn-teal-glass text-xs font-bold"
+                        onClick={() => setCoverModalCourse(selectedCourseObj as AdminNode & { cover_image?: string | null })}
+                      >
+                        <ImageIcon className="mr-1.5 h-3.5 w-3.5" /> Đổi ảnh bìa lớp
+                      </Button>
+                    </>
                   )}
                   <Button
                     size="sm"
@@ -1952,7 +1972,7 @@ export function AdminDashboard() {
               })()}
 
               {/* 4. FULL-WIDTH FILTERED VIDEO LIST (.book-frame) */}
-              <Card className="book-frame overflow-hidden rounded-2xl">
+              <Card className="teal-glass-card overflow-hidden rounded-2xl">
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 pb-3 dark:border-slate-700 dark:bg-slate-800/60">
                   <div className="flex flex-wrap items-center gap-3">
                     <CardTitle className="text-base font-extrabold text-foreground dark:text-white">
@@ -2106,7 +2126,7 @@ export function AdminDashboard() {
             : questionsList;
           const activeQ = visibleQa.find((q) => q.id === selectedQaId) || visibleQa[0] || null;
           return (
-            <div className="book-frame overflow-hidden rounded-2xl">
+            <div className="teal-glass-card overflow-hidden rounded-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5 dark:border-slate-700 dark:bg-slate-800/60">
                 <div className="flex items-center gap-2">
                   <MessageCircleQuestion className="h-5 w-5 text-primary" />
@@ -2382,7 +2402,7 @@ export function AdminDashboard() {
             filteredThreads.length > 0 && filteredThreads.every((t) => dmSelectedIds.includes(t.student_id));
 
           return (
-            <div className="book-frame overflow-hidden rounded-2xl">
+            <div className="teal-glass-card overflow-hidden rounded-2xl">
               <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600" />
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5 dark:border-slate-700 dark:bg-slate-800/60">
                 <div className="flex items-center gap-2.5">
@@ -2785,7 +2805,7 @@ export function AdminDashboard() {
           <div className="space-y-4">
           {/* Thông báo Ghim Toàn Lớp & Chuyên cần học tập */}
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card className="book-frame overflow-hidden rounded-2xl">
+            <Card className="teal-glass-card overflow-hidden rounded-2xl">
               <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70">
                 <CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">📢 Thông báo Ghim đầu trang cho cả lớp</CardTitle>
               </CardHeader>
@@ -2854,7 +2874,7 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card className="book-frame overflow-hidden rounded-2xl">
+            <Card className="teal-glass-card overflow-hidden rounded-2xl">
               <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70">
                 <CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">📊 Chuyên cần &amp; Top Bài giảng tương tác</CardTitle>
               </CardHeader>
@@ -2893,7 +2913,7 @@ export function AdminDashboard() {
             </Card>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <Card className="book-frame overflow-hidden rounded-2xl">
+            <Card className="teal-glass-card overflow-hidden rounded-2xl">
               <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>
               <CardContent className="space-y-3 pt-4">
                 <div><Label>Họ và tên *</Label><Input value={stName} onChange={(e) => setStName(e.target.value)} placeholder="VD: Nguyễn Văn An" className="mt-1 border-2" /></div>
@@ -3012,7 +3032,7 @@ export function AdminDashboard() {
             onClose={() => setActivityStudent(null)}
           />
 
-          <Card className="book-frame overflow-hidden rounded-2xl">
+          <Card className="teal-glass-card overflow-hidden rounded-2xl">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-[#FAF8F5] pb-3.5 dark:border-stone-800 dark:bg-stone-900/70">
               <div>
                 <CardTitle className="font-editorial-serif text-base font-extrabold text-slate-900 dark:text-white">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
@@ -3438,7 +3458,7 @@ export function AdminDashboard() {
         {/* SECTION 3: SAO LƯU */}
         {activeSection === 'backups' && (
           <div className="space-y-4">
-          <Card className="book-frame overflow-hidden rounded-2xl">
+          <Card className="teal-glass-card overflow-hidden rounded-2xl">
             <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Sao lưu & Khôi phục dữ liệu (D1)</CardTitle></CardHeader>
             <CardContent className="flex flex-wrap gap-3 pt-4">
               <Button className="btn-vibrant-amber font-bold" onClick={async () => {
@@ -3472,7 +3492,7 @@ export function AdminDashboard() {
         {activeSection === 'system' && (
           <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
-            <Card className="book-frame overflow-hidden rounded-2xl">
+            <Card className="teal-glass-card overflow-hidden rounded-2xl">
               <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Tình trạng Cloudflare D1 & Google Drive</CardTitle></CardHeader>
               <CardContent className="space-y-2.5 pt-4 text-sm text-foreground dark:text-slate-200">
                 <div><strong>Cloudflare D1:</strong> <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{d1Bound ? 'Đã kết nối' : 'Chưa kết nối'}</Badge></div>
@@ -3481,7 +3501,7 @@ export function AdminDashboard() {
                 <Button size="sm" className="btn-vibrant-emerald font-bold" onClick={checkDriveQuota}>Kiểm tra kết nối & Dung lượng Drive</Button>
               </CardContent>
             </Card>
-            <Card className="book-frame overflow-hidden rounded-2xl">
+            <Card className="teal-glass-card overflow-hidden rounded-2xl">
               <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Thống kê hệ thống</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-2 gap-2.5 pt-4 text-sm">
                 <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-700 dark:bg-slate-800/60"><span className="text-xs font-semibold text-muted-foreground">Khối lớp</span><div className="text-lg font-extrabold text-foreground dark:text-white">{data.catalog.courses.length}</div></div>
@@ -3491,7 +3511,7 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
           </div>
-          <Card className="book-frame overflow-hidden rounded-2xl">
+          <Card className="teal-glass-card overflow-hidden rounded-2xl">
             <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Nhật ký hoạt động (25 mục gần nhất)</CardTitle></CardHeader>
             <CardContent className="overflow-x-auto pt-3">
               <Table>
@@ -4191,6 +4211,190 @@ export function AdminDashboard() {
               Lưu thay đổi
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* MODAL ĐỔI ẢNH BÌA KHÓA HỌC (v89.0) */}
+      <Dialog open={!!coverModalCourse} onOpenChange={(o) => !o && setCoverModalCourse(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-editorial-serif text-lg font-extrabold">
+              Đổi Ảnh Bìa Khóa Học: {coverModalCourse?.title}
+            </DialogTitle>
+          </DialogHeader>
+          {coverModalCourse && (
+            <div className="space-y-4">
+              <div className="flex flex-col gap-3 rounded-xl border border-teal-500/20 bg-teal-50/40 p-3 dark:border-teal-400/20 dark:bg-slate-900/60 sm:flex-row sm:items-center">
+                <img
+                  src={resolveCourseCoverImage({
+                    cover_image: coverModalCourse.cover_image,
+                    title: coverModalCourse.title,
+                  })}
+                  alt={coverModalCourse.title}
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.dataset.fallbackApplied) {
+                      img.dataset.fallbackApplied = '1';
+                      img.src = DEFAULT_COURSE_COVER;
+                    }
+                  }}
+                  className="aspect-video w-full rounded-lg border border-teal-500/20 object-cover sm:w-44"
+                />
+                <div className="min-w-0 flex-1 space-y-2 text-xs">
+                  <div className="font-bold text-foreground dark:text-white">Ảnh bìa hiện tại</div>
+                  <p className="text-muted-foreground">
+                    Chọn 1 trong 8 mẫu có sẵn bên dưới, tải ảnh riêng từ máy tính hoặc khôi phục tự động theo khối lớp.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <label className="btn-teal-primary inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold">
+                      <ImagePlus className="h-3.5 w-3.5" />
+                      {coverBusy ? 'Đang lưu...' : 'Tải ảnh riêng từ máy tính'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={coverBusy}
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (!file || !coverModalCourse) return;
+                          setCoverBusy(true);
+                          try {
+                            const dataUrl = await fileToCompressedDataUrl(file);
+                            const res = await apiRequest<{ ok: true; cover_image: string | null }>(
+                              `/api/admin/courses/${encodeURIComponent(coverModalCourse.id)}/cover`,
+                              'POST',
+                              { coverImage: dataUrl }
+                            );
+                            const nextImg = res.cover_image || dataUrl;
+                            setCoverModalCourse((prev) => (prev ? { ...prev, cover_image: nextImg } : null));
+                            setData((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    catalog: {
+                                      ...prev.catalog,
+                                      courses: prev.catalog.courses.map((c) =>
+                                        c.id === coverModalCourse.id ? { ...c, cover_image: nextImg } : c
+                                      ),
+                                    },
+                                  }
+                                : prev
+                            );
+                            notify('Đã cập nhật ảnh bìa lớp học!');
+                          } catch (err: any) {
+                            notify(err?.message || 'Lỗi tải ảnh bìa.');
+                          } finally {
+                            setCoverBusy(false);
+                          }
+                        }}
+                      />
+                    </label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={coverBusy}
+                      className="text-xs font-bold"
+                      onClick={async () => {
+                        if (!coverModalCourse) return;
+                        setCoverBusy(true);
+                        try {
+                          await apiRequest(
+                            `/api/admin/courses/${encodeURIComponent(coverModalCourse.id)}/cover`,
+                            'POST',
+                            { coverImage: null }
+                          );
+                          setCoverModalCourse((prev) => (prev ? { ...prev, cover_image: null } : null));
+                          setData((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  catalog: {
+                                    ...prev.catalog,
+                                    courses: prev.catalog.courses.map((c) =>
+                                      c.id === coverModalCourse.id ? { ...c, cover_image: null } : c
+                                    ),
+                                  },
+                                }
+                              : prev
+                          );
+                          notify('Đã khôi phục ảnh bìa tự động theo khối lớp.');
+                        } catch (err: any) {
+                          notify(err?.message || 'Lỗi khôi phục ảnh bìa.');
+                        } finally {
+                          setCoverBusy(false);
+                        }
+                      }}
+                    >
+                      Khôi phục ảnh tự động theo khối
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-2 text-xs font-extrabold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+                  8 Mẫu Ảnh Bìa Có Sẵn
+                </div>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {COURSE_COVER_PRESETS.map((preset) => {
+                    const isSelected = coverModalCourse.cover_image === preset.url;
+                    return (
+                      <button
+                        key={preset.url}
+                        type="button"
+                        disabled={coverBusy}
+                        onClick={async () => {
+                          setCoverBusy(true);
+                          try {
+                            await apiRequest(
+                              `/api/admin/courses/${encodeURIComponent(coverModalCourse.id)}/cover`,
+                              'POST',
+                              { coverImage: preset.url }
+                            );
+                            setCoverModalCourse((prev) => (prev ? { ...prev, cover_image: preset.url } : null));
+                            setData((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    catalog: {
+                                      ...prev.catalog,
+                                      courses: prev.catalog.courses.map((c) =>
+                                        c.id === coverModalCourse.id ? { ...c, cover_image: preset.url } : c
+                                      ),
+                                    },
+                                  }
+                                : prev
+                            );
+                            notify(`Đã chọn ảnh bìa: ${preset.label}`);
+                          } catch (err: any) {
+                            notify(err?.message || 'Lỗi lưu ảnh bìa.');
+                          } finally {
+                            setCoverBusy(false);
+                          }
+                        }}
+                        className={cn(
+                          'group overflow-hidden rounded-xl border-2 text-left transition-all',
+                          isSelected
+                            ? 'border-[#0D9488] ring-2 ring-teal-500/30'
+                            : 'border-slate-200 hover:border-teal-500/60 dark:border-slate-700'
+                        )}
+                      >
+                        <img
+                          src={preset.url}
+                          alt={preset.label}
+                          className="aspect-video w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                        />
+                        <div className="truncate bg-white px-2 py-1.5 text-[11px] font-bold text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+                          {preset.label}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

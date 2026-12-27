@@ -37,6 +37,7 @@ import {
   type StagedAttachmentItem,
   type UploadedAttachment,
 } from '@/components/ui/FileAttachmentStager';
+import { TealReveal } from '@/components/ui/TealGlassPrimitives';
 import { cn } from '@/lib/utils';
 
 type ForumReactionKey = 'like' | 'love' | 'insight' | 'clap' | 'fire';
@@ -139,13 +140,13 @@ function isPostPinned(post: ForumPost): boolean {
 }
 
 function getForumGradeActiveClass(_grade: string): string {
-  return 'bg-[#9F1239] text-white font-bold shadow-sm';
+  return 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] text-white font-bold shadow-md';
 }
 
 function getHashtagChipClass(_tag: string, active: boolean): string {
   return active
-    ? 'bg-[#9F1239] text-white font-bold border-transparent shadow-sm'
-    : 'border-stone-300 bg-[#F2EDE4] text-stone-800 hover:bg-[#E7E0D3] dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700';
+    ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] text-white font-bold border-transparent shadow-md'
+    : 'border-teal-200 bg-teal-50/80 text-teal-900 hover:bg-teal-100/80 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200 dark:hover:bg-teal-900/60';
 }
 
 const REACTION_META: {
@@ -640,9 +641,9 @@ export function ForumView({
 
   if (loadError) {
     return (
-      <div className="book-frame mx-auto max-w-lg border-t-4 border-t-[#9F1239] bg-white p-7 text-center dark:bg-[#1C1917]">
-        <h2 className="font-editorial-serif text-base font-extrabold text-[#9F1239] dark:text-rose-400">Không thể tải Diễn đàn</h2>
-        <p className="mt-2 text-sm text-stone-600 dark:text-stone-300">{loadError}</p>
+      <div className="teal-glass-card mx-auto max-w-lg border-t-4 border-t-rose-600 p-7 text-center">
+        <h2 className="font-display text-base font-extrabold text-rose-600 dark:text-rose-400">Không thể tải Diễn đàn</h2>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{loadError}</p>
         <Button variant="outline" size="sm" className="mt-4 rounded-xl" onClick={() => loadForum()}>
           <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Thử tải lại
         </Button>
@@ -652,19 +653,19 @@ export function ForumView({
 
   if (unauth) {
     return (
-      <div className="book-frame mx-auto max-w-lg bg-white p-8 text-center dark:bg-[#1C1917]">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0F172A] text-white shadow-md dark:bg-[#9F1239]">
+      <div className="teal-glass-card mx-auto max-w-lg p-8 text-center">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F766E] to-[#0891B2] text-white shadow-md">
           <Users className="h-8 w-8" />
         </div>
-        <h1 className="font-editorial-serif text-xl font-extrabold text-slate-900 dark:text-white">Diễn đàn Hỏi bài Toán học</h1>
-        <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+        <h1 className="font-display text-xl font-extrabold text-slate-900 dark:text-white">Diễn đàn Hỏi bài Toán học</h1>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
           Không gian thảo luận bài khó dành riêng cho học sinh và giáo viên trong lớp. Đăng nhập để đăng ảnh đề bài và
           nhận lời giải cùng mọi người.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           <button
             type="button"
-            className="btn-book-crimson inline-flex h-10 items-center justify-center rounded-xl px-4 text-xs font-extrabold"
+            className="btn-teal-primary inline-flex h-10 items-center justify-center rounded-xl px-4 text-xs font-extrabold"
             onClick={onGoStudent}
           >
             <KeyRound className="mr-1.5 h-4 w-4" /> Đăng nhập Học sinh
@@ -733,63 +734,65 @@ export function ForumView({
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-8">
-      {/* EDITORIAL BOOK V3 — NAVY INK COMMUNITY HEADER */}
-      <section className="band-ink-navy rounded-2xl border border-stone-700/70 p-5 shadow-md sm:p-7">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-amber-200 sm:h-14 sm:w-14">
-              <Users className="h-6 w-6 sm:h-7 sm:w-7" />
+      {/* TEAL GLASSMORPHISM — DEEP TEAL COMMUNITY HEADER */}
+      <TealReveal>
+        <section className="teal-band-deep rounded-2xl border border-teal-500/25 p-5 shadow-lg sm:p-7">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-teal-200 sm:h-14 sm:w-14">
+                <Users className="h-6 w-6 sm:h-7 sm:w-7" />
+              </div>
+              <div className="min-w-0 space-y-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-400/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-100">
+                  Cộng đồng lớp học • Hỗ trợ dán ảnh Ctrl+V
+                </span>
+                <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                  Diễn đàn Hỏi bài &amp; Giải đáp ({posts.length} bài đang hoạt động)
+                </h1>
+                <p className="max-w-2xl text-xs leading-relaxed text-teal-50/85 sm:text-sm">
+                  Trao đổi bài khó, đăng câu hỏi ẩn danh hoặc kèm ảnh chụp bài làm — Thầy Tùng và bạn bè giải đáp trực tiếp.
+                </p>
+              </div>
             </div>
-            <div className="min-w-0 space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-stone-200">
-                Cộng đồng lớp học • Hỗ trợ dán ảnh Ctrl+V
-              </span>
-              <h1 className="font-editorial-serif text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                Diễn đàn Hỏi bài &amp; Giải đáp ({posts.length} bài đang hoạt động)
-              </h1>
-              <p className="max-w-2xl text-xs leading-relaxed text-stone-300 sm:text-sm">
-                Trao đổi bài khó, đăng câu hỏi ẩn danh hoặc kèm ảnh chụp bài làm — Thầy Tùng và bạn bè giải đáp trực tiếp.
-              </p>
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                composerTextareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                composerTextareaRef.current?.focus();
-              }}
-              className="btn-book-crimson inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold"
-            >
-              <Send className="h-3.5 w-3.5" /> Đăng câu hỏi mới
-            </button>
-            <button
-              type="button"
-              onClick={() => loadForum()}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 text-xs font-extrabold text-white transition hover:bg-white/20"
-            >
-              <RefreshCw className="h-3.5 w-3.5" /> Làm mới
-            </button>
-            <div className="hidden md:block w-52 lg:w-60 shrink-0 rounded-xl overflow-hidden border border-white/20 bg-[#FAF8F5] p-1 shadow-md">
-              <img
-                src="/images/home-classroom-editorial.jpg"
-                alt="Minh họa Diễn đàn Hỏi bài Toán Thầy Tùng"
-                width={1200}
-                height={675}
-                loading="lazy"
-                decoding="async"
-                className="aspect-video w-full rounded-lg object-cover"
-              />
+            <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  composerTextareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  composerTextareaRef.current?.focus();
+                }}
+                className="btn-teal-primary inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold"
+              >
+                <Send className="h-3.5 w-3.5" /> Đăng câu hỏi mới
+              </button>
+              <button
+                type="button"
+                onClick={() => loadForum()}
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 text-xs font-extrabold text-white backdrop-blur-xs transition hover:bg-white/20"
+              >
+                <RefreshCw className="h-3.5 w-3.5" /> Làm mới
+              </button>
+              <div className="hidden w-52 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-white/95 p-1 shadow-md md:block lg:w-60">
+                <img
+                  src="/images/home-classroom-editorial.jpg"
+                  alt="Minh họa Diễn đàn Hỏi bài Toán Thầy Tùng"
+                  width={1200}
+                  height={675}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-video w-full rounded-lg object-cover"
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </TealReveal>
 
       <div className="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-6">
-      {/* LEFT STICKY SIDEBAR — EDITORIAL BOOK V3 */}
+      {/* LEFT STICKY SIDEBAR — TEAL GLASS PANEL */}
       <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
-        <div className="book-frame bg-white p-5 dark:bg-[#1C1917]">
+        <div className="teal-glass-panel rounded-2xl p-5">
           <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
             <span>Bài viết &amp; tệp đính kèm trên Diễn đàn tự động lưu 10 ngày rồi xóa để bảng tin luôn gọn nhẹ.</span>
@@ -879,8 +882,8 @@ export function ForumView({
 
       {/* RIGHT MAIN STUDY FEED */}
       <div className="min-w-0 space-y-5">
-        {/* Post Composer Card — Editorial Book V3 */}
-        <div className="book-frame bg-white p-5 dark:bg-[#1C1917] sm:p-6">
+        {/* Post Composer Card — Teal Glass Card */}
+        <div className="teal-glass-card p-5 sm:p-6">
           <form onSubmit={handleCreatePost} className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
@@ -1080,7 +1083,7 @@ export function ForumView({
               </div>
               <button
                 type="submit"
-                className="btn-book-crimson inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-extrabold disabled:opacity-50"
+                className="btn-teal-primary inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-extrabold disabled:opacity-50"
                 disabled={postBusy || (!postContent.trim() && !postImage && postStagedFiles.length === 0)}
               >
                 {postBusy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-3.5 w-3.5" />}
@@ -1098,9 +1101,9 @@ export function ForumView({
 
         {/* Active Hashtag Filter Bar */}
         {activeTagFilter && (
-          <div className="book-frame flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 dark:bg-[#1C1917] dark:text-stone-100">
+          <div className="teal-glass-card flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-100">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9F1239] px-3 py-1 text-xs font-extrabold text-white shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] px-3 py-1 text-xs font-extrabold text-white shadow-sm">
                 <span>Đang lọc: #{activeTagFilter}</span>
                 <button
                   type="button"
@@ -1112,7 +1115,7 @@ export function ForumView({
                   ×
                 </button>
               </span>
-              <span className="text-[11px] font-semibold text-stone-600 dark:text-stone-300">
+              <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                 ({visiblePosts.length} bài viết)
               </span>
             </div>
@@ -1121,7 +1124,7 @@ export function ForumView({
 
         {/* Feed Threads */}
         {visiblePosts.length === 0 ? (
-          <div className="book-frame border-dashed bg-white py-14 text-center text-sm font-medium text-stone-600 dark:bg-[#1C1917] dark:text-stone-300">
+          <div className="teal-glass-card border-dashed py-14 text-center text-sm font-medium text-slate-600 dark:text-slate-300">
             {activeTagFilter
               ? `Chưa có bài đăng nào gắn thẻ #${activeTagFilter}.`
               : 'Chưa có bài đăng nào trong chủ đề này. Em hãy là người đầu tiên đặt câu hỏi!'}
@@ -1140,17 +1143,17 @@ export function ForumView({
                 <article
                   key={p.id}
                   className={cn(
-                    'book-frame bg-white p-5 dark:bg-[#1C1917] sm:p-6',
+                    'teal-glass-card p-5 sm:p-6',
                     pinned
-                      ? 'border-l-4 border-l-[#9F1239] dark:border-l-rose-400'
+                      ? 'border-l-4 border-l-teal-600 dark:border-l-teal-400'
                       : p.author_role === 'admin'
-                        ? 'border-l-4 border-l-[#0F172A] dark:border-l-stone-400'
+                        ? 'border-l-4 border-l-sky-600 dark:border-l-sky-400'
                         : ''
                   )}
                 >
                   {pinned && (
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9F1239] px-3 py-1 text-[11px] font-black text-white shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-black text-slate-950 shadow-sm">
                         <span>📌 Đã ghim bởi Thầy Tùng</span>
                       </span>
                     </div>
@@ -1665,7 +1668,7 @@ export function ForumView({
                       />
                       <button
                         type="button"
-                        className="btn-book-crimson inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-3.5 disabled:opacity-50"
+                        className="btn-teal-primary inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-3.5 disabled:opacity-50"
                         disabled={
                           commentBusyId === p.id ||
                           (!(commentDrafts[p.id] || '').trim() &&

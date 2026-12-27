@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v89.0 — Plan 04: Teal Glassmorphism Cho Diễn Đàn, MathVerse & Quản Trị Giáo Viên + Bộ Chọn/Upload Ảnh Bìa Lớp Học — Hoàn Tất v86.0–v89.0 — 2026-12-28
+- **Diễn đàn Cộng đồng (`web/src/components/ForumView.tsx`)**:
+  - Banner `.teal-band-deep` bọc trong `TealReveal` (giữ `/images/home-classroom-editorial.jpg` `hidden md:block`), Sidebar `.teal-glass-panel`, Form & bài viết `.teal-glass-card`, bộ lọc & Hashtag active dải Teal, chip Hashtag tông Teal-Slate dịu mắt, bài Ghim viền trái Teal Ngọc Bích + huy hiệu Vàng Đồng, nút `.btn-teal-primary`, bảo toàn 100% `FileAttachmentStager`, `AttachmentList` (10 ngày TTL), Ghim, Hashtag, ảnh lớn & Lightbox (`forumUpgradeTested`).
+- **Vũ trụ MathVerse 3D (`web/src/components/MathVerseView.tsx`)**:
+  - Banner & CTA cuối `.teal-band-deep` bọc trong `TealReveal` với nút `.btn-teal-primary` tới `https://dttung210.github.io/tungmathverse/`, Carousel 3 ảnh bọc trong `.teal-glass-panel` (dot & thumbnail active `#0D9488`), 4 thẻ điểm nổi bật & 3 bước dùng `TealGlassCard` / `.teal-glass-card`.
+- **Quản trị Giáo viên & Đổi Ảnh Bìa Lớp (`web/src/components/AdminDashboard.tsx`)**:
+  - Nâng cấp toàn bộ Console Header (`.teal-band-deep` + `TealReveal`), 4 KPI, thanh tab ngang `.teal-glass-panel` (tab active dải Teal) và các bảng/panel `.teal-glass-card` (giữ `overflow-x-auto`, Tab `Nhắn tin riêng` + `FileAttachmentStager`, thẻ Video chuẩn Ảnh 2 `hqdefault.jpg`, `AdminVideoWatchersCard`, `AdminLoginHistoryCard`).
+  - Bổ sung nút **`Đổi ảnh bìa lớp`** trong tab `Học liệu & Video` mở Modal **`Đổi Ảnh Bìa Khóa Học`**: xem trước ảnh bìa (`resolveCourseCoverImage`), lưới **8 mẫu có sẵn (`COURSE_COVER_PRESETS`)**, **Tải ảnh riêng từ máy tính** (`fileToCompressedDataUrl`) và **Khôi phục ảnh tự động theo khối** (`POST /api/admin/courses/:id/cover`).
+- **Tổng kiểm thử & Hoàn tất Teal Glassmorphism & Motion Studio + Quản lý Ảnh Bìa Lớp (v86.0–v89.0)**: `npm run check` PASS (**19/19** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360px`, `390px`, `768px`, `1024px`, `1440px`) 0 tràn ngang & toàn bộ ảnh `naturalWidth > 0`, deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v88.0 — Plan 03: Teal Glassmorphism & Motion Studio Cho Cổng Học Sinh, Phòng Lý Thuyết & Đấu Trường Trò Chơi — 2026-12-28
 - **Cổng Học sinh (`web/src/components/StudentPortal.tsx`)**:
   - Banner chào & Mục tiêu ngày `.teal-band-deep` bọc trong `TealReveal` với CTA `.btn-teal-primary` (giữ nguyên không lặp tiêu đề khóa học trong subtitle).

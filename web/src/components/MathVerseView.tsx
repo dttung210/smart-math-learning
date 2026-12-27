@@ -18,6 +18,7 @@ import mathverseHeroUrl from '@/assets/mathverse-hero.jpg';
 import mathverseParkUrl from '@/assets/mathverse-park.jpg';
 import mathverseGalleryUrl from '@/assets/mathverse-gallery.jpg';
 import { Button } from '@/components/ui/button';
+import { TealGlassCard, TealReveal } from '@/components/ui/TealGlassPrimitives';
 
 const MATHVERSE_URL = 'https://dttung210.github.io/tungmathverse/';
 
@@ -45,9 +46,9 @@ const MATHVERSE_SLIDES = [
 const REVIEW_CARDS = [
   {
     num: '01',
-    accent: 'bg-[#9F1239]',
-    iconBg: 'bg-[#9F1239] text-white shadow-sm',
-    btnClass: 'btn-book-crimson',
+    accent: 'bg-[#0F766E]',
+    iconBg: 'bg-[#0F766E] text-white shadow-sm',
+    btnClass: 'btn-teal-primary',
     btnLabel: 'Tham quan Bảo tàng 3D',
     icon: Box,
     title: 'Kiến Trúc Bảo Tàng Ngôi Sao 3D',
@@ -57,9 +58,9 @@ const REVIEW_CARDS = [
   },
   {
     num: '02',
-    accent: 'bg-[#0F172A]',
-    iconBg: 'bg-[#0F172A] text-white shadow-sm dark:bg-stone-100 dark:text-slate-900',
-    btnClass: 'btn-book-ink',
+    accent: 'bg-[#0D9488]',
+    iconBg: 'bg-[#0D9488] text-white shadow-sm',
+    btnClass: 'btn-teal-glass',
     btnLabel: 'Khám phá 35 Kỳ Quan',
     icon: Star,
     title: 'Phòng A — 35 Kỳ Quan Toán Học 3D',
@@ -69,9 +70,9 @@ const REVIEW_CARDS = [
   },
   {
     num: '03',
-    accent: 'bg-[#0E7490]',
-    iconBg: 'bg-[#0E7490] text-white shadow-sm',
-    btnClass: 'btn-book-ink',
+    accent: 'bg-[#0891B2]',
+    iconBg: 'bg-[#0891B2] text-white shadow-sm',
+    btnClass: 'btn-teal-glass',
     btnLabel: 'Mở 5 Sa Bàn & 63 Bài học',
     icon: Layers,
     title: 'Phòng B — 5 Sa Bàn & 63 Bài Học',
@@ -83,7 +84,7 @@ const REVIEW_CARDS = [
     num: '04',
     accent: 'bg-[#047857]',
     iconBg: 'bg-[#047857] text-white shadow-sm',
-    btnClass: 'btn-book-crimson',
+    btnClass: 'btn-teal-primary',
     btnLabel: 'Trải nghiệm trên trình duyệt',
     icon: MonitorSmartphone,
     title: 'Điều Khiển Mượt Trên PC & Điện Thoại',
@@ -96,19 +97,19 @@ const REVIEW_CARDS = [
 const EXPERIENCE_STEPS = [
   {
     step: '01',
-    badgeClass: 'bg-[#9F1239] text-white shadow-sm',
+    badgeClass: 'bg-[#0F766E] text-white shadow-sm',
     title: 'Mở toàn màn hình 3D',
     desc: 'Bấm nút "Vào Vũ Trụ 3D MathVerse ngay". Nếu dùng điện thoại, em hãy xoay ngang màn hình để góc nhìn 3D rộng và mượt nhất.',
   },
   {
     step: '02',
-    badgeClass: 'bg-[#0F172A] text-white shadow-sm dark:bg-stone-100 dark:text-slate-900',
+    badgeClass: 'bg-[#0D9488] text-white shadow-sm',
     title: 'Di chuyển vào Phòng A & B',
     desc: 'Dùng phím mũi tên hoặc nút cảm ứng góc phải để đi thẳng vào Bảo tàng Ngôi sao, chỉnh tốc độ 2x–4x hoặc bấm Nhảy để di chuyển nhanh.',
   },
   {
     step: '03',
-    badgeClass: 'bg-[#047857] text-white shadow-sm',
+    badgeClass: 'bg-[#0891B2] text-white shadow-sm',
     title: 'Kết hợp luyện tập kiếm XP',
     desc: 'Sau khi tham quan các kỳ quan & sa bàn 3D, em quay lại tab Học sinh & Trò chơi trên Toán Thầy Tùng để làm 4 Ải tích XP & Kim cương!',
   },
@@ -139,13 +140,14 @@ export function MathVerseView({
   return (
     <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-8 sm:space-y-8">
       {/* ===================================================================== */}
-      {/* TẦNG 1: BANNER EDITORIAL NAVY MỰC (.band-ink-navy)                    */}
+      {/* TẦNG 1: BANNER TEAL DEEP GLASS (.teal-band-deep)                      */}
       {/* ===================================================================== */}
-      <section className="band-ink-navy rounded-2xl p-6 text-white shadow-lg sm:p-8 lg:p-10">
+      <TealReveal>
+      <section className="teal-band-deep rounded-2xl p-6 text-white shadow-lg sm:p-8 lg:p-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-stone-100">
-              <Box className="h-3.5 w-3.5 text-rose-300" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-teal-100">
+              <Box className="h-3.5 w-3.5 text-teal-300" />
               <span>Vũ Trụ Toán Học 3D • Miễn Phí 100%</span>
             </div>
 
@@ -153,7 +155,7 @@ export function MathVerseView({
               <h1 className="font-editorial-serif text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl">
                 Tùng MathVerse — Bảo Tàng Toán Học 3D
               </h1>
-              <p className="text-sm leading-relaxed text-stone-200 sm:text-base">
+              <p className="text-sm leading-relaxed text-teal-100/90 sm:text-base">
                 Không chỉ nhìn hình vẽ phẳng trên giấy: hãy bước thẳng vào công viên kiến trúc Ngôi sao 3D sống động, điều khiển nhân vật đi dạo qua{' '}
                 <strong className="text-white">35 Kỳ Quan Toán học</strong>,{' '}
                 <strong className="text-white">5 Sa Bàn Tương Tác</strong> và khám phá{' '}
@@ -174,37 +176,38 @@ export function MathVerseView({
               href={MATHVERSE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-book-crimson inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-extrabold"
+              className="btn-teal-primary inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-extrabold"
             >
               🚀 Vào Vũ Trụ 3D MathVerse ngay
               <ExternalLink className="h-4 w-4" />
             </a>
             <a
               href="#huong-dan-mathverse"
-              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 text-xs font-extrabold text-white transition hover:bg-white/20"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 text-xs font-extrabold text-white backdrop-blur-md transition hover:bg-white/20"
             >
-              <Compass className="h-4 w-4 text-rose-300" />
+              <Compass className="h-4 w-4 text-teal-300" />
               Xem hướng dẫn tham quan
             </a>
           </div>
         </div>
       </section>
+      </TealReveal>
 
       {/* ===================================================================== */}
-      {/* TẦNG 2: KHUNG CAROUSEL VIỀN ĐÔI SÁCH IN (.book-double-frame)          */}
+      {/* TẦNG 2: KHUNG CAROUSEL KÍNH MỜ TEAL (.teal-glass-panel)               */}
       {/* ===================================================================== */}
       <section
-        className="book-double-frame overflow-hidden rounded-2xl"
+        className="teal-glass-panel overflow-hidden rounded-2xl"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
         {/* Carousel Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-[#FAF8F5] px-4 py-3 dark:border-stone-800 dark:bg-stone-900 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-500/20 bg-white/60 px-4 py-3 dark:border-teal-400/20 dark:bg-slate-900/60 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="rounded-full bg-[#9F1239] px-3 py-1 text-[11px] font-extrabold text-white shadow-xs">
+            <span className="rounded-full bg-[#0D9488] px-3 py-1 text-[11px] font-extrabold text-white shadow-xs">
               {activeSlide.badge}
             </span>
-            <span className="hidden text-xs font-semibold text-stone-700 dark:text-stone-200 sm:inline">
+            <span className="hidden text-xs font-semibold text-slate-700 dark:text-slate-200 sm:inline">
               {paused ? 'Đang tạm dừng khi rê chuột' : 'Tự động chuyển ảnh minh họa'}
             </span>
           </div>
@@ -222,8 +225,8 @@ export function MathVerseView({
                   onClick={() => setSlideIdx(idx)}
                   className={`h-2.5 rounded-full transition-all ${
                     idx === slideIdx
-                      ? 'w-7 bg-[#9F1239] shadow-xs'
-                      : 'w-2.5 bg-stone-300 hover:bg-stone-400 dark:bg-stone-600 dark:hover:bg-stone-500'
+                      ? 'w-7 bg-[#0D9488] shadow-xs'
+                      : 'w-2.5 bg-slate-300 hover:bg-slate-400 dark:bg-slate-600 dark:hover:bg-slate-500'
                   }`}
                 />
               ))}
@@ -234,7 +237,7 @@ export function MathVerseView({
                 type="button"
                 onClick={goPrev}
                 aria-label="Ảnh MathVerse trước"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-800 transition hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-teal-500/25 bg-white/80 text-slate-800 transition hover:bg-teal-50 dark:border-teal-400/25 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -242,7 +245,7 @@ export function MathVerseView({
                 type="button"
                 onClick={goNext}
                 aria-label="Ảnh MathVerse tiếp theo"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-800 transition hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-teal-500/25 bg-white/80 text-slate-800 transition hover:bg-teal-50 dark:border-teal-400/25 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -275,7 +278,7 @@ export function MathVerseView({
               <div className="min-w-0 flex-1 text-xs font-bold leading-snug sm:text-sm">
                 <span className="line-clamp-2 text-slate-100">{activeSlide.caption}</span>
               </div>
-              <span className="btn-book-crimson inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-extrabold">
+              <span className="btn-teal-primary inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-extrabold">
                 Mở 3D <ExternalLink className="h-3.5 w-3.5" />
               </span>
             </div>
@@ -283,7 +286,7 @@ export function MathVerseView({
         </div>
 
         {/* Thumbnail Strip */}
-        <div className="grid grid-cols-3 gap-2.5 border-t border-stone-200 bg-[#FAF8F5] p-3 dark:border-stone-800 dark:bg-stone-900 sm:gap-3 sm:p-4">
+        <div className="grid grid-cols-3 gap-2.5 border-t border-teal-500/20 bg-white/60 p-3 dark:border-teal-400/20 dark:bg-slate-900/60 sm:gap-3 sm:p-4">
           {MATHVERSE_SLIDES.map((s, idx) => (
             <button
               key={s.badge}
@@ -291,8 +294,8 @@ export function MathVerseView({
               onClick={() => setSlideIdx(idx)}
               className={`relative overflow-hidden rounded-xl border-2 transition ${
                 idx === slideIdx
-                  ? 'border-[#9F1239] shadow-sm'
-                  : 'border-stone-200 opacity-70 hover:opacity-100 dark:border-stone-700'
+                  ? 'border-[#0D9488] shadow-sm'
+                  : 'border-teal-500/20 opacity-70 hover:opacity-100 dark:border-teal-400/20'
               }`}
             >
               <img src={s.src} alt={s.alt} className="aspect-[16/9] w-full object-cover" />
@@ -302,12 +305,12 @@ export function MathVerseView({
       </section>
 
       {/* ===================================================================== */}
-      {/* TẦNG 3: BÀI REVIEW CHI TIẾT & 4 THẺ ĐIỂM NỔI BẬT (.book-frame)        */}
+      {/* TẦNG 3: BÀI REVIEW CHI TIẾT & 4 THẺ ĐIỂM NỔI BẬT (TealGlassCard)      */}
       {/* ===================================================================== */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9F1239] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-xs">
+            <span className="btn-teal-primary inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
               <Sparkles className="h-3.5 w-3.5" /> Review Chi Tiết • Tùng MathVerse
             </span>
             <h2 className="font-editorial-serif text-2xl font-extrabold tracking-tight text-foreground dark:text-white sm:text-3xl">
@@ -318,7 +321,7 @@ export function MathVerseView({
             href={MATHVERSE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-book-crimson inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-4 text-xs font-extrabold"
+            className="btn-teal-primary inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-4 text-xs font-extrabold"
           >
             Trải nghiệm trực tiếp <ExternalLink className="h-3.5 w-3.5" />
           </a>
@@ -328,9 +331,9 @@ export function MathVerseView({
           {REVIEW_CARDS.map((card) => {
             const Icon = card.icon;
             return (
-              <div
+              <TealGlassCard
                 key={card.title}
-                className="book-frame flex flex-col justify-between overflow-hidden rounded-2xl"
+                className="flex flex-col justify-between overflow-hidden rounded-2xl p-0"
               >
                 <div className={`h-1.5 w-full shrink-0 ${card.accent}`} />
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
@@ -341,18 +344,18 @@ export function MathVerseView({
                           <Icon className="h-5 w-5" />
                         </span>
                         <h3 className="font-editorial-serif text-base font-extrabold leading-snug text-foreground dark:text-white">
-                          <span className="mr-1.5 text-[#9F1239] dark:text-rose-400">{card.num}.</span>
+                          <span className="mr-1.5 text-teal-700 dark:text-teal-300">{card.num}.</span>
                           {card.title}
                         </h3>
                       </div>
-                      <span className="shrink-0 rounded-full border border-stone-200 bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-black text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200">
+                      <span className="shrink-0 rounded-full border border-teal-500/25 bg-teal-50/80 px-2.5 py-0.5 text-[10px] font-black text-teal-900 dark:border-teal-400/25 dark:bg-teal-950/60 dark:text-teal-200">
                         {card.tag}
                       </span>
                     </div>
-                    <p className="text-sm font-medium leading-relaxed text-stone-800 dark:text-stone-100">
+                    <p className="text-sm font-medium leading-relaxed text-slate-800 dark:text-slate-100">
                       {card.lead}
                     </p>
-                    <p className="text-xs font-medium leading-relaxed text-stone-600 dark:text-stone-300">
+                    <p className="text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">
                       {card.detail}
                     </p>
                   </div>
@@ -367,20 +370,20 @@ export function MathVerseView({
                     </a>
                   </div>
                 </div>
-              </div>
+              </TealGlassCard>
             );
           })}
         </div>
       </section>
 
       {/* ===================================================================== */}
-      {/* TẦNG 4: HƯỚNG DẪN THAM QUAN 3 BƯỚC (.book-frame)                      */}
+      {/* TẦNG 4: HƯỚNG DẪN THAM QUAN 3 BƯỚC (.teal-glass-card)                 */}
       {/* ===================================================================== */}
       <section
         id="huong-dan-mathverse"
-        className="book-frame rounded-2xl p-5 sm:p-7"
+        className="teal-glass-card rounded-2xl p-5 sm:p-7"
       >
-        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#9F1239] dark:text-rose-400">
+        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">
           <Navigation className="h-4 w-4" /> Hướng dẫn tham quan nhanh
         </div>
         <h2 className="font-editorial-serif mt-1.5 text-xl font-extrabold text-foreground dark:text-white sm:text-2xl">
@@ -391,7 +394,7 @@ export function MathVerseView({
           {EXPERIENCE_STEPS.map((item) => (
             <div
               key={item.step}
-              className="rounded-xl border border-stone-200 bg-[#FAF8F5] p-5 dark:border-stone-800 dark:bg-stone-900"
+              className="rounded-xl border border-teal-500/20 bg-white/75 p-5 dark:border-teal-400/20 dark:bg-slate-900/75"
             >
               <span className={`font-editorial-serif inline-flex h-9 w-9 items-center justify-center rounded-lg text-xs font-black ${item.badgeClass}`}>
                 {item.step}
@@ -399,7 +402,7 @@ export function MathVerseView({
               <h3 className="font-editorial-serif mt-3 text-base font-extrabold text-foreground dark:text-white">
                 {item.title}
               </h3>
-              <p className="mt-1.5 text-xs font-medium leading-relaxed text-stone-600 dark:text-stone-300">
+              <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">
                 {item.desc}
               </p>
             </div>
@@ -408,16 +411,17 @@ export function MathVerseView({
       </section>
 
       {/* ===================================================================== */}
-      {/* TẦNG 5: KHỐI CTA NAVY MỰC CUỐI TRANG (.band-ink-navy)                 */}
+      {/* TẦNG 5: KHỐI CTA DEEP TEAL CUỐI TRANG (.teal-band-deep)               */}
       {/* ===================================================================== */}
-      <section className="band-ink-navy flex flex-wrap items-center justify-between gap-5 rounded-2xl p-6 text-white shadow-lg sm:p-8">
+      <TealReveal>
+      <section className="teal-band-deep flex flex-wrap items-center justify-between gap-5 rounded-2xl p-6 text-white shadow-lg sm:p-8">
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-rose-300">
+          <div className="text-xs font-extrabold uppercase tracking-wider text-teal-200">
             Sẵn sàng khám phá thế giới Toán học 3D?
           </div>
           <h3 className="font-editorial-serif break-words text-xl font-extrabold text-white sm:text-2xl">
             Truy cập ngay:{' '}
-            <span className="break-all underline decoration-rose-400 underline-offset-4">
+            <span className="break-all underline decoration-teal-300 underline-offset-4">
               dttung210.github.io/tungmathverse
             </span>
           </h3>
@@ -427,7 +431,7 @@ export function MathVerseView({
             href={MATHVERSE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-book-crimson inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold"
+            className="btn-teal-primary inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold"
           >
             Mở MathVerse 3D <ExternalLink className="h-4 w-4" />
           </a>
@@ -453,6 +457,7 @@ export function MathVerseView({
           )}
         </div>
       </section>
+      </TealReveal>
     </div>
   );
 }
