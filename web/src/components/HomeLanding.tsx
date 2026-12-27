@@ -275,8 +275,9 @@ const SHOWCASE_CARDS = [
     num: '01',
     title: 'Phòng học Video & Infographic 3D',
     description: 'Tự động nhận diện học xong Video + Thẻ lật 3D song song Infographic công thức phóng to 200%.',
-    image: '/images/home-classroom-3d.jpg',
-    imageAlt: 'Phòng học Video và Infographic 3D Toán Thầy Tùng',
+    image: '/images/home-classroom-editorial.jpg',
+    imageAlt: 'Minh họa sách biên tập: Phòng học Video và Infographic Toán Thầy Tùng',
+    caption: 'Hình 01 • Phòng Học Video 60fps',
     tag: 'Video 16:9 • Thẻ lật 3D',
     cta: 'Vào phòng học',
     cardBorder: 'border-sky-300 dark:border-sky-700/80',
@@ -292,8 +293,9 @@ const SHOWCASE_CARDS = [
     num: '02',
     title: 'Đấu trường 4 Game 3D RPG',
     description: '3 Hệ Anh Hùng xuyên suốt 4 chặng Game 3D 60fps & Xếp hạng 3 cấp độ Tân Binh → Huyền Thoại.',
-    image: '/images/home-rpg-arena-3d.jpg',
-    imageAlt: 'Đấu trường 4 Game 3D RPG Toán Thầy Tùng',
+    image: '/images/home-arena-editorial.jpg',
+    imageAlt: 'Minh họa sách biên tập: Đấu trường 4 Game 3D RPG Toán Thầy Tùng',
+    caption: 'Hình 02 • Đấu Trường 4 Game',
     tag: '3 Hệ Anh Hùng • 60fps',
     cta: 'Vào Đấu trường',
     cardBorder: 'border-amber-300 dark:border-amber-700/80',
@@ -309,8 +311,9 @@ const SHOWCASE_CARDS = [
     num: '03',
     title: 'Phòng Chẩn đoán Lý thuyết',
     description: 'Bản đồ 3 màu từng bài học trực quan + đề xuất Video vá lỗ hổng kiến thức tức thì chỉ với 1 chạm.',
-    image: '/images/home-theory-lab-3d.jpg',
-    imageAlt: 'Phòng Chẩn đoán Lý thuyết 3D Toán Thầy Tùng',
+    image: '/images/home-theory-editorial.jpg',
+    imageAlt: 'Minh họa sách biên tập: Phòng Chẩn đoán Lý thuyết 3 màu Toán Thầy Tùng',
+    caption: 'Hình 03 • Chẩn Đoán 3 Màu',
     tag: 'Bản đồ 3 màu • 350+ SVG',
     cta: 'Chẩn đoán ngay',
     cardBorder: 'border-violet-300 dark:border-violet-700/80',
@@ -652,18 +655,24 @@ export function HomeLanding({
                             </div>
                           </div>
 
-                          {/* Crisp 3D Academy Illustration inside right frame */}
+                          {/* Crisp Editorial Book Illustration inside right frame */}
                           <div className="space-y-2.5 md:col-span-5">
-                            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-stone-300 bg-slate-950 dark:border-stone-700">
-                              <img
-                                src="/images/home-hero-academy-3d.jpg"
-                                alt="Học viện Toán Thầy Tùng 3D Showcase"
-                                className="h-full w-full object-cover"
-                              />
-                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
-                              <span className="absolute bottom-2 left-2.5 rounded-md bg-slate-950/85 px-2 py-0.5 text-[10px] font-bold text-white">
-                                Học viện Toán 3D • 100% Miễn phí
-                              </span>
+                            <div className="overflow-hidden rounded-xl border border-stone-300 bg-[#FAF8F5] p-1.5 dark:border-stone-700 dark:bg-stone-900">
+                              <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-stone-100 dark:bg-stone-800">
+                                <img
+                                  src="/images/home-hero-editorial.jpg"
+                                  alt="Minh họa sách biên tập Học viện Toán Thầy Tùng"
+                                  width={1200}
+                                  height={675}
+                                  loading="eager"
+                                  decoding="async"
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+                              <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] font-bold text-stone-700 dark:text-stone-300">
+                                <span>Ấn phẩm Toán Thầy Tùng</span>
+                                <span className="text-[#9F1239] dark:text-rose-400">100% Miễn phí</span>
+                              </div>
                             </div>
                             <p className="text-[11px] leading-relaxed text-stone-600 dark:text-stone-400">
                               Chấm đáp án ngay, giải thích từng bước chuẩn THCS và đồng bộ tiến độ học tập.
@@ -782,25 +791,33 @@ export function HomeLanding({
               return (
                 <MorphReveal key={card.num} delay={index * 0.06}>
                   <article className="book-frame group flex h-full flex-col overflow-hidden rounded-2xl">
-                    <div className="flex flex-1 flex-col p-4">
-                      {/* 16:9 3D Illustration */}
-                      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-slate-950">
+                    {/* Editorial Book Framed Illustration with Paper Margin & Caption Bar */}
+                    <div className="border-b border-stone-200 bg-[#FAF8F5] p-2.5 dark:border-stone-800 dark:bg-stone-900">
+                      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
                         <img
                           src={card.image}
                           alt={card.imageAlt}
+                          width={1200}
+                          height={675}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                         />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
-                        <span className="font-editorial-serif absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/25 bg-slate-950/85 px-2.5 py-1 text-xs font-extrabold text-white">
-                          <Icon className="h-3.5 w-3.5" /> {card.num}
+                        <span className="font-editorial-serif absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-white/25 bg-slate-950/85 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                          <Icon className="h-3 w-3" /> {card.num}
                         </span>
-                        <span className="absolute bottom-2.5 left-3 rounded-full border border-white/20 bg-slate-950/80 px-2.5 py-0.5 text-[10px] font-bold text-slate-100">
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] font-bold text-stone-700 dark:text-stone-300">
+                        <span className="font-editorial-serif truncate">{card.caption}</span>
+                        <span className="shrink-0 text-[10px] font-semibold text-[#9F1239] dark:text-rose-400">
                           {card.tag}
                         </span>
                       </div>
+                    </div>
 
+                    <div className="flex flex-1 flex-col p-4 pt-3.5">
                       {/* Card Body */}
-                      <div className="flex flex-1 flex-col justify-between pt-4">
+                      <div className="flex flex-1 flex-col justify-between">
                         <div>
                           <div className="font-editorial-serif text-xs font-extrabold uppercase tracking-widest text-[#9F1239] dark:text-rose-400">
                             Mục {card.num}

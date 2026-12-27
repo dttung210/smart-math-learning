@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v83.0 (Bộ 4 ảnh minh họa `Editorial Book Illustration` 1200×675 & khung sách in chú thích biên tập trên Trang chủ)**:
+  - Bổ sung 4 ảnh mới vào `web/public/images/`: `home-hero-editorial.jpg`, `home-classroom-editorial.jpg`, `home-arena-editorial.jpg`, `home-theory-editorial.jpg`.
+  - Cập nhật `web/src/components/HomeLanding.tsx`: thay thế 4 ảnh cũ (`width={1200} height={675} decoding="async"`, `eager` cho Hero / `lazy` cho 3 Showcase), đặt 3 ảnh Showcase trong khung lề giấy `aspect-video` kèm thanh chú thích `Hình 01 • Phòng Học Video 60fps`, `Hình 02 • Đấu Trường 4 Game`, `Hình 03 • Chẩn Đoán 3 Màu`.
+  - Kiểm thử `npm run check` (**18/18** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v82.0 (WebStudioVN Plan 04: Đồng bộ `Editorial Book V3` cho Diễn đàn, MathVerse & Quản trị Giáo viên — Hoàn tất v79.0–v82.0)**:
   - Nâng cấp `web/src/components/ForumView.tsx`: `.band-ink-navy` + `Newsreader`, `.book-frame`, bộ lọc Đỏ Son `#9F1239`, chip Hashtag tông giấy ngà–mực trầm, bài Ghim viền Đỏ Son, bảo toàn 100% `FileAttachmentStager`, `AttachmentList`, Lightbox & `forumUpgradeTested`.
   - Nâng cấp `web/src/components/MathVerseView.tsx`: `.band-ink-navy` + link `tungmathverse` (`.btn-book-crimson`), Carousel trong `.book-double-frame`, 4 thẻ điểm nổi bật & 3 bước `.book-frame` đánh số `01–04`.

@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v83.0 — Bộ 4 Ảnh Minh Họa `Editorial Book Illustration` (1200×675) & Khung Sách In Chú Thích Biên Tập Trên Trang Chủ — 2026-12-28
+- **Bộ 4 Ảnh Minh Họa `Editorial Book Illustration` (`web/public/images/`)**:
+  - Bổ sung 4 ảnh mới tối ưu dung lượng (92–135 KB, `1200×675`): `home-hero-editorial.jpg`, `home-classroom-editorial.jpg`, `home-arena-editorial.jpg`, `home-theory-editorial.jpg`.
+- **Trang Chủ `Editorial Book V3` (`web/src/components/HomeLanding.tsx`)**:
+  - Thay toàn bộ 4 đường dẫn ảnh cũ bằng 4 ảnh `Editorial Book` mới với `width={1200} height={675} decoding="async"`, `loading="eager"` cho ảnh Hero trong `.book-double-frame` và `loading="lazy"` cho 3 ảnh Showcase.
+  - Ở 3 thẻ **Không Gian Học Tập Trực Quan** (Dải 2): đặt ảnh trong khung viền sách in tỷ lệ `aspect-video` có khoảng lề giấy (`p-2.5 bg-[#FAF8F5] dark:bg-stone-900 border-b`) kèm thanh chú thích biên tập ở chân ảnh (`Hình 01 • Phòng Học Video 60fps`, `Hình 02 • Đấu Trường 4 Game`, `Hình 03 • Chẩn Đoán 3 Màu`).
+  - Bảo toàn `Giải nhanh KaTeX`, `h1` `text-foreground dark:text-white` và `aria-label="Chạm để lật thử thẻ lý thuyết"`.
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**18/18** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v82.0 — WebStudioVN Plan 04: Đồng Bộ `Editorial Book V3` Cho Diễn Đàn, MathVerse & Quản Trị Giáo Viên — Hoàn Tất Siêu Big Update WebStudioVN v79.0–v82.0 — 2026-12-28
 - **Diễn đàn Cộng đồng (`web/src/components/ForumView.tsx`)**:
   - Tiêu đề `.band-ink-navy` với `Newsreader` (`font-editorial-serif`) & nút `Đăng câu hỏi mới` `.btn-book-crimson`; Sidebar, Form & Thẻ bài viết chuyển sang `.book-frame` nền trắng ngà, bộ lọc khối & Hashtag active `bg-[#9F1239] text-white`, chip Hashtag tông giấy ngà–mực trầm (`#F2EDE4`).
