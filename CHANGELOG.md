@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v90.0 — Plan 01: Mặc Định Deep Teal-Slate Đậm (`#0B1F26`), Cam Hoàng Kim Tương Phản (`.btn-amber-contrast`), Chế Độ Đa Sắc & Bỏ Font Serif Nặng — 2026-12-28
+- **Bảng Màu Deep Teal-Slate Đậm & Cát Ấm (`web/src/index.css`)**:
+  - Loại bỏ `Newsreader` serif béo nặng: ánh xạ `.font-editorial-serif` và `.font-display` sang `'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif` sắc nét, hiện đại.
+  - Mặc định `.dark` sử dụng nền **Deep Teal-Slate Đậm** (`.teal-band-mist` `#0B1F26`, `.teal-band-glass` `#112D38`, `.teal-band-deep` `#07151B`, `.teal-glass-header` `rgba(7, 21, 27, 0.90)`, `.teal-glass-card` `rgba(16, 40, 50, 0.88)`, `.teal-glass-panel` `rgba(12, 33, 42, 0.90)` viền ánh vàng đồng); chế độ Sáng dùng Cát Ấm `#EAE4D8` & Ngọc Khói `#DCE9E8` dịu mắt (không nền trắng tinh).
+  - Bổ sung `.btn-amber-contrast` (gradient Cam Hoàng Kim `#EA580C → #F59E0B` chữ trắng) và chế độ **Đa Sắc Tương Phản (`[data-palette='multicolor']`)** luân phiên viền Teal `#2DD4BF` / Cam Hoàng Kim `#FBBF24` / Tím Ngọc `#A78BFA` + `.teal-band-glass` ánh tím-ngọc sâu, giữ nguyên `.video-focus-smooth` 60fps.
+- **Sticky Header Gọn Sắc & Mặc Định Deep Teal-Slate (`web/src/App.tsx`)**:
+  - Đặt `darkMode` mặc định `true` (chỉ chuyển sang sáng khi `localStorage.getItem('sml_theme') === 'light'`).
+  - Cập nhật `PaletteId = 'ocean' | 'multicolor' | 'emerald'` (`Deep Teal – Hoàng Kim (Mặc định)`, `Đa Sắc Tương Phản (Dễ nhìn)`, `Lục Bảo – San Hô`), logo `font-display` gọn sắc, tab active dùng `.btn-amber-contrast` khi chọn `multicolor`, giữ 0px cắt chữ `1280px` & 0 tràn ngang `390px`.
+- **Kiểm thử & Triển khai**: Cập nhật kiểm tra tương phản `h1` trong `web/tests/e2e-cloudflare-fullstack.mjs` (`isDark ? lum > 180 : lum < 80`) — `npm run check` PASS (**19/19** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v89.0 — Plan 04: Teal Glassmorphism Cho Diễn Đàn, MathVerse & Quản Trị Giáo Viên + Bộ Chọn/Upload Ảnh Bìa Lớp Học — Hoàn Tất v86.0–v89.0 — 2026-12-28
 - **Diễn đàn Cộng đồng (`web/src/components/ForumView.tsx`)**:
   - Banner `.teal-band-deep` bọc trong `TealReveal` (giữ `/images/home-classroom-editorial.jpg` `hidden md:block`), Sidebar `.teal-glass-panel`, Form & bài viết `.teal-glass-card`, bộ lọc & Hashtag active dải Teal, chip Hashtag tông Teal-Slate dịu mắt, bài Ghim viền trái Teal Ngọc Bích + huy hiệu Vàng Đồng, nút `.btn-teal-primary`, bảo toàn 100% `FileAttachmentStager`, `AttachmentList` (10 ngày TTL), Ghim, Hashtag, ảnh lớn & Lightbox (`forumUpgradeTested`).

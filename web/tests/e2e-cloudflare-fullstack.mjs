@@ -133,8 +133,8 @@ async function main() {
     assert(homeVisualAudit.flColor && homeVisualAudit.flColor !== 'rgba(0, 0, 0, 0)' && homeVisualAudit.flColor !== 'transparent', `KaTeX frac-line invisible: ${homeVisualAudit.flColor}`);
     assert(homeVisualAudit.sqrtW > 4 && homeVisualAudit.sqrtH > 4, `KaTeX sqrt SVG collapsed: ${JSON.stringify(homeVisualAudit)}`);
 
-    // Verify Light Mode default contrast (Apple / Brilliant clean theme): h1 text must be crisp dark ink (RGB < 80)
-    const lightContrast = await page.evaluate(() => {
+    // Verify Deep Teal-Slate Dark Mode default contrast (or Light Mode when toggled): h1 text must have crisp contrast
+    const h1Contrast = await page.evaluate(() => {
       const isDark = document.documentElement.classList.contains('dark');
       const h1 = document.querySelector('h1');
       const color = h1 ? getComputedStyle(h1).color : '';
@@ -142,7 +142,7 @@ async function main() {
       const lum = m ? (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3 : 255;
       return { isDark, color, lum };
     });
-    assert(!lightContrast.isDark && lightContrast.lum < 80, `Light mode h1 contrast failed: ${JSON.stringify(lightContrast)}`);
+    assert(h1Contrast.isDark ? h1Contrast.lum > 180 : h1Contrast.lum < 80, `h1 contrast failed: ${JSON.stringify(h1Contrast)}`);
 
     // Verify Homepage Interactive Mini-Challenge & 3D Flashcard Flip
     await page.click('button:has-text("A"):has-text("1")');

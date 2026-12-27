@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v90.0 (Plan 01: Mặc định Deep Teal-Slate đậm `#0B1F26`, Cam Hoàng Kim tương phản, Chế độ Đa Sắc & Bỏ font Serif nặng)**:
+  - Nâng cấp `web/src/index.css`: ánh xạ `.font-editorial-serif` sang `Plus Jakarta Sans`, thiết lập Deep Teal-Slate đậm (`.dark`) & Cát Ấm (`Light`), bổ sung `.btn-amber-contrast` và chế độ Đa Sắc Tương Phản (`[data-palette='multicolor']`), giữ `.video-focus-smooth` 60fps.
+  - Nâng cấp `web/src/App.tsx`: mặc định `darkMode = true`, thêm gói `multicolor` (`Đa Sắc Tương Phản (Dễ nhìn)`), bỏ serif nặng ở logo & dùng `.btn-amber-contrast` cho tab active ở chế độ Đa Sắc.
+  - Cập nhật `web/tests/e2e-cloudflare-fullstack.mjs` kiểm tra tương phản `h1` theo chế độ tối mặc định (`isDark ? lum > 180 : lum < 80`): `npm run check` (**19/19** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v89.0 (Plan 04: Teal Glassmorphism cho Diễn đàn, MathVerse & Quản trị Giáo viên + Bộ chọn/Upload Ảnh bìa Lớp học — Hoàn tất v86.0–v89.0)**:
   - Nâng cấp `web/src/components/ForumView.tsx`: `.teal-band-deep` + `TealReveal`, Sidebar `.teal-glass-panel`, Form & bài viết `.teal-glass-card`, bài Ghim viền Teal Ngọc Bích + huy hiệu Vàng Đồng, bảo toàn `FileAttachmentStager`, Lightbox & `forumUpgradeTested`.
   - Nâng cấp `web/src/components/MathVerseView.tsx`: `.teal-band-deep` + `TealReveal`, Carousel `.teal-glass-panel`, 4 thẻ điểm nổi bật & 3 bước `TealGlassCard` / `.teal-glass-card`.

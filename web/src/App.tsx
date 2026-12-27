@@ -104,16 +104,16 @@ function PageSkeleton() {
   );
 }
 
-type PaletteId = 'ocean' | 'royal' | 'emerald';
+type PaletteId = 'ocean' | 'multicolor' | 'emerald';
 
 const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
-  { id: 'ocean', label: 'Navy – Ngọc Lam (Mặc định)', dot: 'bg-[#0284C7] dark:bg-sky-400' },
-  { id: 'royal', label: 'Xanh Hoàng Gia', dot: 'bg-[#1D4ED8] dark:bg-blue-400' },
-  { id: 'emerald', label: 'Lục Bảo Học Thuật', dot: 'bg-[#0F766E] dark:bg-teal-400' },
+  { id: 'ocean', label: 'Deep Teal – Hoàng Kim (Mặc định)', dot: 'bg-[#0D9488] dark:bg-teal-400' },
+  { id: 'multicolor', label: 'Đa Sắc Tương Phản (Dễ nhìn)', dot: 'bg-[#F59E0B] dark:bg-amber-400' },
+  { id: 'emerald', label: 'Lục Bảo – San Hô', dot: 'bg-[#047857] dark:bg-emerald-400' },
 ];
 
 function normalizePalette(raw: string | null): PaletteId {
-  if (raw === 'royal' || raw === 'blue') return 'royal';
+  if (raw === 'multicolor') return 'multicolor';
   if (raw === 'emerald') return 'emerald';
   return 'ocean';
 }
@@ -134,10 +134,10 @@ export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
       const saved = window.localStorage.getItem('sml_theme');
-      if (saved === 'dark') return true;
-      return false;
+      if (saved === 'light') return false;
+      return true;
     } catch {
-      return false;
+      return true;
     }
   });
   const [palette, setPalette] = useState<PaletteId>(() => {
@@ -335,14 +335,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  const activeTabCls =
+    palette === 'multicolor'
+      ? 'btn-amber-contrast text-white font-bold'
+      : 'bg-gradient-to-r from-[#0D9488] to-[#0891B2] text-white font-bold shadow-md shadow-teal-600/20';
+
   return (
     <MotionConfig reducedMotion="user">
     <div className="teal-band-mist relative flex min-h-screen flex-col overflow-x-clip text-foreground transition-colors">
       <AuroraFluidBackground />
 
-      {/* Teal Glassmorphism Studio — Full-width Frosted Sticky Header */}
+      {/* Deep Teal-Slate Studio — Full-width Compact Frosted Sticky Header */}
       <header className="pwa-safe-top teal-glass-header sticky top-0 z-40 w-full">
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-2 px-3 sm:px-5">
+        <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-2 px-3 sm:h-[60px] sm:px-5">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -363,8 +368,8 @@ export default function App() {
               )}
             </div>
             <div className="min-w-0">
-              <strong className="font-editorial-serif block whitespace-nowrap text-xs font-extrabold tracking-tight text-teal-900 sm:text-sm dark:text-teal-200">
-                TOÁN <span className="text-teal-700 dark:text-cyan-300">THẦY TÙNG</span>
+              <strong className="font-display block whitespace-nowrap text-xs font-extrabold tracking-tight text-teal-900 sm:text-sm dark:text-teal-200">
+                TOÁN <span className="text-teal-700 dark:text-amber-300">THẦY TÙNG</span>
               </strong>
               <small className="hidden truncate text-[10px] font-medium text-muted-foreground 2xl:block">
                 Học Toán THCS &amp; Ôn thi vào 10
@@ -407,7 +412,7 @@ export default function App() {
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       className={cn(
                         'absolute inset-0 -z-10 rounded-xl md:rounded-full',
-                        TAB_ACTIVE_GRADIENTS[item.id]
+                        activeTabCls
                       )}
                     />
                   )}
@@ -449,7 +454,7 @@ export default function App() {
                     <motion.span
                       layoutId="appNavPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className={cn('absolute inset-0 -z-10 rounded-full', TEAL_ACTIVE_PILL)}
+                      className={cn('absolute inset-0 -z-10 rounded-full', activeTabCls)}
                     />
                   )}
                   <Compass
@@ -476,7 +481,7 @@ export default function App() {
                         className={cn(
                           'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
                           view === 'tools'
-                            ? TEAL_ACTIVE_PILL
+                            ? activeTabCls
                             : 'text-slate-700 hover:bg-teal-500/10 hover:text-teal-800 dark:text-teal-100/80 dark:hover:text-teal-200'
                         )}
                       >
@@ -492,7 +497,7 @@ export default function App() {
                         className={cn(
                           'mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
                           view === 'mathverse'
-                            ? TEAL_ACTIVE_PILL
+                            ? activeTabCls
                             : 'text-slate-700 hover:bg-teal-500/10 hover:text-teal-800 dark:text-teal-100/80 dark:hover:text-teal-200'
                         )}
                       >
