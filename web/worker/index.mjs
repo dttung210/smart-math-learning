@@ -480,32 +480,48 @@ app.get('/api/student/catalog', async (c) => {
     return jsonRes(c, { ok: true, student: auth.user, items: [], enrolledCourses: [], infographics: [], flashcards: [], flashcardScores: [], watchedVideoIds: [], lastVideoId: null });
   }
 
-  const [allRes, progRes, coursesRes, chaptersRes, infRes, fcRes, fcScoreRes] = await db.batch([
-    db.prepare(PUBLIC_CATALOG_SQL).bind(500, 0),
-    db
-      .prepare('SELECT video_id, watched, last_opened_at FROM video_progress WHERE user_id = ? ORDER BY last_opened_at DESC')
-      .bind(auth.user.id),
-    db.prepare("SELECT id, title, description, cover_theme, sort_order FROM courses WHERE status = 'published' ORDER BY sort_order, updated_at"),
-    db.prepare("SELECT id, course_id FROM chapters WHERE status = 'published'"),
-    db.prepare(
-      `SELECT li.id, li.lesson_id, li.title, li.image_url, li.sort_order, ch.course_id
-       FROM lesson_infographics li
-       JOIN lessons l ON li.lesson_id = l.id
-       JOIN chapters ch ON l.chapter_id = ch.id
-       WHERE l.status = 'published' AND ch.status = 'published'
-       ORDER BY li.sort_order, li.created_at`
-    ),
-    db.prepare(
-      `SELECT cf.id, cf.chapter_id, cf.card_a, cf.card_b, cf.sort_order, ch.course_id
-       FROM chapter_flashcards cf
-       JOIN chapters ch ON cf.chapter_id = ch.id
-       WHERE ch.status = 'published'
-       ORDER BY cf.sort_order, cf.created_at`
-    ),
-    db
-      .prepare('SELECT chapter_id, best_time_ms, best_flips, attempts FROM student_flashcard_scores WHERE user_id = ?')
-      .bind(auth.user.id),
-  ]);
+  const buildCatalogBatch = (withCoverImage) =>
+    db.batch([
+      db.prepare(PUBLIC_CATALOG_SQL).bind(500, 0),
+      db
+        .prepare('SELECT video_id, watched, last_opened_at FROM video_progress WHERE user_id = ? ORDER BY last_opened_at DESC')
+        .bind(auth.user.id),
+      db.prepare(
+        withCoverImage
+          ? "SELECT id, title, description, cover_theme, cover_image, sort_order FROM courses WHERE status = 'published' ORDER BY sort_order, updated_at"
+          : "SELECT id, title, description, cover_theme, sort_order FROM courses WHERE status = 'published' ORDER BY sort_order, updated_at"
+      ),
+      db.prepare("SELECT id, course_id FROM chapters WHERE status = 'published'"),
+      db.prepare(
+        `SELECT li.id, li.lesson_id, li.title, li.image_url, li.sort_order, ch.course_id
+         FROM lesson_infographics li
+         JOIN lessons l ON li.lesson_id = l.id
+         JOIN chapters ch ON l.chapter_id = ch.id
+         WHERE l.status = 'published' AND ch.status = 'published'
+         ORDER BY li.sort_order, li.created_at`
+      ),
+      db.prepare(
+        `SELECT cf.id, cf.chapter_id, cf.card_a, cf.card_b, cf.sort_order, ch.course_id
+         FROM chapter_flashcards cf
+         JOIN chapters ch ON cf.chapter_id = ch.id
+         WHERE ch.status = 'published'
+         ORDER BY cf.sort_order, cf.created_at`
+      ),
+      db
+        .prepare('SELECT chapter_id, best_time_ms, best_flips, attempts FROM student_flashcard_scores WHERE user_id = ?')
+        .bind(auth.user.id),
+    ]);
+
+  let allRes, progRes, coursesRes, chaptersRes, infRes, fcRes, fcScoreRes;
+  try {
+    [allRes, progRes, coursesRes, chaptersRes, infRes, fcRes, fcScoreRes] = await buildCatalogBatch(true);
+  } catch (err) {
+    if (String(err?.message || err).toLowerCase().includes('no such column')) {
+      [allRes, progRes, coursesRes, chaptersRes, infRes, fcRes, fcScoreRes] = await buildCatalogBatch(false);
+    } else {
+      throw err;
+    }
+  }
   const items = (allRes.results || []).filter((r) => allowedIds.has(r.course_id));
   const infographics = (infRes.results || [])
     .filter((inf) => allowedIds.has(inf.course_id))
@@ -535,6 +551,7 @@ app.get('/api/student/catalog', async (c) => {
         title: cr.title,
         description: cr.description || null,
         cover_theme: cr.cover_theme || 'teal',
+        cover_image: cr.cover_image || null,
         totalVideos: courseItems.length,
         watchedVideos,
         chapterCount: chCountMap[cr.id] || 0,
@@ -2404,6 +2421,63 @@ app.post('/api/admin/course/track/create', async (c) => {
   ]);
   await audit(db, sub, 'admin', 'CREATE_COURSE_TRACK', chapterId, 'OK', `${courseId}:${title}`);
   return jsonRes(c, { ok: true, chapterId, lessonId });
+});
+
+app.post('/api/admin/courses/:id/cover', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const courseId = String(c.req.param('id') || '').trim();
+  if (!courseId) {
+    return jsonRes(c, { ok: false, error: 'Thiếu mã khóa học.' }, 400);
+  }
+
+  const course = await db.prepare('SELECT id FROM courses WHERE id = ?').bind(courseId).first();
+  if (!course) {
+    return jsonRes(c, { ok: false, error: 'Không tìm thấy khóa học.' }, 404);
+  }
+
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const rawCover = body?.coverImage;
+  let nextCover = null;
+  if (rawCover !== null && rawCover !== undefined && String(rawCover).trim() !== '') {
+    const trimmed = String(rawCover).trim();
+    if (trimmed.startsWith('/images/')) {
+      if (!/^\/images\/[a-z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(trimmed)) {
+        return jsonRes(c, { ok: false, error: 'Đường dẫn ảnh minh họa không hợp lệ.' }, 400);
+      }
+      nextCover = trimmed;
+    } else if (trimmed.startsWith('data:image/')) {
+      const imgCheck = validateQaImage(trimmed);
+      if (imgCheck.error) {
+        return jsonRes(c, { ok: false, error: imgCheck.error }, 400);
+      }
+      nextCover = imgCheck.value;
+    } else {
+      return jsonRes(
+        c,
+        { ok: false, error: 'Ảnh bìa phải là đường dẫn /images/... hoặc ảnh base64 hợp lệ (PNG, JPG, WEBP, GIF).' },
+        400
+      );
+    }
+  }
+
+  await db.prepare('UPDATE courses SET cover_image = ? WHERE id = ?').bind(nextCover, courseId).run();
+  await audit(
+    db,
+    sub,
+    'admin',
+    'UPDATE_COURSE_COVER',
+    courseId,
+    'OK',
+    nextCover ? (nextCover.startsWith('data:') ? 'data:image' : nextCover) : 'NULL'
+  );
+  return jsonRes(c, { ok: true, id: courseId, cover_image: nextCover });
 });
 
 app.get('/api/admin/video/:videoId/comments', async (c) => {

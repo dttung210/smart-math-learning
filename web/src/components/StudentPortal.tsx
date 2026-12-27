@@ -63,6 +63,7 @@ import {
 import { FlashcardMatchModal, formatTimeMs } from '@/components/FlashcardMatchModal';
 import { ArenaModal } from '@/components/ArenaModal';
 import { ClassroomVideoStage } from '@/components/ui/ClassroomVideoStage';
+import { DEFAULT_COURSE_COVER, resolveCourseCoverImage } from '@/components/ui/TealGlassPrimitives';
 import {
   AttachmentList,
   FileAttachmentStager,
@@ -1267,9 +1268,14 @@ export function StudentPortal({
                         btn: 'btn-vibrant-sky',
                       };
                     const formulaTex = gradeInfo.tex || theme.tex;
+                    const courseWithCover = c as StudentCourseCard & { cover_image?: string | null };
                     const coverImageSrc = isCustomImg
                       ? c.cover_theme
-                      : `/images/grade-${gradeInfo.grade || '9'}-editorial.jpg`;
+                      : resolveCourseCoverImage({
+                          cover_image: courseWithCover.cover_image,
+                          title: c.title,
+                          grade: gradeInfo.grade,
+                        });
                     const pct = c.totalVideos > 0 ? Math.round((c.watchedVideos / c.totalVideos) * 100) : 0;
 
                     return (
@@ -1291,6 +1297,13 @@ export function StudentPortal({
                             height={675}
                             loading="lazy"
                             decoding="async"
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              if (!img.dataset.fallbackApplied) {
+                                img.dataset.fallbackApplied = '1';
+                                img.src = DEFAULT_COURSE_COVER;
+                              }
+                            }}
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-slate-950/20" />

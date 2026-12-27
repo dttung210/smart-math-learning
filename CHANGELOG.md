@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v86.0 — Plan 01: Fix Ảnh Bìa Khóa Học Ôn Thi Vào 10 / Lớp Mới, Migration `cover_image` & Hệ Nền Tảng Teal Glassmorphism (`TealGlassPrimitives.tsx`) — 2026-12-28
+- **Sửa Dứt Điểm Ảnh Bìa "Ôn thi vào 10" & Tùy Chỉnh Ảnh Bìa D1 (`0055_course_cover_image_v86.sql`, `web/worker/index.mjs`)**:
+  - Áp dụng migration `0055_course_cover_image_v86.sql` (`ALTER TABLE courses ADD COLUMN cover_image TEXT`) đồng bộ lên cả D1 `--local` và `--remote`.
+  - Cập nhật `GET /api/student/catalog` (kèm `try/catch` fallback `no such column` an toàn) và `GET /api/admin/dashboard` để trả `cover_image`; thêm endpoint `POST /api/admin/courses/:id/cover` (bảo vệ Admin session + CSRF, hỗ trợ `null` để xóa, `/images/...` kiểm tra regex an toàn, hoặc `data:image/...` qua `validateQaImage`, ghi `audit`).
+  - Bổ sung 2 ảnh minh họa mới `web/public/images/grade-10-editorial.jpg` (Ôn thi vào 10) và `web/public/images/grade-default-editorial.jpg` (dự phòng cho mọi lớp mới tạo).
+- **Hệ Teal Glassmorphism & Motion Studio (`web/src/index.css`, `web/src/components/ui/TealGlassPrimitives.tsx`)**:
+  - Bổ sung hệ dải phân vùng & kính mờ Teal hỗ trợ Light/Dark (`.teal-band-mist`, `.teal-band-glass`, `.teal-band-deep`, `.teal-glass-header`, `.teal-glass-card`, `.teal-glass-panel`, `.btn-teal-primary`, `.btn-teal-glass`), tắt `backdrop-filter` trong `.video-focus-smooth` để giữ vững Video 60fps và bảo toàn 100% class cũ.
+  - Tạo `TealGlassPrimitives.tsx` export `DEFAULT_COURSE_COVER`, `COURSE_COVER_PRESETS`, `resolveCourseCoverImage` (ưu tiên `cover_image` -> nhận diện `6/7/8/9/10` gồm `"Ôn thi vào 10"` -> fallback `DEFAULT_COURSE_COVER`), `TealReveal` (`useReducedMotion()`, `260ms`), `TealGlassCard`, `TealSectionHeader`.
+- **Cập nhật Cổng Học Sinh (`web/src/components/StudentPortal.tsx`)**:
+  - Tích hợp `resolveCourseCoverImage` + `onError` fallback về `DEFAULT_COURSE_COVER` trên thẻ khóa học, khắc phục 100% lỗi ảnh vỡ `"Ôn thi vào 10"` và các khóa học mới.
+- **Kiểm thử & Triển khai**: Bổ sung unit test cho `POST /api/admin/courses/:id/cover` — `npm run check` PASS (**19/19** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v85.0 — Plan 03: Ảnh Minh Họa `Editorial Book` Cho Banner Diễn Đàn, Phòng Lý Thuyết & Đấu Trường Game — Hoàn Tất Bộ 8 Ảnh v83.0–v85.0 — 2026-12-28
 - **Phòng Chẩn đoán Lý thuyết (`web/src/components/TheoryLabView.tsx`)**:
   - Bổ sung khung ảnh minh họa `Editorial Book` bên phải Banner `.band-ink-navy` (`hidden md:block w-52 lg:w-60`), tự động chọn ảnh theo khối lớp đang chọn (`/images/grade-6-editorial.jpg` → `grade-9-editorial.jpg`, fallback `/images/home-theory-editorial.jpg`), tự ẩn trên mobile `< 768px`.

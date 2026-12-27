@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v86.0 (Plan 01: Fix ảnh bìa Ôn thi vào 10 / lớp mới, Migration `cover_image` & Hệ nền tảng Teal Glassmorphism)**:
+  - Áp dụng đồng bộ `web/migrations/0055_course_cover_image_v86.sql` (`cover_image TEXT` trên `courses`) lên D1 `--local` & `--remote`, cập nhật `GET /api/student/catalog` & thêm `POST /api/admin/courses/:id/cover` trong `web/worker/index.mjs` kèm unit test mới (**19/19** PASS).
+  - Bổ sung `web/public/images/grade-10-editorial.jpg` & `grade-default-editorial.jpg`, mở rộng `web/src/index.css` với hệ Teal Glassmorphism (`.teal-band-*`, `.teal-glass-*`, `.btn-teal-*`) và tạo `web/src/components/ui/TealGlassPrimitives.tsx` (`resolveCourseCoverImage`, `COURSE_COVER_PRESETS`, `TealReveal`, `TealGlassCard`, `TealSectionHeader`).
+  - Cập nhật `web/src/components/StudentPortal.tsx` dùng `resolveCourseCoverImage` + `onError` fallback về `DEFAULT_COURSE_COVER`, sửa dứt điểm ảnh bìa `"Ôn thi vào 10"`.
+  - Kiểm thử `npm run check` (**19/19** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v85.0 (Plan 03: Ảnh minh họa `Editorial Book` cho Banner Diễn đàn, Phòng Lý thuyết & Đấu trường Game — Hoàn tất Bộ 8 Ảnh v83.0–v85.0)**:
   - Cập nhật `web/src/components/TheoryLabView.tsx`: khung ảnh minh họa bên phải Banner `.band-ink-navy` (`hidden md:block`) tự đổi theo khối lớp `grade-{6,7,8,9}-editorial.jpg` (fallback `home-theory-editorial.jpg`).
   - Cập nhật `web/src/components/ForumView.tsx`: khung ảnh `home-classroom-editorial.jpg` bên phải Banner `.band-ink-navy` (`hidden md:block`), bảo toàn 100% `forumUpgradeTested` & Upload đa tệp.

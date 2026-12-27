@@ -542,3 +542,84 @@ test('admin dm endpoints reject unauthenticated requests with 401', async () => 
  );
  assert.equal(r4.status, 401);
 });
+
+test('POST /api/admin/courses/:id/cover rejects unauthenticated (401), cross-origin (403), and invalid paths (400)', async () => {
+ const nowFuture = Math.floor(Date.now() / 1000) + 3600;
+ const DB = {
+  prepare(sql) {
+   return {
+    bind() {
+     return {
+      async first() {
+       if (sql.includes('FROM sessions')) return { token_hash: 'h', google_sub: 'adm_1', expires_at: nowFuture, revoked_at: null };
+       if (sql.includes('FROM courses')) return { id: 'CRS_KNTT_6' };
+       return null;
+      },
+      async run() {
+       return { success: true };
+      },
+     };
+    },
+   };
+  },
+ };
+ const env = { DB, GOOGLE_CLIENT_ID: 'gid', OWNER_EMAIL: 'owner@example.com' };
+
+ // Unauthenticated -> 401
+ const r401 = await worker.fetch(
+  new Request('https://example.test/api/admin/courses/CRS_KNTT_6/cover', {
+   method: 'POST',
+   headers: { Origin: 'https://example.test', 'Content-Type': 'application/json' },
+   body: JSON.stringify({ coverImage: '/images/grade-6-editorial.jpg' }),
+  }),
+  env
+ );
+ assert.equal(r401.status, 401);
+
+ // Cross-origin -> 403
+ const r403 = await worker.fetch(
+  new Request('https://example.test/api/admin/courses/CRS_KNTT_6/cover', {
+   method: 'POST',
+   headers: {
+    Origin: 'https://evil.test',
+    'Content-Type': 'application/json',
+    cookie: 'sml_admin_sid=' + 'a'.repeat(40),
+   },
+   body: JSON.stringify({ coverImage: '/images/grade-6-editorial.jpg' }),
+  }),
+  env
+ );
+ assert.equal(r403.status, 403);
+
+ // Invalid URL -> 400
+ const r400 = await worker.fetch(
+  new Request('https://example.test/api/admin/courses/CRS_KNTT_6/cover', {
+   method: 'POST',
+   headers: {
+    Origin: 'https://example.test',
+    'Content-Type': 'application/json',
+    cookie: 'sml_admin_sid=' + 'a'.repeat(40),
+   },
+   body: JSON.stringify({ coverImage: 'https://evil.test/x.jpg' }),
+  }),
+  env
+ );
+ assert.equal(r400.status, 400);
+
+ // Valid /images/... -> 200
+ const r200 = await worker.fetch(
+  new Request('https://example.test/api/admin/courses/CRS_KNTT_6/cover', {
+   method: 'POST',
+   headers: {
+    Origin: 'https://example.test',
+    'Content-Type': 'application/json',
+    cookie: 'sml_admin_sid=' + 'a'.repeat(40),
+   },
+   body: JSON.stringify({ coverImage: '/images/grade-6-editorial.jpg' }),
+  }),
+  env
+ );
+ assert.equal(r200.status, 200);
+ const b200 = await r200.json();
+ assert.equal(b200.cover_image, '/images/grade-6-editorial.jpg');
+});
