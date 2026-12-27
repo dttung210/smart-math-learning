@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v78.0 — Plan 03: Tối Ưu Hóa Phát Video Siêu Mượt 60fps & Cô Lập Re-render Classroom — Hoàn Tất Dự Án v76.0–v78.0 — 2026-12-27
+- **Preconnect & DNS Prefetch YouTube (`web/index.html`)**:
+  - Bổ sung `<link rel="preconnect">` và `<link rel="dns-prefetch">` trong `<head>` cho `https://www.youtube-nocookie.com`, `https://www.youtube.com`, `https://i.ytimg.com`, `https://s.ytimg.com` giúp mở video bài giảng tức thì.
+- **Cô Lập `YT.Player` & Triệt Tiêu Re-render (`web/src/components/ui/ClassroomVideoStage.tsx`, `web/src/components/StudentPortal.tsx`)**:
+  - Tạo `ClassroomVideoStage` (bọc `React.memo`) quản lý nội bộ `watchPct`, `ytPlayerRef`, `ytHostRef` và `loadYouTubeIframeApi`; khi phát video, polling 1 giây chỉ cập nhật thanh tiến độ nhỏ bên trong `ClassroomVideoStage` và gọi `onAutoComplete(videoId)` đúng 1 lần khi đạt `>= 90%` hoặc `ENDED` — triệt tiêu hoàn toàn re-render `StudentPortal` mỗi giây.
+  - Bổ sung `VideoWatchProgressPill` (`data-testid="video-auto-status-pill"`) & giữ nguyên `data-testid="youtube-player-host"`, `autoCompleteBanner`, Tin nhắn riêng từ Thầy, Infographic 200%, Thẻ lật 3D & Quay lại Phòng Lý thuyết.
+- **Chế Độ Siêu Mượt 60fps & Tối Ưu Danh Sách Chương (`web/src/index.css`, `web/src/components/StudentPortal.tsx`)**:
+  - Thêm `.video-focus-smooth` (vô hiệu hóa `backdrop-filter` & animation nền nặng xung quanh khung phát video khi bật), `.video-stage-isolated` (`contain: layout paint`), và `.chapter-list-cv` (`content-visibility: auto; contain-intrinsic-size: 0 72px`) cho sidebar danh mục bài giảng.
+  - Mặc định bật `smoothVideoMode = true` trong phòng học kèm nút chuyển nhanh **`⚡ Siêu mượt 60fps: Bật / Tắt`** dưới khung video.
+- **Tổng kiểm thử & Hoàn tất Dự án v76.0–v78.0**: `npm run check` PASS (**18/18** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `noTokenInWebStorage: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v77.0 — Plan 02: Giao Diện Nhắn Tin Riêng 2 Chiều (Giáo Viên ↔ Học Sinh) & Upload Đa Tệp Trên Diễn Đàn (Khay Chờ Xác Nhận, Tự Xóa 10 Ngày) — 2026-12-27
 - **Thành phần Khay chọn tệp & Danh sách tệp dùng chung (`web/src/components/ui/FileAttachmentStager.tsx`)**:
   - Tạo `FileAttachmentStager` (`scope: 'dm' | 'forum'`, tối đa 3 tệp/lần, tối đa `1.5 MB`/tệp, chặn đuôi nguy hiểm, hỗ trợ kéo-thả & tự động gợi ý `+ Link Google Drive` khi vượt 1.5 MB) với **Khay chờ xác nhận trước khi bấm Gửi** (icon phân loại màu PDF/Word/Excel/PPT/ZIP/Ảnh, dung lượng, nhãn `Chờ xác nhận gửi`, nút `×` xóa).

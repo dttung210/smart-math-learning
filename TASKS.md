@@ -2,6 +2,11 @@
 
 Cập nhật lần cuối: 2026-12-27
 
+- [x] **v78.0 (Plan 03: Tối ưu hóa phát Video siêu mượt 60fps & cô lập re-render Classroom — Hoàn tất dự án v76.0–v78.0)**:
+  - Nâng cấp `web/index.html` & `web/src/index.css`: thêm `preconnect`/`dns-prefetch` YouTube, `.video-focus-smooth` (tắt `backdrop-filter`/animation nền khi xem video), `.video-stage-isolated` (`contain: layout paint`), và `.chapter-list-cv` (`content-visibility: auto`).
+  - Tạo `web/src/components/ui/ClassroomVideoStage.tsx` (`React.memo`) cô lập hoàn toàn `YT.Player` & polling `watchPct` nội bộ; tích hợp vào `web/src/components/StudentPortal.tsx` kèm nút `⚡ Siêu mượt 60fps: Bật / Tắt` (mặc định bật) & `.chapter-list-cv` trên danh mục chương, triệt tiêu re-render mỗi giây khi xem video.
+  - Tổng kiểm thử cuối cùng dự án `v76.0–v78.0`: `npm run check` (**18/18** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`node tests/e2e-cloudflare-fullstack.mjs` `ok: true`, `noTokenInWebStorage: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
+
 - [x] **v77.0 (Plan 02: Giao diện Nhắn tin riêng 2 chiều Giáo viên ↔ Học sinh & Upload đa tệp Diễn đàn với Khay chờ xác nhận)**:
   - Tạo mới `web/src/components/ui/FileAttachmentStager.tsx`: khay chọn/kéo-thả tối đa 3 tệp (≤ 1.5 MB/tệp hoặc `+ Link Google Drive`), kiểm tra an toàn định dạng, thẻ chờ xác nhận gửi, `uploadStagedAttachments` và `AttachmentList` tải tệp lưu 10 ngày.
   - Nâng cấp `web/src/components/AdminDashboard.tsx`: thêm Tab `Nhắn tin riêng` (`dm`) với 2 chế độ `Chat 1-1 từng học sinh` & `Chọn nhiều HS / Gửi cả lớp`, bộ lọc/tìm kiếm, hội thoại 2 chiều, xóa tin & gửi kèm đa tệp.

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { VisionProgressRing } from '@/components/ui/nexus-primitives';
 import {
@@ -62,6 +62,7 @@ import {
 } from '@/lib/api';
 import { FlashcardMatchModal, formatTimeMs } from '@/components/FlashcardMatchModal';
 import { ArenaModal } from '@/components/ArenaModal';
+import { ClassroomVideoStage } from '@/components/ui/ClassroomVideoStage';
 import {
   AttachmentList,
   FileAttachmentStager,
@@ -83,92 +84,6 @@ interface StudentInfo {
   code: string;
   full_name: string;
   expires_at: string | null;
-}
-
-interface YTPlayerInstance {
-  destroy: () => void;
-  getCurrentTime: () => number;
-  getDuration: () => number;
-  getPlayerState?: () => number;
-}
-
-interface YTPlayerEvent {
-  data: number;
-  target: YTPlayerInstance;
-}
-
-interface YTNamespace {
-  Player: new (
-    element: HTMLElement,
-    options: {
-      width: string;
-      height: string;
-      videoId: string;
-      playerVars?: Record<string, string | number>;
-      events?: {
-        onReady?: (event: { target: YTPlayerInstance }) => void;
-        onStateChange?: (event: YTPlayerEvent) => void;
-        onError?: (event: { data: number }) => void;
-      };
-    }
-  ) => YTPlayerInstance;
-}
-
-declare global {
-  interface Window {
-    YT?: YTNamespace;
-    onYouTubeIframeAPIReady?: () => void;
-  }
-}
-
-let ytIframeApiPromise: Promise<YTNamespace | null> | null = null;
-
-function loadYouTubeIframeApi(): Promise<YTNamespace | null> {
-  if (typeof window === 'undefined') return Promise.resolve(null);
-  if (window.YT && typeof window.YT.Player === 'function') {
-    return Promise.resolve(window.YT);
-  }
-  if (ytIframeApiPromise) return ytIframeApiPromise;
-
-  ytIframeApiPromise = new Promise<YTNamespace | null>((resolve) => {
-    let settled = false;
-    const finish = (yt: YTNamespace | null) => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timeoutId);
-      if (!yt) ytIframeApiPromise = null;
-      resolve(yt);
-    };
-
-    const timeoutId = window.setTimeout(() => {
-      finish(window.YT && typeof window.YT.Player === 'function' ? window.YT : null);
-    }, 6000);
-
-    const prevReady = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      try {
-        prevReady?.();
-      } catch {
-        // ignore previous callback error
-      }
-      finish(window.YT && typeof window.YT.Player === 'function' ? window.YT : null);
-    };
-
-    const existingScript = document.querySelector<HTMLScriptElement>(
-      'script[src="https://www.youtube.com/iframe_api"]'
-    );
-    if (!existingScript) {
-      const script = document.createElement('script');
-      script.src = 'https://www.youtube.com/iframe_api';
-      script.async = true;
-      script.onerror = () => finish(null);
-      document.head.appendChild(script);
-    } else if (window.YT && typeof window.YT.Player === 'function') {
-      finish(window.YT);
-    }
-  });
-
-  return ytIframeApiPromise;
 }
 
 const GRADE_VIBRANT_THEME: Record<
@@ -322,15 +237,10 @@ export function StudentPortal({
   const [watchedIds, setWatchedIds] = useState<string[]>([]);
   const [syncingProgress, setSyncingProgress] = useState(false);
   const [xpToast, setXpToast] = useState<string>('');
-  const [watchPct, setWatchPct] = useState(0);
-  const [ytFallback, setYtFallback] = useState(false);
+  const [smoothVideoMode, setSmoothVideoMode] = useState(true);
   const [autoCompleteBanner, setAutoCompleteBanner] = useState('');
   const [expandedChapters, setExpandedChapters] = useState<Record<string, boolean>>({});
 
-  // YouTube IFrame API refs
-  const ytHostRef = useRef<HTMLDivElement | null>(null);
-  const ytPlayerRef = useRef<YTPlayerInstance | null>(null);
-  const ytPollRef = useRef<number | null>(null);
   const autoCompletedRef = useRef<Set<string>>(new Set());
   const watchedIdsRef = useRef<string[]>([]);
   const studentRef = useRef<StudentInfo | null>(null);
@@ -649,12 +559,11 @@ export function StudentPortal({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  async function markVideoAutoCompleted(videoId: string) {
+  const markVideoAutoCompleted = useCallback(async (videoId: string) => {
     if (!studentRef.current) return;
     if (autoCompletedRef.current.has(videoId) || watchedIdsRef.current.includes(videoId)) return;
     autoCompletedRef.current.add(videoId);
     setWatchedIds((prev) => (prev.includes(videoId) ? prev : [...prev, videoId]));
-    setWatchPct(100);
     try {
       await apiRequest<{ ok: true; xpAwarded?: number }>('/api/student/progress', 'POST', {
         videoId,
@@ -671,7 +580,7 @@ export function StudentPortal({
       autoCompletedRef.current.delete(videoId);
       setWatchedIds((prev) => prev.filter((id) => id !== videoId));
     }
-  }
+  }, [onMarkTheoryVideoWatched]);
 
   async function toggleWatched(videoId: string) {
     if (!student || syncingProgress) return;
@@ -757,7 +666,6 @@ export function StudentPortal({
     setCurrentVideo(null);
     setWatchedIds([]);
     autoCompletedRef.current.clear();
-    setWatchPct(0);
     setAutoCompleteBanner('');
     setLastVideoId(null);
     setSelectedChapterId('');
@@ -836,113 +744,6 @@ export function StudentPortal({
       ? `https://www.youtube.com/watch?v=${encodeURIComponent(currentYouTubeId)}`
       : `https://drive.google.com/file/d/${encodeURIComponent(currentVideo.drive_file_id)}/view`
     : '';
-
-  useEffect(() => {
-    const activeVideoId = currentVideo?.video_id || '';
-    const clearPoll = () => {
-      if (ytPollRef.current !== null) {
-        window.clearInterval(ytPollRef.current);
-        ytPollRef.current = null;
-      }
-    };
-    const destroyPlayer = () => {
-      clearPoll();
-      if (ytPlayerRef.current) {
-        try {
-          ytPlayerRef.current.destroy();
-        } catch {
-          // ignore destroy error on detached iframe
-        }
-        ytPlayerRef.current = null;
-      }
-      if (ytHostRef.current) {
-        ytHostRef.current.innerHTML = '';
-      }
-    };
-
-    setWatchPct(0);
-    setYtFallback(false);
-
-    if (studentView !== 'classroom' || !isCurrentYouTube || !currentYouTubeId || !activeVideoId) {
-      destroyPlayer();
-      return;
-    }
-
-    let alive = true;
-
-    loadYouTubeIframeApi().then((YT) => {
-      if (!alive) return;
-      if (!YT || !ytHostRef.current) {
-        setYtFallback(true);
-        return;
-      }
-
-      destroyPlayer();
-      const mountEl = document.createElement('div');
-      mountEl.className = 'h-full w-full';
-      ytHostRef.current.appendChild(mountEl);
-
-      const checkPlaybackProgress = (player: YTPlayerInstance | null) => {
-        if (!player) return;
-        try {
-          const cur = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
-          const dur = typeof player.getDuration === 'function' ? player.getDuration() : 0;
-          if (dur > 0) {
-            const pct = Math.min(100, Math.max(0, Math.round((cur / dur) * 100)));
-            setWatchPct(pct);
-            if (cur / dur >= 0.9) {
-              clearPoll();
-              markVideoAutoCompleted(activeVideoId);
-            }
-          }
-        } catch {
-          // ignore transient YT player read errors
-        }
-      };
-
-      try {
-        ytPlayerRef.current = new YT.Player(mountEl, {
-          width: '100%',
-          height: '100%',
-          videoId: currentYouTubeId,
-          playerVars: {
-            rel: 0,
-            modestbranding: 1,
-            playsinline: 1,
-            enablejsapi: 1,
-            origin: window.location.origin,
-          },
-          events: {
-            onStateChange: (event) => {
-              if (!alive) return;
-              const state = event.data;
-              if (state === 0) {
-                clearPoll();
-                setWatchPct(100);
-                markVideoAutoCompleted(activeVideoId);
-              } else if (state === 1) {
-                clearPoll();
-                checkPlaybackProgress(ytPlayerRef.current || event.target);
-                ytPollRef.current = window.setInterval(() => {
-                  checkPlaybackProgress(ytPlayerRef.current || event.target);
-                }, 2000);
-              } else {
-                clearPoll();
-              }
-            },
-          },
-        });
-      } catch {
-        destroyPlayer();
-        setYtFallback(true);
-      }
-    });
-
-    return () => {
-      alive = false;
-      destroyPlayer();
-    };
-  }, [studentView, isCurrentYouTube, currentYouTubeId, currentVideo?.video_id]);
 
   const courseRows = useMemo(
     () => (selectedCourseId ? rows.filter((r) => r.course_id === selectedCourseId) : rows),
@@ -1750,6 +1551,7 @@ export function StudentPortal({
         transition={{ duration: 0.2 }}
         className={cn(
           'grid items-start gap-5',
+          smoothVideoMode && 'video-focus-smooth',
           theaterMode
             ? 'grid-cols-1'
             : rightTab === 'infographic'
@@ -1792,31 +1594,15 @@ export function StudentPortal({
             )}
           </div>
 
-          <div className="relative aspect-video w-full bg-slate-950">
-            {currentVideo ? (
-              isCurrentYouTube && currentYouTubeId && !ytFallback ? (
-                <div
-                  ref={ytHostRef}
-                  data-testid="youtube-player-host"
-                  aria-label={currentVideo.video_title}
-                  className="h-full w-full"
-                />
-              ) : (
-                <iframe
-                  src={previewUrl}
-                  title={currentVideo.video_title}
-                  className="h-full w-full border-0"
-                  allow="autoplay; fullscreen"
-                  allowFullScreen
-                />
-              )
-            ) : (
-              <div className="flex h-full flex-col items-center justify-center p-6 text-center text-slate-300">
-                <PlayCircle className="mb-2 h-12 w-12 text-teal-300" />
-                <p className="text-sm">Chọn một video ở danh mục bên cạnh để bắt đầu học.</p>
-              </div>
-            )}
-          </div>
+          <ClassroomVideoStage
+            videoId={currentVideo?.video_id || ''}
+            videoTitle={currentVideo?.video_title || ''}
+            youtubeId={isCurrentYouTube ? currentYouTubeId : null}
+            embedUrl={previewUrl}
+            isWatched={isCurrentWatched}
+            smoothMode={smoothVideoMode}
+            onAutoComplete={(vid) => void markVideoAutoCompleted(vid)}
+          />
 
           {autoCompleteBanner && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-400/60 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-amber-400/20 px-4 py-2.5 text-xs font-extrabold text-emerald-900 dark:text-emerald-200">
@@ -1887,21 +1673,19 @@ export function StudentPortal({
                   <Heart className={cn('mr-1 h-3.5 w-3.5', likedByMe ? 'fill-rose-500 text-rose-500' : '')} />
                   {likeCount > 0 ? likeCount : 'Thích'}
                 </Button>
-                {isCurrentWatched ? (
-                  <span
-                    data-testid="video-auto-status-pill"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-emerald-400/75 bg-emerald-500/15 px-3.5 text-xs font-extrabold text-emerald-800 dark:border-emerald-600/70 dark:bg-emerald-500/20 dark:text-emerald-200"
-                  >
-                    ✓ Đã hoàn thành (Tự động ghi nhận)
-                  </span>
-                ) : isCurrentYouTube && !ytFallback ? (
-                  <span
-                    data-testid="video-auto-status-pill"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-sky-300/80 bg-sky-500/10 px-3.5 text-xs font-extrabold tabular-nums text-sky-800 dark:border-cyan-500/40 dark:bg-cyan-500/15 dark:text-cyan-200"
-                  >
-                    🔄 Tự động đánh dấu khi xem hết ({watchPct}%)
-                  </span>
-                ) : null}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    'h-9 rounded-full px-3 text-xs font-bold',
+                    smoothVideoMode
+                      ? 'border-emerald-400/70 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:border-emerald-600/60 dark:text-emerald-300'
+                      : 'border-border bg-card text-muted-foreground'
+                  )}
+                  onClick={() => setSmoothVideoMode((v) => !v)}
+                >
+                  <Zap className="mr-1 h-3.5 w-3.5" /> Siêu mượt 60fps: {smoothVideoMode ? 'Bật' : 'Tắt'}
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
@@ -1910,7 +1694,7 @@ export function StudentPortal({
                     'h-9 rounded-full px-3 text-xs font-bold',
                     isCurrentWatched
                       ? 'border-emerald-300/70 bg-card text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300'
-                      : isCurrentYouTube && !ytFallback
+                      : isCurrentYouTube
                         ? 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-primary'
                         : 'border-primary/40 bg-primary/10 font-extrabold text-primary hover:bg-primary/15'
                   )}
@@ -2452,7 +2236,7 @@ export function StudentPortal({
                 return (
                   <div
                     key={ch.id}
-                    className="overflow-hidden rounded-xl border border-[#DCE7E5] bg-[#F4F7F6]/60 dark:border-[#163838] dark:bg-[#071314]/60"
+                    className="chapter-list-cv overflow-hidden rounded-xl border border-[#DCE7E5] bg-[#F4F7F6]/60 dark:border-[#163838] dark:bg-[#071314]/60"
                   >
                     <button
                       type="button"
