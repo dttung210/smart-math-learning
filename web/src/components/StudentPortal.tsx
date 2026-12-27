@@ -31,6 +31,7 @@ import {
   LayoutGrid,
   Loader2,
   LogOut,
+  Mail,
   Maximize2,
   MessageCircleQuestion,
   MessageSquare,
@@ -61,6 +62,13 @@ import {
 } from '@/lib/api';
 import { FlashcardMatchModal, formatTimeMs } from '@/components/FlashcardMatchModal';
 import { ArenaModal } from '@/components/ArenaModal';
+import {
+  AttachmentList,
+  FileAttachmentStager,
+  StagedAttachmentItem,
+  uploadStagedAttachments,
+  UploadedAttachment,
+} from '@/components/ui/FileAttachmentStager';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { LiquidMorphOrb } from '@/components/ui/nexus-primitives';
@@ -365,6 +373,25 @@ export function StudentPortal({
   const [qaFileInputRef, qaScrollEndRef] = [useRef<HTMLInputElement | null>(null), useRef<HTMLDivElement | null>(null)];
   const [announcements, setAnnouncements] = useState<Array<{ id: string; content: string; tone: string }>>([]);
 
+  // 2-way Direct Messages with Teacher (10-day TTL + File Attachments)
+  interface StudentDmMessage {
+    id: string;
+    sender_role: 'admin' | 'student';
+    sender_name: string;
+    message: string;
+    attachments?: UploadedAttachment[];
+    created_at: string;
+  }
+  const [dmOpen, setDmOpen] = useState(false);
+  const [dmUnreadCount, setDmUnreadCount] = useState(0);
+  const [dmMessages, setDmMessages] = useState<StudentDmMessage[]>([]);
+  const [dmLoading, setDmLoading] = useState(false);
+  const [dmText, setDmText] = useState('');
+  const [dmStagedFiles, setDmStagedFiles] = useState<StagedAttachmentItem[]>([]);
+  const [dmSending, setDmSending] = useState(false);
+  const [dmError, setDmError] = useState('');
+  const dmScrollEndRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     fetch('/api/announcements/active')
       .then((r) => r.json())
@@ -406,10 +433,66 @@ export function StudentPortal({
   useEffect(() => {
     if (!student) {
       setQuestions([]);
+      setDmUnreadCount(0);
+      setDmMessages([]);
       return;
     }
     loadMyQuestions().catch(() => {});
+    apiRequest<{ ok: true; unreadCount: number }>('/api/student/dm/messages?summary=1', 'GET')
+      .then((res) => setDmUnreadCount(Number(res?.unreadCount || 0)))
+      .catch(() => {});
   }, [student?.code]);
+
+  async function openDmModal() {
+    setDmOpen(true);
+    setDmError('');
+    setDmLoading(true);
+    try {
+      const res = await apiRequest<{ ok: true; messages: StudentDmMessage[] }>('/api/student/dm/messages', 'GET');
+      setDmMessages(Array.isArray(res.messages) ? res.messages : []);
+      setDmUnreadCount(0);
+      window.setTimeout(() => {
+        dmScrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    } catch (err: any) {
+      setDmError(err?.message || 'Không tải được tin nhắn riêng.');
+    } finally {
+      setDmLoading(false);
+    }
+  }
+
+  async function handleSendStudentDm(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    if (dmSending) return;
+    const msg = dmText.trim();
+    if (!msg && dmStagedFiles.length === 0) {
+      setDmError('Vui lòng nhập nội dung hoặc đính kèm ít nhất 1 tệp.');
+      return;
+    }
+    setDmSending(true);
+    setDmError('');
+    try {
+      let attachmentIds: string[] = [];
+      if (dmStagedFiles.length > 0) {
+        attachmentIds = await uploadStagedAttachments(dmStagedFiles, 'dm');
+      }
+      await apiRequest('/api/student/dm/send', 'POST', {
+        message: msg,
+        attachmentIds,
+      });
+      setDmText('');
+      setDmStagedFiles([]);
+      const res = await apiRequest<{ ok: true; messages: StudentDmMessage[] }>('/api/student/dm/messages', 'GET');
+      setDmMessages(Array.isArray(res.messages) ? res.messages : []);
+      window.setTimeout(() => {
+        dmScrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    } catch (err: any) {
+      setDmError(err?.message || 'Gửi tin nhắn thất bại.');
+    } finally {
+      setDmSending(false);
+    }
+  }
 
   useEffect(() => {
     if (!student || !qaOpen) return;
@@ -1114,6 +1197,18 @@ export function StudentPortal({
               <Crown className="mr-1.5 h-4 w-4" /> Bảng Xếp Hạng &amp; Điểm XP
             </Button>
             <Button
+              size="sm"
+              className="btn-vibrant-sky relative rounded-xl font-bold"
+              onClick={() => void openDmModal()}
+            >
+              <Mail className="mr-1.5 h-4 w-4" /> Tin nhắn riêng từ Thầy
+              {dmUnreadCount > 0 && (
+                <span className="ml-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-black text-white shadow-xs">
+                  {dmUnreadCount}
+                </span>
+              )}
+            </Button>
+            <Button
               variant="outline"
               size="sm"
               className="rounded-xl border-slate-300 font-bold text-foreground hover:border-primary hover:text-primary dark:border-slate-700"
@@ -1568,6 +1663,22 @@ export function StudentPortal({
                   <span className="flex items-center gap-2.5">
                     <Crown className="h-4 w-4 text-amber-500" />
                     Xem Bảng Xếp Hạng &amp; XP
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void openDmModal()}
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left text-xs font-extrabold text-foreground transition hover:-translate-y-0.5 hover:border-primary hover:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:hover:border-primary"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Mail className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                    Tin nhắn riêng từ Thầy Tùng
+                    {dmUnreadCount > 0 && (
+                      <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-black text-white">
+                        {dmUnreadCount} mới
+                      </span>
+                    )}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>
@@ -3017,6 +3128,108 @@ export function StudentPortal({
           )}
         </button>
       </div>
+
+      {/* DIRECT MESSAGES WITH TEACHER (2-WAY + 10-DAY TTL + ATTACHMENTS) */}
+      <Dialog open={dmOpen} onOpenChange={setDmOpen}>
+        <DialogContent className="flex max-h-[88vh] max-w-2xl flex-col overflow-hidden p-0">
+          <DialogHeader className="border-b border-slate-200 bg-gradient-to-r from-cyan-700 via-teal-700 to-sky-800 px-5 py-4 text-white dark:border-slate-800">
+            <DialogTitle className="flex items-center gap-2 text-base font-extrabold text-white">
+              <Mail className="h-5 w-5 text-cyan-200" /> Tin nhắn riêng từ Thầy Tùng
+            </DialogTitle>
+            <p className="text-[11px] text-cyan-100">
+              Tin nhắn và tệp đính kèm tự động lưu 10 ngày rồi xóa để tối ưu hệ thống.
+            </p>
+          </DialogHeader>
+
+          <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/60 p-4 dark:bg-slate-950/40 sm:p-5">
+            {dmLoading ? (
+              <div className="flex items-center justify-center py-12 text-xs text-muted-foreground">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Đang tải tin nhắn...
+              </div>
+            ) : dmMessages.length === 0 ? (
+              <div className="py-12 text-center text-xs text-muted-foreground">
+                Chưa có tin nhắn riêng nào trong 10 ngày qua. Em có thể nhắn tin hoặc gửi bài cho Thầy Tùng ngay bên dưới!
+              </div>
+            ) : (
+              dmMessages.map((m) => {
+                const isTeacher = m.sender_role === 'admin';
+                return (
+                  <div key={m.id} className={cn('flex', isTeacher ? 'justify-start' : 'justify-end')}>
+                    <div
+                      className={cn(
+                        'max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-xs sm:max-w-[78%]',
+                        isTeacher
+                          ? 'border border-cyan-200 bg-white text-foreground dark:border-cyan-800/70 dark:bg-slate-900 dark:text-slate-100'
+                          : 'bg-gradient-to-br from-cyan-600 to-teal-600 text-white'
+                      )}
+                    >
+                      <div className="mb-1 flex items-center justify-between gap-3 text-[11px]">
+                        <span className={cn('font-extrabold', isTeacher ? 'text-cyan-700 dark:text-cyan-300' : 'text-cyan-100')}>
+                          {isTeacher ? 'Thầy Tùng' : 'Em'}
+                        </span>
+                        <span className={cn('text-[10px]', isTeacher ? 'text-muted-foreground' : 'text-cyan-100/80')}>
+                          {(m.created_at || '').slice(0, 16).replace('T', ' ')}
+                        </span>
+                      </div>
+                      {m.message && (
+                        <p className="whitespace-pre-wrap break-words text-xs leading-relaxed sm:text-sm">
+                          {m.message}
+                        </p>
+                      )}
+                      {Array.isArray(m.attachments) && m.attachments.length > 0 && (
+                        <div className="mt-2">
+                          <AttachmentList attachments={m.attachments} dark={!isTeacher} />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+            <div ref={dmScrollEndRef} />
+          </div>
+
+          <form onSubmit={handleSendStudentDm} className="space-y-2.5 border-t border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+            {dmError && (
+              <div className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300">
+                {dmError}
+              </div>
+            )}
+            <FileAttachmentStager
+              scope="dm"
+              items={dmStagedFiles}
+              onChange={setDmStagedFiles}
+              disabled={dmSending}
+              compact
+            />
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+              <textarea
+                rows={2}
+                value={dmText}
+                onChange={(e) => setDmText(e.target.value)}
+                placeholder="Nhập tin nhắn trả lời Thầy Tùng..."
+                maxLength={2000}
+                className="w-full flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-foreground focus:border-cyan-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <Button
+                type="submit"
+                disabled={dmSending || (!dmText.trim() && dmStagedFiles.length === 0)}
+                className="btn-vibrant-sky h-10 shrink-0 rounded-xl px-5 text-xs font-extrabold disabled:opacity-50"
+              >
+                {dmSending ? (
+                  <>
+                    <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> Đang gửi...
+                  </>
+                ) : (
+                  <>
+                    <Send className="mr-1.5 h-4 w-4" /> Xác nhận &amp; Gửi
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* CHAPTER ARENA XP & LEADERBOARD */}
       <ArenaModal

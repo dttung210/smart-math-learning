@@ -5,6 +5,7 @@ import {
   ArrowUp,
   BookOpen,
   Check,
+  CheckSquare,
   Clock,
   Copy,
   DatabaseBackup,
@@ -23,13 +24,16 @@ import {
   Link2,
   Loader2,
   LogOut,
+  Mail,
   MessageCircleQuestion,
   MessageSquare,
   Play,
   Plus,
   RefreshCw,
+  Search,
   Send,
   ShieldCheck,
+  Square,
   Trash2,
   Trophy,
   Users,
@@ -40,6 +44,13 @@ import { SortableList } from '@/components/SortableList';
 import { AdminCourseTracksPanel } from '@/components/AdminCourseTracksPanel';
 import { AdminFlashcardsTab } from '@/components/AdminFlashcardsTab';
 import { AdminGameTab } from '@/components/AdminGameTab';
+import {
+  AttachmentList,
+  FileAttachmentStager,
+  StagedAttachmentItem,
+  uploadStagedAttachments,
+  UploadedAttachment,
+} from '@/components/ui/FileAttachmentStager';
 import {
   AdminLoginHistoryCard,
   AdminStudentActivityDialog,
@@ -128,9 +139,45 @@ export function AdminDashboard() {
   const [selTopic, setSelTopic] = useState('');
   const [videoQuery, setVideoQuery] = useState('');
   const [showTreeManager, setShowTreeManager] = useState(false);
-  const [activeSection, setActiveSection] = useState<'content' | 'flashcards' | 'qa' | 'students' | 'arena' | 'game' | 'backups' | 'system'>('content');
+  const [activeSection, setActiveSection] = useState<'content' | 'flashcards' | 'qa' | 'dm' | 'students' | 'arena' | 'game' | 'backups' | 'system'>('content');
   const [arenaData, setArenaData] = useState<{ overallLeaderboard: ArenaOverallEntry[]; attempts: any[] } | null>(null);
   const [arenaChapterFilter, setArenaChapterFilter] = useState('');
+
+  // Direct Messages (2-way 1-1 & Bulk)
+  interface DmThreadItem {
+    id: string;
+    student_id: string;
+    code: string;
+    full_name: string;
+    grade: string;
+    last_message: string;
+    last_at: string | null;
+    unread_count: number;
+  }
+  interface DmMessageItem {
+    id: string;
+    student_id: string;
+    sender_role: 'admin' | 'student';
+    sender_id: string;
+    sender_name: string;
+    message: string;
+    attachments?: UploadedAttachment[];
+    created_at: string;
+    expires_at?: string;
+  }
+  const [dmThreads, setDmThreads] = useState<DmThreadItem[]>([]);
+  const [dmLoadingThreads, setDmLoadingThreads] = useState(false);
+  const [dmMode, setDmMode] = useState<'single' | 'bulk'>('single');
+  const [dmQuery, setDmQuery] = useState('');
+  const [dmGradeFilter, setDmGradeFilter] = useState<'all' | '6' | '7' | '8' | '9'>('all');
+  const [dmSelectedStudentId, setDmSelectedStudentId] = useState('');
+  const [dmSelectedIds, setDmSelectedIds] = useState<string[]>([]);
+  const [dmMessages, setDmMessages] = useState<DmMessageItem[]>([]);
+  const [dmLoadingMessages, setDmLoadingMessages] = useState(false);
+  const [dmText, setDmText] = useState('');
+  const [dmStagedFiles, setDmStagedFiles] = useState<StagedAttachmentItem[]>([]);
+  const [dmSending, setDmSending] = useState(false);
+  const [dmError, setDmError] = useState('');
 
   // Custom Course modal (+ Thêm lớp)
   const [customCourseModal, setCustomCourseModal] = useState<{
@@ -307,11 +354,109 @@ export function AdminDashboard() {
   // Drive quota
   const [driveQuota, setDriveQuota] = useState<{ usageGB: string; limitTB: string } | null>(null);
 
+  async function loadDmThreads() {
+    setDmLoadingThreads(true);
+    try {
+      const res = await apiRequest<{ ok: true; threads: DmThreadItem[] }>('/api/admin/dm/threads', 'GET');
+      const list = Array.isArray(res.threads) ? res.threads : [];
+      setDmThreads(list);
+      setDmSelectedStudentId((prev) => (prev && list.some((t) => t.student_id === prev) ? prev : list[0]?.student_id || ''));
+    } catch {
+      // ignore transient error
+    } finally {
+      setDmLoadingThreads(false);
+    }
+  }
+
+  async function loadDmMessages(studentId: string) {
+    if (!studentId) {
+      setDmMessages([]);
+      return;
+    }
+    setDmLoadingMessages(true);
+    try {
+      const res = await apiRequest<{ ok: true; messages: DmMessageItem[] }>(
+        `/api/admin/dm/messages?studentId=${encodeURIComponent(studentId)}`,
+        'GET'
+      );
+      setDmMessages(Array.isArray(res.messages) ? res.messages : []);
+      setDmThreads((prev) =>
+        prev.map((t) => (t.student_id === studentId ? { ...t, unread_count: 0 } : t))
+      );
+    } catch (err: any) {
+      setDmError(err?.message || 'Không tải được tin nhắn riêng.');
+    } finally {
+      setDmLoadingMessages(false);
+    }
+  }
+
+  async function handleSendDm() {
+    if (dmSending) return;
+    const msg = dmText.trim();
+    if (!msg && dmStagedFiles.length === 0) {
+      setDmError('Vui lòng nhập nội dung hoặc đính kèm ít nhất 1 tệp.');
+      return;
+    }
+    if (dmMode === 'single' && !dmSelectedStudentId) {
+      setDmError('Vui lòng chọn 1 học sinh để nhắn tin.');
+      return;
+    }
+    if (dmMode === 'bulk' && dmSelectedIds.length === 0) {
+      setDmError('Vui lòng tick chọn ít nhất 1 học sinh để gửi.');
+      return;
+    }
+
+    setDmSending(true);
+    setDmError('');
+    try {
+      const primaryStudentId = dmMode === 'single' ? dmSelectedStudentId : dmSelectedIds[0];
+      let attachmentIds: string[] = [];
+      if (dmStagedFiles.length > 0) {
+        attachmentIds = await uploadStagedAttachments(dmStagedFiles, 'dm', primaryStudentId);
+      }
+
+      const payload =
+        dmMode === 'single'
+          ? { studentId: dmSelectedStudentId, message: msg, attachmentIds }
+          : { studentIds: dmSelectedIds, message: msg, attachmentIds };
+
+      await apiRequest<{ ok: true; sentCount: number }>('/api/admin/dm/send', 'POST', payload);
+      setDmText('');
+      setDmStagedFiles([]);
+      notify(
+        dmMode === 'single'
+          ? 'Đã gửi tin nhắn riêng cho học sinh!'
+          : `Đã gửi tin nhắn tới ${dmSelectedIds.length} học sinh!`
+      );
+      await loadDmThreads();
+      if (dmMode === 'single' && dmSelectedStudentId) {
+        await loadDmMessages(dmSelectedStudentId);
+      }
+    } catch (err: any) {
+      setDmError(err?.message || 'Gửi tin nhắn thất bại.');
+    } finally {
+      setDmSending(false);
+    }
+  }
+
+  async function handleDeleteDm(messageId: string) {
+    if (!messageId) return;
+    try {
+      await apiRequest('/api/admin/dm/delete', 'POST', { messageId });
+      setDmMessages((prev) => prev.filter((m) => m.id !== messageId));
+      notify('Đã xóa tin nhắn.');
+      void loadDmThreads();
+    } catch (err: any) {
+      notify(err?.message || 'Không thể xóa tin nhắn.');
+    }
+  }
+
   async function loadDashboard() {
     const res = await apiRequest<AdminDashboardData>('/api/admin/dashboard', 'GET');
     setData(res);
     setAdminEmail(res.ownerEmail);
     setSelCourse((prev) => (prev && res.catalog.courses.some((c) => c.id === prev) ? prev : ''));
+    void loadDmThreads();
   }
 
   useEffect(() => {
@@ -1243,60 +1388,68 @@ export function AdminDashboard() {
       {/* HORIZONTAL MULTI-GRADIENT ADMIN NAVIGATION BAR (100% WIDTH WORKSPACE BELOW) */}
       <div className="editorial-card border-emerald-200/90 bg-white p-2 dark:border-emerald-800/70 dark:bg-slate-900">
         <nav className="no-scrollbar flex flex-wrap items-center gap-1.5" aria-label="Menu quản trị">
-          {(
-            [
+          {(() => {
+            const totalDmUnread = dmThreads.reduce((sum, t) => sum + (t.unread_count || 0), 0);
+            const navItems = [
               { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length, activeCls: 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/25' },
               { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length, activeCls: 'bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-teal-500/25' },
               { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2, activeCls: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-orange-500/25' },
               { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0, activeCls: 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-md shadow-rose-500/25' },
+              { id: 'dm', label: 'Nhắn tin riêng', icon: Mail, count: totalDmUnread > 0 ? totalDmUnread : undefined, highlight: totalDmUnread > 0, activeCls: 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25' },
               { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length, activeCls: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/25' },
               { id: 'arena', label: 'Đấu trường XP', icon: Trophy, activeCls: 'bg-gradient-to-r from-yellow-500 to-amber-600 text-white shadow-md shadow-amber-500/25' },
               { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup, activeCls: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25' },
               { id: 'system', label: 'Hệ thống', icon: ShieldCheck, activeCls: 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-indigo-500/25' },
-            ] as const
-          ).map((item) => {
-            const Icon = item.icon;
-            const isAct = activeSection === item.id;
-            const isAlert = 'highlight' in item && item.highlight;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setActiveSection(item.id);
-                  if (item.id === 'arena') {
-                    apiRequest<{ ok: true; overallLeaderboard: ArenaOverallEntry[]; attempts: any[] }>(
-                      `/api/admin/arena${arenaChapterFilter ? `?chapterId=${encodeURIComponent(arenaChapterFilter)}` : ''}`,
-                      'GET'
-                    ).then(setArenaData).catch(() => {});
-                  }
-                }}
-                className={cn(
-                  'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition-all sm:text-sm',
-                  isAct
-                    ? cn(item.activeCls, 'font-bold')
-                    : 'font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
-                )}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">{item.label}</span>
-                {'count' in item && (
-                  <span
-                    className={cn(
-                      'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums',
-                      isAct
-                        ? 'bg-white/25 text-white'
-                        : isAlert
-                          ? 'bg-rose-500 text-white'
-                          : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
-                    )}
-                  >
-                    {item.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+            ] as const;
+            return navItems.map((item) => {
+              const Icon = item.icon;
+              const isAct = activeSection === item.id;
+              const isAlert = 'highlight' in item && item.highlight;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveSection(item.id);
+                    if (item.id === 'arena') {
+                      apiRequest<{ ok: true; overallLeaderboard: ArenaOverallEntry[]; attempts: any[] }>(
+                        `/api/admin/arena${arenaChapterFilter ? `?chapterId=${encodeURIComponent(arenaChapterFilter)}` : ''}`,
+                        'GET'
+                      ).then(setArenaData).catch(() => {});
+                    } else if (item.id === 'dm') {
+                      void loadDmThreads();
+                      if (dmMode === 'single' && dmSelectedStudentId) {
+                        void loadDmMessages(dmSelectedStudentId);
+                      }
+                    }
+                  }}
+                  className={cn(
+                    'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition-all sm:text-sm',
+                    isAct
+                      ? cn(item.activeCls, 'font-bold')
+                      : 'font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="whitespace-nowrap">{item.label}</span>
+                  {'count' in item && item.count !== undefined && (
+                    <span
+                      className={cn(
+                        'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums',
+                        isAct
+                          ? 'bg-white/25 text-white'
+                          : isAlert
+                            ? 'bg-rose-500 text-white'
+                            : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                      )}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            });
+          })()}
         </nav>
       </div>
 
@@ -2220,6 +2373,417 @@ export function AdminDashboard() {
             )}
           </DialogContent>
         </Dialog>
+
+        {/* SECTION: NHẮN TIN RIÊNG (2 CHIỀU 1-1 & GỬI HÀNG LOẠT + ĐÍNH KÈM TỆP) */}
+        {activeSection === 'dm' && (() => {
+          const dq = dmQuery.trim().toLocaleLowerCase('vi');
+          const filteredThreads = dmThreads.filter((t) => {
+            if (dmGradeFilter !== 'all' && t.grade !== dmGradeFilter) return false;
+            if (!dq) return true;
+            return `${t.full_name} ${t.code}`.toLocaleLowerCase('vi').includes(dq);
+          });
+          const activeThread = dmThreads.find((t) => t.student_id === dmSelectedStudentId) || null;
+          const allFilteredSelected =
+            filteredThreads.length > 0 && filteredThreads.every((t) => dmSelectedIds.includes(t.student_id));
+
+          return (
+            <div className="editorial-card overflow-hidden border-indigo-200 bg-white dark:border-indigo-800/70 dark:bg-slate-900">
+              <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600" />
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5 dark:border-slate-700 dark:bg-slate-800/60">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xs">
+                    <Mail className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-extrabold text-foreground dark:text-white">
+                      Nhắn tin riêng Giáo viên ↔ Học sinh
+                    </h2>
+                    <p className="text-[11px] text-muted-foreground">
+                      Tin nhắn và tệp đính kèm tự động lưu 10 ngày rồi xóa để tối ưu hệ thống.
+                    </p>
+                  </div>
+                </div>
+
+                {/* 2-Mode Switcher: Chat 1-1 vs Bulk */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex rounded-xl border border-slate-300 bg-slate-100 p-1 text-xs dark:border-slate-700 dark:bg-slate-900">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDmMode('single');
+                        setDmError('');
+                        if (dmSelectedStudentId) void loadDmMessages(dmSelectedStudentId);
+                      }}
+                      className={cn(
+                        'rounded-lg px-3 py-1.5 transition-all',
+                        dmMode === 'single'
+                          ? 'bg-gradient-to-r from-indigo-600 to-violet-600 font-bold text-white shadow-sm'
+                          : 'font-semibold text-slate-700 hover:text-slate-950 dark:text-slate-300'
+                      )}
+                    >
+                      Chat 1-1 từng học sinh
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDmMode('bulk');
+                        setDmError('');
+                      }}
+                      className={cn(
+                        'rounded-lg px-3 py-1.5 transition-all',
+                        dmMode === 'bulk'
+                          ? 'bg-gradient-to-r from-indigo-600 to-violet-600 font-bold text-white shadow-sm'
+                          : 'font-semibold text-slate-700 hover:text-slate-950 dark:text-slate-300'
+                      )}
+                    >
+                      Chọn nhiều HS / Gửi cả lớp
+                    </button>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 rounded-xl text-xs font-bold"
+                    disabled={dmLoadingThreads}
+                    onClick={() => {
+                      void loadDmThreads();
+                      if (dmMode === 'single' && dmSelectedStudentId) {
+                        void loadDmMessages(dmSelectedStudentId);
+                      }
+                    }}
+                  >
+                    <RefreshCw className={cn('mr-1.5 h-3.5 w-3.5', dmLoadingThreads && 'animate-spin')} /> Làm mới
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid min-h-[540px] lg:grid-cols-[340px_minmax(0,1fr)]">
+                {/* LEFT COLUMN: STUDENT LIST & FILTERS */}
+                <div className="flex flex-col border-b border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-950/40 lg:border-b-0 lg:border-r">
+                  <div className="space-y-2.5 border-b border-slate-200 p-3.5 dark:border-slate-800">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        value={dmQuery}
+                        onChange={(e) => setDmQuery(e.target.value)}
+                        placeholder="Tìm theo tên hoặc mã HS..."
+                        className="h-9 rounded-xl bg-white pl-9 text-xs dark:bg-slate-900"
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {(
+                        [
+                          { id: 'all', label: 'Tất cả' },
+                          { id: '6', label: 'Toán 6' },
+                          { id: '7', label: 'Toán 7' },
+                          { id: '8', label: 'Toán 8' },
+                          { id: '9', label: 'Toán 9' },
+                        ] as const
+                      ).map((g) => (
+                        <button
+                          key={g.id}
+                          type="button"
+                          onClick={() => setDmGradeFilter(g.id)}
+                          className={cn(
+                            'rounded-lg px-2.5 py-1 text-[11px] font-bold transition',
+                            dmGradeFilter === g.id
+                              ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs'
+                              : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
+                          )}
+                        >
+                          {g.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {dmMode === 'bulk' && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs dark:border-indigo-800/70 dark:bg-indigo-950/40">
+                        <span className="font-extrabold text-indigo-900 dark:text-indigo-200">
+                          Đã chọn {dmSelectedIds.length} em
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const ids = filteredThreads.map((t) => t.student_id);
+                              setDmSelectedIds((prev) =>
+                                allFilteredSelected
+                                  ? prev.filter((id) => !ids.includes(id))
+                                  : Array.from(new Set([...prev, ...ids])).slice(0, 100)
+                              );
+                            }}
+                            className="rounded-lg bg-indigo-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-indigo-700"
+                          >
+                            {allFilteredSelected ? 'Bỏ chọn lớp' : 'Chọn tất cả lớp đang lọc'}
+                          </button>
+                          {dmSelectedIds.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setDmSelectedIds([])}
+                              className="rounded-lg bg-white px-2 py-1 text-[11px] font-bold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700"
+                            >
+                              Bỏ chọn
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="max-h-[420px] flex-1 divide-y divide-slate-200/80 overflow-y-auto dark:divide-slate-800 lg:max-h-[520px]">
+                    {filteredThreads.length === 0 ? (
+                      <div className="py-12 text-center text-xs text-muted-foreground">
+                        Không tìm thấy học sinh nào phù hợp.
+                      </div>
+                    ) : (
+                      filteredThreads.map((t) => {
+                        const isSingleActive = dmMode === 'single' && dmSelectedStudentId === t.student_id;
+                        const isChecked = dmMode === 'bulk' && dmSelectedIds.includes(t.student_id);
+                        return (
+                          <button
+                            key={t.student_id}
+                            type="button"
+                            onClick={() => {
+                              setDmError('');
+                              if (dmMode === 'single') {
+                                setDmSelectedStudentId(t.student_id);
+                                void loadDmMessages(t.student_id);
+                              } else {
+                                setDmSelectedIds((prev) =>
+                                  prev.includes(t.student_id)
+                                    ? prev.filter((id) => id !== t.student_id)
+                                    : prev.length >= 100
+                                      ? prev
+                                      : [...prev, t.student_id]
+                                );
+                              }
+                            }}
+                            className={cn(
+                              'flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors',
+                              isSingleActive || isChecked
+                                ? 'bg-indigo-50/90 dark:bg-indigo-950/45'
+                                : 'hover:bg-white dark:hover:bg-slate-900/70'
+                            )}
+                          >
+                            {dmMode === 'bulk' && (
+                              <span className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400">
+                                {isChecked ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4 text-slate-400" />}
+                              </span>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="truncate text-xs font-extrabold text-foreground dark:text-white">
+                                  {t.full_name}
+                                </span>
+                                {t.unread_count > 0 && (
+                                  <span className="shrink-0 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-black text-white">
+                                    {t.unread_count}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                                <span className="font-mono">
+                                  {t.code}
+                                  {t.grade ? ` • Lớp ${t.grade}` : ''}
+                                </span>
+                                {t.last_at && (
+                                  <span className="shrink-0 text-[10px]">{formatRelativeTimeVi(t.last_at)}</span>
+                                )}
+                              </div>
+                              {t.last_message && (
+                                <p className="mt-1 truncate text-[11px] text-slate-600 dark:text-slate-300">
+                                  {t.last_message}
+                                </p>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                {/* RIGHT COLUMN: 2-WAY CHAT THREAD + FILE STAGER */}
+                <div className="flex flex-col justify-between bg-white dark:bg-slate-900">
+                  {dmMode === 'single' ? (
+                    activeThread ? (
+                      <>
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3 dark:border-slate-800">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-extrabold text-foreground dark:text-white">
+                                {activeThread.full_name}
+                              </span>
+                              <Badge className="bg-indigo-100 font-mono text-[11px] text-indigo-800 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-200">
+                                {activeThread.code}
+                              </Badge>
+                              {activeThread.grade && (
+                                <Badge variant="outline" className="text-[11px]">
+                                  Toán {activeThread.grade}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                          <span className="text-[11px] font-medium text-muted-foreground">
+                            Lưu tự động 10 ngày
+                          </span>
+                        </div>
+
+                        <div className="max-h-[380px] flex-1 space-y-3 overflow-y-auto bg-slate-50/40 p-4 dark:bg-slate-950/30 sm:p-5">
+                          {dmLoadingMessages ? (
+                            <div className="flex items-center justify-center py-12 text-xs text-muted-foreground">
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Đang tải cuộc trò chuyện...
+                            </div>
+                          ) : dmMessages.length === 0 ? (
+                            <div className="py-12 text-center text-xs text-muted-foreground">
+                              Chưa có tin nhắn nào với học sinh này trong 10 ngày qua. Hãy gửi tin nhắn hoặc tài liệu đầu tiên bên dưới!
+                            </div>
+                          ) : (
+                            dmMessages.map((m) => {
+                              const isMe = m.sender_role === 'admin';
+                              return (
+                                <div key={m.id} className={cn('flex', isMe ? 'justify-end' : 'justify-start')}>
+                                  <div
+                                    className={cn(
+                                      'group relative max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-xs sm:max-w-[75%]',
+                                      isMe
+                                        ? 'bg-gradient-to-br from-indigo-600 to-violet-600 text-white'
+                                        : 'border border-slate-200 bg-white text-foreground dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+                                    )}
+                                  >
+                                    <div className="mb-1 flex items-center justify-between gap-3 text-[11px]">
+                                      <span className={cn('font-extrabold', isMe ? 'text-indigo-100' : 'text-indigo-700 dark:text-indigo-300')}>
+                                        {isMe ? 'Thầy Tùng (Giáo viên)' : m.sender_name}
+                                      </span>
+                                      <div className="flex items-center gap-1.5">
+                                        <span className={cn('text-[10px]', isMe ? 'text-indigo-100/80' : 'text-muted-foreground')}>
+                                          {(m.created_at || '').slice(0, 16).replace('T', ' ')}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          title="Xóa tin nhắn này"
+                                          onClick={() => void handleDeleteDm(m.id)}
+                                          className={cn(
+                                            'rounded p-0.5 opacity-70 transition hover:opacity-100',
+                                            isMe ? 'hover:bg-white/20' : 'text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50'
+                                          )}
+                                        >
+                                          <Trash2 className="h-3 w-3" />
+                                        </button>
+                                      </div>
+                                    </div>
+                                    {m.message && (
+                                      <p className="whitespace-pre-wrap break-words text-xs leading-relaxed sm:text-sm">
+                                        {m.message}
+                                      </p>
+                                    )}
+                                    {Array.isArray(m.attachments) && m.attachments.length > 0 && (
+                                      <div className="mt-2">
+                                        <AttachmentList attachments={m.attachments} dark={isMe} />
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-muted-foreground">
+                        Chọn một học sinh ở cột bên trái để bắt đầu nhắn tin 1-1.
+                      </div>
+                    )
+                  ) : (
+                    <div className="flex-1 space-y-3 bg-slate-50/40 p-5 dark:bg-slate-950/30">
+                      <div className="rounded-2xl border border-indigo-200 bg-white p-4 dark:border-indigo-800/70 dark:bg-slate-900">
+                        <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                          Gửi tin nhắn &amp; tài liệu hàng loạt (tối đa 100 HS/lần)
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Tick chọn từng học sinh hoặc bấm <strong>Chọn tất cả lớp đang lọc</strong> ở cột bên trái. Mỗi học sinh sẽ nhận tin nhắn trong hộp thư riêng của mình.
+                        </p>
+                        {dmSelectedIds.length > 0 && (
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {dmThreads
+                              .filter((t) => dmSelectedIds.includes(t.student_id))
+                              .slice(0, 18)
+                              .map((t) => (
+                                <span
+                                  key={t.student_id}
+                                  className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200"
+                                >
+                                  {t.full_name}
+                                  <button
+                                    type="button"
+                                    onClick={() => setDmSelectedIds((prev) => prev.filter((id) => id !== t.student_id))}
+                                    className="rounded-full p-0.5 hover:bg-indigo-200 dark:hover:bg-indigo-800"
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </button>
+                                </span>
+                              ))}
+                            {dmSelectedIds.length > 18 && (
+                              <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                +{dmSelectedIds.length - 18} em nữa
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* COMPOSER WITH STAGER */}
+                  <div className="space-y-3 border-t border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    {dmError && (
+                      <div className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300">
+                        {dmError}
+                      </div>
+                    )}
+                    <FileAttachmentStager
+                      scope="dm"
+                      studentId={dmMode === 'single' ? dmSelectedStudentId : dmSelectedIds[0]}
+                      items={dmStagedFiles}
+                      onChange={setDmStagedFiles}
+                      disabled={dmSending}
+                      compact
+                    />
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                      <textarea
+                        rows={2}
+                        value={dmText}
+                        onChange={(e) => setDmText(e.target.value)}
+                        placeholder={
+                          dmMode === 'single'
+                            ? 'Nhập lời nhắn hoặc dặn dò riêng cho học sinh...'
+                            : `Nhập tin nhắn gửi tới ${dmSelectedIds.length} học sinh đã chọn...`
+                        }
+                        maxLength={2000}
+                        className="w-full flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-foreground focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                      />
+                      <Button
+                        type="button"
+                        disabled={dmSending || (dmMode === 'single' ? !dmSelectedStudentId : dmSelectedIds.length === 0)}
+                        onClick={() => void handleSendDm()}
+                        className="h-10 shrink-0 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 text-xs font-extrabold text-white shadow-md hover:brightness-110 disabled:opacity-50"
+                      >
+                        {dmSending ? (
+                          <>
+                            <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> Đang gửi...
+                          </>
+                        ) : (
+                          <>
+                            <Send className="mr-1.5 h-4 w-4" /> Xác nhận &amp; Gửi
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* SECTION 2: HỌC SINH */}
         {activeSection === 'students' && (

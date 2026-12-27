@@ -1,5 +1,19 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v77.0 — Plan 02: Giao Diện Nhắn Tin Riêng 2 Chiều (Giáo Viên ↔ Học Sinh) & Upload Đa Tệp Trên Diễn Đàn (Khay Chờ Xác Nhận, Tự Xóa 10 Ngày) — 2026-12-27
+- **Thành phần Khay chọn tệp & Danh sách tệp dùng chung (`web/src/components/ui/FileAttachmentStager.tsx`)**:
+  - Tạo `FileAttachmentStager` (`scope: 'dm' | 'forum'`, tối đa 3 tệp/lần, tối đa `1.5 MB`/tệp, chặn đuôi nguy hiểm, hỗ trợ kéo-thả & tự động gợi ý `+ Link Google Drive` khi vượt 1.5 MB) với **Khay chờ xác nhận trước khi bấm Gửi** (icon phân loại màu PDF/Word/Excel/PPT/ZIP/Ảnh, dung lượng, nhãn `Chờ xác nhận gửi`, nút `×` xóa).
+  - Tạo `uploadStagedAttachments` (`POST /api/attachments/upload`) và `AttachmentList` tải trực tiếp qua `/api/attachments/:id` hoặc mở `drive_url` kèm nhãn lưu `10 ngày`.
+- **Tab `Nhắn tin riêng` cho Giáo viên (`web/src/components/AdminDashboard.tsx`)**:
+  - Thêm tab `Nhắn tin riêng` (`dm`, gradient `from-indigo-600 to-violet-600` + badge đếm tổng `unread_count`) với công tắc 2 chế độ: **`Chat 1-1 từng học sinh`** và **`Chọn nhiều HS / Gửi cả lớp`** (tìm theo tên/mã HS, lọc lớp, `Chọn tất cả lớp đang lọc` / `Bỏ chọn`).
+  - Khung chat 2 chiều (`GET /api/admin/dm/messages`), xóa tin (`POST /api/admin/dm/delete`), `AttachmentList`, ghi chú lưu 10 ngày, tích hợp `FileAttachmentStager` + nút `Xác nhận & Gửi` (`POST /api/admin/dm/send`).
+- **Tin nhắn riêng từ Thầy phía Học sinh (`web/src/components/StudentPortal.tsx`)**:
+  - Bổ sung nút nổi bật **`Tin nhắn riêng từ Thầy`** kèm badge số tin chưa đọc (`GET /api/student/dm/messages?summary=1`) ở thanh công cụ đầu trang & cột `Tiện ích nhanh cho em`.
+  - Modal hội thoại 2 chiều (`GET /api/student/dm/messages`, tự động đánh dấu đã đọc), `AttachmentList` tải tệp Thầy gửi, ghi chú lưu 10 ngày và khung trả lời tích hợp `FileAttachmentStager` + nút `Xác nhận & Gửi` (`POST /api/student/dm/send`), bảo toàn 100% `YT.Player`, Infographic 200% & Thẻ lật 3D.
+- **Diễn đàn hỗ trợ Upload Đa Tệp (`web/src/components/ForumView.tsx`)**:
+  - Tích hợp `FileAttachmentStager` (`scope: 'forum'`) vào cả **Form đăng bài mới** (`POST /api/forum/posts`) và **Khung bình luận từng bài viết** (`POST /api/forum/posts/:id/comments`) cho cả Học sinh & Giáo viên; hiển thị `AttachmentList` cho bài viết & bình luận kèm ghi chú lưu 10 ngày, bảo toàn 100% ảnh lớn, Lightbox, Ghim bài & Hashtag (`forumUpgradeTested`).
+- **Kiểm thử & Triển khai**: `npm run check` PASS (**18/18** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `noTokenInWebStorage: true`, `homeVisualAuditOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v76.0 — Plan 01: Backend D1 Nhắn Tin Riêng 2 Chiều (Giáo Viên ↔ Học Sinh) & Hệ Thống Tệp Đính Kèm Đa Định Dạng (Tự Xóa Sau 10 Ngày) — 2026-12-27
 - **Migration D1 `0054_direct_messages_and_attachments_v76.sql` (`--local` & `--remote`)**:
   - Tạo bảng `file_attachments` (`scope` `forum`/`dm`, `student_id`, `owner_role`/`owner_id`, `file_name`, `mime_type`, `file_size`, `data_base64`, `drive_url`, `expires_at`) & bảng `direct_messages` (nhắn tin riêng 2 chiều kèm `attachment_ids_json`, `read_by_student`, `read_by_admin`, `expires_at`) cùng các chỉ mục truy vấn tối ưu.

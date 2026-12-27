@@ -30,6 +30,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  AttachmentList,
+  FileAttachmentStager,
+  uploadStagedAttachments,
+  type StagedAttachmentItem,
+  type UploadedAttachment,
+} from '@/components/ui/FileAttachmentStager';
 import { cn } from '@/lib/utils';
 
 type ForumReactionKey = 'like' | 'love' | 'insight' | 'clap' | 'fire';
@@ -54,6 +61,7 @@ interface ForumComment {
   real_author_hint?: string | null;
   content: string;
   image_url?: string | null;
+  attachments?: UploadedAttachment[];
   created_at: string;
   likeCount?: number;
   likedByMe?: boolean;
@@ -72,6 +80,7 @@ interface ForumPost {
   grade_tag: string;
   content: string;
   image_url?: string | null;
+  attachments?: UploadedAttachment[];
   pinned_comment_id?: string;
   is_pinned?: boolean | number;
   hashtags?: string[];
@@ -364,6 +373,7 @@ export function ForumView({
   const [postSelectedTags, setPostSelectedTags] = useState<string[]>([]);
   const [postCustomTags, setPostCustomTags] = useState('');
   const [postImage, setPostImage] = useState<string | null>(null);
+  const [postStagedFiles, setPostStagedFiles] = useState<StagedAttachmentItem[]>([]);
   const [postAnonymous, setPostAnonymous] = useState(false);
   const [showPostIconPicker, setShowPostIconPicker] = useState(false);
   const [postBusy, setPostBusy] = useState(false);
@@ -373,6 +383,7 @@ export function ForumView({
 
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [commentImages, setCommentImages] = useState<Record<string, string | null>>({});
+  const [commentStagedFiles, setCommentStagedFiles] = useState<Record<string, StagedAttachmentItem[]>>({});
   const [commentAnon, setCommentAnon] = useState<Record<string, boolean>>({});
   const [openCommentIconPostId, setOpenCommentIconPostId] = useState<string | null>(null);
   const [openReactionPostId, setOpenReactionPostId] = useState<string | null>(null);
@@ -494,15 +505,18 @@ export function ForumView({
 
   async function handleCreatePost(e: React.FormEvent) {
     e.preventDefault();
-    if ((!postContent.trim() && !postImage) || postBusy) return;
+    if ((!postContent.trim() && !postImage && postStagedFiles.length === 0) || postBusy) return;
     setPostBusy(true);
     setPostError('');
     const hashtags = combineComposerHashtags(postSelectedTags, postCustomTags);
     try {
+      const attachmentIds =
+        postStagedFiles.length > 0 ? await uploadStagedAttachments(postStagedFiles, 'forum') : [];
       const res = await apiRequest<{ ok: true; post: ForumPost }>('/api/forum/posts', 'POST', {
         content: postContent.trim(),
         gradeTag: postGrade,
         imageUrl: postImage,
+        attachmentIds,
         isAnonymous: actor?.role === 'student' ? postAnonymous : false,
         hashtags,
       });
@@ -523,6 +537,7 @@ export function ForumView({
       setPostSelectedTags([]);
       setPostCustomTags('');
       setPostImage(null);
+      setPostStagedFiles([]);
       setShowPostIconPicker(false);
     } catch (err: any) {
       setPostError(err.message || 'Đăng bài thất bại.');
@@ -579,15 +594,19 @@ export function ForumView({
   async function handleSendComment(postId: string) {
     const text = (commentDrafts[postId] || '').trim();
     const img = commentImages[postId] || null;
-    if ((!text && !img) || commentBusyId === postId) return;
+    const staged = commentStagedFiles[postId] || [];
+    if ((!text && !img && staged.length === 0) || commentBusyId === postId) return;
     setCommentBusyId(postId);
     try {
+      const attachmentIds =
+        staged.length > 0 ? await uploadStagedAttachments(staged, 'forum') : [];
       const res = await apiRequest<{ ok: true; comment: ForumComment }>(
         `/api/forum/posts/${encodeURIComponent(postId)}/comments`,
         'POST',
         {
           content: text,
           imageUrl: img,
+          attachmentIds,
           isAnonymous: actor?.role === 'student' ? Boolean(commentAnon[postId]) : false,
         }
       );
@@ -596,6 +615,7 @@ export function ForumView({
       );
       setCommentDrafts((prev) => ({ ...prev, [postId]: '' }));
       setCommentImages((prev) => ({ ...prev, [postId]: null }));
+      setCommentStagedFiles((prev) => ({ ...prev, [postId]: [] }));
       if (openCommentIconPostId === postId) setOpenCommentIconPostId(null);
     } catch {}
     setCommentBusyId(null);
@@ -792,7 +812,7 @@ export function ForumView({
         <div className="editorial-card border-rose-200 bg-white p-5 dark:border-rose-800/70 dark:bg-slate-900">
           <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-            <span>Bài đăng &amp; ảnh tự động xóa sau 10 ngày để bảng tin luôn gọn nhẹ.</span>
+            <span>Bài viết &amp; tệp đính kèm trên Diễn đàn tự động lưu 10 ngày rồi xóa để bảng tin luôn gọn nhẹ.</span>
           </div>
 
           <div className="mt-4 hidden text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 lg:block">
@@ -1030,6 +1050,14 @@ export function ForumView({
               </div>
             )}
 
+            <FileAttachmentStager
+              scope="forum"
+              items={postStagedFiles}
+              onChange={setPostStagedFiles}
+              disabled={postBusy}
+              compact
+            />
+
             {postError && <div className="text-xs font-semibold text-rose-600 dark:text-rose-400">{postError}</div>}
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -1073,7 +1101,7 @@ export function ForumView({
               <button
                 type="submit"
                 className="btn-vibrant-rose inline-flex h-9 items-center justify-center rounded-xl px-4 text-xs font-extrabold disabled:opacity-50"
-                disabled={postBusy || (!postContent.trim() && !postImage)}
+                disabled={postBusy || (!postContent.trim() && !postImage && postStagedFiles.length === 0)}
               >
                 {postBusy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-3.5 w-3.5" />}
                 Đăng bài lên Diễn đàn
@@ -1301,6 +1329,8 @@ export function ForumView({
                       </div>
                     </div>
                   )}
+
+                  <AttachmentList attachments={p.attachments} />
 
                   {postTags.length > 0 && (
                     <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -1548,6 +1578,7 @@ export function ForumView({
                                 />
                               </div>
                             )}
+                            <AttachmentList attachments={cm.attachments} />
                           </div>
                         );
                       })}
@@ -1655,12 +1686,24 @@ export function ForumView({
                       <button
                         type="button"
                         className="btn-vibrant-rose inline-flex h-10 shrink-0 items-center justify-center rounded-xl px-3.5 disabled:opacity-50"
-                        disabled={commentBusyId === p.id || (!(commentDrafts[p.id] || '').trim() && !commentImages[p.id])}
+                        disabled={
+                          commentBusyId === p.id ||
+                          (!(commentDrafts[p.id] || '').trim() &&
+                            !commentImages[p.id] &&
+                            (commentStagedFiles[p.id] || []).length === 0)
+                        }
                         onClick={() => handleSendComment(p.id)}
                       >
                         <Send className="h-3.5 w-3.5" />
                       </button>
                     </div>
+                    <FileAttachmentStager
+                      scope="forum"
+                      items={commentStagedFiles[p.id] || []}
+                      onChange={(next) => setCommentStagedFiles((prev) => ({ ...prev, [p.id]: next }))}
+                      disabled={commentBusyId === p.id}
+                      compact
+                    />
                     {openCommentIconPostId === p.id && (
                       <IconPickerPanel
                         onPick={(sym) =>
