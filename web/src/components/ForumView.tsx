@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { KawaiiMascot } from '@/components/ui/CartoonIcon';
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
-import { TypedMascotLine } from '@/components/cartoon/TypedMascotLine';
 import {
   Clock,
   Crown,
@@ -750,7 +748,7 @@ export function ForumView({
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-1 backdrop-blur-sm">
-                <KawaiiMascot character="SpeechBubble" mood="happy" size={44} />
+                <MessageSquare className="h-6 w-6 text-teal-200" />
               </div>
               <div className="min-w-0 space-y-1.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-400/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-100">
@@ -759,15 +757,9 @@ export function ForumView({
                 <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   Diễn đàn Hỏi bài &amp; Giải đáp ({posts.length} bài đang hoạt động)
                 </h1>
-                <div className="text-xs font-medium text-teal-100/90 sm:text-sm">
-                  <TypedMascotLine
-                    strings={[
-                      'Trao đổi bài khó, dán ảnh bài làm Ctrl+V cực nhanh!',
-                      'Thầy Tùng và bạn bè hỗ trợ giải đáp trực tiếp từng bước!',
-                      'Gắn #hashtag hoặc ẩn danh khi cần hỏi bài thoải mái!',
-                    ]}
-                  />
-                </div>
+                <p className="max-w-2xl text-xs leading-relaxed text-teal-50/85 sm:text-sm">
+                  Trao đổi bài khó, đăng câu hỏi ẩn danh hoặc kèm ảnh chụp bài làm — Thầy Tùng và bạn bè giải đáp trực tiếp.
+                </p>
               </div>
             </div>
 

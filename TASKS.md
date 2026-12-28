@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v109.0 (Plan 02: Dọn Sạch Nhiễu Chuẩn Brilliant.org & Notion/Linear Trên Toàn Bộ 6 Tab)**:
+  - Gỡ sạch `ZdogMathEmblem`, `RoughHighlight`, `RoughSketchBox`, `TypedMascotLine`, `TiltCartoonCard`, `CartoonSpringList`, `KawaiiMascot` khỏi `HomeLanding.tsx`, `GameView.tsx`, `ForumView.tsx`, `TheoryLabView.tsx`, `MathVerseView.tsx` & `AdminDashboard.tsx` (0 matches).
+  - Phẳng hóa 3 Cụm Nhóm Công Cụ Giáo Viên chuẩn Notion/Linear (`bg-white border border-slate-200`), giữ nguyên 100% Avatar 5 lớp, Shop 46 món, Đối kháng 2 bên 60fps & mọi tính năng D1.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) và chụp 4 ảnh thực tế `1366×768` Light Mode (`qa_v109_home.png`, `qa_v109_student_3col.png`, `qa_v109_theory.png`, `qa_v109_game.png`) PASS.
 - [x] **v108.0 (Plan 01: Hệ Thiết Kế Brilliant.org / Coursera `1px` Siêu Sạch & Lưới 3 Cột 16:9 Tràn Viền)**:
   - Nâng cấp `web/src/index.css` sang Light Mode `#F1F5F9` + thẻ `#FFFFFF` viền mảnh `1px solid #E2E8F0` và cập nhật `web/src/App.tsx` dùng `sml_theme_v108` mặc định `darkMode = false` + Topbar `1px` sạch.
   - Đại phẫu `web/src/components/StudentPortal.tsx`: xóa cột phải thừa, mở rộng lưới 3 cột ảnh bìa `aspect-[16/9]` tràn viền (`xl:grid-cols-3`), bỏ `TypedMascotLine`/`RoughHighlight`/`KawaiiMascot`/`TiltCartoonCard` và giữ 1 Banner `.toon-quest-hero` gọn sạch.

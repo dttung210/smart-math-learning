@@ -21,10 +21,8 @@ import { VisionProgressRing } from '@/components/ui/nexus-primitives';
 import { TealReveal } from '@/components/ui/TealGlassPrimitives';
 import { apiRequest } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
-import { RoughSketchBox } from '@/components/cartoon/RoughSketchBox';
+import { CartoonIcon } from '@/components/ui/CartoonIcon';
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
-import { TypedMascotLine } from '@/components/cartoon/TypedMascotLine';
 import { ArcanumQuestBar } from '@/components/cartoon/ArcanumQuestBar';
 import { triggerConfettiCelebrate } from '@/components/cartoon/ConfettiCelebrate';
 
@@ -458,8 +456,7 @@ export function TheoryLabView({
           </button>
         </div>
 
-        {/* Summary Diagnostic Card — RoughSketchBox + Teal Glassmorphism */}
-        <RoughSketchBox stroke="#38BDF8" className="p-0">
+        {/* Summary Diagnostic Card — Clean 1px Card */}
           <div
             className={cn(
               'teal-glass-card border-t-4 p-6 sm:p-8',
@@ -467,7 +464,7 @@ export function TheoryLabView({
             )}
           >
             <div className="grid items-center gap-6 md:grid-cols-12">
-              <div className="flex flex-col items-center justify-center gap-2 md:col-span-4">
+              <div className="flex flex-col items-center justify-center md:col-span-4">
                 <VisionProgressRing
                   percent={result.pct}
                   size={132}
@@ -475,11 +472,6 @@ export function TheoryLabView({
                   tone={result.passed ? 'emerald' : 'amber'}
                   label={`${result.pct}%`}
                   sublabel={`${result.score}/${result.total} câu`}
-                />
-                <KawaiiMascot
-                  character="Planet"
-                  mood={result.passed ? 'blissful' : result.pct >= 50 ? 'excited' : 'shocked'}
-                  size={52}
                 />
               </div>
             <div className="space-y-3 md:col-span-8">
@@ -528,7 +520,6 @@ export function TheoryLabView({
             </div>
           </div>
           </div>
-        </RoughSketchBox>
 
         {/* BẢN ĐỒ THÀNH THẠO THEO TỪNG BÀI HỌC (ĐỎ / VÀNG / XANH) */}
         {result.lessonBreakdown && result.lessonBreakdown.length > 0 && (
@@ -1133,12 +1124,8 @@ export function TheoryLabView({
         <section className="teal-band-deep toon-quest-hero p-5 text-white shadow-lg sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-1 backdrop-blur-sm">
-                <KawaiiMascot
-                  character="Planet"
-                  mood={masteryPct >= 80 ? 'blissful' : masteryPct > 0 ? 'excited' : 'happy'}
-                  size={48}
-                />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-teal-200 backdrop-blur-sm sm:h-14 sm:w-14">
+                <Brain className="h-6 w-6 sm:h-7 sm:w-7" />
               </div>
               <div className="min-w-0 flex-1 space-y-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-400/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-100">
@@ -1148,13 +1135,7 @@ export function TheoryLabView({
                   Kiểm Tra Lý Thuyết Tổng Hợp Theo Chương
                 </h1>
                 <p className="max-w-2xl text-xs leading-relaxed text-teal-50/90 sm:text-sm">
-                  <TypedMascotLine
-                    strings={[
-                      'Làm nhanh bài chẩn đoán để phát hiện chính xác lỗ hổng kiến thức!',
-                      'Hệ thống tự tạo Thẻ lật 3D ôn câu sai và đề xuất Video học lại!',
-                      'Đạt >= 80% để vững lý thuyết từng Chương Toán THCS!',
-                    ]}
-                  />
+                  Làm nhanh bài chẩn đoán theo từng chương để phát hiện chính xác lỗ hổng kiến thức, tạo Thẻ lật 3D ôn câu sai và đề xuất Video bài giảng học lại.
                 </p>
                 <div className="max-w-md pt-1">
                   <ArcanumQuestBar

@@ -98,7 +98,6 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { CartoonIcon } from '@/components/ui/CartoonIcon';
-import { RoughHighlight } from '@/components/cartoon/RoughHighlight';
 
 declare global {
   interface Window {
@@ -1284,9 +1283,7 @@ export function AdminDashboard() {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-lg font-extrabold text-white">
-                  <RoughHighlight type="underline" color="#F59E0B">Quản trị SMART MATH LEARNING</RoughHighlight>
-                </h1>
+                <h1 className="font-display text-lg font-extrabold text-white">Quản trị SMART MATH LEARNING</h1>
                 <span className="rounded-md bg-teal-600 px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
                   CONSOLE
                 </span>
@@ -1436,7 +1433,13 @@ export function AdminDashboard() {
           ] as const;
 
           return groups.map((grp) => (
-            <div key={grp.key} className={cn('toon-tool-group flex flex-col gap-2 p-3', grp.colSpan)}>
+            <div
+              key={grp.key}
+              className={cn(
+                'flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900',
+                grp.colSpan
+              )}
+            >
               <div className={cn('text-[11px] font-black uppercase tracking-wider', grp.titleClass)}>
                 {grp.title}
               </div>

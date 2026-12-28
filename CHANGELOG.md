@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v109.0 — Plan 02: Dọn Sạch Nhiễu Chuẩn Brilliant.org & Notion/Linear Trên Toàn Bộ 6 Tab — 2026-12-28
+- **Trang Chủ, Đấu Trường & Diễn Đàn (`HomeLanding.tsx`, `GameView.tsx`, `ForumView.tsx`)**:
+  - Gỡ bỏ `ZdogMathEmblem`, `RoughHighlight`, `TypedMascotLine`, `TiltCartoonCard`, `CartoonSpringList`, `KawaiiMascot` gây nhiễu; giữ nguyên bố cục Hero 2 cột sạch (`heroAboveTheFoldOk: true`), Avatar 5 lớp `<CartoonHeroAvatar />`, Shop 46 món, Bản đồ 4 Đảo Pháo Đài 3D, 4 Ải Đối kháng 2 bên 60fps, `ArcanumQuestBar`, Ghim bài, Hashtag, Upload đa tệp 10 ngày & Lightbox.
+- **Lý Thuyết, MathVerse & Giáo Viên (`TheoryLabView.tsx`, `MathVerseView.tsx`, `AdminDashboard.tsx`)**:
+  - Gỡ bỏ `RoughSketchBox`, `TypedMascotLine`, `KawaiiMascot`, `RoughHighlight` thừa; phẳng hóa **3 Cụm Nhóm Công Cụ** (`📚 GIẢNG DẠY`, `👩‍🎓 HỌC SINH & TƯƠNG TÁC`, `⚙️ HỆ THỐNG`) trong `AdminDashboard.tsx` theo phong cách **Notion/Linear** (`bg-white border border-slate-200`), giữ nguyên 100% số đếm, `Mở khóa giới tính`, đổi ảnh bìa lớp, nhắn tin 2 chiều & lịch sử xem/đăng nhập.
+- **Kiểm chứng, Ảnh Chụp Thực Tế & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+  - Đã chụp 4 ảnh kiểm chứng thực tế trên `https://toan.thaytung.workers.dev/` (`1366×768`, Light Mode mặc định): `qa_v109_home.png`, `qa_v109_student_3col.png`, `qa_v109_theory.png`, `qa_v109_game.png`.
+
 ## v108.0 — Plan 01: Hệ Thiết Kế Brilliant.org / Coursera `1px` Siêu Sạch & Lưới 3 Cột Ảnh Bìa 16:9 Tràn Viền — 2026-12-28
 - **Hệ Thiết Kế Brilliant.org / Coursera `1px` (`web/src/index.css`)**:
   - Light Mode mặc định mới: nền trang `#F1F5F9`, thẻ `#FFFFFF` viền mảnh `1px solid #E2E8F0` + đổ bóng siêu êm (`border-radius: 16px`, bỏ hoàn toàn viền dày/bóng cứng), `.ribbon-filter-pill` `#F8FAFC` viền `1px solid #CBD5E1` & `.ribbon-filter-pill-active` `#0D9488`, `.toon-quest-hero` Xanh Đêm `#0F172A → #1E293B`; Dark Mode `#0B1120` thẻ `#131C31`. Giữ nguyên `.video-focus-smooth`.

@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { TealReveal } from '@/components/ui/TealGlassPrimitives';
-import { ZdogMathEmblem } from '@/components/cartoon/ZdogMathEmblem';
-import { TiltCartoonCard } from '@/components/cartoon/TiltCartoonCard';
 import { ArcanumQuestBar } from '@/components/cartoon/ArcanumQuestBar';
-import { TypedMascotLine } from '@/components/cartoon/TypedMascotLine';
-import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
+import { CartoonIcon } from '@/components/ui/CartoonIcon';
 import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
 import { getDefaultWardrobeState, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import {
@@ -1776,8 +1773,6 @@ export function GameView({
                 size={56}
               />
             </button>
-            <ZdogMathEmblem variant="trophy" size={84} className="hidden shrink-0 md:block" />
-            <KawaiiMascot name="Astronaut-excited" size={48} className="hidden shrink-0 sm:inline-block" />
             <SparkleAvatarBox
               emoji={activeFrame.emoji}
               ring={activeFrame.ring}
@@ -1808,15 +1803,9 @@ export function GameView({
                   </span>
                 )}
               </div>
-              <div className="mt-1 text-[11px] font-medium text-sky-100/90">
-                <TypedMascotLine
-                  strings={[
-                    'Vượt 3 Pháo Đài Tiền Tuyến để mở cổng Ngai Vàng Đấu Trùm Cuối!',
-                    'Combo x3 câu đúng liên tiếp kích hoạt Tuyệt Kỹ gây sát thương cực đại!',
-                    'Tích lũy Kim Cương mở khóa Áo Giáp, Mũ, Vũ Khí & Hào Quang cực ngầu!',
-                  ]}
-                />
-              </div>
+              <p className="mt-1 truncate text-[11px] font-medium text-sky-100/90">
+                Vượt 3 Pháo Đài Tiền Tuyến để mở cổng Ngai Vàng Đấu Trùm Cuối!
+              </p>
               <div className="mt-2 max-w-md">
                 <ArcanumQuestBar
                   value={levelInfo.isMaxLevel ? 100 : levelInfo.pct}
@@ -2435,13 +2424,13 @@ export function GameView({
                             const doneCount = getTierDoneCount(prog, item.t);
                             const { rankedCount, tierRankedPts } = getTierRankedStats(item.t);
                             return (
-                              <TiltCartoonCard key={item.t}>
                               <button
+                                key={item.t}
                                 type="button"
                                 disabled={!item.unlocked}
                                 title={item.unlocked ? `Chọn ${item.title}` : item.hint}
                                 onClick={() => setSelectedTier(item.t)}
-                                className={`flex h-full w-full min-w-0 flex-col justify-between gap-3 rounded-2xl border-2 bg-slate-950/90 p-4 text-left transition-all duration-200 ${
+                                className={`flex min-w-0 flex-col justify-between gap-3 rounded-2xl border-2 bg-slate-950/90 p-4 text-left transition-all duration-200 ${
                                   !item.unlocked
                                     ? 'cursor-not-allowed border-violet-400/55 text-slate-200 shadow-[0_0_18px_-6px_rgba(139,92,246,0.55)]'
                                     : isActive
@@ -2532,7 +2521,6 @@ export function GameView({
                                   )}
                                 </div>
                               </button>
-                              </TiltCartoonCard>
                             );
                           })}
                         </div>

@@ -25,12 +25,7 @@ import {
 } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { TealGlassCard, TealReveal } from '@/components/ui/TealGlassPrimitives';
-import { ZdogMathEmblem } from '@/components/cartoon/ZdogMathEmblem';
-import { RoughHighlight } from '@/components/cartoon/RoughHighlight';
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
-import { CartoonSpringList } from '@/components/cartoon/CartoonSpringList';
-import { TiltCartoonCard } from '@/components/cartoon/TiltCartoonCard';
-import { TypedMascotLine } from '@/components/cartoon/TypedMascotLine';
 import { MathFormula, RichMathText } from '@/components/MathText';
 import { getGameLevelInfo } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -451,10 +446,7 @@ export function HomeLanding({
               </div>
 
               <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-foreground dark:text-white sm:text-4xl lg:text-[42px] xl:text-[46px]">
-                Hiểu bản chất Toán học.{' '}
-                <RoughHighlight type="underline" color="#F59E0B">
-                  Chinh phục mọi kỳ thi.
-                </RoughHighlight>
+                Hiểu bản chất Toán học. Chinh phục mọi kỳ thi.
               </h1>
 
               <p className="max-w-xl text-sm leading-relaxed text-slate-700 dark:text-teal-100/85 sm:text-base">
@@ -530,27 +522,22 @@ export function HomeLanding({
               )}
             </TealReveal>
 
-            {/* Cột phải (6 cols): Khung ảnh Học viện cỡ lớn sạch sẽ + Zdog 3D Emblem nổi góc trên phải */}
+            {/* Cột phải (6 cols): Khung ảnh Học viện cỡ lớn sạch sẽ */}
             <TealReveal delay={0.06} className="lg:col-span-6">
-              <div className="relative">
-                <div className="hidden sm:block absolute -top-4 -right-3 z-20">
-                  <ZdogMathEmblem variant="planet" size={96} />
-                </div>
-                <div className="relative overflow-hidden rounded-2xl border border-teal-900/15 shadow-2xl dark:border-teal-400/30">
-                  <img
-                    src="/images/home-hero-editorial.jpg"
-                    alt="Học viện Toán Thầy Tùng"
-                    width={1200}
-                    height={675}
-                    loading="eager"
-                    decoding="async"
-                    className="h-[260px] w-full object-cover sm:h-[320px] lg:h-[360px]"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/80 px-3.5 py-1.5 text-xs font-bold text-white shadow-md backdrop-blur-md">
-                    <span className="h-2 w-2 rounded-full bg-amber-400" />
-                    <span>4.134+ câu chuẩn SGK • 100% Miễn phí</span>
-                  </div>
+              <div className="relative overflow-hidden rounded-2xl border border-teal-900/15 shadow-2xl dark:border-teal-400/30">
+                <img
+                  src="/images/home-hero-editorial.jpg"
+                  alt="Học viện Toán Thầy Tùng"
+                  width={1200}
+                  height={675}
+                  loading="eager"
+                  decoding="async"
+                  className="h-[260px] w-full object-cover sm:h-[320px] lg:h-[360px]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/80 px-3.5 py-1.5 text-xs font-bold text-white shadow-md backdrop-blur-md">
+                  <span className="h-2 w-2 rounded-full bg-amber-400" />
+                  <span>4.134+ câu chuẩn SGK • 100% Miễn phí</span>
                 </div>
               </div>
             </TealReveal>
@@ -574,13 +561,6 @@ export function HomeLanding({
               <h2 className="font-display mt-1 text-2xl font-extrabold tracking-tight text-foreground dark:text-white sm:text-3xl">
                 Thử sức KaTeX &amp; Thẻ Lật Lý Thuyết 3D
               </h2>
-              <TypedMascotLine
-                strings={[
-                  'Chọn khối lớp 6–9 và thử giải nhanh KaTeX ngay tại đây!',
-                  'Lật thẻ lý thuyết 3D để ghi nhớ công thức chuẩn SGK!',
-                ]}
-                className="mt-1 block text-xs font-semibold text-teal-700 dark:text-teal-200/85"
-              />
             </div>
 
             {/* Grade Quick Selector */}
@@ -878,7 +858,7 @@ export function HomeLanding({
             </p>
           </TealReveal>
 
-          <CartoonSpringList className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {SHOWCASE_CARDS.map((card, index) => {
               const Icon = card.icon;
               const handleAction = () => {
@@ -891,7 +871,6 @@ export function HomeLanding({
 
               return (
                 <TealReveal key={card.num} delay={index * 0.05}>
-                  <TiltCartoonCard className="h-full">
                   <TealGlassCard className="group flex h-full flex-col overflow-hidden p-0">
                     <div className="border-b border-teal-500/15 bg-white/40 p-2.5 dark:border-teal-400/15 dark:bg-slate-900/40">
                       <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-teal-500/20 bg-slate-900 dark:border-teal-400/20">
@@ -945,11 +924,10 @@ export function HomeLanding({
                       </div>
                     </div>
                   </TealGlassCard>
-                  </TiltCartoonCard>
                 </TealReveal>
               );
             })}
-          </CartoonSpringList>
+          </div>
         </div>
       </section>
 
