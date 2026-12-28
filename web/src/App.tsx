@@ -935,6 +935,7 @@ export default function App() {
               wardrobe={wardrobe}
               diamonds={wardrobeDiamonds}
               onOpenWardrobe={() => setWardrobeOpen(true)}
+              onBattleModeChange={setSidebarCollapsed}
             />
           </Suspense>
         )}

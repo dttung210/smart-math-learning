@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v116.0 (Plan 02: Mở Rộng Toàn Màn Hình Khi Vào Trận, Sân Khấu Cao `300–350px` & Trắc Nghiệm `2×2` Cỡ Lớn)**:
+  - Thêm `onBattleModeChange={setSidebarCollapsed}` giữa `App.tsx` & `GameView.tsx` (tự động thu gọn Left Sidebar khi vào trận); mở rộng `GameStage3DCanvas.tsx` lên `h-[300px] sm:h-[350px] w-full`.
+  - Đại phẫu `GameCampaignPlayer.tsx` sang bố cục điện ảnh toàn chiều ngang (`w-full space-y-5`), Trắc nghiệm `2×2` chữ lớn `text-lg sm:text-xl` + Bảng Nối cặp rộng rãi.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v115.0 (Plan 01: Nhân Vật 3D Three.js PBR Xoay 360° Đổi Ngoại Trang & Giá Kim Cương `150–4.500 💎`)**:
   - Cập nhật `wardrobeCatalog.mjs`/`.d.mts`/`.ts` thang giá mới (`150–350`, `600–1.400`, `2.000–4.500 💎`) + `specialEffect` & `vfxColor`.
   - Tạo `heroRig3D.ts` (`buildHeroRig3D` PBR mượt Nam/Nữ + mũ/vũ khí/cánh 3D) & `HeroAvatar3DWebGL.tsx` (xoay 360° + `dispose()` đầy đủ), tích hợp lazy-load vào `WardrobeShopModal.tsx`.

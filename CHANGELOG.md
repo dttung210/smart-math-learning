@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v116.0 — Plan 02: Mở Rộng Toàn Màn Hình Khi Vào Trận, Sân Khấu Cao `300–350px` & Trắc Nghiệm `2×2` Cỡ Lớn — 2026-12-28
+- **Tự Động Thu Gọn Sidebar Khi Vào Trận (`App.tsx`, `GameView.tsx`, `GameStage3DCanvas.tsx`)**:
+  - Truyền `onBattleModeChange={setSidebarCollapsed}` từ `App.tsx` xuống `GameView.tsx` để tự động thu gọn Left Sidebar khi học sinh bước vào Ải chiến đấu và khôi phục khi thoát trận.
+  - Mở rộng khung sân khấu `GameStage3DCanvas.tsx` lên `h-[300px] sm:h-[350px] w-full`, giữ nguyên `data-testid="game-stage-3d-canvas"` & nút Âm thanh SFX.
+- **Bố Cục Điện Ảnh Toàn Chiều Ngang & Trắc Nghiệm `2×2` Cỡ Lớn (`web/src/components/GameCampaignPlayer.tsx`)**:
+  - Bỏ bố cục 2 cột chật chội cũ, chuyển sang `w-full space-y-5`: Tầng 1 `<GameStage3DCanvas />` rộng 100% phía trên; Tầng 2 thanh Kỹ năng chiến thuật; Tầng 3 khung đề rộng thoáng (`p-6 sm:p-7`, chữ lớn `text-lg sm:text-xl font-bold`, hình SVG ngay dưới câu hỏi) + 4 nút Trắc nghiệm `2×2` (`grid-cols-1 sm:grid-cols-2 gap-4`, huy hiệu tròn 4 màu A Lam / B Ngọc / C Vàng Cam / D Tím Hồng) + Bảng Nối cặp Ải 1 rộng rãi.
+  - Bảo toàn 100% 4 ải, 3 tim, 3 cấp độ, 3 kỹ năng, kho `4.134+` câu, `350+` SVG, xếp hạng D1 & E2E selectors.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi; `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`).
+
 ## v115.0 — Plan 01: Nhân Vật 3D Three.js PBR Xoay 360° Đổi Ngoại Trang & Giá Kim Cương Mới (`150–4.500 💎`) — 2026-12-28
 - **Thang Giá Kim Cương & Hiệu Ứng 3D (`wardrobeCatalog.mjs`, `wardrobeCatalog.d.mts`, `wardrobeCatalog.ts`)**:
   - Nâng cấp thang giá Kim Cương danh giá: Tân Thủ `150–350 💎`, Cao Thủ `600–1.400 💎`, Huyền Thoại `2.000–4.500 💎` (giữ `0 💎` cho đồ mặc định); bổ sung `specialEffect` & `vfxColor` cho trang bị Cao Thủ & Huyền Thoại.

@@ -1263,10 +1263,36 @@ export function GameCampaignPlayer({
           </div>
         </motion.div>
       ) : (
-        /* 2-COLUMN GAMEPLAY LAYOUT: 60% QUESTION/MATCH (3fr) + 40% 3D CANVAS STAGE (2fr) */
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-          {/* LEFT COLUMN: MATCHING OR QUIZ CARD */}
-          <div className="min-w-0 space-y-4">
+        /* FULL-WIDTH CINEMATIC BATTLE LAYOUT: STAGE ON TOP + LARGE QUESTION/MATCH BELOW */
+        <div className="w-full space-y-5">
+          {/* TẦNG 1: FULL-WIDTH 3D BATTLE STAGE */}
+          <div className="w-full">
+            <GameStage3DCanvas
+              stageNum={stageNum}
+              progress={stage3dProgress}
+              currentStep={stage3dCurrentStep}
+              totalSteps={stage3dTotalSteps}
+              combo={liveCombo}
+              hearts={hearts}
+              maxHearts={maxHearts}
+              bossHpPct={bossHp}
+              bossName={bossName}
+              lastEvent={stage3dEvent}
+              eventSeq={stage3dEventSeq}
+              lastDeltaText={stage3dDeltaText}
+              tier={payload.tier || 1}
+              shieldActive={shieldCharges > 0}
+              freezeActive={freezeSecondsLeft > 0}
+              doubleActive={doubleDmgActive}
+              heroClass={activeHeroClass}
+              wardrobe={wardrobe}
+              gradeNum={gradeNum ?? payload.grade ?? 6}
+              studentName={heroName}
+            />
+          </div>
+
+          {/* TẦNG 2 & 3: TACTICAL SKILLS + LARGE QUESTION / MATCHING BOARD */}
+          <div className="min-w-0 w-full space-y-5">
             {phase === 'match' ? (
               <div className="app-surface space-y-4 rounded-3xl border-2 border-teal-500/80 p-5 dark:border-teal-400/70">
                 <div className="relative flex flex-wrap items-center justify-between gap-2">
@@ -1324,8 +1350,8 @@ export function GameCampaignPlayer({
                   </div>
                 </div>
 
-                <div className="grid gap-3 md:grid-cols-2">
-                  <div className="space-y-2.5">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-3">
                     {wavePairs.map((p) => {
                       const done = matchedPairIds.includes(p.id);
                       const sel = selectedLeft === p.id;
@@ -1335,7 +1361,7 @@ export function GameCampaignPlayer({
                           type="button"
                           disabled={done}
                           onClick={() => setSelectedLeft(p.id)}
-                          className={`w-full rounded-2xl border-2 p-3.5 text-left text-sm font-bold transition ${
+                          className={`w-full rounded-2xl border-2 border-b-4 p-4 text-left text-base font-bold transition sm:text-lg ${
                             done
                               ? 'border-emerald-500 bg-emerald-50 text-emerald-800 opacity-65 dark:bg-emerald-950/50 dark:text-emerald-300'
                               : sel
@@ -1348,7 +1374,7 @@ export function GameCampaignPlayer({
                       );
                     })}
                   </div>
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {shuffledRight.map((r) => {
                       const done = matchedPairIds.includes(r.id);
                       return (
@@ -1357,7 +1383,7 @@ export function GameCampaignPlayer({
                           type="button"
                           disabled={done || !selectedLeft}
                           onClick={() => handleMatchPickRight(r.id)}
-                          className={`w-full rounded-2xl border-2 p-3.5 text-left text-sm font-bold transition ${
+                          className={`w-full rounded-2xl border-2 border-b-4 p-4 text-left text-base font-bold transition sm:text-lg ${
                             done
                               ? 'border-emerald-500 bg-emerald-50 text-emerald-800 opacity-65 dark:bg-emerald-950/50 dark:text-emerald-300'
                               : selectedLeft
@@ -1473,7 +1499,7 @@ export function GameCampaignPlayer({
                   ];
 
                   return (
-                    <div className="app-surface space-y-4 rounded-3xl border-2 border-slate-300 p-5 shadow-sm dark:border-slate-600 sm:p-6">
+                    <div className="app-surface space-y-5 rounded-2xl border-2 border-slate-300 p-6 shadow-sm dark:border-slate-600 sm:p-7">
                       {/* TIER 1: Status Header (Câu + Difficulty + Live Combo + Subtle Progress Bar) */}
                       <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
@@ -1509,7 +1535,7 @@ export function GameCampaignPlayer({
                       </div>
 
                       {/* TIER 2: Question Stem */}
-                      <div className="rounded-2xl border border-slate-200/90 bg-slate-50/90 p-4 text-lg font-semibold leading-relaxed text-slate-900 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-50 sm:p-5 sm:text-xl">
+                      <div className="rounded-2xl border border-slate-200/90 bg-slate-50/90 p-5 text-lg font-bold leading-relaxed text-slate-900 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-50 sm:p-6 sm:text-xl">
                         <RichMathText text={curItem.stem} />
                         {curItem.kind === 'tf' && curItem.shown_statement && (
                           <div className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-3.5 text-base font-extrabold text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/50 dark:text-amber-200">
@@ -1593,7 +1619,7 @@ export function GameCampaignPlayer({
                             })}
                           </div>
                         ) : (
-                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             {(['A', 'B', 'C', 'D'] as const).map((k, optIdx) => {
                               const txt =
                                 k === 'A'
@@ -1608,6 +1634,14 @@ export function GameCampaignPlayer({
                               const isWrongPicked =
                                 Boolean(feedback) && pickedAnswer === k && !feedback?.ok;
                               const isDimmed = Boolean(feedback) && !isCorrectOpt && !isWrongPicked;
+                              const badgeColor =
+                                k === 'A'
+                                  ? 'bg-sky-600 text-white'
+                                  : k === 'B'
+                                    ? 'bg-teal-600 text-white'
+                                    : k === 'C'
+                                      ? 'bg-amber-500 text-slate-950'
+                                      : 'bg-fuchsia-600 text-white';
 
                               return (
                                 <button
@@ -1615,7 +1649,7 @@ export function GameCampaignPlayer({
                                   type="button"
                                   disabled={busy || elim}
                                   onClick={() => void handleAnswerItem(k)}
-                                  className={`group flex items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left text-sm font-bold transition-all sm:py-4 ${
+                                  className={`group flex items-center gap-3.5 rounded-2xl border-2 border-b-4 p-4 text-left text-base font-semibold transition-all sm:p-5 sm:text-lg ${
                                     elim
                                       ? 'border-dashed border-slate-300 opacity-35 line-through dark:border-slate-700'
                                       : isCorrectOpt
@@ -1628,17 +1662,17 @@ export function GameCampaignPlayer({
                                   }`}
                                 >
                                   <span
-                                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black transition-colors ${
+                                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-black shadow-xs transition-transform group-hover:scale-105 ${
                                       isCorrectOpt
                                         ? 'bg-emerald-500 text-white'
                                         : isWrongPicked
                                           ? 'bg-rose-500 text-white'
-                                          : 'bg-slate-200 text-slate-900 group-hover:bg-teal-600 group-hover:text-white dark:bg-slate-700 dark:text-white dark:group-hover:bg-teal-500'
+                                          : badgeColor
                                     }`}
                                   >
                                     {isCorrectOpt ? '✓' : isWrongPicked ? '✗' : k}
                                   </span>
-                                  <span className="min-w-0 flex-1 text-[15px] leading-snug">
+                                  <span className="min-w-0 flex-1 leading-snug">
                                     <RichMathText text={txt || ''} />
                                   </span>
                                   {isCorrectOpt ? (
@@ -1707,32 +1741,6 @@ export function GameCampaignPlayer({
                 <Sparkles className="mx-auto mb-2 h-6 w-6 text-teal-500" /> Đang chuẩn bị dữ liệu Ải...
               </div>
             )}
-          </div>
-
-          {/* RIGHT COLUMN: STICKY 3D CANVAS STAGE (top banner on mobile, right column on desktop) */}
-          <div className="min-w-0 order-first lg:order-last lg:sticky lg:top-24">
-            <GameStage3DCanvas
-              stageNum={stageNum}
-              progress={stage3dProgress}
-              currentStep={stage3dCurrentStep}
-              totalSteps={stage3dTotalSteps}
-              combo={liveCombo}
-              hearts={hearts}
-              maxHearts={maxHearts}
-              bossHpPct={bossHp}
-              bossName={bossName}
-              lastEvent={stage3dEvent}
-              eventSeq={stage3dEventSeq}
-              lastDeltaText={stage3dDeltaText}
-              tier={payload.tier || 1}
-              shieldActive={shieldCharges > 0}
-              freezeActive={freezeSecondsLeft > 0}
-              doubleActive={doubleDmgActive}
-              heroClass={activeHeroClass}
-              wardrobe={wardrobe}
-              gradeNum={gradeNum ?? payload.grade ?? 6}
-              studentName={heroName}
-            />
           </div>
         </div>
       )}

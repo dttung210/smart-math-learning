@@ -359,11 +359,13 @@ export function GameView({
   onGoStudent,
   wardrobe,
   onOpenWardrobe,
+  onBattleModeChange,
 }: {
   onGoStudent: () => void;
   wardrobe?: StudentWardrobeState;
   diamonds?: number;
   onOpenWardrobe?: () => void;
+  onBattleModeChange?: (inBattle: boolean) => void;
 }) {
   const activeWardrobe = wardrobe ?? getDefaultWardrobeState();
   const [loading, setLoading] = useState(true);
@@ -402,6 +404,13 @@ export function GameView({
 
   // Full Web Game Engine state (4 modes: Arena Stage, Speed Blitz, Survival Tower, Boss Battle)
   const [activeStage, setActiveStage] = useState<GameStageInfo | null>(null);
+
+  useEffect(() => {
+    onBattleModeChange?.(Boolean(activeCampaignPayload || activeStage));
+    return () => {
+      onBattleModeChange?.(false);
+    };
+  }, [activeCampaignPayload, activeStage, onBattleModeChange]);
   const [activeMode, setActiveMode] = useState<'arena' | 'practice' | 'blitz' | 'tower' | 'boss'>('arena');
   const [questions, setQuestions] = useState<GameQuestionPublic[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
