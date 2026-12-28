@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
-import { Flame } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Box, Flame, Layers } from 'lucide-react';
 import { renderStage1Bridge3D } from './game3d/stage1Bridge3D';
 import { renderStage2Race3D } from './game3d/stage2Race3D';
 import { renderStage3Tower3D } from './game3d/stage3Tower3D';
 import { renderStage4Boss3D } from './game3d/stage4Boss3D';
 import { drawSkillOverlays3D } from './game3d/fx3dHelpers';
 import { RPG_HEROES } from './game3d/rpgHero';
+import { useGraphicsMode } from './game3d/useGraphicsMode';
 import type { SceneRenderState, Stage3DAction, Stage3DProps } from './game3d/types';
+
+const KnightArenaStageWebGL = lazy(() => import('./game3d/KnightArenaStageWebGL'));
 
 const SOUND_STORAGE_KEY = 'sml_game3d_sound';
 
@@ -177,6 +180,8 @@ export function GameStage3DCanvas(props: Stage3DProps) {
 
   const [soundEnabled, setSoundEnabled] = useState<boolean>(readInitialSoundPref);
   const soundEnabledRef = useRef<boolean>(soundEnabled);
+  const { mode, toggleMode, webglSupported } = useGraphicsMode();
+  const isWebGLActive = mode === '3d' && webglSupported;
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
@@ -200,6 +205,7 @@ export function GameStage3DCanvas(props: Stage3DProps) {
   }, [props]);
 
   useEffect(() => {
+    if (isWebGLActive) return;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -346,7 +352,7 @@ export function GameStage3DCanvas(props: Stage3DProps) {
       container.removeEventListener('pointerleave', handlePointerLeave);
       if (ro) ro.disconnect();
     };
-  }, []);
+  }, [isWebGLActive]);
 
   const stageMeta = STAGE_3D_LABELS[props.stageNum];
   const hero = RPG_HEROES[props.heroClass || 'knight'];
@@ -356,24 +362,57 @@ export function GameStage3DCanvas(props: Stage3DProps) {
     <div
       ref={containerRef}
       data-testid="game-stage-3d-canvas"
-      className="relative h-[180px] w-full overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-[#070B19] shadow-xl sm:h-[220px] lg:h-[420px]"
+      className="relative h-[170px] w-full overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-[#070B19] shadow-xl sm:h-[235px]"
     >
-      <canvas
-        ref={canvasRef}
-        className="block h-full w-full"
-        aria-label={`Sân khấu 3D ${stageMeta.name}`}
-      />
+      {isWebGLActive ? (
+        <Suspense
+          fallback={
+            <div className="flex h-full w-full items-center justify-center bg-[#070B19] text-xs font-bold text-teal-200">
+              Đang tải Sân Khấu 3D WebGL...
+            </div>
+          }
+        >
+          <KnightArenaStageWebGL {...props} />
+        </Suspense>
+      ) : (
+        <canvas
+          ref={canvasRef}
+          className="block h-full w-full"
+          aria-label={`Sân khấu 3D ${stageMeta.name}`}
+        />
+      )}
 
-      {/* Top-right Sound Toggle */}
-      <button
-        type="button"
-        onClick={() => setSoundEnabled((prev) => !prev)}
-        aria-label={soundEnabled ? 'Tắt âm thanh hiệu ứng 3D' : 'Bật âm thanh hiệu ứng 3D'}
-        title={soundEnabled ? 'Âm thanh đang BẬT (bấm để tắt)' : 'Âm thanh đang TẮT (bấm để bật)'}
-        className="absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/20 bg-slate-950/70 text-sm text-white backdrop-blur-md transition hover:scale-105 hover:bg-slate-900/90 active:scale-95"
-      >
-        <span aria-hidden="true">{soundEnabled ? '🔊' : '🔇'}</span>
-      </button>
+      {/* Top-right HUD: Hero Badge + 3D WebGL <-> 2D Toggle + Sound Toggle */}
+      <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">
+        <span className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-white/20 bg-slate-950/75 px-2.5 py-1 text-[11px] font-extrabold text-teal-100 backdrop-blur-md">
+          {hero.icon} {hero.shortName}
+        </span>
+        <button
+          type="button"
+          onClick={toggleMode}
+          disabled={!webglSupported && mode === '2d'}
+          title={
+            !webglSupported
+              ? 'Thiết bị không hỗ trợ WebGL — đang dùng 2D mượt'
+              : isWebGLActive
+                ? 'Đang chạy: 3D WebGL (bấm để chuyển sang 2D Mượt)'
+                : 'Đang chạy: 2D Mượt (bấm để chuyển sang 3D WebGL)'
+          }
+          className="inline-flex h-8 items-center gap-1 rounded-xl border border-teal-400/45 bg-gradient-to-r from-[#0F766E]/90 to-[#0891B2]/90 px-2.5 text-[11px] font-extrabold text-white shadow-sm backdrop-blur-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isWebGLActive ? <Layers className="h-3.5 w-3.5" /> : <Box className="h-3.5 w-3.5" />}
+          <span>{isWebGLActive ? '3D WebGL ↔ 2D' : '2D ↔ 3D'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSoundEnabled((prev) => !prev)}
+          aria-label={soundEnabled ? 'Tắt âm thanh hiệu ứng 3D' : 'Bật âm thanh hiệu ứng 3D'}
+          title={soundEnabled ? 'Âm thanh đang BẬT (bấm để tắt)' : 'Âm thanh đang TẮT (bấm để bật)'}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/20 bg-slate-950/75 text-sm text-white backdrop-blur-md transition hover:scale-105 hover:bg-slate-900/90 active:scale-95"
+        >
+          <span aria-hidden="true">{soundEnabled ? '🔊' : '🔇'}</span>
+        </button>
+      </div>
 
       {/* Compact Bottom Status Overlay Badge */}
       <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-10 flex flex-wrap items-center justify-between gap-1.5">

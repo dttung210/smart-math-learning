@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v94.0 — Plan 05: 3 Nhân Vật 3D Khác Biệt & 4 Sân Khấu Game 3D WebGL — 2026-12-28
+- **3 Mô hình Nhân vật 3D & Boss (`web/src/components/game3d/heroModels3D.ts`)**:
+  - `createHeroMesh3D(THREE, heroClass)`: dựng 3 mô hình 3D khác biệt rõ rệt cho `knight` (giáp bạc-xanh lam + Đại Kiếm Năng Lượng + Khiên Lục Giác), `mage` (áo choàng tím-hồng + mũ chóp vàng + Trượng Pha Lê + 2 vòng ma trận xoay), `ranger` (áo choàng Ngọc Lục Bảo-Hoàng Kim + Cung Tia Chớp + vệt gió vàng).
+  - `createBossMesh3D(THREE)` và `createHeroProjectile3D(THREE, heroClass)` cho đòn đánh 3D riêng biệt theo lớp nhân vật.
+- **4 Sân khấu Game 3D WebGL (`web/src/components/game3d/KnightArenaStageWebGL.tsx`)**:
+  - Cảnh Three.js 3D WebGL lazy-loaded riêng biệt theo `stageNum === 1..4`: Ải 1 Cầu Pha Lê & Ấn Cổ Ngữ, Ải 2 Hành Lang Xung Phong, Ải 3 Tháp 10 Tầng Xoắn Ốc nâng camera theo tiến độ, Ải 4 Ngai Vàng Đấu Trùm Cuối Ruby–Hoàng Kim (`bossHp`). Dọn RAM đầy đủ (`cancelAnimationFrame`, `resizeObserver.disconnect`, `geometry.dispose()`, `material.dispose()`, `renderer.dispose()`).
+- **Tích hợp & Chuyển đổi tức thì (`web/src/components/GameStage3DCanvas.tsx`)**:
+  - Tích hợp `useGraphicsMode()` (0 `localStorage`/`sessionStorage`), chiều cao cân đối `h-[170px] sm:h-[235px]`, `Suspense` + `React.lazy`, nút gạt **`3D WebGL ↔ 2D`** ở góc trên HUD, giữ nguyên 100% âm thanh SFX, kỹ năng, câu hỏi KaTeX/SVG và E2E selectors.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `19/19` unit tests PASS, `tsc --noEmit` & `vite build` tách chunk lazy (`KnightArenaStageWebGL-CKnkCYNg.js` `14.02 kB`, `KnightFortressMapWebGL-DfBqHg32.js` `8.71 kB`, `three.module-DZiQ6emQ.js` `547.40 kB`).
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`).
+
 ## v93.0 — Plan 04: Bản Đồ 3D WebGL Hiệp Sĩ Đấu Boss (Three.js Lazy Chunk + 3D/2D Auto Switch) — 2026-12-28
 - **Lõi Three.js WebGL & Nhận diện thiết bị (`web/src/components/game3d/useGraphicsMode.ts`)**:
   - Cài đặt `three` & `@types/three`, bổ sung `detectWebGLSupport()` (`try/catch` an toàn) và hook `useGraphicsMode()`: mặc định `'3d'` trên máy tính (`innerWidth >= 768 && webglSupported`) và `'2d'` trên điện thoại (`< 768px`) hoặc khi không có WebGL. Dùng 100% React state (0 `localStorage`/`sessionStorage`).

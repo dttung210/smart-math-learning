@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v94.0 (Plan 05: 3 Nhân Vật 3D Khác Biệt & 4 Sân Khấu Game 3D WebGL)**:
+  - Tạo `web/src/components/game3d/heroModels3D.ts` (3 mô hình `knight`/`mage`/`ranger` + `createBossMesh3D` + `createHeroProjectile3D`) và `web/src/components/game3d/KnightArenaStageWebGL.tsx` (4 cảnh 3D theo `stageNum === 1..4` + `dispose()` đầy đủ).
+  - Cập nhật `web/src/components/GameStage3DCanvas.tsx` tích hợp `useGraphicsMode()`, `React.lazy`/`Suspense` và nút gạt `3D WebGL ↔ 2D` trong khung `h-[170px] sm:h-[235px]`.
+  - `npm run check` PASS (`19/19` unit tests, `tsc --noEmit`, `vite build` tách chunk lazy `three.module` + `KnightArenaStageWebGL`), `tests/e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`), và đã deploy Cloudflare Workers production (`https://toan.thaytung.workers.dev`).
 - [x] **v93.0 (Plan 04: Bản Đồ 3D WebGL Hiệp Sĩ Đấu Boss — Three.js Lazy Chunk & 3D/2D Auto Switch)**:
   - Cài đặt `three` + `@types/three`, tạo `web/src/components/game3d/useGraphicsMode.ts` (100% React state, 0 `localStorage`/`sessionStorage`, mặc định `'3d'` khi `>= 768px && webglSupported`, `'2d'` khi `< 768px`) và `web/src/components/game3d/KnightFortressMapWebGL.tsx` (3 Đảo Pháo Đài + Đảo 4 Đấu Trùm + Raycaster + `dispose()` đầy đủ).
   - Tích hợp nút gạt `3D WebGL ↔ 2D`, `React.lazy`/`Suspense` và thanh thoại Hiệp Sĩ / Trùm vào `GameSagaMap3D.tsx` & `GameView.tsx`, giữ nguyên 100% logic game & selector E2E.
