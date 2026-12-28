@@ -42,16 +42,16 @@
   --pack-sidebar-border: rgba(245, 158, 11, 0.34);
   --pack-hero: linear-gradient(135deg, #6E0E1E 0%, #991B1B 55%, #7F1D1D 100%);
   --pack-hero-border: rgba(251, 191, 36, 0.48);
-  --pack-band-a: #F6E6C5;
-  --pack-band-b: #F7D4D8;
-  --pack-band-accent: linear-gradient(135deg, #F5CDD2 0%, #F6E3BC 100%);
+  --pack-band-a: #E8C584;
+  --pack-band-b: #E598A4;
+  --pack-band-accent: linear-gradient(135deg, #E28D9B 0%, #E6BD74 100%);
   --pack-primary: #991B1B;
   --pack-gold: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
-  --pack-card-border: #C89B54;
-  --pack-zone-basic-bg: #F4E2BE;
-  --pack-zone-basic-border: #D4A559;
-  --pack-zone-adv-bg: #F5CDD2;
-  --pack-zone-adv-border: rgba(185, 28, 28, 0.45);
+  --pack-card-border: #A86E24;
+  --pack-zone-basic-bg: #E6C07B;
+  --pack-zone-basic-border: #B07628;
+  --pack-zone-adv-bg: #E2929F;
+  --pack-zone-adv-border: #991B1B;
   --pack-dark-bg: #16060A;
   --pack-dark-band-b: #210A10;
   --pack-dark-card: #240C13;
@@ -63,16 +63,16 @@
   --pack-sidebar-border: rgba(245, 158, 11, 0.34);
   --pack-hero: linear-gradient(135deg, #064E3B 0%, #0F766E 100%);
   --pack-hero-border: rgba(251, 191, 36, 0.45);
-  --pack-band-a: #D6F3EC;
-  --pack-band-b: #F3E8C8;
-  --pack-band-accent: linear-gradient(135deg, #D6F3EC 0%, #F3E8C8 100%);
+  --pack-band-a: #9CE0D0;
+  --pack-band-b: #E5CA8A;
+  --pack-band-accent: linear-gradient(135deg, #9CE0D0 0%, #E5CA8A 100%);
   --pack-primary: #0F766E;
   --pack-gold: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
-  --pack-card-border: #4FA895;
-  --pack-zone-basic-bg: #D6F3EC;
-  --pack-zone-basic-border: #4FA895;
-  --pack-zone-adv-bg: #F3E8C8;
-  --pack-zone-adv-border: rgba(217, 119, 6, 0.45);
+  --pack-card-border: #0F766E;
+  --pack-zone-basic-bg: #9CE0D0;
+  --pack-zone-basic-border: #0F766E;
+  --pack-zone-adv-bg: #E5CA8A;
+  --pack-zone-adv-border: #B45309;
   --pack-dark-bg: #0B1120;
   --pack-dark-band-b: #111827;
   --pack-dark-card: #131C31;
@@ -84,16 +84,16 @@
   --pack-sidebar-border: rgba(249, 115, 22, 0.34);
   --pack-hero: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%);
   --pack-hero-border: rgba(251, 146, 60, 0.48);
-  --pack-band-a: #DCE8F8;
-  --pack-band-b: #FCE2CE;
-  --pack-band-accent: linear-gradient(135deg, #DCE8F8 0%, #FCE2CE 100%);
+  --pack-band-a: #A7C7EE;
+  --pack-band-b: #F2B990;
+  --pack-band-accent: linear-gradient(135deg, #A7C7EE 0%, #F2B990 100%);
   --pack-primary: #1D4ED8;
   --pack-gold: linear-gradient(135deg, #EA580C 0%, #F97316 100%);
-  --pack-card-border: #6F9CD6;
-  --pack-zone-basic-bg: #DCE8F8;
-  --pack-zone-basic-border: #6F9CD6;
-  --pack-zone-adv-bg: #FCE2CE;
-  --pack-zone-adv-border: rgba(234, 88, 12, 0.45);
+  --pack-card-border: #1D4ED8;
+  --pack-zone-basic-bg: #A7C7EE;
+  --pack-zone-basic-border: #1D4ED8;
+  --pack-zone-adv-bg: #F2B990;
+  --pack-zone-adv-border: #C2410C;
   --pack-dark-bg: #0B1120;
   --pack-dark-band-b: #111827;
   --pack-dark-card: #131C31;
@@ -105,16 +105,16 @@
   --pack-sidebar-border: rgba(234, 179, 8, 0.34);
   --pack-hero: linear-gradient(135deg, #4C1D95 0%, #6D28D9 100%);
   --pack-hero-border: rgba(250, 204, 21, 0.48);
-  --pack-band-a: #E6DDFB;
-  --pack-band-b: #F7E5BC;
-  --pack-band-accent: linear-gradient(135deg, #E6DDFB 0%, #F7E5BC 100%);
+  --pack-band-a: #C3AEF5;
+  --pack-band-b: #E8C882;
+  --pack-band-accent: linear-gradient(135deg, #C3AEF5 0%, #E8C882 100%);
   --pack-primary: #6D28D9;
   --pack-gold: linear-gradient(135deg, #CA8A04 0%, #EAB308 100%);
-  --pack-card-border: #9778DF;
-  --pack-zone-basic-bg: #E6DDFB;
-  --pack-zone-basic-border: #9778DF;
-  --pack-zone-adv-bg: #F7E5BC;
-  --pack-zone-adv-border: rgba(202, 138, 4, 0.45);
+  --pack-card-border: #6D28D9;
+  --pack-zone-basic-bg: #C3AEF5;
+  --pack-zone-basic-border: #6D28D9;
+  --pack-zone-adv-bg: #E8C882;
+  --pack-zone-adv-border: #A16207;
   --pack-dark-bg: #0B1120;
   --pack-dark-band-b: #111827;
   --pack-dark-card: #131C31;
@@ -1145,8 +1145,8 @@ body {
 
 .teal-band-glass {
   background: var(--pack-band-b);
-  border-top: 2px solid var(--pack-card-border);
-  border-bottom: 2px solid var(--pack-card-border);
+  border-top: 3px solid var(--pack-card-border);
+  border-bottom: 3px solid var(--pack-card-border);
 }
 
 .dark .teal-band-glass {
@@ -1179,11 +1179,11 @@ body {
 
 .teal-glass-card {
   background-color: #FFFFFF;
-  border: 1.5px solid var(--pack-card-border);
+  border: 2px solid var(--pack-card-border);
   border-radius: 16px;
   box-shadow:
-    0 8px 22px -6px rgba(90, 20, 28, 0.14),
-    0 2px 6px -2px rgba(90, 20, 28, 0.08);
+    0 10px 26px -6px rgba(60, 12, 18, 0.22),
+    0 3px 8px -2px rgba(60, 12, 18, 0.12);
   transition:
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 180ms ease,
@@ -1485,7 +1485,7 @@ body {
   line-height: 1.25;
   border-radius: 10px;
   border: 1.5px solid var(--pack-card-border);
-  background-color: #FFF9EE;
+  background-color: #FFF8EB;
   color: #24070D;
   font-weight: 700;
   white-space: nowrap;
@@ -1685,11 +1685,11 @@ body {
 /* Brilliant.org / Coursera Clean 1px Cards (v108.0) */
 .candy-comic-card {
   background-color: #FFFFFF;
-  border: 1.5px solid var(--pack-card-border);
+  border: 2px solid var(--pack-card-border);
   border-radius: 16px;
   box-shadow:
-    0 8px 22px -6px rgba(90, 20, 28, 0.14),
-    0 2px 6px -2px rgba(90, 20, 28, 0.08);
+    0 10px 26px -6px rgba(60, 12, 18, 0.22),
+    0 3px 8px -2px rgba(60, 12, 18, 0.12);
   transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
@@ -1743,10 +1743,10 @@ body {
   box-shadow: 0 12px 28px -8px rgba(2, 6, 23, 0.65) !important;
 }
 
-/* Royal Zone Separation Classes (v113.0) */
+/* Royal Zone Separation Classes (v114.0) */
 .royal-zone-basic {
-  background: var(--pack-zone-basic-bg, #F4E2BE);
-  border: 1.5px solid var(--pack-zone-basic-border, #D4A559);
+  background: var(--pack-zone-basic-bg, #E6C07B);
+  border: 2px solid var(--pack-zone-basic-border, #B07628);
   border-radius: 18px;
 }
 
@@ -1756,8 +1756,8 @@ body {
 }
 
 .royal-zone-advanced {
-  background: var(--pack-zone-adv-bg, #F5CDD2);
-  border: 1.5px solid var(--pack-zone-adv-border, rgba(185, 28, 28, 0.45));
+  background: var(--pack-zone-adv-bg, #E2929F);
+  border: 2px solid var(--pack-zone-adv-border, #991B1B);
   border-radius: 18px;
 }
 

@@ -2,6 +2,9 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v114.0 (Đẩy Đậm Sâu Hơn Nữa Sắc Độ Phân Vùng Cho Cả 4 Gói Màu)**:
+  - Cập nhật `web/src/index.css`: đẩy đậm sâu không pastel cho `crimson-gold` (`#E8C584` / `#E598A4` / `#A86E24` / `.royal-zone-basic #E6C07B` / `.royal-zone-advanced #E2929F`) cùng `emerald-gold`, `sapphire-coral`, `royal-violet`, viền `3px` cho `.teal-band-glass` và `2px` cho thẻ `#FFFFFF`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) và chụp `qa_v114_ultra_bold.png` (`1366×768`) PASS.
 - [x] **v113.0 (Đẩy Đậm Sắc Độ Phân Vùng Rõ Rệt Cho Cả 4 Gói Màu)**:
   - Cập nhật `web/src/index.css`: đẩy đậm sắc độ phân vùng cho `crimson-gold` (`#F6E6C5` / `#F7D4D8` / `#C89B54` / `.royal-zone-basic #F4E2BE` / `.royal-zone-advanced #F5CDD2`) cùng `emerald-gold`, `sapphire-coral`, `royal-violet`, viền `2px` cho `.teal-band-glass` và `#FFF9EE` cho `.ribbon-filter-pill`.
   - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) và chụp 2 ảnh thực tế `1366×768` (`qa_v113_bands_bold.png`, `qa_v113_student_bold.png`) PASS.

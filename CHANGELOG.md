@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v114.0 — Đẩy Đậm Sâu Hơn Nữa Sắc Độ Phân Vùng Cho Cả 4 Gói Màu — 2026-12-28
+- **Gói mặc định `👑 Đỏ Hoàng Gia – Vàng Kim` (`web/src/index.css`)**:
+  - Đẩy đậm sâu sắc độ không pastel: `--pack-band-a: #E8C584` (Vàng Hoàng Kim Đậm Ấm), `--pack-band-b: #E598A4` (Đỏ Nhung Hồng Đậm), `--pack-band-accent: linear-gradient(135deg, #E28D9B 0%, #E6BD74 100%)`, `--pack-card-border: #A86E24` (viền `2px solid`), `.royal-zone-basic` (`#E6C07B`, `2px solid #B07628`), `.royal-zone-advanced` (`#E2929F`, `2px solid #991B1B`).
+- **3 Gói Màu Còn Lại & Thẻ `#FFFFFF` Bật Nổi (`web/src/index.css`)**:
+  - Đẩy đậm sâu cho `emerald-gold` (`#9CE0D0` / `#E5CA8A` / `#0F766E`), `sapphire-coral` (`#A7C7EE` / `#F2B990` / `#1D4ED8`), `royal-violet` (`#C3AEF5` / `#E8C882` / `#6D28D9`).
+  - `.teal-band-glass` viền trên/dưới `3px solid var(--pack-card-border)`, `.teal-glass-card` & `.candy-comic-card` `#FFFFFF` viền `2px` + bóng đậm, `.ribbon-filter-pill` `#FFF8EB` chữ `#24070D`. Giữ nguyên `.video-focus-smooth` & Dark Mode.
+- **Kiểm chứng, Ảnh Chụp Thực Tế & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi; `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+  - Đã chụp `qa_v114_ultra_bold.png` (`1366×768` trên `https://toan.thaytung.workers.dev/?v=114`, ranh giới Band 2 ↔ Band 3).
+
 ## v113.0 — Đẩy Đậm Sắc Độ Phân Vùng Rõ Rệt Cho Cả 4 Gói Màu — 2026-12-28
 - **Gói mặc định `👑 Đỏ Hoàng Gia – Vàng Kim` (`web/src/index.css`)**:
   - Đẩy đậm sắc độ phân vùng rõ rệt: `--pack-band-a: #F6E6C5` (Vàng Kem Đậm Ấm), `--pack-band-b: #F7D4D8` (Đỏ Hồng Đậm Rõ), `--pack-band-accent: linear-gradient(135deg, #F5CDD2 0%, #F6E3BC 100%)`, `--pack-card-border: #C89B54` (Vàng Đồng Đậm), `.royal-zone-basic` (`#F4E2BE`, viền `1.5px solid #D4A559`), `.royal-zone-advanced` (`#F5CDD2`, viền `1.5px solid rgba(185, 28, 28, 0.45)`).
