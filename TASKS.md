@@ -2,6 +2,9 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v113.0 (Đẩy Đậm Sắc Độ Phân Vùng Rõ Rệt Cho Cả 4 Gói Màu)**:
+  - Cập nhật `web/src/index.css`: đẩy đậm sắc độ phân vùng cho `crimson-gold` (`#F6E6C5` / `#F7D4D8` / `#C89B54` / `.royal-zone-basic #F4E2BE` / `.royal-zone-advanced #F5CDD2`) cùng `emerald-gold`, `sapphire-coral`, `royal-violet`, viền `2px` cho `.teal-band-glass` và `#FFF9EE` cho `.ribbon-filter-pill`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) và chụp 2 ảnh thực tế `1366×768` (`qa_v113_bands_bold.png`, `qa_v113_student_bold.png`) PASS.
 - [x] **v112.0 (Plan 03: 4 KPI Đa Sắc Hoàng Gia & Phân Vùng Đỏ–Vàng Trên Toàn Hệ Thống)**:
   - Nâng cấp 4 thẻ KPI đầu `AdminDashboard.tsx` thành 4 màu (`border-t-red-700`, `border-t-amber-500`, `border-t-teal-600`, `border-t-violet-600`) + 3 Cụm Công Cụ `.royal-zone-basic`.
   - Bọc phân vùng `.royal-zone-basic` / `.royal-zone-advanced` và `ArcanumQuestBar tone="amber"` cho `TheoryLabView.tsx`, `GameView.tsx` & `ForumView.tsx`.

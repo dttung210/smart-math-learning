@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v113.0 — Đẩy Đậm Sắc Độ Phân Vùng Rõ Rệt Cho Cả 4 Gói Màu — 2026-12-28
+- **Gói mặc định `👑 Đỏ Hoàng Gia – Vàng Kim` (`web/src/index.css`)**:
+  - Đẩy đậm sắc độ phân vùng rõ rệt: `--pack-band-a: #F6E6C5` (Vàng Kem Đậm Ấm), `--pack-band-b: #F7D4D8` (Đỏ Hồng Đậm Rõ), `--pack-band-accent: linear-gradient(135deg, #F5CDD2 0%, #F6E3BC 100%)`, `--pack-card-border: #C89B54` (Vàng Đồng Đậm), `.royal-zone-basic` (`#F4E2BE`, viền `1.5px solid #D4A559`), `.royal-zone-advanced` (`#F5CDD2`, viền `1.5px solid rgba(185, 28, 28, 0.45)`).
+- **3 Gói Màu Còn Lại & Ranh Giới Light Mode (`web/src/index.css`)**:
+  - Đẩy đậm sắc độ phân vùng cho `emerald-gold` (`#D6F3EC` / `#F3E8C8` / `#4FA895`), `sapphire-coral` (`#DCE8F8` / `#FCE2CE` / `#6F9CD6`), `royal-violet` (`#E6DDFB` / `#F7E5BC` / `#9778DF`).
+  - Làm sắc nét ranh giới Light Mode: `.teal-band-glass` (`border-top/bottom: 2px solid var(--pack-card-border)`), `.teal-glass-card` & `.candy-comic-card` (`#FFFFFF`, `border: 1.5px solid var(--pack-card-border)` + bóng ấm), `.ribbon-filter-pill` (`#FFF9EE`, `#24070D`). Giữ nguyên `.video-focus-smooth` & Dark Mode.
+- **Kiểm chứng, Ảnh Chụp Thực Tế & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi; `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+  - Đã chụp 2 ảnh thực tế `1366×768`: `qa_v113_bands_bold.png` (giao giữa Band 2 Đỏ Hồng Đậm & Band 3 Vàng Kem Đậm) và `qa_v113_student_bold.png` (Tab Học Sinh 2 vùng Cơ Bản/Nâng Cao).
+
 ## v112.0 — Plan 03: 4 KPI Đa Sắc Hoàng Gia & Phân Vùng Đỏ–Vàng Trên Toàn Hệ Thống — 2026-12-28
 - **Bảng Điều Khiển Giáo Viên (`web/src/components/AdminDashboard.tsx`)**:
   - Nâng cấp 4 thẻ KPI đầu trang thành 4 thẻ phân vùng 4 màu rực rỡ (`border-t-4`): *Khối lớp* (Đỏ Hoàng Gia `border-t-red-700`), *Video xuất bản* (Vàng Kim `border-t-amber-500`), *Học sinh* (Ngọc Bích `border-t-teal-600`), *Hỏi đáp chờ* (Tím Hoàng Tộc `border-t-violet-600`); đồng bộ 3 Cụm Công Cụ dùng `.royal-zone-basic`. Bảo toàn 100% `Mở khóa giới tính`, đổi ảnh bìa lớp, nhắn tin 2 chiều & lịch sử xem/đăng nhập.

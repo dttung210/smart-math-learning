@@ -42,12 +42,16 @@
   --pack-sidebar-border: rgba(245, 158, 11, 0.34);
   --pack-hero: linear-gradient(135deg, #6E0E1E 0%, #991B1B 55%, #7F1D1D 100%);
   --pack-hero-border: rgba(251, 191, 36, 0.48);
-  --pack-band-a: #FDF8EE;
-  --pack-band-b: #FEF2F2;
-  --pack-band-accent: linear-gradient(135deg, #FEF2F2 0%, #FFFBEB 100%);
+  --pack-band-a: #F6E6C5;
+  --pack-band-b: #F7D4D8;
+  --pack-band-accent: linear-gradient(135deg, #F5CDD2 0%, #F6E3BC 100%);
   --pack-primary: #991B1B;
   --pack-gold: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
-  --pack-card-border: #E8D5B5;
+  --pack-card-border: #C89B54;
+  --pack-zone-basic-bg: #F4E2BE;
+  --pack-zone-basic-border: #D4A559;
+  --pack-zone-adv-bg: #F5CDD2;
+  --pack-zone-adv-border: rgba(185, 28, 28, 0.45);
   --pack-dark-bg: #16060A;
   --pack-dark-band-b: #210A10;
   --pack-dark-card: #240C13;
@@ -59,12 +63,16 @@
   --pack-sidebar-border: rgba(245, 158, 11, 0.34);
   --pack-hero: linear-gradient(135deg, #064E3B 0%, #0F766E 100%);
   --pack-hero-border: rgba(251, 191, 36, 0.45);
-  --pack-band-a: #F0FDFA;
-  --pack-band-b: #ECFDF5;
-  --pack-band-accent: linear-gradient(135deg, #ECFDF5 0%, #FFFBEB 100%);
+  --pack-band-a: #D6F3EC;
+  --pack-band-b: #F3E8C8;
+  --pack-band-accent: linear-gradient(135deg, #D6F3EC 0%, #F3E8C8 100%);
   --pack-primary: #0F766E;
   --pack-gold: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
-  --pack-card-border: #BDE6DF;
+  --pack-card-border: #4FA895;
+  --pack-zone-basic-bg: #D6F3EC;
+  --pack-zone-basic-border: #4FA895;
+  --pack-zone-adv-bg: #F3E8C8;
+  --pack-zone-adv-border: rgba(217, 119, 6, 0.45);
   --pack-dark-bg: #0B1120;
   --pack-dark-band-b: #111827;
   --pack-dark-card: #131C31;
@@ -76,12 +84,16 @@
   --pack-sidebar-border: rgba(249, 115, 22, 0.34);
   --pack-hero: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%);
   --pack-hero-border: rgba(251, 146, 60, 0.48);
-  --pack-band-a: #F1F5F9;
-  --pack-band-b: #EFF6FF;
-  --pack-band-accent: linear-gradient(135deg, #EFF6FF 0%, #FFF7ED 100%);
+  --pack-band-a: #DCE8F8;
+  --pack-band-b: #FCE2CE;
+  --pack-band-accent: linear-gradient(135deg, #DCE8F8 0%, #FCE2CE 100%);
   --pack-primary: #1D4ED8;
   --pack-gold: linear-gradient(135deg, #EA580C 0%, #F97316 100%);
-  --pack-card-border: #CBD5E1;
+  --pack-card-border: #6F9CD6;
+  --pack-zone-basic-bg: #DCE8F8;
+  --pack-zone-basic-border: #6F9CD6;
+  --pack-zone-adv-bg: #FCE2CE;
+  --pack-zone-adv-border: rgba(234, 88, 12, 0.45);
   --pack-dark-bg: #0B1120;
   --pack-dark-band-b: #111827;
   --pack-dark-card: #131C31;
@@ -93,12 +105,16 @@
   --pack-sidebar-border: rgba(234, 179, 8, 0.34);
   --pack-hero: linear-gradient(135deg, #4C1D95 0%, #6D28D9 100%);
   --pack-hero-border: rgba(250, 204, 21, 0.48);
-  --pack-band-a: #F5F3FF;
-  --pack-band-b: #FAF5FF;
-  --pack-band-accent: linear-gradient(135deg, #FAF5FF 0%, #FEFCE8 100%);
+  --pack-band-a: #E6DDFB;
+  --pack-band-b: #F7E5BC;
+  --pack-band-accent: linear-gradient(135deg, #E6DDFB 0%, #F7E5BC 100%);
   --pack-primary: #6D28D9;
   --pack-gold: linear-gradient(135deg, #CA8A04 0%, #EAB308 100%);
-  --pack-card-border: #DDD6FE;
+  --pack-card-border: #9778DF;
+  --pack-zone-basic-bg: #E6DDFB;
+  --pack-zone-basic-border: #9778DF;
+  --pack-zone-adv-bg: #F7E5BC;
+  --pack-zone-adv-border: rgba(202, 138, 4, 0.45);
   --pack-dark-bg: #0B1120;
   --pack-dark-band-b: #111827;
   --pack-dark-card: #131C31;
@@ -1129,8 +1145,8 @@ body {
 
 .teal-band-glass {
   background: var(--pack-band-b);
-  border-top: 1px solid var(--pack-card-border);
-  border-bottom: 1px solid var(--pack-card-border);
+  border-top: 2px solid var(--pack-card-border);
+  border-bottom: 2px solid var(--pack-card-border);
 }
 
 .dark .teal-band-glass {
@@ -1163,11 +1179,11 @@ body {
 
 .teal-glass-card {
   background-color: #FFFFFF;
-  border: 1px solid var(--pack-card-border);
+  border: 1.5px solid var(--pack-card-border);
   border-radius: 16px;
   box-shadow:
-    0 4px 16px -4px rgba(15, 23, 42, 0.06),
-    0 1px 3px rgba(15, 23, 42, 0.04);
+    0 8px 22px -6px rgba(90, 20, 28, 0.14),
+    0 2px 6px -2px rgba(90, 20, 28, 0.08);
   transition:
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 180ms ease,
@@ -1468,10 +1484,10 @@ body {
   min-height: 36px;
   line-height: 1.25;
   border-radius: 10px;
-  border: 1px solid #CBD5E1;
-  background-color: #F8FAFC;
-  color: #334155;
-  font-weight: 600;
+  border: 1.5px solid var(--pack-card-border);
+  background-color: #FFF9EE;
+  color: #24070D;
+  font-weight: 700;
   white-space: nowrap;
   transition:
     transform 120ms ease,
@@ -1669,11 +1685,11 @@ body {
 /* Brilliant.org / Coursera Clean 1px Cards (v108.0) */
 .candy-comic-card {
   background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 1.5px solid var(--pack-card-border);
   border-radius: 16px;
   box-shadow:
-    0 4px 16px -4px rgba(15, 23, 42, 0.06),
-    0 1px 3px rgba(15, 23, 42, 0.04);
+    0 8px 22px -6px rgba(90, 20, 28, 0.14),
+    0 2px 6px -2px rgba(90, 20, 28, 0.08);
   transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
@@ -1727,10 +1743,10 @@ body {
   box-shadow: 0 12px 28px -8px rgba(2, 6, 23, 0.65) !important;
 }
 
-/* Royal Zone Separation Classes (v110.0 Plan 02) */
+/* Royal Zone Separation Classes (v113.0) */
 .royal-zone-basic {
-  background: var(--pack-band-a);
-  border: 1px solid var(--pack-card-border);
+  background: var(--pack-zone-basic-bg, #F4E2BE);
+  border: 1.5px solid var(--pack-zone-basic-border, #D4A559);
   border-radius: 18px;
 }
 
@@ -1740,8 +1756,8 @@ body {
 }
 
 .royal-zone-advanced {
-  background: var(--pack-band-accent);
-  border: 1px solid var(--pack-card-border);
+  background: var(--pack-zone-adv-bg, #F5CDD2);
+  border: 1.5px solid var(--pack-zone-adv-border, rgba(185, 28, 28, 0.45));
   border-radius: 18px;
 }
 
