@@ -786,64 +786,101 @@ export function GameCampaignPlayer({
   }, [result, items.length, correctCount, stageNum, matchMistakes]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
-      {/* Top Bar */}
-      <div className="app-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-slate-300 px-4 py-3 dark:border-slate-600">
-        <div className="flex items-center gap-3">
+    <div className="mx-auto max-w-6xl space-y-2.5">
+      {/* Compact Unified Top Command Bar (Navigation + Hearts + Clock + Diamonds + Tactical Skills) */}
+      <div className="app-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-slate-300 px-3 py-2 dark:border-slate-600">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onExit}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-slate-800 hover:bg-slate-200 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-100"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-800 hover:bg-slate-200 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-100"
           >
-            <X className="h-4 w-4" /> Về Bản đồ 4 Ải
+            <X className="h-3.5 w-3.5" /> Về Bản đồ 4 Ải
           </button>
-          <div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className={`rounded-md px-2.5 py-0.5 text-[11px] font-extrabold text-white ${stageMeta.tone}`}>
-                {stageMeta.title}
-              </span>
-              <span className="rounded-md bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-800 dark:bg-slate-700 dark:text-slate-200">
-                {stageMeta.badge}
-              </span>
-              {(payload.tier || 1) > 1 && (
-                <span className="rounded-md bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950">
-                  {payload.tier === 3 ? '🔥 Cấp 3: Huyền Thoại' : '⚡ Cấp 2: Cao Thủ'}
-                </span>
-              )}
-            </div>
-            <div className="mt-0.5 text-xs font-bold text-slate-600 dark:text-slate-300 line-clamp-1">
-              Toán {payload.grade} &bull; {payload.chapterTitle}
-            </div>
-          </div>
+          <span className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold text-white ${stageMeta.tone}`}>
+            {stageMeta.title}
+          </span>
+          {(payload.tier || 1) > 1 && (
+            <span className="rounded-md bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950">
+              {payload.tier === 3 ? '🔥 Huyền Thoại' : '⚡ Cao Thủ'}
+            </span>
+          )}
+          <span className="hidden text-xs font-bold text-slate-600 dark:text-slate-300 xl:inline">
+            Toán {payload.grade}
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {!result && (
+            <>
+              <button
+                type="button"
+                disabled={shieldCharges <= 0}
+                onClick={() =>
+                  showSkillToast(
+                    `🛡️ Khiên Bảo Vệ đang sẵn sàng (x${shieldCharges}) — Tự động đỡ lỗi tiếp theo!`
+                  )
+                }
+                className={`inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-[11px] font-extrabold transition ${
+                  shieldCharges > 0
+                    ? 'border-indigo-400 bg-indigo-600 text-white hover:bg-indigo-500'
+                    : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70'
+                }`}
+              >
+                🛡️ <span className="hidden sm:inline">Khiên</span> x{shieldCharges}
+              </button>
+              <button
+                type="button"
+                disabled={freezeCharges <= 0 || freezeSecondsLeft > 0}
+                onClick={activateFreezeSkill}
+                className={`inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-[11px] font-extrabold transition ${
+                  freezeSecondsLeft > 0
+                    ? 'border-cyan-300 bg-cyan-500 text-slate-950'
+                    : freezeCharges > 0
+                      ? 'border-sky-400 bg-sky-600 text-white hover:bg-sky-500'
+                      : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70'
+                }`}
+              >
+                ❄️ {freezeSecondsLeft > 0 ? `${freezeSecondsLeft}s` : `x${freezeCharges}`}
+              </button>
+              <button
+                type="button"
+                disabled={doubleCharges <= 0 || doubleDmgActive}
+                onClick={activateDoubleSkill}
+                className={`inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-[11px] font-extrabold transition ${
+                  doubleDmgActive
+                    ? 'animate-pulse border-amber-300 bg-orange-600 text-white'
+                    : doubleCharges > 0
+                      ? 'border-amber-400 bg-amber-500 text-slate-950 hover:bg-amber-400'
+                      : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70'
+                }`}
+              >
+                ⚡ x2 ({doubleDmgActive ? 'BẬT' : `x${doubleCharges}`})
+              </button>
+            </>
+          )}
+
           <span
             data-testid="campaign-hearts-hud"
             aria-label={`Số mạng còn lại: ${hearts}/${maxHearts}`}
             title={`Còn ${hearts}/${maxHearts} mạng — Sai 1 câu mất 1 tim, hết mạng là thua ngay!`}
-            className={`inline-flex items-center gap-1 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold tabular-nums transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-extrabold tabular-nums transition-colors ${
               hearts <= 1
-                ? 'animate-pulse border-rose-500 bg-rose-600 text-white shadow-[0_0_12px_rgba(244,63,94,0.55)]'
+                ? 'animate-pulse border-rose-500 bg-rose-600 text-white'
                 : 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-500/70 dark:bg-rose-950/70 dark:text-rose-200'
             }`}
           >
             <span className="tracking-tight" aria-hidden="true">
-              {Array.from({ length: maxHearts }, (_, i) => (i < hearts ? '❤️' : '🖤')).join(' ')}
+              {Array.from({ length: maxHearts }, (_, i) => (i < hearts ? '❤️' : '🖤')).join('')}
             </span>
-            <span className="ml-0.5 font-black">
+            <span className="font-black">
               {hearts}/{maxHearts}
             </span>
           </span>
-          {freezeSecondsLeft > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-xl border border-cyan-300 bg-cyan-500/20 px-2.5 py-1.5 text-xs font-black text-cyan-800 shadow-sm dark:border-cyan-400/70 dark:bg-cyan-950/80 dark:text-cyan-200">
-              <Snowflake className="h-3.5 w-3.5 animate-spin" /> ❄️ Đóng băng {freezeSecondsLeft}s
-            </span>
-          )}
           <span
-            className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold tabular-nums ${
+            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-extrabold tabular-nums ${
               freezeSecondsLeft > 0
-                ? 'border-2 border-cyan-400 bg-sky-100 text-sky-900 shadow-[0_0_12px_rgba(34,211,238,0.45)] dark:bg-sky-950 dark:text-cyan-200'
+                ? 'border border-cyan-400 bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-cyan-200'
                 : secondsLeft <= 30
                   ? 'animate-pulse bg-rose-600 text-white'
                   : 'bg-amber-400 text-slate-950'
@@ -851,138 +888,11 @@ export function GameCampaignPlayer({
           >
             <Clock className="h-3.5 w-3.5" /> {String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:{String(secondsLeft % 60).padStart(2, '0')}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-xl bg-cyan-600 px-3 py-1.5 text-xs font-extrabold text-white">
+          <span className="inline-flex items-center gap-1 rounded-xl bg-cyan-600 px-2.5 py-1 text-xs font-extrabold text-white">
             <Gem className="h-3.5 w-3.5" /> {diamonds} 💎
           </span>
         </div>
       </div>
-
-      {/* Compact RPG Story Dialogue Banner (Non-blocking & Dismissible) */}
-      <AnimatePresence>
-        {!result && !dialogueDismissed && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
-            className={`relative overflow-hidden rounded-2xl border border-cyan-400/35 bg-gradient-to-r from-slate-950 via-[#101c3d] to-slate-950 px-4 py-3 text-white shadow-md`}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-0.5 font-extrabold text-amber-200">
-                    <span>{stageDialogue.speakerIcon}</span>
-                    <span>{stageDialogue.speaker}</span>
-                  </span>
-                  <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${heroConfig.badgeClass}`}>
-                    {heroConfig.icon} {heroConfig.shortName} • {heroConfig.passiveShort}
-                  </span>
-                </div>
-                <p className="text-xs font-semibold leading-snug text-slate-200 sm:text-[13px]">
-                  “{stageDialogue.quote}”
-                </p>
-                <p className="flex items-start gap-1.5 text-xs font-bold leading-snug text-cyan-200">
-                  <span className="shrink-0">{heroConfig.icon}</span>
-                  <span>
-                    <span className="text-cyan-300">{heroConfig.shortName}:</span> “{stageDialogue.heroReply}”
-                  </span>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDialogueDismissed(true)}
-                aria-label="Đóng hội thoại cốt truyện"
-                title="Đóng hội thoại"
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-slate-200 transition hover:bg-white/20 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Tactical 3-Skill Combo Bar (Active across all 4 stages) */}
-      {!result && (
-        <div className="app-surface flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border-2 border-slate-300/90 px-3.5 py-2.5 shadow-sm dark:border-slate-700">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-amber-300 dark:bg-slate-800">
-              <Sparkles className="h-3.5 w-3.5" /> Kỹ năng Chiến thuật
-            </span>
-            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-              {activeHeroClass === 'mage'
-                ? 'Combo x2 tự nạp thêm lượt! (🧙 Pháp Sư)'
-                : 'Combo x3 tự nạp thêm lượt!'}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Skill 1: Shield */}
-            <button
-              type="button"
-              disabled={shieldCharges <= 0}
-              onClick={() =>
-                showSkillToast(
-                  `🛡️ Khiên Bảo Vệ đang sẵn sàng (x${shieldCharges}) — Tự động đỡ lỗi tiếp theo!`
-                )
-              }
-              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition-all ${
-                shieldCharges > 0
-                  ? 'border-indigo-400 bg-indigo-600 text-white shadow-[0_0_14px_rgba(99,102,241,0.5)] ring-2 ring-indigo-300/60 hover:bg-indigo-500'
-                  : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-500'
-              }`}
-            >
-              <Shield className="h-3.5 w-3.5" />
-              <span>🛡️ Khiên</span>
-              <span className="rounded-md bg-black/20 px-1.5 py-0.5 text-[10px] font-black">
-                x{shieldCharges}
-              </span>
-            </button>
-
-            {/* Skill 2: Freeze 15s */}
-            <button
-              type="button"
-              disabled={freezeCharges <= 0 || freezeSecondsLeft > 0}
-              onClick={activateFreezeSkill}
-              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition-all ${
-                freezeSecondsLeft > 0
-                  ? 'border-cyan-300 bg-cyan-500 text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.65)] ring-2 ring-cyan-200'
-                  : freezeCharges > 0
-                    ? 'border-sky-400 bg-sky-600 text-white shadow-[0_0_12px_rgba(14,165,233,0.45)] hover:bg-sky-500'
-                    : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-500'
-              }`}
-            >
-              <Snowflake className="h-3.5 w-3.5" />
-              <span>
-                {freezeSecondsLeft > 0 ? `❄️ Đang đóng băng (${freezeSecondsLeft}s)` : '❄️ Đóng băng 15s'}
-              </span>
-              <span className="rounded-md bg-black/20 px-1.5 py-0.5 text-[10px] font-black">
-                x{freezeCharges}
-              </span>
-            </button>
-
-            {/* Skill 3: x2 Boost */}
-            <button
-              type="button"
-              disabled={doubleCharges <= 0 || doubleDmgActive}
-              onClick={activateDoubleSkill}
-              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition-all ${
-                doubleDmgActive
-                  ? 'animate-pulse border-amber-300 bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-[0_0_16px_rgba(245,158,11,0.65)] ring-2 ring-amber-300'
-                  : doubleCharges > 0
-                    ? 'border-amber-400 bg-amber-500 text-slate-950 shadow-[0_0_12px_rgba(245,158,11,0.45)] hover:bg-amber-400'
-                    : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-500'
-              }`}
-            >
-              <Zap className="h-3.5 w-3.5" />
-              <span>{doubleDmgActive ? '⚡ x2 ĐANG BẬT' : '⚡ x2'}</span>
-              <span className="rounded-md bg-black/20 px-1.5 py-0.5 text-[10px] font-black">
-                x{doubleCharges}
-              </span>
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Skill Recharge / Activation Toast */}
       <AnimatePresence>
@@ -1263,8 +1173,8 @@ export function GameCampaignPlayer({
           </div>
         </motion.div>
       ) : (
-        /* FULL-WIDTH CINEMATIC BATTLE LAYOUT: STAGE ON TOP + LARGE QUESTION/MATCH BELOW */
-        <div className="w-full space-y-5">
+        /* FULL-WIDTH CINEMATIC BATTLE LAYOUT (100vh NO-SCROLL 1366x768) */
+        <div className="w-full space-y-3">
           {/* TẦNG 1: FULL-WIDTH 3D BATTLE STAGE */}
           <div className="w-full">
             <GameStage3DCanvas
@@ -1291,10 +1201,10 @@ export function GameCampaignPlayer({
             />
           </div>
 
-          {/* TẦNG 2 & 3: TACTICAL SKILLS + LARGE QUESTION / MATCHING BOARD */}
-          <div className="min-w-0 w-full space-y-5">
+          {/* TẦNG 2 & 3: COMPACT QUESTION / MATCHING BOARD */}
+          <div className="min-w-0 w-full space-y-3">
             {phase === 'match' ? (
-              <div className="app-surface space-y-4 rounded-3xl border-2 border-teal-500/80 p-5 dark:border-teal-400/70">
+              <div className="app-surface space-y-3 rounded-3xl border-2 border-teal-500/80 p-4 dark:border-teal-400/70">
                 <div className="relative flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="rounded-full bg-teal-600 px-3 py-0.5 text-[11px] font-extrabold text-white">
@@ -1350,8 +1260,8 @@ export function GameCampaignPlayer({
                   </div>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-3">
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="space-y-2">
                     {wavePairs.map((p) => {
                       const done = matchedPairIds.includes(p.id);
                       const sel = selectedLeft === p.id;
@@ -1361,7 +1271,7 @@ export function GameCampaignPlayer({
                           type="button"
                           disabled={done}
                           onClick={() => setSelectedLeft(p.id)}
-                          className={`w-full rounded-2xl border-2 border-b-4 p-4 text-left text-base font-bold transition sm:text-lg ${
+                          className={`w-full rounded-2xl border-2 border-b-4 p-3 text-left text-sm font-bold transition sm:p-3.5 sm:text-base ${
                             done
                               ? 'border-emerald-500 bg-emerald-50 text-emerald-800 opacity-65 dark:bg-emerald-950/50 dark:text-emerald-300'
                               : sel
@@ -1374,7 +1284,7 @@ export function GameCampaignPlayer({
                       );
                     })}
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {shuffledRight.map((r) => {
                       const done = matchedPairIds.includes(r.id);
                       return (
@@ -1383,7 +1293,7 @@ export function GameCampaignPlayer({
                           type="button"
                           disabled={done || !selectedLeft}
                           onClick={() => handleMatchPickRight(r.id)}
-                          className={`w-full rounded-2xl border-2 border-b-4 p-4 text-left text-base font-bold transition sm:text-lg ${
+                          className={`w-full rounded-2xl border-2 border-b-4 p-3 text-left text-sm font-bold transition sm:p-3.5 sm:text-base ${
                             done
                               ? 'border-emerald-500 bg-emerald-50 text-emerald-800 opacity-65 dark:bg-emerald-950/50 dark:text-emerald-300'
                               : selectedLeft
@@ -1499,12 +1409,12 @@ export function GameCampaignPlayer({
                   ];
 
                   return (
-                    <div className="app-surface space-y-5 rounded-2xl border-2 border-slate-300 p-6 shadow-sm dark:border-slate-600 sm:p-7">
+                    <div className="app-surface space-y-3.5 rounded-2xl border-2 border-slate-300 p-4 shadow-sm dark:border-slate-600 sm:p-5">
                       {/* TIER 1: Status Header (Câu + Difficulty + Live Combo + Subtle Progress Bar) */}
-                      <div className="space-y-2.5">
+                      <div className="space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-600 px-3 py-1 text-white shadow-sm">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-600 px-3 py-0.5 text-white shadow-sm">
                               Câu {idx + 1}/{items.length}
                             </span>
                             <span
@@ -1517,7 +1427,7 @@ export function GameCampaignPlayer({
                             </span>
                           </div>
                           <span
-                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition-colors ${
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-extrabold transition-colors ${
                               liveCombo >= 2
                                 ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm'
                                 : 'border border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -1534,36 +1444,34 @@ export function GameCampaignPlayer({
                         </div>
                       </div>
 
-                      {/* TIER 2: Question Stem */}
-                      <div className="rounded-2xl border border-slate-200/90 bg-slate-50/90 p-5 text-lg font-bold leading-relaxed text-slate-900 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-50 sm:p-6 sm:text-xl">
-                        <RichMathText text={curItem.stem} />
-                        {curItem.kind === 'tf' && curItem.shown_statement && (
-                          <div className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-3.5 text-base font-extrabold text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/50 dark:text-amber-200">
-                            Phát biểu đề xuất: <RichMathText text={curItem.shown_statement} />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* TIER 3: Centered SVG Diagram — STRICTLY BELOW STEM AND ABOVE OPTIONS */}
-                      {curItem.image_url?.trim() && (
-                        <div className="rounded-2xl border-2 border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-300 dark:bg-slate-50">
-                          <img
-                            src={curItem.image_url}
-                            alt="Hình minh họa câu hỏi"
-                            onClick={() => setZoomImageUrl(curItem.image_url || null)}
-                            className="mx-auto max-h-[220px] w-auto cursor-zoom-in select-none object-contain sm:max-h-[240px]"
-                          />
-                          <div className="mt-2.5 flex justify-end">
+                      {/* TIER 2 & 3: Question Stem + Compact Side SVG Diagram */}
+                      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-slate-50/90 p-3.5 text-base font-bold leading-snug text-slate-900 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-50 sm:flex-row sm:items-center sm:p-4 sm:text-lg">
+                        <div className="min-w-0 flex-1">
+                          <RichMathText text={curItem.stem} />
+                          {curItem.kind === 'tf' && curItem.shown_statement && (
+                            <div className="mt-2 rounded-xl border-2 border-amber-400 bg-amber-50 p-2.5 text-sm font-extrabold text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/50 dark:text-amber-200">
+                              Phát biểu đề xuất: <RichMathText text={curItem.shown_statement} />
+                            </div>
+                          )}
+                        </div>
+                        {curItem.image_url?.trim() && (
+                          <div className="flex shrink-0 flex-col items-end gap-1 rounded-xl border border-slate-200 bg-white p-2 shadow-xs">
+                            <img
+                              src={curItem.image_url}
+                              alt="Hình minh họa câu hỏi"
+                              onClick={() => setZoomImageUrl(curItem.image_url || null)}
+                              className="max-h-[115px] w-auto cursor-zoom-in select-none object-contain"
+                            />
                             <button
                               type="button"
                               onClick={() => setZoomImageUrl(curItem.image_url || null)}
-                              className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-extrabold text-slate-800 transition hover:bg-slate-200"
+                              className="text-[10px] font-extrabold text-teal-700 hover:underline"
                             >
-                              🔍 Phóng to hình
+                              🔍 Phóng to
                             </button>
                           </div>
-                        </div>
-                      )}
+                        )}
+                      </div>
 
                       {/* TIER 4: 2x2 Answer Grid / TF Cards + Keyboard Shortcuts + Instant Color Feedback */}
                       <div className="space-y-3">
@@ -1619,7 +1527,7 @@ export function GameCampaignPlayer({
                             })}
                           </div>
                         ) : (
-                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {(['A', 'B', 'C', 'D'] as const).map((k, optIdx) => {
                               const txt =
                                 k === 'A'
@@ -1634,14 +1542,14 @@ export function GameCampaignPlayer({
                               const isWrongPicked =
                                 Boolean(feedback) && pickedAnswer === k && !feedback?.ok;
                               const isDimmed = Boolean(feedback) && !isCorrectOpt && !isWrongPicked;
-                              const badgeColor =
+                              const gameColorClass =
                                 k === 'A'
-                                  ? 'bg-sky-600 text-white'
+                                  ? 'bg-gradient-to-br from-[#E11D48] to-[#BE123C] border-[#881337]'
                                   : k === 'B'
-                                    ? 'bg-teal-600 text-white'
+                                    ? 'bg-gradient-to-br from-[#0284C7] to-[#0369A1] border-[#0C4A6E]'
                                     : k === 'C'
-                                      ? 'bg-amber-500 text-slate-950'
-                                      : 'bg-fuchsia-600 text-white';
+                                      ? 'bg-gradient-to-br from-[#D97706] to-[#B45309] border-[#78350F]'
+                                      : 'bg-gradient-to-br from-[#7C3AED] to-[#6D28D9] border-[#4C1D95]';
 
                               return (
                                 <button
@@ -1649,25 +1557,25 @@ export function GameCampaignPlayer({
                                   type="button"
                                   disabled={busy || elim}
                                   onClick={() => void handleAnswerItem(k)}
-                                  className={`group flex items-center gap-3.5 rounded-2xl border-2 border-b-4 p-4 text-left text-base font-semibold transition-all sm:p-5 sm:text-lg ${
+                                  className={`group flex items-center gap-3 rounded-2xl border-b-4 p-3.5 text-left text-base font-bold text-white shadow-md transition-all sm:p-4 sm:text-lg [&_.katex]:text-white ${
                                     elim
-                                      ? 'border-dashed border-slate-300 opacity-35 line-through dark:border-slate-700'
+                                      ? 'border border-dashed border-slate-400 bg-slate-200 text-slate-400 opacity-35 line-through dark:bg-slate-800'
                                       : isCorrectOpt
-                                        ? 'border-emerald-500 bg-emerald-50 text-emerald-950 shadow-md ring-2 ring-emerald-400/60 dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-100'
+                                        ? 'border-emerald-800 bg-gradient-to-br from-emerald-500 to-teal-600 ring-2 ring-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.6)]'
                                         : isWrongPicked
-                                          ? 'border-rose-500 bg-rose-50 text-rose-950 shadow-md ring-2 ring-rose-400/60 dark:border-rose-400 dark:bg-rose-950/60 dark:text-rose-100'
+                                          ? 'border-rose-950 bg-gradient-to-br from-rose-600 to-red-800 opacity-85 ring-2 ring-rose-300'
                                           : isDimmed
-                                            ? 'border-slate-200 bg-slate-50/70 text-slate-500 opacity-55 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400'
-                                            : 'border-slate-300 bg-white text-slate-900 shadow-sm hover:-translate-y-0.5 hover:border-teal-500 hover:bg-teal-50/50 hover:shadow-md active:translate-y-0 dark:border-slate-600 dark:bg-[#1E293B] dark:text-slate-50 dark:hover:border-teal-400 dark:hover:bg-slate-800'
+                                            ? `${gameColorClass} opacity-45`
+                                            : `${gameColorClass} hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5`
                                   }`}
                                 >
                                   <span
-                                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-black shadow-xs transition-transform group-hover:scale-105 ${
+                                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black shadow-xs transition-transform group-hover:scale-105 ${
                                       isCorrectOpt
-                                        ? 'bg-emerald-500 text-white'
+                                        ? 'bg-white text-emerald-700'
                                         : isWrongPicked
-                                          ? 'bg-rose-500 text-white'
-                                          : badgeColor
+                                          ? 'bg-white text-rose-700'
+                                          : 'bg-black/25 text-white ring-1 ring-white/35'
                                     }`}
                                   >
                                     {isCorrectOpt ? '✓' : isWrongPicked ? '✗' : k}
@@ -1676,16 +1584,16 @@ export function GameCampaignPlayer({
                                     <RichMathText text={txt || ''} />
                                   </span>
                                   {isCorrectOpt ? (
-                                    <span className="shrink-0 text-base font-black text-emerald-600 dark:text-emerald-300">
+                                    <span className="shrink-0 text-base font-black text-white">
                                       ✓
                                     </span>
                                   ) : isWrongPicked ? (
-                                    <span className="shrink-0 text-base font-black text-rose-600 dark:text-rose-300">
+                                    <span className="shrink-0 text-base font-black text-rose-200">
                                       ✗
                                     </span>
                                   ) : (
                                     !elim && (
-                                      <kbd className="hidden shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 sm:inline-flex">
+                                      <kbd className="hidden shrink-0 items-center justify-center rounded-md border border-white/30 bg-black/20 px-1.5 py-0.5 text-[10px] font-bold text-white/90 sm:inline-flex">
                                         {optIdx + 1}
                                       </kbd>
                                     )

@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v119.0 (Plan 02: Màn Hình Chiến Đấu Không Cuộn `100vh` + 4 Ô Đáp Án Game 3D 4 Màu + 4 Ải 3D WebGL Khác Biệt)**:
+  - Viết lại `ArenaBattle3DWebGL.tsx` (`alpha: true`, 4 cơ chế 3D riêng biệt cho Ải 1–4, 32 hạt 3D theo `vfxColor`, `dispose()` sạch RAM); nâng cấp `KnightArenaStageWebGL.tsx` (Hero 3D Studio vs Boss 3D Studio `/images/game3d/boss-g{6..9}-*.jpg`).
+  - Nâng cấp `GameStage3DCanvas.tsx` (`h-[235px] sm:h-[260px] lg:h-[275px]`) & `GameCampaignPlayer.tsx` (Command Bar gọn, SVG xếp ngang `max-h-[115px]`, 4 ô đáp án Game 3D nổi khối 4 màu `#E11D48`/`#0284C7`/`#D97706`/`#7C3AED` vừa trọn `1366×768` không cuộn).
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `6.59s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev/api/health` HTTP 200) PASS.
 - [x] **v118.0 (Plan 01 — GĐ 1.2: Bộ 8 Nhân Vật Anime 3D Studio & Đại Tu Phòng Thay Đồ 3D WebGL)**:
   - Thêm 8 ảnh Anime 3D Studio (`web/public/images/wardrobe3d/{boy,girl}-t{1..4}-*.jpg`) & `wardrobeStudioAssets.ts` (`resolveHeroStudioPortrait`, `resolveHeroAuraColor`, `resolveEquippedGearBadges`).
   - Đại tu `HeroAvatar3DWebGL.tsx` (xóa bỏ hoàn toàn `buildHeroRig3D` hình trụ thô; kết hợp chân dung Anime 3D Studio + nghiêng 3D theo chuột + Three.js WebGL Vòng Ma Pháp 3D & 36/48 hạt năng lượng + `dispose()` sạch RAM), nâng cấp `WardrobeShopModal.tsx` (4 huy hiệu trang bị) & `CartoonHeroAvatar.tsx` (chân dung tròn đồng bộ + SVG `onError` fallback).

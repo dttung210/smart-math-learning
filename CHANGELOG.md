@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v119.0 — Plan 02: Màn Hình Chiến Đấu Không Cuộn `100vh` + 4 Ô Đáp Án Game 3D 4 Màu + 4 Ải 3D WebGL Khác Biệt Hoàn Toàn — 2026-12-28
+- **4 Bối Cảnh & Cơ Chế 3D WebGL Khác Biệt (`web/src/components/game3d/ArenaBattle3DWebGL.tsx`)**:
+  - Bỏ hoàn toàn `buildHeroRig3D` / `buildEnemyRig3D` hình trụ thô; dùng WebGL transparent canvas (`alpha: true`) phủ lên 4 nền Ải HD.
+  - **4 Ải 3D riêng biệt**: Ải 1 Cầu Pha Lê (8 phiến đá pha lê phát sáng theo `progress` + 12 tinh thể nổi); Ải 2 Hành Lang Sét (10 cổng vòng điện lao về camera + 18 vệt sáng theo `combo`); Ải 3 Tháp Xoắn Ốc 10 Tầng (10 vòng cao độ xoay + 28 hạt sao); Ải 4 Đấu Trường Nham Thạch Trùm Cuối (vòng cổ ngữ ruby + 34 tàn lửa + rung camera & sóng xung kích khi `combo >= 3` / `ultimate`), kèm tia năng lượng 32 hạt 3D theo `vfxColor` & `dispose()` sạch RAM.
+- **Chiến Binh/Trùm 3D Studio & Bố Cục Không Cuộn `100vh` (`KnightArenaStageWebGL.tsx`, `GameStage3DCanvas.tsx`, `GameCampaignPlayer.tsx`)**:
+  - `KnightArenaStageWebGL.tsx`: Trái dùng `resolveHeroStudioPortrait(wardrobe)` vs Phải dùng bộ Trùm 3D Studio (`/images/game3d/boss-g{6..9}-*.jpg`) với hoạt cảnh 60fps & HUD gọn.
+  - `GameStage3DCanvas.tsx` (`h-[235px] sm:h-[260px] lg:h-[275px] w-full`) & `GameCampaignPlayer.tsx`: gộp điều hướng + Kỹ năng (`Khiên`, `Đóng băng`, `x2`) + Vật phẩm vào 1 Command Bar gọn phía trên; hình SVG xếp ngang `max-h-[115px]`; 4 ô Trắc nghiệm `2×2` kiểu Game 3D nổi khối 4 màu tươi đậm (A Đỏ Ruby `#E11D48`, B Xanh Lam `#0284C7`, C Vàng Hổ Phách `#D97706`, D Tím Hoàng Gia `#7C3AED`, `[&_.katex]:text-white`) & Nối bảng thu gọn vừa trọn `1366×768` không cuộn chuột.
+- **Kiểm chứng & Deploy**:
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `6.59s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev/api/health` HTTP 200).
+
 ## v118.0 — Plan 01 (GĐ 1.2): Bộ 8 Nhân Vật Anime 3D Studio & Đại Tu Phòng Thay Đồ 3D WebGL — 2026-12-28
 - **Bộ 8 Nhân Vật Anime 3D Studio (`web/public/images/wardrobe3d/`, `web/src/lib/wardrobeStudioAssets.ts`)**:
   - Bổ sung 8 chân dung Anime 3D Studio sắc nét (`540×720`, `44–80 KB/ảnh`) cho Nam (`boy-t1-uniform.jpg`..`boy-t4-dragon.jpg`) và Nữ (`girl-t1-uniform.jpg`..`girl-t4-phoenix.jpg`).
