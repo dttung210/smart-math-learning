@@ -2,6 +2,9 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v125.0 (Plan 02: 4 Công Trình Kiến Trúc 3D Thật Sự `IdleRpgArchitecture3D.ts` & Game Idle RPG Tự Chạy Liền Mạch)**:
+  - Tạo `IdleRpgArchitecture3D.ts` (`buildZoneArchitecture3D` 4 công trình kiến trúc 3D PBR cho 4 Ải) & nâng cấp `ArenaBattle3DWebGL.tsx` (cơ chế Idle RPG Auto-Run `'jog'` từ `x = -4.0` vào `-2.15`, camera góc nhìn thứ 3 điện ảnh + `arch.dispose()`).
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `8.07s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`207542a7-5ac8-429c-b115-6d520d526595`, `/api/health` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v125_anime_wardrobe_base.png`, `qa_v125_anime_wardrobe_fullgear.png`, `qa_v125_idle_bridge_arch_3d.png`, `qa_v125_idle_boss_fortress_3d.png`) PASS.
 - [x] **v124.0 (Plan 01: Nhân Vật Anime 3D 19k Tam Giác Chuẩn Genshin & Hệ Thống Thay Đổi Ngoại Hình 3D Thật Chất Trên Khớp Xương)**:
   - Thêm `anime-girl.glb` & `anime-boy-samurai.glb` (`web/public/models/anime/` + `SOURCES.md`), nâng cấp `glbHeroEngine.ts` (xương Humanoid + giáp/váy/12 mũ/10 vũ khí/6 cánh theo cấp + 20-clip Anime `AnimationMixer`), `HeroAvatar3DWebGL.tsx` (`camera.position(0, 1.15, 3.35)`) & `WardrobeShopModal.tsx` (`'greet'`/`'attack'`/`'victory'`).
   - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `8.40s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`/api/health`, `/models/anime/anime-girl.glb`, `/models/anime/anime-boy-samurai.glb` HTTP 200) PASS.

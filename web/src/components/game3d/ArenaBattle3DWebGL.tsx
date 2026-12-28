@@ -9,6 +9,7 @@ import { resolveHeroAuraColor } from '@/lib/wardrobeStudioAssets';
 import type { StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import type { HeroStudioAction } from '@/components/avatar/HeroAvatar3DWebGL';
 import type { EnemyState } from './CartoonEnemySprite';
+import { buildZoneArchitecture3D } from './IdleRpgArchitecture3D';
 
 export interface ArenaBattle3DWebGLProps {
   stageNum: 1 | 2 | 3 | 4;
@@ -105,139 +106,16 @@ export default function ArenaBattle3DWebGL({
     flashLight.position.set(0, 1.6, 2.5);
     scene.add(flashLight);
 
-    // ================= STAGE-SPECIFIC 3D WEBGL ENVIRONMENTS =================
-    const bridgeSlabs: THREE.Mesh[] = [];
-    const floatingCrystals: { mesh: THREE.Mesh; baseY: number; speed: number }[] = [];
-    const tunnelGates: THREE.Mesh[] = [];
-    const speedStreaks: THREE.Mesh[] = [];
-    const towerRings: THREE.Mesh[] = [];
-    const starDrops: { mesh: THREE.Mesh; speed: number }[] = [];
-    const lavaEmbers: { mesh: THREE.Mesh; vx: number; vy: number }[] = [];
-    let bossRubyRing: THREE.Mesh | null = null;
+    // ================= 4 REAL 3D ARCHITECTURAL ENVIRONMENTS =================
+    camera.position.set(-1.35, 2.35, 7.1);
+    camera.lookAt(0, 0.95, 0);
+    const arch = buildZoneArchitecture3D(stageNum);
+    scene.add(arch.group);
 
-    if (stageNum === 1) {
-      camera.position.set(0, 2.25, 6.9);
-      camera.lookAt(0, 1.05, 0);
-
-      for (let i = 0; i < 8; i++) {
-        const slabMat = new THREE.MeshStandardMaterial({
-          color: 0x0f3d4c,
-          emissive: 0x0284c7,
-          emissiveIntensity: 0.2,
-          roughness: 0.25,
-          metalness: 0.4,
-          transparent: true,
-          opacity: 0.88,
-        });
-        const slab = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.14, 6), slabMat);
-        slab.position.set(-2.65 + i * 0.76, -0.08, 0.25);
-        scene.add(slab);
-        bridgeSlabs.push(slab);
-      }
-
-      const cryGeo = new THREE.OctahedronGeometry(0.15, 0);
-      const cryMat = new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
-        emissive: 0x0ea5e9,
-        emissiveIntensity: 0.9,
-      });
-      for (let i = 0; i < 12; i++) {
-        const c = new THREE.Mesh(cryGeo, cryMat);
-        const y = 0.4 + Math.random() * 2.0;
-        c.position.set((Math.random() - 0.5) * 7.5, y, -1.5 - Math.random() * 2.5);
-        scene.add(c);
-        floatingCrystals.push({ mesh: c, baseY: y, speed: 0.8 + Math.random() * 1.1 });
-      }
-    } else if (stageNum === 2) {
-      camera.position.set(0, 2.25, 6.9);
-      camera.lookAt(0, 1.05, -1.5);
-
-      for (let i = 0; i < 10; i++) {
-        const isGold = i % 2 === 0;
-        const gate = new THREE.Mesh(
-          new THREE.TorusGeometry(2.7, 0.055, 8, 28),
-          new THREE.MeshBasicMaterial({
-            color: isGold ? 0xfacc15 : 0xa855f7,
-            transparent: true,
-            opacity: 0.78,
-          })
-        );
-        gate.position.set(0, 1.1, -i * 3.4);
-        scene.add(gate);
-        tunnelGates.push(gate);
-      }
-
-      const streakGeo = new THREE.CylinderGeometry(0.018, 0.018, 1.4, 6);
-      streakGeo.rotateX(Math.PI / 2);
-      const streakMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.7 });
-      for (let i = 0; i < 18; i++) {
-        const s = new THREE.Mesh(streakGeo, streakMat);
-        s.position.set((Math.random() - 0.5) * 5.2, 0.2 + Math.random() * 2.5, -Math.random() * 28);
-        scene.add(s);
-        speedStreaks.push(s);
-      }
-    } else if (stageNum === 3) {
-      camera.position.set(0, 2.25, 6.9);
-      camera.lookAt(0, 1.05, 0);
-
-      for (let i = 0; i < 10; i++) {
-        const isTop = i >= 7;
-        const isMid = i >= 4 && i < 7;
-        const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(2.3 + (i % 2) * 0.35, 0.04, 8, 32),
-          new THREE.MeshBasicMaterial({
-            color: isTop ? 0xc084fc : isMid ? 0xfbbf24 : 0x10b981,
-            transparent: true,
-            opacity: 0.55,
-          })
-        );
-        ring.rotation.x = Math.PI / 2;
-        ring.position.set(0, -0.4 + i * 0.48, -1.4);
-        scene.add(ring);
-        towerRings.push(ring);
-      }
-
-      const starGeo = new THREE.OctahedronGeometry(0.075, 0);
-      const starMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.85 });
-      for (let i = 0; i < 28; i++) {
-        const st = new THREE.Mesh(starGeo, starMat);
-        st.position.set((Math.random() - 0.5) * 8.5, -0.8 + Math.random() * 4.5, -1.0 - Math.random() * 3.0);
-        scene.add(st);
-        starDrops.push({ mesh: st, speed: 1.4 + Math.random() * 1.8 });
-      }
-    } else {
-      camera.position.set(0, 2.25, 6.9);
-      camera.lookAt(0, 1.05, 0);
-
-      bossRubyRing = new THREE.Mesh(
-        new THREE.TorusGeometry(3.2, 0.065, 8, 42),
-        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.82 })
-      );
-      bossRubyRing.rotation.x = Math.PI / 2;
-      bossRubyRing.position.set(0, -0.02, -0.2);
-      scene.add(bossRubyRing);
-
-      const emberGeo = new THREE.OctahedronGeometry(0.065, 0);
-      for (let i = 0; i < 34; i++) {
-        const emberMat = new THREE.MeshBasicMaterial({
-          color: i % 2 === 0 ? 0xfbbf24 : 0xf43f5e,
-          transparent: true,
-          opacity: 0.85,
-        });
-        const em = new THREE.Mesh(emberGeo, emberMat);
-        em.position.set((Math.random() - 0.5) * 8.0, -0.2 + Math.random() * 3.5, (Math.random() - 0.5) * 3.5);
-        scene.add(em);
-        lavaEmbers.push({
-          mesh: em,
-          vx: (Math.random() - 0.5) * 0.45,
-          vy: 0.9 + Math.random() * 1.4,
-        });
-      }
-    }
-
-    // ================= LOAD REAL KAYKIT .GLB HERO & ENEMY =================
+    // ================= LOAD REAL ANIME HERO & SKELETON BOSS .GLB =================
     let heroActor: LoadedGlbActor | null = null;
     let enemyActor: LoadedGlbActor | null = null;
+    let autoRunActive = true;
 
     Promise.all([loadEquippedHero3D(wardrobe), loadEnemyGlb3D(stageNum, gradeNum)])
       .then(([hActor, eActor]) => {
@@ -247,16 +125,17 @@ export default function ArenaBattle3DWebGL({
           return;
         }
         heroActor = hActor;
-        heroActor.root.position.set(-2.35, 0, 0.25);
+        heroActor.root.position.set(-4.0, 0, 0.25);
         heroActor.root.rotation.y = Math.PI / 2.2;
-        heroActor.root.scale.setScalar(1.05);
+        heroActor.root.scale.setScalar(1.08);
         heroActor.root.updateMatrixWorld(true);
         const hBox = new THREE.Box3().setFromObject(heroActor.root);
         if (Number.isFinite(hBox.min.y)) heroActor.root.position.y = -hBox.min.y;
+        heroActor.playClip('run');
         scene.add(heroActor.root);
 
         enemyActor = eActor;
-        enemyActor.root.position.set(2.35, 0, 0.25);
+        enemyActor.root.position.set(2.15, 0, 0.25);
         enemyActor.root.rotation.y = -Math.PI / 2.2;
         if (stageNum < 4) {
           enemyActor.root.scale.setScalar(1.05);
@@ -317,8 +196,9 @@ export default function ArenaBattle3DWebGL({
     let victoryTriggered = false;
     let defeatTriggered = false;
 
-    const baseCamZ = camera.position.z;
-    const baseCamX = camera.position.x;
+    const baseCamZ = 6.2;
+    const baseCamX = 0;
+    const baseCamY = 2.05;
 
     const loop = () => {
       rafId = requestAnimationFrame(loop);
@@ -396,11 +276,12 @@ export default function ArenaBattle3DWebGL({
         enemyActor?.playClip('victory');
       }
 
-      // Hero Rush -> Strike -> Retreat State Machine
+      // Hero Idle RPG Auto-Run + Rush -> Strike -> Retreat State Machine
       if (heroActor) {
         if (heroAttackPhase === 'rush') {
+          autoRunActive = false;
           heroPhaseTimer -= dt;
-          heroActor.root.position.x = THREE.MathUtils.lerp(heroActor.root.position.x, -0.6, 0.25);
+          heroActor.root.position.x = THREE.MathUtils.lerp(heroActor.root.position.x, -0.55, 0.25);
           if (heroPhaseTimer <= 0) {
             heroAttackPhase = 'strike';
             heroPhaseTimer = 0.45;
@@ -415,10 +296,17 @@ export default function ArenaBattle3DWebGL({
           }
         } else if (heroAttackPhase === 'retreat') {
           heroPhaseTimer -= dt;
-          heroActor.root.position.x = THREE.MathUtils.lerp(heroActor.root.position.x, -2.35, 0.18);
+          heroActor.root.position.x = THREE.MathUtils.lerp(heroActor.root.position.x, -2.15, 0.18);
           if (heroPhaseTimer <= 0) {
-            heroActor.root.position.x = -2.35;
+            heroActor.root.position.x = -2.15;
             heroAttackPhase = 'idle';
+          }
+        } else if (autoRunActive) {
+          heroActor.root.position.x += dt * 2.1;
+          if (heroActor.root.position.x >= -2.15) {
+            heroActor.root.position.x = -2.15;
+            autoRunActive = false;
+            heroActor.playClip('idle');
           }
         }
         heroActor.mixer.update(dt);
@@ -429,16 +317,16 @@ export default function ArenaBattle3DWebGL({
       if (enemyActor) {
         if (enemyAttackPhase === 'rush') {
           enemyPhaseTimer -= dt;
-          enemyActor.root.position.x = THREE.MathUtils.lerp(enemyActor.root.position.x, 0.7, 0.24);
+          enemyActor.root.position.x = THREE.MathUtils.lerp(enemyActor.root.position.x, 0.65, 0.24);
           if (enemyPhaseTimer <= 0) {
             enemyAttackPhase = 'retreat';
             enemyPhaseTimer = 0.35;
           }
         } else if (enemyAttackPhase === 'retreat') {
           enemyPhaseTimer -= dt;
-          enemyActor.root.position.x = THREE.MathUtils.lerp(enemyActor.root.position.x, 2.35, 0.18);
+          enemyActor.root.position.x = THREE.MathUtils.lerp(enemyActor.root.position.x, 2.15, 0.18);
           if (enemyPhaseTimer <= 0) {
-            enemyActor.root.position.x = 2.35;
+            enemyActor.root.position.x = 2.15;
             enemyAttackPhase = 'idle';
           }
         }
@@ -450,70 +338,18 @@ export default function ArenaBattle3DWebGL({
       camZoomTimer = Math.max(0, camZoomTimer - dt);
       flashLight.intensity = Math.max(0, flashLight.intensity - dt * 5.2);
 
-      // Update Stage-Specific 3D Environments
+      // Update 3D Zone Architecture
       const pct = Math.max(0, Math.min(1, Number(live.progress || 0)));
+      const isRunning = autoRunActive || heroAttackPhase === 'rush';
+      arch.update(t, pct, live.combo || 0, isRunning);
 
-      if (stageNum === 1) {
-        const litCount = Math.round(pct * bridgeSlabs.length);
-        bridgeSlabs.forEach((slab, idx) => {
-          const mat = slab.material as THREE.MeshStandardMaterial;
-          if (idx < litCount) {
-            mat.color.setHex(0x10b981);
-            mat.emissive.setHex(0x34d399);
-            mat.emissiveIntensity = 0.85;
-            slab.position.y = -0.04 + Math.sin(t * 2.5 + idx * 0.5) * 0.03;
-          } else {
-            mat.color.setHex(0x0f3d4c);
-            mat.emissive.setHex(0x0284c7);
-            mat.emissiveIntensity = 0.2;
-          }
-        });
-        floatingCrystals.forEach((fc, idx) => {
-          fc.mesh.rotation.y = t * fc.speed;
-          fc.mesh.position.y = fc.baseY + Math.sin(t * 1.8 + idx) * 0.14;
-        });
-      } else if (stageNum === 2) {
-        const speed = 7.5 + Math.min(live.combo || 0, 8) * 1.8;
-        tunnelGates.forEach((gate) => {
-          gate.position.z += dt * speed;
-          gate.rotation.z += dt * 0.8;
-          if (gate.position.z > 4.2) gate.position.z -= 34;
-        });
-        speedStreaks.forEach((s) => {
-          s.position.z += dt * speed * 1.5;
-          if (s.position.z > 4.2) s.position.z -= 28;
-        });
-      } else if (stageNum === 3) {
-        const activeTier = Math.round(pct * 9);
-        towerRings.forEach((ring, idx) => {
-          ring.rotation.z = t * (idx % 2 === 0 ? 1.1 : -1.1);
-          const mat = ring.material as THREE.MeshBasicMaterial;
-          mat.opacity = idx <= activeTier ? 0.92 : 0.25;
-        });
-        starDrops.forEach((sd) => {
-          sd.mesh.position.y -= dt * sd.speed * (1 + pct * 0.8);
-          sd.mesh.rotation.y = t * 2.4;
-          if (sd.mesh.position.y < -1.2) sd.mesh.position.y = 3.5;
-        });
-      } else {
-        if (bossRubyRing) {
-          bossRubyRing.rotation.z = t * 1.3;
-        }
-        lavaEmbers.forEach((em) => {
-          em.mesh.position.y += dt * em.vy;
-          em.mesh.position.x += dt * em.vx;
-          em.mesh.rotation.x += dt * 2.2;
-          if (em.mesh.position.y > 3.2) {
-            em.mesh.position.y = -0.2;
-            em.mesh.position.x = (Math.random() - 0.5) * 8.0;
-          }
-        });
-      }
-
-      // Cinematic Camera Zoom & Shake
-      const targetZ = camZoomTimer > 0 ? baseCamZ - 1.4 : baseCamZ;
-      camera.position.z += (targetZ - camera.position.z) * 0.12;
-      camera.position.x = camShakeTimer > 0 ? baseCamX + Math.sin(t * 58) * 0.16 : baseCamX;
+      // Cinematic Camera Auto-Run Glide, Zoom & Shake
+      const targetZ = camZoomTimer > 0 ? baseCamZ - 1.35 : baseCamZ;
+      camera.position.z += (targetZ - camera.position.z) * 0.08;
+      camera.position.y += (baseCamY - camera.position.y) * 0.08;
+      const targetX = camShakeTimer > 0 ? baseCamX + Math.sin(t * 58) * 0.16 : baseCamX;
+      camera.position.x += (targetX - camera.position.x) * (camShakeTimer > 0 ? 0.9 : 0.08);
+      camera.lookAt(0, 0.95, 0);
 
       // Projectiles, Shockwaves, 3D Particles
       for (let i = projectiles.length - 1; i >= 0; i--) {
@@ -577,6 +413,8 @@ export default function ArenaBattle3DWebGL({
         scene.remove(enemyActor.root);
         enemyActor.dispose();
       }
+      scene.remove(arch.group);
+      arch.dispose();
 
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;

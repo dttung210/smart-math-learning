@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v125.0 — Plan 02: 4 Công Trình Kiến Trúc 3D Thật Sự `IdleRpgArchitecture3D.ts` & Game Idle RPG Tự Chạy Liền Mạch — 2026-12-28
+- **4 Công Trình Kiến Trúc 3D PBR (`web/src/components/game3d/IdleRpgArchitecture3D.ts`)**:
+  - `buildZoneArchitecture3D(stageNum)`: Khu Vực 1 Cầu Đá Pha Lê 10 phiến + lan can đá + 6 trụ đèn lồng + Cổng Thành 2 tháp canh; Khu Vực 2 Đại Lộ Đền Thờ 6 cột đá cẩm thạch + vòm hành lang + chậu đuốc + 3 cổng sấm sét; Khu Vực 3 Tháp Cổ Xoắn Ốc 10 Tầng + Vòng Thiên Văn đồng vàng; Khu Vực 4 Pháo Đài Ngai Vàng Hắc Long sừng đá + khe dung nham + 4 tháp chậu nham thạch phun 36 tàn lửa.
+- **Game Idle RPG Auto-Run Liền Mạch (`web/src/components/game3d/ArenaBattle3DWebGL.tsx`)**:
+  - Nhân vật Anime 3D xuất phát từ `x = -4.0` tự động chạy (`'jog'`) dọc công trình kiến trúc 3D tới vị trí chiến đấu `x = -2.15` đối mặt Quái/Boss 3D `.glb` (`x = +2.15`), camera góc nhìn thứ 3 lướt mượt từ `(-1.35, 2.35, 7.1)` vào `(0, 2.05, 6.2)` `lookAt(0, 0.95, 0)`, dọn sạch RAM (`arch.dispose()`, `hero.dispose()`, `enemy.dispose()`, `renderer.dispose()`).
+- **Kiểm chứng, 4 Ảnh QA Production & Deploy**:
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `8.07s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`207542a7-5ac8-429c-b115-6d520d526595`, `/api/health` HTTP 200).
+  - Chụp & kiểm tra trực quan 4 ảnh `1366×768` trên `https://toan.thaytung.workers.dev/?v=125`: `qa_v125_anime_wardrobe_base.png`, `qa_v125_anime_wardrobe_fullgear.png`, `qa_v125_idle_bridge_arch_3d.png`, `qa_v125_idle_boss_fortress_3d.png`.
+
 ## v124.0 — Plan 01: Nhân Vật Anime 3D 19k Tam Giác Chuẩn Genshin & Hệ Thống Thay Đổi Ngoại Hình 3D Thật Chất Trên Khớp Xương — 2026-12-28
 - **Bộ 2 Mô Hình Anime 3D CC0 19k Tam Giác (`web/public/models/anime/`, `SOURCES.md`)**:
   - Bổ sung `anime-girl.glb` (1.62m — học sinh Nữ) & `anime-boy-samurai.glb` (1.78m — học sinh Nam) với xương Humanoid (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`, `RightUpperArm`, `RightHand`) và 20 clip hoạt ảnh xương thật (`idle-a`, `jog`, `punch-cross`, `kick-roundhouse`, `greeting`, `jump-2`, `cheer-two-arms`, `backflip`).
