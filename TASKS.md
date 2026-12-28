@@ -2,6 +2,9 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v124.0 (Plan 01: Nhân Vật Anime 3D 19k Tam Giác Chuẩn Genshin & Hệ Thống Thay Đổi Ngoại Hình 3D Thật Chất Trên Khớp Xương)**:
+  - Thêm `anime-girl.glb` & `anime-boy-samurai.glb` (`web/public/models/anime/` + `SOURCES.md`), nâng cấp `glbHeroEngine.ts` (xương Humanoid + giáp/váy/12 mũ/10 vũ khí/6 cánh theo cấp + 20-clip Anime `AnimationMixer`), `HeroAvatar3DWebGL.tsx` (`camera.position(0, 1.15, 3.35)`) & `WardrobeShopModal.tsx` (`'greet'`/`'attack'`/`'victory'`).
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `8.40s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`/api/health`, `/models/anime/anime-girl.glb`, `/models/anime/anime-boy-samurai.glb` HTTP 200) PASS.
 - [x] **v123.0 (Hoàn Thiện Góc Camera Toàn Thân, Hướng Vũ Khí Cầm Tay & Vũ Khí Trùm Cuối 3D)**:
   - Tinh chỉnh `HeroAvatar3DWebGL.tsx` (`camera.position(0, 1.55, 4.45)`), `glbHeroEngine.ts` (hướng vũ khí `handslot.r` `rotation.set(Math.PI/2,0,0)` `1.3x`, Vũ khí Trùm 3D 4 Ải, `Box3` tiếp đất `y = -box.min.y`) và `ArenaBattle3DWebGL.tsx` (`camera.position(0, 2.25, 6.9)` + `Box3` tiếp đất).
   - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `7.02s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`e71d3dfe-d701-4a01-a5c4-fc28e5be412a`, `/api/health` HTTP 200) và chụp 3 ảnh QA `1366×768` (`qa_v123_wardrobe_glb_starter.png`, `qa_v123_wardrobe_glb_equipped.png`, `qa_v123_battle_glb_3d_real.png`) PASS.

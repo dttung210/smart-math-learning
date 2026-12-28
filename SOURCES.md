@@ -15,3 +15,4 @@
 - Danh mục 13 repo: repos.json. Tải source khi chạy installer; không phải bản sao repo offline. Kiểm tra license/commit trước khi tái sử dụng.
 - KayKit Character Pack: Adventurers 1.0 (CC0 1.0 Public Domain — rigged & animated `.glb` heroes): https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (kèm `web/public/models/kaykit/LICENSE.txt`)
 - KayKit Character Pack: Skeletons 1.0 (CC0 1.0 Public Domain — rigged & animated `.glb` enemies/bosses): https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0
+- Mint.gg Free Animated 3D Characters (CC0 Public Domain — high-poly 19k-tri rigged Anime Girl & Samurai Boy `.glb` with 20 skeletal motions): https://github.com/mintdotgg/free-animated-3d-characters

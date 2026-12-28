@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v124.0 — Plan 01: Nhân Vật Anime 3D 19k Tam Giác Chuẩn Genshin & Hệ Thống Thay Đổi Ngoại Hình 3D Thật Chất Trên Khớp Xương — 2026-12-28
+- **Bộ 2 Mô Hình Anime 3D CC0 19k Tam Giác (`web/public/models/anime/`, `SOURCES.md`)**:
+  - Bổ sung `anime-girl.glb` (1.62m — học sinh Nữ) & `anime-boy-samurai.glb` (1.78m — học sinh Nam) với xương Humanoid (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`, `RightUpperArm`, `RightHand`) và 20 clip hoạt ảnh xương thật (`idle-a`, `jog`, `punch-cross`, `kick-roundhouse`, `greeting`, `jump-2`, `cheer-two-arms`, `backflip`).
+- **Gắn Ngoại Hình 3D Thật Chất Trên Khớp Xương (`glbHeroEngine.ts`, `HeroAvatar3DWebGL.tsx`, `WardrobeShopModal.tsx`)**:
+  - `glbHeroEngine.ts`: `resolveHeroGlbUrl(wardrobe)` ánh xạ sang `anime-girl.glb` / `anime-boy-samurai.glb`, nhuộm ánh sắc PBR tinh tế (`lerp 0.35`), gắn giáp ngực/cầu vai/áo choàng/váy xếp tầng/vòng hào quang chân theo cấp Starter/Pro/Legend, 12 mũ 3D lên `Head`, 10 vũ khí PBR phát sáng lên `RightHand`, 6 hào quang/đôi cánh lên `Chest`, và `playClip(kind)` hỗ trợ cả 20-clip Anime lẫn KayKit Enemy.
+  - `HeroAvatar3DWebGL.tsx` & `WardrobeShopModal.tsx`: camera toàn thân Anime (`position(0, 1.15, 3.35)`, `lookAt(0, 0.92, 0)`, `fov = 38`), ánh sáng 3 điểm tươi sáng, tự phát `'greet'` (mũ), `'attack'` (vũ khí), `'victory'` (trang phục/hào quang) khi thử đồ.
+- **Kiểm chứng & Deploy**:
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `8.40s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`/api/health` HTTP 200, `/models/anime/anime-girl.glb` & `/models/anime/anime-boy-samurai.glb` HTTP 200).
+
 ## v123.0 — Hoàn Thiện Góc Camera Toàn Thân, Hướng Vũ Khí Cầm Tay & Vũ Khí Trùm Cuối 3D — 2026-12-28
 - **Góc Camera Toàn Thân & Tiếp Đất `Box3` (`HeroAvatar3DWebGL.tsx`, `glbHeroEngine.ts`, `ArenaBattle3DWebGL.tsx`)**:
   - `HeroAvatar3DWebGL.tsx`: lùi camera sang `camera.position.set(0, 1.55, 4.45)`, `camera.lookAt(0, 1.05, 0)`, `fov = 38` hiển thị trọn vẹn toàn thân 3D từ đỉnh Mũ đến đôi giày, vũ khí & đôi cánh trên bệ ma pháp.

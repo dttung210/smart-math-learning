@@ -12,6 +12,7 @@ export type GlbClipKind =
   | 'run'
   | 'attack'
   | 'ultimate'
+  | 'greet'
   | 'hurt'
   | 'victory'
   | 'defeat';
@@ -38,38 +39,14 @@ function loadGlbCached(url: string): Promise<GLTF> {
   return p;
 }
 
-const OUTFIT_TO_GLB: Record<string, string> = {
-  outfit_boy_uniform: '/models/kaykit/Knight.glb',
-  outfit_boy_silver_armor: '/models/kaykit/Knight.glb',
-  outfit_boy_galaxy_prince: '/models/kaykit/Knight.glb',
-
-  outfit_boy_night_mage: '/models/kaykit/Mage.glb',
-  outfit_girl_moon_mage: '/models/kaykit/Mage.glb',
-  outfit_girl_starlight_princess: '/models/kaykit/Mage.glb',
-
-  outfit_boy_thunder_warrior: '/models/kaykit/Barbarian.glb',
-  outfit_boy_fire_dragon: '/models/kaykit/Barbarian.glb',
-
-  outfit_girl_uniform: '/models/kaykit/Rogue.glb',
-  outfit_girl_morning_star: '/models/kaykit/Rogue.glb',
-  outfit_girl_sporty: '/models/kaykit/Rogue.glb',
-  outfit_girl_ruby_warrior: '/models/kaykit/Rogue.glb',
-  outfit_girl_jade_mermaid: '/models/kaykit/Rogue.glb',
-  outfit_girl_phoenix_queen: '/models/kaykit/Rogue.glb',
-  outfit_boy_neon_jacket: '/models/kaykit/Rogue.glb',
-  outfit_boy_soccer_math: '/models/kaykit/Rogue.glb',
-};
-
 export function resolveHeroGlbUrl(
   wardrobe?: Partial<StudentWardrobeState> | null
 ): string {
   const outfitId = String(wardrobe?.outfitId || '').trim();
-  if (OUTFIT_TO_GLB[outfitId]) {
-    return OUTFIT_TO_GLB[outfitId];
-  }
-  return wardrobe?.gender === 'girl'
-    ? '/models/kaykit/Rogue.glb'
-    : '/models/kaykit/Knight.glb';
+  const isGirl = wardrobe?.gender === 'girl' || outfitId.includes('girl');
+  return isGirl
+    ? '/models/anime/anime-girl.glb'
+    : '/models/anime/anime-boy-samurai.glb';
 }
 
 const DEFAULT_HIDDEN_MESHES = new Set([
@@ -129,87 +106,101 @@ function buildHatMesh(
   });
 
   if (hatId === 'hat_boy_headband' || hatId === 'hat_girl_ribbon') {
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.032, 8, 24), mat);
-    band.rotation.x = Math.PI / 2.1;
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.026, 8, 24), glowMat);
+    band.rotation.x = Math.PI / 2.2;
     g.add(band);
     if (hatId === 'hat_girl_ribbon') {
-      const bL = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.16, 8), mat);
+      const bL = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.17, 8), mat);
       bL.rotation.z = Math.PI / 2.3;
-      bL.position.set(-0.08, 0.16, 0.05);
-      const bR = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.16, 8), mat);
+      bL.position.set(-0.09, 0.11, 0.04);
+      const bR = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.17, 8), mat);
       bR.rotation.z = -Math.PI / 2.3;
-      bR.position.set(0.08, 0.16, 0.05);
-      g.add(bL, bR);
+      bR.position.set(0.09, 0.11, 0.04);
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), glowMat);
+      knot.position.set(0, 0.11, 0.06);
+      g.add(bL, bR, knot);
     }
   } else if (hatId === 'hat_boy_cap' || hatId === 'hat_girl_beret') {
     const dome = new THREE.Mesh(
-      new THREE.SphereGeometry(0.26, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.SphereGeometry(0.18, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
       mat
     );
     g.add(dome);
     if (hatId === 'hat_boy_cap') {
       const visor = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.22, 0.24, 0.025, 12, 1, false, 0, Math.PI),
-        mat
+        new THREE.CylinderGeometry(0.17, 0.19, 0.025, 12, 1, false, 0, Math.PI),
+        glowMat
       );
       visor.rotation.y = -Math.PI / 2;
-      visor.position.set(0, 0.02, 0.18);
+      visor.position.set(0, 0.01, 0.14);
       g.add(visor);
     } else {
-      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), glowMat);
-      star.position.set(0.12, 0.2, 0.15);
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), glowMat);
+      star.position.set(0.09, 0.15, 0.12);
+      star.name = 'spin_part';
       g.add(star);
     }
   } else if (hatId === 'hat_girl_cat_ears') {
-    [-0.14, 0.14].forEach((cx, idx) => {
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.2, 10), mat);
-      ear.position.set(cx, 0.14, 0.02);
-      ear.rotation.z = idx === 0 ? 0.28 : -0.28;
-      g.add(ear);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.02, 8, 20, Math.PI), mat);
+    band.position.y = 0.02;
+    g.add(band);
+    [-0.12, 0.12].forEach((cx, idx) => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.19, 10), mat);
+      ear.position.set(cx, 0.13, 0.02);
+      ear.rotation.z = idx === 0 ? 0.3 : -0.3;
+      const inner = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.12, 8), glowMat);
+      inner.position.set(cx, 0.12, 0.04);
+      inner.rotation.z = idx === 0 ? 0.3 : -0.3;
+      g.add(ear, inner);
     });
   } else if (hatId === 'hat_boy_knight_helm') {
-    const crest = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.24, 6, 10), glowMat);
+    const crest = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.24, 6, 10), glowMat);
     crest.rotation.x = Math.PI / 2.1;
-    crest.position.set(0, 0.14, -0.02);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.03, 8, 20), mat);
+    crest.position.set(0, 0.15, -0.02);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.032, 8, 20), mat);
     rim.rotation.x = Math.PI / 2;
     g.add(crest, rim);
   } else if (hatId === 'hat_boy_wizard') {
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.035, 20), mat);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.52, 14), mat);
-    cone.position.y = 0.26;
-    cone.rotation.z = -0.12;
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.032, 24), mat);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.48, 16), mat);
+    cone.position.y = 0.24;
+    cone.rotation.z = -0.1;
     const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), glowMat);
-    star.position.set(0.1, 0.48, 0.06);
+    star.position.set(0.08, 0.44, 0.05);
+    star.name = 'spin_part';
     g.add(brim, cone, star);
   } else if (
     hatId === 'hat_boy_prince_crown' ||
     hatId === 'hat_girl_princess_crown' ||
     hatId === 'hat_girl_moon_tiara'
   ) {
-    const base = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.034, 8, 20), mat);
+    const base = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 8, 22), mat);
     base.rotation.x = Math.PI / 2;
     g.add(base);
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2;
-      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.14, 6), mat);
-      spike.position.set(Math.cos(a) * 0.19, 0.08, Math.sin(a) * 0.19);
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.15, 6), mat);
+      spike.position.set(Math.cos(a) * 0.15, 0.08, Math.sin(a) * 0.15);
       g.add(spike);
     }
-    const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), glowMat);
-    jewel.position.set(0, 0.1, 0.19);
+    const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), glowMat);
+    jewel.position.set(0, 0.1, 0.16);
     g.add(jewel);
   } else if (hatId === 'hat_boy_dragon_helm' || hatId === 'hat_girl_phoenix_crest') {
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.038, 8, 20), mat);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.034, 8, 22), mat);
     band.rotation.x = Math.PI / 2;
     g.add(band);
-    [-0.19, 0.19].forEach((hx, idx) => {
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.34, 8), glowMat);
+    [-0.16, 0.16].forEach((hx, idx) => {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.34, 8), glowMat);
       horn.position.set(hx, 0.16, 0);
-      horn.rotation.z = idx === 0 ? 0.42 : -0.42;
+      horn.rotation.z = idx === 0 ? 0.45 : -0.45;
       g.add(horn);
     });
+    const crest = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), glowMat);
+    crest.position.set(0, 0.12, 0.15);
+    g.add(crest);
   }
+  g.scale.setScalar(1.18);
   return g;
 }
 
@@ -317,28 +308,28 @@ function buildAuraMesh(
     auraId === 'aura_butterfly_wings' ||
     auraId === 'aura_phoenix_flame'
   ) {
-    const wingGeo = new THREE.ConeGeometry(0.38, 0.88, 8);
+    const wingGeo = new THREE.ConeGeometry(0.46, 1.15, 8);
     const left = new THREE.Mesh(wingGeo, mat);
-    left.scale.set(0.9, 1.0, 0.14);
-    left.position.set(-0.42, 0.15, -0.26);
-    left.rotation.z = 0.75;
+    left.scale.set(1.05, 1.15, 0.16);
+    left.position.set(-0.56, 0.18, -0.22);
+    left.rotation.z = 0.72;
 
     const right = new THREE.Mesh(wingGeo, mat);
-    right.scale.set(0.9, 1.0, 0.14);
-    right.position.set(0.42, 0.15, -0.26);
-    right.rotation.z = -0.75;
+    right.scale.set(1.05, 1.15, 0.16);
+    right.position.set(0.56, 0.18, -0.22);
+    right.rotation.z = -0.72;
 
     group.add(left, right);
     return { group, wings: { left, right } };
   }
 
   if (auraId === 'aura_star_ring' || auraId === 'aura_galaxy_halo') {
-    const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.03, 8, 32), mat);
+    const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.032, 8, 36), mat);
     r1.rotation.x = Math.PI / 2.6;
     group.add(r1);
     if (auraId === 'aura_galaxy_halo') {
       const r2 = new THREE.Mesh(
-        new THREE.TorusGeometry(0.98, 0.025, 8, 32),
+        new THREE.TorusGeometry(0.86, 0.028, 8, 36),
         new THREE.MeshBasicMaterial({ color: accent })
       );
       r2.rotation.y = Math.PI / 3;
@@ -348,8 +339,8 @@ function buildAuraMesh(
   } else if (auraId === 'aura_frost_ice') {
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), mat);
-      shard.position.set(Math.cos(a) * 0.82, Math.sin(i) * 0.22, Math.sin(a) * 0.82);
+      const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), mat);
+      shard.position.set(Math.cos(a) * 0.72, Math.sin(i) * 0.22, Math.sin(a) * 0.72);
       group.add(shard);
     }
   }
@@ -357,7 +348,29 @@ function buildAuraMesh(
   return { group, wings: null };
 }
 
-function resolveClipName(kind: GlbClipKind, weaponId: string): string {
+function resolveClipName(kind: GlbClipKind, weaponId: string, isAnime: boolean): string {
+  if (isAnime) {
+    switch (kind) {
+      case 'run':
+        return 'jog';
+      case 'attack':
+        return 'punch-cross';
+      case 'ultimate':
+        return 'kick-roundhouse';
+      case 'greet':
+        return 'greeting';
+      case 'hurt':
+        return 'jump-2';
+      case 'victory':
+        return 'cheer-two-arms';
+      case 'defeat':
+        return 'backflip';
+      case 'idle':
+      default:
+        return 'idle-a';
+    }
+  }
+
   switch (kind) {
     case 'run':
       return 'Running_A';
@@ -378,10 +391,11 @@ function resolveClipName(kind: GlbClipKind, weaponId: string): string {
       return '1H_Melee_Attack_Slice_Diagonal';
     case 'ultimate':
       return '2H_Melee_Attack_Spin';
-    case 'hurt':
-      return 'Hit_A';
+    case 'greet':
     case 'victory':
       return 'Cheer';
+    case 'hurt':
+      return 'Hit_A';
     case 'defeat':
       return 'Death_A';
     case 'idle':
@@ -395,6 +409,7 @@ function createClipController(
   clips: THREE.AnimationClip[],
   weaponId: string
 ) {
+  const isAnime = clips.some((c) => c.name === 'idle-a');
   const mixer = new THREE.AnimationMixer(root);
   const actionMap = new Map<string, THREE.AnimationAction>();
   let currentAction: THREE.AnimationAction | null = null;
@@ -403,6 +418,7 @@ function createClipController(
     if (actionMap.has(name)) return actionMap.get(name)!;
     const clip =
       THREE.AnimationClip.findByName(clips, name) ||
+      clips.find((c) => c.name.toLowerCase() === name.toLowerCase()) ||
       clips.find((c) => c.name.toLowerCase().includes(name.toLowerCase())) ||
       null;
     if (!clip) return null;
@@ -412,8 +428,11 @@ function createClipController(
   };
 
   const playClip = (kind: GlbClipKind) => {
-    const targetName = resolveClipName(kind, weaponId);
-    const next = getOrMakeAction(targetName) || getOrMakeAction('Idle') || (clips[0] ? mixer.clipAction(clips[0]) : null);
+    const targetName = resolveClipName(kind, weaponId, isAnime);
+    const next =
+      getOrMakeAction(targetName) ||
+      getOrMakeAction(isAnime ? 'idle-a' : 'Idle') ||
+      (clips[0] ? mixer.clipAction(clips[0]) : null);
     if (!next) return;
 
     const isOneShot = kind !== 'idle' && kind !== 'run';
@@ -429,7 +448,7 @@ function createClipController(
   };
 
   const onFinished = (ev: { action: THREE.AnimationAction }) => {
-    const defeatAct = actionMap.get('Death_A');
+    const defeatAct = actionMap.get(isAnime ? 'backflip' : 'Death_A');
     if (defeatAct && ev.action === defeatAct) return;
     playClip('idle');
   };
@@ -465,20 +484,20 @@ export async function loadEquippedHero3D(
   const weaponItem = getWardrobeItem(weaponId);
   const auraItem = getWardrobeItem(auraId);
 
-  const isProOrLegend = outfitItem?.tier === 'pro' || outfitItem?.tier === 'legend';
+  const tier = outfitItem?.tier || 'starter';
+  const isPro = tier === 'pro';
+  const isLegend = tier === 'legend';
+  const isProOrLegend = isPro || isLegend;
   const outfitColor = new THREE.Color(outfitItem?.color || (gender === 'girl' ? '#EC4899' : '#0284C7'));
   const accentNum = hexToNum(outfitItem?.accent, 0xfbbf24);
 
   const customObjects: THREE.Object3D[] = [];
   const clonedMaterials: THREE.Material[] = [];
 
-  // Hide default gear & tint PBR materials
+  // Tint PBR materials subtly (lerp 0.35 so Anime face skin stays natural!)
   root.traverse((obj) => {
     if (DEFAULT_HIDDEN_MESHES.has(obj.name)) {
       obj.visible = false;
-    }
-    if (obj.name.endsWith('_Cape') || obj.name.includes('Cape')) {
-      obj.visible = isProOrLegend;
     }
 
     const mesh = obj as THREE.Mesh;
@@ -487,10 +506,10 @@ export async function loadEquippedHero3D(
         const cm = m.clone();
         clonedMaterials.push(cm);
         if (cm instanceof THREE.MeshStandardMaterial) {
-          cm.color.lerp(outfitColor, 0.55);
+          cm.color.lerp(outfitColor, 0.35);
           if (isProOrLegend) {
-            cm.metalness = Math.min(0.85, cm.metalness + 0.18);
-            cm.emissive.copy(outfitColor).multiplyScalar(0.12);
+            cm.metalness = Math.min(0.65, cm.metalness + 0.14);
+            cm.emissive.copy(outfitColor).multiplyScalar(0.08);
           }
         }
         return cm;
@@ -501,66 +520,136 @@ export async function loadEquippedHero3D(
     }
   });
 
-  // Girl Layered Skirt on hips
+  const armorMat = new THREE.MeshStandardMaterial({
+    color: outfitColor,
+    emissive: outfitColor,
+    emissiveIntensity: isLegend ? 0.38 : isPro ? 0.22 : 0.1,
+    roughness: 0.28,
+    metalness: isProOrLegend ? 0.65 : 0.25,
+  });
+  const trimMat = new THREE.MeshStandardMaterial({
+    color: accentNum,
+    emissive: accentNum,
+    emissiveIntensity: isLegend ? 0.65 : 0.35,
+    roughness: 0.2,
+    metalness: 0.78,
+  });
+
+  // Starter / Pro / Legend 3D Outfit Structures on Hips, Spine, Chest & UpperArms
+  const hipsBone = findBone(root, ['Hips', 'hips', 'pelvis']);
+  const spineBone = findBone(root, ['Spine', 'spine']);
+  const chestBone = findBone(root, ['Chest', 'chest', 'spine']);
+
   if (gender === 'girl' || outfitId.includes('girl')) {
-    const hipsBone = findBone(root, ['hips', 'pelvis']);
     if (hipsBone) {
       const skirtGroup = new THREE.Group();
-      const sMat = new THREE.MeshStandardMaterial({
-        color: outfitColor,
-        roughness: 0.45,
-        metalness: isProOrLegend ? 0.35 : 0.1,
-      });
-      const tMat = new THREE.MeshStandardMaterial({
-        color: accentNum,
-        roughness: 0.3,
-        metalness: 0.55,
-      });
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.42, 20, 1, true), sMat);
-      cone.position.y = -0.1;
-      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.025, 8, 24), tMat);
-      trim.rotation.x = Math.PI / 2;
-      trim.position.y = -0.3;
-      skirtGroup.add(cone, trim);
+      const tierCount = isLegend ? 3 : isPro ? 2 : 1;
+      for (let i = 0; i < tierCount; i++) {
+        const radius = 0.28 + i * 0.08;
+        const height = 0.24 + i * 0.06;
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(radius, height, 24, 1, true),
+          i % 2 === 0 ? armorMat : trimMat
+        );
+        cone.position.y = -0.06 - i * 0.08;
+        skirtGroup.add(cone);
+      }
+      const belt = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 8, 24), trimMat);
+      belt.rotation.x = Math.PI / 2;
+      belt.position.y = 0.02;
+      skirtGroup.add(belt);
       hipsBone.add(skirtGroup);
       customObjects.push(skirtGroup);
     }
+
+    if (spineBone && isProOrLegend) {
+      const bowGroup = new THREE.Group();
+      const bowL = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 8), trimMat);
+      bowL.rotation.z = Math.PI / 2.2;
+      bowL.position.set(-0.11, 0, -0.15);
+      const bowR = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 8), trimMat);
+      bowR.rotation.z = -Math.PI / 2.2;
+      bowR.position.set(0.11, 0, -0.15);
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), trimMat);
+      core.position.set(0, 0, -0.16);
+      bowGroup.add(bowL, bowR, core);
+      spineBone.add(bowGroup);
+      customObjects.push(bowGroup);
+    }
+  } else {
+    // Boy: Energy belt/scarf for Starter, Chestplate + Cape for Pro/Legend
+    if (spineBone) {
+      const belt = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.026, 8, 24), trimMat);
+      belt.rotation.x = Math.PI / 2;
+      spineBone.add(belt);
+      customObjects.push(belt);
+    }
+    if (chestBone && isProOrLegend) {
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.17, 0.24, 10), armorMat);
+      plate.scale.set(1.15, 1.0, 0.72);
+      plate.position.set(0, 0.02, 0.02);
+      const crest = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), trimMat);
+      crest.position.set(0, 0.05, 0.16);
+
+      const capeGeo = new THREE.PlaneGeometry(isLegend ? 0.62 : 0.48, isLegend ? 1.05 : 0.85, 4, 4);
+      const capeMat = new THREE.MeshStandardMaterial({
+        color: outfitColor,
+        emissive: outfitColor,
+        emissiveIntensity: isLegend ? 0.45 : 0.2,
+        side: THREE.DoubleSide,
+        roughness: 0.4,
+      });
+      const cape = new THREE.Mesh(capeGeo, capeMat);
+      cape.position.set(0, -0.36, -0.18);
+      cape.rotation.x = 0.18;
+      chestBone.add(plate, crest, cape);
+      customObjects.push(plate, crest, cape);
+    }
   }
 
-  // Pro/Legend Shoulder Pauldrons on upperarm.l & upperarm.r
+  // Pro/Legend Shoulder Pauldrons on LeftUpperArm & RightUpperArm
   if (isProOrLegend) {
-    const pMat = new THREE.MeshStandardMaterial({
-      color: accentNum,
-      roughness: 0.25,
-      metalness: 0.75,
-    });
-    ['upperarm.l', 'upperarm.r'].forEach((bName) => {
+    ['LeftUpperArm', 'RightUpperArm', 'upperarm.l', 'upperarm.r'].forEach((bName) => {
       const armBone = findBone(root, [bName]);
       if (armBone) {
-        const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), pMat);
-        pauldron.scale.set(1.2, 0.8, 1.0);
-        pauldron.position.y = 0.05;
+        const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), trimMat);
+        pauldron.scale.set(1.25, 0.85, 1.1);
+        pauldron.position.y = 0.03;
+        if (isLegend) {
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.16, 6), trimMat);
+          spike.position.y = 0.12;
+          pauldron.add(spike);
+        }
         armBone.add(pauldron);
         customObjects.push(pauldron);
       }
     });
   }
 
-  // Attach 3D Hat on head
-  const headBone = findBone(root, ['head']);
+  // Legend Foot Halo Ring
+  if (isLegend) {
+    const footRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.024, 8, 36), trimMat);
+    footRing.rotation.x = Math.PI / 2;
+    footRing.position.y = 0.04;
+    root.add(footRing);
+    customObjects.push(footRing);
+  }
+
+  // Attach 3D Hat on Head (y = 0.22 for Anime 1.62-1.78m)
+  const headBone = findBone(root, ['Head', 'head']);
   const hatMesh = buildHatMesh(
     hatId,
     hexToNum(hatItem?.color, 0xf59e0b),
     hexToNum(hatItem?.accent, 0x38bdf8)
   );
   if (headBone && hatMesh) {
-    hatMesh.position.set(0, 0.58, 0);
+    hatMesh.position.set(0, 0.22, 0);
     headBone.add(hatMesh);
     customObjects.push(hatMesh);
   }
 
-  // Attach 3D Weapon on handslot.r
-  const handR = findBone(root, ['handslot.r', 'hand.r']);
+  // Attach 3D Weapon on RightHand (or handslot.r)
+  const handR = findBone(root, ['RightHand', 'handslot.r', 'hand.r']);
   const weaponMesh = buildWeaponMesh(
     weaponId,
     hexToNum(weaponItem?.color, 0xb45309),
@@ -572,21 +661,71 @@ export async function loadEquippedHero3D(
     customObjects.push(weaponMesh);
   }
 
-  // Attach 3D Aura / Wings on chest
-  const chestBone = findBone(root, ['chest', 'spine']);
-  const { group: auraGroup, wings } = buildAuraMesh(
-    auraId,
-    hexToNum(auraItem?.color, 0xfbbf24),
-    hexToNum(auraItem?.accent, 0xfef08a)
-  );
+  // Attach 3D Aura / Wings on Chest
   if (chestBone) {
+    const { group: auraGroup, wings } = buildAuraMesh(
+      auraId,
+      hexToNum(auraItem?.color, 0xfbbf24),
+      hexToNum(auraItem?.accent, 0xfef08a)
+    );
     chestBone.add(auraGroup);
     customObjects.push(auraGroup);
+
+    const { mixer, playClip, cleanupMixer } = createClipController(root, gltf.animations, weaponId);
+
+    // Snap Hero feet cleanly to y = 0
+    root.updateMatrixWorld(true);
+    const heroBox = new THREE.Box3().setFromObject(root);
+    if (Number.isFinite(heroBox.min.y)) {
+      root.position.y = -heroBox.min.y;
+    }
+
+    const updateVisuals = (t: number) => {
+      if (wings) {
+        const flap = Math.sin(t * 4.5) * 0.25;
+        wings.left.rotation.y = -0.25 + flap;
+        wings.right.rotation.y = 0.25 - flap;
+      }
+      if (auraId === 'aura_star_ring' || auraId === 'aura_galaxy_halo' || auraId === 'aura_frost_ice') {
+        auraGroup.rotation.y = t * 1.3;
+      }
+      weaponMesh.traverse((c) => {
+        if (c.name === 'spin_part') c.rotation.y = t * 3.0;
+      });
+      hatMesh?.traverse((c) => {
+        if (c.name === 'spin_part') c.rotation.y = t * 2.5;
+      });
+    };
+
+    const dispose = () => {
+      cleanupMixer();
+      for (const obj of customObjects) {
+        obj.parent?.remove(obj);
+        obj.traverse((child) => {
+          const m = child as THREE.Mesh;
+          m.geometry?.dispose();
+          if (m.material) {
+            if (Array.isArray(m.material)) m.material.forEach((x) => x.dispose());
+            else m.material.dispose();
+          }
+        });
+      }
+      for (const m of clonedMaterials) m.dispose();
+    };
+
+    return {
+      root,
+      mixer,
+      clips: gltf.animations,
+      vfxColor: resolveHeroAuraColor(wardrobe),
+      playClip,
+      updateVisuals,
+      dispose,
+    };
   }
 
   const { mixer, playClip, cleanupMixer } = createClipController(root, gltf.animations, weaponId);
 
-  // Snap Hero feet cleanly to y = 0
   root.updateMatrixWorld(true);
   const heroBox = new THREE.Box3().setFromObject(root);
   if (Number.isFinite(heroBox.min.y)) {
@@ -594,16 +733,11 @@ export async function loadEquippedHero3D(
   }
 
   const updateVisuals = (t: number) => {
-    if (wings) {
-      const flap = Math.sin(t * 4.5) * 0.25;
-      wings.left.rotation.y = -0.25 + flap;
-      wings.right.rotation.y = 0.25 - flap;
-    }
-    if (auraId === 'aura_star_ring' || auraId === 'aura_galaxy_halo' || auraId === 'aura_frost_ice') {
-      auraGroup.rotation.y = t * 1.3;
-    }
     weaponMesh.traverse((c) => {
       if (c.name === 'spin_part') c.rotation.y = t * 3.0;
+    });
+    hatMesh?.traverse((c) => {
+      if (c.name === 'spin_part') c.rotation.y = t * 2.5;
     });
   };
 

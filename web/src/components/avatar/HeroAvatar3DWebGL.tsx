@@ -5,7 +5,7 @@ import { resolveHeroAuraColor } from '@/lib/wardrobeStudioAssets';
 import type { AvatarGender } from '@/lib/wardrobeCatalog';
 import { cn } from '@/lib/utils';
 
-export type HeroStudioAction = 'idle' | 'attack' | 'ultimate' | 'hurt' | 'victory';
+export type HeroStudioAction = 'idle' | 'attack' | 'ultimate' | 'greet' | 'hurt' | 'victory';
 
 export interface HeroAvatar3DWebGLProps {
   gender?: AvatarGender;
@@ -67,24 +67,24 @@ export default function HeroAvatar3DWebGL({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
-    camera.position.set(0, 1.55, 4.45);
-    camera.lookAt(0, 1.05, 0);
+    camera.position.set(0, 1.15, 3.35);
+    camera.lookAt(0, 0.92, 0);
 
-    // 3-Point Studio Lighting + HemisphereLight
-    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.95);
+    // 3-Point Bright Anime Studio Lighting + HemisphereLight
+    const hemi = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.35);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.65);
-    keyLight.position.set(3.5, 5.5, 4.5);
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.9);
+    keyLight.position.set(3.2, 5.0, 4.5);
     scene.add(keyLight);
 
-    const fillLight = new THREE.PointLight(0x38bdf8, 1.15, 14);
-    fillLight.position.set(-3.2, 2.2, 2.5);
+    const fillLight = new THREE.PointLight(0x7dd3fc, 1.35, 14);
+    fillLight.position.set(-3.0, 2.0, 2.8);
     scene.add(fillLight);
 
     const vfxThreeColor = new THREE.Color(auraColorHex);
-    const rimLight = new THREE.PointLight(vfxThreeColor, 1.5, 14);
-    rimLight.position.set(2.4, 2.8, -3.0);
+    const rimLight = new THREE.PointLight(vfxThreeColor, 1.65, 14);
+    rimLight.position.set(2.4, 2.6, -2.8);
     scene.add(rimLight);
 
     // Glowing 3D Pedestal + Soft Ground Shadow

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Check, Lock, Sparkles, Swords, X } from 'lucide-react';
-import { CartoonHeroAvatar, type AvatarAction } from './CartoonHeroAvatar';
+import { CartoonHeroAvatar } from './CartoonHeroAvatar';
+import type { HeroStudioAction } from './HeroAvatar3DWebGL';
 
 const HeroAvatar3DWebGL = lazy(() => import('./HeroAvatar3DWebGL'));
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
@@ -52,7 +53,7 @@ export function WardrobeShopModal({
 }: WardrobeShopModalProps) {
   const [activeCategory, setActiveCategory] = useState<WardrobeCategory>('outfit');
   const [pickedGender, setPickedGender] = useState<AvatarGender>(wardrobe.gender ?? 'boy');
-  const [previewAction, setPreviewAction] = useState<AvatarAction>('idle');
+  const [previewAction, setPreviewAction] = useState<HeroStudioAction>('idle');
   const [previewSlots, setPreviewSlots] = useState({
     hatId: wardrobe.hatId,
     outfitId: wardrobe.outfitId,
@@ -139,7 +140,13 @@ export function WardrobeShopModal({
 
   function handleSelectPreview(item: WardrobeItem) {
     setFeedback(null);
-    setPreviewAction(item.category === 'weapon' ? 'attack' : 'victory');
+    setPreviewAction(
+      item.category === 'hat'
+        ? 'greet'
+        : item.category === 'weapon'
+          ? 'attack'
+          : 'victory'
+    );
     setPreviewSlots((prev) => ({
       ...prev,
       hatId: item.category === 'hat' ? item.id : prev.hatId,
@@ -344,7 +351,7 @@ export function WardrobeShopModal({
                         outfitId={previewSlots.outfitId}
                         weaponId={previewSlots.weaponId}
                         auraId={previewSlots.auraId}
-                        action={previewAction}
+                        action={previewAction === 'greet' ? 'victory' : previewAction}
                         size={180}
                       />
                     </div>
