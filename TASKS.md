@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v100.0 (Plan 03: Sân Khấu Đối Kháng 2 Bên 60fps Ở Cả 4 Ải)**:
+  - Tạo `web/src/components/game3d/CartoonEnemySprite.tsx` (kẻ địch 4 Ải không khung vuông + `getStageEnemyMeta`) và viết lại `KnightArenaStageWebGL.tsx` thành sân khấu đối kháng 2 bên 60fps (`CartoonHeroAvatar` mặc đồ `wardrobe` vs `CartoonEnemySprite`, HUD Tim Đỏ / `enemyHp%` / `⚡ TUYỆT KỸ COMBO x3!` / `-1 ❤️`).
+  - Truyền `wardrobe`, `hearts`, `maxHearts`, `gradeNum`, `studentName` từ `GameView.tsx` → `GameCampaignPlayer.tsx` → `GameStage3DCanvas.tsx` (`h-[220px] sm:h-[260px]`).
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360/390/768/1024/1440px`) `0px` overflow và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v99.0 (Plan 02: Nhân Vật Hoạt Hình Nam/Nữ, Cửa Hàng Thời Trang Kim Cương & Khóa Giới Tính D1)**:
   - Tạo `wardrobeCatalog.ts` / `wardrobeCatalog.mjs` (46 món Nam/Nữ), `migrations/0056_student_wardrobe.sql` (đã chạy local & remote D1), 5 API bảo mật `/api/student/wardrobe/*` + `/api/admin/students/:id/unlock-gender` trong `worker/index.mjs` & `src/lib/api.ts`.
   - Tạo `CartoonHeroAvatar.tsx` (SVG 5 lớp Nam/Nữ trong suốt) và `WardrobeShopModal.tsx` (chọn giới tính 1 lần + thử vũ khí + mua bằng 💎), tích hợp vào `App.tsx`, `StudentPortal.tsx`, `GameView.tsx` & `AdminDashboard.tsx`.

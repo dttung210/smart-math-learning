@@ -19,6 +19,7 @@ import { apiRequest } from '../lib/api';
 import { RichMathText } from './MathText';
 import { GameVictoryCelebration } from './GameBattleStage';
 import { GameStage3DCanvas } from './GameStage3DCanvas';
+import type { StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import type { Stage3DAction } from './game3d/types';
 import {
   RPG_HEROES,
@@ -97,6 +98,8 @@ interface GameCampaignPlayerProps {
   heroEmoji: string;
   heroRing: string;
   heroClass?: RpgHeroClass;
+  wardrobe?: StudentWardrobeState | null;
+  gradeNum?: number;
   diamonds: number;
   onDiamondsChange: (next: number) => void;
   onExit: () => void;
@@ -150,6 +153,8 @@ export function GameCampaignPlayer({
   heroEmoji,
   heroRing,
   heroClass,
+  wardrobe,
+  gradeNum,
   diamonds,
   onDiamondsChange,
   onExit,
@@ -1724,6 +1729,9 @@ export function GameCampaignPlayer({
               freezeActive={freezeSecondsLeft > 0}
               doubleActive={doubleDmgActive}
               heroClass={activeHeroClass}
+              wardrobe={wardrobe}
+              gradeNum={gradeNum ?? payload.grade ?? 6}
+              studentName={heroName}
             />
           </div>
         </div>

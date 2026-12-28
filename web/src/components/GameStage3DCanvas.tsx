@@ -2,6 +2,13 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Flame } from 'lucide-react';
 import { RPG_HEROES } from './game3d/rpgHero';
 import type { Stage3DAction, Stage3DProps } from './game3d/types';
+import type { StudentWardrobeState } from '@/lib/wardrobeCatalog';
+
+export interface GameStage3DCanvasProps extends Stage3DProps {
+  wardrobe?: StudentWardrobeState | null;
+  gradeNum?: number;
+  studentName?: string;
+}
 
 const KnightArenaStageWebGL = lazy(() => import('./game3d/KnightArenaStageWebGL'));
 
@@ -152,7 +159,7 @@ function readInitialSoundPref(): boolean {
   }
 }
 
-export function GameStage3DCanvas(props: Stage3DProps) {
+export function GameStage3DCanvas(props: GameStage3DCanvasProps) {
   const lastSeqRef = useRef<number>(props.eventSeq);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(readInitialSoundPref);
   const soundEnabledRef = useRef<boolean>(soundEnabled);
@@ -182,7 +189,7 @@ export function GameStage3DCanvas(props: Stage3DProps) {
   return (
     <div
       data-testid="game-stage-3d-canvas"
-      className="relative h-[200px] w-full overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-[#070B19] shadow-xl sm:h-[250px]"
+      className="relative h-[220px] w-full overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-[#070B19] shadow-xl sm:h-[260px]"
     >
       <Suspense
         fallback={

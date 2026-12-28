@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v100.0 — Plan 03: Sân Khấu Đối Kháng 2 Bên 60fps Ở Cả 4 Ải — 2026-12-28
+- **Kẻ Địch Riêng 4 Ải Không Khung Vuông (`web/src/components/game3d/CartoonEnemySprite.tsx`)**:
+  - Dựng SVG hoạt hình trong suốt cho Ải 1 (*Vệ Binh Đá Cổ Ngữ*), Ải 2 (*Chiến Binh Sét Tốc Độ*), Ải 3 (*Thủ Hộ Tháp Hắc Ám*), và Trùm Cuối theo khối lớp (`boss-g6-dragon-3d.jpg`..`boss-g9-viete-3d.jpg`) hòa nền `radial-gradient` ở Ải 4; hỗ trợ `idle | hurt | attack | defeated` và `getStageEnemyMeta`.
+- **Sân Khấu Đối Kháng 2 Bên 60fps (`web/src/components/game3d/KnightArenaStageWebGL.tsx`)**:
+  - Nền 4 màn chơi 3D HD (`stage1-bridge-3d.jpg`..`stage4-boss-arena-3d.jpg`); bên trái `<CartoonHeroAvatar />` mặc đúng bộ đồ học sinh (`wardrobe`) đối đầu trực diện `<CartoonEnemySprite />` bên phải (0 khung vuông che nhân vật).
+  - HUD đối kháng với Thanh Tim Đỏ học sinh ↔ `VS` + `🔥 COMBO xN` ↔ Thanh Máu Địch (`enemyHp%`); hoạt cảnh `correct` bắn tia năng lượng + số sát thương bay lên (`-18 HP` / `CRIT -35 HP!`), `combo >= 3` kích hoạt **⚡ TUYỆT KỸ COMBO x3!**, `wrong` địch phản công cầu lửa + rung chấn đỏ + `-1 ❤️`.
+- **Truyền Trạng Thái & Chiều Cao Chuẩn (`GameView.tsx`, `GameCampaignPlayer.tsx`, `GameStage3DCanvas.tsx`)**:
+  - Truyền `wardrobe`, `hearts`, `maxHearts`, `gradeNum`, `studentName` qua toàn bộ luồng chơi; khung sân khấu gọn `h-[220px] sm:h-[260px]` giữ nguyên nút Âm thanh SFX, kỹ năng, `4.134+` câu hỏi, `350+` SVG, xếp hạng D1 & E2E selectors.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360/390/768/1024/1440px`) `0px` tràn ngang.
+
 ## v99.0 — Plan 02: Nhân Vật Hoạt Hình Nam/Nữ, Cửa Hàng Thời Trang Kim Cương & Khóa Giới Tính D1 — 2026-12-28
 - **Catalog Thời Trang Nam/Nữ & D1 Migration 0056 (`web/src/lib/wardrobeCatalog.ts`, `web/worker/wardrobeCatalog.mjs`, `web/migrations/0056_student_wardrobe.sql`)**:
   - Danh mục 46 món đồ chia rõ Thời trang Nam & Thời trang Nữ (8 trang phục Nam, 8 trang phục Nữ, 6 mũ Nam, 6 mũ Nữ + `hat_none`, 10 vũ khí unisex, 6 hào quang + `aura_none`) với 3 bậc giá Kim Cương (`Starter`, `Pro`, `Legend`).

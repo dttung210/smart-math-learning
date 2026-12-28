@@ -1131,6 +1131,8 @@ export function GameView({
           heroEmoji={heroFrame.emoji}
           heroRing={heroFrame.ring}
           heroClass={selectedHeroClass}
+          wardrobe={activeWardrobe}
+          gradeNum={selectedGrade}
           diamonds={hub?.wallet?.diamonds || 0}
           onDiamondsChange={(nextD) =>
             setHub((prev) => (prev ? { ...prev, wallet: { ...prev.wallet, diamonds: nextD } } : prev))

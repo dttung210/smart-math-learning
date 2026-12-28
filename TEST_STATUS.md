@@ -1,12 +1,12 @@
-# Trạng thái kiểm thử hệ thống — SMART MATH LEARNING (v99.0 — Nhân Vật Hoạt Hình Nam/Nữ & Cửa Hàng Thời Trang Kim Cương)
+# Trạng thái kiểm thử hệ thống — SMART MATH LEARNING (v100.0 — Sân Khấu Đối Kháng 2 Bên 60fps Ở Cả 4 Ải)
 
 Cập nhật lần cuối: 2026-12-28
 
-- **PASS — Unit tests Worker (`npm run test`)**: 20/20 test đạt (19 test cũ + test #20 cho `/api/student/wardrobe/*` & `/api/admin/students/:id/unlock-gender`: từ chối `401` chưa đăng nhập, khóa giới tính `403`, bảo mật admin unlock `401`).
-- **PASS — Biên dịch & Kiểm tra kiểu (`tsc --noEmit && vite build`)**: 0 lỗi TypeScript, build production sạch cho **v99.0** (`wardrobeCatalog`, `CartoonHeroAvatar.tsx`, `WardrobeShopModal.tsx`, `App.tsx`, `StudentPortal.tsx`, `GameView.tsx`, `AdminDashboard.tsx`) + Cloudflare Worker assets.
+- **PASS — Unit tests Worker (`npm run test`)**: 20/20 test đạt (bao gồm toàn bộ API auth, CSRF, isolation, khóa học, bìa khóa học, cộng đồng, game, tủ đồ & khóa giới tính `wardrobe`).
+- **PASS — Biên dịch & Kiểm tra kiểu (`tsc --noEmit && vite build`)**: 0 lỗi TypeScript, build production sạch cho **v100.0** (`CartoonEnemySprite.tsx`, `KnightArenaStageWebGL.tsx` đối kháng 2 bên không khung vuông, `GameStage3DCanvas.tsx`, `GameCampaignPlayer.tsx`, `GameView.tsx`) + Cloudflare Worker assets.
 - **PASS — D1 Migrations `0045`–`0056`**: Đã áp dụng đồng bộ trên `--local` & `--remote` (`smart-math-learning-dev`), bao gồm `0056_student_wardrobe.sql` (`student_wardrobe`).
 - **PASS — Playwright E2E Full-Stack (`node tests/e2e-cloudflare-fullstack.mjs`)**:
   - Phân quyền & bảo mật: `adminUnauthStatus: 401`, `csrfBlockedStatus: 403`, `lockedUserStatus: 403`, `studentIsolationAndDraftFilter: true`, `noTokenInWebStorage: true`, `sessionRevokedOnLogout: true`.
-  - Giao diện & Trải nghiệm: `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `navClipAudit 1280px` (`Left Sidebar` 0px clip), `mobileNoOverflow: true` (`390×844`).
-  - Luồng học tập & tương tác toàn hệ thống: `Cartoon Hero Avatar & Wardrobe Shop D1 v99.0`, `Cartoon Studio 3D WebStudioVN_Fusion v98.0`, `3D Game Studio 60fps & 12 3D Assets v97.0`, `App Studio Left Sidebar & Obsidian-Teal v95.0`, `Command Bar & Unified Toolbars v92.0`, `Above-the-Fold HomeLanding v91.0`, `Deep Teal-Slate Default & Multicolor Mode v90.0`, `Teal Glassmorphism Complete v86.0–v89.0`, `ClassroomVideoStage 60fps Isolation v78.0`, `Direct Messages UI & Forum Multi-Attachment v77.0`, `GameView` (`vioEduGameTested: true`), `ForumView` (`forumUpgradeTested: true`).
+  - Giao diện & Trải nghiệm: `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `navClipAudit 1280px` (`Left Sidebar` 0px clip), `mobileNoOverflow: true` (`390×844`) và kiểm tra 5 viewport (`360/390/768/1024/1440px`) trên production `0px` tràn ngang.
+  - Luồng học tập & tương tác toàn hệ thống: `2-Sided 60fps Battle Arena 4 Stages v100.0`, `Cartoon Hero Avatar & Wardrobe Shop D1 v99.0`, `Cartoon Studio 3D WebStudioVN_Fusion v98.0`, `3D Game Studio 60fps & 12 3D Assets v97.0`, `App Studio Left Sidebar & Obsidian-Teal v95.0`, `Command Bar & Unified Toolbars v92.0`, `Above-the-Fold HomeLanding v91.0`, `Deep Teal-Slate Default & Multicolor Mode v90.0`, `Teal Glassmorphism Complete v86.0–v89.0`, `ClassroomVideoStage 60fps Isolation v78.0`, `Direct Messages UI & Forum Multi-Attachment v77.0`, `GameView` (`vioEduGameTested: true`), `ForumView` (`forumUpgradeTested: true`).
 - **PASS — Production Cloudflare Workers (`https://toan.thaytung.workers.dev/api/health`)**: `ok: true`, `mode: production-ready`, `adminReady: true`, `d1Bound: true`.
