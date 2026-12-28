@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v118.0 — Plan 01 (GĐ 1.2): Bộ 8 Nhân Vật Anime 3D Studio & Đại Tu Phòng Thay Đồ 3D WebGL — 2026-12-28
+- **Bộ 8 Nhân Vật Anime 3D Studio (`web/public/images/wardrobe3d/`, `web/src/lib/wardrobeStudioAssets.ts`)**:
+  - Bổ sung 8 chân dung Anime 3D Studio sắc nét (`540×720`, `44–80 KB/ảnh`) cho Nam (`boy-t1-uniform.jpg`..`boy-t4-dragon.jpg`) và Nữ (`girl-t1-uniform.jpg`..`girl-t4-phoenix.jpg`).
+  - `wardrobeStudioAssets.ts`: `resolveHeroStudioPortrait(wardrobe)` ánh xạ chính xác `outfitId` + `gender` về 8 ảnh, `resolveHeroAuraColor(wardrobe)` lấy `vfxColor`, và `resolveEquippedGearBadges(wardrobe)` xuất 4 nhãn trang bị đang mặc (`Giáp/Váy`, `Mũ`, `Vũ khí`, `Hào quang`).
+- **Đại Tu Phòng Thay Đồ 3D WebGL & Avatar Đồng Bộ (`HeroAvatar3DWebGL.tsx`, `WardrobeShopModal.tsx`, `CartoonHeroAvatar.tsx`)**:
+  - `HeroAvatar3DWebGL.tsx`: xóa bỏ hoàn toàn `buildHeroRig3D` hình trụ thô; thay bằng sân khấu Anime 3D Studio (`object-contain`, mask vignette hòa nền `#090E1C`, nghiêng 3D `perspective(900px)` theo chuột + nhún thở 60fps) kết hợp canvas Three.js WebGL trong suốt (Vòng Ma Pháp 3D dưới chân + 36 hạt bay lên + Sóng Chém Năng Lượng 3D & 48 hạt nổ khi tung chiêu + `dispose()` sạch RAM).
+  - `WardrobeShopModal.tsx`: thêm dải 4 huy hiệu trang bị đang mặc (`resolveEquippedGearBadges`), nhãn `✨ Di chuột nghiêng 3D • Đổi đồ xem hiệu ứng thật`, giữ nguyên `⚔️ Thử tung chiêu 3D` & khóa giới tính 1 lần.
+  - `CartoonHeroAvatar.tsx`: ưu tiên chân dung tròn Anime 3D Studio (`object-cover object-top`) kèm viền sáng theo cấp đồ và giữ SVG 5 lớp làm `onError` fallback.
+- **Kiểm chứng & Deploy**:
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `6.67s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev/api/health` HTTP 200).
+
 ## v117.0 — Plan 03: Sân Khấu Chiến Đấu 3D WebGL Three.js PBR 4 Ải Có Chiều Sâu — 2026-12-28
 - **Kẻ Địch 3D PBR 4 Ải (`web/src/components/game3d/enemyRig3D.ts`)**:
   - `buildEnemyRig3D(THREE, stageNum, gradeNum)`: dựng 4 Kẻ Địch 3D PBR mượt bóng (Ải 1 Vệ Binh Đá Cổ Ngữ, Ải 2 Chiến Binh Sét Tốc Độ, Ải 3 Thủ Hộ Tháp Hắc Ám, Ải 4 Trùm Cuối theo `gradeNum` — nổi bật Rồng Lửa 3D vỗ cánh & vẫy đuôi thực sự).

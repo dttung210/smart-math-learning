@@ -1,6 +1,7 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { getWardrobeItem, type AvatarGender } from '@/lib/wardrobeCatalog';
+import { resolveHeroAuraColor, resolveHeroStudioPortrait } from '@/lib/wardrobeStudioAssets';
 
 export type AvatarAction = 'idle' | 'attack' | 'ultimate' | 'hurt' | 'victory';
 
@@ -644,10 +645,53 @@ export function CartoonHeroAvatar({
   className = '',
 }: CartoonHeroAvatarProps) {
   const uid = useId().replace(/:/g, '');
+  const [imgFailed, setImgFailed] = useState(false);
   const resolvedOutfitId =
     outfitId ?? (gender === 'girl' ? 'outfit_girl_uniform' : 'outfit_boy_uniform');
 
   const outfit = getWardrobeItem(resolvedOutfitId);
+  const portraitSrc = resolveHeroStudioPortrait({ gender, outfitId: resolvedOutfitId });
+  const glowColor = resolveHeroAuraColor({
+    gender,
+    outfitId: resolvedOutfitId,
+    weaponId,
+    auraId,
+  });
+
+  if (!imgFailed) {
+    const tierRing =
+      outfit?.tier === 'legend'
+        ? 'ring-amber-400'
+        : outfit?.tier === 'pro'
+          ? 'ring-cyan-400'
+          : 'ring-white/40';
+    return (
+      <div
+        style={{
+          width: size,
+          height: size,
+          boxShadow: `0 0 16px -3px ${glowColor}`,
+          transform: facing === 'left' ? 'scaleX(-1)' : undefined,
+        }}
+        className={cn(
+          'relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-[#090E1C] ring-2',
+          tierRing,
+          className
+        )}
+        aria-label={`Nhân vật hoạt hình ${gender === 'girl' ? 'Nữ' : 'Nam'}`}
+      >
+        <img
+          key={portraitSrc}
+          src={portraitSrc}
+          alt={`Nhân vật ${gender === 'girl' ? 'Nữ' : 'Nam'}`}
+          loading="eager"
+          decoding="async"
+          onError={() => setImgFailed(true)}
+          className="h-full w-full object-cover object-top"
+        />
+      </div>
+    );
+  }
   const hat = getWardrobeItem(hatId);
   const weapon = getWardrobeItem(weaponId);
   const aura = getWardrobeItem(auraId);

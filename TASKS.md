@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v118.0 (Plan 01 — GĐ 1.2: Bộ 8 Nhân Vật Anime 3D Studio & Đại Tu Phòng Thay Đồ 3D WebGL)**:
+  - Thêm 8 ảnh Anime 3D Studio (`web/public/images/wardrobe3d/{boy,girl}-t{1..4}-*.jpg`) & `wardrobeStudioAssets.ts` (`resolveHeroStudioPortrait`, `resolveHeroAuraColor`, `resolveEquippedGearBadges`).
+  - Đại tu `HeroAvatar3DWebGL.tsx` (xóa bỏ hoàn toàn `buildHeroRig3D` hình trụ thô; kết hợp chân dung Anime 3D Studio + nghiêng 3D theo chuột + Three.js WebGL Vòng Ma Pháp 3D & 36/48 hạt năng lượng + `dispose()` sạch RAM), nâng cấp `WardrobeShopModal.tsx` (4 huy hiệu trang bị) & `CartoonHeroAvatar.tsx` (chân dung tròn đồng bộ + SVG `onError` fallback).
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `6.67s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev/api/health` HTTP 200) PASS.
 - [x] **v117.0 (Plan 03: Sân Khấu Chiến Đấu 3D WebGL Three.js PBR 4 Ải Có Chiều Sâu)**:
   - Tạo `enemyRig3D.ts` (`buildEnemyRig3D` 4 Ải mượt bóng, nổi bật Rồng Lửa 3D vỗ cánh & vẫy đuôi) & `ArenaBattle3DWebGL.tsx` (`buildHeroRig3D` ↔ `buildEnemyRig3D`, 24 hạt 3D particles theo `vfxColor`, camera zoom `combo >= 3`, `FogExp2` + `dispose()` sạch RAM).
   - Tích hợp `<Suspense>` + `React.lazy` vào `KnightArenaStageWebGL.tsx` (tách chunk `ArenaBattle3DWebGL` `11.59 kB`), giữ nguyên HUD đối kháng & `triggerConfettiCelebrate('victory')`.

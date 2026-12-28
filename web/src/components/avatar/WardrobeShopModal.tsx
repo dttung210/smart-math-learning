@@ -19,6 +19,7 @@ import {
   type WardrobeCategory,
   type WardrobeItem,
 } from '@/lib/wardrobeCatalog';
+import { resolveEquippedGearBadges } from '@/lib/wardrobeStudioAssets';
 import { cn } from '@/lib/utils';
 
 export interface WardrobeShopModalProps {
@@ -97,6 +98,17 @@ export function WardrobeShopModal({
 
   const previewItem = getWardrobeItem(activePreviewId) ?? catalogItems[0];
   const ownedSet = useMemo(() => new Set(wardrobe.ownedItems), [wardrobe.ownedItems]);
+  const equippedBadges = useMemo(
+    () =>
+      resolveEquippedGearBadges({
+        gender: effectiveGender,
+        hatId: previewSlots.hatId,
+        outfitId: previewSlots.outfitId,
+        weaponId: previewSlots.weaponId,
+        auraId: previewSlots.auraId,
+      }),
+    [effectiveGender, previewSlots]
+  );
 
   if (!open) return null;
 
@@ -349,9 +361,26 @@ export function WardrobeShopModal({
                 </Suspense>
                 <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
                   <span className="rounded-full border border-white/15 bg-slate-950/75 px-3 py-0.5 text-[10px] font-bold text-teal-100 backdrop-blur-sm">
-                    🔄 Kéo để xoay Nhân vật 3D 360°
+                    ✨ Di chuột nghiêng 3D • Đổi đồ xem hiệu ứng thật
                   </span>
                 </div>
+              </div>
+
+              {/* 4 Equipped Gear Badges */}
+              <div className="mb-2.5 grid w-full grid-cols-2 gap-1.5">
+                {equippedBadges.map((b) => (
+                  <div
+                    key={b.slot}
+                    className="flex min-w-0 items-center gap-1.5 rounded-lg border border-white/10 bg-slate-950/55 px-2 py-1 text-[10px]"
+                  >
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-white/30"
+                      style={{ backgroundColor: b.color }}
+                    />
+                    <span className="shrink-0 font-bold text-slate-400">{b.label}:</span>
+                    <span className="truncate font-extrabold text-white">{b.name}</span>
+                  </div>
+                ))}
               </div>
 
               {previewItem && (
