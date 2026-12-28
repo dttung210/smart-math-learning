@@ -1,5 +1,13 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v91.0 — Plan 02: Trang Chủ Above-the-Fold `1366×768` Gọn Thoáng, Bỏ Serif Nặng & Phòng Học Thử KaTeX 2 Cột — 2026-12-28
+- **Trang Chủ Above-the-Fold Chuẩn `1366×768` (`web/src/components/HomeLanding.tsx`)**:
+  - Loại bỏ hoàn toàn `font-editorial-serif` và tiêu đề 2 màu: tiêu đề `<h1>` dùng `font-display font-extrabold tracking-tight text-foreground dark:text-white` sắc nét 1 màu; không ghi `localStorage`/`sessionStorage`.
+  - **Band 1 — Hero 2 cột thoáng (`teal-band-mist`)**: Cột trái đặt nút CTA chính `data-testid="hero-primary-cta"` (`.btn-amber-contrast`) & nút phụ ngay dưới mô tả 2 dòng (trên dải 4 số liệu ngang) đảm bảo `ctaBottom <= 720px` tại `1366×768` (`heroAboveTheFoldOk: true`); cột phải hiển thị khung ảnh `/images/home-hero-editorial.jpg` (`loading="eager"`) kèm 1 thẻ nổi nhỏ góc dưới (`4.134+ câu chuẩn SGK • 100% Miễn phí`).
+  - **Band 2 — Phòng Học Thử KaTeX & Thẻ Lật 3D 2 cột (`teal-band-glass`)**: Trái (`.teal-glass-card`) gồm bộ chọn `Toán 6/7/8/9`, 3 tab `Giải nhanh KaTeX`, `Infographic`, `Thẻ lật 3D` + 4 đáp án A/B/C/D; phải (`.teal-glass-panel`) luôn giữ Thẻ Lật 3D độc lập với `aria-label="Chạm để lật thử thẻ lý thuyết"`.
+  - **Band 3–5**: 3 Không gian Học tập (`.teal-glass-card`, tất cả `<img>` `loading="eager"`, `.btn-amber-contrast` cho Đấu trường Game 3D), Lộ trình 5 Mốc (`Toán 6–9` & `Ôn thi vào 10`), và CTA cuối trang `.teal-band-deep` + `.btn-amber-contrast`.
+- **Kiểm thử & Triển khai**: Bổ sung kiểm tra `heroAboveTheFoldOk` (`ctaBottom <= 720px` tại `1366×768`) trong `web/tests/e2e-cloudflare-fullstack.mjs` — `npm run check` PASS (**19/19** unit tests + `tsc --noEmit` + `vite build`), Playwright E2E full-stack PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers Production & `/api/health` HTTP 200.
+
 ## v90.0 — Plan 01: Mặc Định Deep Teal-Slate Đậm (`#0B1F26`), Cam Hoàng Kim Tương Phản (`.btn-amber-contrast`), Chế Độ Đa Sắc & Bỏ Font Serif Nặng — 2026-12-28
 - **Bảng Màu Deep Teal-Slate Đậm & Cát Ấm (`web/src/index.css`)**:
   - Loại bỏ `Newsreader` serif béo nặng: ánh xạ `.font-editorial-serif` và `.font-display` sang `'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif` sắc nét, hiện đại.

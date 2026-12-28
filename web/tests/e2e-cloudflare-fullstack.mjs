@@ -144,6 +144,15 @@ async function main() {
     });
     assert(h1Contrast.isDark ? h1Contrast.lum > 180 : h1Contrast.lum < 80, `h1 contrast failed: ${JSON.stringify(h1Contrast)}`);
 
+    // Verify Hero Above-the-Fold at 1366x768: primary CTA bottom must be <= 720px
+    await page.setViewportSize({ width: 1366, height: 768 });
+    const ctaBottom = await page.evaluate(() => {
+      const btn = document.querySelector('[data-testid="hero-primary-cta"]');
+      return btn ? btn.getBoundingClientRect().bottom : 9999;
+    });
+    assert(ctaBottom <= 720, `Hero primary CTA above-the-fold check failed at 1366x768: ctaBottom=${ctaBottom}px (> 720px)`);
+    await page.setViewportSize({ width: 390, height: 844 });
+
     // Verify Homepage Interactive Mini-Challenge & 3D Flashcard Flip
     await page.click('button:has-text("A"):has-text("1")');
     await page.waitForSelector('text=Chính xác! Rất vững kiến thức.');
@@ -369,6 +378,7 @@ async function main() {
       vioEduGameTested: true,
       forumUpgradeTested: true,
       homeVisualAuditOk: true,
+      heroAboveTheFoldOk: true,
       consoleErrorsCount: consoleErrors.length,
     }, null, 2));
     await ctx.close();

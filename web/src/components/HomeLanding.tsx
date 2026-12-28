@@ -24,7 +24,6 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
-import { MorphReveal } from '@/components/ui/nexus-primitives';
 import { TealGlassCard, TealReveal } from '@/components/ui/TealGlassPrimitives';
 import { MathFormula, RichMathText } from '@/components/MathText';
 import { getGameLevelInfo } from '@/lib/api';
@@ -363,7 +362,7 @@ export function HomeLanding({
   onGoMathVerse?: () => void;
 }) {
   const [challengeGrade, setChallengeGrade] = useState('9');
-  const [heroDemoTab, setHeroDemoTab] = useState<'quiz' | 'flashcard'>('quiz');
+  const [heroDemoTab, setHeroDemoTab] = useState<'quiz' | 'infographic' | 'flashcard'>('quiz');
   const [heroCardFlipped, setHeroCardFlipped] = useState(false);
   const [pickedOption, setPickedOption] = useState<string | null>(null);
   const [activeTrackId, setActiveTrackId] = useState('9');
@@ -404,19 +403,19 @@ export function HomeLanding({
   return (
     <div className="w-full overflow-x-clip">
       {/* ===================================================================== */}
-      {/* BAND 1: TEAL GLASS HERO — MASTHEAD + 40% PROFILE / 60% GLASS PANEL    */}
+      {/* BAND 1: HERO 2 CỘT THOÁNG ABOVE-THE-FOLD 1366×768 (.teal-band-mist)   */}
       {/* ===================================================================== */}
-      <section className="teal-band-mist w-full border-t-0 py-8 sm:py-12 lg:py-14">
+      <section className="teal-band-mist w-full border-t-0 pt-5 pb-7 sm:pt-7 sm:pb-9 lg:pt-8 lg:pb-10">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
           {/* THÔNG BÁO GHIM CỦA THẦY TÙNG */}
           {announcements.length > 0 && (
-            <div className="mb-6 space-y-2">
+            <div className="mb-5 space-y-2">
               {announcements.map((ann) => (
                 <div
                   key={ann.id}
-                  className="teal-glass-card flex items-center gap-3 rounded-xl px-4 py-3 text-xs font-medium text-foreground sm:text-sm"
+                  className="teal-glass-card flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-medium text-foreground sm:text-sm"
                 >
-                  <span className="btn-teal-primary shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold">
+                  <span className="btn-amber-contrast shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold">
                     Thông báo
                   </span>
                   <span className="min-w-0 flex-1 break-words">{ann.content}</span>
@@ -425,89 +424,81 @@ export function HomeLanding({
             </div>
           )}
 
-          {/* Full-width Teal Glass Masthead */}
-          <TealReveal className="border-b border-teal-500/20 pb-6 dark:border-teal-400/20 sm:pb-8">
-            <div className="mb-3 inline-flex max-w-full items-center gap-2.5 rounded-full border border-teal-500/25 bg-white/80 py-1 pl-2 pr-3.5 text-xs font-bold tracking-wide text-teal-900 backdrop-blur-md dark:border-teal-400/25 dark:bg-slate-900/80 dark:text-teal-100">
-              {!logoBroken ? (
-                <img
-                  src={brandLogoUrl}
-                  alt="Logo Toán Thầy Tùng"
-                  onError={() => setLogoBroken(true)}
-                  className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-teal-600/40"
-                />
-              ) : (
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-700 text-[9px] font-bold text-white">
-                  TT
-                </span>
-              )}
-              <span className="truncate">Học viện Toán Thầy Tùng • Toán THCS 6–9 &amp; Ôn thi vào 10 (KNTT)</span>
-            </div>
+          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
+            {/* Cột trái (6 cols): Badge + H1 1 màu + Mô tả 2 dòng + CTA NGAY DƯỚI + Dải số liệu ngang */}
+            <TealReveal className="space-y-4 lg:col-span-6">
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-teal-900/15 bg-white/80 py-1 pl-1.5 pr-3.5 text-xs font-bold tracking-wide text-teal-900 backdrop-blur-md dark:border-teal-400/25 dark:bg-slate-900/80 dark:text-teal-100">
+                {!logoBroken ? (
+                  <img
+                    src={brandLogoUrl}
+                    alt="Logo Toán Thầy Tùng"
+                    loading="eager"
+                    onError={() => setLogoBroken(true)}
+                    className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-teal-600/40"
+                  />
+                ) : (
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-700 text-[9px] font-bold text-white">
+                    TT
+                  </span>
+                )}
+                <span className="truncate">Học viện Toán Thầy Tùng • THCS 6–9 &amp; Ôn thi 10</span>
+              </div>
 
-            <h1 className="font-editorial-serif max-w-4xl text-3xl font-extrabold leading-[1.1] tracking-tight text-foreground dark:text-white sm:text-5xl lg:text-[3.35rem]">
-              Hiểu bản chất Toán học.{' '}
-              <span className="text-teal-700 dark:text-teal-300">Chinh phục mọi kỳ thi.</span>
-            </h1>
-          </TealReveal>
+              <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-foreground dark:text-white sm:text-4xl lg:text-[42px] xl:text-[46px]">
+                Hiểu bản chất Toán học. Chinh phục mọi kỳ thi.
+              </h1>
 
-          {/* 40% Left Profile & Teal Glass Metrics / 60% Right Frosted Panel */}
-          <div className="mt-7 grid items-start gap-7 lg:grid-cols-12 lg:gap-8">
-            {/* Left Column (40% -> 5 cols): Hồ sơ sư phạm Thầy Tùng + CTA + 4 chỉ số */}
-            <TealReveal delay={0.04} className="space-y-5 lg:col-span-5">
-              <div className="teal-glass-card rounded-2xl p-5 sm:p-6">
-                <div className="text-[11px] font-extrabold uppercase tracking-widest text-teal-700 dark:text-teal-300">
-                  Hồ sơ sư phạm • Thầy Tùng
+              <p className="max-w-xl text-sm leading-relaxed text-slate-700 dark:text-teal-100/85 sm:text-base">
+                Nền tảng học Toán THCS chuẩn SGK Kết nối Tri thức: Video bài giảng 60fps, Chẩn đoán Lý thuyết 3 màu và Đấu trường 4 Game 3D RPG.
+              </p>
+
+              {/* Hàng nút CTA đặt NGAY dưới mô tả (TRÊN dải số liệu để luôn nằm trong 1366×768) */}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  data-testid="hero-primary-cta"
+                  onClick={onGoStudent}
+                  className="btn-amber-contrast inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold shadow-lg"
+                >
+                  {isAuthenticated ? 'Vào học ngay' : 'Đăng nhập Học sinh'}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={scrollToShowcase}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-teal-700/40 bg-white/80 px-5 py-3 text-sm font-bold text-teal-900 backdrop-blur-md transition hover:border-teal-600 hover:bg-white dark:border-teal-400/35 dark:bg-slate-900/70 dark:text-teal-100 dark:hover:bg-slate-800"
+                >
+                  Khám phá Lớp học
+                </button>
+              </div>
+
+              {/* Dải số liệu ngang 1 hàng gọn */}
+              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div className="teal-glass-card rounded-xl px-3 py-2.5">
+                  <div className="font-display text-base font-extrabold text-foreground dark:text-white">4.134+</div>
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-teal-100/75">Câu SGK</div>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                  Giáo viên Toán THCS trực tiếp biên soạn giáo án chuẩn sách Kết nối Tri thức, quay bài giảng video 60fps và theo sát từng bước trình bày bài làm của học sinh lớp 6–9.
-                </p>
-
-                {/* 4 Teal Glass Metrics */}
-                <dl className="mt-5 divide-y divide-teal-500/15 border-y border-teal-500/15 text-xs dark:divide-teal-400/15 dark:border-teal-400/15">
-                  <div className="flex items-center justify-between py-2.5">
-                    <dt className="font-semibold text-slate-600 dark:text-slate-300">01. Ngân hàng câu hỏi SGK</dt>
-                    <dd className="font-editorial-serif text-sm font-extrabold text-teal-900 dark:text-teal-200">4.134+ câu</dd>
-                  </div>
-                  <div className="flex items-center justify-between py-2.5">
-                    <dt className="font-semibold text-slate-600 dark:text-slate-300">02. Hình học trực quan</dt>
-                    <dd className="font-editorial-serif text-sm font-extrabold text-teal-900 dark:text-teal-200">350+ hình SVG</dd>
-                  </div>
-                  <div className="flex items-center justify-between py-2.5">
-                    <dt className="font-semibold text-slate-600 dark:text-slate-300">03. Thực chiến 60fps</dt>
-                    <dd className="font-editorial-serif text-sm font-extrabold text-teal-900 dark:text-teal-200">4 Game 3D RPG</dd>
-                  </div>
-                  <div className="flex items-center justify-between py-2.5">
-                    <dt className="font-semibold text-slate-600 dark:text-slate-300">04. Vinh danh lớp học</dt>
-                    <dd className="font-editorial-serif text-sm font-extrabold text-teal-900 dark:text-teal-200">Xếp hạng 3 cấp</dd>
-                  </div>
-                </dl>
-
-                {/* Primary & Secondary CTAs */}
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={onGoStudent}
-                    className="btn-teal-primary inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-extrabold"
-                  >
-                    {isAuthenticated ? 'Tiếp tục học ngay' : 'Đăng nhập Học sinh'}
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={scrollToShowcase}
-                    className="btn-teal-glass inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-extrabold"
-                  >
-                    Khám phá
-                  </button>
+                <div className="teal-glass-card rounded-xl px-3 py-2.5">
+                  <div className="font-display text-base font-extrabold text-foreground dark:text-white">350+</div>
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-teal-100/75">Hình SVG</div>
+                </div>
+                <div className="teal-glass-card rounded-xl px-3 py-2.5">
+                  <div className="font-display text-base font-extrabold text-foreground dark:text-white">4</div>
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-teal-100/75">Game 3D</div>
+                </div>
+                <div className="teal-glass-card rounded-xl px-3 py-2.5">
+                  <div className="font-display text-base font-extrabold text-foreground dark:text-white">100%</div>
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-teal-100/75">Miễn phí</div>
                 </div>
               </div>
 
               {/* Personalized Student Bar when logged in */}
               {homeSummary?.authenticated && homeSummary.student && studentLevel && (
-                <div className="teal-glass-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
+                <div className="teal-glass-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
-                      <Crown className="h-4 w-4" />
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
+                      <Crown className="h-3.5 w-3.5" />
                     </span>
                     <div className="min-w-0">
                       <div className="truncate text-xs font-bold text-foreground dark:text-white">
@@ -530,231 +521,22 @@ export function HomeLanding({
               )}
             </TealReveal>
 
-            {/* Right Column (60% -> 7 cols): Khung Kính Mờ Teal (.teal-glass-panel) */}
-            <TealReveal delay={0.08} className="lg:col-span-7">
-              <div className="teal-glass-panel rounded-2xl p-4 sm:p-6">
-                {/* 2 Quick Switch Tabs */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-500/20 pb-3.5 dark:border-teal-400/20">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-teal-600 dark:bg-teal-400" />
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-teal-900 dark:text-teal-200">
-                      {currentChallenge.gradeLabel} • {currentChallenge.topic}
-                    </span>
-                  </div>
-                  <div className="inline-flex gap-1 rounded-lg border border-teal-500/20 bg-white/75 p-1 dark:border-teal-400/20 dark:bg-slate-900/75">
-                    <button
-                      type="button"
-                      onClick={() => setHeroDemoTab('quiz')}
-                      className={cn(
-                        'rounded-md px-3 py-1.5 text-xs font-extrabold transition-colors',
-                        heroDemoTab === 'quiz'
-                          ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] text-white shadow-xs'
-                          : 'text-slate-700 hover:bg-teal-500/10 dark:text-teal-100 dark:hover:bg-teal-900/40'
-                      )}
-                    >
-                      Giải nhanh KaTeX
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHeroDemoTab('flashcard')}
-                      className={cn(
-                        'rounded-md px-3 py-1.5 text-xs font-extrabold transition-colors',
-                        heroDemoTab === 'flashcard'
-                          ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] text-white shadow-xs'
-                          : 'text-slate-700 hover:bg-teal-500/10 dark:text-teal-100 dark:hover:bg-teal-900/40'
-                      )}
-                    >
-                      Thẻ Lật 3D &amp; Học Viện
-                    </button>
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <AnimatePresence mode="wait">
-                    {heroDemoTab === 'quiz' ? (
-                      <motion.div
-                        key={`hero-quiz-${challengeGrade}`}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.2 }}
-                        className="space-y-4"
-                      >
-                        {/* Grade mini pills */}
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-stone-600 dark:text-stone-400">
-                            Chọn nhanh khối lớp:
-                          </span>
-                          <div className="flex flex-wrap gap-1">
-                            {MINI_CHALLENGES.map((item) => {
-                              const active = challengeGrade === item.id;
-                              return (
-                                <button
-                                  key={item.id}
-                                  type="button"
-                                  aria-pressed={active}
-                                  onClick={() => {
-                                    setChallengeGrade(item.id);
-                                    setPickedOption(null);
-                                    setHeroCardFlipped(false);
-                                  }}
-                                  className={cn(
-                                    'rounded-md px-2.5 py-1 text-[11px] font-extrabold transition-colors',
-                                    active
-                                      ? 'bg-slate-900 text-white dark:bg-stone-100 dark:text-slate-900'
-                                      : 'border border-stone-300 bg-white text-stone-700 hover:border-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200'
-                                  )}
-                                >
-                                  {item.gradeLabel}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div className="grid items-start gap-4 md:grid-cols-12">
-                          <div className="space-y-3 md:col-span-7">
-                            <div className="rounded-xl border border-stone-200 bg-[#FAF8F5] p-3.5 dark:border-stone-800 dark:bg-stone-900/70">
-                              <p className="text-sm font-semibold leading-relaxed text-foreground dark:text-white sm:text-base">
-                                <RichMathText text={currentChallenge.prompt} />
-                              </p>
-                            </div>
-
-                            <div className="grid gap-2">
-                              {currentChallenge.options.map((opt) => {
-                                const chosen = pickedOption === opt.key;
-                                const showRight = pickedOption && opt.key === currentChallenge.correctKey;
-                                const showWrong = chosen && !isCorrect;
-                                return (
-                                  <button
-                                    key={opt.key}
-                                    type="button"
-                                    onClick={() => setPickedOption(opt.key)}
-                                    className={cn(
-                                      'flex items-center gap-2.5 rounded-xl border-[1.5px] px-3 py-2.5 text-left text-xs font-semibold transition-all sm:text-sm',
-                                      showRight
-                                        ? 'border-emerald-600 bg-emerald-50 text-emerald-950 dark:border-emerald-400 dark:bg-emerald-950/75 dark:text-emerald-100'
-                                        : showWrong
-                                          ? 'border-rose-600 bg-rose-50 text-rose-950 dark:border-rose-400 dark:bg-rose-950/75 dark:text-rose-100'
-                                          : 'border-stone-200 bg-white text-foreground hover:border-[#9F1239] dark:border-stone-700 dark:bg-stone-900 dark:text-white'
-                                    )}
-                                  >
-                                    <span
-                                      className={cn(
-                                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-extrabold',
-                                        showRight
-                                          ? 'bg-emerald-600 text-white'
-                                          : showWrong
-                                            ? 'bg-rose-600 text-white'
-                                            : 'bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-white'
-                                      )}
-                                    >
-                                      {opt.key}
-                                    </span>
-                                    <span className="min-w-0 flex-1 overflow-x-auto">
-                                      <RichMathText text={opt.label} />
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-
-                          {/* Crisp Editorial Book Illustration inside right frame */}
-                          <div className="space-y-2.5 md:col-span-5">
-                            <div className="overflow-hidden rounded-xl border border-stone-300 bg-[#FAF8F5] p-1.5 dark:border-stone-700 dark:bg-stone-900">
-                              <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-stone-100 dark:bg-stone-800">
-                                <img
-                                  src="/images/home-hero-editorial.jpg"
-                                  alt="Minh họa sách biên tập Học viện Toán Thầy Tùng"
-                                  width={1200}
-                                  height={675}
-                                  loading="eager"
-                                  decoding="async"
-                                  className="h-full w-full object-cover"
-                                />
-                              </div>
-                              <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] font-bold text-stone-700 dark:text-stone-300">
-                                <span>Ấn phẩm Toán Thầy Tùng</span>
-                                <span className="text-[#9F1239] dark:text-rose-400">100% Miễn phí</span>
-                              </div>
-                            </div>
-                            <p className="text-[11px] leading-relaxed text-stone-600 dark:text-stone-400">
-                              Chấm đáp án ngay, giải thích từng bước chuẩn THCS và đồng bộ tiến độ học tập.
-                            </p>
-                          </div>
-                        </div>
-
-                        {pickedOption && (
-                          <div
-                            className={cn(
-                              'rounded-xl border-[1.5px] p-3.5 text-xs leading-relaxed sm:text-sm',
-                              isCorrect
-                                ? 'border-emerald-600 bg-emerald-50 text-emerald-950 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-100'
-                                : 'border-amber-600 bg-amber-50 text-amber-950 dark:border-amber-500 dark:bg-amber-950/60 dark:text-amber-100'
-                            )}
-                          >
-                            <div className="font-bold">
-                              {isCorrect ? 'Chính xác! Rất vững kiến thức.' : 'Chưa đúng rồi, xem gợi ý bên dưới nhé:'}
-                            </div>
-                            <div className="mt-1">
-                              <RichMathText text={currentChallenge.explanation} />
-                            </div>
-                          </div>
-                        )}
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="hero-flashcard"
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.2 }}
-                        className="space-y-4"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setHeroCardFlipped((v) => !v)}
-                          className="perspective-1000 block h-48 w-full text-left"
-                        >
-                          <div
-                            className={cn(
-                              'preserve-3d relative h-full w-full transition-transform duration-500',
-                              heroCardFlipped ? 'rotate-y-180' : ''
-                            )}
-                          >
-                            <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-stone-700 bg-slate-900 p-6 text-center text-white shadow-sm">
-                              <span className="text-xs font-semibold text-stone-300">Chạm để lật xem đáp án</span>
-                              <div className="mt-3 text-lg font-bold">
-                                <RichMathText text={currentChallenge.flashcardFront} />
-                              </div>
-                            </div>
-                            <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-emerald-600 bg-emerald-50 p-6 text-center text-emerald-950 shadow-sm dark:bg-emerald-950/95 dark:text-emerald-100">
-                              <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                                Đáp án chuẩn SGK
-                              </span>
-                              <div className="mt-3 text-lg font-bold">
-                                <RichMathText text={currentChallenge.flashcardBack} />
-                              </div>
-                            </div>
-                          </div>
-                        </button>
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-[#FAF8F5] px-4 py-3 text-xs dark:border-stone-800 dark:bg-stone-900">
-                          <span className="font-semibold text-stone-700 dark:text-stone-300">
-                            Học viện Toán 3D • Video 60fps • 459+ Thẻ lý thuyết
-                          </span>
-                          <button
-                            type="button"
-                            onClick={onGoStudent}
-                            className="font-extrabold text-[#9F1239] hover:underline dark:text-rose-400"
-                          >
-                            Mở phòng học →
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+            {/* Cột phải (6 cols): Khung ảnh Học viện cỡ lớn sạch sẽ + đúng 1 thẻ nổi nhỏ góc dưới */}
+            <TealReveal delay={0.06} className="lg:col-span-6">
+              <div className="relative overflow-hidden rounded-2xl border border-teal-900/15 shadow-2xl dark:border-teal-400/30">
+                <img
+                  src="/images/home-hero-editorial.jpg"
+                  alt="Học viện Toán Thầy Tùng"
+                  width={1200}
+                  height={675}
+                  loading="eager"
+                  decoding="async"
+                  className="h-[260px] w-full object-cover sm:h-[320px] lg:h-[360px]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
+                <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/80 px-3.5 py-1.5 text-xs font-bold text-white shadow-md backdrop-blur-md">
+                  <span className="h-2 w-2 rounded-full bg-amber-400" />
+                  <span>4.134+ câu chuẩn SGK • 100% Miễn phí</span>
                 </div>
               </div>
             </TealReveal>
@@ -763,172 +545,237 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 2: 3 KHÔNG GIAN HỌC TẬP TRỰC QUAN (.teal-band-glass)             */}
-      {/* ===================================================================== */}
-      <section
-        id="showcase-gallery"
-        className="teal-band-glass w-full scroll-mt-20 border-y border-teal-500/20 py-14 dark:border-teal-400/20 sm:py-16"
-      >
-        <div className="mx-auto max-w-[1280px] space-y-9 px-4 sm:px-6">
-          <TealReveal className="mx-auto max-w-2xl text-center">
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/25 bg-white/80 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-teal-800 backdrop-blur-md dark:border-teal-400/25 dark:bg-slate-900/80 dark:text-teal-200">
-              <Sparkles className="h-3.5 w-3.5" /> 3 Không gian Học tập Trực quan
-            </p>
-            <h2 className="font-editorial-serif mt-3 text-3xl font-extrabold text-foreground dark:text-white sm:text-4xl">
-              Trực quan hóa mọi kiến thức Toán học.
-            </h2>
-            <p className="mt-2 text-sm text-slate-700 dark:text-slate-300 sm:text-base">
-              Mỗi không gian được thiết kế chuyên biệt để học sinh vừa hiểu sâu bản chất, vừa hào hứng rèn luyện mỗi ngày.
-            </p>
-          </TealReveal>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {SHOWCASE_CARDS.map((card, index) => {
-              const Icon = card.icon;
-              const handleAction = () => {
-                if (card.actionKey === 'game') {
-                  (onGoGame || onGoStudent)();
-                } else {
-                  onGoStudent();
-                }
-              };
-
-              return (
-                <TealReveal key={card.num} delay={index * 0.06}>
-                  <TealGlassCard className="group flex h-full flex-col overflow-hidden p-0">
-                    {/* Framed Illustration with Paper Margin & Caption Bar */}
-                    <div className="border-b border-teal-500/15 bg-white/70 p-2.5 dark:border-teal-400/15 dark:bg-slate-900/70">
-                      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-teal-500/20 bg-slate-100 dark:border-teal-400/20 dark:bg-slate-800">
-                        <img
-                          src={card.image}
-                          alt={card.imageAlt}
-                          width={1200}
-                          height={675}
-                          loading="eager"
-                          decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                        />
-                        <span className="font-editorial-serif absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-white/25 bg-slate-950/85 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-                          <Icon className="h-3 w-3" /> {card.num}
-                        </span>
-                      </div>
-                      <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                        <span className="font-editorial-serif truncate">{card.caption}</span>
-                        <span className="shrink-0 text-[10px] font-semibold text-teal-700 dark:text-teal-300">
-                          {card.tag}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-1 flex-col p-4 pt-3.5">
-                      {/* Card Body */}
-                      <div className="flex flex-1 flex-col justify-between">
-                        <div>
-                          <div className="font-editorial-serif text-xs font-extrabold uppercase tracking-widest text-teal-700 dark:text-teal-300">
-                            Mục {card.num}
-                          </div>
-                          <h3 className="font-editorial-serif mt-1 text-lg font-extrabold leading-snug text-foreground dark:text-white">
-                            {card.title}
-                          </h3>
-                          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                            {card.description}
-                          </p>
-                        </div>
-
-                        <div className="mt-5 pt-2">
-                          <button
-                            type="button"
-                            onClick={handleAction}
-                            className="btn-teal-primary inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold"
-                          >
-                            {card.cta} <ArrowRight className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </TealGlassCard>
-                </TealReveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* BAND 3: THẺ LẬT LÝ THUYẾT 3D & ÔN TẬP CÔNG THỨC (.teal-band-mist)     */}
+      {/* BAND 2: PHÒNG HỌC THỬ KATEX & THẺ LẬT 3D 2 CỘT (.teal-band-glass)    */}
       {/* ===================================================================== */}
       <section
         id="try-it-lab"
-        className="teal-band-mist w-full scroll-mt-20 border-b border-teal-500/20 py-14 dark:border-teal-400/20 sm:py-16"
+        className="teal-band-glass w-full scroll-mt-20 border-y border-teal-500/20 py-10 dark:border-teal-400/20 sm:py-12"
       >
         <TealReveal className="mx-auto max-w-[1280px] space-y-6 px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-teal-500/20 pb-4 dark:border-teal-400/20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="text-xs font-extrabold uppercase tracking-widest text-teal-700 dark:text-teal-300">
-                Ôn tập Công thức Trọng tâm
+                Phòng Học Thử Tương Tác
               </span>
-              <h2 className="font-editorial-serif mt-1.5 text-2xl font-extrabold text-foreground dark:text-white sm:text-3xl">
-                Thẻ Lật Lý Thuyết 3D &amp; Infographic Chuẩn SGK
+              <h2 className="font-display mt-1 text-2xl font-extrabold tracking-tight text-foreground dark:text-white sm:text-3xl">
+                Thử sức KaTeX &amp; Thẻ Lật Lý Thuyết 3D
               </h2>
             </div>
-            {onGoForum && (
-              <button
-                type="button"
-                onClick={onGoForum}
-                className="text-xs font-extrabold text-teal-700 hover:underline dark:text-teal-300"
-              >
-                Hỏi đáp Diễn đàn →
-              </button>
-            )}
+
+            {/* Grade Quick Selector */}
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-teal-500/25 bg-white/80 p-1 backdrop-blur-md dark:border-teal-400/25 dark:bg-slate-900/80">
+              {MINI_CHALLENGES.map((item) => {
+                const active = challengeGrade === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setChallengeGrade(item.id);
+                      setPickedOption(null);
+                      setHeroCardFlipped(false);
+                    }}
+                    className={cn(
+                      'rounded-lg px-3 py-1.5 text-xs transition-all',
+                      active
+                        ? 'btn-amber-contrast font-extrabold'
+                        : 'font-bold text-slate-700 hover:bg-teal-500/10 dark:text-teal-100'
+                    )}
+                  >
+                    {item.gradeLabel}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Left (7 cols): Infographic công thức theo khối */}
-            <div className="teal-glass-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-7">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">
-                    <ZoomIn className="h-4 w-4" /> {currentChallenge.infographicTitle}
-                  </span>
-                  <span className="rounded-md border border-teal-500/25 bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-teal-900 dark:border-teal-400/25 dark:bg-slate-900 dark:text-teal-200">
-                    {currentChallenge.gradeLabel}
+            {/* Trái (7 cols, .teal-glass-card): 3 tab chế độ + câu hỏi KaTeX + 4 đáp án */}
+            <div className="teal-glass-card flex flex-col overflow-hidden rounded-2xl lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-500/20 bg-white/40 px-5 py-3.5 dark:border-teal-400/20 dark:bg-slate-900/40 sm:px-6">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-teal-900 dark:text-teal-200">
+                    {currentChallenge.gradeLabel} • {currentChallenge.topic}
                   </span>
                 </div>
-
-                <div className="mt-4 overflow-x-auto rounded-xl border border-teal-500/20 bg-white/80 px-4 py-6 text-center text-lg font-bold text-foreground dark:border-teal-400/20 dark:bg-slate-900 dark:text-white sm:text-xl">
-                  <MathFormula tex={currentChallenge.infographicFormula} />
+                <div className="grid grid-cols-3 gap-1 rounded-xl border border-teal-500/20 bg-white/75 p-1 dark:border-teal-400/20 dark:bg-slate-900/80">
+                  {[
+                    { id: 'quiz' as const, label: 'Giải nhanh KaTeX' },
+                    { id: 'infographic' as const, label: 'Infographic' },
+                    { id: 'flashcard' as const, label: 'Thẻ lật 3D' },
+                  ].map((tab) => {
+                    const active = heroDemoTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setHeroDemoTab(tab.id)}
+                        className={cn(
+                          'rounded-lg px-2.5 py-1.5 text-[11px] transition-colors sm:px-3 sm:text-xs',
+                          active
+                            ? 'bg-gradient-to-r from-[#0F766E] to-[#0891B2] font-extrabold text-white shadow-sm'
+                            : 'font-bold text-slate-700 hover:bg-teal-500/10 dark:text-slate-200'
+                        )}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
                 </div>
-                <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-                  <RichMathText text={currentChallenge.infographicTip} />
-                </p>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-teal-500/15 pt-3.5 text-xs text-slate-600 dark:border-teal-400/15 dark:text-slate-300">
-                <span className="inline-flex items-center gap-1.5 font-bold text-foreground dark:text-white">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> 459+ Thẻ lý thuyết &amp; Infographic
-                </span>
-                <button
-                  type="button"
-                  onClick={onGoStudent}
-                  className="font-extrabold text-teal-800 hover:underline dark:text-teal-200"
-                >
-                  Vào Phòng Lý thuyết →
-                </button>
+              <div className="flex-1 p-5 sm:p-6">
+                <AnimatePresence mode="wait">
+                  {heroDemoTab === 'quiz' && (
+                    <motion.div
+                      key={`quiz-${challengeGrade}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                      className="space-y-4"
+                    >
+                      <div className="rounded-xl border border-teal-500/20 bg-white/65 p-4 dark:border-teal-400/20 dark:bg-slate-900/60">
+                        <p className="text-base font-semibold leading-relaxed text-foreground dark:text-white">
+                          <RichMathText text={currentChallenge.prompt} />
+                        </p>
+                      </div>
+
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {currentChallenge.options.map((opt) => {
+                          const chosen = pickedOption === opt.key;
+                          const showRight = pickedOption && opt.key === currentChallenge.correctKey;
+                          const showWrong = chosen && !isCorrect;
+                          return (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              onClick={() => setPickedOption(opt.key)}
+                              className={cn(
+                                'flex items-center gap-3 rounded-xl border-[1.5px] px-4 py-3 text-left text-sm font-semibold transition-all',
+                                showRight
+                                  ? 'border-emerald-500 bg-emerald-50 text-emerald-950 shadow-sm dark:border-emerald-400 dark:bg-emerald-950/75 dark:text-emerald-100'
+                                  : showWrong
+                                    ? 'border-rose-500 bg-rose-50 text-rose-950 shadow-sm dark:border-rose-400 dark:bg-rose-950/75 dark:text-rose-100'
+                                    : 'border-teal-500/20 bg-white/75 text-foreground hover:-translate-y-0.5 hover:border-teal-500 dark:border-teal-400/25 dark:bg-slate-800/70 dark:text-white'
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold',
+                                  showRight
+                                    ? 'bg-emerald-600 text-white'
+                                    : showWrong
+                                      ? 'bg-rose-600 text-white'
+                                      : 'bg-teal-900/10 text-teal-900 dark:bg-slate-700 dark:text-white'
+                                )}
+                              >
+                                {opt.key}
+                              </span>
+                              <span className="min-w-0 flex-1 overflow-x-auto">
+                                <RichMathText text={opt.label} />
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {pickedOption && (
+                        <div
+                          className={cn(
+                            'rounded-xl border-[1.5px] p-4 text-sm leading-relaxed',
+                            isCorrect
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-100'
+                              : 'border-amber-500 bg-amber-50 text-amber-950 dark:border-amber-500 dark:bg-amber-950/60 dark:text-amber-100'
+                          )}
+                        >
+                          <div className="font-bold">
+                            {isCorrect ? 'Chính xác! Rất vững kiến thức.' : 'Chưa đúng rồi, xem gợi ý bên dưới nhé:'}
+                          </div>
+                          <div className="mt-1 text-xs sm:text-sm">
+                            <RichMathText text={currentChallenge.explanation} />
+                          </div>
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+
+                  {heroDemoTab === 'infographic' && (
+                    <motion.div
+                      key={`info-${challengeGrade}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                      className="space-y-4 rounded-xl border border-teal-500/20 bg-white/60 p-6 text-center dark:border-teal-400/20 dark:bg-slate-900/60"
+                    >
+                      <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-700 dark:text-teal-300">
+                        <ZoomIn className="h-4 w-4" /> {currentChallenge.infographicTitle}
+                      </div>
+                      <div className="overflow-x-auto rounded-xl border border-teal-500/20 bg-white px-4 py-6 text-lg font-bold text-foreground dark:border-teal-400/20 dark:bg-slate-900 dark:text-white sm:text-xl">
+                        <MathFormula tex={currentChallenge.infographicFormula} />
+                      </div>
+                      <p className="text-sm text-slate-600 dark:text-slate-300">
+                        <RichMathText text={currentChallenge.infographicTip} />
+                      </p>
+                    </motion.div>
+                  )}
+
+                  {heroDemoTab === 'flashcard' && (
+                    <motion.div
+                      key={`fc-${challengeGrade}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setHeroCardFlipped((v) => !v)}
+                        className="perspective-1000 block h-48 w-full text-left"
+                      >
+                        <div
+                          className={cn(
+                            'preserve-3d relative h-full w-full transition-transform duration-500',
+                            heroCardFlipped ? 'rotate-y-180' : ''
+                          )}
+                        >
+                          <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-teal-500/35 bg-[#07151B] p-6 text-center text-white shadow-md">
+                            <span className="text-xs font-semibold text-teal-200">Chạm để lật xem đáp án</span>
+                            <div className="mt-3 text-lg font-bold">
+                              <RichMathText text={currentChallenge.flashcardFront} />
+                            </div>
+                          </div>
+                          <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-emerald-500 bg-emerald-50 p-6 text-center text-emerald-950 shadow-md dark:border-emerald-500 dark:bg-emerald-950/95 dark:text-emerald-100">
+                            <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                              Đáp án chuẩn SGK
+                            </span>
+                            <div className="mt-3 text-lg font-bold">
+                              <RichMathText text={currentChallenge.flashcardBack} />
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
 
-            {/* Right (5 cols): Dedicated 3D Flip Card — ALWAYS in DOM for E2E */}
-            <div className="teal-glass-card flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-5">
+            {/* Phải (5 cols, .teal-glass-panel): Thẻ Lật Lý Thuyết 3D độc lập — LUÔN trong DOM */}
+            <div className="teal-glass-panel flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-5">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-teal-100">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-foreground dark:text-teal-100">
                     Thẻ lật Lý thuyết 3D
                   </span>
-                  <span className="btn-teal-primary rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+                  <span className="btn-amber-contrast rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
                     Ghi nhớ sâu
                   </span>
                 </div>
-                <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
+                <p className="mt-2 text-xs text-slate-600 dark:text-teal-100/80 sm:text-sm">
                   Chạm vào tấm thẻ bên dưới để thử hiệu ứng lật 3D kiểm tra công thức chuẩn SGK.
                 </p>
               </div>
@@ -945,16 +792,16 @@ export function HomeLanding({
                     cardFlipped ? 'rotate-y-180' : ''
                   )}
                 >
-                  <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-teal-500/40 bg-[#042F2E] p-5 text-center text-white shadow-sm">
+                  <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-teal-500/40 bg-[#07151B] p-5 text-center text-white shadow-sm">
                     <span className="text-[11px] font-medium text-teal-200">Mặt trước • Chạm để lật</span>
                     <div className="mt-2.5 text-xl font-bold text-white">
                       <MathFormula tex="(A + B)^2 = \; ?" />
                     </div>
-                    <span className="mt-3 inline-flex items-center gap-1 text-xs text-teal-300">
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs text-amber-300">
                       <RotateCw className="h-3.5 w-3.5" /> Lật xem đáp án
                     </span>
                   </div>
-                  <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-emerald-600 bg-emerald-50 p-5 text-center text-emerald-950 shadow-sm dark:border-emerald-500 dark:bg-emerald-950/95 dark:text-emerald-100">
+                  <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-xl border border-emerald-500 bg-emerald-50 p-5 text-center text-emerald-950 shadow-sm dark:border-emerald-500 dark:bg-emerald-950/95 dark:text-emerald-100">
                     <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
                       Đáp án chuẩn SGK
                     </span>
@@ -965,22 +812,130 @@ export function HomeLanding({
                   </div>
                 </div>
               </button>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-teal-500/15 pt-3.5 text-xs text-slate-600 dark:border-teal-400/15 dark:text-teal-100/80">
+                <span className="inline-flex items-center gap-1.5 font-bold text-foreground dark:text-white">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" /> 459+ Thẻ lý thuyết
+                </span>
+                {onGoForum && (
+                  <button
+                    type="button"
+                    onClick={onGoForum}
+                    className="font-extrabold text-teal-700 hover:underline dark:text-amber-300"
+                  >
+                    Hỏi đáp Diễn đàn →
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </TealReveal>
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 4: LỘ TRÌNH 5 MỐC: TOÁN 6–9 & ÔN THI VÀO 10 (.teal-band-glass)   */}
+      {/* BAND 3: 3 KHÔNG GIAN HỌC TẬP (.teal-band-mist)                        */}
       {/* ===================================================================== */}
-      <section className="teal-band-glass w-full border-b border-teal-500/20 py-14 dark:border-teal-400/20 sm:py-16">
+      <section
+        id="showcase-gallery"
+        className="teal-band-mist w-full scroll-mt-20 py-10 sm:py-12"
+      >
+        <div className="mx-auto max-w-[1280px] space-y-8 px-4 sm:px-6">
+          <TealReveal className="mx-auto max-w-2xl text-center">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/25 bg-white/80 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-teal-800 backdrop-blur-md dark:border-teal-400/25 dark:bg-slate-900/80 dark:text-teal-200">
+              <Sparkles className="h-3.5 w-3.5" /> 3 Không gian Học tập Trực quan
+            </p>
+            <h2 className="font-display mt-3 text-2xl font-extrabold tracking-tight text-foreground dark:text-white sm:text-3xl">
+              Trực quan hóa mọi kiến thức Toán học.
+            </h2>
+            <p className="mt-2 text-sm text-slate-700 dark:text-teal-100/80 sm:text-base">
+              Mỗi không gian được thiết kế chuyên biệt để học sinh vừa hiểu sâu bản chất, vừa hào hứng rèn luyện mỗi ngày.
+            </p>
+          </TealReveal>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {SHOWCASE_CARDS.map((card, index) => {
+              const Icon = card.icon;
+              const handleAction = () => {
+                if (card.actionKey === 'game') {
+                  (onGoGame || onGoStudent)();
+                } else {
+                  onGoStudent();
+                }
+              };
+
+              return (
+                <TealReveal key={card.num} delay={index * 0.05}>
+                  <TealGlassCard className="group flex h-full flex-col overflow-hidden p-0">
+                    <div className="border-b border-teal-500/15 bg-white/40 p-2.5 dark:border-teal-400/15 dark:bg-slate-900/40">
+                      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-teal-500/20 bg-slate-900 dark:border-teal-400/20">
+                        <img
+                          src={card.image}
+                          alt={card.imageAlt}
+                          width={1200}
+                          height={675}
+                          loading="eager"
+                          decoding="async"
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        />
+                        <span className="font-display absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-white/25 bg-slate-950/85 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                          <Icon className="h-3 w-3" /> {card.num}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                        <span className="truncate">{card.caption}</span>
+                        <span className="shrink-0 text-[10px] font-semibold text-teal-700 dark:text-amber-300">
+                          {card.tag}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-1 flex-col p-4 pt-3.5">
+                      <div className="flex flex-1 flex-col justify-between">
+                        <div>
+                          <div className="text-xs font-extrabold uppercase tracking-widest text-teal-700 dark:text-teal-300">
+                            Mục {card.num}
+                          </div>
+                          <h3 className="font-display mt-1 text-lg font-extrabold leading-snug text-foreground dark:text-white">
+                            {card.title}
+                          </h3>
+                          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                            {card.description}
+                          </p>
+                        </div>
+
+                        <div className="mt-5 pt-2">
+                          <button
+                            type="button"
+                            onClick={handleAction}
+                            className={cn(
+                              'inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold',
+                              card.actionKey === 'game' ? 'btn-amber-contrast' : 'btn-teal-primary'
+                            )}
+                          >
+                            {card.cta} <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </TealGlassCard>
+                </TealReveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* BAND 4: LỘ TRÌNH 5 MỐC (LỚP 6–9 & ÔN THI 10) (.teal-band-glass)       */}
+      {/* ===================================================================== */}
+      <section className="teal-band-glass w-full border-y border-teal-500/20 py-10 dark:border-teal-400/20 sm:py-12">
         <TealReveal className="mx-auto max-w-[1280px] space-y-6 px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
               <p className="text-xs font-extrabold uppercase tracking-widest text-teal-700 dark:text-teal-300">
                 Mục lục Chương trình SGK KNTT
               </p>
-              <h2 className="font-editorial-serif text-2xl font-extrabold text-foreground dark:text-white sm:text-3xl">
+              <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground dark:text-white sm:text-3xl">
                 Lộ trình 5 Mốc: Toán 6 – Toán 9 &amp; Ôn thi vào 10
               </h2>
             </div>
@@ -995,7 +950,6 @@ export function HomeLanding({
             )}
           </div>
 
-          {/* 5-Milestone High-Contrast Teal Selector */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {GRADE_TRACKS.map((track) => {
               const active = activeTrackId === track.id;
@@ -1009,7 +963,7 @@ export function HomeLanding({
                   className={cn(
                     'flex flex-col items-start rounded-xl border-[1.5px] p-4 text-left transition-all',
                     active
-                      ? 'border-transparent bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-extrabold text-white shadow-md'
+                      ? 'btn-amber-contrast border-transparent font-extrabold'
                       : 'border-teal-500/20 bg-white/80 text-foreground backdrop-blur-md hover:border-teal-500/50 dark:border-teal-400/20 dark:bg-slate-900/75 dark:text-white'
                   )}
                 >
@@ -1024,7 +978,7 @@ export function HomeLanding({
                     </span>
                     {active && <span className="h-2 w-2 rounded-full bg-white" />}
                   </div>
-                  <div className="font-editorial-serif mt-1.5 text-base font-extrabold">{track.label}</div>
+                  <div className="font-display mt-1.5 text-base font-extrabold">{track.label}</div>
                   <div
                     className={cn(
                       'mt-0.5 text-xs',
@@ -1038,9 +992,8 @@ export function HomeLanding({
             })}
           </div>
 
-          {/* Active Grade Teal Glass Card */}
           <div className="teal-glass-card overflow-hidden rounded-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-500/15 bg-white/60 px-5 py-3.5 dark:border-teal-400/15 dark:bg-slate-900/60 sm:px-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-500/15 bg-white/40 px-5 py-3.5 dark:border-teal-400/15 dark:bg-slate-900/40 sm:px-7">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/25 bg-white px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-800 dark:border-teal-400/25 dark:bg-slate-900 dark:text-teal-200">
                 {currentTrack.formulaBadge}
               </span>
@@ -1056,7 +1009,7 @@ export function HomeLanding({
             <div className="grid items-center gap-6 p-5 sm:p-7 lg:grid-cols-12">
               <div className="space-y-4 lg:col-span-5">
                 <div>
-                  <h3 className="font-editorial-serif text-xl font-extrabold text-foreground dark:text-white">
+                  <h3 className="font-display text-xl font-extrabold text-foreground dark:text-white">
                     {currentTrack.title}
                   </h3>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{currentTrack.subtitle}</p>
@@ -1072,7 +1025,7 @@ export function HomeLanding({
               </div>
 
               <div className="space-y-4 lg:col-span-7">
-                <div className="overflow-hidden rounded-xl border border-teal-500/20 bg-white/80 p-2.5 dark:border-teal-400/20 dark:bg-slate-900">
+                <div className="overflow-hidden rounded-xl border border-teal-500/20 bg-white/60 p-2.5 dark:border-teal-400/20 dark:bg-slate-900/60">
                   <img
                     src={`/images/grade-${currentTrack.id}-editorial.jpg`}
                     alt={`Minh họa trọng tâm ${currentTrack.label} KNTT`}
@@ -1084,7 +1037,7 @@ export function HomeLanding({
                   />
                   <div className="flex items-center justify-between px-1 pt-2 text-[11px] font-bold text-slate-600 dark:text-slate-300">
                     <span>Minh họa trọng tâm {currentTrack.label} • KNTT</span>
-                    <span className="text-teal-700 dark:text-teal-300">{currentTrack.gradeNum}</span>
+                    <span className="text-teal-700 dark:text-amber-300">{currentTrack.gradeNum}</span>
                   </div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -1093,7 +1046,7 @@ export function HomeLanding({
                       key={ch}
                       className="flex items-start gap-2.5 rounded-xl border border-teal-500/20 bg-white/75 p-3.5 text-xs font-medium text-foreground dark:border-teal-400/20 dark:bg-slate-900/60 dark:text-slate-100"
                     >
-                      <span className="font-editorial-serif flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-700 text-xs font-extrabold text-white">
+                      <span className="font-display flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-teal-700 text-xs font-extrabold text-white">
                         {idx + 1}
                       </span>
                       <span className="min-w-0 leading-relaxed">
@@ -1109,9 +1062,9 @@ export function HomeLanding({
       </section>
 
       {/* ===================================================================== */}
-      {/* BAND 5: LỜI KẾT SƯ PHẠM & KHỐI CTA CUỐI TRANG (.teal-band-deep)       */}
+      {/* BAND 5: CTA CUỐI TRANG (.teal-band-deep)                              */}
       {/* ===================================================================== */}
-      <section className="teal-band-deep w-full py-14 text-white sm:py-16">
+      <section className="teal-band-deep w-full py-10 text-white sm:py-12">
         <TealReveal className="mx-auto max-w-[1280px] px-4 sm:px-6">
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-5">
@@ -1120,8 +1073,9 @@ export function HomeLanding({
                   <img
                     src={brandLogoUrl}
                     alt="Huy hiệu Toán Thầy Tùng"
+                    loading="eager"
                     onError={() => setLogoBroken(true)}
-                    className="h-12 w-12 rounded-full object-cover ring-2 ring-teal-300/70"
+                    className="h-12 w-12 rounded-full object-cover ring-2 ring-amber-400/70"
                   />
                 ) : (
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-600 text-sm font-bold text-white">
@@ -1129,7 +1083,7 @@ export function HomeLanding({
                   </span>
                 )}
                 <div>
-                  <div className="font-editorial-serif text-base font-extrabold text-white">TOÁN THẦY TÙNG</div>
+                  <div className="font-display text-base font-extrabold text-white">TOÁN THẦY TÙNG</div>
                   <div className="text-xs text-teal-200">Hiểu bản chất — Nhớ lâu — Thi chắc</div>
                 </div>
               </div>
@@ -1140,9 +1094,9 @@ export function HomeLanding({
                 <button
                   type="button"
                   onClick={onGoStudent}
-                  className="btn-teal-primary inline-flex h-11 items-center gap-2 rounded-xl px-6 text-xs font-extrabold"
+                  className="btn-amber-contrast inline-flex h-11 items-center gap-2 rounded-xl px-6 text-xs font-extrabold shadow-lg"
                 >
-                  {isAuthenticated ? 'Vào lớp học của em' : 'Đăng nhập Học sinh'} <ArrowRight className="h-4 w-4" />
+                  Bắt đầu học miễn phí ngay <ArrowRight className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -1174,12 +1128,12 @@ export function HomeLanding({
               ].map((step) => (
                 <div
                   key={step.num}
-                  className="rounded-xl border border-white/20 bg-white/10 p-5 backdrop-blur-md transition-colors hover:border-teal-300/70 hover:bg-white/15"
+                  className="rounded-xl border border-white/20 bg-white/10 p-5 backdrop-blur-md transition-colors hover:border-amber-300/70 hover:bg-white/15"
                 >
-                  <span className="font-editorial-serif inline-flex h-7 w-7 items-center justify-center rounded-md bg-teal-600 text-xs font-extrabold text-white">
+                  <span className="font-display inline-flex h-7 w-7 items-center justify-center rounded-md bg-amber-500 text-xs font-extrabold text-slate-950">
                     {step.num}
                   </span>
-                  <h3 className="font-editorial-serif mt-3 text-sm font-bold text-white">{step.title}</h3>
+                  <h3 className="font-display mt-3 text-sm font-bold text-white">{step.title}</h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-teal-100/85">{step.desc}</p>
                 </div>
               ))}
