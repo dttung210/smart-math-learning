@@ -222,15 +222,15 @@ function buildWeaponMesh(
   const g = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({
     color,
-    emissive: tier === 'starter' ? 0x000000 : color,
-    emissiveIntensity: tier === 'legend' ? 0.6 : 0.28,
-    roughness: 0.25,
-    metalness: 0.65,
+    emissive: color,
+    emissiveIntensity: tier === 'legend' ? 0.95 : tier === 'pro' ? 0.55 : 0.35,
+    roughness: 0.22,
+    metalness: 0.7,
   });
   const glowMat = new THREE.MeshStandardMaterial({
     color: accent,
     emissive: accent,
-    emissiveIntensity: 0.9,
+    emissiveIntensity: 1.05,
     roughness: 0.15,
   });
 
@@ -290,7 +290,8 @@ function buildWeaponMesh(
     g.add(hilt, guard, blade);
   }
 
-  g.rotation.x = Math.PI / 2;
+  g.rotation.set(Math.PI / 2, 0, 0);
+  g.scale.setScalar(1.3);
   return g;
 }
 
@@ -585,6 +586,13 @@ export async function loadEquippedHero3D(
 
   const { mixer, playClip, cleanupMixer } = createClipController(root, gltf.animations, weaponId);
 
+  // Snap Hero feet cleanly to y = 0
+  root.updateMatrixWorld(true);
+  const heroBox = new THREE.Box3().setFromObject(root);
+  if (Number.isFinite(heroBox.min.y)) {
+    root.position.y = -heroBox.min.y;
+  }
+
   const updateVisuals = (t: number) => {
     if (wings) {
       const flap = Math.sin(t * 4.5) * 0.25;
@@ -642,6 +650,35 @@ export async function loadEnemyGlb3D(
   const root = cloneSkinned(gltf.scene);
 
   const customObjects: THREE.Object3D[] = [];
+  root.traverse((obj) => {
+    if (DEFAULT_HIDDEN_MESHES.has(obj.name)) {
+      obj.visible = false;
+    }
+  });
+
+  // Attach glowing 3D Boss/Enemy Weapon to handslot.r
+  const enemyHandR = findBone(root, ['handslot.r', 'hand.r']);
+  if (enemyHandR) {
+    const enemyWeaponId =
+      stageNum === 1
+        ? 'weapon_thunder_hammer'
+        : stageNum === 2
+          ? 'weapon_crystal_greatsword'
+          : stageNum === 3
+            ? 'weapon_octa_staff'
+            : 'weapon_dragon_spear';
+    const enemyWeaponColor =
+      stageNum === 1 ? 0x10b981 : stageNum === 2 ? 0xfacc15 : stageNum === 3 ? 0xc084fc : 0xf43f5e;
+    const enemyWeaponAccent =
+      stageNum === 1 ? 0xfde047 : stageNum === 2 ? 0xfef08a : stageNum === 3 ? 0xe879f9 : 0xfbbf24;
+    const ew = buildWeaponMesh(enemyWeaponId, enemyWeaponColor, enemyWeaponAccent, 'legend');
+    if (stageNum === 4) {
+      ew.scale.setScalar(1.45);
+    }
+    enemyHandR.add(ew);
+    customObjects.push(ew);
+  }
+
   if (stageNum === 4) {
     root.scale.setScalar(1.32);
     const bossAuraColor =
@@ -654,6 +691,13 @@ export async function loadEnemyGlb3D(
     bossRing.position.y = 0.08;
     root.add(bossRing);
     customObjects.push(bossRing);
+  }
+
+  // Snap Enemy feet cleanly to y = 0
+  root.updateMatrixWorld(true);
+  const enemyBox = new THREE.Box3().setFromObject(root);
+  if (Number.isFinite(enemyBox.min.y)) {
+    root.position.y = -enemyBox.min.y;
   }
 
   const { mixer, playClip, cleanupMixer } = createClipController(root, gltf.animations, 'weapon_wood_sword');

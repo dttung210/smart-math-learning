@@ -66,9 +66,9 @@ export default function HeroAvatar3DWebGL({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 50);
-    camera.position.set(0, 1.55, 4.15);
-    camera.lookAt(0, 0.95, 0);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
+    camera.position.set(0, 1.55, 4.45);
+    camera.lookAt(0, 1.05, 0);
 
     // 3-Point Studio Lighting + HemisphereLight
     const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.95);

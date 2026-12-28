@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v123.0 — Hoàn Thiện Góc Camera Toàn Thân, Hướng Vũ Khí Cầm Tay & Vũ Khí Trùm Cuối 3D — 2026-12-28
+- **Góc Camera Toàn Thân & Tiếp Đất `Box3` (`HeroAvatar3DWebGL.tsx`, `glbHeroEngine.ts`, `ArenaBattle3DWebGL.tsx`)**:
+  - `HeroAvatar3DWebGL.tsx`: lùi camera sang `camera.position.set(0, 1.55, 4.45)`, `camera.lookAt(0, 1.05, 0)`, `fov = 38` hiển thị trọn vẹn toàn thân 3D từ đỉnh Mũ đến đôi giày, vũ khí & đôi cánh trên bệ ma pháp.
+  - `glbHeroEngine.ts`: chỉnh góc cầm vũ khí `handslot.r` (`rotation.set(Math.PI / 2, 0, 0)`, scale `1.3x`, tăng `emissiveIntensity`), gắn Vũ khí Trùm 3D phát sáng vào `handslot.r` của `loadEnemyGlb3D` (Búa Đá Ngọc Ải 1, Kiếm Sét Ải 2, Trượng Hắc Ám Ải 3, Thương Lửa Khổng Lồ 1.45x Ải 4), và tính `Box3` đặt `root.position.y = -box.min.y` để chân Hero & Enemy chạm chuẩn mặt sàn `y = 0`.
+  - `ArenaBattle3DWebGL.tsx`: đặt `camera.position.set(0, 2.25, 6.9)` nhìn về `(0, 1.05, 0)` + `Box3` đặt chuẩn chân Hero (`x = -2.35`) và Enemy (`x = +2.35`) tại `y = 0`.
+- **Kiểm chứng, 3 Ảnh QA Production & Deploy**:
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `7.02s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`e71d3dfe-d701-4a01-a5c4-fc28e5be412a`, `/api/health` HTTP 200).
+  - Chụp & kiểm tra trực quan 3 ảnh `1366×768` trên `https://toan.thaytung.workers.dev/?v=123`: `qa_v123_wardrobe_glb_starter.png`, `qa_v123_wardrobe_glb_equipped.png`, `qa_v123_battle_glb_3d_real.png`.
+
 ## v122.0 — Plan 02 & Plan 03: Đưa Mô Hình 3D `.glb` Thật & Hoạt Ảnh Xương `AnimationMixer` Vào Đấu Trường 4 Ải Không Cuộn — 2026-12-28
 - **Đấu Trường 4 Ải Dùng Mô Hình 3D `.glb` Thật (`web/src/components/game3d/ArenaBattle3DWebGL.tsx`, `KnightArenaStageWebGL.tsx`)**:
   - `ArenaBattle3DWebGL.tsx`: tích hợp `loadEquippedHero3D(wardrobe)` (bên Trái `x = -2.35`) ↔ `loadEnemyGlb3D(stageNum, gradeNum)` (bên Phải `x = +2.35`, `1.05x` Ải 1–3 & `1.32x` Trùm Cuối Ải 4) với `HemisphereLight` + `DirectionalLight` + Rim Light trên cả 4 bối cảnh 3D WebGL khác biệt.

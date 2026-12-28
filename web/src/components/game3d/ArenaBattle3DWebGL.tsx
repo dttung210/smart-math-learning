@@ -116,8 +116,8 @@ export default function ArenaBattle3DWebGL({
     let bossRubyRing: THREE.Mesh | null = null;
 
     if (stageNum === 1) {
-      camera.position.set(0, 2.15, 6.8);
-      camera.lookAt(0, 0.8, 0);
+      camera.position.set(0, 2.25, 6.9);
+      camera.lookAt(0, 1.05, 0);
 
       for (let i = 0; i < 8; i++) {
         const slabMat = new THREE.MeshStandardMaterial({
@@ -149,8 +149,8 @@ export default function ArenaBattle3DWebGL({
         floatingCrystals.push({ mesh: c, baseY: y, speed: 0.8 + Math.random() * 1.1 });
       }
     } else if (stageNum === 2) {
-      camera.position.set(0, 1.85, 6.6);
-      camera.lookAt(0, 0.85, -2);
+      camera.position.set(0, 2.25, 6.9);
+      camera.lookAt(0, 1.05, -1.5);
 
       for (let i = 0; i < 10; i++) {
         const isGold = i % 2 === 0;
@@ -177,8 +177,8 @@ export default function ArenaBattle3DWebGL({
         speedStreaks.push(s);
       }
     } else if (stageNum === 3) {
-      camera.position.set(0, 1.95, 6.8);
-      camera.lookAt(0, 0.85, 0);
+      camera.position.set(0, 2.25, 6.9);
+      camera.lookAt(0, 1.05, 0);
 
       for (let i = 0; i < 10; i++) {
         const isTop = i >= 7;
@@ -206,8 +206,8 @@ export default function ArenaBattle3DWebGL({
         starDrops.push({ mesh: st, speed: 1.4 + Math.random() * 1.8 });
       }
     } else {
-      camera.position.set(0, 2.05, 6.6);
-      camera.lookAt(0, 0.9, 0);
+      camera.position.set(0, 2.25, 6.9);
+      camera.lookAt(0, 1.05, 0);
 
       bossRubyRing = new THREE.Mesh(
         new THREE.TorusGeometry(3.2, 0.065, 8, 42),
@@ -250,6 +250,9 @@ export default function ArenaBattle3DWebGL({
         heroActor.root.position.set(-2.35, 0, 0.25);
         heroActor.root.rotation.y = Math.PI / 2.2;
         heroActor.root.scale.setScalar(1.05);
+        heroActor.root.updateMatrixWorld(true);
+        const hBox = new THREE.Box3().setFromObject(heroActor.root);
+        if (Number.isFinite(hBox.min.y)) heroActor.root.position.y = -hBox.min.y;
         scene.add(heroActor.root);
 
         enemyActor = eActor;
@@ -258,6 +261,9 @@ export default function ArenaBattle3DWebGL({
         if (stageNum < 4) {
           enemyActor.root.scale.setScalar(1.05);
         }
+        enemyActor.root.updateMatrixWorld(true);
+        const eBox = new THREE.Box3().setFromObject(enemyActor.root);
+        if (Number.isFinite(eBox.min.y)) enemyActor.root.position.y = -eBox.min.y;
         scene.add(enemyActor.root);
 
         setLoadingActors(false);
