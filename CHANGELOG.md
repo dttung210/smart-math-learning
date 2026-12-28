@@ -1,5 +1,19 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v92.0 — Plan 03: Command Bar & Unified Toolbars (Micro-Studio) — 2026-12-28
+- **Design Tokens & CSS (`web/src/index.css`)**:
+  - Bổ sung bộ class Micro-Studio cho thanh điều hướng và thanh công cụ thống nhất: `.command-bar-shell`, `.command-nav-rail`, `.command-nav-item`, `.command-nav-item-active`, `.taskbar-icon-dock`, `.unified-action-ribbon`, `.ribbon-filter-pill`, `.ribbon-filter-pill-active` với chuẩn chiều cao compact (`h-8`, `h-9`, `h-12`), hairline `1px` và responsive scroll/flex an toàn không tràn ngang.
+  - Gỡ bỏ hoàn toàn các quy tắc phụ thuộc `font-editorial-serif` còn sót lại.
+- **Command Bar & Shell (`web/src/App.tsx`)**:
+  - Thay thế header điều hướng cồng kềnh bằng `.command-bar-shell` gọn một hàng: Brand chip + `.command-nav-rail` + `.taskbar-icon-dock` (thông báo, chủ đề, tài khoản).
+  - Loại bỏ 100% `font-editorial-serif`, kiểm soát không cắt chữ trên desktop `1280px` và không tràn ngang trên mobile.
+- **Unified Toolbars cho 6 màn hình chức năng**:
+  - `StudentPortal.tsx`, `TheoryLabView.tsx`, `GameView.tsx`, `ForumView.tsx`, `MathVerseView.tsx`, `AdminDashboard.tsx`: chuẩn hóa các thanh lọc, bộ đếm, công cụ hành động sang `.unified-action-ribbon` và `.ribbon-filter-pill` / `.ribbon-filter-pill-active`, loại bỏ hoàn toàn `font-editorial-serif`.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `19/19` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+  - Kiểm tra responsive 5 viewport (`360/390/768/1024/1440px`) và `navClipAudit` tại `1280px` trên production PASS (`0px` overflow / `0px` clip).
+
 ## v91.0 — Plan 02: Trang Chủ Above-the-Fold `1366×768` Gọn Thoáng, Bỏ Serif Nặng & Phòng Học Thử KaTeX 2 Cột — 2026-12-28
 - **Trang Chủ Above-the-Fold Chuẩn `1366×768` (`web/src/components/HomeLanding.tsx`)**:
   - Loại bỏ hoàn toàn `font-editorial-serif` và tiêu đề 2 màu: tiêu đề `<h1>` dùng `font-display font-extrabold tracking-tight text-foreground dark:text-white` sắc nét 1 màu; không ghi `localStorage`/`sessionStorage`.

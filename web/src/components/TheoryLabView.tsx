@@ -1194,8 +1194,8 @@ export function TheoryLabView({
         </div>
       ) : (
         <div className="space-y-6">
-          {/* 2. BỘ CHỌN 5 KHỐI LỚP & SỐ CÂU (.teal-glass-panel) */}
-          <div className="teal-glass-panel rounded-2xl p-3 sm:p-4">
+          {/* 2. BỘ CHỌN 5 KHỐI LỚP & SỐ CÂU (.unified-action-ribbon) */}
+          <div className="unified-action-ribbon">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 {courses.map((cr) => {
@@ -1207,10 +1207,10 @@ export function TheoryLabView({
                       type="button"
                       onClick={() => setSelectedCourseId(cr.id)}
                       className={cn(
-                        'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:text-sm',
+                        'inline-flex items-center gap-2 transition-all sm:text-sm',
                         active
-                          ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
-                          : 'bg-white/80 text-slate-700 hover:bg-teal-50 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700'
+                          ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                          : 'ribbon-filter-pill'
                       )}
                     >
                       <span className="truncate">{cr.title}</span>
@@ -1240,10 +1240,10 @@ export function TheoryLabView({
                       type="button"
                       onClick={() => setQuizCount(cnt)}
                       className={cn(
-                        'rounded-lg px-3 py-1.5 text-xs font-bold transition-all',
+                        'transition-all',
                         quizCount === cnt
-                          ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
-                          : 'text-slate-700 hover:bg-teal-50 dark:text-slate-200 dark:hover:bg-slate-700'
+                          ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                          : 'ribbon-filter-pill'
                       )}
                     >
                       {cnt} câu

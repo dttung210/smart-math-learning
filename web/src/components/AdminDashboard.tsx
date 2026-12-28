@@ -1281,7 +1281,7 @@ export function AdminDashboard() {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-editorial-serif text-lg font-extrabold text-white">Quản trị SMART MATH LEARNING</h1>
+                <h1 className="font-display text-lg font-extrabold text-white">Quản trị SMART MATH LEARNING</h1>
                 <span className="rounded-md bg-teal-600 px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
                   CONSOLE
                 </span>
@@ -1327,7 +1327,7 @@ export function AdminDashboard() {
             </span>
             <div className="min-w-0">
               <div className="text-[11px] font-bold text-teal-800 dark:text-teal-300">Khối lớp</div>
-              <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">{data.catalog.courses.length}</div>
+              <div className="font-display text-base font-extrabold tabular-nums text-foreground dark:text-white">{data.catalog.courses.length}</div>
             </div>
           </div>
         </button>
@@ -1344,7 +1344,7 @@ export function AdminDashboard() {
             </span>
             <div className="min-w-0">
               <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Video xuất bản</div>
-              <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">
+              <div className="font-display text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {publishedVideosCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.catalog.videos.length}</span>
               </div>
             </div>
@@ -1363,7 +1363,7 @@ export function AdminDashboard() {
             </span>
             <div className="min-w-0">
               <div className="text-[11px] font-bold text-cyan-800 dark:text-cyan-300">Học sinh</div>
-              <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">
+              <div className="font-display text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {activeStudentsCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.students.length}</span>
               </div>
             </div>
@@ -1382,7 +1382,7 @@ export function AdminDashboard() {
             </span>
             <div className="min-w-0">
               <div className="text-[11px] font-bold text-teal-800 dark:text-teal-300">Hỏi đáp chờ</div>
-              <div className="font-editorial-serif text-base font-extrabold tabular-nums text-foreground dark:text-white">
+              <div className="font-display text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {pendingQuestionsCount}<span className="text-xs font-semibold text-muted-foreground"> / {questionsList.length}</span>
               </div>
             </div>
@@ -1390,8 +1390,8 @@ export function AdminDashboard() {
         </button>
       </div>
 
-      {/* HORIZONTAL TEAL GLASS ADMIN NAVIGATION BAR */}
-      <div className="teal-glass-panel rounded-2xl p-2">
+      {/* HORIZONTAL MICRO-STUDIO UNIFIED ACTION RIBBON */}
+      <div className="unified-action-ribbon rounded-2xl p-2">
         <nav className="no-scrollbar flex flex-wrap items-center gap-1.5" aria-label="Menu quản trị">
           {(() => {
             const totalDmUnread = dmThreads.reduce((sum, t) => sum + (t.unread_count || 0), 0);
@@ -1430,9 +1430,7 @@ export function AdminDashboard() {
                   }}
                   className={cn(
                     'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition-all sm:text-sm',
-                    isAct
-                      ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
-                      : 'font-semibold text-slate-700 hover:bg-teal-50 dark:text-slate-200 dark:hover:bg-slate-800'
+                    isAct ? 'ribbon-filter-pill-active font-bold text-white' : 'ribbon-filter-pill font-semibold'
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -1463,8 +1461,8 @@ export function AdminDashboard() {
           {/* SECTION 1: HỌC LIỆU (CLEAN GRADE PILLS + FILTER + FULL-WIDTH VIDEO LIST) */}
           {activeSection === 'content' && (
             <div className="space-y-4">
-              {/* 1. GRADE PILL TABS (.teal-glass-panel) */}
-              <div className="teal-glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5">
+              {/* 1. GRADE PILL TABS (.unified-action-ribbon) */}
+              <div className="unified-action-ribbon flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5">
                 <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lọc theo khối lớp">
                   <button
                     type="button"
@@ -1476,9 +1474,7 @@ export function AdminDashboard() {
                     }}
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs transition-all sm:text-sm',
-                      selCourse === ''
-                        ? 'bg-gradient-to-r from-sky-600 to-blue-600 font-bold text-white shadow-sm'
-                        : 'bg-slate-100 font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-900 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                      selCourse === '' ? 'ribbon-filter-pill-active font-bold text-white' : 'ribbon-filter-pill font-semibold'
                     )}
                   >
                     Tất cả
@@ -1494,9 +1490,7 @@ export function AdminDashboard() {
                         key={c.id}
                         className={cn(
                           'inline-flex items-center rounded-xl transition-all',
-                          isAct
-                            ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm'
-                            : 'bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-900 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                          isAct ? 'ribbon-filter-pill-active text-white' : 'ribbon-filter-pill'
                         )}
                       >
                         <button
@@ -2807,7 +2801,7 @@ export function AdminDashboard() {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="teal-glass-card overflow-hidden rounded-2xl">
               <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70">
-                <CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">📢 Thông báo Ghim đầu trang cho cả lớp</CardTitle>
+                <CardTitle className="font-display text-base font-extrabold text-foreground dark:text-white">📢 Thông báo Ghim đầu trang cho cả lớp</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 pt-4">
                 <div className="flex flex-wrap gap-2">
@@ -2876,7 +2870,7 @@ export function AdminDashboard() {
 
             <Card className="teal-glass-card overflow-hidden rounded-2xl">
               <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70">
-                <CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">📊 Chuyên cần &amp; Top Bài giảng tương tác</CardTitle>
+                <CardTitle className="font-display text-base font-extrabold text-foreground dark:text-white">📊 Chuyên cần &amp; Top Bài giảng tương tác</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 pt-4">
                 <div className="max-h-40 space-y-1.5 overflow-x-auto overflow-y-auto pr-1">
@@ -2914,7 +2908,7 @@ export function AdminDashboard() {
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <Card className="teal-glass-card overflow-hidden rounded-2xl">
-              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>
+              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-display text-base font-extrabold text-foreground dark:text-white">Tạo 1 tài khoản học sinh</CardTitle></CardHeader>
               <CardContent className="space-y-3 pt-4">
                 <div><Label>Họ và tên *</Label><Input value={stName} onChange={(e) => setStName(e.target.value)} placeholder="VD: Nguyễn Văn An" className="mt-1 border-2" /></div>
                 <div>
@@ -3035,7 +3029,7 @@ export function AdminDashboard() {
           <Card className="teal-glass-card overflow-hidden rounded-2xl">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-[#FAF8F5] pb-3.5 dark:border-stone-800 dark:bg-stone-900/70">
               <div>
-                <CardTitle className="font-editorial-serif text-base font-extrabold text-slate-900 dark:text-white">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
+                <CardTitle className="font-display text-base font-extrabold text-slate-900 dark:text-white">Danh sách học sinh &amp; Chuyên cần ({filteredStudents.length})</CardTitle>
                 <p className="mt-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
                   Mật khẩu thầy tự đặt/vừa cấp được lưu tạm trên trình duyệt này để tiện tra cứu khi học sinh quên (máy chủ chỉ lưu mã băm bảo mật).
                 </p>
@@ -3459,7 +3453,7 @@ export function AdminDashboard() {
         {activeSection === 'backups' && (
           <div className="space-y-4">
           <Card className="teal-glass-card overflow-hidden rounded-2xl">
-            <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Sao lưu & Khôi phục dữ liệu (D1)</CardTitle></CardHeader>
+            <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-display text-base font-extrabold text-foreground dark:text-white">Sao lưu & Khôi phục dữ liệu (D1)</CardTitle></CardHeader>
             <CardContent className="flex flex-wrap gap-3 pt-4">
               <Button className="btn-vibrant-amber font-bold" onClick={async () => {
                 const res = await apiRequest('/api/admin/backup/export', 'GET');
@@ -3493,7 +3487,7 @@ export function AdminDashboard() {
           <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <Card className="teal-glass-card overflow-hidden rounded-2xl">
-              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Tình trạng Cloudflare D1 & Google Drive</CardTitle></CardHeader>
+              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-display text-base font-extrabold text-foreground dark:text-white">Tình trạng Cloudflare D1 & Google Drive</CardTitle></CardHeader>
               <CardContent className="space-y-2.5 pt-4 text-sm text-foreground dark:text-slate-200">
                 <div><strong>Cloudflare D1:</strong> <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{d1Bound ? 'Đã kết nối' : 'Chưa kết nối'}</Badge></div>
                 <div className="break-all"><strong>Thư mục gốc Drive:</strong> {data.settings.root_folder_id || 'Chưa tạo'}</div>
@@ -3502,7 +3496,7 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
             <Card className="teal-glass-card overflow-hidden rounded-2xl">
-              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Thống kê hệ thống</CardTitle></CardHeader>
+              <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-display text-base font-extrabold text-foreground dark:text-white">Thống kê hệ thống</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-2 gap-2.5 pt-4 text-sm">
                 <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-700 dark:bg-slate-800/60"><span className="text-xs font-semibold text-muted-foreground">Khối lớp</span><div className="text-lg font-extrabold text-foreground dark:text-white">{data.catalog.courses.length}</div></div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-700 dark:bg-slate-800/60"><span className="text-xs font-semibold text-muted-foreground">Chủ đề / Video</span><div className="text-lg font-extrabold text-foreground dark:text-white">{data.catalog.topics.length} / {data.catalog.videos.length}</div></div>
@@ -3512,7 +3506,7 @@ export function AdminDashboard() {
             </Card>
           </div>
           <Card className="teal-glass-card overflow-hidden rounded-2xl">
-            <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">Nhật ký hoạt động (25 mục gần nhất)</CardTitle></CardHeader>
+            <CardHeader className="border-b border-stone-200 bg-[#FAF8F5] pb-3 dark:border-stone-800 dark:bg-stone-900/70"><CardTitle className="font-display text-base font-extrabold text-foreground dark:text-white">Nhật ký hoạt động (25 mục gần nhất)</CardTitle></CardHeader>
             <CardContent className="overflow-x-auto pt-3">
               <Table>
                 <TableHeader><TableRow><TableHead>Thời gian</TableHead><TableHead>Tác nhân</TableHead><TableHead>Hành động</TableHead><TableHead>Kết quả</TableHead></TableRow></TableHeader>
@@ -4217,7 +4211,7 @@ export function AdminDashboard() {
       <Dialog open={!!coverModalCourse} onOpenChange={(o) => !o && setCoverModalCourse(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="font-editorial-serif text-lg font-extrabold">
+            <DialogTitle className="font-display text-lg font-extrabold">
               Đổi Ảnh Bìa Khóa Học: {coverModalCourse?.title}
             </DialogTitle>
           </DialogHeader>

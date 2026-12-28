@@ -1129,7 +1129,7 @@ export function StudentPortal({
                   </div>
 
                   <div>
-                    <h2 className="font-editorial-serif text-lg font-extrabold tracking-tight text-white sm:text-2xl">
+                    <h2 className="font-display text-lg font-extrabold tracking-tight text-white sm:text-2xl">
                       Chào mừng trở lại, <span className="text-amber-300">{student.full_name}</span>!
                     </h2>
                     <p className="mt-1 truncate text-xs text-teal-100/90 sm:text-sm">
@@ -1185,8 +1185,8 @@ export function StudentPortal({
             <div className="grid items-start gap-6 lg:grid-cols-12">
             {/* LEFT MAIN COLUMN (8/12): FILTER + TEAL GLASS COURSE CARDS */}
             <div className="min-w-0 space-y-5 lg:col-span-8">
-              {/* TEAL-GLASS FILTER & SEARCH BAR */}
-              <div className="teal-glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3 sm:p-4">
+              {/* UNIFIED ACTION RIBBON: FILTER & SEARCH BAR */}
+              <div className="unified-action-ribbon flex flex-wrap items-center justify-between gap-3">
                 <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
                   {(
                     [
@@ -1201,10 +1201,10 @@ export function StudentPortal({
                       type="button"
                       onClick={() => setCourseFilter(tab.id)}
                       className={cn(
-                        'shrink-0 rounded-xl px-3.5 py-1.5 text-xs transition-all',
+                        'shrink-0 transition-all',
                         courseFilter === tab.id
-                          ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
-                          : 'bg-teal-50/80 font-semibold text-slate-700 hover:bg-teal-100/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                          ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                          : 'ribbon-filter-pill'
                       )}
                     >
                       {tab.label}
@@ -1351,7 +1351,7 @@ export function StudentPortal({
                               </span>
                             )}
                           </div>
-                          <h2 className="font-editorial-serif text-base font-extrabold tracking-tight text-foreground transition-colors group-hover:text-[#9F1239] dark:text-white dark:group-hover:text-rose-400 sm:text-lg">
+                          <h2 className="font-display text-base font-extrabold tracking-tight text-foreground transition-colors group-hover:text-[#9F1239] dark:text-white dark:group-hover:text-rose-400 sm:text-lg">
                             {c.title}
                           </h2>
                           <p className="line-clamp-2 text-xs leading-relaxed text-stone-600 dark:text-stone-300">

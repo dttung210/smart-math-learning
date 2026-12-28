@@ -792,7 +792,7 @@ export function ForumView({
       <div className="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-6">
       {/* LEFT STICKY SIDEBAR — TEAL GLASS PANEL */}
       <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
-        <div className="teal-glass-panel rounded-2xl p-5">
+        <div className="unified-action-ribbon rounded-2xl p-5">
           <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
             <span>Bài viết &amp; tệp đính kèm trên Diễn đàn tự động lưu 10 ngày rồi xóa để bảng tin luôn gọn nhẹ.</span>
@@ -811,9 +811,7 @@ export function ForumView({
                   onClick={() => setGradeFilter(g)}
                   className={cn(
                     'flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all',
-                    active
-                      ? getForumGradeActiveClass(g)
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                    active ? 'ribbon-filter-pill-active text-white' : 'ribbon-filter-pill'
                   )}
                 >
                   <span>{g}</span>

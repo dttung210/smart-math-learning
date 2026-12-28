@@ -152,7 +152,7 @@ export function MathVerseView({
             </div>
 
             <div className="space-y-2.5">
-              <h1 className="font-editorial-serif text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl">
+              <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl">
                 Tùng MathVerse — Bảo Tàng Toán Học 3D
               </h1>
               <p className="text-sm leading-relaxed text-teal-100/90 sm:text-base">
@@ -308,12 +308,12 @@ export function MathVerseView({
       {/* TẦNG 3: BÀI REVIEW CHI TIẾT & 4 THẺ ĐIỂM NỔI BẬT (TealGlassCard)      */}
       {/* ===================================================================== */}
       <section className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="unified-action-ribbon flex flex-wrap items-end justify-between gap-3 rounded-2xl p-4">
           <div className="min-w-0 flex-1 space-y-1.5">
             <span className="btn-teal-primary inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
               <Sparkles className="h-3.5 w-3.5" /> Review Chi Tiết • Tùng MathVerse
             </span>
-            <h2 className="font-editorial-serif text-2xl font-extrabold tracking-tight text-foreground dark:text-white sm:text-3xl">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground dark:text-white sm:text-3xl">
               Có gì hấp dẫn bên trong Vũ Trụ Toán Học 3D?
             </h2>
           </div>
@@ -343,7 +343,7 @@ export function MathVerseView({
                         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}>
                           <Icon className="h-5 w-5" />
                         </span>
-                        <h3 className="font-editorial-serif text-base font-extrabold leading-snug text-foreground dark:text-white">
+                        <h3 className="font-display text-base font-extrabold leading-snug text-foreground dark:text-white">
                           <span className="mr-1.5 text-teal-700 dark:text-teal-300">{card.num}.</span>
                           {card.title}
                         </h3>
@@ -386,7 +386,7 @@ export function MathVerseView({
         <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">
           <Navigation className="h-4 w-4" /> Hướng dẫn tham quan nhanh
         </div>
-        <h2 className="font-editorial-serif mt-1.5 text-xl font-extrabold text-foreground dark:text-white sm:text-2xl">
+        <h2 className="font-display mt-1.5 text-xl font-extrabold text-foreground dark:text-white sm:text-2xl">
           3 Bước Khám Phá MathVerse Hiệu Quả Nhất
         </h2>
 
@@ -396,10 +396,10 @@ export function MathVerseView({
               key={item.step}
               className="rounded-xl border border-teal-500/20 bg-white/75 p-5 dark:border-teal-400/20 dark:bg-slate-900/75"
             >
-              <span className={`font-editorial-serif inline-flex h-9 w-9 items-center justify-center rounded-lg text-xs font-black ${item.badgeClass}`}>
+              <span className={`font-display inline-flex h-9 w-9 items-center justify-center rounded-lg text-xs font-black ${item.badgeClass}`}>
                 {item.step}
               </span>
-              <h3 className="font-editorial-serif mt-3 text-base font-extrabold text-foreground dark:text-white">
+              <h3 className="font-display mt-3 text-base font-extrabold text-foreground dark:text-white">
                 {item.title}
               </h3>
               <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">
@@ -419,7 +419,7 @@ export function MathVerseView({
           <div className="text-xs font-extrabold uppercase tracking-wider text-teal-200">
             Sẵn sàng khám phá thế giới Toán học 3D?
           </div>
-          <h3 className="font-editorial-serif break-words text-xl font-extrabold text-white sm:text-2xl">
+          <h3 className="font-display break-words text-xl font-extrabold text-white sm:text-2xl">
             Truy cập ngay:{' '}
             <span className="break-all underline decoration-teal-300 underline-offset-4">
               dttung210.github.io/tungmathverse

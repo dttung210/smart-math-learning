@@ -335,53 +335,54 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const activeTabCls =
-    palette === 'multicolor'
-      ? 'btn-amber-contrast text-white font-bold'
-      : 'bg-gradient-to-r from-[#0D9488] to-[#0891B2] text-white font-bold shadow-md shadow-teal-600/20';
+  const activePaletteDot = COLOR_PALETTES.find((p) => p.id === palette)?.dot || 'bg-[#0D9488]';
 
   return (
     <MotionConfig reducedMotion="user">
     <div className="teal-band-mist relative flex min-h-screen flex-col overflow-x-clip text-foreground transition-colors">
       <AuroraFluidBackground />
 
-      {/* Deep Teal-Slate Studio — Full-width Compact Frosted Sticky Header */}
-      <header className="pwa-safe-top teal-glass-header sticky top-0 z-40 w-full">
+      {/* Micro-Studio Command Bar — 3 Distinct Clusters */}
+      <header className="pwa-safe-top command-bar-shell sticky top-0 z-40 w-full">
         <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-2 px-3 sm:h-[60px] sm:px-5">
-          <button
-            type="button"
-            onClick={() => navigate('home')}
-            className="group flex shrink-0 items-center gap-2 text-left"
-          >
-            <div className="relative shrink-0">
-              {logoFailed ? (
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#0891B2] text-xs font-extrabold tracking-tight text-white shadow-sm ring-2 ring-teal-500/35">
-                  TT
-                </div>
-              ) : (
-                <img
-                  src={brandLogoUrl}
-                  alt="Toán Thầy Tùng"
-                  onError={() => setLogoFailed(true)}
-                  className="h-9 w-9 rounded-full bg-[#F0FDFA] object-cover shadow-sm ring-2 ring-teal-500/35 transition-transform duration-200 group-hover:scale-105"
-                />
-              )}
-            </div>
-            <div className="min-w-0">
-              <strong className="font-display block whitespace-nowrap text-xs font-extrabold tracking-tight text-teal-900 sm:text-sm dark:text-teal-200">
-                TOÁN <span className="text-teal-700 dark:text-amber-300">THẦY TÙNG</span>
-              </strong>
-              <small className="hidden truncate text-[10px] font-medium text-muted-foreground 2xl:block">
-                Học Toán THCS &amp; Ôn thi vào 10
-              </small>
-            </div>
-          </button>
+          {/* Cluster 1 (Left): Brand + Hairline Divider */}
+          <div className="flex shrink-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('home')}
+              className="group flex shrink-0 items-center gap-2 text-left"
+            >
+              <div className="relative shrink-0">
+                {logoFailed ? (
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#0891B2] text-xs font-extrabold tracking-tight text-white shadow-sm ring-2 ring-teal-500/35">
+                    TT
+                  </div>
+                ) : (
+                  <img
+                    src={brandLogoUrl}
+                    alt="Toán Thầy Tùng"
+                    onError={() => setLogoFailed(true)}
+                    className="h-8 w-8 rounded-full bg-[#F0FDFA] object-cover shadow-sm ring-2 ring-teal-500/35 transition-transform duration-200 group-hover:scale-105"
+                  />
+                )}
+              </div>
+              <div className="min-w-0">
+                <strong className="font-display block whitespace-nowrap text-xs font-extrabold tracking-tight text-teal-900 sm:text-sm dark:text-teal-200">
+                  TOÁN <span className="text-teal-700 dark:text-amber-300">THẦY TÙNG</span>
+                </strong>
+                <small className="hidden truncate text-[10px] font-medium text-muted-foreground 2xl:block">
+                  Học Toán THCS &amp; Ôn thi vào 10
+                </small>
+              </div>
+            </button>
+            <div aria-hidden="true" className="hidden h-5 w-px bg-teal-500/25 md:block" />
+          </div>
 
-          {/* Adaptive Navigation: Desktop Teal Glass Pill Rail <-> Mobile Floating Bottom Dock */}
+          {/* Cluster 2 (Center): Command Nav Rail <-> Mobile Floating Bottom Dock */}
           <nav
             aria-label="Điều hướng chính"
             className={cn(
-              'vision-pill-nav pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 rounded-2xl p-1.5 md:static md:flex md:shrink-0 md:items-center md:gap-0.5 md:overflow-visible md:rounded-full md:border md:border-teal-500/20 md:bg-white/75 md:p-1 md:shadow-none md:backdrop-blur-md dark:md:border-teal-400/20 dark:md:bg-slate-900/75 dark:md:shadow-none lg:gap-1',
+              'vision-pill-nav command-nav-rail pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 md:static md:flex md:shrink-0 md:items-center md:gap-1 md:overflow-visible',
               isAuthenticated ? 'flex items-center justify-between gap-0.5 overflow-x-auto no-scrollbar' : 'grid grid-cols-3'
             )}
           >
@@ -398,24 +399,14 @@ export default function App() {
                   onFocus={() => prefetchView(item.id)}
                   onClick={() => navigate(item.id)}
                   className={cn(
-                    'relative z-0 flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1.5 py-1.5 text-[9.5px] font-bold transition-all duration-200 md:flex-row md:gap-1.5 md:rounded-full md:px-2.5 md:py-1.5 md:text-xs lg:px-3 xl:px-3.5',
+                    'relative z-0 flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[9.5px] font-bold transition-all duration-150 md:flex-row md:gap-1.5 md:px-2.5 md:py-1.5 md:text-xs lg:px-3',
                     isInDesktopDropdown && 'md:hidden',
                     isAuthenticated && 'min-w-[46px] md:min-w-0',
                     isActive
-                      ? 'text-white'
-                      : 'text-slate-700 hover:bg-teal-500/10 hover:text-teal-800 dark:text-teal-100/80 dark:hover:text-teal-200'
+                      ? 'command-nav-item-active text-white'
+                      : 'command-nav-item text-slate-700 dark:text-teal-100/85'
                   )}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="appNavPill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className={cn(
-                        'absolute inset-0 -z-10 rounded-xl md:rounded-full',
-                        activeTabCls
-                      )}
-                    />
-                  )}
                   <Icon
                     className={cn(
                       'h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4',
@@ -428,7 +419,7 @@ export default function App() {
               );
             })}
 
-            {/* Desktop "Khám phá ▾" dropdown for Công cụ & MathVerse (keeps Navbar super roomy on 1024-1280px) */}
+            {/* Desktop "Khám phá ▾" dropdown for Công cụ & MathVerse */}
             {isAuthenticated && desktopPrimaryNav.length > 0 && (
               <div ref={exploreMenuRef} className="relative hidden md:block">
                 <button
@@ -444,19 +435,12 @@ export default function App() {
                     prefetchView('mathverse');
                   }}
                   className={cn(
-                    'relative z-0 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-bold transition-all duration-200 lg:px-3 xl:px-3.5',
+                    'relative z-0 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition-all duration-150 lg:px-3',
                     view === 'tools' || view === 'mathverse'
-                      ? 'text-white'
-                      : 'text-slate-700 hover:bg-teal-500/10 hover:text-teal-800 dark:text-teal-100/80 dark:hover:text-teal-200'
+                      ? 'command-nav-item-active text-white'
+                      : 'command-nav-item text-slate-700 dark:text-teal-100/85'
                   )}
                 >
-                  {(view === 'tools' || view === 'mathverse') && (
-                    <motion.span
-                      layoutId="appNavPill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className={cn('absolute inset-0 -z-10 rounded-full', activeTabCls)}
-                    />
-                  )}
                   <Compass
                     className={cn(
                       'h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4',
@@ -481,8 +465,8 @@ export default function App() {
                         className={cn(
                           'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
                           view === 'tools'
-                            ? activeTabCls
-                            : 'text-slate-700 hover:bg-teal-500/10 hover:text-teal-800 dark:text-teal-100/80 dark:hover:text-teal-200'
+                            ? 'command-nav-item-active text-white'
+                            : 'command-nav-item text-slate-700 dark:text-teal-100/85'
                         )}
                       >
                         <Calculator className={cn('h-4 w-4 shrink-0', view === 'tools' ? 'text-white' : 'text-teal-700 dark:text-teal-300')} />
@@ -497,8 +481,8 @@ export default function App() {
                         className={cn(
                           'mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
                           view === 'mathverse'
-                            ? activeTabCls
-                            : 'text-slate-700 hover:bg-teal-500/10 hover:text-teal-800 dark:text-teal-100/80 dark:hover:text-teal-200'
+                            ? 'command-nav-item-active text-white'
+                            : 'command-nav-item text-slate-700 dark:text-teal-100/85'
                         )}
                       >
                         <Box className={cn('h-4 w-4 shrink-0', view === 'mathverse' ? 'text-white' : 'text-teal-700 dark:text-teal-300')} />
@@ -514,109 +498,110 @@ export default function App() {
             )}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            {!isStandalone && (
-              <button
-                type="button"
-                onClick={() => void handleInstallAppClick()}
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-primary/40 bg-primary/10 px-2.5 text-xs font-extrabold text-primary transition hover:bg-primary/15"
-                title="Cài ứng dụng Toán Thầy Tùng lên điện thoại / máy tính"
-                aria-label="Cài ứng dụng Toán Thầy Tùng"
-              >
-                <Download className="h-3.5 w-3.5 shrink-0" />
-                <span className="inline md:hidden 2xl:inline">Cài App</span>
-              </button>
-            )}
-            <div ref={paletteMenuRef} className="relative">
-              <button
-                type="button"
-                aria-expanded={paletteOpen}
-                onClick={() => {
-                  setPaletteOpen((v) => !v);
-                  setExploreOpen(false);
-                }}
-                aria-label="Chọn gói màu sắc"
-                title="Chọn 3 gói màu chủ đạo"
-                className="flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200/90 bg-white px-2.5 text-xs font-extrabold text-slate-700 transition hover:border-primary hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary dark:hover:text-white"
-              >
-                <Palette className="h-4 w-4 shrink-0 text-primary" />
-                <span className="hidden 2xl:inline">Gói màu</span>
-              </button>
-              <AnimatePresence>
-                {paletteOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.97 }}
-                    transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute right-0 top-12 z-50 w-64 rounded-2xl border-[1.5px] border-slate-200 bg-white p-3 text-popover-foreground shadow-xl dark:border-slate-700 dark:bg-[#162032]"
-                  >
-                    <div className="flex items-center justify-between px-1 pb-2">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                        3 Gói Màu Chủ Đạo
-                      </span>
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
-                        60–30–10
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      {COLOR_PALETTES.map((p) => {
-                        const isPicked = palette === p.id;
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => selectPalette(p.id)}
-                            className={cn(
-                              'flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-bold transition',
-                              isPicked
-                                ? 'border-primary bg-primary/10 text-foreground shadow-2xs ring-1 ring-primary/25'
-                                : 'border-slate-200/80 bg-slate-50/70 text-foreground hover:border-primary/50 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-900/60 dark:hover:bg-slate-800'
-                            )}
-                          >
-                            <span
+          {/* Cluster 3 (Right): Taskbar Icon Dock + Divider + Primary Account/Login */}
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="taskbar-icon-dock">
+              {!isStandalone && (
+                <button
+                  type="button"
+                  onClick={() => void handleInstallAppClick()}
+                  className="taskbar-icon-btn inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-extrabold text-teal-800 dark:text-teal-200"
+                  title="Cài ứng dụng (PWA)"
+                  aria-label="Cài ứng dụng Toán Thầy Tùng"
+                >
+                  <Download className="h-3.5 w-3.5 shrink-0" />
+                  <span className="inline md:hidden 2xl:inline">Cài App</span>
+                </button>
+              )}
+              <div ref={paletteMenuRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={paletteOpen}
+                  onClick={() => {
+                    setPaletteOpen((v) => !v);
+                    setExploreOpen(false);
+                  }}
+                  aria-label="Đổi bảng màu"
+                  title="Đổi bảng màu"
+                  className="taskbar-icon-btn flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-extrabold text-slate-700 dark:text-teal-100"
+                >
+                  <Palette className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-300" />
+                  <span className={cn('h-2 w-2 shrink-0 rounded-full ring-1 ring-white/40', activePaletteDot)} />
+                </button>
+                <AnimatePresence>
+                  {paletteOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                      transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                      className="teal-glass-card absolute right-0 top-11 z-50 w-64 rounded-2xl p-3 text-popover-foreground shadow-xl"
+                    >
+                      <div className="flex items-center justify-between px-1 pb-2">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                          3 Gói Màu Chủ Đạo
+                        </span>
+                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                          60–30–10
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        {COLOR_PALETTES.map((p) => {
+                          const isPicked = palette === p.id;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => selectPalette(p.id)}
                               className={cn(
-                                'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white shadow-xs',
-                                p.dot
+                                'flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-bold transition',
+                                isPicked
+                                  ? 'border-primary bg-primary/10 text-foreground shadow-2xs ring-1 ring-primary/25'
+                                  : 'border-slate-200/80 bg-slate-50/70 text-foreground hover:border-primary/50 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-900/60 dark:hover:bg-slate-800'
                               )}
                             >
-                              {isPicked && <Check className="h-3 w-3 stroke-[3]" />}
-                            </span>
-                            <span className="truncate">{p.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-            <button
-              type="button"
-              onClick={toggleDarkMode}
-              aria-label={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
-              title={darkMode ? 'Đang ở Chế độ Tối • Bấm để chuyển sang Chế độ Sáng' : 'Đang ở Chế độ Sáng • Bấm để chuyển sang Chế độ Tối'}
-              className="flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-slate-200/90 bg-white px-2.5 text-xs font-extrabold text-slate-700 transition-all hover:border-primary hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300 dark:hover:border-primary"
-            >
-              {darkMode ? <Sun className="h-4 w-4 shrink-0" /> : <Moon className="h-4 w-4 shrink-0" />}
-              <span className="hidden 2xl:inline">{darkMode ? 'Sáng' : 'Tối'}</span>
-            </button>
-            {view === 'home' && !isAuthenticated && (
+                              <span
+                                className={cn(
+                                  'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white shadow-xs',
+                                  p.dot
+                                )}
+                              >
+                                {isPicked && <Check className="h-3 w-3 stroke-[3]" />}
+                              </span>
+                              <span className="truncate">{p.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
               <button
                 type="button"
-                onClick={() => navigate('student')}
-                className="editorial-btn-primary hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-extrabold lg:inline-flex"
+                onClick={toggleDarkMode}
+                aria-label={darkMode ? 'Chế độ Sáng / Tối: Tối' : 'Chế độ Sáng / Tối: Sáng'}
+                title="Chế độ Sáng / Tối"
+                className="taskbar-icon-btn flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-extrabold text-slate-700 dark:text-amber-300"
               >
-                Vào học <ArrowRight className="h-3.5 w-3.5" />
+                {darkMode ? <Sun className="h-3.5 w-3.5 shrink-0" /> : <Moon className="h-3.5 w-3.5 shrink-0" />}
               </button>
+            </div>
+
+            {view === 'home' && !isAuthenticated && (
+              <>
+                <div aria-hidden="true" className="hidden h-5 w-px bg-teal-400/25 lg:block" />
+                <button
+                  type="button"
+                  onClick={() => navigate('student')}
+                  className="btn-amber-contrast hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold lg:inline-flex"
+                >
+                  Vào học <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </>
             )}
           </div>
         </div>
-        {/* 2px Teal Jade-Cyan Accent Bar under Sticky Header */}
-        <div
-          aria-hidden="true"
-          className="header-rainbow-bar h-[2px] w-full bg-gradient-to-r from-teal-700 via-teal-500 to-cyan-400"
-        />
       </header>
 
       <main

@@ -1861,16 +1861,16 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
       </div>
       </TealReveal>
 
-      {/* TEAL GLASS SUB-TAB & 4-GRADE NAVIGATION BAR */}
-      <div className="teal-glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
+      {/* UNIFIED ACTION RIBBON: SUB-TAB & 4-GRADE NAVIGATION BAR */}
+      <div className="unified-action-ribbon flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSubTab('map')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs transition ${
+            className={`inline-flex items-center gap-1.5 transition ${
               subTab === 'map'
-                ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
-                : 'bg-white/75 font-semibold text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                : 'ribbon-filter-pill'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -1879,10 +1879,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <button
             type="button"
             onClick={() => setSubTab('leaderboard')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs transition ${
+            className={`inline-flex items-center gap-1.5 transition ${
               subTab === 'leaderboard'
-                ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
-                : 'bg-white/75 font-semibold text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                : 'ribbon-filter-pill'
             }`}
           >
             <Trophy className="h-3.5 w-3.5" />
@@ -1891,10 +1891,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <button
             type="button"
             onClick={() => setSubTab('shop')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs transition ${
+            className={`inline-flex items-center gap-1.5 transition ${
               subTab === 'shop'
-                ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
-                : 'bg-white/75 font-semibold text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                : 'ribbon-filter-pill'
             }`}
           >
             <ShoppingBag className="h-3.5 w-3.5" />
@@ -1916,10 +1916,10 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                     setSelectedCampaignChapterId('');
                     setSelectedTier(1);
                   }}
-                  className={`rounded-xl px-3 py-1.5 text-xs transition ${
+                  className={`transition ${
                     activeGrade
-                      ? 'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] font-bold text-white shadow-md'
-                      : 'bg-white/75 font-semibold text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                      ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                      : 'ribbon-filter-pill'
                   }`}
                 >
                   Toán {g}
@@ -2058,7 +2058,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                         <div className="text-[10px] font-black uppercase tracking-wider text-[#9F1239] dark:text-rose-400">
                           Chiến Dịch Toán {selectedGrade}
                         </div>
-                        <h3 className="font-editorial-serif truncate text-sm font-black text-foreground dark:text-white">
+                        <h3 className="font-display truncate text-sm font-extrabold tracking-tight text-foreground dark:text-white">
                           Chọn Chương ({gradeStages.length})
                         </h3>
                       </div>
@@ -2679,7 +2679,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                             <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[10px] font-black uppercase text-white">
                               ⚡ Thử thách nhanh Chương
                             </span>
-                            <span className="font-editorial-serif truncate text-xs font-extrabold text-foreground dark:text-white">
+                            <span className="font-display truncate text-xs font-extrabold tracking-tight text-foreground dark:text-white">
                               {activeCampaignChapter.chapter_title}
                             </span>
                           </div>
@@ -2901,7 +2901,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <div className="teal-glass-card rounded-2xl p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">
+                <h3 className="font-display text-base font-extrabold tracking-tight text-foreground dark:text-white">
                   Bảng Xếp Hạng Chiến Binh (Hạng 4+)
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -3038,7 +3038,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             <div className="p-5 sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <h2 className="font-editorial-serif text-lg font-extrabold text-foreground dark:text-white">
+                <h2 className="font-display text-lg font-extrabold tracking-tight text-foreground dark:text-white">
                   Kho Báu Đổi Khung Avatar (12 Khung • Từ 1.000 💎 Phát Hào Quang Lấp Lánh ✨)
                 </h2>
                 <p className="text-xs font-medium text-muted-foreground">
@@ -3120,7 +3120,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <div className="teal-glass-card overflow-hidden rounded-2xl">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-sky-500 to-cyan-500" />
             <div className="p-5">
-            <h3 className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">
+            <h3 className="font-display text-base font-extrabold tracking-tight text-foreground dark:text-white">
               🐾 Linh Vật Đồng Hành (Bay lơ lửng cạnh Khung Avatar của em!)
             </h3>
             <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -3180,7 +3180,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <div className="teal-glass-card overflow-hidden rounded-2xl">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-500 to-orange-500" />
             <div className="p-5">
-            <h3 className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">
+            <h3 className="font-display text-base font-extrabold tracking-tight text-foreground dark:text-white">
               👑 Danh Hiệu VIP Phát Sáng (6 Danh Hiệu • Hiển thị cạnh tên trên Bảng Vàng)
             </h3>
             <div className="mt-3.5 grid gap-3.5 md:grid-cols-3">
@@ -3226,7 +3226,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <div className="teal-glass-card overflow-hidden rounded-2xl">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-cyan-500 to-indigo-600" />
             <div className="p-5">
-            <h3 className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">
+            <h3 className="font-display text-base font-extrabold tracking-tight text-foreground dark:text-white">
               🎨 Giao Diện Nền Hồ Sơ Cao Cấp (0 – 3.000 💎 • Thay đổi trực tiếp Banner Hồ sơ của em!)
             </h3>
             <p className="mt-0.5 text-xs font-medium text-muted-foreground">
@@ -3291,7 +3291,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
           <div className="teal-glass-card overflow-hidden rounded-2xl">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500" />
             <div className="p-5">
-            <h3 className="font-editorial-serif text-base font-extrabold text-foreground dark:text-white">
+            <h3 className="font-display text-base font-extrabold tracking-tight text-foreground dark:text-white">
               🏆 Tủ Bảo Vật Huyền Thoại Toán Học (1.000 – 3.500 💎 • Biểu Tượng Đỉnh Cao Vinh Quang)
             </h3>
             <p className="mt-0.5 text-xs font-medium text-muted-foreground">
@@ -3378,7 +3378,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
             <div className="p-5">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-editorial-serif text-lg font-extrabold text-foreground dark:text-white">
+                <h2 className="font-display text-lg font-extrabold tracking-tight text-foreground dark:text-white">
                   🏅 Phòng Truyền Thống Huy Hiệu ({(hub?.wallet?.unlocked_badges || []).length}/{GAME_BADGES.length})
                 </h2>
                 <p className="text-xs font-medium text-muted-foreground">

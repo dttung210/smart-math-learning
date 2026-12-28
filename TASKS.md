@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v92.0 (Plan 03: Command Bar & Unified Toolbars — Micro-Studio)**:
+  - Đã thêm Micro-Studio CSS classes (`.command-bar-shell`, `.command-nav-rail`, `.command-nav-item*`, `.taskbar-icon-dock`, `.unified-action-ribbon`, `.ribbon-filter-pill*`) trong `web/src/index.css` và chuẩn hóa `App.tsx` cùng 6 màn hình (`StudentPortal.tsx`, `TheoryLabView.tsx`, `GameView.tsx`, `ForumView.tsx`, `MathVerseView.tsx`, `AdminDashboard.tsx`), loại bỏ hoàn toàn `font-editorial-serif`.
+  - `npm run check` PASS (`19/19` unit tests, `tsc --noEmit`, `vite build`); `tests/e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+  - Đã deploy Cloudflare Workers production (`https://toan.thaytung.workers.dev`) và xác minh 5 viewport (`360/390/768/1024/1440px`) không tràn ngang + `navClipAudit` = `0px` tại `1280px`.
 - [x] **v91.0 (Plan 02: Trang chủ Above-the-Fold `1366×768` gọn thoáng, bỏ Serif nặng & Phòng Học Thử KaTeX 2 cột)**:
   - Tái cấu trúc `web/src/components/HomeLanding.tsx`: bỏ sạch `font-editorial-serif` & tiêu đề 2 màu, Hero 2 cột thoáng với `data-testid="hero-primary-cta"` (`.btn-amber-contrast`) đặt trên dải số liệu (`ctaBottom <= 720px` tại `1366×768`), cột phải chỉ giữ ảnh Học viện (`loading="eager"`) + 1 thẻ nổi nhỏ; tách Band 2 (Phòng Học Thử KaTeX + Thẻ lật 3D `aria-label="Chạm để lật thử thẻ lý thuyết"`), Band 3–5 (3 Không gian, Lộ trình 5 Mốc, CTA cuối `.teal-band-deep`).
   - Bổ sung kiểm tra `heroAboveTheFoldOk` (`1366×768`, `ctaBottom <= 720`) vào `web/tests/e2e-cloudflare-fullstack.mjs`: `npm run check` (**19/19** unit test + `tsc --noEmit` + `vite build`), Playwright E2E full-stack (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), deploy Cloudflare Workers & `/api/health` (`HTTP 200`) đạt **PASS 100%**.
