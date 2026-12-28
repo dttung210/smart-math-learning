@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v111.0 (Plan 02: Bento 3 Khối Hoàng Gia Đỏ–Vàng & Bảng Nhiệm Vụ 2 Cột + Tách 2 Vùng Cơ Bản / Nâng Cao)**:
+  - Thiết kế lại `HomeLanding.tsx` theo Bento 3 Khối Hoàng Gia (`lg:col-span-7` Ivory–Gold + `lg:col-span-5` ảnh Đỏ–Vàng & 2 ô truy cập nhanh `Đấu trường Đối kháng 3D` / `Chẩn đoán Lý thuyết` + Horizontal Milestone Timeline `Lớp 6 → Ôn thi 10`).
+  - Nâng cấp `StudentPortal.tsx` với Bảng Nhiệm Vụ 2 cột (3 thẻ chuyển nhanh lớn) và tách rõ `.royal-zone-basic` & `.royal-zone-advanced` khi xem `"Tất cả lớp của em"`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v110.0 (Plan 01: Hệ 4 Gói Màu Sắc Toàn Diện — Mặc Định 👑 Đỏ Hoàng Gia – Vàng Kim)**:
   - Định nghĩa 4 gói màu `--pack-*` (`crimson-gold` mặc định, `emerald-gold`, `sapphire-coral`, `royal-violet`) + `.royal-zone-basic` / `.royal-zone-advanced` trong `web/src/index.css`.
   - Cập nhật `web/src/App.tsx` dùng `sml_palette_v110` mặc định `crimson-gold` (0 ghi `localStorage` lúc khởi tạo) và Popover `Chọn Gói Màu Sắc` trên Studio Topbar.

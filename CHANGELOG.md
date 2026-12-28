@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v111.0 — Plan 02: Bento 3 Khối Hoàng Gia Đỏ–Vàng & Bảng Nhiệm Vụ 2 Cột + Tách 2 Vùng Cơ Bản / Nâng Cao — 2026-12-28
+- **Trang Chủ Bento 3 Khối Hoàng Gia Đỏ–Vàng (`web/src/components/HomeLanding.tsx`)**:
+  - Thay Hero 2 cột cũ bằng kiến trúc **Bento 3 Khối Hoàng Gia** (`grid-cols-1 lg:grid-cols-12 gap-5`, `ctaBottom <= 720px` tại `1366×768`): Khối trái (`lg:col-span-7`) thẻ Ivory–Gold với `<h1>` sắc nét, CTA Vàng Kim (`data-testid="hero-primary-cta"`) & Đỏ Hoàng Gia, dải 4 con số Kem Vàng; Khối phải (`lg:col-span-5`) gồm khung Đỏ Hoàng Gia bọc ảnh `/images/home-hero-editorial.jpg` + 2 ô truy cập nhanh (`⚔️ Đấu trường Đối kháng 3D`, `🧠 Chẩn đoán Lý thuyết`).
+  - Giữ nguyên Band 2 KaTeX (`"Giải nhanh KaTeX"`, `aria-label="Chạm để lật thử thẻ lý thuyết"`) và thêm **Horizontal Milestone Timeline** (`Lớp 6 → Lớp 7 → Lớp 8 → Lớp 9 → Ôn thi 10`) ở Band 4; toàn bộ `<img>` dùng `loading="eager"`, 0 `localStorage`/`sessionStorage`.
+- **Cổng Học Sinh 2 Cột Nhiệm Vụ & Tách 2 Vùng Màu (`web/src/components/StudentPortal.tsx`)**:
+  - **Tầng 1**: Bảng Nhiệm Vụ 2 cột (`lg:col-span-7` `.toon-quest-hero` với Avatar 5 lớp + `ArcanumQuestBar` Vàng Kim + nút `.btn-amber-contrast` + `Đăng xuất`; `lg:col-span-5` với 3 thẻ chuyển nhanh lớn: `✨ Phòng Thay Đồ & Shop Kim Cương`, `💌 Tin nhắn từ Thầy & Hỏi đáp`, `⚔️ Đấu trường 3D & Bảng Xếp Hạng`).
+  - **Tầng 2**: Khi xem `"Tất cả lớp của em"`, tách rõ 2 vùng màu phân biệt: `.royal-zone-basic` (`📚 Chương Trình Cơ Bản`) & `.royal-zone-advanced` (`👑 Chương Trình Nâng Cao & Ôn Thi Vào 10`), mỗi vùng hiển thị lưới 3 cột ảnh bìa 16:9 tràn viền; bảo toàn 100% `ClassroomVideoStage` 60fps & mọi bộ lọc lớp E2E.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+
 ## v110.0 — Plan 01: Hệ 4 Gói Màu Sắc Toàn Diện (Mặc Định 👑 Đỏ Hoàng Gia – Vàng Kim) — 2026-12-28
 - **Hệ 4 Gói Màu CSS Variables (`web/src/index.css`)**:
   - Định nghĩa đủ 4 gói màu (`crimson-gold` mặc định, `emerald-gold`, `sapphire-coral`, `royal-violet`) với hệ biến `--pack-*` nối trực tiếp vào `.app-sidebar-shell`, `.toon-quest-hero`, `.teal-band-mist`, `.teal-band-glass`, `.teal-band-deep`, `.teal-glass-header`, `.teal-glass-card`, `.studio-topbar`, `.btn-amber-contrast`, `.ribbon-filter-pill-active` và Dark Mode tương thích (`#16060A` cho `crimson-gold`, `#0B1120` cho các gói khác).

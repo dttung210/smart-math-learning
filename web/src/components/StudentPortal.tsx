@@ -980,132 +980,149 @@ export function StudentPortal({
         if (studentView === 'library') {
           return (
             <TealReveal>
-              <div className="toon-quest-hero teal-band-deep relative overflow-hidden p-5 text-white sm:p-6">
-                <div className="relative space-y-5">
-                  {/* Top Row: Avatar + Name/Code + TypedMascotLine (Left) & 2 Primary CTAs (Right) */}
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="flex min-w-0 items-center gap-3.5">
-                      <button
-                        type="button"
-                        onClick={() => onOpenWardrobe?.()}
-                        title="Mở Phòng Thay Đồ & Cửa Hàng Kim Cương"
-                        className="group relative flex shrink-0 items-center gap-2 rounded-2xl border-2 border-white/25 bg-slate-950/55 p-1.5 backdrop-blur-sm transition hover:border-amber-300/70 hover:scale-105"
-                      >
-                        <CartoonHeroAvatar
-                          gender={activeWardrobe.gender ?? 'boy'}
-                          hatId={activeWardrobe.hatId}
-                          outfitId={activeWardrobe.outfitId}
-                          weaponId={activeWardrobe.weaponId}
-                          auraId={activeWardrobe.auraId}
-                          size={64}
-                        />
-                      </button>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                {/* CỘT TRÁI (7/12): BẢNG NHIỆM VỤ HOÀNG GIA (.toon-quest-hero) */}
+                <div className="toon-quest-hero flex flex-col justify-between gap-4 p-5 text-white sm:p-6 lg:col-span-7">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => onOpenWardrobe?.()}
+                      title="Mở Phòng Thay Đồ & Cửa Hàng Kim Cương"
+                      className="group relative flex shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300/60 bg-black/25 p-1.5 backdrop-blur-sm transition hover:scale-105 hover:border-amber-200"
+                    >
+                      <CartoonHeroAvatar
+                        gender={activeWardrobe.gender ?? 'boy'}
+                        hatId={activeWardrobe.hatId}
+                        outfitId={activeWardrobe.outfitId}
+                        weaponId={activeWardrobe.weaponId}
+                        auraId={activeWardrobe.auraId}
+                        size={68}
+                      />
+                    </button>
 
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="font-display truncate text-lg font-extrabold tracking-tight text-white sm:text-xl">
-                            {student.full_name}
-                          </h2>
-                          <Badge className="rounded-lg bg-white/15 font-mono text-xs text-teal-100 hover:bg-white/25">
-                            {student.code}
-                          </Badge>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-teal-600/80 px-2.5 py-0.5 text-[10px] font-extrabold text-white ring-1 ring-teal-300/40">
-                            🔥 Mục tiêu hôm nay
-                          </span>
-                        </div>
-                        <p className="text-xs font-medium text-sky-100/90">
-                          Mỗi video xem xong tự động cộng +10 XP &amp; +5 Kim Cương • Chinh phục Toán THCS chuẩn SGK!
-                        </p>
-                        <div className="truncate text-[11px] text-sky-100/80">
-                          Hạn học tập: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
-                          {activeResumeTarget ? ` • Tiếp nối: ${activeResumeTarget.video_title}` : ''}
-                        </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="font-display truncate text-lg font-extrabold tracking-tight text-white sm:text-xl">
+                          {student.full_name}
+                        </h2>
+                        <Badge className="rounded-lg bg-amber-400/20 font-mono text-xs text-amber-200 ring-1 ring-amber-300/40 hover:bg-amber-400/30">
+                          {student.code}
+                        </Badge>
                       </div>
-                    </div>
-
-                    <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={!activeResumeTarget && enrolledCourses.length === 0}
-                        onClick={handleResumeOrStart}
-                        className="h-11 rounded-xl bg-[#F97316] px-5 text-xs font-black text-white shadow-sm transition hover:bg-orange-600 sm:text-sm"
-                      >
-                        ▶ Tiếp tục bài đang học
-                      </Button>
-                      {onOpenWardrobe && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={onOpenWardrobe}
-                          className="h-11 rounded-xl border-2 border-amber-300/60 border-b-[3px] bg-amber-400/20 px-4 text-xs font-extrabold text-amber-200 backdrop-blur-md transition hover:bg-amber-400/30 sm:text-sm"
-                        >
-                          ✨ Phòng Thay Đồ &amp; Shop 💎
-                        </Button>
-                      )}
+                      <p className="text-xs font-medium text-amber-100/90">
+                        Mỗi video xem xong tự động cộng +10 XP &amp; +5 Kim Cương • Chinh phục Toán THCS chuẩn SGK!
+                      </p>
+                      <div className="truncate text-[11px] text-white/75">
+                        Hạn học tập: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
+                        {activeResumeTarget ? ` • Tiếp nối: ${activeResumeTarget.video_title}` : ''}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Middle Row: Arcanum Quest Progress Bar */}
                   <ArcanumQuestBar
                     value={overallPct}
                     label="Tiến độ chinh phục"
                     sublabel={`${totalAllWatched}/${totalAllVideos} bài`}
-                    tone="cyan"
+                    tone="amber"
                   />
 
-                  {/* Bottom Row: Clean Secondary Actions Strip */}
-                  <div className="flex flex-wrap items-center gap-2 border-t border-white/15 pt-3">
-                    <Button
-                      size="sm"
-                      className="relative h-9 rounded-xl bg-blue-600 text-xs font-bold text-white hover:bg-blue-500"
-                      onClick={() => void openDmModal()}
-                    >
-                      <Mail className="mr-1.5 h-3.5 w-3.5" /> Tin nhắn riêng từ Thầy
-                      {dmUnreadCount > 0 && (
-                        <span className="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-black text-white">
-                          {dmUnreadCount}
-                        </span>
-                      )}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-9 rounded-xl border-emerald-400/40 bg-emerald-600/90 text-xs font-bold text-white hover:bg-emerald-500"
-                      onClick={() => {
-                        setQaOpen(true);
-                        setQaFeedback('');
-                        loadMyQuestions().catch(() => {});
-                      }}
-                    >
-                      <MessageCircleQuestion className="mr-1.5 h-3.5 w-3.5 text-white" /> Hỏi giáo viên
-                    </Button>
-                    <Button
-                      size="sm"
-                      className="h-9 rounded-xl border border-amber-300/50 bg-amber-500/25 text-xs font-bold text-amber-200 hover:bg-amber-500/35"
-                      onClick={() => {
-                        setArenaChapterId(currentVideo?.chapter_id);
-                        setArenaOpen(true);
-                      }}
-                    >
-                      <Crown className="mr-1.5 h-3.5 w-3.5 text-amber-300" /> Bảng Xếp Hạng &amp; Điểm XP
-                    </Button>
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
                     <Button
                       type="button"
                       size="sm"
-                      onClick={handleGoGame3D}
-                      className="h-9 rounded-xl border border-cyan-300/50 bg-cyan-500/25 text-xs font-bold text-cyan-200 hover:bg-cyan-500/35"
+                      disabled={!activeResumeTarget && enrolledCourses.length === 0}
+                      onClick={handleResumeOrStart}
+                      className="btn-amber-contrast h-11 rounded-xl px-5 text-xs font-black sm:text-sm"
                     >
-                      ⚔️ Vào Đấu trường 3D RPG
+                      ▶ Tiếp tục bài đang học
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="ml-auto h-9 rounded-xl border-rose-300/50 bg-rose-500/25 text-xs font-bold text-rose-200 hover:bg-rose-500/35"
+                      className="h-10 rounded-xl border-white/25 bg-white/10 text-xs font-bold text-white hover:bg-white/20 hover:text-white"
                       onClick={handleLogout}
                     >
                       <LogOut className="mr-1.5 h-3.5 w-3.5" /> Đăng xuất
                     </Button>
+                  </div>
+                </div>
+
+                {/* CỘT PHẢI (5/12): 3 THẺ CHUYỂN NHANH LỚN MÀU SẮC RÕ RỆT */}
+                <div className="flex flex-col gap-3 lg:col-span-5">
+                  {/* Thẻ 1: Vàng Kim — Phòng Thay Đồ & Shop Kim Cương */}
+                  <button
+                    type="button"
+                    onClick={() => onOpenWardrobe?.()}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 p-4 text-left text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-display text-sm font-black sm:text-base">
+                        ✨ Phòng Thay Đồ &amp; Shop Kim Cương
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-bold text-slate-900/80">
+                        Đổi trang phục, mũ, vũ khí &amp; hào quang 46 món
+                      </div>
+                    </div>
+                    <ArrowRight className="h-5 w-5 shrink-0" />
+                  </button>
+
+                  {/* Thẻ 2: Đỏ Son — Tin nhắn từ Thầy & Hỏi đáp */}
+                  <div className="flex flex-col gap-2 rounded-2xl border border-rose-400/40 bg-gradient-to-r from-rose-700 to-red-800 p-3.5 text-white shadow-sm">
+                    <div className="font-display text-sm font-extrabold">
+                      💌 Tin nhắn từ Thầy &amp; Hỏi đáp
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        size="sm"
+                        className="relative h-8 rounded-xl bg-white/15 px-3 text-xs font-bold text-white hover:bg-white/25"
+                        onClick={() => void openDmModal()}
+                      >
+                        <Mail className="mr-1.5 h-3.5 w-3.5" /> Tin nhắn riêng từ Thầy
+                        {dmUnreadCount > 0 && (
+                          <span className="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-black text-slate-950">
+                            {dmUnreadCount}
+                          </span>
+                        )}
+                      </Button>
+                      <Button
+                        size="sm"
+                        className="h-8 rounded-xl bg-white/15 px-3 text-xs font-bold text-white hover:bg-white/25"
+                        onClick={() => {
+                          setQaOpen(true);
+                          setQaFeedback('');
+                          loadMyQuestions().catch(() => {});
+                        }}
+                      >
+                        <MessageCircleQuestion className="mr-1.5 h-3.5 w-3.5" /> Hỏi giáo viên
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Thẻ 3: Xanh Đêm – Vàng Kim — Đấu trường 3D & Bảng Xếp Hạng */}
+                  <div className="flex flex-col gap-2 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-[#0F172A] to-[#1E293B] p-3.5 text-white shadow-sm">
+                    <div className="font-display text-sm font-extrabold text-amber-200">
+                      ⚔️ Đấu trường 3D &amp; Bảng Xếp Hạng
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={handleGoGame3D}
+                        className="h-8 rounded-xl bg-amber-400 px-3 text-xs font-black text-slate-950 hover:bg-amber-300"
+                      >
+                        ⚔️ Vào Đấu trường 3D RPG
+                      </Button>
+                      <Button
+                        size="sm"
+                        className="h-8 rounded-xl bg-white/15 px-3 text-xs font-bold text-white hover:bg-white/25"
+                        onClick={() => {
+                          setArenaChapterId(currentVideo?.chapter_id);
+                          setArenaOpen(true);
+                        }}
+                      >
+                        <Crown className="mr-1.5 h-3.5 w-3.5 text-amber-300" /> Bảng Xếp Hạng &amp; Điểm XP
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1282,7 +1299,7 @@ export function StudentPortal({
                 </div>
               </div>
 
-              {/* 4-GRADE VIBRANT COURSE CARDS */}
+              {/* 4-GRADE VIBRANT COURSE CARDS (2 ZONES WHEN FILTER = ALL) */}
               {filteredCourseCards.length === 0 ? (
                 <div className="teal-glass-card rounded-2xl py-14 text-center">
                   <FolderOpen className="mx-auto mb-2.5 h-10 w-10 text-primary/60" />
@@ -1292,112 +1309,149 @@ export function StudentPortal({
                       : 'Không tìm thấy lớp học phù hợp.'}
                   </p>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-                  {filteredCourseCards.map((c) => {
-                    const isCustomImg = /^https?:\/\//i.test(c.cover_theme || '');
-                    const isAdv =
-                      c.id.startsWith('CRS_NC_') || c.title.toLocaleLowerCase('vi').includes('nâng cao');
-                    const themeKey = isCustomImg
-                      ? 'teal'
-                      : COVER_STYLES[c.cover_theme]
-                      ? c.cover_theme
-                      : isAdv
-                      ? 'amber'
-                      : 'teal';
-                    const theme = COVER_STYLES[themeKey];
-                    const gradeInfo = getGradeInfo(c, isAdv);
-                    const gradeVibrant =
-                      (gradeInfo.grade && GRADE_VIBRANT_THEME[gradeInfo.grade]) || {
-                        cover: theme.grad,
-                        border: 'border-cyan-300 dark:border-cyan-700/80',
-                        bar: 'from-cyan-500 to-teal-600',
-                        btn: 'btn-vibrant-sky',
-                      };
-                    const courseWithCover = c as StudentCourseCard & { cover_image?: string | null };
-                    const coverImageSrc = isCustomImg
-                      ? c.cover_theme
-                      : resolveCourseCoverImage({
-                          cover_image: courseWithCover.cover_image,
-                          title: c.title,
-                          grade: gradeInfo.grade,
-                        });
-                    const pct = c.totalVideos > 0 ? Math.round((c.watchedVideos / c.totalVideos) * 100) : 0;
+              ) : (() => {
+                const isAdvCourse = (c: StudentCourseCard) =>
+                  c.id.startsWith('CRS_NC_') ||
+                  c.title.toLocaleLowerCase('vi').includes('nâng cao') ||
+                  c.title.toLocaleLowerCase('vi').includes('vào 10');
 
-                    return (
-                      <div
-                        key={c.id}
-                        onClick={() => openCourseClassroom(c.id)}
-                        className="teal-glass-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
-                      >
-                        {/* Top Edge-to-Edge 16:9 Cover Image */}
-                        <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
-                          <img
-                            src={coverImageSrc}
-                            alt={c.title}
-                            width={1200}
-                            height={675}
-                            loading="eager"
-                            decoding="async"
-                            onError={(e) => {
-                              const img = e.currentTarget;
-                              if (!img.dataset.fallbackApplied) {
-                                img.dataset.fallbackApplied = '1';
-                                img.src = DEFAULT_COURSE_COVER;
-                              }
-                            }}
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          />
-                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-slate-950/20" />
-                          <span className="absolute left-3 top-3 rounded-full bg-[#0F172A]/85 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-xs">
-                            {gradeInfo.badge}
-                          </span>
-                          <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-xs backdrop-blur-xs dark:bg-slate-900/90 dark:text-slate-100">
-                            {c.totalVideos} video
-                          </span>
-                        </div>
+                const renderCourseCard = (c: StudentCourseCard) => {
+                  const isCustomImg = /^https?:\/\//i.test(c.cover_theme || '');
+                  const isAdv = isAdvCourse(c);
+                  const themeKey = isCustomImg
+                    ? 'teal'
+                    : COVER_STYLES[c.cover_theme]
+                    ? c.cover_theme
+                    : isAdv
+                    ? 'amber'
+                    : 'teal';
+                  const theme = COVER_STYLES[themeKey];
+                  const gradeInfo = getGradeInfo(c, isAdv);
+                  const gradeVibrant =
+                    (gradeInfo.grade && GRADE_VIBRANT_THEME[gradeInfo.grade]) || {
+                      cover: theme.grad,
+                      border: 'border-cyan-300 dark:border-cyan-700/80',
+                      bar: 'from-cyan-500 to-teal-600',
+                      btn: 'btn-vibrant-sky',
+                    };
+                  const courseWithCover = c as StudentCourseCard & { cover_image?: string | null };
+                  const coverImageSrc = isCustomImg
+                    ? c.cover_theme
+                    : resolveCourseCoverImage({
+                        cover_image: courseWithCover.cover_image,
+                        title: c.title,
+                        grade: gradeInfo.grade,
+                      });
+                  const pct = c.totalVideos > 0 ? Math.round((c.watchedVideos / c.totalVideos) * 100) : 0;
 
-                        {/* Card Body */}
-                        <div className="flex flex-1 flex-col p-5">
-                          <h2 className="font-display line-clamp-2 text-lg font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
-                            {c.title}
-                          </h2>
-                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                            {c.description ||
-                              (isAdv
-                                ? 'Chuyên đề toán học chuyên sâu theo từng dạng bài.'
-                                : 'Video lý thuyết + Infographic bám sát chương trình sách giáo khoa.')}
-                          </p>
-
-                          <div className="mt-auto space-y-2 pt-4">
-                            <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="font-bold tabular-nums text-slate-700 dark:text-slate-200">
-                                Đã học {c.watchedVideos}/{c.totalVideos} bài &bull; {pct}%
-                              </span>
-                            </div>
-                            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                              <div
-                                className={cn(
-                                  'h-full rounded-full bg-gradient-to-r transition-all duration-300',
-                                  pct === 100 ? 'from-emerald-500 to-teal-500' : gradeVibrant.bar
-                                )}
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            className="mt-4 w-full rounded-xl bg-teal-600 py-2.5 text-center text-xs font-bold text-white transition hover:bg-teal-700"
-                          >
-                            {pct === 100 ? 'Ôn lại ngay →' : pct > 0 ? 'Học tiếp →' : 'Vào học ngay →'}
-                          </button>
-                        </div>
+                  return (
+                    <div
+                      key={c.id}
+                      onClick={() => openCourseClassroom(c.id)}
+                      className="teal-glass-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+                    >
+                      {/* Top Edge-to-Edge 16:9 Cover Image */}
+                      <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
+                        <img
+                          src={coverImageSrc}
+                          alt={c.title}
+                          width={1200}
+                          height={675}
+                          loading="eager"
+                          decoding="async"
+                          onError={(e) => {
+                            const img = e.currentTarget;
+                            if (!img.dataset.fallbackApplied) {
+                              img.dataset.fallbackApplied = '1';
+                              img.src = DEFAULT_COURSE_COVER;
+                            }
+                          }}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-slate-950/20" />
+                        <span className="absolute left-3 top-3 rounded-full bg-[#0F172A]/85 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-xs">
+                          {gradeInfo.badge}
+                        </span>
+                        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-xs backdrop-blur-xs dark:bg-slate-900/90 dark:text-slate-100">
+                          {c.totalVideos} video
+                        </span>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
+
+                      {/* Card Body */}
+                      <div className="flex flex-1 flex-col p-5">
+                        <h2 className="font-display line-clamp-2 text-lg font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
+                          {c.title}
+                        </h2>
+                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                          {c.description ||
+                            (isAdv
+                              ? 'Chuyên đề toán học chuyên sâu theo từng dạng bài.'
+                              : 'Video lý thuyết + Infographic bám sát chương trình sách giáo khoa.')}
+                        </p>
+
+                        <div className="mt-auto space-y-2 pt-4">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-bold tabular-nums text-slate-700 dark:text-slate-200">
+                              Đã học {c.watchedVideos}/{c.totalVideos} bài &bull; {pct}%
+                            </span>
+                          </div>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                            <div
+                              className={cn(
+                                'h-full rounded-full bg-gradient-to-r transition-all duration-300',
+                                pct === 100 ? 'from-emerald-500 to-teal-500' : gradeVibrant.bar
+                              )}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="mt-4 w-full rounded-xl bg-teal-600 py-2.5 text-center text-xs font-bold text-white transition hover:bg-teal-700"
+                        >
+                          {pct === 100 ? 'Ôn lại ngay →' : pct > 0 ? 'Học tiếp →' : 'Vào học ngay →'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                };
+
+                if (courseFilter === 'all') {
+                  const basicCourses = filteredCourseCards.filter((c) => !isAdvCourse(c));
+                  const advancedCourses = filteredCourseCards.filter((c) => isAdvCourse(c));
+                  return (
+                    <div className="space-y-6">
+                      {basicCourses.length > 0 && (
+                        <section className="royal-zone-basic rounded-3xl p-5 sm:p-6">
+                          <h3 className="font-display text-base font-extrabold tracking-tight text-foreground dark:text-white sm:text-lg">
+                            📚 Chương Trình Cơ Bản (SGK Kết Nối Tri Thức)
+                          </h3>
+                          <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+                            {basicCourses.map(renderCourseCard)}
+                          </div>
+                        </section>
+                      )}
+                      {advancedCourses.length > 0 && (
+                        <section className="royal-zone-advanced rounded-3xl p-5 sm:p-6">
+                          <h3 className="font-display text-base font-extrabold tracking-tight text-foreground dark:text-white sm:text-lg">
+                            👑 Chương Trình Nâng Cao &amp; Ôn Thi Vào 10
+                          </h3>
+                          <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+                            {advancedCourses.map(renderCourseCard)}
+                          </div>
+                        </section>
+                      )}
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+                    {filteredCourseCards.map(renderCourseCard)}
+                  </div>
+                );
+              })()}
             </div>
           </motion.div>
         );

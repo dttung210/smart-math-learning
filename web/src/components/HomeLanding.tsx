@@ -404,7 +404,7 @@ export function HomeLanding({
   return (
     <div className="w-full overflow-x-clip">
       {/* ===================================================================== */}
-      {/* BAND 1: HERO 2 CỘT THOÁNG ABOVE-THE-FOLD 1366×768 (.teal-band-mist)   */}
+      {/* BAND 1: BENTO 3 KHỐI HOÀNG GIA ĐỎ–VÀNG ABOVE-THE-FOLD 1366×768       */}
       {/* ===================================================================== */}
       <section className="teal-band-mist w-full border-t-0 pt-5 pb-7 sm:pt-7 sm:pb-9 lg:pt-8 lg:pb-10">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
@@ -425,72 +425,74 @@ export function HomeLanding({
             </div>
           )}
 
-          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
-            {/* Cột trái (6 cols): Badge + H1 1 màu + Mô tả 2 dòng + CTA NGAY DƯỚI + Dải số liệu ngang */}
-            <TealReveal className="space-y-4 lg:col-span-6">
-              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-teal-900/15 bg-white/80 py-1 pl-1.5 pr-3.5 text-xs font-bold tracking-wide text-teal-900 backdrop-blur-md dark:border-teal-400/25 dark:bg-slate-900/80 dark:text-teal-100">
-                {!logoBroken ? (
-                  <img
-                    src={brandLogoUrl}
-                    alt="Logo Toán Thầy Tùng"
-                    loading="eager"
-                    onError={() => setLogoBroken(true)}
-                    className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-teal-600/40"
-                  />
-                ) : (
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-700 text-[9px] font-bold text-white">
-                    TT
-                  </span>
-                )}
-                <span className="truncate">Học viện Toán Thầy Tùng • THCS 6–9 &amp; Ôn thi 10</span>
+          <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+            {/* Khối Lớn Trái (7 cols): Thẻ Hoàng Gia Ivory–Gold */}
+            <TealReveal className="flex flex-col justify-between space-y-4 rounded-3xl border-2 border-amber-500/35 bg-white p-6 shadow-lg dark:bg-[#220A10] sm:p-7 lg:col-span-7">
+              <div className="space-y-3.5">
+                <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-red-800/20 bg-amber-50/90 py-1 pl-1.5 pr-3.5 text-xs font-bold tracking-wide text-red-900 dark:border-amber-400/30 dark:bg-red-950/70 dark:text-amber-200">
+                  {!logoBroken ? (
+                    <img
+                      src={brandLogoUrl}
+                      alt="Logo Toán Thầy Tùng"
+                      loading="eager"
+                      onError={() => setLogoBroken(true)}
+                      className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-amber-500/50"
+                    />
+                  ) : (
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-800 text-[9px] font-bold text-white">
+                      TT
+                    </span>
+                  )}
+                  <span className="truncate">Học viện Toán Thầy Tùng • THCS 6–9 &amp; Ôn thi 10</span>
+                </div>
+
+                <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-foreground dark:text-white sm:text-4xl lg:text-[40px]">
+                  Hiểu bản chất Toán học. Chinh phục mọi kỳ thi.
+                </h1>
+
+                <p className="max-w-xl text-sm leading-relaxed text-slate-700 dark:text-amber-50/85 sm:text-base">
+                  Nền tảng học Toán THCS chuẩn SGK Kết nối Tri thức: Video bài giảng 60fps, Chẩn đoán Lý thuyết 3 màu và Đấu trường 4 Game 3D RPG.
+                </p>
+
+                {/* Hàng nút CTA đặt NGAY dưới mô tả */}
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    data-testid="hero-primary-cta"
+                    onClick={onGoStudent}
+                    className="btn-amber-contrast inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold shadow-lg"
+                  >
+                    {isAuthenticated ? 'Vào học ngay' : 'Đăng nhập Học sinh'}
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={scrollToShowcase}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#991B1B] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#7F1D1D]"
+                  >
+                    Khám phá Lớp học
+                  </button>
+                </div>
               </div>
 
-              <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-foreground dark:text-white sm:text-4xl lg:text-[42px] xl:text-[46px]">
-                Hiểu bản chất Toán học. Chinh phục mọi kỳ thi.
-              </h1>
-
-              <p className="max-w-xl text-sm leading-relaxed text-slate-700 dark:text-teal-100/85 sm:text-base">
-                Nền tảng học Toán THCS chuẩn SGK Kết nối Tri thức: Video bài giảng 60fps, Chẩn đoán Lý thuyết 3 màu và Đấu trường 4 Game 3D RPG.
-              </p>
-
-              {/* Hàng nút CTA đặt NGAY dưới mô tả (TRÊN dải số liệu để luôn nằm trong 1366×768) */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  data-testid="hero-primary-cta"
-                  onClick={onGoStudent}
-                  className="btn-amber-contrast inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold shadow-lg"
-                >
-                  {isAuthenticated ? 'Vào học ngay' : 'Đăng nhập Học sinh'}
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={scrollToShowcase}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-teal-700/40 bg-white/80 px-5 py-3 text-sm font-bold text-teal-900 backdrop-blur-md transition hover:border-teal-600 hover:bg-white dark:border-teal-400/35 dark:bg-slate-900/70 dark:text-teal-100 dark:hover:bg-slate-800"
-                >
-                  Khám phá Lớp học
-                </button>
-              </div>
-
-              {/* Dải số liệu ngang 1 hàng gọn */}
-              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <div className="teal-glass-card rounded-xl px-3 py-2.5">
+              {/* Dải 4 con số gọn nền Kem Vàng */}
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div className="rounded-xl border border-amber-500/25 bg-[#FDF8EE] px-3 py-2.5 dark:border-amber-400/25 dark:bg-red-950/50">
                   <div className="font-display text-base font-extrabold text-foreground dark:text-white">4.134+</div>
-                  <div className="text-[11px] font-semibold text-slate-600 dark:text-teal-100/75">Câu SGK</div>
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-amber-100/80">Câu SGK</div>
                 </div>
-                <div className="teal-glass-card rounded-xl px-3 py-2.5">
+                <div className="rounded-xl border border-amber-500/25 bg-[#FDF8EE] px-3 py-2.5 dark:border-amber-400/25 dark:bg-red-950/50">
                   <div className="font-display text-base font-extrabold text-foreground dark:text-white">350+</div>
-                  <div className="text-[11px] font-semibold text-slate-600 dark:text-teal-100/75">Hình SVG</div>
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-amber-100/80">Hình SVG</div>
                 </div>
-                <div className="teal-glass-card rounded-xl px-3 py-2.5">
+                <div className="rounded-xl border border-amber-500/25 bg-[#FDF8EE] px-3 py-2.5 dark:border-amber-400/25 dark:bg-red-950/50">
                   <div className="font-display text-base font-extrabold text-foreground dark:text-white">4</div>
-                  <div className="text-[11px] font-semibold text-slate-600 dark:text-teal-100/75">Game 3D</div>
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-amber-100/80">Game 3D</div>
                 </div>
-                <div className="teal-glass-card rounded-xl px-3 py-2.5">
+                <div className="rounded-xl border border-amber-500/25 bg-[#FDF8EE] px-3 py-2.5 dark:border-amber-400/25 dark:bg-red-950/50">
                   <div className="font-display text-base font-extrabold text-foreground dark:text-white">100%</div>
-                  <div className="text-[11px] font-semibold text-slate-600 dark:text-teal-100/75">Miễn phí</div>
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-amber-100/80">Miễn phí</div>
                 </div>
               </div>
 
@@ -498,7 +500,7 @@ export function HomeLanding({
               {homeSummary?.authenticated && homeSummary.student && studentLevel && (
                 <div className="teal-glass-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-800 text-white">
                       <Crown className="h-3.5 w-3.5" />
                     </span>
                     <div className="min-w-0">
@@ -522,23 +524,68 @@ export function HomeLanding({
               )}
             </TealReveal>
 
-            {/* Cột phải (6 cols): Khung ảnh Học viện cỡ lớn sạch sẽ */}
-            <TealReveal delay={0.06} className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-2xl border border-teal-900/15 shadow-2xl dark:border-teal-400/30">
-                <img
-                  src="/images/home-hero-editorial.jpg"
-                  alt="Học viện Toán Thầy Tùng"
-                  width={1200}
-                  height={675}
-                  loading="eager"
-                  decoding="async"
-                  className="h-[260px] w-full object-cover sm:h-[320px] lg:h-[360px]"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
-                <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/80 px-3.5 py-1.5 text-xs font-bold text-white shadow-md backdrop-blur-md">
-                  <span className="h-2 w-2 rounded-full bg-amber-400" />
-                  <span>4.134+ câu chuẩn SGK • 100% Miễn phí</span>
+            {/* Khối Phải (5 cols): 2 tầng nổi bật */}
+            <TealReveal delay={0.06} className="flex flex-col gap-4 lg:col-span-5">
+              {/* Tầng trên: Khung Đỏ Hoàng Gia viền Vàng Kim bọc ảnh */}
+              <div
+                className="relative overflow-hidden rounded-3xl border-2 border-amber-400/50 p-2.5 shadow-xl"
+                style={{ background: 'var(--pack-hero)' }}
+              >
+                <div className="relative overflow-hidden rounded-2xl">
+                  <img
+                    src="/images/home-hero-editorial.jpg"
+                    alt="Học viện Toán Thầy Tùng"
+                    width={1200}
+                    height={675}
+                    loading="eager"
+                    decoding="async"
+                    className="h-[190px] w-full object-cover sm:h-[210px]"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+                  <div className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-amber-200 shadow-md backdrop-blur-md">
+                    <span className="h-2 w-2 rounded-full bg-amber-400" />
+                    <span>Ấn phẩm Học viện • 100% Miễn phí</span>
+                  </div>
                 </div>
+              </div>
+
+              {/* Tầng dưới: 2 Ô Truy Cập Nhanh nổi bật */}
+              <div className="grid flex-1 grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => (onGoGame || onGoStudent)()}
+                  className="flex flex-col justify-between rounded-2xl border-2 border-amber-400/50 bg-gradient-to-br from-[#991B1B] to-[#7F1D1D] p-4 text-left text-white shadow-md transition hover:-translate-y-0.5 hover:brightness-110"
+                >
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/20 text-lg ring-1 ring-amber-300/50">
+                    ⚔️
+                  </span>
+                  <div className="mt-3">
+                    <div className="font-display text-xs font-black text-amber-200 sm:text-sm">
+                      ⚔️ Đấu trường Đối kháng 3D
+                    </div>
+                    <div className="mt-0.5 text-[11px] font-medium text-rose-100/85">
+                      4 Ải RPG • Săn Kim Cương
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onGoStudent}
+                  className="flex flex-col justify-between rounded-2xl border-2 border-amber-400/45 bg-gradient-to-br from-[#0F172A] to-[#1E293B] p-4 text-left text-white shadow-md transition hover:-translate-y-0.5 hover:brightness-110"
+                >
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/20 text-lg ring-1 ring-amber-300/50">
+                    🧠
+                  </span>
+                  <div className="mt-3">
+                    <div className="font-display text-xs font-black text-amber-200 sm:text-sm">
+                      🧠 Chẩn đoán Lý thuyết
+                    </div>
+                    <div className="mt-0.5 text-[11px] font-medium text-slate-200/85">
+                      Bản đồ 3 màu • Vá lỗ hổng
+                    </div>
+                  </div>
+                </button>
               </div>
             </TealReveal>
           </div>
@@ -954,6 +1001,33 @@ export function HomeLanding({
                 <Box className="h-3.5 w-3.5" /> Khám phá Vũ trụ MathVerse 3D →
               </button>
             )}
+          </div>
+
+          {/* Horizontal Milestone Timeline (Desktop) */}
+          <div className="relative hidden items-center justify-between px-10 pt-2 pb-1 lg:flex">
+            <div
+              aria-hidden="true"
+              className="absolute left-16 right-16 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#991B1B] via-[#D97706] to-[#F59E0B] opacity-75"
+            />
+            {GRADE_TRACKS.map((track, idx) => {
+              const active = activeTrackId === track.id;
+              return (
+                <button
+                  key={`timeline-${track.id}`}
+                  type="button"
+                  onClick={() => setActiveTrackId(track.id)}
+                  className={cn(
+                    'relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-black transition-all',
+                    active
+                      ? 'scale-110 border-amber-300 bg-gradient-to-br from-[#991B1B] to-[#D97706] text-white shadow-lg'
+                      : 'border-amber-500/40 bg-white text-red-900 hover:border-amber-500 dark:bg-slate-900 dark:text-amber-200'
+                  )}
+                  title={track.title}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
