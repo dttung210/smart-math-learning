@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v107.0 (URGENT FIX: Tương Phản Light Mode `.toon-quest-hero` & Viền Mềm Sang Trọng)**:
+  - Ép `.toon-quest-hero` luôn dùng nền gradient Xanh Đêm Sâu `#091B30 → #0E314D` ở cả Light & Dark mode và gỡ bỏ hoàn toàn `2.5px solid #1E293B` + bóng `4px 4px 0` / `5px 5px 0` trong `web/src/index.css`.
+  - Cập nhật `ArcanumQuestBar.tsx` (`onDark`) và `StudentPortal.tsx` giữ độ tương phản cao cho toàn bộ nhãn & nút bấm trong `.toon-quest-hero`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`), Playwright Light Mode contrast audit (`sml_theme_v95 = 'light'`) + 5 viewport (`360/390/768/1024/1440px`) `0px` overflow và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v106.0 (Plan 03: Tái Cấu Trúc 3 Cụm Quản Trị Giáo Viên, Trang Chủ Tilt 3D & Diễn Đàn `ToonStudioVN`)**:
   - Tái cấu trúc 9 mục quản trị trong `AdminDashboard.tsx` thành 3 Cụm Nhóm Công Cụ `.toon-tool-group` (`📚 GIẢNG DẠY`, `👩‍🎓 HỌC SINH & TƯƠNG TÁC`, `⚙️ HỆ THỐNG`) + `.toon-quest-hero`.
   - Bọc 3 thẻ Band 3 bằng `<TiltCartoonCard>` & thêm `<TypedMascotLine />` vào Band 2 trong `HomeLanding.tsx`; nâng cấp `ForumView.tsx` sang `.toon-quest-hero` + `<TypedMascotLine />` + `.toon-tool-group`.

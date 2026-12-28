@@ -5,6 +5,7 @@ export interface ArcanumQuestBarProps {
   label?: string;
   sublabel?: string;
   tone?: 'amber' | 'cyan' | 'violet' | 'emerald';
+  onDark?: boolean;
   className?: string;
 }
 
@@ -20,6 +21,7 @@ export function ArcanumQuestBar({
   label,
   sublabel,
   tone = 'amber',
+  onDark = true,
   className = '',
 }: ArcanumQuestBarProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(Number.isFinite(value) ? value : 0)));
@@ -28,9 +30,15 @@ export function ArcanumQuestBar({
     <div className={cn('w-full space-y-1.5', className)}>
       {(label || sublabel) && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
-          {label && <span className="text-foreground dark:text-white">{label}</span>}
+          {label && (
+            <span className={onDark ? 'text-white/95' : 'text-foreground dark:text-white'}>
+              {label}
+            </span>
+          )}
           {sublabel && (
-            <span className="tabular-nums text-muted-foreground dark:text-slate-300">{sublabel}</span>
+            <span className={cn('tabular-nums', onDark ? 'text-sky-200' : 'text-muted-foreground dark:text-slate-300')}>
+              {sublabel}
+            </span>
           )}
         </div>
       )}

@@ -1023,7 +1023,7 @@ export function StudentPortal({
                             🔥 <RoughHighlight type="underline" color="#38BDF8">Mục tiêu hôm nay</RoughHighlight>
                           </span>
                         </div>
-                        <div className="text-xs font-medium text-teal-100/90">
+                        <div className="text-xs font-medium text-sky-100/90">
                           <TypedMascotLine
                             strings={[
                               'Mỗi video xem xong tự động cộng +10 XP & +5 Kim Cương!',
@@ -1032,7 +1032,7 @@ export function StudentPortal({
                             ]}
                           />
                         </div>
-                        <div className="truncate text-[11px] text-teal-200/75">
+                        <div className="truncate text-[11px] text-sky-100/80">
                           Hạn học tập: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
                           {activeResumeTarget ? ` • Tiếp nối: ${activeResumeTarget.video_title}` : ''}
                         </div>
@@ -1054,7 +1054,7 @@ export function StudentPortal({
                           type="button"
                           size="sm"
                           onClick={onOpenWardrobe}
-                          className="h-11 rounded-xl border-2 border-amber-300/50 border-b-[3px] bg-white/10 px-4 text-xs font-extrabold text-amber-200 backdrop-blur-md transition hover:bg-white/20 sm:text-sm"
+                          className="h-11 rounded-xl border-2 border-amber-300/60 border-b-[3px] bg-amber-400/20 px-4 text-xs font-extrabold text-amber-200 backdrop-blur-md transition hover:bg-amber-400/30 sm:text-sm"
                         >
                           ✨ Phòng Thay Đồ &amp; Shop 💎
                         </Button>
@@ -1074,7 +1074,7 @@ export function StudentPortal({
                   <div className="flex flex-wrap items-center gap-2 border-t border-white/15 pt-3">
                     <Button
                       size="sm"
-                      className="btn-vibrant-sky relative h-9 rounded-xl text-xs font-bold"
+                      className="relative h-9 rounded-xl bg-blue-600 text-xs font-bold text-white hover:bg-blue-500"
                       onClick={() => void openDmModal()}
                     >
                       <Mail className="mr-1.5 h-3.5 w-3.5" /> Tin nhắn riêng từ Thầy
@@ -1087,18 +1087,18 @@ export function StudentPortal({
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-9 rounded-xl border-white/25 bg-white/10 text-xs font-bold text-white hover:bg-white/20"
+                      className="h-9 rounded-xl border-emerald-400/40 bg-emerald-600/90 text-xs font-bold text-white hover:bg-emerald-500"
                       onClick={() => {
                         setQaOpen(true);
                         setQaFeedback('');
                         loadMyQuestions().catch(() => {});
                       }}
                     >
-                      <MessageCircleQuestion className="mr-1.5 h-3.5 w-3.5 text-cyan-300" /> Hỏi giáo viên
+                      <MessageCircleQuestion className="mr-1.5 h-3.5 w-3.5 text-white" /> Hỏi giáo viên
                     </Button>
                     <Button
                       size="sm"
-                      className="h-9 rounded-xl border border-amber-300/40 bg-amber-500/20 text-xs font-bold text-amber-100 hover:bg-amber-500/30"
+                      className="h-9 rounded-xl border border-amber-300/50 bg-amber-500/25 text-xs font-bold text-amber-200 hover:bg-amber-500/35"
                       onClick={() => {
                         setArenaChapterId(currentVideo?.chapter_id);
                         setArenaOpen(true);
@@ -1110,14 +1110,14 @@ export function StudentPortal({
                       type="button"
                       size="sm"
                       onClick={handleGoGame3D}
-                      className="h-9 rounded-xl border border-cyan-300/40 bg-cyan-500/20 text-xs font-bold text-cyan-100 hover:bg-cyan-500/30"
+                      className="h-9 rounded-xl border border-cyan-300/50 bg-cyan-500/25 text-xs font-bold text-cyan-200 hover:bg-cyan-500/35"
                     >
                       ⚔️ Vào Đấu trường 3D RPG
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="ml-auto h-9 rounded-xl border-rose-300/35 bg-rose-500/15 text-xs font-bold text-rose-100 hover:bg-rose-500/30"
+                      className="ml-auto h-9 rounded-xl border-rose-300/50 bg-rose-500/25 text-xs font-bold text-rose-200 hover:bg-rose-500/35"
                       onClick={handleLogout}
                     >
                       <LogOut className="mr-1.5 h-3.5 w-3.5" /> Đăng xuất
@@ -1218,6 +1218,7 @@ export function StudentPortal({
                     label="Tiến độ khóa học đang xem"
                     sublabel={`${courseWatchedCount}/${courseRows.length} bài`}
                     tone={coursePct === 100 ? 'emerald' : 'cyan'}
+                    onDark={false}
                   />
                 </div>
               </div>

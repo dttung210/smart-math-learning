@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v107.0 — URGENT FIX: Khắc Phục Triệt Để Tương Phản Light Mode (`.toon-quest-hero` & Viền Mềm Sang Trọng) — 2026-12-28
+- **Sửa bug chữ trắng trên nền trắng trong `.toon-quest-hero` (`web/src/index.css`)**:
+  - Ép `.toon-quest-hero` luôn dùng nền gradient Xanh Đêm Sâu (`linear-gradient(135deg, #091B30 0%, #0E314D 55%, #0A2239 100%) !important`), chữ `#F8FAFC !important`, viền `1.5px solid rgba(56, 189, 248, 0.35) !important` và `.arcanum-progress-track` tối ở cả Light Mode lẫn Dark Mode.
+- **Bỏ sạch viền đen dày & bóng đen thô (`web/src/index.css`)**:
+  - Gỡ bỏ hoàn toàn `2.5px solid #1E293B` và bóng `4px 4px 0` / `5px 5px 0`; Light Mode dùng nền `#EBF2F8`, `.teal-glass-card` & `.candy-comic-card` viền `1.5px solid #C5D7E8` + đổ bóng mềm; `.unified-action-ribbon` & `.toon-tool-group` viền `1.5px solid #CBDCEB`; `.ribbon-filter-pill` `#F4F8FC` chữ `#0F172A`. Giữ nguyên `.video-focus-smooth`.
+- **Tăng tương phản chữ & nút trong `StudentPortal.tsx` & `ArcanumQuestBar.tsx`**:
+  - `ArcanumQuestBar.tsx`: thêm prop `onDark` (mặc định `true` cho `.toon-quest-hero` để giữ nhãn `text-white/95` & `text-sky-200`, truyền `onDark={false}` trong classroom).
+  - `StudentPortal.tsx`: chuẩn hóa chữ `text-white`, nút `Phòng Thay Đồ & Shop 💎` (`bg-amber-400/20 text-amber-200`) và 5 nút phụ tương phản cao.
+- **Kiểm chứng & Deploy**:
+  - `npm run check` (`20/20` unit tests + `tsc --noEmit` + `vite build`), `e2e-cloudflare-fullstack.mjs` (`ok: true`), và Playwright Light Mode contrast audit (`sml_theme_v95 = 'light'`) + 5 viewports (`360/390/768/1024/1440px`) PASS.
+
 ## v106.0 — Plan 03: Tái Cấu Trúc 3 Cụm Quản Trị Giáo Viên, Trang Chủ Tilt 3D & Diễn Đàn `ToonStudioVN` — 2026-12-28
 - **Bảng Điều Khiển Giáo Viên (`web/src/components/AdminDashboard.tsx`)**:
   - Tái cấu trúc thanh 9 mục quản trị thành **3 Cụm Nhóm Công Cụ `.toon-tool-group` nằm ngang** (`grid-cols-1 lg:grid-cols-12 gap-3`): Cụm 1 (`📚 GIẢNG DẠY` Cyan), Cụm 2 (`👩‍🎓 HỌC SINH & TƯƠNG TÁC` Violet), Cụm 3 (`⚙️ HỆ THỐNG` Amber); nâng cấp tiêu đề đầu trang sang `.toon-quest-hero`, bảo toàn 100% số đếm, nút `Mở khóa giới tính`, đổi ảnh bìa lớp, nhắn tin 2 chiều & lịch sử xem/đăng nhập.
