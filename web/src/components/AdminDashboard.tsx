@@ -98,6 +98,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { CartoonIcon } from '@/components/ui/CartoonIcon';
+import { RoughHighlight } from '@/components/cartoon/RoughHighlight';
 
 declare global {
   interface Window {
@@ -1283,7 +1284,9 @@ export function AdminDashboard() {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-lg font-extrabold text-white">Quản trị SMART MATH LEARNING</h1>
+                <h1 className="font-display text-lg font-extrabold text-white">
+                  <RoughHighlight type="underline" color="#F59E0B">Quản trị SMART MATH LEARNING</RoughHighlight>
+                </h1>
                 <span className="rounded-md bg-teal-600 px-2 py-0.5 text-[10px] font-black text-white shadow-xs">
                   CONSOLE
                 </span>
@@ -1320,7 +1323,7 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('content')}
-          className="teal-glass-card overflow-hidden rounded-2xl text-left"
+          className="teal-glass-card candy-comic-card overflow-hidden rounded-2xl text-left"
         >
           <div aria-hidden="true" className="h-1.5 w-full bg-[#0F766E]" />
           <div className="flex items-center gap-3 px-4 py-3">
@@ -1337,7 +1340,7 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('content')}
-          className="teal-glass-card overflow-hidden rounded-2xl text-left"
+          className="teal-glass-card candy-comic-card overflow-hidden rounded-2xl text-left"
         >
           <div aria-hidden="true" className="h-1.5 w-full bg-[#047857]" />
           <div className="flex items-center gap-3 px-4 py-3">
@@ -1356,7 +1359,7 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('students')}
-          className="teal-glass-card overflow-hidden rounded-2xl text-left"
+          className="teal-glass-card candy-comic-card overflow-hidden rounded-2xl text-left"
         >
           <div aria-hidden="true" className="h-1.5 w-full bg-[#0891B2]" />
           <div className="flex items-center gap-3 px-4 py-3">
@@ -1375,7 +1378,7 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('qa')}
-          className="teal-glass-card overflow-hidden rounded-2xl text-left"
+          className="teal-glass-card candy-comic-card overflow-hidden rounded-2xl text-left"
         >
           <div aria-hidden="true" className="h-1.5 w-full bg-[#0D9488]" />
           <div className="flex items-center gap-3 px-4 py-3">

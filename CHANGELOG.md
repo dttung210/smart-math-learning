@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v103.0 — Plan 03: Hoàn Thiện Hoạt Hình Trên Trò Chơi, Tủ Đồ, Diễn Đàn, MathVerse & Giáo Viên — 2026-12-28
+- **Đấu Trường Trò Chơi, Tủ Đồ & Sân Khấu 3D (`GameView.tsx`, `WardrobeShopModal.tsx`, `KnightArenaStageWebGL.tsx`)**:
+  - `GameView.tsx`: gắn `<ZdogMathEmblem variant="trophy" size={84} />` ở banner đầu Đấu Trường cạnh `<CartoonHeroAvatar />` và `.candy-comic-card`.
+  - `WardrobeShopModal.tsx`: bắn `triggerCartoonBurst(null, 'candy')` khi chốt giới tính 1 lần, `triggerCartoonBurst(null, 'gold')` khi mua đồ bằng Kim Cương, và bọc lưới vật phẩm bằng `<CartoonSpringList key={activeCategory}>`.
+  - `KnightArenaStageWebGL.tsx`: bắn `triggerCartoonBurst(null, 'victory')` khi kích hoạt **⚡ TUYỆT KỸ COMBO x3!** hoặc đánh bại Kẻ Địch.
+- **Diễn Đàn, MathVerse & Giáo Viên (`ForumView.tsx`, `MathVerseView.tsx`, `AdminDashboard.tsx`)**:
+  - `ForumView.tsx`: gắn `<KawaiiMascot character="SpeechBubble" mood="happy" size={44} />`, bắn `triggerCartoonBurst(null, 'candy')` khi đăng bài / thả tim, và đồng bộ `.candy-comic-card`.
+  - `MathVerseView.tsx` & `AdminDashboard.tsx`: đồng bộ `.candy-comic-card` + `<RoughHighlight type="underline" color="#F59E0B">` ở tiêu đề quản trị, bảo toàn 100% nút quản trị & E2E.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360/390/768/1024/1440px`) `0px` tràn ngang.
+
 ## v102.0 — Plan 02: Trải Nghiệm Hoạt Hình Sống Động Trên Trang Chủ, Học Sinh & Phòng Lý Thuyết — 2026-12-28
 - **Trang Chủ (`web/src/components/HomeLanding.tsx`)**:
   - Gắn `<ZdogMathEmblem variant="planet" size={96} />` nổi xoay 3D tương tác ở góc trên phải khung Hero, `<RoughHighlight type="underline" color="#F59E0B">` cho `"Chinh phục mọi kỳ thi."`, `triggerCartoonBurst(e.currentTarget, 'gold')` khi chọn đúng đáp án Phòng Học Thử KaTeX, và `<CartoonSpringList>` bọc 3 thẻ Không Gian Học Tập; giữ nguyên `heroAboveTheFoldOk: true` tại `1366×768` và `loading="eager"` trên mọi ảnh.

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Lock, Sparkles, Swords, X } from 'lucide-react';
 import { CartoonHeroAvatar, type AvatarAction } from './CartoonHeroAvatar';
+import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
+import { CartoonSpringList } from '@/components/cartoon/CartoonSpringList';
 import {
   buyWardrobeItem,
   chooseStudentGender,
@@ -108,6 +110,7 @@ export function WardrobeShopModal({
         auraId: res.wardrobe.auraId,
       });
       setPreviewAction('victory');
+      triggerCartoonBurst(null, 'candy');
       setFeedback({ type: 'ok', text: `Đã chốt nhân vật ${pickedGender === 'boy' ? 'Nam' : 'Nữ'}!` });
     } catch (err) {
       setFeedback({
@@ -156,6 +159,7 @@ export function WardrobeShopModal({
         const res = await buyWardrobeItem(item.id);
         onWardrobeChange(res.wardrobe, res.diamonds);
         setPreviewAction('ultimate');
+        triggerCartoonBurst(null, 'gold');
         setFeedback({ type: 'ok', text: `Đã mua & mặc ${item.name} (-${item.price} 💎)!` });
       }
     } catch (err) {
@@ -392,7 +396,10 @@ export function WardrobeShopModal({
                 })}
               </div>
 
-              <div className="grid max-h-[370px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
+              <CartoonSpringList
+                key={activeCategory}
+                className="grid max-h-[370px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2"
+              >
                 {catalogItems.map((item) => {
                   const isOwned = ownedSet.has(item.id) || item.price === 0;
                   const isSelected = activePreviewId === item.id;
@@ -471,7 +478,7 @@ export function WardrobeShopModal({
                     </div>
                   );
                 })}
-              </div>
+              </CartoonSpringList>
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Stage3DProps } from './types';
 import type { StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import { CartoonHeroAvatar, type AvatarAction } from '@/components/avatar/CartoonHeroAvatar';
+import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
 import {
   CartoonEnemySprite,
   getStageEnemyMeta,
@@ -115,7 +116,10 @@ export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
       const isUlt = combo >= 3;
       setHeroAction(isUlt ? 'ultimate' : 'attack');
       setEnemyState('hurt');
-      if (isUlt) setUltimateBanner(true);
+      if (isUlt || enemyHpPct <= 0) {
+        if (isUlt) setUltimateBanner(true);
+        triggerCartoonBurst(null, 'victory');
+      }
       const t = setTimeout(() => {
         setHeroAction('idle');
         setEnemyState(enemyHpPct <= 0 ? 'defeated' : 'idle');
@@ -135,6 +139,7 @@ export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
     if (lastEvent === 'victory' || enemyHpPct <= 0) {
       setHeroAction('victory');
       setEnemyState('defeated');
+      triggerCartoonBurst(null, 'victory');
     }
   }, [eventSeq, lastEvent, combo, enemyHpPct]);
 

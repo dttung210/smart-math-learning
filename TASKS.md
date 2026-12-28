@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v103.0 (Plan 03: Hoàn Thiện Hoạt Hình Trên Trò Chơi, Tủ Đồ, Diễn Đàn, MathVerse & Giáo Viên)**:
+  - Tích hợp `ZdogMathEmblem` (Cúp 3D) + `.candy-comic-card` vào `GameView.tsx`, `triggerCartoonBurst` + `CartoonSpringList` vào `WardrobeShopModal.tsx`, và `triggerCartoonBurst('victory')` cho Tuyệt kỹ Combo x3 / Thắng Ải vào `KnightArenaStageWebGL.tsx`.
+  - Tích hợp `KawaiiMascot` (`SpeechBubble`) + `triggerCartoonBurst('candy')` + `.candy-comic-card` vào `ForumView.tsx`, và `.candy-comic-card` + `RoughHighlight` vào `MathVerseView.tsx` & `AdminDashboard.tsx`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360/390/768/1024/1440px`) `0px` overflow và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v102.0 (Plan 02: Hoạt Hình Sống Động Trên Trang Chủ, Học Sinh & Phòng Lý Thuyết)**:
   - Tích hợp `ZdogMathEmblem`, `RoughHighlight`, `triggerCartoonBurst`, `CartoonSpringList` vào `HomeLanding.tsx` (giữ `ctaBottom <= 720px` tại `1366×768`).
   - Tích hợp `CartoonSpringList`, `RoughHighlight`, `KawaiiMascot` (`Backpack`) vào `StudentPortal.tsx`; tích hợp `RoughSketchBox`, `triggerCartoonBurst`, `KawaiiMascot` (`Planet` đủ 4 biểu cảm) vào `TheoryLabView.tsx`.

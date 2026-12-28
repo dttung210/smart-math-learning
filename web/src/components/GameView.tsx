@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { TealReveal } from '@/components/ui/TealGlassPrimitives';
+import { ZdogMathEmblem } from '@/components/cartoon/ZdogMathEmblem';
 import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
 import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
 import { getDefaultWardrobeState, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
@@ -1733,7 +1734,7 @@ export function GameView({
       {/* TEAL DEEP GLASS TOP COMMAND HUD */}
       <TealReveal>
       <div
-        className={`teal-band-deep relative overflow-hidden rounded-2xl border border-teal-400/30 px-4 py-3.5 text-white shadow-lg sm:px-5 ${
+        className={`teal-band-deep candy-comic-card relative overflow-hidden rounded-2xl border border-teal-400/30 px-4 py-3.5 text-white shadow-lg sm:px-5 ${
           activeBanner.id !== 'default' ? activeBanner.bgClass : ''
         }`}
       >
@@ -1772,6 +1773,7 @@ export function GameView({
                 size={56}
               />
             </button>
+            <ZdogMathEmblem variant="trophy" size={84} className="hidden shrink-0 md:block" />
             <KawaiiMascot name="Astronaut-excited" size={48} className="hidden shrink-0 sm:inline-block" />
             <SparkleAvatarBox
               emoji={activeFrame.emoji}

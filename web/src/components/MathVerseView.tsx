@@ -18,6 +18,7 @@ import mathverseHeroUrl from '@/assets/mathverse-hero.jpg';
 import mathverseParkUrl from '@/assets/mathverse-park.jpg';
 import mathverseGalleryUrl from '@/assets/mathverse-gallery.jpg';
 import { Button } from '@/components/ui/button';
+import { RoughHighlight } from '@/components/cartoon/RoughHighlight';
 import { TealGlassCard, TealReveal } from '@/components/ui/TealGlassPrimitives';
 
 const MATHVERSE_URL = 'https://dttung210.github.io/tungmathverse/';
@@ -153,7 +154,7 @@ export function MathVerseView({
 
             <div className="space-y-2.5">
               <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl">
-                Tùng MathVerse — Bảo Tàng Toán Học 3D
+                Tùng MathVerse — <RoughHighlight type="underline" color="#F59E0B">Bảo Tàng Toán Học 3D</RoughHighlight>
               </h1>
               <p className="text-sm leading-relaxed text-teal-100/90 sm:text-base">
                 Không chỉ nhìn hình vẽ phẳng trên giấy: hãy bước thẳng vào công viên kiến trúc Ngôi sao 3D sống động, điều khiển nhân vật đi dạo qua{' '}
@@ -381,7 +382,7 @@ export function MathVerseView({
       {/* ===================================================================== */}
       <section
         id="huong-dan-mathverse"
-        className="teal-glass-card rounded-2xl p-5 sm:p-7"
+        className="teal-glass-card candy-comic-card rounded-2xl p-5 sm:p-7"
       >
         <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300">
           <Navigation className="h-4 w-4" /> Hướng dẫn tham quan nhanh

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { KawaiiMascot } from '@/components/ui/CartoonIcon';
+import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
 import {
   Clock,
   Crown,
@@ -509,6 +511,7 @@ export function ForumView({
       setPostImage(null);
       setPostStagedFiles([]);
       setShowPostIconPicker(false);
+      triggerCartoonBurst(null, 'candy');
     } catch (err: any) {
       setPostError(err.message || 'Đăng bài thất bại.');
     } finally {
@@ -558,6 +561,9 @@ export function ForumView({
             : p
         )
       );
+      if (res.likedByMe) {
+        triggerCartoonBurst(null, 'candy');
+      }
     } catch {}
   }
 
@@ -610,6 +616,9 @@ export function ForumView({
             : p
         )
       );
+      if (res.likedByMe) {
+        triggerCartoonBurst(null, 'candy');
+      }
     } catch {}
   }
 
@@ -739,8 +748,8 @@ export function ForumView({
         <section className="teal-band-deep rounded-2xl border border-teal-500/25 p-5 shadow-lg sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-teal-200 sm:h-14 sm:w-14">
-                <Users className="h-6 w-6 sm:h-7 sm:w-7" />
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-1 backdrop-blur-sm">
+                <KawaiiMascot character="SpeechBubble" mood="happy" size={44} />
               </div>
               <div className="min-w-0 space-y-1.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-400/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-100">
@@ -1141,7 +1150,7 @@ export function ForumView({
                 <article
                   key={p.id}
                   className={cn(
-                    'teal-glass-card p-5 sm:p-6',
+                    'teal-glass-card candy-comic-card p-5 sm:p-6',
                     pinned
                       ? 'border-l-4 border-l-teal-600 dark:border-l-teal-400'
                       : p.author_role === 'admin'
