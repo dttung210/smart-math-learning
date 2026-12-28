@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v101.0 (Plan 01: Lõi Thư Viện Hoạt Hình Thật `WebStudioVN_Fusion` & Vũ Trụ Candy Comic `2.5px`)**:
+  - Cài đặt `zdog`, `rough-notation`, `roughjs`, `animejs` + `@types/animejs`; tạo 5 component dùng chung trong `web/src/components/cartoon/` (`ZdogMathEmblem`, `RoughHighlight`, `RoughSketchBox`, `CartoonBurstFx`, `CartoonSpringList`).
+  - Nâng cấp `KawaiiMascot` hỗ trợ 48 SVG (`12` nhân vật × `4` biểu cảm `happy`/`excited`/`blissful`/`shocked`) và hệ màu Vũ Trụ Candy `#0A1628` / Bầu Trời Candy `#EDF5FF` + viền Comic `2.5px` + bóng cứng `4px 4px 0` trong `web/src/index.css`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v100.0 (Plan 03: Sân Khấu Đối Kháng 2 Bên 60fps Ở Cả 4 Ải)**:
   - Tạo `web/src/components/game3d/CartoonEnemySprite.tsx` (kẻ địch 4 Ải không khung vuông + `getStageEnemyMeta`) và viết lại `KnightArenaStageWebGL.tsx` thành sân khấu đối kháng 2 bên 60fps (`CartoonHeroAvatar` mặc đồ `wardrobe` vs `CartoonEnemySprite`, HUD Tim Đỏ / `enemyHp%` / `⚡ TUYỆT KỸ COMBO x3!` / `-1 ❤️`).
   - Truyền `wardrobe`, `hearts`, `maxHearts`, `gradeNum`, `studentName` từ `GameView.tsx` → `GameCampaignPlayer.tsx` → `GameStage3DCanvas.tsx` (`h-[220px] sm:h-[260px]`).

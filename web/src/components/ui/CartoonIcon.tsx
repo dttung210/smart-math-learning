@@ -22,19 +22,44 @@ export function CartoonIcon({ name, size = 20, className = '' }: CartoonIconProp
   );
 }
 
+export type KawaiiCharacter =
+  | 'Planet'
+  | 'Backpack'
+  | 'Astronaut'
+  | 'Cat'
+  | 'Cyborg'
+  | 'SpeechBubble'
+  | 'Mug'
+  | 'IceCream'
+  | 'Ghost'
+  | 'Folder'
+  | 'Browser'
+  | 'Chocolate';
+
+export type KawaiiMood = 'happy' | 'excited' | 'blissful' | 'shocked';
+
 export interface KawaiiMascotProps {
-  name: string;
+  name?: string;
+  character?: KawaiiCharacter;
+  mood?: KawaiiMood;
   size?: number;
   className?: string;
 }
 
 /**
- * Renders an expressive Kawaii mascot SVG from `/icons/kawaii/`.
+ * Renders an expressive Kawaii mascot SVG from `/icons/kawaii/` (48 character-mood combinations).
  */
-export function KawaiiMascot({ name, size = 56, className = '' }: KawaiiMascotProps) {
+export function KawaiiMascot({
+  name,
+  character = 'Planet',
+  mood = 'happy',
+  size = 56,
+  className = '',
+}: KawaiiMascotProps) {
+  const resolvedName = name ?? `${character}-${mood}`;
   return (
     <img
-      src={`/icons/kawaii/${name}.svg`}
+      src={`/icons/kawaii/${resolvedName}.svg`}
       alt=""
       loading="eager"
       width={size}

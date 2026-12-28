@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v101.0 — Plan 01: Lõi Thư Viện Hoạt Hình Thật (`WebStudioVN_Fusion`) & Vũ Trụ Candy Comic `2.5px` — 2026-12-28
+- **Bộ 5 Component Hoạt Hình Dùng Chung (`web/src/components/cartoon/`)**:
+  - Cài đặt `zdog`, `rough-notation`, `roughjs`, `animejs` & `@types/animejs`.
+  - Tạo `ZdogMathEmblem.tsx` (huy hiệu 3D `planet` / `trophy` xoay được bằng chuột/chạm + dọn `cancelAnimationFrame`), `RoughHighlight.tsx` (`rough-notation` `annotate` + `remove()`), `RoughSketchBox.tsx` (`roughjs` + `ResizeObserver`), `CartoonBurstFx.ts` (`triggerCartoonBurst` 14 hạt sao/kim cương 60fps tự dọn sau 650ms), `CartoonSpringList.tsx` (`animejs` stagger spring).
+- **Hệ Màu Vũ Trụ Candy `#0A1628` / Bầu Trời Candy `#EDF5FF` & 48 Kawaii SVG (`index.css`, `CartoonIcon.tsx`, `web/public/icons/kawaii/`)**:
+  - Nâng cấp `KawaiiMascot` hỗ trợ đủ 12 nhân vật × 4 biểu cảm (`happy`, `excited`, `blissful`, `shocked` — 48 SVG).
+  - Nâng cấp `.dark` (`#0A1628`, `.teal-glass-card` viền `2.5px` + bóng cứng Comic `4px 4px 0`) và Light mode (`#EDF5FF`, viền `2.5px solid #1E293B` + bóng cứng `4px 4px 0 #0F172A`), bổ sung `.candy-comic-card`, `.candy-comic-badge`, `.candy-halftone-bg`; giữ nguyên `.video-focus-smooth`.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+
 ## v100.0 — Plan 03: Sân Khấu Đối Kháng 2 Bên 60fps Ở Cả 4 Ải — 2026-12-28
 - **Kẻ Địch Riêng 4 Ải Không Khung Vuông (`web/src/components/game3d/CartoonEnemySprite.tsx`)**:
   - Dựng SVG hoạt hình trong suốt cho Ải 1 (*Vệ Binh Đá Cổ Ngữ*), Ải 2 (*Chiến Binh Sét Tốc Độ*), Ải 3 (*Thủ Hộ Tháp Hắc Ám*), và Trùm Cuối theo khối lớp (`boss-g6-dragon-3d.jpg`..`boss-g9-viete-3d.jpg`) hòa nền `radial-gradient` ở Ải 4; hỗ trợ `idle | hurt | attack | defeated` và `getStageEnemyMeta`.
