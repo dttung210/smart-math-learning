@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { TealReveal } from '@/components/ui/TealGlassPrimitives';
+import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
 import {
   Award,
   BookOpen,
@@ -1742,6 +1743,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         <div className="relative flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           {/* LEFT: Sparkling Student Avatar + Name + Level Badge + Compact XP Bar */}
           <div className="flex min-w-0 items-center gap-3">
+            <KawaiiMascot name="Astronaut-excited" size={48} className="hidden shrink-0 sm:inline-block" />
             <SparkleAvatarBox
               emoji={activeFrame.emoji}
               ring={activeFrame.ring}
@@ -1863,7 +1865,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
 
       {/* UNIFIED ACTION RIBBON: SUB-TAB & 4-GRADE NAVIGATION BAR */}
       <div className="unified-action-ribbon flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSubTab('map')}
@@ -1873,8 +1875,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 : 'ribbon-filter-pill'
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>🗺️ Chiến dịch 4 Chặng</span>
+            <CartoonIcon name="crossed-swords" size={18} />
+            <span>Chiến dịch 4 Chặng</span>
           </button>
           <button
             type="button"
@@ -1885,8 +1887,8 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 : 'ribbon-filter-pill'
             }`}
           >
-            <Trophy className="h-3.5 w-3.5" />
-            <span>🏆 Bảng Xếp Hạng</span>
+            <CartoonIcon name="trophy" size={18} />
+            <span>Bảng Xếp Hạng</span>
           </button>
           <button
             type="button"
@@ -1897,14 +1899,17 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 : 'ribbon-filter-pill'
             }`}
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            <span>💎 Đổi Khung Avatar</span>
+            <CartoonIcon name="gem-stone" size={18} />
+            <span>Đổi Khung Avatar</span>
           </button>
         </div>
 
         {(hub?.grades || []).length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Khối lớp:</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <CartoonIcon name="video-game" size={16} />
+              Khối lớp:
+            </span>
             {(hub?.grades || []).map((g) => {
               const activeGrade = g === selectedGrade;
               return (

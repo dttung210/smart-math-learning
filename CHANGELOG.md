@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v98.0 — Plan 01: Cartoon Studio 3D (`WebStudioVN_Fusion`) & Sửa Dứt Điểm Nút Lọc Bị Dẹt — 2026-12-28
+- **Component & Tài sản Cartoon 3D (`web/src/components/ui/CartoonIcon.tsx`, `web/public/icons/cartoon/`, `web/public/icons/kawaii/`)**:
+  - Tạo `CartoonIcon` (80 icon Fluent Emoji 3D `/icons/cartoon/*.svg`) và `KawaiiMascot` (24 linh vật Kawaii `/icons/kawaii/*.svg`).
+- **Nâng cấp CSS Cartoon Studio 3D (`web/src/index.css`)**:
+  - Sửa triệt để nút lọc bị dẹt/chồng chữ: `.ribbon-filter-pill` & `.ribbon-filter-pill-active` đặt `min-height: 38px`, `padding: 0.48rem 0.95rem !important`, `border-bottom-width: 4px`, `active:translateY(2px)`, cùng `.cartoon-btn-3d` và `.cartoon-card-3d`. Giữ nguyên `.video-focus-smooth`.
+- **Left Sidebar, Studio Topbar & 4 Tab Chức Năng (`App.tsx`, `StudentPortal.tsx`, `TheoryLabView.tsx`, `GameView.tsx`, `AdminDashboard.tsx`)**:
+  - Thay icon điều hướng & taskbar bằng `<CartoonIcon />`, thêm nút `Thu gọn / Mở rộng thanh bên` ở cả góc trên Sidebar lẫn góc trái Studio Topbar (`hidden lg:inline-flex`).
+  - Gắn `<CartoonIcon />` lên các thanh lọc `.unified-action-ribbon` (`flex flex-wrap items-center gap-2`) và `<KawaiiMascot size={48} />` (`Backpack-excited`, `Planet-happy`, `Astronaut-excited`) trên các banner Học sinh, Lý thuyết, Trò chơi.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `19/19` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360/390/768/1024/1440px`) `0px` tràn ngang.
+
 ## v97.0 — Plan C: Động Cơ 3D Game Studio 60fps & Bộ 12 Tài Sản 3D HD — 2026-12-28
 - **Loại bỏ hình hộp Three.js & Nút 2D Fallback**:
   - Xóa `web/src/components/game3d/heroModels3D.ts`; gỡ bỏ hoàn toàn chế độ 2D fallback và nút chuyển `3D WebGL ↔ 2D` tại `GameSagaMap3D.tsx` & `GameStage3DCanvas.tsx` để chạy đồng nhất 3D Game Studio 60fps trên cả máy tính và điện thoại.

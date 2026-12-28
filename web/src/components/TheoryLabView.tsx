@@ -21,6 +21,7 @@ import { VisionProgressRing } from '@/components/ui/nexus-primitives';
 import { TealReveal } from '@/components/ui/TealGlassPrimitives';
 import { apiRequest } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
 
 interface TheoryChapterSummary {
   id: string;
@@ -1116,8 +1117,8 @@ export function TheoryLabView({
         <section className="teal-band-deep rounded-2xl border border-teal-500/25 p-5 shadow-lg sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-teal-200 sm:h-14 sm:w-14">
-                <Brain className="h-6 w-6 sm:h-7 sm:w-7" />
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-1 backdrop-blur-sm">
+                <KawaiiMascot name="Planet-happy" size={48} />
               </div>
               <div className="min-w-0 space-y-1.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-400/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-100">
@@ -1213,6 +1214,7 @@ export function TheoryLabView({
                           : 'ribbon-filter-pill'
                       )}
                     >
+                      <CartoonIcon name="open-book" size={18} />
                       <span className="truncate">{cr.title}</span>
                       <span
                         className={cn(
@@ -1230,10 +1232,11 @@ export function TheoryLabView({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-teal-200/60 pt-2.5 dark:border-teal-800/50 lg:border-t-0 lg:pt-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <CartoonIcon name="brain" size={16} />
                   Số câu:
                 </span>
-                <div className="inline-flex items-center gap-1 rounded-xl border border-teal-200/70 bg-white/75 p-1 dark:border-teal-800/60 dark:bg-slate-800/80">
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-teal-200/70 bg-white/75 p-1 dark:border-teal-800/60 dark:bg-slate-800/80">
                   {([20, 25, 30] as const).map((cnt) => (
                     <button
                       key={cnt}

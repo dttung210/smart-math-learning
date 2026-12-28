@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { VisionProgressRing } from '@/components/ui/nexus-primitives';
+import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
 import {
   ArrowLeft,
   ArrowRight,
@@ -1110,6 +1111,9 @@ export function StudentPortal({
             <TealReveal>
             <div className="teal-band-deep relative overflow-hidden rounded-2xl p-5 text-white shadow-lg sm:p-6">
               <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="hidden shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-sm sm:flex">
+                  <KawaiiMascot name="Backpack-excited" size={48} />
+                </div>
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-600/90 px-3 py-1 text-[11px] font-extrabold text-white shadow-sm ring-1 ring-teal-300/40">
@@ -1187,13 +1191,13 @@ export function StudentPortal({
             <div className="min-w-0 space-y-5 lg:col-span-8">
               {/* UNIFIED ACTION RIBBON: FILTER & SEARCH BAR */}
               <div className="unified-action-ribbon flex flex-wrap items-center justify-between gap-3">
-                <div className="no-scrollbar flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
+                <div className="no-scrollbar flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
                   {(
                     [
-                      { id: 'all', label: `Tất cả lớp của em (${enrolledCourses.length})` },
-                      { id: 'basic', label: 'Cơ bản (KNTT)' },
-                      { id: 'advanced', label: 'Nâng cao' },
-                      { id: 'in_progress', label: 'Đang học dở' },
+                      { id: 'all', label: `Tất cả lớp của em (${enrolledCourses.length})`, icon: 'books' },
+                      { id: 'basic', label: 'Cơ bản (KNTT)', icon: 'open-book' },
+                      { id: 'advanced', label: 'Nâng cao', icon: 'light-bulb' },
+                      { id: 'in_progress', label: 'Đang học dở', icon: 'fire' },
                     ] as const
                   ).map((tab) => (
                     <button
@@ -1207,7 +1211,8 @@ export function StudentPortal({
                           : 'ribbon-filter-pill'
                       )}
                     >
-                      {tab.label}
+                      <CartoonIcon name={tab.icon} size={18} />
+                      <span>{tab.label}</span>
                     </button>
                   ))}
                 </div>

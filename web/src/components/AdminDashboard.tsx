@@ -96,6 +96,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { CartoonIcon } from '@/components/ui/CartoonIcon';
 
 declare global {
   interface Window {
@@ -1392,22 +1393,21 @@ export function AdminDashboard() {
 
       {/* HORIZONTAL MICRO-STUDIO UNIFIED ACTION RIBBON */}
       <div className="unified-action-ribbon rounded-2xl p-2">
-        <nav className="no-scrollbar flex flex-wrap items-center gap-1.5" aria-label="Menu quản trị">
+        <nav className="no-scrollbar flex flex-wrap items-center gap-2" aria-label="Menu quản trị">
           {(() => {
             const totalDmUnread = dmThreads.reduce((sum, t) => sum + (t.unread_count || 0), 0);
             const navItems = [
-              { id: 'content', label: 'Học liệu & Video', icon: Library, count: data.catalog.videos.length },
-              { id: 'flashcards', label: 'Ghép cặp Lý thuyết', icon: Layers, count: (data.flashcards || []).length },
-              { id: 'game', label: 'Kho Trò chơi', icon: Gamepad2 },
-              { id: 'qa', label: 'Hỏi đáp', icon: MessageCircleQuestion, count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
-              { id: 'dm', label: 'Nhắn tin riêng', icon: Mail, count: totalDmUnread > 0 ? totalDmUnread : undefined, highlight: totalDmUnread > 0 },
-              { id: 'students', label: 'Học sinh', icon: Users, count: data.students.length },
-              { id: 'arena', label: 'Đấu trường XP', icon: Trophy },
-              { id: 'backups', label: 'Sao lưu D1', icon: DatabaseBackup },
-              { id: 'system', label: 'Hệ thống', icon: ShieldCheck },
+              { id: 'content', label: 'Học liệu & Video', cartoon: 'books', count: data.catalog.videos.length },
+              { id: 'flashcards', label: 'Ghép cặp Lý thuyết', cartoon: 'brain', count: (data.flashcards || []).length },
+              { id: 'game', label: 'Kho Trò chơi', cartoon: 'video-game' },
+              { id: 'qa', label: 'Hỏi đáp', cartoon: 'light-bulb', count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
+              { id: 'dm', label: 'Nhắn tin riêng', cartoon: 'open-book', count: totalDmUnread > 0 ? totalDmUnread : undefined, highlight: totalDmUnread > 0 },
+              { id: 'students', label: 'Học sinh', cartoon: 'school', count: data.students.length },
+              { id: 'arena', label: 'Đấu trường XP', cartoon: 'trophy' },
+              { id: 'backups', label: 'Sao lưu D1', cartoon: 'gem-stone' },
+              { id: 'system', label: 'Hệ thống', cartoon: 'gear' },
             ] as const;
             return navItems.map((item) => {
-              const Icon = item.icon;
               const isAct = activeSection === item.id;
               const isAlert = 'highlight' in item && item.highlight;
               return (
@@ -1429,11 +1429,11 @@ export function AdminDashboard() {
                     }
                   }}
                   className={cn(
-                    'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition-all sm:text-sm',
+                    'inline-flex items-center gap-2 transition-all sm:text-sm',
                     isAct ? 'ribbon-filter-pill-active font-bold text-white' : 'ribbon-filter-pill font-semibold'
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <CartoonIcon name={item.cartoon} size={18} />
                   <span className="whitespace-nowrap">{item.label}</span>
                   {'count' in item && item.count !== undefined && (
                     <span
@@ -1463,7 +1463,7 @@ export function AdminDashboard() {
             <div className="space-y-4">
               {/* 1. GRADE PILL TABS (.unified-action-ribbon) */}
               <div className="unified-action-ribbon flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5">
-                <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lọc theo khối lớp">
+                <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Lọc theo khối lớp">
                   <button
                     type="button"
                     onClick={() => {
@@ -1473,10 +1473,11 @@ export function AdminDashboard() {
                       setSelTopic('');
                     }}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs transition-all sm:text-sm',
+                      'inline-flex items-center gap-1.5 transition-all sm:text-sm',
                       selCourse === '' ? 'ribbon-filter-pill-active font-bold text-white' : 'ribbon-filter-pill font-semibold'
                     )}
                   >
+                    <CartoonIcon name="books" size={16} />
                     Tất cả
                     <span className={cn('rounded-full px-1.5 py-0.5 text-[11px] tabular-nums', selCourse === '' ? 'bg-white/25 text-white' : 'bg-white text-slate-700 dark:bg-slate-700 dark:text-slate-200')}>
                       {videosEnriched.length}

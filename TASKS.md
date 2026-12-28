@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v98.0 (Plan 01: Cartoon Studio 3D `WebStudioVN_Fusion` & Sửa Dứt Điểm Nút Lọc Bị Dẹt)**:
+  - Tạo `web/src/components/ui/CartoonIcon.tsx` (`CartoonIcon` + `KawaiiMascot`) cùng bộ 80 icon `web/public/icons/cartoon/*.svg` & 24 linh vật `web/public/icons/kawaii/*.svg`; nâng cấp `.ribbon-filter-pill*` (`min-height: 38px`, `border-bottom-width: 4px`), `.cartoon-btn-3d`, `.cartoon-card-3d` trong `web/src/index.css`.
+  - Gắn `<CartoonIcon />` & nút Thu gọn Sidebar góc trên vào `web/src/App.tsx`; gắn `<CartoonIcon />` & `<KawaiiMascot size={48} />` vào `StudentPortal.tsx`, `TheoryLabView.tsx`, `GameView.tsx`, `AdminDashboard.tsx`.
+  - `npm run check` (`19/19` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360/390/768/1024/1440px`) `0px` overflow và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v97.0 (Plan C: Động Cơ 3D Game Studio 60fps & Bộ 12 Tài Sản 3D HD)**:
   - Xóa `web/src/components/game3d/heroModels3D.ts`; bỏ hoàn toàn chế độ 2D fallback và nút `3D WebGL ↔ 2D` trong `GameSagaMap3D.tsx` & `GameStage3DCanvas.tsx`.
   - Viết lại `KnightFortressMapWebGL.tsx` & `KnightArenaStageWebGL.tsx` sử dụng đủ 12 ảnh 3D HD tại `web/public/images/game3d/` (bản đồ 4 điểm nóng, 4 bối cảnh Ải, 3 nhân vật 3D, 4 Trùm Cuối theo khối lớp) và nâng cấp 3 thẻ Chọn Nhân Vật trong `GameView.tsx`.

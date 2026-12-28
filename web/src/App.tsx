@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ArrowRight, ArrowUp, BookOpen, Box, Brain, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight, Compass, Download, Gamepad2, Home, Lock, Menu, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, User, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
+import { CartoonIcon } from '@/components/ui/CartoonIcon';
 import { AuroraFluidBackground } from '@/components/ui/nexus-primitives';
 import { cn } from '@/lib/utils';
 
@@ -56,15 +57,16 @@ const NAV_ITEMS: Array<{
   label: string;
   mobileLabel: string;
   icon: typeof Home;
+  cartoonIcon: string;
 }> = [
-  { id: 'home', label: 'Trang chủ', mobileLabel: 'Trang chủ', icon: Home },
-  { id: 'student', label: 'Học sinh', mobileLabel: 'Học sinh', icon: BookOpen },
-  { id: 'theory', label: 'Lý thuyết', mobileLabel: 'Lý thuyết', icon: Brain },
-  { id: 'game', label: 'Trò chơi', mobileLabel: 'Trò chơi', icon: Gamepad2 },
-  { id: 'tools', label: 'Công cụ', mobileLabel: 'Công cụ', icon: Calculator },
-  { id: 'mathverse', label: 'MathVerse', mobileLabel: '3D', icon: Box },
-  { id: 'forum', label: 'Diễn đàn', mobileLabel: 'Diễn đàn', icon: Users },
-  { id: 'admin', label: 'Giáo viên', mobileLabel: 'Giáo viên', icon: Settings },
+  { id: 'home', label: 'Trang chủ', mobileLabel: 'Trang chủ', icon: Home, cartoonIcon: 'house' },
+  { id: 'student', label: 'Học sinh', mobileLabel: 'Học sinh', icon: BookOpen, cartoonIcon: 'graduation-cap' },
+  { id: 'theory', label: 'Lý thuyết', mobileLabel: 'Lý thuyết', icon: Brain, cartoonIcon: 'brain' },
+  { id: 'game', label: 'Trò chơi', mobileLabel: 'Trò chơi', icon: Gamepad2, cartoonIcon: 'video-game' },
+  { id: 'tools', label: 'Công cụ', mobileLabel: 'Công cụ', icon: Calculator, cartoonIcon: 'abacus' },
+  { id: 'mathverse', label: 'MathVerse', mobileLabel: '3D', icon: Box, cartoonIcon: 'ringed-planet' },
+  { id: 'forum', label: 'Diễn đàn', mobileLabel: 'Diễn đàn', icon: Users, cartoonIcon: 'sparkles' },
+  { id: 'admin', label: 'Giáo viên', mobileLabel: 'Giáo viên', icon: Settings, cartoonIcon: 'school' },
 ];
 
 const TAB_STUDIO_THEME: Record<
@@ -382,8 +384,8 @@ export default function App() {
           sidebarCollapsed ? 'lg:w-[72px]' : 'lg:w-[220px]'
         )}
       >
-        {/* Sidebar Top: Brand */}
-        <div className="flex h-14 shrink-0 items-center border-b border-white/10 px-3">
+        {/* Sidebar Top: Brand + Prominent Collapse Button */}
+        <div className="flex h-14 shrink-0 items-center justify-between gap-1.5 border-b border-white/10 px-3">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -413,11 +415,22 @@ export default function App() {
                   TOÁN THẦY TÙNG
                 </strong>
                 <small className="block truncate text-[10px] font-medium text-teal-200/70">
-                  App Studio THCS
+                  Cartoon Studio 3D
                 </small>
               </div>
             )}
           </button>
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(true)}
+              aria-label="Thu gọn thanh bên"
+              title="Thu gọn thanh bên"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-teal-200 transition hover:bg-white/20 hover:text-white active:translate-y-[1px]"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         {/* Sidebar Body: Vertical Colored Navigation */}
@@ -426,7 +439,6 @@ export default function App() {
           className="flex-1 space-y-1 overflow-y-auto px-2.5 py-3 no-scrollbar"
         >
           {desktopPrimaryNav.map((item) => {
-            const Icon = item.icon;
             const isActive = view === item.id;
             const tabTheme = TAB_STUDIO_THEME[item.id];
             return (
@@ -439,14 +451,14 @@ export default function App() {
                 onClick={() => navigate(item.id)}
                 title={sidebarCollapsed ? item.label : undefined}
                 className={cn(
-                  'group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition-all duration-150',
+                  'group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs font-bold transition-all duration-150',
                   sidebarCollapsed && 'justify-center px-0',
                   isActive
                     ? tabTheme.active
                     : 'text-slate-300 hover:bg-white/5 hover:text-white'
                 )}
               >
-                <Icon className={cn('h-4 w-4 shrink-0', tabTheme.icon)} />
+                <CartoonIcon name={item.cartoonIcon} size={20} className="transition-transform duration-150 group-hover:scale-110" />
                 {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
               </button>
             );
@@ -464,10 +476,10 @@ export default function App() {
                     prefetchView('tools');
                     prefetchView('mathverse');
                   }}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-300/75 hover:bg-white/5 hover:text-teal-200"
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-300/85 hover:bg-white/5 hover:text-teal-200"
                 >
                   <span className="flex items-center gap-1.5">
-                    <Compass className="h-3.5 w-3.5 text-teal-400" />
+                    <CartoonIcon name="compass" size={16} />
                     Khám phá
                   </span>
                   <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', exploreOpen && 'rotate-180')} />
@@ -477,7 +489,6 @@ export default function App() {
                 <div className="mt-1 space-y-1">
                   {(['tools', 'mathverse'] as const).map((subId) => {
                     const subItem = NAV_ITEMS.find((i) => i.id === subId)!;
-                    const SubIcon = subItem.icon;
                     const isActive = view === subId;
                     const tabTheme = TAB_STUDIO_THEME[subId];
                     return (
@@ -497,7 +508,7 @@ export default function App() {
                             : 'text-slate-300 hover:bg-white/5 hover:text-white'
                         )}
                       >
-                        <SubIcon className={cn('h-4 w-4 shrink-0', tabTheme.icon)} />
+                        <CartoonIcon name={subItem.cartoonIcon} size={20} className="transition-transform duration-150 group-hover:scale-110" />
                         {!sidebarCollapsed && <span className="truncate">{subItem.label}</span>}
                       </button>
                     );
@@ -603,7 +614,6 @@ export default function App() {
               </div>
               <nav aria-label="Menu di động" className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
                 {visibleNavItems.map((item) => {
-                  const Icon = item.icon;
                   const isActive = view === item.id;
                   const tabTheme = TAB_STUDIO_THEME[item.id];
                   return (
@@ -619,7 +629,7 @@ export default function App() {
                           : 'text-slate-300 hover:bg-white/5 hover:text-white'
                       )}
                     >
-                      <Icon className={cn('h-4 w-4 shrink-0', tabTheme.icon)} />
+                      <CartoonIcon name={item.cartoonIcon} size={20} />
                       <span className="truncate">{item.label}</span>
                     </button>
                   );
@@ -639,18 +649,29 @@ export default function App() {
       >
         {/* Studio Topbar */}
         <header className="pwa-safe-top studio-topbar sticky top-0 z-30 flex h-14 w-full items-center justify-between gap-3 px-3 sm:px-5">
-          {/* Topbar Left: Mobile Menu Button + Active Tab Indicator */}
+          {/* Topbar Left: Mobile Menu Button + Desktop Sidebar Toggle + Active Tab Indicator */}
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Mở menu điều hướng"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-teal-500/20 bg-white/70 text-teal-900 transition hover:bg-teal-50 lg:hidden dark:bg-white/5 dark:text-teal-100 dark:hover:bg-white/10"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-teal-500/25 border-b-[3px] bg-white/75 text-teal-900 transition hover:bg-teal-50 active:translate-y-[1px] lg:hidden dark:bg-white/5 dark:text-teal-100 dark:hover:bg-white/10"
             >
               <Menu className="h-5 w-5" />
             </button>
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed((c) => !c)}
+              aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+              title={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+              className="hidden h-9 items-center gap-1.5 rounded-xl border border-teal-500/30 border-b-[3px] bg-white/75 px-2.5 text-xs font-extrabold text-teal-900 transition hover:bg-teal-50 active:translate-y-[1px] lg:inline-flex dark:bg-white/10 dark:text-teal-100 dark:hover:bg-white/15"
+            >
+              {sidebarCollapsed ? <ChevronRight className="h-4 w-4 shrink-0" /> : <ChevronLeft className="h-4 w-4 shrink-0" />}
+              <span className="hidden xl:inline">{sidebarCollapsed ? 'Mở rộng' : 'Thu gọn'}</span>
+            </button>
             <div className="flex min-w-0 items-center gap-2">
               <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/40', activeTabTheme.dot)} />
+              <CartoonIcon name={activeNavItem.cartoonIcon} size={18} />
               <span className="font-display truncate text-sm font-extrabold text-foreground">
                 {activeNavItem.label}
               </span>
@@ -664,11 +685,11 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => void handleInstallAppClick()}
-                  className="taskbar-pill-cyan inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition"
+                  className="taskbar-pill-cyan inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-b-[3px] px-2.5 text-xs font-extrabold transition active:translate-y-[1px]"
                   title="Cài ứng dụng (PWA)"
                   aria-label="Cài ứng dụng Toán Thầy Tùng"
                 >
-                  <Download className="h-3.5 w-3.5 shrink-0" />
+                  <CartoonIcon name="mobile-phone" size={16} />
                   <span className="hidden sm:inline">Cài App</span>
                 </button>
               )}
@@ -682,9 +703,9 @@ export default function App() {
                   }}
                   aria-label="Đổi bảng màu"
                   title="Đổi bảng màu"
-                  className="taskbar-pill-violet flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition"
+                  className="taskbar-pill-violet flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-b-[3px] px-2.5 text-xs font-extrabold transition active:translate-y-[1px]"
                 >
-                  <Palette className="h-3.5 w-3.5 shrink-0" />
+                  <CartoonIcon name="artist-palette" size={16} />
                   <span className={cn('h-2 w-2 shrink-0 rounded-full ring-1 ring-white/50', activePaletteDot)} />
                 </button>
                 <AnimatePresence>
@@ -741,24 +762,24 @@ export default function App() {
                 onClick={toggleDarkMode}
                 aria-label={darkMode ? 'Chế độ Sáng / Tối: Tối' : 'Chế độ Sáng / Tối: Sáng'}
                 title="Chế độ Sáng / Tối"
-                className="taskbar-pill-amber flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition"
+                className="taskbar-pill-amber flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-b-[3px] px-2.5 text-xs font-extrabold transition active:translate-y-[1px]"
               >
-                {darkMode ? <Sun className="h-3.5 w-3.5 shrink-0" /> : <Moon className="h-3.5 w-3.5 shrink-0" />}
+                <CartoonIcon name={darkMode ? 'sun' : 'crescent-moon'} size={16} />
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => navigate('student')}
-              className="btn-amber-contrast hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-extrabold sm:inline-flex"
+              className="btn-amber-contrast hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border-b-[3px] px-3 py-1.5 text-xs font-extrabold transition active:translate-y-[1px] sm:inline-flex"
             >
+              <CartoonIcon name="crown" size={16} />
               {isAuthenticated ? (
-                <>
-                  <User className="h-3.5 w-3.5" /> Tài khoản
-                </>
+                <span>Tài khoản</span>
               ) : (
                 <>
-                  Vào học <ArrowRight className="h-3.5 w-3.5" />
+                  <span>Vào học</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </>
               )}
             </button>
