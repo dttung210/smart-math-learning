@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v121.0 — Plan 01: Mô Hình 3D `.glb` Thật Có Khung Xương & Động Cơ Gắn Đồ Thật Vào Xương Trong Phòng Thay Đồ 3D Xoay 360° — 2026-12-28
+- **Bộ 8 Mô Hình 3D `.glb` CC0 KayKit (`web/public/models/kaykit/`, `SOURCES.md`)**:
+  - Bổ sung 4 Hero (`Knight.glb`, `Mage.glb`, `Rogue.glb`, `Barbarian.glb`) & 4 Enemy/Boss (`Skeleton_Minion.glb`, `Skeleton_Rogue.glb`, `Skeleton_Mage.glb`, `Skeleton_Warrior.glb`) kèm `LICENSE.txt` CC0.
+- **Động Cơ Khung Xương & Gắn Đồ 3D (`web/src/components/avatar/glbHeroEngine.ts`)**:
+  - `GLTFLoader` + `SkeletonUtils.clone` với cache `Promise<GLTF>` theo URL.
+  - `resolveHeroGlbUrl(wardrobe)`, `loadEquippedHero3D(wardrobe)`: ẩn vũ khí/khiên/mũ mặc định, bật `*_Cape` cho đồ Pro/Legend, clone & nhuộm PBR theo `outfit.color`, gắn váy xòe 3D vào `hips` (Nữ), cầu vai kim loại vào `upperarm.l/r`, 12 mũ 3D vào `head`, 10 vũ khí 3D vào `handslot.r`, 6 hào quang/đôi cánh 3D vào `chest`, và `playClip(kind)` qua `THREE.AnimationMixer` + `crossFadeTo` mượt.
+  - Bổ sung `loadEnemyGlb3D(stageNum, gradeNum)` chuẩn bị sẵn cho Plan 02.
+- **Phòng Thay Đồ 3D Xoay 360° (`HeroAvatar3DWebGL.tsx`, `WardrobeShopModal.tsx`)**:
+  - Hiển thị mô hình `.glb` thật trên bệ ma pháp 3D, kéo chuột/chạm xoay 360°, tự chạy clip `Cheer`/`Attack` + sóng năng lượng 3D + 40 hạt nổ mỗi khi đổi món đồ hoặc bấm `⚔️ Thử tung chiêu 3D`, dọn sạch RAM (`cancelAnimationFrame`, `ResizeObserver.disconnect()`, `dispose()`).
+- **Kiểm chứng & Deploy**:
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `6.76s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev/api/health` HTTP 200 & `/models/kaykit/Knight.glb` HTTP 200).
+
 ## v120.0 — Plan 03: Trợ Lý Avatar 3D Tương Tác Hướng Dẫn Toàn Trang & Chụp 3 Ảnh QA Production — 2026-12-28
 - **Trợ Lý Avatar 3D Tương Tác Toàn Trang (`web/src/components/avatar/CompanionAvatar3D.tsx`, `web/src/App.tsx`)**:
   - Tạo `CompanionAvatar3D.tsx`: hiển thị nổi góc dưới-phải (`fixed bottom-4 right-4 z-40`), tự ẩn hoàn toàn khi `hidden` (`isInBattle`) để không che đáp án, có nút thu gọn thành nút tròn nhỏ.

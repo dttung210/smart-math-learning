@@ -139,6 +139,7 @@ export function WardrobeShopModal({
 
   function handleSelectPreview(item: WardrobeItem) {
     setFeedback(null);
+    setPreviewAction(item.category === 'weapon' ? 'attack' : 'victory');
     setPreviewSlots((prev) => ({
       ...prev,
       hatId: item.category === 'hat' ? item.id : prev.hatId,
@@ -359,9 +360,9 @@ export function WardrobeShopModal({
                     className="h-full w-full"
                   />
                 </Suspense>
-                <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
-                  <span className="rounded-full border border-white/15 bg-slate-950/75 px-3 py-0.5 text-[10px] font-bold text-teal-100 backdrop-blur-sm">
-                    ✨ Di chuột nghiêng 3D • Đổi đồ xem hiệu ứng thật
+                <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2">
+                  <span className="truncate rounded-full border border-white/15 bg-slate-950/75 px-3 py-0.5 text-[10px] font-bold text-teal-100 backdrop-blur-sm">
+                    🔄 Kéo chuột xoay 360° • Thay Giáp / Mũ / Vũ Khí / Cánh đổi ngay trên mô hình 3D thật
                   </span>
                 </div>
               </div>

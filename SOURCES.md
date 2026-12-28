@@ -13,3 +13,5 @@
 - OAuth server flow: https://developers.google.com/identity/protocols/oauth2/web-server
 - Antigravity workspace rules: https://antigravity.google/docs/rules-workflows
 - Danh mục 13 repo: repos.json. Tải source khi chạy installer; không phải bản sao repo offline. Kiểm tra license/commit trước khi tái sử dụng.
+- KayKit Character Pack: Adventurers 1.0 (CC0 1.0 Public Domain — rigged & animated `.glb` heroes): https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (kèm `web/public/models/kaykit/LICENSE.txt`)
+- KayKit Character Pack: Skeletons 1.0 (CC0 1.0 Public Domain — rigged & animated `.glb` enemies/bosses): https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0

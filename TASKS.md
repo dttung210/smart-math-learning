@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v121.0 (Plan 01: Mô Hình 3D `.glb` Thật Có Khung Xương & Động Cơ Gắn Đồ Thật Vào Xương Trong Phòng Thay Đồ 3D Xoay 360°)**:
+  - Thêm 8 mô hình `.glb` KayKit CC0 (`web/public/models/kaykit/` + `LICENSE.txt`) & tạo `glbHeroEngine.ts` (`GLTFLoader`, `SkeletonUtils.clone`, gắn váy/cầu vai/12 mũ/10 vũ khí/6 cánh vào đúng xương `hips`/`head`/`handslot.r`/`chest`, `AnimationMixer` `crossFadeTo`, `loadEnemyGlb3D`).
+  - Đại tu `HeroAvatar3DWebGL.tsx` (mô hình `.glb` thật xoay 360° + clip `Cheer`/`Attack` + 40 hạt nổ + `dispose()`) & `WardrobeShopModal.tsx` (tự khoe đồ `attack`/`victory` khi preview).
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `6.76s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`/api/health` HTTP 200 & `/models/kaykit/Knight.glb` HTTP 200) PASS.
 - [x] **v120.0 (Plan 03: Trợ Lý Avatar 3D Tương Tác Hướng Dẫn Toàn Trang & Chụp 3 Ảnh QA Production)**:
   - Tạo `CompanionAvatar3D.tsx` (hiển thị Anime 3D Studio theo `wardrobe`, hướng dẫn theo Tab, 3 biểu cảm `👋 Vẫy tay` / `🎉 Cổ vũ` / `⚔️ Tung chiêu`, `✨ Mở Phòng Thay Đồ 3D`, 0 ghi storage) và gắn vào `App.tsx` (`hidden={isInBattle}`).
   - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `6.87s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`, Version `44b9ff42-0a36-4e0e-9260-a9e322f2a3f4`, `/api/health` HTTP 200) và chụp 3 ảnh QA `1366×768` (`qa_v120_wardrobe_anime3d.png`, `qa_v120_battle_zeroscroll_4color.png`, `qa_v120_companion_3d.png`) PASS.
