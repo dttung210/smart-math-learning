@@ -1,13 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Box, Flame, Layers } from 'lucide-react';
-import { renderStage1Bridge3D } from './game3d/stage1Bridge3D';
-import { renderStage2Race3D } from './game3d/stage2Race3D';
-import { renderStage3Tower3D } from './game3d/stage3Tower3D';
-import { renderStage4Boss3D } from './game3d/stage4Boss3D';
-import { drawSkillOverlays3D } from './game3d/fx3dHelpers';
+import { Flame } from 'lucide-react';
 import { RPG_HEROES } from './game3d/rpgHero';
-import { useGraphicsMode } from './game3d/useGraphicsMode';
-import type { SceneRenderState, Stage3DAction, Stage3DProps } from './game3d/types';
+import type { Stage3DAction, Stage3DProps } from './game3d/types';
 
 const KnightArenaStageWebGL = lazy(() => import('./game3d/KnightArenaStageWebGL'));
 
@@ -56,7 +50,6 @@ function playGame3DSfx(action: Stage3DAction, combo: number): void {
     const now = ctx.currentTime;
 
     if (action === 'correct') {
-      // Crisp ascending chime + subtle harmonic shimmer scaled by combo
       const pitchBoost = Math.min(combo, 6) * 28;
       const freqs = [523.25 + pitchBoost, 659.25 + pitchBoost, 783.99 + pitchBoost];
       freqs.forEach((freq, idx) => {
@@ -78,7 +71,6 @@ function playGame3DSfx(action: Stage3DAction, combo: number): void {
     }
 
     if (action === 'wrong') {
-      // Low thud + short descending buzz
       const thudOsc = ctx.createOscillator();
       const thudGain = ctx.createGain();
       thudOsc.type = 'sine';
@@ -108,7 +100,6 @@ function playGame3DSfx(action: Stage3DAction, combo: number): void {
     }
 
     if (action === 'victory') {
-      // Bright victory fanfare arpeggio (C5 - E5 - G5 - C6)
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
@@ -129,7 +120,6 @@ function playGame3DSfx(action: Stage3DAction, combo: number): void {
     }
 
     if (action === 'defeat') {
-      // Soft descending minor cadence
       const notes = [392.0, 349.23, 311.13, 261.63];
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
@@ -163,25 +153,9 @@ function readInitialSoundPref(): boolean {
 }
 
 export function GameStage3DCanvas(props: Stage3DProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const propsRef = useRef<Stage3DProps>(props);
   const lastSeqRef = useRef<number>(props.eventSeq);
-  const actionTypeRef = useRef<Stage3DAction>(props.lastEvent);
-  const actionAgeRef = useRef<number>(props.eventSeq > 0 ? 0 : 99);
-  const cameraZoomRef = useRef<number>(1);
-  const pointerTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const pointerCurrentRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const sizeRef = useRef<{ width: number; height: number; dpr: number }>({
-    width: 360,
-    height: 220,
-    dpr: 1,
-  });
-
   const [soundEnabled, setSoundEnabled] = useState<boolean>(readInitialSoundPref);
   const soundEnabledRef = useRef<boolean>(soundEnabled);
-  const { mode, toggleMode, webglSupported } = useGraphicsMode();
-  const isWebGLActive = mode === '3d' && webglSupported;
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
@@ -193,166 +167,13 @@ export function GameStage3DCanvas(props: Stage3DProps) {
   }, [soundEnabled]);
 
   useEffect(() => {
-    propsRef.current = props;
     if (props.eventSeq !== lastSeqRef.current) {
       lastSeqRef.current = props.eventSeq;
-      actionTypeRef.current = props.lastEvent;
-      actionAgeRef.current = 0;
       if (soundEnabledRef.current && props.eventSeq > 0) {
         playGame3DSfx(props.lastEvent, props.combo);
       }
     }
-  }, [props]);
-
-  useEffect(() => {
-    if (isWebGLActive) return;
-    const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const updateCanvasSize = () => {
-      const rect = container.getBoundingClientRect();
-      const width = Math.max(160, Math.round(rect.width));
-      const height = Math.max(140, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      sizeRef.current = { width, height, dpr };
-      const targetW = Math.round(width * dpr);
-      const targetH = Math.round(height * dpr);
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
-      }
-    };
-
-    updateCanvasSize();
-
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(updateCanvasSize);
-      ro.observe(container);
-    }
-    window.addEventListener('resize', updateCanvasSize);
-
-    const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      const rect = container.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-      pointerTargetRef.current.x = Math.max(-1, Math.min(1, nx));
-      pointerTargetRef.current.y = Math.max(-1, Math.min(1, ny));
-    };
-
-    const handlePointerLeave = () => {
-      pointerTargetRef.current.x = 0;
-      pointerTargetRef.current.y = 0;
-    };
-
-    container.addEventListener('pointermove', handlePointerMove, { passive: true });
-    container.addEventListener('pointerleave', handlePointerLeave);
-
-    let rafId = 0;
-    let lastTs = performance.now();
-    let elapsed = 0;
-
-    const renderFrame = (ts: number) => {
-      const rawDt = (ts - lastTs) / 1000;
-      lastTs = ts;
-      const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
-      elapsed += dt;
-      actionAgeRef.current += dt;
-
-      const { width, height, dpr } = sizeRef.current;
-      const currentProps = propsRef.current;
-      const actionType = actionTypeRef.current;
-      const actionAge = actionAgeRef.current;
-
-      // Smooth cinematic camera zoom (nudges to 1.045 on correct, 1.06 on victory, eases smoothly back to 1.0)
-      let targetZoom = 1.0;
-      if (actionType === 'correct' && actionAge < 0.35) {
-        targetZoom = 1.045;
-      } else if (actionType === 'victory' && actionAge < 1.15) {
-        targetZoom = 1.06;
-      }
-      const zoomSpeed = targetZoom > cameraZoomRef.current ? 14 : 4.2;
-      cameraZoomRef.current += (targetZoom - cameraZoomRef.current) * (1 - Math.exp(-dt * zoomSpeed));
-      const cameraZoom = cameraZoomRef.current;
-
-      // Smooth desktop pointer parallax + subtle organic 3D breathing sway
-      const parallaxLerp = 1 - Math.exp(-dt * 5.5);
-      pointerCurrentRef.current.x +=
-        (pointerTargetRef.current.x - pointerCurrentRef.current.x) * parallaxLerp;
-      pointerCurrentRef.current.y +=
-        (pointerTargetRef.current.y - pointerCurrentRef.current.y) * parallaxLerp;
-      const parallaxX = pointerCurrentRef.current.x * 0.85 + Math.sin(elapsed * 0.7) * 0.16;
-      const parallaxY = pointerCurrentRef.current.y * 0.85 + Math.cos(elapsed * 0.55) * 0.14;
-
-      // Smooth camera shake on wrong action (decays smoothly to 0 over 0.45s)
-      let shakeX = 0;
-      let shakeY = 0;
-      if (actionType === 'wrong' && actionAge < 0.45) {
-        const decay = 1 - actionAge / 0.45;
-        const amplitude = 8.5 * decay * decay;
-        shakeX = Math.sin(actionAge * 72) * amplitude;
-        shakeY = Math.cos(actionAge * 58) * amplitude * 0.65;
-      }
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-
-      const renderState: SceneRenderState = {
-        ctx,
-        width,
-        height,
-        time: elapsed,
-        dt,
-        props: currentProps,
-        actionAge,
-        actionType,
-        shakeX,
-        shakeY,
-        cameraZoom,
-        parallaxX,
-        parallaxY,
-      };
-
-      ctx.save();
-      if (Math.abs(cameraZoom - 1) > 0.0004) {
-        ctx.translate(width / 2, height / 2);
-        ctx.scale(cameraZoom, cameraZoom);
-        ctx.translate(-width / 2, -height / 2);
-      }
-      if (currentProps.stageNum === 1) {
-        renderStage1Bridge3D(renderState);
-      } else if (currentProps.stageNum === 2) {
-        renderStage2Race3D(renderState);
-      } else if (currentProps.stageNum === 3) {
-        renderStage3Tower3D(renderState);
-      } else {
-        renderStage4Boss3D(renderState);
-      }
-      ctx.restore();
-
-      // Tactical skill overlays (Shield / Freeze / x2) rendered crisply on top of all 4 3D stages
-      drawSkillOverlays3D(ctx, width, height, elapsed, currentProps);
-
-      rafId = window.requestAnimationFrame(renderFrame);
-    };
-
-    rafId = window.requestAnimationFrame(renderFrame);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', updateCanvasSize);
-      container.removeEventListener('pointermove', handlePointerMove);
-      container.removeEventListener('pointerleave', handlePointerLeave);
-      if (ro) ro.disconnect();
-    };
-  }, [isWebGLActive]);
+  }, [props.eventSeq, props.lastEvent, props.combo]);
 
   const stageMeta = STAGE_3D_LABELS[props.stageNum];
   const hero = RPG_HEROES[props.heroClass || 'knight'];
@@ -360,49 +181,24 @@ export function GameStage3DCanvas(props: Stage3DProps) {
 
   return (
     <div
-      ref={containerRef}
       data-testid="game-stage-3d-canvas"
-      className="relative h-[170px] w-full overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-[#070B19] shadow-xl sm:h-[235px]"
+      className="relative h-[200px] w-full overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-[#070B19] shadow-xl sm:h-[250px]"
     >
-      {isWebGLActive ? (
-        <Suspense
-          fallback={
-            <div className="flex h-full w-full items-center justify-center bg-[#070B19] text-xs font-bold text-teal-200">
-              Đang tải Sân Khấu 3D WebGL...
-            </div>
-          }
-        >
-          <KnightArenaStageWebGL {...props} />
-        </Suspense>
-      ) : (
-        <canvas
-          ref={canvasRef}
-          className="block h-full w-full"
-          aria-label={`Sân khấu 3D ${stageMeta.name}`}
-        />
-      )}
+      <Suspense
+        fallback={
+          <div className="flex h-full w-full items-center justify-center bg-[#070B19] text-xs font-bold text-teal-200">
+            Đang tải Sân Khấu 3D Game Studio...
+          </div>
+        }
+      >
+        <KnightArenaStageWebGL {...props} />
+      </Suspense>
 
-      {/* Top-right HUD: Hero Badge + 3D WebGL <-> 2D Toggle + Sound Toggle */}
+      {/* Top-right HUD: Hero Badge + Sound Toggle */}
       <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">
         <span className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-white/20 bg-slate-950/75 px-2.5 py-1 text-[11px] font-extrabold text-teal-100 backdrop-blur-md">
           {hero.icon} {hero.shortName}
         </span>
-        <button
-          type="button"
-          onClick={toggleMode}
-          disabled={!webglSupported && mode === '2d'}
-          title={
-            !webglSupported
-              ? 'Thiết bị không hỗ trợ WebGL — đang dùng 2D mượt'
-              : isWebGLActive
-                ? 'Đang chạy: 3D WebGL (bấm để chuyển sang 2D Mượt)'
-                : 'Đang chạy: 2D Mượt (bấm để chuyển sang 3D WebGL)'
-          }
-          className="inline-flex h-8 items-center gap-1 rounded-xl border border-teal-400/45 bg-gradient-to-r from-[#0F766E]/90 to-[#0891B2]/90 px-2.5 text-[11px] font-extrabold text-white shadow-sm backdrop-blur-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isWebGLActive ? <Layers className="h-3.5 w-3.5" /> : <Box className="h-3.5 w-3.5" />}
-          <span>{isWebGLActive ? '3D WebGL ↔ 2D' : '2D ↔ 3D'}</span>
-        </button>
         <button
           type="button"
           onClick={() => setSoundEnabled((prev) => !prev)}

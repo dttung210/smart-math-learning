@@ -2508,21 +2508,38 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                     {RPG_HERO_ORDER.map((cls) => {
                       const hero = RPG_HEROES[cls];
                       const isSelected = selectedHeroClass === cls;
+                      const portraitSrc =
+                        cls === 'mage'
+                          ? '/images/game3d/hero-mage-3d.jpg'
+                          : cls === 'ranger'
+                            ? '/images/game3d/hero-ranger-3d.jpg'
+                            : '/images/game3d/hero-knight-3d.jpg';
                       return (
                         <button
                           key={cls}
                           type="button"
                           onClick={() => handleSelectHeroClass(cls)}
                           aria-pressed={isSelected}
-                          className={`flex min-w-0 items-center gap-3 rounded-2xl border bg-gradient-to-r px-3.5 py-2.5 text-left text-white transition-all duration-200 hover:-translate-y-0.5 ${hero.accentGradient} ${
+                          className={`group flex min-w-0 items-center gap-3 rounded-2xl border bg-gradient-to-r px-3 py-2.5 text-left text-white transition-all duration-200 hover:-translate-y-0.5 ${hero.accentGradient} ${
                             isSelected
                               ? `${hero.activeBorderClass} bg-slate-950/90`
                               : 'border-white/15 bg-slate-950/80 opacity-85 hover:border-white/35 hover:opacity-100'
                           }`}
                         >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-950/75 text-xl ring-1 ring-white/20">
-                            {hero.icon}
-                          </span>
+                          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-950/80 ring-2 ring-white/25 shadow-md">
+                            <img
+                              src={portraitSrc}
+                              alt={hero.shortName}
+                              loading="eager"
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className="absolute bottom-0.5 right-0.5 flex h-5 w-5 items-center justify-center rounded-md bg-slate-950/85 text-[11px] ring-1 ring-white/25"
+                            >
+                              {hero.icon}
+                            </span>
+                          </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-1.5">
                               <span className="truncate font-display text-xs font-black text-white sm:text-sm">

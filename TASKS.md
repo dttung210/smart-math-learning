@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v97.0 (Plan C: Động Cơ 3D Game Studio 60fps & Bộ 12 Tài Sản 3D HD)**:
+  - Xóa `web/src/components/game3d/heroModels3D.ts`; bỏ hoàn toàn chế độ 2D fallback và nút `3D WebGL ↔ 2D` trong `GameSagaMap3D.tsx` & `GameStage3DCanvas.tsx`.
+  - Viết lại `KnightFortressMapWebGL.tsx` & `KnightArenaStageWebGL.tsx` sử dụng đủ 12 ảnh 3D HD tại `web/public/images/game3d/` (bản đồ 4 điểm nóng, 4 bối cảnh Ải, 3 nhân vật 3D, 4 Trùm Cuối theo khối lớp) và nâng cấp 3 thẻ Chọn Nhân Vật trong `GameView.tsx`.
+  - `npm run check` (`19/19` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `forumUpgradeTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v95.0 (Plan A: App Studio Left Sidebar `#06131A`, 7 Tab Màu Riêng & Xóa Sạch Nền Be)**:
   - Xóa sạch `#EAE4D8` / `#FFFDF8` trong `web/src/index.css`; bổ sung `.app-sidebar-shell` (`#06131A`), `.studio-topbar`, `.taskbar-pill-*` và `[data-active-tab]` cho 7 tab.
   - Tái cấu trúc `web/src/App.tsx` sang Left Sidebar `w-[220px]`/`w-[72px]`, 7 tab màu riêng (`TAB_STUDIO_THEME`), Mobile Drawer (`< lg`), Studio Topbar và reset cache theme sang `sml_theme_v95` (mặc định Dark Obsidian-Teal `#0B1E28`).

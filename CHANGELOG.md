@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v97.0 — Plan C: Động Cơ 3D Game Studio 60fps & Bộ 12 Tài Sản 3D HD — 2026-12-28
+- **Loại bỏ hình hộp Three.js & Nút 2D Fallback**:
+  - Xóa `web/src/components/game3d/heroModels3D.ts`; gỡ bỏ hoàn toàn chế độ 2D fallback và nút chuyển `3D WebGL ↔ 2D` tại `GameSagaMap3D.tsx` & `GameStage3DCanvas.tsx` để chạy đồng nhất 3D Game Studio 60fps trên cả máy tính và điện thoại.
+- **Động cơ 3D Game Studio 60fps (`KnightFortressMapWebGL.tsx`, `KnightArenaStageWebGL.tsx`)**:
+  - Tích hợp đủ 12 tài sản 3D HD tại `web/public/images/game3d/`: Bản đồ 3 Pháo Đài → Ải 4 Đấu Boss (`map-fortress-archipelago-3d.jpg`) với 4 điểm nóng tương tác; 4 bối cảnh Ải (`stage1-bridge-3d.jpg`..`stage4-boss-arena-3d.jpg`), 3 nhân vật 3D (`hero-knight-3d.jpg`, `hero-mage-3d.jpg`, `hero-ranger-3d.jpg`) với parallax 3D, hạt ánh sáng 60fps, đòn đánh xuyên màn hình và đối đầu 1v1 Trùm Cuối theo khối lớp (`boss-g6-dragon-3d.jpg`..`boss-g9-viete-3d.jpg`).
+- **Thẻ Chọn Nhân Vật 3D (`web/src/components/GameView.tsx`)**:
+  - Nâng cấp 3 thẻ Chọn Nhân Vật hiển thị chân dung 3D siêu nét (`loading="eager"`), giữ nguyên 100% kho `4.134+` câu hỏi, `350+` SVG, 3 cấp độ, 3 tim, 3 kỹ năng, xếp hạng D1 & E2E selectors.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `19/19` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi (`KnightFortressMapWebGL` `5.12 kB`, `KnightArenaStageWebGL` `8.26 kB`).
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `forumUpgradeTested: true`).
+
 ## v95.0 — Plan A: App Studio Left Sidebar (`#06131A`), 7 Tab Màu Riêng & Xóa Sạch Nền Be — 2026-12-28
 - **Xóa sạch nền be cũ & Nâng cấp Obsidian-Teal (`web/src/index.css`)**:
   - Loại bỏ 100% `#EAE4D8` / `#FFFDF8`; Dark Obsidian-Teal (`.dark` mặc định) dùng `--background: #0B1E28`, `.teal-band-mist` (`#0B1E28`), `.teal-band-glass` (`#102A37`), `.teal-band-deep` (`#06131A`), `.teal-glass-card` (`rgba(18, 44, 58, 0.94)`). Light Mode Xám-Băng (`#E6EFF4`, `#D7E7F0`, `#FFFFFF`).

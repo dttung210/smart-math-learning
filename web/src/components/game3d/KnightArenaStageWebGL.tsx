@@ -1,15 +1,76 @@
-import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
+import { useEffect, useRef } from 'react';
 import type { Stage3DProps } from './types';
-import {
-  createBossMesh3D,
-  createHeroMesh3D,
-  createHeroProjectile3D,
-  type BossRig3D,
-  type HeroClass3D,
-} from './heroModels3D';
 
-export default function KnightArenaStageWebGL(props: Stage3DProps) {
+export interface KnightArenaStageProps extends Stage3DProps {
+  gradeNum?: number;
+}
+
+const STAGE_BACKDROPS: Record<1 | 2 | 3 | 4, string> = {
+  1: '/images/game3d/stage1-bridge-3d.jpg',
+  2: '/images/game3d/stage2-corridor-3d.jpg',
+  3: '/images/game3d/stage3-tower-3d.jpg',
+  4: '/images/game3d/stage4-boss-arena-3d.jpg',
+};
+
+const HERO_PORTRAITS: Record<'knight' | 'mage' | 'ranger', { src: string; name: string; border: string; glow: string }> = {
+  knight: {
+    src: '/images/game3d/hero-knight-3d.jpg',
+    name: '⚔️ Hiệp Sĩ Đại Số',
+    border: 'border-cyan-400',
+    glow: 'shadow-[0_0_24px_rgba(56,189,248,0.65)]',
+  },
+  mage: {
+    src: '/images/game3d/hero-mage-3d.jpg',
+    name: '🧙 Pháp Sư Hình Học',
+    border: 'border-fuchsia-400',
+    glow: 'shadow-[0_0_24px_rgba(232,121,249,0.65)]',
+  },
+  ranger: {
+    src: '/images/game3d/hero-ranger-3d.jpg',
+    name: '🏹 Thần Tốc Toán Học',
+    border: 'border-emerald-400',
+    glow: 'shadow-[0_0_24px_rgba(16,185,129,0.65)]',
+  },
+};
+
+const BOSS_PORTRAITS: Record<number, string> = {
+  6: '/images/game3d/boss-g6-dragon-3d.jpg',
+  7: '/images/game3d/boss-g7-golem-3d.jpg',
+  8: '/images/game3d/boss-g8-warlock-3d.jpg',
+  9: '/images/game3d/boss-g9-viete-3d.jpg',
+};
+
+function resolveBossGrade(gradeNum?: number, bossName?: string): number {
+  if (gradeNum && BOSS_PORTRAITS[gradeNum]) return gradeNum;
+  const label = String(bossName || '').toLowerCase();
+  if (label.includes('7') || label.includes('golem')) return 7;
+  if (label.includes('8') || label.includes('warlock') || label.includes('phương trình')) return 8;
+  if (label.includes('9') || label.includes('viète') || label.includes('viete')) return 9;
+  return 6;
+}
+
+interface Particle2D {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  life: number;
+  maxLife: number;
+  color: string;
+}
+
+interface Projectile2D {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  isBoss: boolean;
+  heroClass: 'knight' | 'mage' | 'ranger';
+}
+
+export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
   const {
     stageNum,
     progress,
@@ -17,474 +78,364 @@ export default function KnightArenaStageWebGL(props: Stage3DProps) {
     totalSteps,
     combo,
     bossHpPct = 100,
+    bossName = 'Trùm Cuối Toán Học',
     lastEvent,
     eventSeq,
     shieldActive = false,
     freezeActive = false,
     doubleActive = false,
     heroClass = 'knight',
+    gradeNum,
   } = props;
 
-  const mountRef = useRef<HTMLDivElement | null>(null);
-  const [webglError, setWebglError] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const bgRef = useRef<HTMLDivElement | null>(null);
+  const heroCardRef = useRef<HTMLDivElement | null>(null);
+  const bossCardRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const parallaxTarget = useRef({ x: 0, y: 0 });
+  const parallaxCurr = useRef({ x: 0, y: 0 });
 
   const liveRef = useRef({
-    progress,
-    currentStep,
-    totalSteps,
-    combo,
-    bossHpPct,
+    stageNum,
     lastEvent,
     eventSeq,
-    shieldActive,
-    freezeActive,
-    doubleActive,
+    bossHpPct,
+    heroClass,
   });
-  liveRef.current = {
-    progress,
-    currentStep,
-    totalSteps,
-    combo,
-    bossHpPct,
-    lastEvent,
-    eventSeq,
-    shieldActive,
-    freezeActive,
-    doubleActive,
-  };
+  liveRef.current = { stageNum, lastEvent, eventSeq, bossHpPct, heroClass };
 
   useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return;
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      setWebglError(true);
-      return;
-    }
+    const syncSize = () => {
+      const w = Math.max(container.clientWidth || 640, 280);
+      const h = Math.max(container.clientHeight || 220, 150);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    syncSize();
+    const ro = new ResizeObserver(() => syncSize());
+    ro.observe(container);
 
-    const width = Math.max(container.clientWidth || 640, 300);
-    const height = Math.max(container.clientHeight || 220, 160);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
-    renderer.domElement.style.display = 'block';
-    renderer.domElement.style.width = '100%';
-    renderer.domElement.style.height = '100%';
-    container.appendChild(renderer.domElement);
+    const particles: Particle2D[] = [];
+    const projectiles: Projectile2D[] = [];
+    let seenSeq = liveRef.current.eventSeq;
+    let heroAttackTimer = 0;
+    let bossHitTimer = 0;
+    let shakeTimer = 0;
+    let victorySpawned = false;
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-
-    // Base Lights
-    const ambient = new THREE.AmbientLight(0x99e2d8, 0.9);
-    scene.add(ambient);
-
-    const dirLight = new THREE.DirectionalLight(0xfff5db, 1.45);
-    dirLight.position.set(5, 9, 6);
-    scene.add(dirLight);
-
-    const flashLight = new THREE.PointLight(0x38bdf8, 0, 18);
-    flashLight.position.set(0, 2.5, 2.5);
-    scene.add(flashLight);
-
-    // Hero 3D
-    const activeHeroClass: HeroClass3D = heroClass || 'knight';
-    const heroRig = createHeroMesh3D(THREE, activeHeroClass);
-    scene.add(heroRig.group);
-
-    // Skill Auras attached to Hero
-    const shieldSphere = new THREE.Mesh(
-      new THREE.SphereGeometry(1.05, 16, 12),
-      new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.35,
-      })
-    );
-    shieldSphere.position.y = 0.85;
-    shieldSphere.visible = false;
-    heroRig.group.add(shieldSphere);
-
-    const doubleRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.95, 0.04, 6, 24),
-      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
-    );
-    doubleRing.rotation.x = Math.PI / 2;
-    doubleRing.position.y = 0.12;
-    doubleRing.visible = false;
-    heroRig.group.add(doubleRing);
-
-    // Stage-specific scene objects
-    const bridgeTiles: THREE.Mesh[] = [];
-    const gates: THREE.Group[] = [];
-    const towerTorches: THREE.Mesh[] = [];
-    let sealCrystal: THREE.Mesh | null = null;
-    let bossRig: BossRig3D | null = null;
-
-    if (stageNum === 1) {
-      // Ải 1: Phá Ấn Cổ Ngữ & Ghép Cầu Pháo Đài 3D
-      camera.position.set(0, 3.3, 9.2);
-      camera.lookAt(0, 0.7, 0);
-
-      const cliffMat = new THREE.MeshStandardMaterial({ color: 0x0f3d4c, roughness: 0.75, flatShading: true });
-      const leftCliff = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.4, 2.8), cliffMat);
-      leftCliff.position.set(-4.6, -0.7, 0);
-      const rightCliff = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.4, 2.8), cliffMat);
-      rightCliff.position.set(4.6, -0.7, 0);
-      scene.add(leftCliff, rightCliff);
-
-      // 8 Crystal Bridge Tiles
-      for (let i = 0; i < 8; i++) {
-        const tileMat = new THREE.MeshStandardMaterial({
-          color: 0x1e293b,
-          emissive: 0x000000,
-          roughness: 0.35,
-          flatShading: true,
+    const spawnBurst = (x: number, y: number, color: string, count = 18) => {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 70 + Math.random() * 140;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 20,
+          r: 2 + Math.random() * 2.5,
+          life: 0.55 + Math.random() * 0.35,
+          maxLife: 0.9,
+          color,
         });
-        const tile = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 1.35), tileMat);
-        tile.position.set(-2.6 + i * 0.74, -0.05, 0);
-        scene.add(tile);
-        bridgeTiles.push(tile);
       }
-
-      // Ancient Rune Seal on Right Fortress
-      sealCrystal = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.62, 0),
-        new THREE.MeshStandardMaterial({
-          color: 0xf59e0b,
-          emissive: 0xd97706,
-          emissiveIntensity: 0.7,
-          flatShading: true,
-        })
-      );
-      sealCrystal.position.set(4.6, 1.15, 0);
-      scene.add(sealCrystal);
-
-      heroRig.group.position.set(-4.3, 0.02, 0);
-      heroRig.group.rotation.y = Math.PI / 2;
-    } else if (stageNum === 2) {
-      // Ải 2: Xung Phong Hành Lang Pháo Đài 3D
-      camera.position.set(0, 2.2, 6.2);
-      camera.lookAt(0, 0.9, -6);
-
-      const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(5.2, 42),
-        new THREE.MeshStandardMaterial({ color: 0x0b2a35, roughness: 0.7 })
-      );
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.z = -14;
-      scene.add(floor);
-
-      const gateMat = new THREE.MeshStandardMaterial({
-        color: 0x14b8a6,
-        emissive: 0x0f766e,
-        emissiveIntensity: 0.6,
-      });
-      for (let i = 0; i < 8; i++) {
-        const gate = new THREE.Group();
-        const pillarL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.6, 0.24), gateMat);
-        pillarL.position.set(-2.1, 1.3, 0);
-        const pillarR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.6, 0.24), gateMat);
-        pillarR.position.set(2.1, 1.3, 0);
-        const topBar = new THREE.Mesh(new THREE.BoxGeometry(4.44, 0.24, 0.24), gateMat);
-        topBar.position.set(0, 2.6, 0);
-        gate.add(pillarL, pillarR, topBar);
-        gate.position.z = -i * 4.5;
-        scene.add(gate);
-        gates.push(gate);
-      }
-
-      heroRig.group.position.set(0, 0.05, 1.6);
-      heroRig.group.rotation.y = Math.PI;
-    } else if (stageNum === 3) {
-      // Ải 3: Chinh Phục 10 Tầng Tháp Hắc Ám 3D
-      camera.position.set(0, 2.4, 7.6);
-      camera.lookAt(0, 1.5, 0);
-
-      const corePillar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.65, 0.85, 12, 8),
-        new THREE.MeshStandardMaterial({ color: 0x0f2e3a, roughness: 0.7, flatShading: true })
-      );
-      corePillar.position.y = 5.2;
-      scene.add(corePillar);
-
-      for (let f = 0; f < 10; f++) {
-        const angle = f * 0.65;
-        const y = f * 0.95 + 0.35;
-        const plat = new THREE.Mesh(
-          new THREE.CylinderGeometry(1.15, 1.0, 0.2, 6),
-          new THREE.MeshStandardMaterial({
-            color: f >= 7 ? 0x581c87 : f >= 4 ? 0x92400e : 0x0f766e,
-            roughness: 0.5,
-            flatShading: true,
-          })
-        );
-        plat.position.set(Math.cos(angle) * 1.45, y, Math.sin(angle) * 1.45);
-        scene.add(plat);
-
-        const torch = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.18, 0),
-          new THREE.MeshStandardMaterial({
-            color: f >= 7 ? 0xc084fc : f >= 4 ? 0xfbbf24 : 0x34d399,
-            emissive: f >= 7 ? 0x9333ea : f >= 4 ? 0xd97706 : 0x059669,
-            emissiveIntensity: 0.65,
-            flatShading: true,
-          })
-        );
-        torch.position.set(Math.cos(angle) * 1.45, y + 0.45, Math.sin(angle) * 1.45);
-        scene.add(torch);
-        towerTorches.push(torch);
-      }
-
-      heroRig.group.position.set(1.45, 0.45, 0);
-      heroRig.group.scale.setScalar(0.82);
-    } else {
-      // Ải 4: Đại Chiến Ngai Vàng Trùm Cuối 3D
-      camera.position.set(0, 3.0, 8.8);
-      camera.lookAt(0, 1.0, 0);
-
-      const arenaFloor = new THREE.Mesh(
-        new THREE.CylinderGeometry(5.2, 4.6, 0.45, 12),
-        new THREE.MeshStandardMaterial({
-          color: 0x2d0a1a,
-          roughness: 0.55,
-          metalness: 0.25,
-          flatShading: true,
-        })
-      );
-      arenaFloor.position.y = -0.24;
-      scene.add(arenaFloor);
-
-      const arenaRim = new THREE.Mesh(
-        new THREE.TorusGeometry(5.0, 0.08, 8, 36),
-        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.6 })
-      );
-      arenaRim.rotation.x = Math.PI / 2;
-      arenaRim.position.y = 0.01;
-      scene.add(arenaRim);
-
-      heroRig.group.position.set(-2.7, 0.02, 0.2);
-      heroRig.group.rotation.y = Math.PI / 2;
-
-      bossRig = createBossMesh3D(THREE);
-      bossRig.group.position.set(2.65, 0.02, -0.1);
-      bossRig.group.rotation.y = -Math.PI / 2;
-      scene.add(bossRig.group);
-    }
-
-    // Active projectiles list
-    const projectiles: { mesh: THREE.Group; vx: number; vy: number; vz: number; life: number }[] = [];
-
-    const resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (!entry) return;
-      const w = Math.max(Math.floor(entry.contentRect.width), 260);
-      const h = Math.max(Math.floor(entry.contentRect.height), 150);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    });
-    resizeObserver.observe(container);
+    };
 
     let rafId = 0;
-    const clock = new THREE.Clock();
-    let seenEventSeq = liveRef.current.eventSeq;
-    let shakeTimer = 0;
-    let bossHitTimer = 0;
+    let lastTs = performance.now();
 
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.getElapsedTime();
+    const tick = (now: number) => {
+      rafId = requestAnimationFrame(tick);
+      const dt = Math.min((now - lastTs) / 1000, 0.05);
+      lastTs = now;
+      const t = now / 1000;
+
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 220;
       const live = liveRef.current;
 
-      // Detect new event impulse
-      if (live.eventSeq !== seenEventSeq) {
-        seenEventSeq = live.eventSeq;
+      // Detect event triggers
+      if (live.eventSeq !== seenSeq) {
+        seenSeq = live.eventSeq;
         if (live.lastEvent === 'correct') {
-          flashLight.color.setHex(0x34d399);
-          flashLight.intensity = 2.6;
-          const proj = createHeroProjectile3D(THREE, activeHeroClass);
-          proj.position.copy(heroRig.group.position).add(new THREE.Vector3(0.4, 0.95, 0));
-          scene.add(proj);
-          if (stageNum === 2) {
-            projectiles.push({ mesh: proj, vx: 0, vy: 0, vz: -16, life: 0.7 });
-          } else if (stageNum === 3) {
-            projectiles.push({ mesh: proj, vx: -1.5, vy: 3.5, vz: 0, life: 0.55 });
-          } else {
-            projectiles.push({ mesh: proj, vx: 12.5, vy: 0.2, vz: 0, life: 0.65 });
+          heroAttackTimer = 0.36;
+          projectiles.push({
+            x: w * 0.22,
+            y: h * 0.48,
+            vx: w * 1.45,
+            vy: -10,
+            life: 0.45,
+            isBoss: false,
+            heroClass: live.heroClass,
+          });
+          if (live.stageNum === 4) {
+            bossHitTimer = 0.42;
           }
-          if (stageNum === 4) bossHitTimer = 0.38;
+          const burstColor =
+            live.heroClass === 'knight'
+              ? '#38BDF8'
+              : live.heroClass === 'mage'
+                ? '#E879F9'
+                : '#FBBF24';
+          spawnBurst(w * (live.stageNum === 4 ? 0.78 : 0.72), h * 0.46, burstColor, 20);
         } else if (live.lastEvent === 'wrong') {
-          flashLight.color.setHex(0xf43f5e);
-          flashLight.intensity = 3.0;
-          shakeTimer = 0.35;
-          if (stageNum === 4 && bossRig) {
-            const fb = new THREE.Group();
-            const ball = new THREE.Mesh(
-              new THREE.SphereGeometry(0.24, 10, 10),
-              new THREE.MeshBasicMaterial({ color: 0xf43f5e })
-            );
-            fb.add(ball);
-            fb.position.copy(bossRig.group.position).add(new THREE.Vector3(-0.5, 1.1, 0));
-            scene.add(fb);
-            projectiles.push({ mesh: fb, vx: -11, vy: 0, vz: 0, life: 0.65 });
+          shakeTimer = 0.36;
+          if (live.stageNum === 4) {
+            projectiles.push({
+              x: w * 0.76,
+              y: h * 0.46,
+              vx: -w * 1.35,
+              vy: 0,
+              life: 0.45,
+              isBoss: true,
+              heroClass: live.heroClass,
+            });
           }
+          spawnBurst(w * 0.2, h * 0.48, '#F43F5E', 16);
         }
       }
 
-      flashLight.intensity = Math.max(0, flashLight.intensity - dt * 5.5);
-
-      // Skill visuals
-      shieldSphere.visible = Boolean(live.shieldActive);
-      if (shieldSphere.visible) shieldSphere.rotation.y = t * 1.4;
-      doubleRing.visible = Boolean(live.doubleActive);
-      if (doubleRing.visible) doubleRing.rotation.z = t * 2.5;
-      ambient.color.setHex(live.freezeActive ? 0x7dd3fc : 0x99e2d8);
-
-      // Hero idle & weapon animation
-      heroRig.auraRings.forEach((ring, i) => {
-        ring.rotation.z = t * (i % 2 === 0 ? 1.8 : -2.1);
-      });
-      heroRig.crystalParts.forEach((part) => {
-        part.rotation.y = t * 2.2;
-      });
-      heroRig.weaponGroup.position.y += Math.sin(t * 3) * 0.0012;
-
-      // Stage-specific animations
-      const pct = Math.max(0, Math.min(1, Number(live.progress || 0)));
-      if (stageNum === 1) {
-        const litCount = Math.round(pct * bridgeTiles.length);
-        bridgeTiles.forEach((tile, idx) => {
-          const mat = tile.material as THREE.MeshStandardMaterial;
-          if (idx < litCount) {
-            mat.color.setHex(0x10b981);
-            mat.emissive.setHex(0x059669);
-            mat.emissiveIntensity = 0.7;
-            tile.position.y = Math.sin(t * 2 + idx * 0.5) * 0.03;
-          } else {
-            mat.color.setHex(0x1e293b);
-            mat.emissive.setHex(0x000000);
-            mat.emissiveIntensity = 0;
-            tile.position.y = -0.06;
-          }
-        });
-        heroRig.group.position.x = -4.2 + pct * 6.4;
-        if (sealCrystal) {
-          sealCrystal.rotation.y = t * 1.5;
-          sealCrystal.position.y = 1.15 + Math.sin(t * 2.2) * 0.1;
-        }
-      } else if (stageNum === 2) {
-        const speed = 6 + Math.min(live.combo || 0, 8) * 1.6;
-        gates.forEach((gate) => {
-          gate.position.z += dt * speed;
-          if (gate.position.z > 3.5) {
-            gate.position.z -= 36;
-          }
-        });
-        heroRig.group.position.y = 0.05 + Math.abs(Math.sin(t * 6)) * 0.09;
-      } else if (stageNum === 3) {
-        const floorFloat = Math.max(0, Math.min(9, pct * 9));
-        const angle = floorFloat * 0.65;
-        const targetY = floorFloat * 0.95 + 0.45;
-        heroRig.group.position.x = Math.cos(angle) * 1.45;
-        heroRig.group.position.z = Math.sin(angle) * 1.45;
-        heroRig.group.position.y = targetY;
-        heroRig.group.rotation.y = -angle;
-        camera.position.y += (targetY + 1.8 - camera.position.y) * 0.08;
-        camera.lookAt(0, targetY + 0.5, 0);
-        towerTorches.forEach((torch, idx) => {
-          torch.rotation.y = t * 2 + idx;
-        });
-      } else if (stageNum === 4 && bossRig) {
-        bossRig.crownGroup.rotation.y = t * 1.6;
-        bossRig.auraRing.rotation.z = -t * 1.2;
-        const bossDead = (live.bossHpPct ?? 100) <= 0 || live.lastEvent === 'victory';
-        if (bossDead) {
-          bossRig.group.scale.lerp(new THREE.Vector3(0.05, 0.05, 0.05), 0.08);
-          bossRig.group.rotation.y += dt * 6;
-        } else {
-          bossHitTimer = Math.max(0, bossHitTimer - dt);
-          bossRig.group.position.x = 2.65 + (bossHitTimer > 0 ? Math.sin(t * 45) * 0.16 : 0);
-          bossRig.group.position.y = 0.02 + Math.sin(t * 1.8) * 0.07;
-        }
+      if (
+        !victorySpawned &&
+        (live.lastEvent === 'victory' || (live.stageNum === 4 && (live.bossHpPct ?? 100) <= 0))
+      ) {
+        victorySpawned = true;
+        spawnBurst(w * 0.76, h * 0.44, '#FBBF24', 32);
+        spawnBurst(w * 0.5, h * 0.35, '#34D399', 26);
       }
 
-      // Projectiles update
+      heroAttackTimer = Math.max(0, heroAttackTimer - dt);
+      bossHitTimer = Math.max(0, bossHitTimer - dt);
+      shakeTimer = Math.max(0, shakeTimer - dt);
+
+      // 3D Parallax + Shake
+      parallaxCurr.current.x += (parallaxTarget.current.x - parallaxCurr.current.x) * 0.1;
+      parallaxCurr.current.y += (parallaxTarget.current.y - parallaxCurr.current.y) * 0.1;
+      const shakeX = shakeTimer > 0 ? Math.sin(t * 60) * 6 : 0;
+
+      if (bgRef.current) {
+        const px = parallaxCurr.current.x;
+        const py = parallaxCurr.current.y;
+        bgRef.current.style.transform = `perspective(900px) scale(1.06) translate3d(${(-px * 10 + shakeX).toFixed(2)}px, ${(-py * 6).toFixed(2)}px, 0) rotateY(${(px * 2).toFixed(2)}deg)`;
+      }
+
+      // Hero 60fps breathing + attack lunge
+      if (heroCardRef.current) {
+        const bobY = Math.sin(t * 3.1) * 4;
+        const lungeX = heroAttackTimer > 0 ? Math.sin((heroAttackTimer / 0.36) * Math.PI) * 26 : 0;
+        const hurtX = shakeTimer > 0 ? -Math.abs(Math.sin(t * 50) * 8) : 0;
+        heroCardRef.current.style.transform = `translate3d(${(lungeX + hurtX).toFixed(1)}px, ${bobY.toFixed(1)}px, 0)`;
+      }
+
+      // Boss 60fps hover + recoil
+      if (bossCardRef.current) {
+        const bossBob = Math.sin(t * 2.4 + 1.2) * 5;
+        const recoilX = bossHitTimer > 0 ? Math.sin(t * 55) * 10 : 0;
+        bossCardRef.current.style.transform = `translate3d(${recoilX.toFixed(1)}px, ${bossBob.toFixed(1)}px, 0)`;
+      }
+
+      // Draw VFX Canvas
+      ctx.clearRect(0, 0, w, h);
+
+      // Wrong flash vignette
+      if (shakeTimer > 0) {
+        ctx.fillStyle = `rgba(244, 63, 94, ${(shakeTimer * 0.65).toFixed(2)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Projectiles
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         p.life -= dt;
-        p.mesh.position.x += p.vx * dt;
-        p.mesh.position.y += p.vy * dt;
-        p.mesh.position.z += p.vz * dt;
-        p.mesh.rotation.z += dt * 10;
-        if (p.life <= 0) {
-          scene.remove(p.mesh);
-          p.mesh.traverse((child) => {
-            const m = child as THREE.Mesh;
-            m.geometry?.dispose();
-            if (m.material) {
-              if (Array.isArray(m.material)) m.material.forEach((x) => x.dispose());
-              else m.material.dispose();
-            }
-          });
-          projectiles.splice(i, 1);
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        ctx.save();
+        if (p.isBoss) {
+          const grad = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 16);
+          grad.addColorStop(0, '#FEF08A');
+          grad.addColorStop(0.5, '#F43F5E');
+          grad.addColorStop(1, 'rgba(244,63,94,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.heroClass === 'knight') {
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 5;
+          ctx.shadowColor = '#0EA5E9';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 22, -Math.PI * 0.42, Math.PI * 0.42);
+          ctx.stroke();
+        } else if (p.heroClass === 'mage') {
+          ctx.fillStyle = '#E879F9';
+          ctx.shadowColor = '#C026D3';
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FBBF24';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 17, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = '#FBBF24';
+          ctx.lineWidth = 4;
+          ctx.shadowColor = '#F59E0B';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.moveTo(p.x - 24, p.y);
+          ctx.lineTo(p.x + 16, p.y);
+          ctx.stroke();
         }
+        ctx.restore();
+
+        if (p.life <= 0) projectiles.splice(i, 1);
       }
 
-      // Camera shake on wrong answer
-      if (shakeTimer > 0) {
-        shakeTimer = Math.max(0, shakeTimer - dt);
-        camera.position.x = Math.sin(t * 55) * 0.18;
-      } else if (stageNum !== 3) {
-        camera.position.x += (0 - camera.position.x) * 0.15;
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 120 * dt;
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        if (pt.life <= 0) particles.splice(i, 1);
       }
-
-      renderer.render(scene, camera);
     };
-    animate();
 
+    rafId = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
-
-      scene.traverse((obj) => {
-        const mesh = obj as THREE.Mesh;
-        if (mesh.geometry) mesh.geometry.dispose();
-        if (mesh.material) {
-          if (Array.isArray(mesh.material)) {
-            mesh.material.forEach((m) => m.dispose());
-          } else {
-            mesh.material.dispose();
-          }
-        }
-      });
-
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      ro.disconnect();
     };
-  }, [stageNum, heroClass]);
+  }, []);
 
-  if (webglError) {
-    return (
-      <div className="flex h-full w-full items-center justify-center bg-[#07151B] px-4 text-center text-xs font-semibold text-teal-100">
-        WebGL 3D không khả dụng trên trình duyệt này. Vui lòng chuyển sang chế độ 2D Mượt.
-      </div>
-    );
-  }
+  const heroMeta = HERO_PORTRAITS[heroClass] || HERO_PORTRAITS.knight;
+  const bossGrade = resolveBossGrade(gradeNum, bossName);
+  const bossSrc = BOSS_PORTRAITS[bossGrade] || BOSS_PORTRAITS[6];
+  const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
+  const currentFloor = Math.min(10, Math.max(1, Math.round(progress * 10) || currentStep || 1));
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-[#07151B] via-[#0B222C] to-[#0E2F3A]">
-      <div ref={mountRef} className="h-full w-full" />
+    <div
+      ref={containerRef}
+      onPointerMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        parallaxTarget.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        parallaxTarget.current.y = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      }}
+      onPointerLeave={() => {
+        parallaxTarget.current.x = 0;
+        parallaxTarget.current.y = 0;
+      }}
+      className={`relative h-full w-full overflow-hidden bg-[#07151B] ${
+        freezeActive ? 'ring-2 ring-inset ring-sky-300/70' : ''
+      }`}
+    >
+      {/* 3D HD Stage Backdrop */}
+      <div
+        ref={bgRef}
+        className="pointer-events-none absolute inset-0 transition-transform duration-75 will-change-transform"
+      >
+        <img
+          src={STAGE_BACKDROPS[stageNum] || STAGE_BACKDROPS[1]}
+          alt={`Bối cảnh Ải ${stageNum}`}
+          loading="eager"
+          decoding="async"
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#07151B]/80 via-[#07151B]/25 to-[#07151B]/80" />
+      </div>
+
+      {/* Hero Portrait (Left) */}
+      <div
+        ref={heroCardRef}
+        className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 will-change-transform sm:left-6"
+      >
+        <div
+          className={`relative h-20 w-20 overflow-hidden rounded-2xl border-2 bg-[#07151B]/80 sm:h-28 sm:w-28 ${heroMeta.border} ${heroMeta.glow} ${
+            shieldActive ? 'ring-4 ring-cyan-300/80' : doubleActive ? 'ring-4 ring-amber-400/80' : ''
+          }`}
+        >
+          <img
+            src={heroMeta.src}
+            alt={heroMeta.name}
+            loading="eager"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        </div>
+        <div className="mt-1 rounded-md bg-[#07151B]/85 px-1.5 py-0.5 text-center text-[10px] font-extrabold text-white backdrop-blur-xs">
+          {heroMeta.name}
+        </div>
+      </div>
+
+      {/* Boss Portrait (Right, Stage 4 1v1) */}
+      {stageNum === 4 && (
+        <div
+          ref={bossCardRef}
+          className={`pointer-events-none absolute right-3 top-1/2 z-10 -translate-y-1/2 transition-opacity duration-500 will-change-transform sm:right-6 ${
+            bossHpPct <= 0 ? 'opacity-25 grayscale' : 'opacity-100'
+          }`}
+        >
+          <div className="relative h-20 w-20 overflow-hidden rounded-2xl border-2 border-rose-500 bg-[#1B0710]/85 shadow-[0_0_26px_rgba(244,63,94,0.75)] sm:h-28 sm:w-28">
+            <img
+              src={bossSrc}
+              alt={bossName}
+              loading="eager"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="mt-1 max-w-[112px] truncate rounded-md bg-rose-950/90 px-1.5 py-0.5 text-center text-[10px] font-extrabold text-rose-100 backdrop-blur-xs">
+            🐉 {bossName}
+          </div>
+        </div>
+      )}
+
+      {/* 60fps Canvas VFX Layer */}
+      <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-20 h-full w-full" />
+
+      {/* Bottom Stage Progress HUD */}
+      <div className="pointer-events-none absolute bottom-2 left-3 right-3 z-30 flex items-center gap-2.5 rounded-xl border border-teal-400/25 bg-[#07151B]/85 px-3 py-1.5 backdrop-blur-md">
+        <span className="shrink-0 text-[11px] font-extrabold text-teal-100">
+          {stageNum === 1 && `🌉 Cầu Pha Lê: ${currentStep}/${totalSteps || 8}`}
+          {stageNum === 2 && `⚡ Tốc Độ Combo: x${combo}`}
+          {stageNum === 3 && `🗼 Tháp Tầng: ${currentFloor}/10`}
+          {stageNum === 4 && `🐉 Máu Trùm Cuối: ${Math.max(0, Math.round(bossHpPct))}%`}
+        </span>
+        <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800">
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${
+              stageNum === 4
+                ? 'bg-gradient-to-r from-rose-600 to-amber-500'
+                : 'bg-gradient-to-r from-teal-400 to-amber-400'
+            }`}
+            style={{
+              width: `${stageNum === 4 ? Math.max(0, Math.min(100, bossHpPct)) : pct}%`,
+            }}
+          />
+        </div>
+      </div>
     </div>
   );
 }
