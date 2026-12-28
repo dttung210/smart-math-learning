@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v104.0 — Plan 01: Lõi Thư Viện `ToonStudioVN` & Hệ Bố Cục Sạch–Thoáng–Rõ — 2026-12-28
+- **Bộ 4 Component Chuẩn `ToonStudioVN` (`web/src/components/cartoon/`)**:
+  - Cài đặt `vanilla-tilt`, `canvas-confetti`, `typed.js` & `@types/canvas-confetti`.
+  - Tạo `TiltCartoonCard.tsx` (3D tilt chỉ trên thiết bị có chuột `(hover: hover) and (pointer: fine)`, tôn trọng `prefers-reduced-motion` + `destroy()`), `ArcanumQuestBar.tsx` (thanh tiến độ phiêu lưu 4 tone có vạch mốc 25%/50%/75% & `role="progressbar"`), `TypedMascotLine.tsx` (`typed.js` gõ chữ mượt + `destroy()`), `ConfettiCelebrate.ts` (`triggerConfettiCelebrate` `victory` | `shop` | `levelup`).
+- **Hệ Bố Cục Sạch–Thoáng–Rõ (`web/src/index.css`)**:
+  - Bổ sung `.toon-quest-hero`, `.toon-tool-group`, `.toon-clean-surface`, `.arcanum-progress-track` & `.arcanum-progress-fill` trên cả Dark (`#0A1628`) lẫn Light (`#EDF5FF`); giữ nguyên `.video-focus-smooth`.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+
 ## v103.0 — Plan 03: Hoàn Thiện Hoạt Hình Trên Trò Chơi, Tủ Đồ, Diễn Đàn, MathVerse & Giáo Viên — 2026-12-28
 - **Đấu Trường Trò Chơi, Tủ Đồ & Sân Khấu 3D (`GameView.tsx`, `WardrobeShopModal.tsx`, `KnightArenaStageWebGL.tsx`)**:
   - `GameView.tsx`: gắn `<ZdogMathEmblem variant="trophy" size={84} />` ở banner đầu Đấu Trường cạnh `<CartoonHeroAvatar />` và `.candy-comic-card`.

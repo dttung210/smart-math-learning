@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v104.0 (Plan 01: Lõi Thư Viện `ToonStudioVN` & Hệ Bố Cục Sạch–Thoáng–Rõ)**:
+  - Cài đặt `vanilla-tilt`, `canvas-confetti`, `typed.js` + `@types/canvas-confetti`; tạo 4 component `TiltCartoonCard.tsx`, `ArcanumQuestBar.tsx`, `TypedMascotLine.tsx`, `ConfettiCelebrate.ts` trong `web/src/components/cartoon/`.
+  - Thêm `.toon-quest-hero`, `.toon-tool-group`, `.toon-clean-surface`, `.arcanum-progress-track` / `.arcanum-progress-fill` trong `web/src/index.css` (giữ nguyên `.video-focus-smooth`).
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v103.0 (Plan 03: Hoàn Thiện Hoạt Hình Trên Trò Chơi, Tủ Đồ, Diễn Đàn, MathVerse & Giáo Viên)**:
   - Tích hợp `ZdogMathEmblem` (Cúp 3D) + `.candy-comic-card` vào `GameView.tsx`, `triggerCartoonBurst` + `CartoonSpringList` vào `WardrobeShopModal.tsx`, và `triggerCartoonBurst('victory')` cho Tuyệt kỹ Combo x3 / Thắng Ải vào `KnightArenaStageWebGL.tsx`.
   - Tích hợp `KawaiiMascot` (`SpeechBubble`) + `triggerCartoonBurst('candy')` + `.candy-comic-card` vào `ForumView.tsx`, và `.candy-comic-card` + `RoughHighlight` vào `MathVerseView.tsx` & `AdminDashboard.tsx`.
