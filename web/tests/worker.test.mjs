@@ -623,3 +623,67 @@ test('POST /api/admin/courses/:id/cover rejects unauthenticated (401), cross-ori
  const b200 = await r200.json();
  assert.equal(b200.cover_image, '/images/grade-6-editorial.jpg');
 });
+
+test('wardrobe endpoints enforce auth (401), 1-time gender lock (403), and admin unlock (401 unauth)', async () => {
+ const nowFuture = Math.floor(Date.now() / 1000) + 3600;
+ const DB = {
+  prepare(sql) {
+   return {
+    bind() {
+     return {
+      async first() {
+       if (sql.includes('FROM sessions')) return { token_hash: 'h', user_id: 'u1', expires_at: nowFuture, revoked_at: null };
+       if (sql.includes('FROM users')) return { id: 'u1', code: 'HS01', full_name: 'Test', status: 'active', expires_at: null };
+       if (sql.includes('FROM student_wardrobe')) {
+        return {
+         student_id: 'u1',
+         gender: 'boy',
+         gender_locked: 1,
+         hat_id: 'hat_none',
+         outfit_id: 'outfit_boy_uniform',
+         weapon_id: 'weapon_wood_sword',
+         aura_id: 'aura_none',
+         owned_items_json: '[]',
+        };
+       }
+       return null;
+      },
+      async run() {
+       return { success: true, meta: { changes: 0 } };
+      },
+     };
+    },
+   };
+  },
+ };
+
+ // Unauthenticated GET /api/student/wardrobe -> 401
+ const r401 = await worker.fetch(req('/api/student/wardrobe'), { DB });
+ assert.equal(r401.status, 401);
+
+ // Locked gender cannot be changed by student -> 403
+ const r403 = await worker.fetch(
+  new Request('https://example.test/api/student/wardrobe/choose-gender', {
+   method: 'POST',
+   headers: {
+    Origin: 'https://example.test',
+    'Content-Type': 'application/json',
+    cookie: 'sml_student_sid=' + 'a'.repeat(40),
+   },
+   body: JSON.stringify({ gender: 'girl' }),
+  }),
+  { DB }
+ );
+ assert.equal(r403.status, 403);
+
+ // Admin unlock-gender rejects unauthenticated -> 401
+ const rAdm401 = await worker.fetch(
+  new Request('https://example.test/api/admin/students/u1/unlock-gender', {
+   method: 'POST',
+   headers: { Origin: 'https://example.test', 'Content-Type': 'application/json' },
+   body: JSON.stringify({}),
+  }),
+  { DB, GOOGLE_CLIENT_ID: 'gid', OWNER_EMAIL: 'owner@example.com' }
+ );
+ assert.equal(rAdm401.status, 401);
+});

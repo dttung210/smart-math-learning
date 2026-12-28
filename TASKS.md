@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v99.0 (Plan 02: Nhân Vật Hoạt Hình Nam/Nữ, Cửa Hàng Thời Trang Kim Cương & Khóa Giới Tính D1)**:
+  - Tạo `wardrobeCatalog.ts` / `wardrobeCatalog.mjs` (46 món Nam/Nữ), `migrations/0056_student_wardrobe.sql` (đã chạy local & remote D1), 5 API bảo mật `/api/student/wardrobe/*` + `/api/admin/students/:id/unlock-gender` trong `worker/index.mjs` & `src/lib/api.ts`.
+  - Tạo `CartoonHeroAvatar.tsx` (SVG 5 lớp Nam/Nữ trong suốt) và `WardrobeShopModal.tsx` (chọn giới tính 1 lần + thử vũ khí + mua bằng 💎), tích hợp vào `App.tsx`, `StudentPortal.tsx`, `GameView.tsx` & `AdminDashboard.tsx`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v98.0 (Plan 01: Cartoon Studio 3D `WebStudioVN_Fusion` & Sửa Dứt Điểm Nút Lọc Bị Dẹt)**:
   - Tạo `web/src/components/ui/CartoonIcon.tsx` (`CartoonIcon` + `KawaiiMascot`) cùng bộ 80 icon `web/public/icons/cartoon/*.svg` & 24 linh vật `web/public/icons/kawaii/*.svg`; nâng cấp `.ribbon-filter-pill*` (`min-height: 38px`, `border-bottom-width: 4px`), `.cartoon-btn-3d`, `.cartoon-card-3d` trong `web/src/index.css`.
   - Gắn `<CartoonIcon />` & nút Thu gọn Sidebar góc trên vào `web/src/App.tsx`; gắn `<CartoonIcon />` & `<KawaiiMascot size={48} />` vào `StudentPortal.tsx`, `TheoryLabView.tsx`, `GameView.tsx`, `AdminDashboard.tsx`.

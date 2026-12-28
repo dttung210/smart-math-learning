@@ -688,3 +688,50 @@ export const GAME_LEGENDARY_ARTIFACTS = [
     badgeClass: 'bg-gradient-to-r from-yellow-300 to-amber-400 text-slate-950',
   },
 ] as const;
+
+// ================= STUDENT CARTOON AVATAR & WARDROBE APIs =================
+import type { AvatarGender, StudentWardrobeState, WardrobeItem } from './wardrobeCatalog';
+
+export async function getStudentWardrobe() {
+  return apiRequest<{ ok: true; wardrobe: StudentWardrobeState; diamonds: number }>(
+    '/api/student/wardrobe',
+    'GET'
+  );
+}
+
+export async function chooseStudentGender(gender: AvatarGender) {
+  return apiRequest<{ ok: true; wardrobe: StudentWardrobeState }>(
+    '/api/student/wardrobe/choose-gender',
+    'POST',
+    { gender }
+  );
+}
+
+export async function buyWardrobeItem(itemId: string) {
+  return apiRequest<{ ok: true; wardrobe: StudentWardrobeState; diamonds: number; item: WardrobeItem }>(
+    '/api/student/wardrobe/buy',
+    'POST',
+    { itemId }
+  );
+}
+
+export async function equipWardrobeItems(slots: {
+  hatId?: string;
+  outfitId?: string;
+  weaponId?: string;
+  auraId?: string;
+}) {
+  return apiRequest<{ ok: true; wardrobe: StudentWardrobeState }>(
+    '/api/student/wardrobe/equip',
+    'POST',
+    slots
+  );
+}
+
+export async function adminUnlockStudentGender(studentId: string) {
+  return apiRequest<{ ok: true; studentId: string; genderLocked: boolean }>(
+    `/api/admin/students/${encodeURIComponent(studentId)}/unlock-gender`,
+    'POST',
+    {}
+  );
+}

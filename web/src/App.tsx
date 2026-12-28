@@ -4,7 +4,11 @@ import { ArrowRight, ArrowUp, BookOpen, Box, Brain, Calculator, Check, ChevronDo
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { CartoonIcon } from '@/components/ui/CartoonIcon';
+import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
+import { WardrobeShopModal } from '@/components/avatar/WardrobeShopModal';
 import { AuroraFluidBackground } from '@/components/ui/nexus-primitives';
+import { getStudentWardrobe } from '@/lib/api';
+import { getDefaultWardrobeState, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import { cn } from '@/lib/utils';
 
 function lazyWithRetry<T extends React.ComponentType<any>>(importer: () => Promise<{ default: T }>) {
@@ -215,6 +219,24 @@ export default function App() {
   const [logoFailed, setLogoFailed] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
+  const [wardrobe, setWardrobe] = useState<StudentWardrobeState>(() => getDefaultWardrobeState());
+  const [wardrobeDiamonds, setWardrobeDiamonds] = useState(0);
+  const [wardrobeOpen, setWardrobeOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+    getStudentWardrobe()
+      .then((res) => {
+        if (!active || !res?.ok) return;
+        setWardrobe(res.wardrobe);
+        setWardrobeDiamonds(res.diamonds ?? 0);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
 
   useEffect(() => {
     let active = true;
@@ -524,20 +546,27 @@ export default function App() {
           {isAuthenticated && (
             <button
               type="button"
-              onClick={() => navigate('student')}
+              onClick={() => setWardrobeOpen(true)}
               className={cn(
-                'flex w-full items-center gap-2.5 rounded-xl bg-white/5 px-2.5 py-2 text-left transition hover:bg-white/10',
+                'flex w-full items-center gap-2.5 rounded-xl border border-teal-400/25 bg-white/5 px-2.5 py-2 text-left transition hover:bg-white/10',
                 sidebarCollapsed && 'justify-center px-0'
               )}
-              title="Tài khoản đang học"
+              title="Mở Phòng Thay Đồ & Cửa Hàng Kim Cương"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/40">
-                <User className="h-3.5 w-3.5" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cyan-500/20 ring-1 ring-cyan-400/40">
+                <CartoonHeroAvatar
+                  gender={wardrobe.gender ?? 'boy'}
+                  hatId={wardrobe.hatId}
+                  outfitId={wardrobe.outfitId}
+                  weaponId={wardrobe.weaponId}
+                  auraId={wardrobe.auraId}
+                  size={32}
+                />
               </span>
               {!sidebarCollapsed && (
                 <div className="min-w-0">
-                  <div className="truncate text-[11px] font-extrabold text-white">Học viên</div>
-                  <div className="truncate text-[10px] text-teal-200/70">Đang hoạt động</div>
+                  <div className="truncate text-[11px] font-extrabold text-white">Nhân vật 💎</div>
+                  <div className="truncate text-[10px] text-teal-200/80">Phòng Thay Đồ</div>
                 </div>
               )}
             </button>
@@ -770,14 +799,24 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => navigate('student')}
+              onClick={() => (isAuthenticated ? setWardrobeOpen(true) : navigate('student'))}
               className="btn-amber-contrast hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border-b-[3px] px-3 py-1.5 text-xs font-extrabold transition active:translate-y-[1px] sm:inline-flex"
             >
-              <CartoonIcon name="crown" size={16} />
               {isAuthenticated ? (
-                <span>Tài khoản</span>
+                <>
+                  <CartoonHeroAvatar
+                    gender={wardrobe.gender ?? 'boy'}
+                    hatId={wardrobe.hatId}
+                    outfitId={wardrobe.outfitId}
+                    weaponId={wardrobe.weaponId}
+                    auraId={wardrobe.auraId}
+                    size={22}
+                  />
+                  <span>Avatar 💎</span>
+                </>
               ) : (
                 <>
+                  <CartoonIcon name="crown" size={16} />
                   <span>Vào học</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </>
@@ -877,6 +916,9 @@ export default function App() {
               onMarkTheoryVideoWatched={(vidId) =>
                 setTheoryWatchedVideoIds((prev) => (prev.includes(vidId) ? prev : [...prev, vidId]))
               }
+              wardrobe={wardrobe}
+              diamonds={wardrobeDiamonds}
+              onOpenWardrobe={() => setWardrobeOpen(true)}
             />
           </Suspense>
         )}
@@ -887,7 +929,12 @@ export default function App() {
         )}
         {view === 'game' && isAuthenticated && (
           <Suspense fallback={<PageSkeleton />}>
-            <GameView onGoStudent={() => navigate('student')} />
+            <GameView
+              onGoStudent={() => navigate('student')}
+              wardrobe={wardrobe}
+              diamonds={wardrobeDiamonds}
+              onOpenWardrobe={() => setWardrobeOpen(true)}
+            />
           </Suspense>
         )}
         {view === 'admin' && (
@@ -1064,6 +1111,18 @@ export default function App() {
         </div>
       </footer>
       </div>
+      <WardrobeShopModal
+        open={wardrobeOpen}
+        onClose={() => setWardrobeOpen(false)}
+        wardrobe={wardrobe}
+        diamonds={wardrobeDiamonds}
+        onWardrobeChange={(nextWardrobe, nextDiamonds) => {
+          setWardrobe(nextWardrobe);
+          if (typeof nextDiamonds === 'number') {
+            setWardrobeDiamonds(nextDiamonds);
+          }
+        }}
+      />
     </div>
     </MotionConfig>
   );

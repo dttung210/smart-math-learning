@@ -1,5 +1,18 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v99.0 — Plan 02: Nhân Vật Hoạt Hình Nam/Nữ, Cửa Hàng Thời Trang Kim Cương & Khóa Giới Tính D1 — 2026-12-28
+- **Catalog Thời Trang Nam/Nữ & D1 Migration 0056 (`web/src/lib/wardrobeCatalog.ts`, `web/worker/wardrobeCatalog.mjs`, `web/migrations/0056_student_wardrobe.sql`)**:
+  - Danh mục 46 món đồ chia rõ Thời trang Nam & Thời trang Nữ (8 trang phục Nam, 8 trang phục Nữ, 6 mũ Nam, 6 mũ Nữ + `hat_none`, 10 vũ khí unisex, 6 hào quang + `aura_none`) với 3 bậc giá Kim Cương (`Starter`, `Pro`, `Legend`).
+  - Tạo bảng `student_wardrobe` (`0056_student_wardrobe.sql`, đã áp dụng đồng bộ trên local & remote D1 `smart-math-learning-dev`).
+- **5 API Tủ Đồ & Khóa Giới Tính 1 Lần (`web/worker/index.mjs`, `web/src/lib/api.ts`)**:
+  - `GET /api/student/wardrobe`, `POST /api/student/wardrobe/choose-gender` (chỉ cho chọn 1 lần duy nhất, đã khóa trả `403`), `POST /api/student/wardrobe/buy` (trừ Kim Cương nguyên tử + kiểm giá trên server + kiểm `genderScope`), `POST /api/student/wardrobe/equip`, và `POST /api/admin/students/:id/unlock-gender` (chỉ Admin/Giáo viên mở khóa).
+- **Nhân Vật Hoạt Hình SVG 5 Lớp & Phòng Thay Đồ (`CartoonHeroAvatar.tsx`, `WardrobeShopModal.tsx`)**:
+  - `CartoonHeroAvatar.tsx` vẽ SVG trong suốt 5 lớp phân biệt rõ Nam/Nữ (hào quang, trang phục, mắt chớp & biểu cảm theo `action`, mũ, vũ khí cầm tay).
+  - `WardrobeShopModal.tsx` tích hợp 1 chạm vào `App.tsx` (Sidebar & Topbar), `StudentPortal.tsx`, `GameView.tsx`, kèm nút `Mở khóa giới tính` trong `AdminDashboard.tsx`.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS (thêm test bảo mật & khóa giới tính `wardrobe`), `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`).
+
 ## v98.0 — Plan 01: Cartoon Studio 3D (`WebStudioVN_Fusion`) & Sửa Dứt Điểm Nút Lọc Bị Dẹt — 2026-12-28
 - **Component & Tài sản Cartoon 3D (`web/src/components/ui/CartoonIcon.tsx`, `web/public/icons/cartoon/`, `web/public/icons/kawaii/`)**:
   - Tạo `CartoonIcon` (80 icon Fluent Emoji 3D `/icons/cartoon/*.svg`) và `KawaiiMascot` (24 linh vật Kawaii `/icons/kawaii/*.svg`).

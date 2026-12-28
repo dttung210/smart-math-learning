@@ -66,6 +66,7 @@ import {
 import {
   AdminDashboardData,
   AdminNode,
+  adminUnlockStudentGender,
   apiRequest,
   ArenaOverallEntry,
   compressImageToDataUrl,
@@ -3205,6 +3206,21 @@ export function AdminDashboard() {
                           </Button>
                           <Button variant="outline" size="sm" className="border-2 border-slate-300 font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => apiRequest('/api/admin/students/update', 'POST', { userId: s.id, status: s.status === 'locked' ? 'active' : 'locked' }).then(() => loadDashboard())}>
                             {s.status === 'locked' ? 'Mở khóa' : 'Khóa'}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="border-2 border-teal-300 font-bold text-teal-700 hover:bg-teal-50 dark:border-teal-700 dark:text-teal-300 dark:hover:bg-teal-950/60"
+                            onClick={async () => {
+                              try {
+                                await adminUnlockStudentGender(s.id);
+                                notify(`Đã mở khóa chọn lại giới tính cho ${s.full_name} (${s.code}).`);
+                              } catch (err) {
+                                notify(err instanceof Error ? err.message : 'Lỗi khi mở khóa giới tính.');
+                              }
+                            }}
+                          >
+                            Mở khóa giới tính
                           </Button>
                           <Button variant="outline" size="sm" className="border-2 border-slate-300 font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800" onClick={() => apiRequest('/api/admin/students/revoke-sessions', 'POST', { userId: s.id }).then(() => { notify('Đã thu hồi phiên.'); loadDashboard(); })}>Thu hồi phiên</Button>
                           <Button

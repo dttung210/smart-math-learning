@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { VisionProgressRing } from '@/components/ui/nexus-primitives';
 import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
+import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
+import { getDefaultWardrobeState, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import {
   ArrowLeft,
   ArrowRight,
@@ -191,6 +193,8 @@ export function StudentPortal({
   onDismissRemediation,
   onBackToTheoryLab,
   onMarkTheoryVideoWatched,
+  wardrobe,
+  onOpenWardrobe,
 }: {
   initialVideoId?: string | null;
   onConsumedInitialVideo?: () => void;
@@ -198,7 +202,11 @@ export function StudentPortal({
   onDismissRemediation?: () => void;
   onBackToTheoryLab?: () => void;
   onMarkTheoryVideoWatched?: (videoId: string) => void;
+  wardrobe?: StudentWardrobeState;
+  diamonds?: number;
+  onOpenWardrobe?: () => void;
 } = {}) {
+  const activeWardrobe = wardrobe ?? getDefaultWardrobeState();
   const [checking, setChecking] = useState(true);
   const [student, setStudent] = useState<StudentInfo | null>(null);
   const [rows, setRows] = useState<PublicCatalogRow[]>([]);
@@ -1111,8 +1119,32 @@ export function StudentPortal({
             <TealReveal>
             <div className="teal-band-deep relative overflow-hidden rounded-2xl p-5 text-white shadow-lg sm:p-6">
               <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="hidden shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-sm sm:flex">
-                  <KawaiiMascot name="Backpack-excited" size={48} />
+                <div className="flex shrink-0 flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenWardrobe?.()}
+                    title="Mở Phòng Thay Đồ & Cửa Hàng Kim Cương"
+                    className="group flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-sm transition hover:border-amber-300/60 hover:bg-white/15"
+                  >
+                    <CartoonHeroAvatar
+                      gender={activeWardrobe.gender ?? 'boy'}
+                      hatId={activeWardrobe.hatId}
+                      outfitId={activeWardrobe.outfitId}
+                      weaponId={activeWardrobe.weaponId}
+                      auraId={activeWardrobe.auraId}
+                      size={56}
+                    />
+                    <KawaiiMascot name="Backpack-excited" size={40} className="hidden sm:inline-block" />
+                  </button>
+                  {onOpenWardrobe && (
+                    <button
+                      type="button"
+                      onClick={onOpenWardrobe}
+                      className="inline-flex items-center gap-1 rounded-full border border-amber-300/50 bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-black text-amber-200 transition hover:bg-amber-400/30"
+                    >
+                      ✨ Phòng Thay Đồ &amp; Cửa Hàng 💎
+                    </button>
+                  )}
                 </div>
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { TealReveal } from '@/components/ui/TealGlassPrimitives';
 import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
+import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
+import { getDefaultWardrobeState, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import {
   Award,
   BookOpen,
@@ -352,7 +354,17 @@ function playGameTone(kind: 'tick' | 'correct' | 'wrong' | 'finish', enabled: bo
   }
 }
 
-export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
+export function GameView({
+  onGoStudent,
+  wardrobe,
+  onOpenWardrobe,
+}: {
+  onGoStudent: () => void;
+  wardrobe?: StudentWardrobeState;
+  diamonds?: number;
+  onOpenWardrobe?: () => void;
+}) {
+  const activeWardrobe = wardrobe ?? getDefaultWardrobeState();
   const [loading, setLoading] = useState(true);
   const [authRequired, setAuthRequired] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -1743,6 +1755,21 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
         <div className="relative flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           {/* LEFT: Sparkling Student Avatar + Name + Level Badge + Compact XP Bar */}
           <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onOpenWardrobe?.()}
+              title="Mở Cửa Hàng Thời Trang & Vũ Khí 💎"
+              className="shrink-0 rounded-2xl border border-white/20 bg-slate-950/50 p-1 transition hover:border-amber-300/60 hover:scale-105"
+            >
+              <CartoonHeroAvatar
+                gender={activeWardrobe.gender ?? 'boy'}
+                hatId={activeWardrobe.hatId}
+                outfitId={activeWardrobe.outfitId}
+                weaponId={activeWardrobe.weaponId}
+                auraId={activeWardrobe.auraId}
+                size={56}
+              />
+            </button>
             <KawaiiMascot name="Astronaut-excited" size={48} className="hidden shrink-0 sm:inline-block" />
             <SparkleAvatarBox
               emoji={activeFrame.emoji}
@@ -1805,6 +1832,15 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                 <span className="text-violet-300">💎 Kim cương</span>
                 <span className="tabular-nums text-violet-100">{myDiamonds.toLocaleString('vi-VN')}</span>
               </div>
+              {onOpenWardrobe && (
+                <button
+                  type="button"
+                  onClick={onOpenWardrobe}
+                  className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-gradient-to-r from-amber-400 to-orange-500 px-3 py-1.5 text-[11px] font-black text-slate-950 shadow-sm transition hover:brightness-105"
+                >
+                  Cửa Hàng Thời Trang &amp; Vũ Khí 💎
+                </button>
+              )}
             </div>
 
             {/* Compact Utility Controls */}

@@ -1,0 +1,30 @@
+export type AvatarGender = 'boy' | 'girl';
+export type WardrobeCategory = 'outfit' | 'hat' | 'weapon' | 'aura';
+
+export interface WardrobeItem {
+  id: string;
+  name: string;
+  category: WardrobeCategory;
+  genderScope: 'boy' | 'girl' | 'unisex';
+  price: number;
+  tier: 'starter' | 'pro' | 'legend';
+  color: string;
+  accent: string;
+  description: string;
+}
+
+export interface StudentWardrobeState {
+  gender: AvatarGender | null;
+  genderLocked: boolean;
+  hatId: string;
+  outfitId: string;
+  weaponId: string;
+  auraId: string;
+  ownedItems: string[];
+}
+
+export const WARDROBE_CATALOG: WardrobeItem[];
+export function getStarterOwnedItems(): string[];
+export function getDefaultWardrobeState(gender?: AvatarGender | null): StudentWardrobeState;
+export function getWardrobeItem(id: string): WardrobeItem | undefined;
+export function getCatalogForGender(gender: AvatarGender | null): WardrobeItem[];

@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { PUBLIC_CATALOG_SQL } from './catalog.mjs';
+import { getDefaultWardrobeState, getStarterOwnedItems, getWardrobeItem } from './wardrobeCatalog.mjs';
 
 const ADMIN_COOKIE = 'sml_admin_sid';
 const STUDENT_COOKIE = 'sml_student_sid';
@@ -2175,6 +2176,294 @@ app.post('/api/student/dm/send', async (c) => {
   });
 });
 
+// ================= STUDENT CARTOON AVATAR & WARDROBE =================
+
+function parseWardrobeRow(row) {
+  const starter = getStarterOwnedItems();
+  if (!row) return getDefaultWardrobeState(null);
+  const gender = row.gender === 'boy' || row.gender === 'girl' ? row.gender : null;
+  let owned = [];
+  try {
+    const parsed = JSON.parse(row.owned_items_json || '[]');
+    if (Array.isArray(parsed)) owned = parsed.map((x) => String(x || '').trim()).filter(Boolean);
+  } catch {
+    owned = [];
+  }
+  const ownedSet = new Set([...starter, ...owned]);
+  return {
+    gender,
+    genderLocked: Number(row.gender_locked) === 1,
+    hatId: row.hat_id || 'hat_none',
+    outfitId: row.outfit_id || (gender === 'girl' ? 'outfit_girl_uniform' : 'outfit_boy_uniform'),
+    weaponId: row.weapon_id || 'weapon_wood_sword',
+    auraId: row.aura_id || 'aura_none',
+    ownedItems: Array.from(ownedSet),
+  };
+}
+
+app.get('/api/student/wardrobe', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+
+  await db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(auth.user.id).run();
+  const [walletRow, wardrobeRow] = await db.batch([
+    db.prepare('SELECT diamonds FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
+    db
+      .prepare(
+        'SELECT student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json FROM student_wardrobe WHERE student_id = ?'
+      )
+      .bind(auth.user.id),
+  ]);
+
+  const diamonds = Number(walletRow.results?.[0]?.diamonds || 0);
+  const wardrobe = parseWardrobeRow(wardrobeRow.results?.[0] || null);
+  return jsonRes(c, { ok: true, wardrobe, diamonds });
+});
+
+app.post('/api/student/wardrobe/choose-gender', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+  const gender = body?.gender === 'boy' || body?.gender === 'girl' ? body.gender : null;
+  if (!gender) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng chọn giới tính Nam hoặc Nữ.' }, 400);
+  }
+
+  const existing = await db
+    .prepare(
+      'SELECT student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json FROM student_wardrobe WHERE student_id = ?'
+    )
+    .bind(auth.user.id)
+    .first();
+
+  if (existing && Number(existing.gender_locked) === 1) {
+    return jsonRes(
+      c,
+      { ok: false, error: 'Giới tính nhân vật chỉ được chọn 1 lần duy nhất. Hãy nhờ Thầy mở khóa nếu cần đổi!' },
+      403
+    );
+  }
+
+  const prev = parseWardrobeRow(existing);
+  const defaultOutfit = gender === 'girl' ? 'outfit_girl_uniform' : 'outfit_boy_uniform';
+  const curOutfitItem = getWardrobeItem(prev.outfitId);
+  const nextOutfit =
+    curOutfitItem && (curOutfitItem.genderScope === 'unisex' || curOutfitItem.genderScope === gender)
+      ? prev.outfitId
+      : defaultOutfit;
+  const curHatItem = getWardrobeItem(prev.hatId);
+  const nextHat =
+    curHatItem && (curHatItem.genderScope === 'unisex' || curHatItem.genderScope === gender)
+      ? prev.hatId
+      : 'hat_none';
+  const ownedJson = JSON.stringify(prev.ownedItems);
+
+  await db
+    .prepare(
+      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json, updated_at)
+       VALUES (?, ?, 1, ?, ?, ?, ?, ?, datetime('now'))
+       ON CONFLICT(student_id) DO UPDATE SET
+         gender = excluded.gender,
+         gender_locked = 1,
+         hat_id = excluded.hat_id,
+         outfit_id = excluded.outfit_id,
+         updated_at = datetime('now')`
+    )
+    .bind(auth.user.id, gender, nextHat, nextOutfit, prev.weaponId, prev.auraId, ownedJson)
+    .run();
+
+  return jsonRes(c, {
+    ok: true,
+    wardrobe: {
+      ...prev,
+      gender,
+      genderLocked: true,
+      hatId: nextHat,
+      outfitId: nextOutfit,
+    },
+  });
+});
+
+app.post('/api/student/wardrobe/buy', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+  const itemId = String(body?.itemId || '').trim();
+  const item = getWardrobeItem(itemId);
+  if (!item) {
+    return jsonRes(c, { ok: false, error: 'Không tìm thấy trang bị trong cửa hàng.' }, 404);
+  }
+
+  const existing = await db
+    .prepare(
+      'SELECT student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json FROM student_wardrobe WHERE student_id = ?'
+    )
+    .bind(auth.user.id)
+    .first();
+  const wardrobe = parseWardrobeRow(existing);
+
+  if (!wardrobe.gender) {
+    return jsonRes(c, { ok: false, error: 'Em hãy chọn giới tính nhân vật (Nam/Nữ) trước khi mua đồ!' }, 400);
+  }
+  if (item.genderScope !== 'unisex' && item.genderScope !== wardrobe.gender) {
+    return jsonRes(c, { ok: false, error: 'Trang bị này không phù hợp với giới tính nhân vật đã chọn.' }, 400);
+  }
+  if (wardrobe.ownedItems.includes(item.id)) {
+    return jsonRes(c, { ok: false, error: 'Em đã sở hữu trang bị này rồi.' }, 400);
+  }
+
+  await db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(auth.user.id).run();
+
+  if (item.price > 0) {
+    const deductRes = await db
+      .prepare(
+        'UPDATE game_student_wallet SET diamonds = diamonds - ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND diamonds >= ?'
+      )
+      .bind(item.price, auth.user.id, item.price)
+      .run();
+    if (!deductRes?.meta?.changes || Number(deductRes.meta.changes) <= 0) {
+      return jsonRes(c, { ok: false, error: `Không đủ Kim Cương 💎 (cần ${item.price} 💎).` }, 400);
+    }
+  }
+
+  const nextOwned = Array.from(new Set([...wardrobe.ownedItems, item.id]));
+  const nextWardrobe = {
+    ...wardrobe,
+    ownedItems: nextOwned,
+    hatId: item.category === 'hat' ? item.id : wardrobe.hatId,
+    outfitId: item.category === 'outfit' ? item.id : wardrobe.outfitId,
+    weaponId: item.category === 'weapon' ? item.id : wardrobe.weaponId,
+    auraId: item.category === 'aura' ? item.id : wardrobe.auraId,
+  };
+
+  await db
+    .prepare(
+      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+       ON CONFLICT(student_id) DO UPDATE SET
+         hat_id = excluded.hat_id,
+         outfit_id = excluded.outfit_id,
+         weapon_id = excluded.weapon_id,
+         aura_id = excluded.aura_id,
+         owned_items_json = excluded.owned_items_json,
+         updated_at = datetime('now')`
+    )
+    .bind(
+      auth.user.id,
+      nextWardrobe.gender,
+      nextWardrobe.genderLocked ? 1 : 0,
+      nextWardrobe.hatId,
+      nextWardrobe.outfitId,
+      nextWardrobe.weaponId,
+      nextWardrobe.auraId,
+      JSON.stringify(nextWardrobe.ownedItems)
+    )
+    .run();
+
+  const walletRow = await db.prepare('SELECT diamonds FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
+  return jsonRes(c, {
+    ok: true,
+    wardrobe: nextWardrobe,
+    diamonds: Number(walletRow?.diamonds || 0),
+    item,
+  });
+});
+
+app.post('/api/student/wardrobe/equip', async (c) => {
+  const auth = await requireStudentSession(c);
+  if (auth.errorRes) return auth.errorRes;
+  const db = c.env.DB;
+
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const existing = await db
+    .prepare(
+      'SELECT student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json FROM student_wardrobe WHERE student_id = ?'
+    )
+    .bind(auth.user.id)
+    .first();
+  const wardrobe = parseWardrobeRow(existing);
+  const ownedSet = new Set(wardrobe.ownedItems);
+
+  const validateSlot = (rawId, expectedCategory, fallbackId) => {
+    if (rawId === undefined || rawId === null) return { ok: true, id: fallbackId };
+    const id = String(rawId).trim();
+    const item = getWardrobeItem(id);
+    if (!item || item.category !== expectedCategory) {
+      return { ok: false, error: `Trang bị không hợp lệ (${expectedCategory}).` };
+    }
+    if (!ownedSet.has(id)) {
+      return { ok: false, error: `Em chưa sở hữu "${item.name}".` };
+    }
+    if (item.genderScope !== 'unisex' && wardrobe.gender && item.genderScope !== wardrobe.gender) {
+      return { ok: false, error: `"${item.name}" không phù hợp với giới tính nhân vật đã chọn.` };
+    }
+    return { ok: true, id };
+  };
+
+  const hatCheck = validateSlot(body?.hatId, 'hat', wardrobe.hatId);
+  if (!hatCheck.ok) return jsonRes(c, { ok: false, error: hatCheck.error }, 400);
+  const outfitCheck = validateSlot(body?.outfitId, 'outfit', wardrobe.outfitId);
+  if (!outfitCheck.ok) return jsonRes(c, { ok: false, error: outfitCheck.error }, 400);
+  const weaponCheck = validateSlot(body?.weaponId, 'weapon', wardrobe.weaponId);
+  if (!weaponCheck.ok) return jsonRes(c, { ok: false, error: weaponCheck.error }, 400);
+  const auraCheck = validateSlot(body?.auraId, 'aura', wardrobe.auraId);
+  if (!auraCheck.ok) return jsonRes(c, { ok: false, error: auraCheck.error }, 400);
+
+  const nextWardrobe = {
+    ...wardrobe,
+    hatId: hatCheck.id,
+    outfitId: outfitCheck.id,
+    weaponId: weaponCheck.id,
+    auraId: auraCheck.id,
+  };
+
+  await db
+    .prepare(
+      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+       ON CONFLICT(student_id) DO UPDATE SET
+         hat_id = excluded.hat_id,
+         outfit_id = excluded.outfit_id,
+         weapon_id = excluded.weapon_id,
+         aura_id = excluded.aura_id,
+         updated_at = datetime('now')`
+    )
+    .bind(
+      auth.user.id,
+      nextWardrobe.gender,
+      nextWardrobe.genderLocked ? 1 : 0,
+      nextWardrobe.hatId,
+      nextWardrobe.outfitId,
+      nextWardrobe.weaponId,
+      nextWardrobe.auraId,
+      JSON.stringify(nextWardrobe.ownedItems)
+    )
+    .run();
+
+  return jsonRes(c, { ok: true, wardrobe: nextWardrobe });
+});
+
 // ================= ADMIN AUTH =================
 
 app.post('/api/admin/login', async (c) => {
@@ -3251,6 +3540,31 @@ app.post('/api/admin/students/delete', async (c) => {
   ]);
   await audit(db, sub, 'admin', 'DELETE_STUDENT', `${target.code}:${target.full_name}`);
   return jsonRes(c, { ok: true, deletedId: uid });
+});
+
+app.post('/api/admin/students/:id/unlock-gender', async (c) => {
+  const db = c.env.DB;
+  const sub = c.get('adminSub');
+  const studentId = String(c.req.param('id') || '').trim();
+  if (!studentId) {
+    return jsonRes(c, { ok: false, error: 'Thiếu mã học sinh.' }, 400);
+  }
+  const target = await db.prepare("SELECT id, code, full_name FROM users WHERE id = ? AND role = 'student'").bind(studentId).first();
+  if (!target) {
+    return jsonRes(c, { ok: false, error: 'Không tìm thấy học sinh.' }, 404);
+  }
+  await db
+    .prepare(
+      `INSERT INTO student_wardrobe (student_id, gender_locked, updated_at)
+       VALUES (?, 0, datetime('now'))
+       ON CONFLICT(student_id) DO UPDATE SET
+         gender_locked = 0,
+         updated_at = datetime('now')`
+    )
+    .bind(studentId)
+    .run();
+  await audit(db, sub, 'admin', 'UNLOCK_STUDENT_GENDER', `${target.code}:${target.full_name}`);
+  return jsonRes(c, { ok: true, studentId, genderLocked: false });
 });
 
 // --- Backup & Restore ---
