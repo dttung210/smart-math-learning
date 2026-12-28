@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Check, Lock, Sparkles, Swords, X } from 'lucide-react';
 import { CartoonHeroAvatar, type AvatarAction } from './CartoonHeroAvatar';
+
+const HeroAvatar3DWebGL = lazy(() => import('./HeroAvatar3DWebGL'));
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
 import { triggerConfettiCelebrate } from '@/components/cartoon/ConfettiCelebrate';
 import { CartoonSpringList } from '@/components/cartoon/CartoonSpringList';
@@ -308,31 +310,52 @@ export function WardrobeShopModal({
             {/* Left: Live Cartoon Avatar Stage */}
             <div className="flex flex-col items-center justify-between rounded-2xl border border-teal-400/25 bg-gradient-to-b from-[#0C2736] to-[#06131A] p-4 lg:col-span-5">
               <div className="flex w-full items-center justify-between text-[11px] font-bold text-teal-200">
-                <span>Sân khấu thử đồ</span>
+                <span>Sân khấu 3D 360°</span>
                 <button
                   type="button"
                   onClick={() => setPreviewAction((a) => (a === 'attack' ? 'ultimate' : 'attack'))}
                   className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/20 px-2.5 py-1 text-[11px] font-extrabold text-amber-200 transition hover:bg-amber-500/30"
                 >
                   <Swords className="h-3.5 w-3.5" />
-                  Thử vung vũ khí ⚔️
+                  ⚔️ Thử tung chiêu 3D
                 </button>
               </div>
 
-              <div className="my-3 flex min-h-[210px] items-center justify-center">
-                <CartoonHeroAvatar
-                  gender={effectiveGender}
-                  hatId={previewSlots.hatId}
-                  outfitId={previewSlots.outfitId}
-                  weaponId={previewSlots.weaponId}
-                  auraId={previewSlots.auraId}
-                  action={previewAction}
-                  size={190}
-                />
+              <div className="my-2.5 relative h-[280px] w-full overflow-hidden rounded-2xl border border-teal-400/25 bg-[#06131A]/85 sm:h-[320px]">
+                <Suspense
+                  fallback={
+                    <div className="flex h-full w-full items-center justify-center">
+                      <CartoonHeroAvatar
+                        gender={effectiveGender}
+                        hatId={previewSlots.hatId}
+                        outfitId={previewSlots.outfitId}
+                        weaponId={previewSlots.weaponId}
+                        auraId={previewSlots.auraId}
+                        action={previewAction}
+                        size={180}
+                      />
+                    </div>
+                  }
+                >
+                  <HeroAvatar3DWebGL
+                    gender={effectiveGender}
+                    hatId={previewSlots.hatId}
+                    outfitId={previewSlots.outfitId}
+                    weaponId={previewSlots.weaponId}
+                    auraId={previewSlots.auraId}
+                    action={previewAction}
+                    className="h-full w-full"
+                  />
+                </Suspense>
+                <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
+                  <span className="rounded-full border border-white/15 bg-slate-950/75 px-3 py-0.5 text-[10px] font-bold text-teal-100 backdrop-blur-sm">
+                    🔄 Kéo để xoay Nhân vật 3D 360°
+                  </span>
+                </div>
               </div>
 
               {previewItem && (
-                <div className="w-full space-y-2.5 rounded-xl border border-white/10 bg-slate-950/60 p-3">
+                <div className="w-full space-y-2 rounded-xl border border-white/10 bg-slate-950/60 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-xs font-black text-white">{previewItem.name}</span>
                     <span
@@ -345,6 +368,12 @@ export function WardrobeShopModal({
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-300">{previewItem.description}</p>
+                  {previewItem.specialEffect && (
+                    <div className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[10px] font-extrabold text-amber-200">
+                      <Sparkles className="h-3 w-3 shrink-0 text-amber-300" />
+                      <span>Hiệu ứng 3D: {previewItem.specialEffect}</span>
+                    </div>
+                  )}
                   <button
                     type="button"
                     disabled={busy || isPreviewEquipped}
@@ -446,6 +475,11 @@ export function WardrobeShopModal({
                           )}
                         </div>
                         <p className="mt-1.5 text-[11px] text-slate-300">{item.description}</p>
+                        {item.specialEffect && (
+                          <div className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-200">
+                            ✨ {item.specialEffect}
+                          </div>
+                        )}
                       </div>
 
                       <div className="mt-3 flex items-center justify-between gap-2">

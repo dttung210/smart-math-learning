@@ -10,6 +10,8 @@ export interface WardrobeItem {
   tier: 'starter' | 'pro' | 'legend';
   color: string;
   accent: string;
+  vfxColor?: string;
+  specialEffect?: string;
   description: string;
 }
 

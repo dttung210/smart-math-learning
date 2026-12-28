@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v115.0 (Plan 01: Nhân Vật 3D Three.js PBR Xoay 360° Đổi Ngoại Trang & Giá Kim Cương `150–4.500 💎`)**:
+  - Cập nhật `wardrobeCatalog.mjs`/`.d.mts`/`.ts` thang giá mới (`150–350`, `600–1.400`, `2.000–4.500 💎`) + `specialEffect` & `vfxColor`.
+  - Tạo `heroRig3D.ts` (`buildHeroRig3D` PBR mượt Nam/Nữ + mũ/vũ khí/cánh 3D) & `HeroAvatar3DWebGL.tsx` (xoay 360° + `dispose()` đầy đủ), tích hợp lazy-load vào `WardrobeShopModal.tsx`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` tách chunk `HeroAvatar3DWebGL`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v114.0 (Đẩy Đậm Sâu Hơn Nữa Sắc Độ Phân Vùng Cho Cả 4 Gói Màu)**:
   - Cập nhật `web/src/index.css`: đẩy đậm sâu không pastel cho `crimson-gold` (`#E8C584` / `#E598A4` / `#A86E24` / `.royal-zone-basic #E6C07B` / `.royal-zone-advanced #E2929F`) cùng `emerald-gold`, `sapphire-coral`, `royal-violet`, viền `3px` cho `.teal-band-glass` và `2px` cho thẻ `#FFFFFF`.
   - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) và chụp `qa_v114_ultra_bold.png` (`1366×768`) PASS.

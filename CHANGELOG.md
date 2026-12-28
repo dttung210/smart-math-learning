@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v115.0 — Plan 01: Nhân Vật 3D Three.js PBR Xoay 360° Đổi Ngoại Trang & Giá Kim Cương Mới (`150–4.500 💎`) — 2026-12-28
+- **Thang Giá Kim Cương & Hiệu Ứng 3D (`wardrobeCatalog.mjs`, `wardrobeCatalog.d.mts`, `wardrobeCatalog.ts`)**:
+  - Nâng cấp thang giá Kim Cương danh giá: Tân Thủ `150–350 💎`, Cao Thủ `600–1.400 💎`, Huyền Thoại `2.000–4.500 💎` (giữ `0 💎` cho đồ mặc định); bổ sung `specialEffect` & `vfxColor` cho trang bị Cao Thủ & Huyền Thoại.
+- **Nhân Vật 3D Three.js PBR (`heroRig3D.ts`, `HeroAvatar3DWebGL.tsx`)**:
+  - `buildHeroRig3D(THREE, config)`: dựng Nhân vật 3D PBR mượt bóng (`SphereGeometry`, `CapsuleGeometry`, `ConeGeometry`, `TorusGeometry`, `OctahedronGeometry`, `MeshStandardMaterial`) phân biệt rõ Nam/Nữ (tóc 3D, mắt long lanh, váy xòe xếp tầng + nơ lưng cho Nữ vs cầu vai kim loại + giáp ngực + áo choàng bay cho Nam), 12+ mũ 3D, 10 vũ khí 3D, 6 hào quang/đôi cánh 3D và `animate(t, action)`.
+  - `HeroAvatar3DWebGL.tsx` (lazy-loaded chunk `HeroAvatar3DWebGL` `557.50 kB`): sân khấu bệ đá phát sáng 3D ánh sáng 3 điểm, kéo chuột/chạm xoay 360°, tung chiêu live và `dispose()` đầy đủ.
+- **Phòng Thay Đồ 3D 360° (`WardrobeShopModal.tsx`)**:
+  - Tích hợp `<Suspense>` + `React.lazy(() => import('./HeroAvatar3DWebGL'))` (`h-[280px] sm:h-[320px]`), nhãn hướng dẫn `🔄 Kéo để xoay Nhân vật 3D 360°`, nút `⚔️ Thử tung chiêu 3D` và huy hiệu `item.specialEffect`; giữ nguyên chọn giới tính 1 lần, mua bằng Kim Cương & pháo giấy.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi; `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`).
+
 ## v114.0 — Đẩy Đậm Sâu Hơn Nữa Sắc Độ Phân Vùng Cho Cả 4 Gói Màu — 2026-12-28
 - **Gói mặc định `👑 Đỏ Hoàng Gia – Vàng Kim` (`web/src/index.css`)**:
   - Đẩy đậm sâu sắc độ không pastel: `--pack-band-a: #E8C584` (Vàng Hoàng Kim Đậm Ấm), `--pack-band-b: #E598A4` (Đỏ Nhung Hồng Đậm), `--pack-band-accent: linear-gradient(135deg, #E28D9B 0%, #E6BD74 100%)`, `--pack-card-border: #A86E24` (viền `2px solid`), `.royal-zone-basic` (`#E6C07B`, `2px solid #B07628`), `.royal-zone-advanced` (`#E2929F`, `2px solid #991B1B`).
