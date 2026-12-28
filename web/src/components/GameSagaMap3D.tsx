@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Crown, Lock, Sparkles, Star } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Crown, Layers, Lock, Sparkles, Star } from 'lucide-react';
 import { drawRpgHeroAvatar3D } from './game3d/fx3dHelpers';
+import { useGraphicsMode } from './game3d/useGraphicsMode';
+
+const KnightFortressMapWebGL = lazy(() => import('./game3d/KnightFortressMapWebGL'));
 
 export interface SagaStageNode {
   stageNum: 1 | 2 | 3 | 4;
@@ -15,6 +18,7 @@ export interface GameSagaMap3DProps {
   stages: SagaStageNode[];
   onSelectStage: (stageNum: 1 | 2 | 3 | 4) => void;
   heroClass?: 'knight' | 'mage' | 'ranger';
+  bossName?: string;
 }
 
 type StageNum = 1 | 2 | 3 | 4;
@@ -981,7 +985,10 @@ export function GameSagaMap3D({
   stages,
   onSelectStage,
   heroClass = 'knight',
+  bossName = 'Trùm Cuối Chương',
 }: GameSagaMap3DProps) {
+  const { mode, toggleMode, webglSupported } = useGraphicsMode();
+  const isWebGLActive = mode === '3d' && webglSupported;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -1114,6 +1121,7 @@ export function GameSagaMap3D({
   );
 
   useEffect(() => {
+    if (isWebGLActive) return;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -1287,133 +1295,218 @@ export function GameSagaMap3D({
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, []);
+  }, [isWebGLActive]);
 
   const hoveredNode = hoveredStage ? normalizedStages[hoveredStage - 1] : null;
   const isHoveredUnlocked = Boolean(hoveredNode?.unlocked);
   const tierMeta = TIER_META[tier];
+  const dialogueLine =
+    activeStageNum === 4 || activeStageNum === null
+      ? `⚔️ Hiệp Sĩ: "Đã mở cổng Ngai Vàng! Sẵn sàng đối đầu ${bossName}!"`
+      : `🛡️ Hiệp Sĩ: "Vượt 3 Pháo Đài Tiền Tuyến (Ải ${activeStageNum}/3) để tiến vào Ải 4 Đấu ${bossName}!"`;
+
+  const renderStagePills = (overlay = false) => (
+    <div
+      className={
+        overlay
+          ? 'absolute inset-x-2 bottom-2 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5'
+          : 'flex flex-wrap items-center justify-center gap-1.5 px-2.5 py-2 bg-slate-950/85 border-t border-teal-500/20'
+      }
+      role="group"
+      aria-label="Chọn ải trong chiến dịch"
+    >
+      {normalizedStages.map((stage) => {
+        const isHovered = hoveredStage === stage.stageNum;
+        const isActive = activeStageNum === stage.stageNum;
+        const isBoss = stage.stageNum === 4;
+
+        let pillStyle =
+          'bg-slate-950/75 text-slate-400 border-violet-500/30 opacity-75 cursor-not-allowed';
+
+        if (stage.unlocked) {
+          if (stage.done) {
+            pillStyle = isHovered
+              ? 'bg-emerald-600/90 text-amber-100 border-amber-300 shadow-md shadow-emerald-500/30 scale-[1.03]'
+              : 'bg-emerald-950/80 text-emerald-200 border-emerald-400/50 hover:border-amber-300';
+          } else if (isActive) {
+            pillStyle = isHovered
+              ? 'bg-cyan-500/90 text-slate-950 border-cyan-200 shadow-md shadow-cyan-400/40 scale-[1.03]'
+              : 'bg-cyan-950/85 text-cyan-100 border-cyan-400/80 shadow-sm shadow-cyan-500/30';
+          } else if (isBoss) {
+            pillStyle = isHovered
+              ? 'bg-rose-600/90 text-amber-100 border-amber-300 shadow-md shadow-rose-500/35 scale-[1.03]'
+              : 'bg-rose-950/80 text-rose-200 border-rose-400/50';
+          } else {
+            pillStyle = isHovered
+              ? 'bg-sky-600/90 text-white border-cyan-300 shadow-md shadow-cyan-500/30 scale-[1.03]'
+              : 'bg-slate-900/80 text-slate-100 border-cyan-500/40';
+          }
+        }
+
+        return (
+          <button
+            key={stage.stageNum}
+            type="button"
+            disabled={!stage.unlocked}
+            title={
+              stage.unlocked
+                ? `${STAGE_PILL_LABELS[stage.stageNum]}: ${stage.title}`
+                : `${STAGE_PILL_LABELS[stage.stageNum]} (Chưa mở khóa)`
+            }
+            aria-label={`${STAGE_PILL_LABELS[stage.stageNum]} - ${stage.title}${
+              stage.done ? ' (Đã hoàn thành)' : !stage.unlocked ? ' (Đã khóa)' : ''
+            }`}
+            onClick={() => {
+              if (stage.unlocked) {
+                onSelectStage(stage.stageNum);
+              }
+            }}
+            onMouseEnter={() => setHoveredStage(stage.stageNum)}
+            onMouseLeave={() =>
+              setHoveredStage((prev) => (prev === stage.stageNum ? null : prev))
+            }
+            onFocus={() => setHoveredStage(stage.stageNum)}
+            onBlur={() =>
+              setHoveredStage((prev) => (prev === stage.stageNum ? null : prev))
+            }
+            className={`inline-flex items-center gap-1 rounded-full border px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold backdrop-blur-md transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${pillStyle}`}
+          >
+            {!stage.unlocked ? (
+              <Lock className="w-3 h-3 shrink-0 opacity-80" />
+            ) : stage.done ? (
+              <Star className="w-3 h-3 shrink-0 text-amber-300 fill-amber-300" />
+            ) : isBoss ? (
+              <Crown className="w-3 h-3 shrink-0 text-amber-300" />
+            ) : isActive ? (
+              <span className="w-2 h-2 rounded-full bg-cyan-300 animate-pulse shrink-0" />
+            ) : null}
+            <span>{STAGE_PILL_LABELS[stage.stageNum]}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 
   return (
-    <div
-      ref={containerRef}
-      className="relative h-[210px] sm:h-[245px] w-full rounded-2xl overflow-hidden border border-cyan-500/30 shadow-lg select-none bg-slate-950"
-    >
-      <canvas
-        ref={canvasRef}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        onClick={handleCanvasClick}
-        style={{ cursor: isHoveredUnlocked ? 'pointer' : 'default' }}
-        className="block w-full h-full touch-manipulation"
-        aria-label={`Bản đồ chiến dịch 3D: ${chapterTitle}`}
-      />
-
-      {/* Top HUD: Chapter title + Tier + Progress */}
-      <div className="pointer-events-none absolute inset-x-2.5 top-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0 rounded-full bg-slate-950/70 backdrop-blur-md border border-cyan-400/25 px-2.5 py-1 shadow-sm">
-          <Sparkles className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
-          <span className="text-[11px] sm:text-xs font-semibold text-slate-100 truncate">
-            {chapterTitle}
+    <div className="space-y-2 rounded-2xl border border-teal-500/30 bg-slate-950/95 p-2.5 shadow-lg select-none">
+      {/* Top Campaign Map Toolbar: Story Label + 3D WebGL <-> 2D Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold text-amber-200">
+            ⚔️ Hiệp Sĩ Đấu Boss
+          </span>
+          <span className="truncate text-[11px] font-semibold text-teal-100/85">
+            3 Ải liên tiếp → Ải 4 Đấu Trùm Cuối
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span
-            className={`rounded-full border px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold backdrop-blur-md ${tierMeta.badgeClass}`}
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-teal-400/30 bg-slate-900/90 px-2.5 py-0.5 text-[10px] font-bold text-teal-200">
+            {isWebGLActive ? 'Đang chạy: 3D WebGL' : 'Đang chạy: 2D Mượt'}
+          </span>
+          <button
+            type="button"
+            onClick={toggleMode}
+            disabled={!webglSupported && mode === '2d'}
+            title={
+              !webglSupported
+                ? 'Thiết bị không hỗ trợ WebGL — đang dùng bản đồ 2D mượt'
+                : isWebGLActive
+                  ? 'Chuyển sang bản đồ 2D mượt'
+                  : 'Chuyển sang bản đồ 3D WebGL'
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-400/45 bg-gradient-to-r from-[#0F766E] to-[#0891B2] px-3 py-1 text-[11px] font-extrabold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {tierMeta.label}
-          </span>
-          <span className="rounded-full bg-slate-950/70 border border-emerald-400/30 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-emerald-200 backdrop-blur-md">
-            {completedCount}/4 ★
-          </span>
+            {isWebGLActive ? <Layers className="h-3.5 w-3.5" /> : <Box className="h-3.5 w-3.5" />}
+            <span>3D WebGL ↔ 2D</span>
+          </button>
         </div>
       </div>
 
-      {/* Hover stage title tooltip */}
-      {hoveredNode && (
-        <div className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 hidden sm:flex items-center gap-1.5 rounded-full bg-slate-950/85 border border-cyan-400/40 px-3 py-0.5 text-[11px] text-cyan-100 shadow-md backdrop-blur-md whitespace-nowrap">
-          <span className="truncate max-w-[300px] font-bold text-amber-200">{hoveredNode.title}</span>
-          {!hoveredNode.unlocked && (
-            <span className="text-violet-300 text-[10px]">(Chưa mở khóa)</span>
+      {isWebGLActive ? (
+        <div className="overflow-hidden rounded-xl border border-teal-400/25 bg-slate-950">
+          <Suspense
+            fallback={
+              <div className="flex h-[240px] sm:h-[280px] w-full items-center justify-center bg-slate-950 text-xs font-bold text-teal-200">
+                Đang tải bản đồ Pháo Đài 3D WebGL...
+              </div>
+            }
+          >
+            <KnightFortressMapWebGL
+              stages={normalizedStages.map((s) => ({
+                stageNum: s.stageNum,
+                title: s.title,
+                unlocked: s.unlocked,
+                completed: s.done,
+              }))}
+              activeStageNum={activeStageNum ?? 4}
+              bossName={bossName}
+              chapterTitle={chapterTitle}
+              onSelectStage={(s) => {
+                if (s >= 1 && s <= 4) {
+                  onSelectStage(s as StageNum);
+                }
+              }}
+            />
+          </Suspense>
+          {renderStagePills(false)}
+        </div>
+      ) : (
+        <div
+          ref={containerRef}
+          className="relative h-[210px] sm:h-[245px] w-full rounded-xl overflow-hidden border border-cyan-500/30 bg-slate-950"
+        >
+          <canvas
+            ref={canvasRef}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerLeave}
+            onClick={handleCanvasClick}
+            style={{ cursor: isHoveredUnlocked ? 'pointer' : 'default' }}
+            className="block w-full h-full touch-manipulation"
+            aria-label={`Bản đồ chiến dịch 3D: ${chapterTitle}`}
+          />
+
+          {/* Top HUD: Chapter title + Tier + Progress */}
+          <div className="pointer-events-none absolute inset-x-2.5 top-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0 rounded-full bg-slate-950/70 backdrop-blur-md border border-cyan-400/25 px-2.5 py-1 shadow-sm">
+              <Sparkles className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+              <span className="text-[11px] sm:text-xs font-semibold text-slate-100 truncate">
+                {chapterTitle}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold backdrop-blur-md ${tierMeta.badgeClass}`}
+              >
+                {tierMeta.label}
+              </span>
+              <span className="rounded-full bg-slate-950/70 border border-emerald-400/30 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-emerald-200 backdrop-blur-md">
+                {completedCount}/4 ★
+              </span>
+            </div>
+          </div>
+
+          {/* Hover stage title tooltip */}
+          {hoveredNode && (
+            <div className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 hidden sm:flex items-center gap-1.5 rounded-full bg-slate-950/85 border border-cyan-400/40 px-3 py-0.5 text-[11px] text-cyan-100 shadow-md backdrop-blur-md whitespace-nowrap">
+              <span className="truncate max-w-[300px] font-bold text-amber-200">{hoveredNode.title}</span>
+              {!hoveredNode.unlocked && (
+                <span className="text-violet-300 text-[10px]">(Chưa mở khóa)</span>
+              )}
+            </div>
           )}
+
+          {renderStagePills(true)}
         </div>
       )}
 
-      {/* Compact accessible bottom overlay pill buttons synced with canvas hover */}
-      <div
-        className="absolute inset-x-2 bottom-2 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5"
-        role="group"
-        aria-label="Chọn ải trong chiến dịch"
-      >
-        {normalizedStages.map((stage) => {
-          const isHovered = hoveredStage === stage.stageNum;
-          const isActive = activeStageNum === stage.stageNum;
-          const isBoss = stage.stageNum === 4;
-
-          let pillStyle =
-            'bg-slate-950/75 text-slate-400 border-violet-500/30 opacity-75 cursor-not-allowed';
-
-          if (stage.unlocked) {
-            if (stage.done) {
-              pillStyle = isHovered
-                ? 'bg-emerald-600/90 text-amber-100 border-amber-300 shadow-md shadow-emerald-500/30 scale-[1.03]'
-                : 'bg-emerald-950/80 text-emerald-200 border-emerald-400/50 hover:border-amber-300';
-            } else if (isActive) {
-              pillStyle = isHovered
-                ? 'bg-cyan-500/90 text-slate-950 border-cyan-200 shadow-md shadow-cyan-400/40 scale-[1.03]'
-                : 'bg-cyan-950/85 text-cyan-100 border-cyan-400/80 shadow-sm shadow-cyan-500/30';
-            } else if (isBoss) {
-              pillStyle = isHovered
-                ? 'bg-rose-600/90 text-amber-100 border-amber-300 shadow-md shadow-rose-500/35 scale-[1.03]'
-                : 'bg-rose-950/80 text-rose-200 border-rose-400/50';
-            } else {
-              pillStyle = isHovered
-                ? 'bg-sky-600/90 text-white border-cyan-300 shadow-md shadow-cyan-500/30 scale-[1.03]'
-                : 'bg-slate-900/80 text-slate-100 border-cyan-500/40';
-            }
-          }
-
-          return (
-            <button
-              key={stage.stageNum}
-              type="button"
-              disabled={!stage.unlocked}
-              title={
-                stage.unlocked
-                  ? `${STAGE_PILL_LABELS[stage.stageNum]}: ${stage.title}`
-                  : `${STAGE_PILL_LABELS[stage.stageNum]} (Chưa mở khóa)`
-              }
-              aria-label={`${STAGE_PILL_LABELS[stage.stageNum]} - ${stage.title}${
-                stage.done ? ' (Đã hoàn thành)' : !stage.unlocked ? ' (Đã khóa)' : ''
-              }`}
-              onClick={() => {
-                if (stage.unlocked) {
-                  onSelectStage(stage.stageNum);
-                }
-              }}
-              onMouseEnter={() => setHoveredStage(stage.stageNum)}
-              onMouseLeave={() =>
-                setHoveredStage((prev) => (prev === stage.stageNum ? null : prev))
-              }
-              onFocus={() => setHoveredStage(stage.stageNum)}
-              onBlur={() =>
-                setHoveredStage((prev) => (prev === stage.stageNum ? null : prev))
-              }
-              className={`inline-flex items-center gap-1 rounded-full border px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold backdrop-blur-md transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${pillStyle}`}
-            >
-              {!stage.unlocked ? (
-                <Lock className="w-3 h-3 shrink-0 opacity-80" />
-              ) : stage.done ? (
-                <Star className="w-3 h-3 shrink-0 text-amber-300 fill-amber-300" />
-              ) : isBoss ? (
-                <Crown className="w-3 h-3 shrink-0 text-amber-300" />
-              ) : isActive ? (
-                <span className="w-2 h-2 rounded-full bg-cyan-300 animate-pulse shrink-0" />
-              ) : null}
-              <span>{STAGE_PILL_LABELS[stage.stageNum]}</span>
-            </button>
-          );
-        })}
+      {/* 1-line Knight / Boss Story Dialogue Bar (non-blocking) */}
+      <div className="pointer-events-none flex items-center justify-between gap-2 rounded-xl border border-teal-500/20 bg-slate-900/90 px-3 py-1.5 text-[11px] font-semibold text-teal-100">
+        <span className="truncate">{dialogueLine}</span>
+        <span className="shrink-0 text-[10px] font-bold text-amber-300">
+          {completedCount}/4 Ải ★
+        </span>
       </div>
     </div>
   );

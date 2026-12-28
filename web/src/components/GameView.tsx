@@ -2548,6 +2548,7 @@ export function GameView({ onGoStudent }: { onGoStudent: () => void }) {
                     chapterTitle={activeCampaignChapter.chapter_title}
                     tier={effectiveTier}
                     heroClass={selectedHeroClass}
+                    bossName={lore.bossName}
                     stages={campaignStages.map((st) => ({
                       stageNum: st.num,
                       title: st.name,

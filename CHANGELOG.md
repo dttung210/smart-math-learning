@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v93.0 — Plan 04: Bản Đồ 3D WebGL Hiệp Sĩ Đấu Boss (Three.js Lazy Chunk + 3D/2D Auto Switch) — 2026-12-28
+- **Lõi Three.js WebGL & Nhận diện thiết bị (`web/src/components/game3d/useGraphicsMode.ts`)**:
+  - Cài đặt `three` & `@types/three`, bổ sung `detectWebGLSupport()` (`try/catch` an toàn) và hook `useGraphicsMode()`: mặc định `'3d'` trên máy tính (`innerWidth >= 768 && webglSupported`) và `'2d'` trên điện thoại (`< 768px`) hoặc khi không có WebGL. Dùng 100% React state (0 `localStorage`/`sessionStorage`).
+- **Bản đồ 3D 3 Pháo Đài → Ải 4 Đấu Trùm (`web/src/components/game3d/KnightFortressMapWebGL.tsx`)**:
+  - Render cảnh 3D WebGL lazy-loaded (`KnightFortressMapWebGL` tách chunk riêng) gồm 3 đảo Pháo Đài Deep Teal/Ngọc Bích nối nhau bằng cầu năng lượng 3D + Đảo 4 Ngai Vàng Đấu Trùm Cuối Ruby/Hoàng Kim với pha lê xoay lơ lửng, Raycaster chọn ải trực tiếp, parallax theo chuột và `dispose()` đầy đủ (`cancelAnimationFrame`, listeners, geometry, material, renderer) khi unmount.
+- **Tích hợp Bản Đồ Chiến Dịch (`web/src/components/GameSagaMap3D.tsx`, `web/src/components/GameView.tsx`)**:
+  - Thêm thanh công cụ đầu Bản đồ Chiến dịch với nút gạt **`3D WebGL ↔ 2D`** và trạng thái rõ (`Đang chạy: 3D WebGL` / `Đang chạy: 2D Mượt`), thanh thoại 1 dòng không chặn nút bấm của Hiệp Sĩ / Trùm, giữ nguyên 100% logic & selector E2E (3 cấp độ, 3 tim, 3 anh hùng, 4 ải, kho 4.134+ câu & xếp hạng).
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `19/19` unit tests PASS, `tsc --noEmit` & `vite build` tách riêng chunk `KnightFortressMapWebGL-C8vdSjqT.js` (`549.85 kB`).
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `forumUpgradeTested: true`).
+
 ## v92.0 — Plan 03: Command Bar & Unified Toolbars (Micro-Studio) — 2026-12-28
 - **Design Tokens & CSS (`web/src/index.css`)**:
   - Bổ sung bộ class Micro-Studio cho thanh điều hướng và thanh công cụ thống nhất: `.command-bar-shell`, `.command-nav-rail`, `.command-nav-item`, `.command-nav-item-active`, `.taskbar-icon-dock`, `.unified-action-ribbon`, `.ribbon-filter-pill`, `.ribbon-filter-pill-active` với chuẩn chiều cao compact (`h-8`, `h-9`, `h-12`), hairline `1px` và responsive scroll/flex an toàn không tràn ngang.

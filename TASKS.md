@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v93.0 (Plan 04: Bản Đồ 3D WebGL Hiệp Sĩ Đấu Boss — Three.js Lazy Chunk & 3D/2D Auto Switch)**:
+  - Cài đặt `three` + `@types/three`, tạo `web/src/components/game3d/useGraphicsMode.ts` (100% React state, 0 `localStorage`/`sessionStorage`, mặc định `'3d'` khi `>= 768px && webglSupported`, `'2d'` khi `< 768px`) và `web/src/components/game3d/KnightFortressMapWebGL.tsx` (3 Đảo Pháo Đài + Đảo 4 Đấu Trùm + Raycaster + `dispose()` đầy đủ).
+  - Tích hợp nút gạt `3D WebGL ↔ 2D`, `React.lazy`/`Suspense` và thanh thoại Hiệp Sĩ / Trùm vào `GameSagaMap3D.tsx` & `GameView.tsx`, giữ nguyên 100% logic game & selector E2E.
+  - `npm run check` PASS (`19/19` unit tests, `tsc --noEmit`, `vite build` tách riêng chunk `KnightFortressMapWebGL-C8vdSjqT.js`), `tests/e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`, `noTokenInWebStorage: true`, `mobileNoOverflow: true`), và đã deploy Cloudflare Workers production (`https://toan.thaytung.workers.dev`).
 - [x] **v92.0 (Plan 03: Command Bar & Unified Toolbars — Micro-Studio)**:
   - Đã thêm Micro-Studio CSS classes (`.command-bar-shell`, `.command-nav-rail`, `.command-nav-item*`, `.taskbar-icon-dock`, `.unified-action-ribbon`, `.ribbon-filter-pill*`) trong `web/src/index.css` và chuẩn hóa `App.tsx` cùng 6 màn hình (`StudentPortal.tsx`, `TheoryLabView.tsx`, `GameView.tsx`, `ForumView.tsx`, `MathVerseView.tsx`, `AdminDashboard.tsx`), loại bỏ hoàn toàn `font-editorial-serif`.
   - `npm run check` PASS (`19/19` unit tests, `tsc --noEmit`, `vite build`); `tests/e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
