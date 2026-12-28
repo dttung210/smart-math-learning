@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v108.0 (Plan 01: Hệ Thiết Kế Brilliant.org / Coursera `1px` Siêu Sạch & Lưới 3 Cột 16:9 Tràn Viền)**:
+  - Nâng cấp `web/src/index.css` sang Light Mode `#F1F5F9` + thẻ `#FFFFFF` viền mảnh `1px solid #E2E8F0` và cập nhật `web/src/App.tsx` dùng `sml_theme_v108` mặc định `darkMode = false` + Topbar `1px` sạch.
+  - Đại phẫu `web/src/components/StudentPortal.tsx`: xóa cột phải thừa, mở rộng lưới 3 cột ảnh bìa `aspect-[16/9]` tràn viền (`xl:grid-cols-3`), bỏ `TypedMascotLine`/`RoughHighlight`/`KawaiiMascot`/`TiltCartoonCard` và giữ 1 Banner `.toon-quest-hero` gọn sạch.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v107.0 (URGENT FIX: Tương Phản Light Mode `.toon-quest-hero` & Viền Mềm Sang Trọng)**:
   - Ép `.toon-quest-hero` luôn dùng nền gradient Xanh Đêm Sâu `#091B30 → #0E314D` ở cả Light & Dark mode và gỡ bỏ hoàn toàn `2.5px solid #1E293B` + bóng `4px 4px 0` / `5px 5px 0` trong `web/src/index.css`.
   - Cập nhật `ArcanumQuestBar.tsx` (`onDark`) và `StudentPortal.tsx` giữ độ tương phản cao cho toàn bộ nhãn & nút bấm trong `.toon-quest-hero`.

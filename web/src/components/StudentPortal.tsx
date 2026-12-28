@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { VisionProgressRing } from '@/components/ui/nexus-primitives';
-import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
-import { CartoonSpringList } from '@/components/cartoon/CartoonSpringList';
-import { RoughHighlight } from '@/components/cartoon/RoughHighlight';
-import { TiltCartoonCard } from '@/components/cartoon/TiltCartoonCard';
+import { CartoonIcon } from '@/components/ui/CartoonIcon';
 import { ArcanumQuestBar } from '@/components/cartoon/ArcanumQuestBar';
-import { TypedMascotLine } from '@/components/cartoon/TypedMascotLine';
 import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
 import { getDefaultWardrobeState, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import {
@@ -1003,12 +999,6 @@ export function StudentPortal({
                           auraId={activeWardrobe.auraId}
                           size={64}
                         />
-                        <KawaiiMascot
-                          character="Backpack"
-                          mood={overallPct >= 80 ? 'blissful' : inProgressCount > 0 ? 'excited' : 'happy'}
-                          size={42}
-                          className="hidden sm:inline-block"
-                        />
                       </button>
 
                       <div className="min-w-0 flex-1 space-y-1">
@@ -1020,18 +1010,12 @@ export function StudentPortal({
                             {student.code}
                           </Badge>
                           <span className="inline-flex items-center gap-1 rounded-full bg-teal-600/80 px-2.5 py-0.5 text-[10px] font-extrabold text-white ring-1 ring-teal-300/40">
-                            🔥 <RoughHighlight type="underline" color="#38BDF8">Mục tiêu hôm nay</RoughHighlight>
+                            🔥 Mục tiêu hôm nay
                           </span>
                         </div>
-                        <div className="text-xs font-medium text-sky-100/90">
-                          <TypedMascotLine
-                            strings={[
-                              'Mỗi video xem xong tự động cộng +10 XP & +5 Kim Cương!',
-                              'Hoàn thành 1 Ải Đối Kháng để nhận thêm Kim Cương mua trang phục!',
-                              'Chinh phục toàn bộ chương trình Toán THCS chuẩn SGK!',
-                            ]}
-                          />
-                        </div>
+                        <p className="text-xs font-medium text-sky-100/90">
+                          Mỗi video xem xong tự động cộng +10 XP &amp; +5 Kim Cương • Chinh phục Toán THCS chuẩn SGK!
+                        </p>
                         <div className="truncate text-[11px] text-sky-100/80">
                           Hạn học tập: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
                           {activeResumeTarget ? ` • Tiếp nối: ${activeResumeTarget.video_title}` : ''}
@@ -1045,7 +1029,7 @@ export function StudentPortal({
                         size="sm"
                         disabled={!activeResumeTarget && enrolledCourses.length === 0}
                         onClick={handleResumeOrStart}
-                        className="btn-amber-contrast h-11 rounded-xl border-b-[3px] px-5 text-xs font-black sm:text-sm"
+                        className="h-11 rounded-xl bg-[#F97316] px-5 text-xs font-black text-white shadow-sm transition hover:bg-orange-600 sm:text-sm"
                       >
                         ▶ Tiếp tục bài đang học
                       </Button>
@@ -1243,9 +1227,8 @@ export function StudentPortal({
             className="space-y-6"
           >
 
-            <div className="grid items-start gap-6 lg:grid-cols-12">
-            {/* LEFT MAIN COLUMN (8/12): FILTER + TEAL GLASS COURSE CARDS */}
-            <div className="min-w-0 space-y-5 lg:col-span-8">
+            {/* FULL-WIDTH COURSE HUB: FILTER RIBBON + 3-COLUMN 16:9 CARDS */}
+            <div className="min-w-0 space-y-6">
               {/* UNIFIED ACTION RIBBON: FILTER & SEARCH BAR */}
               <div className="unified-action-ribbon flex flex-wrap items-center justify-between gap-3">
                 <div className="no-scrollbar flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 sm:w-auto sm:flex-wrap sm:pb-0">
@@ -1310,7 +1293,7 @@ export function StudentPortal({
                   </p>
                 </div>
               ) : (
-                <CartoonSpringList className="space-y-4">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                   {filteredCourseCards.map((c) => {
                     const isCustomImg = /^https?:\/\//i.test(c.cover_theme || '');
                     const isAdv =
@@ -1331,7 +1314,6 @@ export function StudentPortal({
                         bar: 'from-cyan-500 to-teal-600',
                         btn: 'btn-vibrant-sky',
                       };
-                    const formulaTex = gradeInfo.tex || theme.tex;
                     const courseWithCover = c as StudentCourseCard & { cover_image?: string | null };
                     const coverImageSrc = isCustomImg
                       ? c.cover_theme
@@ -1343,23 +1325,19 @@ export function StudentPortal({
                     const pct = c.totalVideos > 0 ? Math.round((c.watchedVideos / c.totalVideos) * 100) : 0;
 
                     return (
-                      <TiltCartoonCard key={c.id}>
                       <div
+                        key={c.id}
                         onClick={() => openCourseClassroom(c.id)}
-                        className="teal-glass-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl"
+                        className="teal-glass-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
                       >
-                        {/* Thin Top Grade Identity Accent Strip (h-1.5) */}
-                        <div aria-hidden="true" className={cn('h-1.5 w-full shrink-0 bg-gradient-to-r', gradeVibrant.bar)} />
-
-                        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
-                        {/* Left Editorial Grade Illustration (aspect-video) + Compact KaTeX Label */}
-                        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-800 dark:bg-stone-900 sm:w-48">
+                        {/* Top Edge-to-Edge 16:9 Cover Image */}
+                        <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
                           <img
                             src={coverImageSrc}
                             alt={c.title}
                             width={1200}
                             height={675}
-                            loading="lazy"
+                            loading="eager"
                             decoding="async"
                             onError={(e) => {
                               const img = e.currentTarget;
@@ -1371,67 +1349,33 @@ export function StudentPortal({
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-slate-950/20" />
-                          <div className="absolute left-2 top-2 right-2 flex items-center justify-between gap-1">
-                            <span className="rounded-full bg-[#0F172A]/90 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-xs backdrop-blur-xs">
-                              {gradeInfo.badge}
-                            </span>
-                            {pct === 100 && (
-                              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs">
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                              </span>
-                            )}
-                          </div>
-                          {!isCustomImg && (
-                            <div className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-lg border border-stone-300/80 bg-[#FAF8F5]/95 px-2.5 py-1 text-xs font-bold text-foreground shadow-sm dark:border-stone-700 dark:bg-stone-900/95 dark:text-white">
-                              <MathFormula tex={formulaTex} />
-                            </div>
-                          )}
+                          <span className="absolute left-3 top-3 rounded-full bg-[#0F172A]/85 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-xs">
+                            {gradeInfo.badge}
+                          </span>
+                          <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-xs backdrop-blur-xs dark:bg-slate-900/90 dark:text-slate-100">
+                            {c.totalVideos} video
+                          </span>
                         </div>
 
-                        {/* Center Course Details */}
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {isAdv && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-700">
-                                ★ Nâng cao
-                              </span>
-                            )}
-                            <span className="rounded-full border border-stone-200 bg-stone-100 px-2.5 py-0.5 text-[10px] font-extrabold text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200">
-                              {c.totalVideos} video bài giảng
-                            </span>
-                            {pct === 100 ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 ring-1 ring-emerald-500/35 dark:text-emerald-300">
-                                <Trophy className="h-3 w-3" /> Hoàn thành 100%
-                              </span>
-                            ) : pct > 0 ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800 ring-1 ring-amber-500/35 dark:text-amber-300">
-                                <Zap className="h-3 w-3" /> Đang học &bull; {pct}%
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#9F1239]/10 px-2.5 py-0.5 text-[10px] font-extrabold text-[#9F1239] ring-1 ring-[#9F1239]/25 dark:text-rose-300">
-                                <Sparkles className="h-3 w-3" /> Sẵn sàng học
-                              </span>
-                            )}
-                          </div>
-                          <h2 className="font-display text-base font-extrabold tracking-tight text-foreground transition-colors group-hover:text-[#9F1239] dark:text-white dark:group-hover:text-rose-400 sm:text-lg">
+                        {/* Card Body */}
+                        <div className="flex flex-1 flex-col p-5">
+                          <h2 className="font-display line-clamp-2 text-lg font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
                             {c.title}
                           </h2>
-                          <p className="line-clamp-2 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                             {c.description ||
                               (isAdv
                                 ? 'Chuyên đề toán học chuyên sâu theo từng dạng bài.'
                                 : 'Video lý thuyết + Infographic bám sát chương trình sách giáo khoa.')}
                           </p>
-                          <div className="space-y-1 pt-0.5">
-                            <div className="flex items-center justify-between gap-2 text-[11px]">
-                              <span className="font-extrabold tabular-nums text-foreground dark:text-slate-200">
+
+                          <div className="mt-auto space-y-2 pt-4">
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="font-bold tabular-nums text-slate-700 dark:text-slate-200">
                                 Đã học {c.watchedVideos}/{c.totalVideos} bài &bull; {pct}%
                               </span>
-                              <span className="font-semibold text-muted-foreground">
-                                {pct === 100 ? 'Xuất sắc!' : c.totalVideos - c.watchedVideos > 0 ? `Còn ${c.totalVideos - c.watchedVideos} bài` : ''}
-                              </span>
                             </div>
-                            <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                               <div
                                 className={cn(
                                   'h-full rounded-full bg-gradient-to-r transition-all duration-300',
@@ -1441,136 +1385,19 @@ export function StudentPortal({
                               />
                             </div>
                           </div>
-                        </div>
 
-                        {/* Right Progress Ring + Editorial Book Crimson CTA */}
-                        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-stone-200 pt-3 dark:border-stone-800 sm:flex-col sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-                          <VisionProgressRing
-                            percent={pct}
-                            size={56}
-                            strokeWidth={5}
-                            tone={pct === 100 ? 'emerald' : isAdv ? 'amber' : 'cyan'}
-                            label={`${pct}%`}
-                          />
-                          <Button
-                            size="sm"
-                            className="btn-teal-primary h-9 rounded-xl px-4 text-xs font-extrabold transition group-hover:translate-x-0.5"
+                          <button
+                            type="button"
+                            className="mt-4 w-full rounded-xl bg-teal-600 py-2.5 text-center text-xs font-bold text-white transition hover:bg-teal-700"
                           >
                             {pct === 100 ? 'Ôn lại ngay →' : pct > 0 ? 'Học tiếp →' : 'Vào học ngay →'}
-                          </Button>
-                        </div>
+                          </button>
                         </div>
                       </div>
-                      </TiltCartoonCard>
                     );
                   })}
-                </CartoonSpringList>
+                </div>
               )}
-            </div>
-
-            {/* RIGHT STICKY COLUMN (4/12): CRISP EDITORIAL CONTROL PANEL */}
-            <aside className="space-y-5 lg:sticky lg:top-20 lg:col-span-4">
-              <div className="teal-glass-card rounded-2xl p-5 sm:p-6">
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-primary">
-                  Bảng Điều Khiển Học Tập
-                </div>
-                <div className="mt-4 flex items-center gap-4">
-                  <VisionProgressRing
-                    percent={overallPct}
-                    size={84}
-                    strokeWidth={7}
-                    tone={overallPct >= 80 ? 'emerald' : 'cyan'}
-                    label={`${overallPct}%`}
-                    sublabel="Tổng tiến độ"
-                  />
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="font-display text-base font-extrabold text-foreground dark:text-white">
-                      {overallPct === 0
-                        ? 'Bắt đầu bài đầu tiên!'
-                        : overallPct >= 80
-                          ? 'Phong độ tuyệt vời!'
-                          : 'Tiếp tục giữ nhịp nhé!'}
-                    </div>
-                    <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                      Mỗi video xem xong tự động cộng <strong>+10 XP</strong> &amp; <strong>+5 💎</strong> vào hồ sơ học sinh.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800/70">
-                    <div className="font-display text-lg font-extrabold text-foreground dark:text-white">
-                      {enrolledCourses.length}
-                    </div>
-                    <div className="text-[10px] font-bold text-muted-foreground">Lớp mở</div>
-                  </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800/70">
-                    <div className="font-display text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
-                      {totalAllWatched}
-                    </div>
-                    <div className="text-[10px] font-bold text-muted-foreground">Đã xem</div>
-                  </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800/70">
-                    <div className="font-display text-lg font-extrabold text-amber-600 dark:text-amber-400">
-                      {inProgressCount}
-                    </div>
-                    <div className="text-[10px] font-bold text-muted-foreground">Đang học</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="teal-glass-card space-y-3 rounded-2xl p-5">
-                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-primary">
-                  <Sparkles className="h-4 w-4" />
-                  <span>Tiện ích nhanh cho em</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setArenaChapterId(currentVideo?.chapter_id);
-                    setArenaOpen(true);
-                  }}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left text-xs font-extrabold text-foreground transition hover:-translate-y-0.5 hover:border-primary hover:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:hover:border-primary"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Crown className="h-4 w-4 text-amber-500" />
-                    Xem Bảng Xếp Hạng &amp; XP
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void openDmModal()}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left text-xs font-extrabold text-foreground transition hover:-translate-y-0.5 hover:border-primary hover:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:hover:border-primary"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Mail className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-                    Tin nhắn riêng từ Thầy Tùng
-                    {dmUnreadCount > 0 && (
-                      <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-black text-white">
-                        {dmUnreadCount} mới
-                      </span>
-                    )}
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQaOpen(true);
-                    setQaFeedback('');
-                    loadMyQuestions().catch(() => {});
-                  }}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left text-xs font-extrabold text-foreground transition hover:-translate-y-0.5 hover:border-primary hover:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white dark:hover:border-primary"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <MessageCircleQuestion className="h-4 w-4 text-primary" />
-                    Gửi câu hỏi riêng cho Thầy Tùng
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
-                </button>
-              </div>
-            </aside>
             </div>
           </motion.div>
         );

@@ -164,11 +164,11 @@ export default function App() {
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
-      const saved = window.localStorage.getItem('sml_theme_v95');
-      if (saved === 'light') return false;
-      return true;
+      const saved = window.localStorage.getItem('sml_theme_v108');
+      if (saved === 'dark') return true;
+      return false;
     } catch {
-      return true;
+      return false;
     }
   });
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -350,7 +350,7 @@ export default function App() {
     setDarkMode((prev) => {
       const next = !prev;
       try {
-        window.localStorage.setItem('sml_theme_v95', next ? 'dark' : 'light');
+        window.localStorage.setItem('sml_theme_v108', next ? 'dark' : 'light');
       } catch {}
       return next;
     });
@@ -677,14 +677,14 @@ export default function App() {
         )}
       >
         {/* Studio Topbar */}
-        <header className="pwa-safe-top studio-topbar sticky top-0 z-30 flex h-14 w-full items-center justify-between gap-3 px-3 sm:px-5">
+        <header className="pwa-safe-top studio-topbar sticky top-0 z-30 flex h-14 w-full items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-3 backdrop-blur-md dark:border-slate-800 dark:bg-[#0F172A]/95 sm:px-5">
           {/* Topbar Left: Mobile Menu Button + Desktop Sidebar Toggle + Active Tab Indicator */}
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Mở menu điều hướng"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-teal-500/25 border-b-[3px] bg-white/75 text-teal-900 transition hover:bg-teal-50 active:translate-y-[1px] lg:hidden dark:bg-white/5 dark:text-teal-100 dark:hover:bg-white/10"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 lg:hidden dark:border-slate-700 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -693,7 +693,7 @@ export default function App() {
               onClick={() => setSidebarCollapsed((c) => !c)}
               aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
               title={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-              className="hidden h-9 items-center gap-1.5 rounded-xl border border-teal-500/30 border-b-[3px] bg-white/75 px-2.5 text-xs font-extrabold text-teal-900 transition hover:bg-teal-50 active:translate-y-[1px] lg:inline-flex dark:bg-white/10 dark:text-teal-100 dark:hover:bg-white/15"
+              className="hidden h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 lg:inline-flex dark:border-slate-700 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15"
             >
               {sidebarCollapsed ? <ChevronRight className="h-4 w-4 shrink-0" /> : <ChevronLeft className="h-4 w-4 shrink-0" />}
               <span className="hidden xl:inline">{sidebarCollapsed ? 'Mở rộng' : 'Thu gọn'}</span>
@@ -714,7 +714,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => void handleInstallAppClick()}
-                  className="taskbar-pill-cyan inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-b-[3px] px-2.5 text-xs font-extrabold transition active:translate-y-[1px]"
+                  className="taskbar-pill-cyan inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-bold transition"
                   title="Cài ứng dụng (PWA)"
                   aria-label="Cài ứng dụng Toán Thầy Tùng"
                 >
@@ -732,7 +732,7 @@ export default function App() {
                   }}
                   aria-label="Đổi bảng màu"
                   title="Đổi bảng màu"
-                  className="taskbar-pill-violet flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-b-[3px] px-2.5 text-xs font-extrabold transition active:translate-y-[1px]"
+                  className="taskbar-pill-violet flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-bold transition"
                 >
                   <CartoonIcon name="artist-palette" size={16} />
                   <span className={cn('h-2 w-2 shrink-0 rounded-full ring-1 ring-white/50', activePaletteDot)} />
@@ -791,7 +791,7 @@ export default function App() {
                 onClick={toggleDarkMode}
                 aria-label={darkMode ? 'Chế độ Sáng / Tối: Tối' : 'Chế độ Sáng / Tối: Sáng'}
                 title="Chế độ Sáng / Tối"
-                className="taskbar-pill-amber flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-b-[3px] px-2.5 text-xs font-extrabold transition active:translate-y-[1px]"
+                className="taskbar-pill-amber flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs font-bold transition"
               >
                 <CartoonIcon name={darkMode ? 'sun' : 'crescent-moon'} size={16} />
               </button>
@@ -800,7 +800,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => (isAuthenticated ? setWardrobeOpen(true) : navigate('student'))}
-              className="btn-amber-contrast hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border-b-[3px] px-3 py-1.5 text-xs font-extrabold transition active:translate-y-[1px] sm:inline-flex"
+              className="btn-amber-contrast hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-extrabold transition sm:inline-flex"
             >
               {isAuthenticated ? (
                 <>

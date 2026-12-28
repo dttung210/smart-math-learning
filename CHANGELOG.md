@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v108.0 — Plan 01: Hệ Thiết Kế Brilliant.org / Coursera `1px` Siêu Sạch & Lưới 3 Cột Ảnh Bìa 16:9 Tràn Viền — 2026-12-28
+- **Hệ Thiết Kế Brilliant.org / Coursera `1px` (`web/src/index.css`)**:
+  - Light Mode mặc định mới: nền trang `#F1F5F9`, thẻ `#FFFFFF` viền mảnh `1px solid #E2E8F0` + đổ bóng siêu êm (`border-radius: 16px`, bỏ hoàn toàn viền dày/bóng cứng), `.ribbon-filter-pill` `#F8FAFC` viền `1px solid #CBD5E1` & `.ribbon-filter-pill-active` `#0D9488`, `.toon-quest-hero` Xanh Đêm `#0F172A → #1E293B`; Dark Mode `#0B1120` thẻ `#131C31`. Giữ nguyên `.video-focus-smooth`.
+- **Khóa Theme Mặc Định Light & Topbar Sạch (`web/src/App.tsx`)**:
+  - Đổi khóa `localStorage` sang `sml_theme_v108` mặc định `darkMode = false` (Light Mode `#F1F5F9` + Left Sidebar `#0F172A`), không ghi `localStorage` khi khởi tạo; Studio Topbar `#FFFFFF` viền `1px` và bỏ viền đáy dày trên nút taskbar.
+- **Lưới 3 Cột Ảnh Bìa 16:9 Tràn Viền (`web/src/components/StudentPortal.tsx`)**:
+  - Xóa hẳn cột phải thừa (`Bảng Điều Khiển Học Tập` + `Tiện ích nhanh cho em`) để mở rộng danh sách Khóa Học 100% chiều ngang thành lưới 3 cột (`grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6`) với ảnh bìa 16:9 tràn viền (`aspect-[16/9]`), badge gọn, thanh tiến độ 1 dòng và nút `Vào học ngay →` (`bg-teal-600`).
+  - Bỏ sạch `TypedMascotLine`, `RoughHighlight`, `KawaiiMascot`, `TiltCartoonCard` khỏi `StudentPortal.tsx`, giữ 1 Banner `.toon-quest-hero` siêu gọn + `ClassroomVideoStage` 60fps & mọi bộ lọc lớp E2E.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+
 ## v107.0 — URGENT FIX: Khắc Phục Triệt Để Tương Phản Light Mode (`.toon-quest-hero` & Viền Mềm Sang Trọng) — 2026-12-28
 - **Sửa bug chữ trắng trên nền trắng trong `.toon-quest-hero` (`web/src/index.css`)**:
   - Ép `.toon-quest-hero` luôn dùng nền gradient Xanh Đêm Sâu (`linear-gradient(135deg, #091B30 0%, #0E314D 55%, #0A2239 100%) !important`), chữ `#F8FAFC !important`, viền `1.5px solid rgba(56, 189, 248, 0.35) !important` và `.arcanum-progress-track` tối ở cả Light Mode lẫn Dark Mode.
