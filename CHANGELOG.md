@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v126.0 — Plan 01: Thêm 4 Gói Màu Đa Sắc & Đại Tu Phòng Chẩn Đoán Lý Thuyết Hoạt Hình Trực Quan — 2026-12-28
+- **Hệ Thống 8 Gói Màu Tương Phản Đậm (`web/src/index.css`, `web/src/App.tsx`)**:
+  - Bổ sung 4 gói màu mới bên cạnh 4 gói cũ: `multicolor-vivid` (`🌈 Đa Sắc Học Đường`), `sunset-amber` (`☀️ Hoàng Hôn Năng Động`), `ocean-mint` (`🌊 Đại Dương Neon`), `sakura-indigo` (`🌸 Anh Đào Học Viện`), đầy đủ token Light & Dark Mode tương phản cao, 0 ghi `localStorage` khi mount.
+- **Phòng Chẩn Đoán Lý Thuyết Hoạt Hình Trực Quan (`web/src/components/TheoryLabView.tsx`)**:
+  - Nâng cấp Banner đầu trang với `<CartoonIcon name="brain" />`, ảnh minh họa 3D `loading="eager"` & thống kê 3 màu Đèn Giao Thông (`🟢 Vững` • `🟡 Cần ôn` • `🔴 Hổng`).
+  - Phân màu riêng từng Khối Lớp (Toán 6 Xanh Lam, Toán 7 Xanh Ngọc, Toán 8 Tím, Toán 9 Đỏ Ruby), 3 Tab chế độ nổi khối 3D (`🃏 Thẻ Lật 3D`, `🗺️ Sơ Đồ Tư Duy`, `🩺 Chẩn Đoán 3 Màu`), và viền trái dày `border-l-[6px]` theo trạng thái trên thẻ chương.
+- **Kiểm chứng & Deploy**:
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `7.09s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev/api/health` HTTP 200).
+
 ## v125.0 — Plan 02: 4 Công Trình Kiến Trúc 3D Thật Sự `IdleRpgArchitecture3D.ts` & Game Idle RPG Tự Chạy Liền Mạch — 2026-12-28
 - **4 Công Trình Kiến Trúc 3D PBR (`web/src/components/game3d/IdleRpgArchitecture3D.ts`)**:
   - `buildZoneArchitecture3D(stageNum)`: Khu Vực 1 Cầu Đá Pha Lê 10 phiến + lan can đá + 6 trụ đèn lồng + Cổng Thành 2 tháp canh; Khu Vực 2 Đại Lộ Đền Thờ 6 cột đá cẩm thạch + vòm hành lang + chậu đuốc + 3 cổng sấm sét; Khu Vực 3 Tháp Cổ Xoắn Ốc 10 Tầng + Vòng Thiên Văn đồng vàng; Khu Vực 4 Pháo Đài Ngai Vàng Hắc Long sừng đá + khe dung nham + 4 tháp chậu nham thạch phun 36 tàn lửa.

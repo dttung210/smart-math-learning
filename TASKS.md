@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v126.0 (Plan 01: Thêm 4 Gói Màu Đa Sắc & Đại Tu Phòng Chẩn Đoán Lý Thuyết Hoạt Hình Trực Quan)**:
+  - Bổ sung 4 gói màu tương phản đậm (`multicolor-vivid`, `sunset-amber`, `ocean-mint`, `sakura-indigo`) trong `index.css` & mở rộng bộ chọn 8 gói màu trong `App.tsx`.
+  - Đại tu `TheoryLabView.tsx`: Banner 3D + thống kê Đèn Giao Thông 3 màu, phân màu riêng Toán 6–9, 3 Tab chế độ 3D (`🃏 Thẻ Lật 3D`, `🗺️ Sơ Đồ Tư Duy`, `🩺 Chẩn Đoán 3 Màu`) & thẻ `border-l-[6px]`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `7.09s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`) và deploy Cloudflare Workers (`/api/health` HTTP 200) PASS.
 - [x] **v125.0 (Plan 02: 4 Công Trình Kiến Trúc 3D Thật Sự `IdleRpgArchitecture3D.ts` & Game Idle RPG Tự Chạy Liền Mạch)**:
   - Tạo `IdleRpgArchitecture3D.ts` (`buildZoneArchitecture3D` 4 công trình kiến trúc 3D PBR cho 4 Ải) & nâng cấp `ArenaBattle3DWebGL.tsx` (cơ chế Idle RPG Auto-Run `'jog'` từ `x = -4.0` vào `-2.15`, camera góc nhìn thứ 3 điện ảnh + `arch.dispose()`).
   - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `8.07s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`207542a7-5ac8-429c-b115-6d520d526595`, `/api/health` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v125_anime_wardrobe_base.png`, `qa_v125_anime_wardrobe_fullgear.png`, `qa_v125_idle_bridge_arch_3d.png`, `qa_v125_idle_boss_fortress_3d.png`) PASS.

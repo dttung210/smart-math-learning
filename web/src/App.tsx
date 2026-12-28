@@ -136,19 +136,35 @@ function PageSkeleton() {
   );
 }
 
-type PaletteId = 'crimson-gold' | 'emerald-gold' | 'sapphire-coral' | 'royal-violet';
+type PaletteId =
+  | 'crimson-gold'
+  | 'emerald-gold'
+  | 'sapphire-coral'
+  | 'royal-violet'
+  | 'multicolor-vivid'
+  | 'sunset-amber'
+  | 'ocean-mint'
+  | 'sakura-indigo';
 
 const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string; dot2: string }> = [
   { id: 'crimson-gold', label: '👑 Đỏ Hoàng Gia – Vàng Kim', dot: 'bg-[#991B1B]', dot2: 'bg-[#F59E0B]' },
   { id: 'emerald-gold', label: '🌿 Ngọc Bích – Vàng Kim', dot: 'bg-[#0F766E]', dot2: 'bg-[#F59E0B]' },
   { id: 'sapphire-coral', label: '🔷 Xanh Học Viện – Cam San Hô', dot: 'bg-[#1D4ED8]', dot2: 'bg-[#F97316]' },
   { id: 'royal-violet', label: '🔮 Tím Hoàng Tộc – Vàng Chanh', dot: 'bg-[#6D28D9]', dot2: 'bg-[#EAB308]' },
+  { id: 'multicolor-vivid', label: '🌈 Đa Sắc Học Đường', dot: 'bg-[#4F46E5]', dot2: 'bg-[#059669]' },
+  { id: 'sunset-amber', label: '☀️ Hoàng Hôn Năng Động', dot: 'bg-[#EA580C]', dot2: 'bg-[#F59E0B]' },
+  { id: 'ocean-mint', label: '🌊 Đại Dương Neon', dot: 'bg-[#0284C7]', dot2: 'bg-[#0D9488]' },
+  { id: 'sakura-indigo', label: '🌸 Anh Đào Học Viện', dot: 'bg-[#DB2777]', dot2: 'bg-[#4F46E5]' },
 ];
 
 function normalizePalette(raw: string | null): PaletteId {
   if (raw === 'emerald-gold') return 'emerald-gold';
   if (raw === 'sapphire-coral') return 'sapphire-coral';
   if (raw === 'royal-violet') return 'royal-violet';
+  if (raw === 'multicolor-vivid') return 'multicolor-vivid';
+  if (raw === 'sunset-amber') return 'sunset-amber';
+  if (raw === 'ocean-mint') return 'ocean-mint';
+  if (raw === 'sakura-indigo') return 'sakura-indigo';
   return 'crimson-gold';
 }
 
@@ -759,7 +775,7 @@ export default function App() {
                           Chọn Gói Màu Sắc
                         </span>
                         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
-                          4 Gói Màu
+                          8 Gói Màu
                         </span>
                       </div>
                       <div className="flex flex-col gap-1.5">

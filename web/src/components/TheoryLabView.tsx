@@ -253,6 +253,7 @@ export function TheoryLabView({
   const [lastOpenedVideoId, setLastOpenedVideoId] = useState<string>(savedSession?.lastOpenedVideoId || '');
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
   const [showGuideModal, setShowGuideModal] = useState(false);
+  const [studyMode, setStudyMode] = useState<'flashcard' | 'mindmap' | 'diagnostic'>('diagnostic');
 
   // Persist active diagnostic result in parent App state across tab switches
   useEffect(() => {
@@ -1105,9 +1106,36 @@ export function TheoryLabView({
   // =========================================================================
   const courseChapters = currentCourse?.chapters || [];
   const passedChapters = courseChapters.filter((ch) => ch.lastResult?.passed).length;
+  const reviewChapters = courseChapters.filter(
+    (ch) => ch.lastResult && !ch.lastResult.passed && ch.lastResult.pct >= 50
+  ).length;
+  const weakChapters = courseChapters.filter(
+    (ch) => ch.lastResult && !ch.lastResult.passed && ch.lastResult.pct < 50
+  ).length;
   const attemptedChapters = courseChapters.filter((ch) => Boolean(ch.lastResult)).length;
   const masteryPct = courseChapters.length > 0 ? Math.round((passedChapters / courseChapters.length) * 100) : 0;
   const currentPalette = getCourseVibrantPalette(currentCourse?.title);
+  const getGradeColorClass = (title?: string, active = false) => {
+    const t = (title || '').toLowerCase();
+    if (t.includes('6')) {
+      return active
+        ? 'border-[#0284C7] bg-[#0284C7] text-white shadow-md'
+        : 'border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 dark:border-sky-700 dark:bg-sky-950/60 dark:text-sky-200';
+    }
+    if (t.includes('7')) {
+      return active
+        ? 'border-[#059669] bg-[#059669] text-white shadow-md'
+        : 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200';
+    }
+    if (t.includes('8')) {
+      return active
+        ? 'border-[#7C3AED] bg-[#7C3AED] text-white shadow-md'
+        : 'border-violet-300 bg-violet-50 text-violet-900 hover:bg-violet-100 dark:border-violet-700 dark:bg-violet-950/60 dark:text-violet-200';
+    }
+    return active
+      ? 'border-[#E11D48] bg-[#E11D48] text-white shadow-md'
+      : 'border-rose-300 bg-rose-50 text-rose-900 hover:bg-rose-100 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-200';
+  };
   const bannerImageSrc = (() => {
     const t = (currentCourse?.title || '').toLowerCase();
     if (t.includes('6')) return '/images/grade-6-editorial.jpg';
@@ -1124,19 +1152,31 @@ export function TheoryLabView({
         <section className="teal-band-deep toon-quest-hero p-5 text-white shadow-lg sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-teal-200 backdrop-blur-sm sm:h-14 sm:w-14">
-                <Brain className="h-6 w-6 sm:h-7 sm:w-7" />
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm">
+                <CartoonIcon name="brain" size={34} />
               </div>
               <div className="min-w-0 flex-1 space-y-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-400/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-100">
-                  Phòng Lý Thuyết • Chẩn Đoán &amp; Đề Xuất Video Học Lại
+                  Phòng Lý Thuyết Hoạt Hình • Chẩn Đoán &amp; Đề Xuất Video
                 </span>
                 <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   Kiểm Tra Lý Thuyết Tổng Hợp Theo Chương
                 </h1>
                 <p className="max-w-2xl text-xs leading-relaxed text-teal-50/90 sm:text-sm">
-                  Làm nhanh bài chẩn đoán theo từng chương để phát hiện chính xác lỗ hổng kiến thức, tạo Thẻ lật 3D ôn câu sai và đề xuất Video bài giảng học lại.
+                  Quét nhanh 3 màu Đèn Giao Thông từng chương để vá lỗ hổng kiến thức bằng Thẻ lật 3D và Video bài giảng!
                 </p>
+                {/* 3 Traffic-Light Mastery Stats */}
+                <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] font-extrabold">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-0.5 text-emerald-200">
+                    🟢 Vững: {passedChapters}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/20 px-2.5 py-0.5 text-amber-200">
+                    🟡 Cần ôn: {reviewChapters}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/50 bg-rose-500/20 px-2.5 py-0.5 text-rose-200">
+                    🔴 Hổng: {weakChapters}
+                  </span>
+                </div>
                 <div className="max-w-md pt-1">
                   <ArcanumQuestBar
                     value={masteryPct}
@@ -1176,7 +1216,7 @@ export function TheoryLabView({
                   alt={`Minh họa ${currentCourse?.title || 'Phòng Lý thuyết'}`}
                   width={1200}
                   height={675}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   className="aspect-video w-full rounded-lg object-cover"
                 />
@@ -1221,10 +1261,8 @@ export function TheoryLabView({
                       type="button"
                       onClick={() => setSelectedCourseId(cr.id)}
                       className={cn(
-                        'inline-flex items-center gap-2 transition-all sm:text-sm',
-                        active
-                          ? 'ribbon-filter-pill ribbon-filter-pill-active'
-                          : 'ribbon-filter-pill'
+                        'inline-flex items-center gap-2 rounded-xl border-2 border-b-4 px-3.5 py-2 text-xs font-extrabold transition-all active:translate-y-0.5 sm:text-sm',
+                        getGradeColorClass(cr.title, active)
                       )}
                     >
                       <CartoonIcon name="open-book" size={18} />
@@ -1234,7 +1272,7 @@ export function TheoryLabView({
                           'rounded-full px-2 py-0.5 text-[10px] font-black tabular-nums',
                           active
                             ? 'bg-white/25 text-white'
-                            : 'bg-teal-50 text-teal-800 dark:bg-slate-700 dark:text-slate-200'
+                            : 'bg-white/80 text-slate-900 dark:bg-slate-800 dark:text-slate-100'
                         )}
                       >
                         {doneCnt}/{cr.chapters.length}
@@ -1265,6 +1303,46 @@ export function TheoryLabView({
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* 3 Raised 3D Mode Tabs */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-700/60">
+              <button
+                type="button"
+                onClick={() => setStudyMode('flashcard')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl border-b-4 px-3.5 py-2 text-xs font-extrabold transition active:translate-y-0.5',
+                  studyMode === 'flashcard'
+                    ? 'border-amber-700 bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md'
+                    : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200'
+                )}
+              >
+                🃏 Thẻ Lật 3D
+              </button>
+              <button
+                type="button"
+                onClick={() => setStudyMode('mindmap')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl border-b-4 px-3.5 py-2 text-xs font-extrabold transition active:translate-y-0.5',
+                  studyMode === 'mindmap'
+                    ? 'border-emerald-700 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md'
+                    : 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200'
+                )}
+              >
+                🗺️ Sơ Đồ Tư Duy
+              </button>
+              <button
+                type="button"
+                onClick={() => setStudyMode('diagnostic')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl border-b-4 px-3.5 py-2 text-xs font-extrabold transition active:translate-y-0.5',
+                  studyMode === 'diagnostic'
+                    ? 'border-rose-700 bg-gradient-to-r from-rose-500 to-red-600 text-white shadow-md'
+                    : 'border-rose-300 bg-rose-50 text-rose-900 hover:bg-rose-100 dark:border-rose-700 dark:bg-rose-950/50 dark:text-rose-200'
+                )}
+              >
+                🩺 Chẩn Đoán 3 Màu
+              </button>
             </div>
 
             {/* Compact Mastery Summary Strip */}
@@ -1320,16 +1398,37 @@ export function TheoryLabView({
                       ? 'bg-rose-600'
                       : 'bg-gradient-to-r from-[#0F766E] to-[#0891B2]';
 
+              const chapterLeftBorder =
+                chapterLevel === 'mastered'
+                  ? 'border-l-[6px] border-l-emerald-500'
+                  : chapterLevel === 'review'
+                    ? 'border-l-[6px] border-l-amber-500'
+                    : chapterLevel === 'weak'
+                      ? 'border-l-[6px] border-l-rose-500'
+                      : 'border-l-[6px] border-l-sky-500';
+              const chapterIcon =
+                chapterLevel === 'mastered'
+                  ? 'trophy'
+                  : chapterLevel === 'review'
+                    ? 'light-bulb'
+                    : chapterLevel === 'weak'
+                      ? 'fire'
+                      : 'books';
+
               return (
                 <div
                   key={ch.id}
-                  className="teal-glass-card flex flex-col justify-between overflow-hidden"
+                  className={cn(
+                    'teal-glass-card flex flex-col justify-between overflow-hidden',
+                    chapterLeftBorder
+                  )}
                 >
                   <div className={cn('h-1.5 w-full shrink-0', chapterBarClass)} />
                   <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-                    {/* TẦNG TRÊN: Số thứ tự chương + Badge trạng thái + Số câu & Video */}
+                    {/* TẦNG TRÊN: Icon hoạt hình 3D + Số thứ tự chương + Badge trạng thái + Số câu & Video */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2.5">
+                        <CartoonIcon name={chapterIcon} size={22} />
                         <span className="font-display text-xl font-extrabold leading-none text-teal-700 dark:text-teal-300">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
