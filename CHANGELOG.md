@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v120.0 — Plan 03: Trợ Lý Avatar 3D Tương Tác Hướng Dẫn Toàn Trang & Chụp 3 Ảnh QA Production — 2026-12-28
+- **Trợ Lý Avatar 3D Tương Tác Toàn Trang (`web/src/components/avatar/CompanionAvatar3D.tsx`, `web/src/App.tsx`)**:
+  - Tạo `CompanionAvatar3D.tsx`: hiển thị nổi góc dưới-phải (`fixed bottom-4 right-4 z-40`), tự ẩn hoàn toàn khi `hidden` (`isInBattle`) để không che đáp án, có nút thu gọn thành nút tròn nhỏ.
+  - Dùng đúng chân dung Anime 3D Studio học sinh đang mặc (`resolveHeroStudioPortrait(wardrobe)`) + viền hào quang `resolveHeroAuraColor(wardrobe)`, lời thoại hướng dẫn theo từng Tab (`home`, `student`, `theory`, `game`, `forum`, `admin`), 3 nút biểu cảm có hoạt ảnh thật (`👋 Vẫy tay`, `🎉 Cổ vũ`, `⚔️ Tung chiêu`) và nút `✨ Mở Phòng Thay Đồ 3D` (`onOpenWardrobe`).
+  - Chỉ dùng React `useState` (0 ghi `localStorage`/`sessionStorage` khi mount, bảo toàn `noTokenInWebStorage: true` & không che `[data-testid="hero-primary-cta"]`).
+- **Kiểm chứng, 3 Ảnh QA Production & Deploy**:
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `6.87s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`44b9ff42-0a36-4e0e-9260-a9e322f2a3f4`, `/api/health` HTTP 200).
+  - Chụp & kiểm tra trực quan 3 ảnh `1366×768` trên `https://toan.thaytung.workers.dev/?v=120`: `qa_v120_wardrobe_anime3d.png`, `qa_v120_battle_zeroscroll_4color.png`, `qa_v120_companion_3d.png`.
+
 ## v119.0 — Plan 02: Màn Hình Chiến Đấu Không Cuộn `100vh` + 4 Ô Đáp Án Game 3D 4 Màu + 4 Ải 3D WebGL Khác Biệt Hoàn Toàn — 2026-12-28
 - **4 Bối Cảnh & Cơ Chế 3D WebGL Khác Biệt (`web/src/components/game3d/ArenaBattle3DWebGL.tsx`)**:
   - Bỏ hoàn toàn `buildHeroRig3D` / `buildEnemyRig3D` hình trụ thô; dùng WebGL transparent canvas (`alpha: true`) phủ lên 4 nền Ải HD.

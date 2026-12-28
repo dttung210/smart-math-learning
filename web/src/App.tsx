@@ -1,10 +1,11 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ArrowRight, ArrowUp, BookOpen, Box, Brain, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight, Compass, Download, Gamepad2, Home, Lock, Menu, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, User, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { CartoonIcon } from '@/components/ui/CartoonIcon';
 import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
+import { CompanionAvatar3D } from '@/components/avatar/CompanionAvatar3D';
 import { WardrobeShopModal } from '@/components/avatar/WardrobeShopModal';
 import { AuroraFluidBackground } from '@/components/ui/nexus-primitives';
 import { getStudentWardrobe } from '@/lib/api';
@@ -174,6 +175,11 @@ export default function App() {
     }
   });
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [isInBattle, setIsInBattle] = useState(false);
+  const handleBattleModeChange = useCallback((inBattle: boolean) => {
+    setSidebarCollapsed(inBattle);
+    setIsInBattle(inBattle);
+  }, []);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [palette, setPalette] = useState<PaletteId>(() => {
     try {
@@ -935,7 +941,7 @@ export default function App() {
               wardrobe={wardrobe}
               diamonds={wardrobeDiamonds}
               onOpenWardrobe={() => setWardrobeOpen(true)}
-              onBattleModeChange={setSidebarCollapsed}
+              onBattleModeChange={handleBattleModeChange}
             />
           </Suspense>
         )}
@@ -1113,6 +1119,12 @@ export default function App() {
         </div>
       </footer>
       </div>
+      <CompanionAvatar3D
+        activeTab={view}
+        wardrobe={wardrobe}
+        hidden={isInBattle}
+        onOpenWardrobe={() => setWardrobeOpen(true)}
+      />
       <WardrobeShopModal
         open={wardrobeOpen}
         onClose={() => setWardrobeOpen(false)}

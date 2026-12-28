@@ -2,6 +2,9 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v120.0 (Plan 03: Trợ Lý Avatar 3D Tương Tác Hướng Dẫn Toàn Trang & Chụp 3 Ảnh QA Production)**:
+  - Tạo `CompanionAvatar3D.tsx` (hiển thị Anime 3D Studio theo `wardrobe`, hướng dẫn theo Tab, 3 biểu cảm `👋 Vẫy tay` / `🎉 Cổ vũ` / `⚔️ Tung chiêu`, `✨ Mở Phòng Thay Đồ 3D`, 0 ghi storage) và gắn vào `App.tsx` (`hidden={isInBattle}`).
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `6.87s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`, Version `44b9ff42-0a36-4e0e-9260-a9e322f2a3f4`, `/api/health` HTTP 200) và chụp 3 ảnh QA `1366×768` (`qa_v120_wardrobe_anime3d.png`, `qa_v120_battle_zeroscroll_4color.png`, `qa_v120_companion_3d.png`) PASS.
 - [x] **v119.0 (Plan 02: Màn Hình Chiến Đấu Không Cuộn `100vh` + 4 Ô Đáp Án Game 3D 4 Màu + 4 Ải 3D WebGL Khác Biệt)**:
   - Viết lại `ArenaBattle3DWebGL.tsx` (`alpha: true`, 4 cơ chế 3D riêng biệt cho Ải 1–4, 32 hạt 3D theo `vfxColor`, `dispose()` sạch RAM); nâng cấp `KnightArenaStageWebGL.tsx` (Hero 3D Studio vs Boss 3D Studio `/images/game3d/boss-g{6..9}-*.jpg`).
   - Nâng cấp `GameStage3DCanvas.tsx` (`h-[235px] sm:h-[260px] lg:h-[275px]`) & `GameCampaignPlayer.tsx` (Command Bar gọn, SVG xếp ngang `max-h-[115px]`, 4 ô đáp án Game 3D nổi khối 4 màu `#E11D48`/`#0284C7`/`#D97706`/`#7C3AED` vừa trọn `1366×768` không cuộn).
