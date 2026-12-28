@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Lock, Sparkles, Swords, X } from 'lucide-react';
 import { CartoonHeroAvatar, type AvatarAction } from './CartoonHeroAvatar';
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
+import { triggerConfettiCelebrate } from '@/components/cartoon/ConfettiCelebrate';
 import { CartoonSpringList } from '@/components/cartoon/CartoonSpringList';
 import {
   buyWardrobeItem,
@@ -160,6 +161,7 @@ export function WardrobeShopModal({
         onWardrobeChange(res.wardrobe, res.diamonds);
         setPreviewAction('ultimate');
         triggerCartoonBurst(null, 'gold');
+        triggerConfettiCelebrate('shop');
         setFeedback({ type: 'ok', text: `Đã mua & mặc ${item.name} (-${item.price} 💎)!` });
       }
     } catch (err) {

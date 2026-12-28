@@ -24,6 +24,9 @@ import { cn } from '@/lib/utils';
 import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
 import { RoughSketchBox } from '@/components/cartoon/RoughSketchBox';
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
+import { TypedMascotLine } from '@/components/cartoon/TypedMascotLine';
+import { ArcanumQuestBar } from '@/components/cartoon/ArcanumQuestBar';
+import { triggerConfettiCelebrate } from '@/components/cartoon/ConfettiCelebrate';
 
 interface TheoryChapterSummary {
   id: string;
@@ -396,6 +399,7 @@ export function TheoryLabView({
       setResult(res);
       if (res.passed || res.pct >= 80) {
         triggerCartoonBurst(null, 'victory');
+        triggerConfettiCelebrate('victory');
       }
       void loadChapters();
     } catch (err: any) {
@@ -1124,9 +1128,9 @@ export function TheoryLabView({
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-8">
-      {/* 1. BANNER TIÊU ĐỀ PHÒNG LÝ THUYẾT — .teal-band-deep + TealReveal */}
+      {/* 1. BANNER TIÊU ĐỀ PHÒNG LÝ THUYẾT — .toon-quest-hero */}
       <TealReveal>
-        <section className="teal-band-deep rounded-2xl border border-teal-500/25 p-5 shadow-lg sm:p-7">
+        <section className="teal-band-deep toon-quest-hero p-5 text-white shadow-lg sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-1 backdrop-blur-sm">
@@ -1136,18 +1140,30 @@ export function TheoryLabView({
                   size={48}
                 />
               </div>
-              <div className="min-w-0 space-y-1.5">
+              <div className="min-w-0 flex-1 space-y-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-400/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-100">
                   Phòng Lý Thuyết • Chẩn Đoán &amp; Đề Xuất Video Học Lại
                 </span>
                 <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   Kiểm Tra Lý Thuyết Tổng Hợp Theo Chương
                 </h1>
-                <p className="max-w-2xl text-xs leading-relaxed text-teal-50/85 sm:text-sm">
-                  Làm nhanh bài kiểm tra thuần lý thuyết của từng chương → Hệ thống tự phát hiện chính xác mảng kiến thức em còn hổng, tạo{' '}
-                  <strong className="text-white">Thẻ lật 3D ôn câu sai</strong> và đề xuất ngay{' '}
-                  <strong className="text-white">Video bài giảng liên quan</strong> để em học lại.
+                <p className="max-w-2xl text-xs leading-relaxed text-teal-50/90 sm:text-sm">
+                  <TypedMascotLine
+                    strings={[
+                      'Làm nhanh bài chẩn đoán để phát hiện chính xác lỗ hổng kiến thức!',
+                      'Hệ thống tự tạo Thẻ lật 3D ôn câu sai và đề xuất Video học lại!',
+                      'Đạt >= 80% để vững lý thuyết từng Chương Toán THCS!',
+                    ]}
+                  />
                 </p>
+                <div className="max-w-md pt-1">
+                  <ArcanumQuestBar
+                    value={masteryPct}
+                    label="Tiến độ vững lý thuyết"
+                    sublabel={`${passedChapters}/${courseChapters.length} chương`}
+                    tone="violet"
+                  />
+                </div>
               </div>
             </div>
 
@@ -1211,8 +1227,8 @@ export function TheoryLabView({
         </div>
       ) : (
         <div className="space-y-6">
-          {/* 2. BỘ CHỌN 5 KHỐI LỚP & SỐ CÂU (.unified-action-ribbon) */}
-          <div className="unified-action-ribbon">
+          {/* 2. BỘ CHỌN 5 KHỐI LỚP & SỐ CÂU (.toon-tool-group 1 tầng thoáng sạch) */}
+          <div className="toon-tool-group space-y-3 p-3.5 sm:p-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 {courses.map((cr) => {
@@ -1247,28 +1263,26 @@ export function TheoryLabView({
                 })}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-teal-200/60 pt-2.5 dark:border-teal-800/50 lg:border-t-0 lg:pt-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <CartoonIcon name="brain" size={16} />
                   Số câu:
                 </span>
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-teal-200/70 bg-white/75 p-1 dark:border-teal-800/60 dark:bg-slate-800/80">
-                  {([20, 25, 30] as const).map((cnt) => (
-                    <button
-                      key={cnt}
-                      type="button"
-                      onClick={() => setQuizCount(cnt)}
-                      className={cn(
-                        'transition-all',
-                        quizCount === cnt
-                          ? 'ribbon-filter-pill ribbon-filter-pill-active'
-                          : 'ribbon-filter-pill'
-                      )}
-                    >
-                      {cnt} câu
-                    </button>
-                  ))}
-                </div>
+                {([20, 25, 30] as const).map((cnt) => (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => setQuizCount(cnt)}
+                    className={cn(
+                      'transition-all',
+                      quizCount === cnt
+                        ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                        : 'ribbon-filter-pill'
+                    )}
+                  >
+                    {cnt} câu
+                  </button>
+                ))}
               </div>
             </div>
 

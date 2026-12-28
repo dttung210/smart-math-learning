@@ -4,6 +4,9 @@ import { VisionProgressRing } from '@/components/ui/nexus-primitives';
 import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
 import { CartoonSpringList } from '@/components/cartoon/CartoonSpringList';
 import { RoughHighlight } from '@/components/cartoon/RoughHighlight';
+import { TiltCartoonCard } from '@/components/cartoon/TiltCartoonCard';
+import { ArcanumQuestBar } from '@/components/cartoon/ArcanumQuestBar';
+import { TypedMascotLine } from '@/components/cartoon/TypedMascotLine';
 import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
 import { getDefaultWardrobeState, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import {
@@ -969,136 +972,259 @@ export function StudentPortal({
           ))}
         </div>
       )}
-      <div className="teal-glass-card relative overflow-hidden rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            {studentView === 'classroom' && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="shrink-0 rounded-xl border-slate-300 font-bold text-foreground hover:border-primary hover:text-primary dark:border-slate-700"
-                onClick={() => setStudentView('library')}
-              >
-                <LayoutGrid className="mr-1.5 h-4 w-4" /> Tất cả lớp học
-              </Button>
-            )}
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 font-bold text-foreground dark:text-white">
-                <span className="truncate">{student.full_name}</span>
-                <Badge className="rounded-lg bg-slate-100 font-mono text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200">
-                  {student.code}
-                </Badge>
-              </div>
-              <div className="text-xs text-muted-foreground">
-                Hạn học tập: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
-              </div>
-            </div>
-          </div>
+      {(() => {
+        const totalAllVideos = enrolledCourses.reduce((sum, item) => sum + item.totalVideos, 0);
+        const totalAllWatched = enrolledCourses.reduce((sum, item) => sum + item.watchedVideos, 0);
+        const overallPct = totalAllVideos > 0 ? Math.round((totalAllWatched / totalAllVideos) * 100) : 0;
+        const inProgressCount = enrolledCourses.filter(
+          (item) => item.watchedVideos > 0 && item.watchedVideos < item.totalVideos
+        ).length;
+        const activeResumeTarget = resumeRow || nextUnwatchedRow;
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              className="editorial-btn-primary rounded-xl font-bold"
-              onClick={() => {
-                setArenaChapterId(currentVideo?.chapter_id);
-                setArenaOpen(true);
-              }}
-            >
-              <Crown className="mr-1.5 h-4 w-4" /> Bảng Xếp Hạng &amp; Điểm XP
-            </Button>
-            <Button
-              size="sm"
-              className="btn-vibrant-sky relative rounded-xl font-bold"
-              onClick={() => void openDmModal()}
-            >
-              <Mail className="mr-1.5 h-4 w-4" /> Tin nhắn riêng từ Thầy
-              {dmUnreadCount > 0 && (
-                <span className="ml-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-black text-white shadow-xs">
-                  {dmUnreadCount}
-                </span>
-              )}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-xl border-slate-300 font-bold text-foreground hover:border-primary hover:text-primary dark:border-slate-700"
-              onClick={() => {
-                setQaOpen(true);
-                setQaFeedback('');
-                loadMyQuestions().catch(() => {});
-              }}
-            >
-              <MessageCircleQuestion className="mr-1.5 h-4 w-4 text-primary" /> Hỏi giáo viên
-            </Button>
-            {resumeRow && (studentView === 'library' || currentVideo?.video_id !== resumeRow.video_id) && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-xl border-slate-300 font-bold text-foreground hover:border-primary hover:text-primary dark:border-slate-700"
-                onClick={() => {
-                  setSelectedCourseId(resumeRow.course_id);
-                  setSelectedChapterId('');
-                  selectVideo(resumeRow);
-                  setStudentView('classroom');
-                }}
-              >
-                <History className="mr-1.5 h-4 w-4 text-primary" /> Tiếp tục bài đang dở
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-xl border-slate-300 hover:border-rose-400 hover:text-rose-600 dark:border-slate-700"
-              onClick={handleLogout}
-            >
-              <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
-            </Button>
-          </div>
-        </div>
+        if (studentView === 'library') {
+          return (
+            <TealReveal>
+              <div className="toon-quest-hero teal-band-deep relative overflow-hidden p-5 text-white sm:p-6">
+                <div className="relative space-y-5">
+                  {/* Top Row: Avatar + Name/Code + TypedMascotLine (Left) & 2 Primary CTAs (Right) */}
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <button
+                        type="button"
+                        onClick={() => onOpenWardrobe?.()}
+                        title="Mở Phòng Thay Đồ & Cửa Hàng Kim Cương"
+                        className="group relative flex shrink-0 items-center gap-2 rounded-2xl border-2 border-white/25 bg-slate-950/55 p-1.5 backdrop-blur-sm transition hover:border-amber-300/70 hover:scale-105"
+                      >
+                        <CartoonHeroAvatar
+                          gender={activeWardrobe.gender ?? 'boy'}
+                          hatId={activeWardrobe.hatId}
+                          outfitId={activeWardrobe.outfitId}
+                          weaponId={activeWardrobe.weaponId}
+                          auraId={activeWardrobe.auraId}
+                          size={64}
+                        />
+                        <KawaiiMascot
+                          character="Backpack"
+                          mood={overallPct >= 80 ? 'blissful' : inProgressCount > 0 ? 'excited' : 'happy'}
+                          size={42}
+                          className="hidden sm:inline-block"
+                        />
+                      </button>
 
-        {studentView === 'classroom' && courseRows.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-200 pt-3.5 dark:border-slate-800">
-            <VisionProgressRing
-              percent={coursePct}
-              size={58}
-              strokeWidth={5}
-              tone={coursePct === 100 ? 'emerald' : 'cyan'}
-              label={`${coursePct}%`}
-            />
-            <div className="min-w-0 flex-1">
-              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-extrabold text-foreground">
-                  <span>Tiến độ khóa học đang xem</span>
-                  {coursePct === 100 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 ring-1 ring-emerald-500/30 dark:text-emerald-300">
-                      <Trophy className="h-3 w-3" /> Hoàn thành 100%
-                    </span>
-                  ) : coursePct > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 text-[10px] font-extrabold text-primary ring-1 ring-primary/25">
-                      <Zap className="h-3 w-3" /> Đang tiến bộ
-                    </span>
-                  ) : null}
-                </span>
-                <span className="font-extrabold tabular-nums text-primary">
-                  Đã học {courseWatchedCount}/{courseRows.length} bài &bull; {coursePct}%
-                </span>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="font-display truncate text-lg font-extrabold tracking-tight text-white sm:text-xl">
+                            {student.full_name}
+                          </h2>
+                          <Badge className="rounded-lg bg-white/15 font-mono text-xs text-teal-100 hover:bg-white/25">
+                            {student.code}
+                          </Badge>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-teal-600/80 px-2.5 py-0.5 text-[10px] font-extrabold text-white ring-1 ring-teal-300/40">
+                            🔥 <RoughHighlight type="underline" color="#38BDF8">Mục tiêu hôm nay</RoughHighlight>
+                          </span>
+                        </div>
+                        <div className="text-xs font-medium text-teal-100/90">
+                          <TypedMascotLine
+                            strings={[
+                              'Mỗi video xem xong tự động cộng +10 XP & +5 Kim Cương!',
+                              'Hoàn thành 1 Ải Đối Kháng để nhận thêm Kim Cương mua trang phục!',
+                              'Chinh phục toàn bộ chương trình Toán THCS chuẩn SGK!',
+                            ]}
+                          />
+                        </div>
+                        <div className="truncate text-[11px] text-teal-200/75">
+                          Hạn học tập: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
+                          {activeResumeTarget ? ` • Tiếp nối: ${activeResumeTarget.video_title}` : ''}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={!activeResumeTarget && enrolledCourses.length === 0}
+                        onClick={handleResumeOrStart}
+                        className="btn-amber-contrast h-11 rounded-xl border-b-[3px] px-5 text-xs font-black sm:text-sm"
+                      >
+                        ▶ Tiếp tục bài đang học
+                      </Button>
+                      {onOpenWardrobe && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={onOpenWardrobe}
+                          className="h-11 rounded-xl border-2 border-amber-300/50 border-b-[3px] bg-white/10 px-4 text-xs font-extrabold text-amber-200 backdrop-blur-md transition hover:bg-white/20 sm:text-sm"
+                        >
+                          ✨ Phòng Thay Đồ &amp; Shop 💎
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Middle Row: Arcanum Quest Progress Bar */}
+                  <ArcanumQuestBar
+                    value={overallPct}
+                    label="Tiến độ chinh phục"
+                    sublabel={`${totalAllWatched}/${totalAllVideos} bài`}
+                    tone="cyan"
+                  />
+
+                  {/* Bottom Row: Clean Secondary Actions Strip */}
+                  <div className="flex flex-wrap items-center gap-2 border-t border-white/15 pt-3">
+                    <Button
+                      size="sm"
+                      className="btn-vibrant-sky relative h-9 rounded-xl text-xs font-bold"
+                      onClick={() => void openDmModal()}
+                    >
+                      <Mail className="mr-1.5 h-3.5 w-3.5" /> Tin nhắn riêng từ Thầy
+                      {dmUnreadCount > 0 && (
+                        <span className="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-black text-white">
+                          {dmUnreadCount}
+                        </span>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-9 rounded-xl border-white/25 bg-white/10 text-xs font-bold text-white hover:bg-white/20"
+                      onClick={() => {
+                        setQaOpen(true);
+                        setQaFeedback('');
+                        loadMyQuestions().catch(() => {});
+                      }}
+                    >
+                      <MessageCircleQuestion className="mr-1.5 h-3.5 w-3.5 text-cyan-300" /> Hỏi giáo viên
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="h-9 rounded-xl border border-amber-300/40 bg-amber-500/20 text-xs font-bold text-amber-100 hover:bg-amber-500/30"
+                      onClick={() => {
+                        setArenaChapterId(currentVideo?.chapter_id);
+                        setArenaOpen(true);
+                      }}
+                    >
+                      <Crown className="mr-1.5 h-3.5 w-3.5 text-amber-300" /> Bảng Xếp Hạng &amp; Điểm XP
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleGoGame3D}
+                      className="h-9 rounded-xl border border-cyan-300/40 bg-cyan-500/20 text-xs font-bold text-cyan-100 hover:bg-cyan-500/30"
+                    >
+                      ⚔️ Vào Đấu trường 3D RPG
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="ml-auto h-9 rounded-xl border-rose-300/35 bg-rose-500/15 text-xs font-bold text-rose-100 hover:bg-rose-500/30"
+                      onClick={handleLogout}
+                    >
+                      <LogOut className="mr-1.5 h-3.5 w-3.5" /> Đăng xuất
+                    </Button>
+                  </div>
+                </div>
               </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                <div
-                  className={cn(
-                    'h-full rounded-full transition-all duration-300',
-                    coursePct === 100 ? 'bg-emerald-500' : 'bg-primary'
+            </TealReveal>
+          );
+        }
+
+        return (
+          <div className="teal-glass-card relative overflow-hidden rounded-2xl p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0 rounded-xl border-slate-300 font-bold text-foreground hover:border-primary hover:text-primary dark:border-slate-700"
+                  onClick={() => setStudentView('library')}
+                >
+                  <LayoutGrid className="mr-1.5 h-4 w-4" /> Tất cả lớp học
+                </Button>
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                  <BookOpen className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 font-bold text-foreground dark:text-white">
+                    <span className="truncate">{student.full_name}</span>
+                    <Badge className="rounded-lg bg-slate-100 font-mono text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200">
+                      {student.code}
+                    </Badge>
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    Hạn học tập: {student.expires_at ? student.expires_at.slice(0, 10) : 'Không giới hạn'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  className="editorial-btn-primary rounded-xl font-bold"
+                  onClick={() => {
+                    setArenaChapterId(currentVideo?.chapter_id);
+                    setArenaOpen(true);
+                  }}
+                >
+                  <Crown className="mr-1.5 h-4 w-4" /> Bảng Xếp Hạng &amp; Điểm XP
+                </Button>
+                <Button
+                  size="sm"
+                  className="btn-vibrant-sky relative rounded-xl font-bold"
+                  onClick={() => void openDmModal()}
+                >
+                  <Mail className="mr-1.5 h-4 w-4" /> Tin nhắn riêng từ Thầy
+                  {dmUnreadCount > 0 && (
+                    <span className="ml-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-black text-white shadow-xs">
+                      {dmUnreadCount}
+                    </span>
                   )}
-                  style={{ width: `${coursePct}%` }}
-                />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-xl border-slate-300 font-bold text-foreground hover:border-primary hover:text-primary dark:border-slate-700"
+                  onClick={() => {
+                    setQaOpen(true);
+                    setQaFeedback('');
+                    loadMyQuestions().catch(() => {});
+                  }}
+                >
+                  <MessageCircleQuestion className="mr-1.5 h-4 w-4 text-primary" /> Hỏi giáo viên
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-xl border-slate-300 hover:border-rose-400 hover:text-rose-600 dark:border-slate-700"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="mr-1.5 h-4 w-4" /> Đăng xuất
+                </Button>
               </div>
             </div>
+
+            {courseRows.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-200 pt-3.5 dark:border-slate-800">
+                <VisionProgressRing
+                  percent={coursePct}
+                  size={58}
+                  strokeWidth={5}
+                  tone={coursePct === 100 ? 'emerald' : 'cyan'}
+                  label={`${coursePct}%`}
+                />
+                <div className="min-w-0 flex-1">
+                  <ArcanumQuestBar
+                    value={coursePct}
+                    label="Tiến độ khóa học đang xem"
+                    sublabel={`${courseWatchedCount}/${courseRows.length} bài`}
+                    tone={coursePct === 100 ? 'emerald' : 'cyan'}
+                  />
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        );
+      })()}
 
       {/* VIEW 1: EDITORIAL CONTRAST STUDIO — STUDENT HUB */}
       {studentView === 'library' && (() => {
@@ -1108,8 +1234,6 @@ export function StudentPortal({
         const inProgressCount = enrolledCourses.filter(
           (item) => item.watchedVideos > 0 && item.watchedVideos < item.totalVideos
         ).length;
-        const activeResumeTarget = resumeRow || nextUnwatchedRow;
-
         return (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -1117,113 +1241,6 @@ export function StudentPortal({
             transition={{ duration: 0.24 }}
             className="space-y-6"
           >
-            {/* TEAL DEEP GLASS DAILY GOAL & CONTINUE BANNER */}
-            <TealReveal>
-            <div className="teal-band-deep relative overflow-hidden rounded-2xl p-5 text-white shadow-lg sm:p-6">
-              <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex shrink-0 flex-col items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onOpenWardrobe?.()}
-                    title="Mở Phòng Thay Đồ & Cửa Hàng Kim Cương"
-                    className="group flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-sm transition hover:border-amber-300/60 hover:bg-white/15"
-                  >
-                    <CartoonHeroAvatar
-                      gender={activeWardrobe.gender ?? 'boy'}
-                      hatId={activeWardrobe.hatId}
-                      outfitId={activeWardrobe.outfitId}
-                      weaponId={activeWardrobe.weaponId}
-                      auraId={activeWardrobe.auraId}
-                      size={56}
-                    />
-                    <KawaiiMascot
-                      character="Backpack"
-                      mood={overallPct >= 80 ? 'blissful' : inProgressCount > 0 ? 'excited' : 'happy'}
-                      size={40}
-                      className="hidden sm:inline-block"
-                    />
-                  </button>
-                  {onOpenWardrobe && (
-                    <button
-                      type="button"
-                      onClick={onOpenWardrobe}
-                      className="inline-flex items-center gap-1 rounded-full border border-amber-300/50 bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-black text-amber-200 transition hover:bg-amber-400/30"
-                    >
-                      ✨ Phòng Thay Đồ &amp; Cửa Hàng 💎
-                    </button>
-                  )}
-                </div>
-                <div className="min-w-0 flex-1 space-y-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-600/90 px-3 py-1 text-[11px] font-extrabold text-white shadow-sm ring-1 ring-teal-300/40">
-                      🔥 <RoughHighlight type="underline" color="#38BDF8">Mục tiêu hôm nay</RoughHighlight>: Xem 1 Video + Vượt 1 Ải 3D
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black text-slate-950 shadow-xs">
-                      ⚡ +10 XP / Video
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-extrabold text-teal-100 ring-1 ring-white/25">
-                      💎 +5 Kim cương
-                    </span>
-                    {overallPct === 100 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
-                        <Trophy className="h-3 w-3" /> Chinh phục toàn tập
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <h2 className="font-display text-lg font-extrabold tracking-tight text-white sm:text-2xl">
-                      Chào mừng trở lại, <span className="text-amber-300">{student.full_name}</span>!
-                    </h2>
-                    <p className="mt-1 truncate text-xs text-teal-100/90 sm:text-sm">
-                      {activeResumeTarget
-                        ? `Sẵn sàng tiếp nối: ${activeResumeTarget.video_title}`
-                        : 'Chọn một lớp học bên dưới hoặc bước vào Đấu trường 3D RPG để rèn luyện ngay!'}
-                    </p>
-                  </div>
-
-                  <div className="max-w-xl space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-extrabold text-white">
-                        Đã chinh phục {totalAllWatched}/{totalAllVideos} bài &bull; {overallPct}%
-                      </span>
-                      <span className="font-semibold text-teal-100/80">
-                        {totalAllVideos > totalAllWatched
-                          ? `Còn ${totalAllVideos - totalAllWatched} bài để hoàn thành`
-                          : 'Phong độ đỉnh cao!'}
-                      </span>
-                    </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/15 ring-1 ring-white/20">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-amber-300 via-emerald-300 to-cyan-300 transition-all duration-500"
-                        style={{ width: `${overallPct}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-nowrap lg:flex-col lg:items-stretch xl:flex-row">
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={!activeResumeTarget && enrolledCourses.length === 0}
-                    onClick={handleResumeOrStart}
-                    className="btn-teal-primary h-11 flex-1 rounded-xl px-5 text-xs font-extrabold sm:flex-none sm:text-sm"
-                  >
-                    ▶ Tiếp tục bài đang học
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleGoGame3D}
-                    className="h-11 flex-1 rounded-xl border border-white/30 bg-white/10 px-5 text-xs font-extrabold text-white backdrop-blur-md transition hover:bg-white/20 sm:flex-none sm:text-sm"
-                  >
-                    ⚔️ Vào Đấu trường 3D RPG
-                  </Button>
-                </div>
-              </div>
-            </div>
-            </TealReveal>
 
             <div className="grid items-start gap-6 lg:grid-cols-12">
             {/* LEFT MAIN COLUMN (8/12): FILTER + TEAL GLASS COURSE CARDS */}
@@ -1325,8 +1342,8 @@ export function StudentPortal({
                     const pct = c.totalVideos > 0 ? Math.round((c.watchedVideos / c.totalVideos) * 100) : 0;
 
                     return (
+                      <TiltCartoonCard key={c.id}>
                       <div
-                        key={c.id}
                         onClick={() => openCourseClassroom(c.id)}
                         className="teal-glass-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl"
                       >
@@ -1443,6 +1460,7 @@ export function StudentPortal({
                         </div>
                         </div>
                       </div>
+                      </TiltCartoonCard>
                     );
                   })}
                 </CartoonSpringList>

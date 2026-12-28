@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v105.0 (Plan 02: Gọn Thẻ Nhiệm Vụ Học Sinh, Đấu Trường Tilt 3D, Lý Thuyết & Confetti Shop)**:
+  - Gộp 2 banner đầu trang `StudentPortal.tsx` thành 1 `.toon-quest-hero` gọn sạch (`TypedMascotLine` + `ArcanumQuestBar` + `TiltCartoonCard` cho khóa học); nâng cấp `GameView.tsx` (`.toon-quest-hero`, `.toon-tool-group`, `TiltCartoonCard` cho 3 cấp độ).
+  - Nâng cấp `TheoryLabView.tsx` (`.toon-quest-hero`, `.toon-tool-group`, `triggerConfettiCelebrate('victory')`) và `WardrobeShopModal.tsx` (`triggerConfettiCelebrate('shop')`).
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v104.0 (Plan 01: Lõi Thư Viện `ToonStudioVN` & Hệ Bố Cục Sạch–Thoáng–Rõ)**:
   - Cài đặt `vanilla-tilt`, `canvas-confetti`, `typed.js` + `@types/canvas-confetti`; tạo 4 component `TiltCartoonCard.tsx`, `ArcanumQuestBar.tsx`, `TypedMascotLine.tsx`, `ConfettiCelebrate.ts` trong `web/src/components/cartoon/`.
   - Thêm `.toon-quest-hero`, `.toon-tool-group`, `.toon-clean-surface`, `.arcanum-progress-track` / `.arcanum-progress-fill` trong `web/src/index.css` (giữ nguyên `.video-focus-smooth`).

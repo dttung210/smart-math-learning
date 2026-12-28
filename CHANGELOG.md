@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v105.0 — Plan 02: Gọn Thẻ Nhiệm Vụ Học Sinh, Đấu Trường Tilt 3D, Lý Thuyết & Confetti Shop — 2026-12-28
+- **Cổng Học Sinh (`web/src/components/StudentPortal.tsx`)**:
+  - Gộp 2 banner chồng nhau đầu trang thành **1 Thẻ Nhiệm Vụ Hôm Nay** `.toon-quest-hero` gọn sạch: `<CartoonHeroAvatar size={64} />` + `<TypedMascotLine />` + 2 CTA chính (`Tiếp tục bài đang học`, `Phòng Thay Đồ & Shop 💎`), `<ArcanumQuestBar tone="cyan" />`, và 1 dải nút phụ thoáng sạch; bọc từng thẻ Khóa học bằng `<TiltCartoonCard>` (nghiêng 3D 5°).
+- **Đấu Trường Trò Chơi (`web/src/components/GameView.tsx`)**:
+  - Nâng cấp banner đầu Đấu trường sang `.toon-quest-hero` gắn `<TypedMascotLine />` + `<ArcanumQuestBar tone="amber" />`, gom thanh Chế độ & Khối lớp vào `.toon-tool-group`, và bọc 3 thẻ cấp độ (`Tân Binh`, `Cao Thủ`, `Huyền Thoại`) bằng `<TiltCartoonCard>`.
+- **Phòng Lý Thuyết & Cửa Hàng Kim Cương (`TheoryLabView.tsx`, `WardrobeShopModal.tsx`)**:
+  - `TheoryLabView.tsx`: nâng cấp banner đầu sang `.toon-quest-hero` gắn `<TypedMascotLine />` + `<ArcanumQuestBar tone="violet" />`, gom thanh chọn Khối lớp & Số câu vào `.toon-tool-group`, và gọi `triggerConfettiCelebrate('victory')` khi đạt chuẩn.
+  - `WardrobeShopModal.tsx`: gọi `triggerConfettiCelebrate('shop')` khi mua đồ thành công bằng Kim Cương.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+
 ## v104.0 — Plan 01: Lõi Thư Viện `ToonStudioVN` & Hệ Bố Cục Sạch–Thoáng–Rõ — 2026-12-28
 - **Bộ 4 Component Chuẩn `ToonStudioVN` (`web/src/components/cartoon/`)**:
   - Cài đặt `vanilla-tilt`, `canvas-confetti`, `typed.js` & `@types/canvas-confetti`.

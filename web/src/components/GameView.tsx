@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { TealReveal } from '@/components/ui/TealGlassPrimitives';
 import { ZdogMathEmblem } from '@/components/cartoon/ZdogMathEmblem';
+import { TiltCartoonCard } from '@/components/cartoon/TiltCartoonCard';
+import { ArcanumQuestBar } from '@/components/cartoon/ArcanumQuestBar';
+import { TypedMascotLine } from '@/components/cartoon/TypedMascotLine';
 import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
 import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
 import { getDefaultWardrobeState, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
@@ -1734,7 +1737,7 @@ export function GameView({
       {/* TEAL DEEP GLASS TOP COMMAND HUD */}
       <TealReveal>
       <div
-        className={`teal-band-deep candy-comic-card relative overflow-hidden rounded-2xl border border-teal-400/30 px-4 py-3.5 text-white shadow-lg sm:px-5 ${
+        className={`toon-quest-hero teal-band-deep relative overflow-hidden p-4 text-white sm:p-5 ${
           activeBanner.id !== 'default' ? activeBanner.bgClass : ''
         }`}
       >
@@ -1805,18 +1808,22 @@ export function GameView({
                   </span>
                 )}
               </div>
-              <div className="mt-1.5 flex items-center gap-2">
-                <div className="h-1.5 w-28 overflow-hidden rounded-full bg-slate-950/60 ring-1 ring-white/15 sm:w-36">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-amber-300 via-yellow-300 to-emerald-400 transition-all duration-500"
-                    style={{ width: `${levelInfo.pct}%` }}
-                  />
-                </div>
-                <span className="whitespace-nowrap text-[10px] font-bold tabular-nums text-sky-100">
-                  {levelInfo.isMaxLevel
-                    ? 'MAX LV.100 👑'
-                    : `${levelInfo.xpInLevel}/${levelInfo.xpPerLevel} XP`}
-                </span>
+              <div className="mt-1 text-[11px] font-medium text-sky-100/90">
+                <TypedMascotLine
+                  strings={[
+                    'Vượt 3 Pháo Đài Tiền Tuyến để mở cổng Ngai Vàng Đấu Trùm Cuối!',
+                    'Combo x3 câu đúng liên tiếp kích hoạt Tuyệt Kỹ gây sát thương cực đại!',
+                    'Tích lũy Kim Cương mở khóa Áo Giáp, Mũ, Vũ Khí & Hào Quang cực ngầu!',
+                  ]}
+                />
+              </div>
+              <div className="mt-2 max-w-md">
+                <ArcanumQuestBar
+                  value={levelInfo.isMaxLevel ? 100 : levelInfo.pct}
+                  label={levelInfo.isMaxLevel ? 'MAX LV.100 👑' : `Cấp ${levelInfo.level}`}
+                  sublabel={levelInfo.isMaxLevel ? 'Đỉnh cao' : `${levelInfo.xpInLevel}/${levelInfo.xpPerLevel} XP`}
+                  tone="amber"
+                />
               </div>
             </div>
           </div>
@@ -1904,7 +1911,7 @@ export function GameView({
       </TealReveal>
 
       {/* UNIFIED ACTION RIBBON: SUB-TAB & 4-GRADE NAVIGATION BAR */}
-      <div className="unified-action-ribbon flex flex-wrap items-center justify-between gap-3">
+      <div className="toon-tool-group unified-action-ribbon flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -2428,13 +2435,13 @@ export function GameView({
                             const doneCount = getTierDoneCount(prog, item.t);
                             const { rankedCount, tierRankedPts } = getTierRankedStats(item.t);
                             return (
+                              <TiltCartoonCard key={item.t}>
                               <button
-                                key={item.t}
                                 type="button"
                                 disabled={!item.unlocked}
                                 title={item.unlocked ? `Chọn ${item.title}` : item.hint}
                                 onClick={() => setSelectedTier(item.t)}
-                                className={`flex min-w-0 flex-col justify-between gap-3 rounded-2xl border-2 bg-slate-950/90 p-4 text-left transition-all duration-200 ${
+                                className={`flex h-full w-full min-w-0 flex-col justify-between gap-3 rounded-2xl border-2 bg-slate-950/90 p-4 text-left transition-all duration-200 ${
                                   !item.unlocked
                                     ? 'cursor-not-allowed border-violet-400/55 text-slate-200 shadow-[0_0_18px_-6px_rgba(139,92,246,0.55)]'
                                     : isActive
@@ -2525,6 +2532,7 @@ export function GameView({
                                   )}
                                 </div>
                               </button>
+                              </TiltCartoonCard>
                             );
                           })}
                         </div>
