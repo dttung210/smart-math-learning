@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Stage3DProps } from './types';
 import type { StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import { CartoonHeroAvatar, type AvatarAction } from '@/components/avatar/CartoonHeroAvatar';
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
+import { triggerConfettiCelebrate } from '@/components/cartoon/ConfettiCelebrate';
 import {
   CartoonEnemySprite,
   getStageEnemyMeta,
   type EnemyState,
 } from './CartoonEnemySprite';
+
+const ArenaBattle3DWebGL = lazy(() => import('./ArenaBattle3DWebGL'));
 
 export interface KnightArenaStageProps extends Stage3DProps {
   wardrobe?: StudentWardrobeState | null;
@@ -140,6 +143,7 @@ export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
       setHeroAction('victory');
       setEnemyState('defeated');
       triggerCartoonBurst(null, 'victory');
+      triggerConfettiCelebrate('victory');
     }
   }, [eventSeq, lastEvent, combo, enemyHpPct]);
 
@@ -396,7 +400,7 @@ export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
         freezeActive ? 'ring-2 ring-inset ring-sky-300/75' : ''
       }`}
     >
-      {/* 4-Stage 3D HD Backdrop */}
+      {/* 4-Stage 3D HD Backdrop (subtle depth layer behind 3D WebGL stage) */}
       <div
         ref={bgRef}
         className="pointer-events-none absolute inset-0 transition-transform duration-75 will-change-transform"
@@ -406,10 +410,77 @@ export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
           alt={`Đấu trường Ải ${stageNum}`}
           loading="eager"
           decoding="async"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover opacity-40"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#07151B]/70 via-[#07151B]/15 to-[#07151B]/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#07151B]/75 via-[#07151B]/35 to-[#07151B]/80" />
       </div>
+
+      {/* Main Full-Width 3D WebGL PBR Arena Stage */}
+      <div className="absolute inset-0 z-10">
+        <Suspense
+          fallback={
+            <>
+              <div
+                ref={heroWrapRef}
+                className="pointer-events-none absolute bottom-3 left-3 z-20 flex flex-col items-center sm:bottom-4 sm:left-8"
+              >
+                <CartoonHeroAvatar
+                  gender={wardrobe?.gender || 'boy'}
+                  hatId={wardrobe?.hatId}
+                  outfitId={wardrobe?.outfitId}
+                  weaponId={wardrobe?.weaponId}
+                  auraId={wardrobe?.auraId}
+                  action={heroAction}
+                  size={126}
+                  facing="right"
+                />
+              </div>
+              <div
+                ref={enemyWrapRef}
+                className="pointer-events-none absolute bottom-3 right-3 z-20 flex flex-col items-center sm:bottom-4 sm:right-8"
+              >
+                <CartoonEnemySprite
+                  stageNum={stageNum}
+                  gradeNum={gradeNum}
+                  bossName={bossName}
+                  state={enemyState}
+                  size={122}
+                />
+              </div>
+            </>
+          }
+        >
+          <ArenaBattle3DWebGL
+            stageNum={stageNum}
+            gradeNum={gradeNum}
+            wardrobe={wardrobe}
+            heroAction={heroAction}
+            enemyState={enemyState}
+            combo={combo}
+            progress={progress}
+            vfxTriggerKey={eventSeq}
+            className="h-full w-full"
+          />
+        </Suspense>
+      </div>
+
+      {/* Active Skill Auras (Shield / Double) */}
+      {(shieldActive || doubleActive) && (
+        <div className="pointer-events-none absolute inset-0 z-20">
+          {shieldActive && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-4 left-4 w-36 rounded-full border-2 border-cyan-300/60 bg-cyan-400/10 shadow-[0_0_24px_rgba(56,189,248,0.45)]"
+            />
+          )}
+          {doubleActive && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-3 left-3 w-40 rounded-full border-2 border-dashed border-amber-300/70"
+            />
+          )}
+        </div>
+      )}
 
       {/* TOP VS COMBAT HUD */}
       <div className="pointer-events-none absolute left-2.5 right-2.5 top-2 z-30 flex items-start justify-between gap-2">
@@ -459,60 +530,7 @@ export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
         </div>
       )}
 
-      {/* LEFT: Transparent Student Cartoon Hero Avatar (NO square box!) */}
-      <div
-        ref={heroWrapRef}
-        className="pointer-events-none absolute bottom-3 left-3 z-20 flex flex-col items-center will-change-transform sm:bottom-4 sm:left-8"
-      >
-        <div className="relative">
-          {shieldActive && (
-            <div
-              aria-hidden="true"
-              className="absolute inset-1 rounded-full border-2 border-cyan-300/80 bg-cyan-400/15 shadow-[0_0_20px_rgba(56,189,248,0.65)]"
-            />
-          )}
-          {doubleActive && (
-            <div
-              aria-hidden="true"
-              className="absolute -inset-1 rounded-full border-2 border-dashed border-amber-300/85"
-            />
-          )}
-          <CartoonHeroAvatar
-            gender={wardrobe?.gender || 'boy'}
-            hatId={wardrobe?.hatId}
-            outfitId={wardrobe?.outfitId}
-            weaponId={wardrobe?.weaponId}
-            auraId={wardrobe?.auraId}
-            action={heroAction}
-            size={126}
-            facing="right"
-          />
-        </div>
-        <div
-          aria-hidden="true"
-          className="-mt-3 h-3 w-20 rounded-full bg-black/55 blur-[3px]"
-        />
-      </div>
-
-      {/* RIGHT: Transparent Stage Enemy Sprite (NO square box!) */}
-      <div
-        ref={enemyWrapRef}
-        className="pointer-events-none absolute bottom-3 right-3 z-20 flex flex-col items-center will-change-transform sm:bottom-4 sm:right-8"
-      >
-        <CartoonEnemySprite
-          stageNum={stageNum}
-          gradeNum={gradeNum}
-          bossName={bossName}
-          state={enemyState}
-          size={122}
-        />
-        <div
-          aria-hidden="true"
-          className="-mt-3 h-3 w-20 rounded-full bg-black/55 blur-[3px]"
-        />
-      </div>
-
-      {/* 60fps Combat Canvas VFX */}
+      {/* 60fps Combat Canvas VFX (Floating Damage Numbers) */}
       <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-30 h-full w-full" />
     </div>
   );

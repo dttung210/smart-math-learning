@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v117.0 (Plan 03: Sân Khấu Chiến Đấu 3D WebGL Three.js PBR 4 Ải Có Chiều Sâu)**:
+  - Tạo `enemyRig3D.ts` (`buildEnemyRig3D` 4 Ải mượt bóng, nổi bật Rồng Lửa 3D vỗ cánh & vẫy đuôi) & `ArenaBattle3DWebGL.tsx` (`buildHeroRig3D` ↔ `buildEnemyRig3D`, 24 hạt 3D particles theo `vfxColor`, camera zoom `combo >= 3`, `FogExp2` + `dispose()` sạch RAM).
+  - Tích hợp `<Suspense>` + `React.lazy` vào `KnightArenaStageWebGL.tsx` (tách chunk `ArenaBattle3DWebGL` `11.59 kB`), giữ nguyên HUD đối kháng & `triggerConfettiCelebrate('victory')`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `5.97s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`, Version `f7cd010d-0a7f-4261-ac42-bafce74c51ca`, `/api/health` HTTP 200) và chụp 2 ảnh `1366×768` (`qa_v117_wardrobe_3d.png`, `qa_v117_battle_3d_wide.png`) PASS.
 - [x] **v116.0 (Plan 02: Mở Rộng Toàn Màn Hình Khi Vào Trận, Sân Khấu Cao `300–350px` & Trắc Nghiệm `2×2` Cỡ Lớn)**:
   - Thêm `onBattleModeChange={setSidebarCollapsed}` giữa `App.tsx` & `GameView.tsx` (tự động thu gọn Left Sidebar khi vào trận); mở rộng `GameStage3DCanvas.tsx` lên `h-[300px] sm:h-[350px] w-full`.
   - Đại phẫu `GameCampaignPlayer.tsx` sang bố cục điện ảnh toàn chiều ngang (`w-full space-y-5`), Trắc nghiệm `2×2` chữ lớn `text-lg sm:text-xl` + Bảng Nối cặp rộng rãi.

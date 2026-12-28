@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v117.0 — Plan 03: Sân Khấu Chiến Đấu 3D WebGL Three.js PBR 4 Ải Có Chiều Sâu — 2026-12-28
+- **Kẻ Địch 3D PBR 4 Ải (`web/src/components/game3d/enemyRig3D.ts`)**:
+  - `buildEnemyRig3D(THREE, stageNum, gradeNum)`: dựng 4 Kẻ Địch 3D PBR mượt bóng (Ải 1 Vệ Binh Đá Cổ Ngữ, Ải 2 Chiến Binh Sét Tốc Độ, Ải 3 Thủ Hộ Tháp Hắc Ám, Ải 4 Trùm Cuối theo `gradeNum` — nổi bật Rồng Lửa 3D vỗ cánh & vẫy đuôi thực sự).
+- **Sân Khấu Đối Kháng 3D WebGL 60fps (`web/src/components/game3d/ArenaBattle3DWebGL.tsx`, `KnightArenaStageWebGL.tsx`)**:
+  - Dựng không gian Three.js PBR với sàn đấu phản chiếu, cột kiến trúc 3D 4 Ải, ánh sáng 3 điểm + `FogExp2`.
+  - Bên Trái dùng trực tiếp `buildHeroRig3D(THREE, wardrobe)` (mặc đúng Mũ/Giáp/Váy/Cánh/Vũ khí học sinh đã mua) ↔ Bên Phải dùng `buildEnemyRig3D(THREE, stageNum, gradeNum)`.
+  - Hoạt cảnh 60fps: lao tới phóng năng lượng 3D + 24 hạt 3D particles theo màu `vfxColor` vũ khí, camera zoom điện ảnh + sóng xung kích 3D khi `combo >= 3` / `ultimate`, cầu lửa phản công khi `enemyState === 'attack'`, dọn sạch RAM (`cancelAnimationFrame`, `ResizeObserver.disconnect()`, `dispose()`).
+  - Tích hợp lazy-load `<Suspense>` + `React.lazy(() => import('./ArenaBattle3DWebGL'))` trong `KnightArenaStageWebGL.tsx`, giữ nguyên HUD đối kháng, số sát thương bay lên & `triggerConfettiCelebrate('victory')`.
+- **Kiểm chứng, Ảnh QA & Deploy**:
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `5.97s` tách chunk `ArenaBattle3DWebGL` `11.59 kB`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`f7cd010d-0a7f-4261-ac42-bafce74c51ca`, `/api/health` HTTP 200) & chụp 2 ảnh QA `1366×768` (`qa_v117_wardrobe_3d.png`, `qa_v117_battle_3d_wide.png`) PASS.
+
 ## v116.0 — Plan 02: Mở Rộng Toàn Màn Hình Khi Vào Trận, Sân Khấu Cao `300–350px` & Trắc Nghiệm `2×2` Cỡ Lớn — 2026-12-28
 - **Tự Động Thu Gọn Sidebar Khi Vào Trận (`App.tsx`, `GameView.tsx`, `GameStage3DCanvas.tsx`)**:
   - Truyền `onBattleModeChange={setSidebarCollapsed}` từ `App.tsx` xuống `GameView.tsx` để tự động thu gọn Left Sidebar khi học sinh bước vào Ải chiến đấu và khôi phục khi thoát trận.
