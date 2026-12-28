@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v112.0 — Plan 03: 4 KPI Đa Sắc Hoàng Gia & Phân Vùng Đỏ–Vàng Trên Toàn Hệ Thống — 2026-12-28
+- **Bảng Điều Khiển Giáo Viên (`web/src/components/AdminDashboard.tsx`)**:
+  - Nâng cấp 4 thẻ KPI đầu trang thành 4 thẻ phân vùng 4 màu rực rỡ (`border-t-4`): *Khối lớp* (Đỏ Hoàng Gia `border-t-red-700`), *Video xuất bản* (Vàng Kim `border-t-amber-500`), *Học sinh* (Ngọc Bích `border-t-teal-600`), *Hỏi đáp chờ* (Tím Hoàng Tộc `border-t-violet-600`); đồng bộ 3 Cụm Công Cụ dùng `.royal-zone-basic`. Bảo toàn 100% `Mở khóa giới tính`, đổi ảnh bìa lớp, nhắn tin 2 chiều & lịch sử xem/đăng nhập.
+- **Phân Vùng Màu Hoàng Gia (`TheoryLabView.tsx`, `GameView.tsx`, `ForumView.tsx`)**:
+  - `TheoryLabView.tsx`: bọc danh sách chương trong `.royal-zone-basic rounded-3xl p-4 sm:p-5`, dùng `ArcanumQuestBar tone="amber"` Vàng Kim, giữ nguyên `"Xem ngay bài giảng này"` & `"Hướng dẫn học tập"`.
+  - `GameView.tsx`: bọc Chiến dịch 4 Chặng trong `.royal-zone-advanced rounded-3xl p-4 sm:p-5`, dùng `ArcanumQuestBar tone="amber"`, giữ nguyên Avatar 5 lớp, Shop 46 món, Đối kháng 2 bên 60fps & xếp hạng D1.
+  - `ForumView.tsx`: bọc danh sách bài viết trong `.royal-zone-basic rounded-3xl p-4 sm:p-5`, giữ nguyên Ghim bài, Hashtag, Upload đa tệp 10 ngày, Lightbox & `forumUpgradeTested`.
+- **Kiểm chứng, Ảnh Chụp Thực Tế & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+  - Đã chụp 4 ảnh thực tế `1366×768` Gói màu mặc định **👑 Đỏ Hoàng Gia – Vàng Kim**: `qa_v112_home_bento.png`, `qa_v112_student_royal.png`, `qa_v112_theory_royal.png`, `qa_v112_game_royal.png`.
+
 ## v111.0 — Plan 02: Bento 3 Khối Hoàng Gia Đỏ–Vàng & Bảng Nhiệm Vụ 2 Cột + Tách 2 Vùng Cơ Bản / Nâng Cao — 2026-12-28
 - **Trang Chủ Bento 3 Khối Hoàng Gia Đỏ–Vàng (`web/src/components/HomeLanding.tsx`)**:
   - Thay Hero 2 cột cũ bằng kiến trúc **Bento 3 Khối Hoàng Gia** (`grid-cols-1 lg:grid-cols-12 gap-5`, `ctaBottom <= 720px` tại `1366×768`): Khối trái (`lg:col-span-7`) thẻ Ivory–Gold với `<h1>` sắc nét, CTA Vàng Kim (`data-testid="hero-primary-cta"`) & Đỏ Hoàng Gia, dải 4 con số Kem Vàng; Khối phải (`lg:col-span-5`) gồm khung Đỏ Hoàng Gia bọc ảnh `/images/home-hero-editorial.jpg` + 2 ô truy cập nhanh (`⚔️ Đấu trường Đối kháng 3D`, `🧠 Chẩn đoán Lý thuyết`).

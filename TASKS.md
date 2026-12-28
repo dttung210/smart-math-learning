@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v112.0 (Plan 03: 4 KPI Đa Sắc Hoàng Gia & Phân Vùng Đỏ–Vàng Trên Toàn Hệ Thống)**:
+  - Nâng cấp 4 thẻ KPI đầu `AdminDashboard.tsx` thành 4 màu (`border-t-red-700`, `border-t-amber-500`, `border-t-teal-600`, `border-t-violet-600`) + 3 Cụm Công Cụ `.royal-zone-basic`.
+  - Bọc phân vùng `.royal-zone-basic` / `.royal-zone-advanced` và `ArcanumQuestBar tone="amber"` cho `TheoryLabView.tsx`, `GameView.tsx` & `ForumView.tsx`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) và chụp 4 ảnh thực tế `1366×768` Đỏ Hoàng Gia – Vàng Kim (`qa_v112_home_bento.png`, `qa_v112_student_royal.png`, `qa_v112_theory_royal.png`, `qa_v112_game_royal.png`) PASS.
 - [x] **v111.0 (Plan 02: Bento 3 Khối Hoàng Gia Đỏ–Vàng & Bảng Nhiệm Vụ 2 Cột + Tách 2 Vùng Cơ Bản / Nâng Cao)**:
   - Thiết kế lại `HomeLanding.tsx` theo Bento 3 Khối Hoàng Gia (`lg:col-span-7` Ivory–Gold + `lg:col-span-5` ảnh Đỏ–Vàng & 2 ô truy cập nhanh `Đấu trường Đối kháng 3D` / `Chẩn đoán Lý thuyết` + Horizontal Milestone Timeline `Lớp 6 → Ôn thi 10`).
   - Nâng cấp `StudentPortal.tsx` với Bảng Nhiệm Vụ 2 cột (3 thẻ chuyển nhanh lớn) và tách rõ `.royal-zone-basic` & `.royal-zone-advanced` khi xem `"Tất cả lớp của em"`.

@@ -1142,7 +1142,7 @@ export function TheoryLabView({
                     value={masteryPct}
                     label="Tiến độ vững lý thuyết"
                     sublabel={`${passedChapters}/${courseChapters.length} chương`}
-                    tone="violet"
+                    tone="amber"
                   />
                 </div>
               </div>
@@ -1298,7 +1298,8 @@ export function TheoryLabView({
             </div>
           </div>
 
-          {/* 3. LƯỚI 2 CỘT THẺ CHƯƠNG — TEAL GLASSMORPHISM (.teal-glass-card) */}
+          {/* 3. LƯỚI 2 CỘT THẺ CHƯƠNG — PHÂN VÙNG HOÀNG GIA (.royal-zone-basic) */}
+          <div className="royal-zone-basic rounded-3xl p-4 sm:p-5">
           <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
             {courseChapters.map((ch, idx) => {
               const pct = ch.lastResult ? ch.lastResult.pct : 0;
@@ -1418,6 +1419,7 @@ export function TheoryLabView({
                 </div>
               );
             })}
+          </div>
           </div>
         </div>
       )}

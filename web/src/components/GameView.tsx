@@ -1979,7 +1979,7 @@ export function GameView({
 
       {/* TAB 1: SMART 2-COLUMN COMMAND ARENA (v67.0) */}
       {subTab === 'map' && (
-        <div className="space-y-5">
+        <div className="royal-zone-advanced space-y-5 rounded-3xl p-4 sm:p-5">
           {/* UNIFIED 4-STAGE LINKED CAMPAIGN MAP */}
           {activeCampaignChapter && (() => {
             const prog = campaignByChapter.get(activeCampaignChapter.chapter_id);

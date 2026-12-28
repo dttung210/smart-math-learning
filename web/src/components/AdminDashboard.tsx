@@ -1315,20 +1315,19 @@ export function AdminDashboard() {
       </div>
       </TealReveal>
 
-      {/* 4-CARD TEAL GLASS KPI STRIP */}
+      {/* 4-CARD ROYAL MULTI-COLOR KPI STRIP */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => setActiveSection('content')}
-          className="teal-glass-card candy-comic-card overflow-hidden rounded-2xl text-left"
+          className="overflow-hidden rounded-2xl border border-red-200/80 border-t-4 border-t-red-700 bg-gradient-to-br from-white to-red-50/80 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md dark:border-red-900/50 dark:border-t-red-500 dark:from-[#220A10] dark:to-[#18070B]"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-[#0F766E]" />
-          <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F766E] text-white shadow-xs">
+          <div className="flex items-center gap-3 px-4 py-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-700 text-white shadow-xs">
               <BookOpen className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-teal-800 dark:text-teal-300">Khối lớp</div>
+              <div className="text-[11px] font-bold text-red-800 dark:text-red-300">Khối lớp</div>
               <div className="font-display text-base font-extrabold tabular-nums text-foreground dark:text-white">{data.catalog.courses.length}</div>
             </div>
           </div>
@@ -1337,15 +1336,14 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('content')}
-          className="teal-glass-card candy-comic-card overflow-hidden rounded-2xl text-left"
+          className="overflow-hidden rounded-2xl border border-amber-200/80 border-t-4 border-t-amber-500 bg-gradient-to-br from-white to-amber-50/80 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md dark:border-amber-900/50 dark:border-t-amber-400 dark:from-[#261807] dark:to-[#181006]"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-[#047857]" />
-          <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#047857] text-white shadow-xs">
+          <div className="flex items-center gap-3 px-4 py-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
               <Video className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Video xuất bản</div>
+              <div className="text-[11px] font-bold text-amber-800 dark:text-amber-300">Video xuất bản</div>
               <div className="font-display text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {publishedVideosCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.catalog.videos.length}</span>
               </div>
@@ -1356,15 +1354,14 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('students')}
-          className="teal-glass-card candy-comic-card overflow-hidden rounded-2xl text-left"
+          className="overflow-hidden rounded-2xl border border-teal-200/80 border-t-4 border-t-teal-600 bg-gradient-to-br from-white to-teal-50/80 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md dark:border-teal-900/50 dark:border-t-teal-400 dark:from-[#072220] dark:to-[#061816]"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-[#0891B2]" />
-          <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0891B2] text-white shadow-xs">
+          <div className="flex items-center gap-3 px-4 py-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-xs">
               <Users className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-cyan-800 dark:text-cyan-300">Học sinh</div>
+              <div className="text-[11px] font-bold text-teal-800 dark:text-teal-300">Học sinh</div>
               <div className="font-display text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {activeStudentsCount}<span className="text-xs font-semibold text-muted-foreground"> / {data.students.length}</span>
               </div>
@@ -1375,15 +1372,14 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={() => setActiveSection('qa')}
-          className="teal-glass-card candy-comic-card overflow-hidden rounded-2xl text-left"
+          className="overflow-hidden rounded-2xl border border-violet-200/80 border-t-4 border-t-violet-600 bg-gradient-to-br from-white to-violet-50/80 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md dark:border-violet-900/50 dark:border-t-violet-400 dark:from-[#1B102E] dark:to-[#120A20]"
         >
-          <div aria-hidden="true" className="h-1.5 w-full bg-[#0D9488]" />
-          <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0D9488] text-white shadow-xs">
+          <div className="flex items-center gap-3 px-4 py-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white shadow-xs">
               <MessageCircleQuestion className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-teal-800 dark:text-teal-300">Hỏi đáp chờ</div>
+              <div className="text-[11px] font-bold text-violet-800 dark:text-violet-300">Hỏi đáp chờ</div>
               <div className="font-display text-base font-extrabold tabular-nums text-foreground dark:text-white">
                 {pendingQuestionsCount}<span className="text-xs font-semibold text-muted-foreground"> / {questionsList.length}</span>
               </div>
@@ -1436,7 +1432,7 @@ export function AdminDashboard() {
             <div
               key={grp.key}
               className={cn(
-                'flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900',
+                'royal-zone-basic flex flex-col gap-2 rounded-2xl p-3.5 shadow-xs',
                 grp.colSpan
               )}
             >

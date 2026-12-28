@@ -1129,6 +1129,7 @@ export function ForumView({
         )}
 
         {/* Feed Threads */}
+        <div className="royal-zone-basic rounded-3xl p-4 sm:p-5">
         {visiblePosts.length === 0 ? (
           <div className="teal-glass-card border-dashed py-14 text-center text-sm font-medium text-slate-600 dark:text-slate-300">
             {activeTagFilter
@@ -1707,6 +1708,7 @@ export function ForumView({
             })}
           </div>
         )}
+        </div>
       </div>
       </div>
 
