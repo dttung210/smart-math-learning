@@ -33,11 +33,83 @@
 /* PALETTE 1 (DEFAULT): OCEAN — NAVY #0F172A + SKY-CYAN #0284C7              */
 /* (Legacy alias: data-palette='teal' maps cleanly to Ocean)                 */
 /* ========================================================================= */
+/* ========================================================================= */
+/* 4-PACK COLOR SYSTEM (v110.0 — DEFAULT: CRIMSON-GOLD ĐỎ HOÀNG GIA–VÀNG KIM) */
+/* ========================================================================= */
+:root,
+:root[data-palette='crimson-gold'] {
+  --pack-sidebar: linear-gradient(180deg, #24070D 0%, #360A13 100%);
+  --pack-sidebar-border: rgba(245, 158, 11, 0.34);
+  --pack-hero: linear-gradient(135deg, #6E0E1E 0%, #991B1B 55%, #7F1D1D 100%);
+  --pack-hero-border: rgba(251, 191, 36, 0.48);
+  --pack-band-a: #FDF8EE;
+  --pack-band-b: #FEF2F2;
+  --pack-band-accent: linear-gradient(135deg, #FEF2F2 0%, #FFFBEB 100%);
+  --pack-primary: #991B1B;
+  --pack-gold: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+  --pack-card-border: #E8D5B5;
+  --pack-dark-bg: #16060A;
+  --pack-dark-band-b: #210A10;
+  --pack-dark-card: #240C13;
+  --pack-dark-border: rgba(245, 158, 11, 0.24);
+}
+
+:root[data-palette='emerald-gold'] {
+  --pack-sidebar: linear-gradient(180deg, #062825 0%, #0B3B36 100%);
+  --pack-sidebar-border: rgba(245, 158, 11, 0.34);
+  --pack-hero: linear-gradient(135deg, #064E3B 0%, #0F766E 100%);
+  --pack-hero-border: rgba(251, 191, 36, 0.45);
+  --pack-band-a: #F0FDFA;
+  --pack-band-b: #ECFDF5;
+  --pack-band-accent: linear-gradient(135deg, #ECFDF5 0%, #FFFBEB 100%);
+  --pack-primary: #0F766E;
+  --pack-gold: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+  --pack-card-border: #BDE6DF;
+  --pack-dark-bg: #0B1120;
+  --pack-dark-band-b: #111827;
+  --pack-dark-card: #131C31;
+  --pack-dark-border: rgba(45, 212, 191, 0.22);
+}
+
+:root[data-palette='sapphire-coral'] {
+  --pack-sidebar: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+  --pack-sidebar-border: rgba(249, 115, 22, 0.34);
+  --pack-hero: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%);
+  --pack-hero-border: rgba(251, 146, 60, 0.48);
+  --pack-band-a: #F1F5F9;
+  --pack-band-b: #EFF6FF;
+  --pack-band-accent: linear-gradient(135deg, #EFF6FF 0%, #FFF7ED 100%);
+  --pack-primary: #1D4ED8;
+  --pack-gold: linear-gradient(135deg, #EA580C 0%, #F97316 100%);
+  --pack-card-border: #CBD5E1;
+  --pack-dark-bg: #0B1120;
+  --pack-dark-band-b: #111827;
+  --pack-dark-card: #131C31;
+  --pack-dark-border: rgba(96, 165, 250, 0.22);
+}
+
+:root[data-palette='royal-violet'] {
+  --pack-sidebar: linear-gradient(180deg, #1E1033 0%, #2E1065 100%);
+  --pack-sidebar-border: rgba(234, 179, 8, 0.34);
+  --pack-hero: linear-gradient(135deg, #4C1D95 0%, #6D28D9 100%);
+  --pack-hero-border: rgba(250, 204, 21, 0.48);
+  --pack-band-a: #F5F3FF;
+  --pack-band-b: #FAF5FF;
+  --pack-band-accent: linear-gradient(135deg, #FAF5FF 0%, #FEFCE8 100%);
+  --pack-primary: #6D28D9;
+  --pack-gold: linear-gradient(135deg, #CA8A04 0%, #EAB308 100%);
+  --pack-card-border: #DDD6FE;
+  --pack-dark-bg: #0B1120;
+  --pack-dark-band-b: #111827;
+  --pack-dark-card: #131C31;
+  --pack-dark-border: rgba(167, 139, 250, 0.24);
+}
+
 :root,
 :root[data-palette='ocean'],
 :root[data-palette='teal'] {
-  --background: #F1F5F9;
-  --theme-background: #F1F5F9;
+  --background: var(--pack-band-a, #FDF8EE);
+  --theme-background: var(--pack-band-a, #FDF8EE);
   --theme-foreground: #0F172A;
   --theme-primary: #0284C7;
   --theme-primary-foreground: #FFFFFF;
@@ -72,10 +144,11 @@
 }
 
 .dark,
+.dark[data-palette='crimson-gold'],
 .dark[data-palette='ocean'],
 .dark[data-palette='teal'] {
-  --background: #0B1120;
-  --theme-background: #0B1120;
+  --background: var(--pack-dark-bg, #16060A);
+  --theme-background: var(--pack-dark-bg, #16060A);
   --theme-foreground: #F8FAFC;
   --theme-primary: #38BDF8;
   --theme-primary-foreground: #082F49;
@@ -1045,34 +1118,34 @@ body {
 /* TEAL GLASSMORPHISM & APP STUDIO SYSTEM (v95.0 — OBSIDIAN-TEAL + ICE-GRAY) */
 /* ========================================================================= */
 .teal-band-mist {
-  background: #F1F5F9;
-  border-top: 1px solid #E2E8F0;
+  background: var(--pack-band-a);
+  border-top: 1px solid var(--pack-card-border);
 }
 
 .dark .teal-band-mist {
-  background: #0B1120;
-  border-top-color: rgba(148, 163, 184, 0.14);
+  background: var(--pack-dark-bg);
+  border-top-color: var(--pack-dark-border);
 }
 
 .teal-band-glass {
-  background: #E2E8F0;
-  border-top: 1px solid #CBD5E1;
-  border-bottom: 1px solid #CBD5E1;
+  background: var(--pack-band-b);
+  border-top: 1px solid var(--pack-card-border);
+  border-bottom: 1px solid var(--pack-card-border);
 }
 
 .dark .teal-band-glass {
-  background: #111827;
-  border-top-color: rgba(148, 163, 184, 0.16);
-  border-bottom-color: rgba(148, 163, 184, 0.16);
+  background: var(--pack-dark-band-b);
+  border-top-color: var(--pack-dark-border);
+  border-bottom-color: var(--pack-dark-border);
 }
 
 .teal-band-deep {
-  background: #0F172A;
+  background: var(--pack-sidebar);
   color: #F8FAFC;
 }
 
 .dark .teal-band-deep {
-  background: #050811;
+  background: #0A0306;
   color: #F8FAFC;
 }
 
@@ -1080,17 +1153,17 @@ body {
   background-color: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid #E2E8F0;
+  border-bottom: 1px solid var(--pack-card-border);
 }
 
 .dark .teal-glass-header {
-  background-color: rgba(15, 23, 42, 0.94);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  background-color: rgba(22, 6, 10, 0.94);
+  border-bottom: 1px solid var(--pack-dark-border);
 }
 
 .teal-glass-card {
   background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--pack-card-border);
   border-radius: 16px;
   box-shadow:
     0 4px 16px -4px rgba(15, 23, 42, 0.06),
@@ -1102,7 +1175,7 @@ body {
 }
 
 .teal-glass-card:hover {
-  border-color: #CBD5E1;
+  border-color: var(--pack-primary);
   transform: translateY(-1px);
   box-shadow:
     0 10px 24px -6px rgba(15, 23, 42, 0.1),
@@ -1110,14 +1183,14 @@ body {
 }
 
 .dark .teal-glass-card {
-  background-color: #131C31;
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  background-color: var(--pack-dark-card);
+  border: 1px solid var(--pack-dark-border);
   border-radius: 16px;
   box-shadow: 0 8px 24px -8px rgba(2, 6, 23, 0.55);
 }
 
 .dark .teal-glass-card:hover {
-  border-color: rgba(148, 163, 184, 0.32);
+  border-color: var(--pack-hero-border);
   transform: translateY(-1px);
   box-shadow: 0 12px 28px -8px rgba(2, 6, 23, 0.7);
 }
@@ -1138,9 +1211,9 @@ body {
     inset 0 1px 0 rgba(251, 191, 36, 0.14);
 }
 
-/* Hot-Cold Contrast Primary CTA (Orange-Amber on Deep Teal-Slate) */
+/* Hot-Cold Contrast Primary CTA (Gold/Coral Pack Contrast) */
 .btn-amber-contrast {
-  background: linear-gradient(135deg, #EA580C 0%, #F59E0B 100%);
+  background: var(--pack-gold);
   color: #FFFFFF;
   font-weight: 800;
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -1437,12 +1510,12 @@ body {
   min-height: 36px;
   line-height: 1.25;
   border-radius: 10px;
-  background: #0D9488;
+  background: var(--pack-primary);
   color: #FFFFFF;
-  border: 1px solid #0D9488;
+  border: 1px solid var(--pack-primary);
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 2px 8px -2px rgba(13, 148, 136, 0.38);
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.22);
   transition:
     transform 120ms ease,
     filter 120ms ease;
@@ -1499,20 +1572,20 @@ body {
 /* APP STUDIO LEFT SIDEBAR + TOPBAR + VIBRANT TASKBAR PILLS (v95.0)          */
 /* ========================================================================= */
 .app-sidebar-shell {
-  background-color: #0F172A;
+  background: var(--pack-sidebar);
   color: #F8FAFC;
-  border-right: 1px solid rgba(148, 163, 184, 0.14);
+  border-right: 1px solid var(--pack-sidebar-border);
   box-shadow: 4px 0 24px -8px rgba(15, 23, 42, 0.35);
 }
 
 .studio-topbar {
   background-color: #FFFFFF;
-  border-bottom: 1px solid #E2E8F0;
+  border-bottom: 1px solid var(--pack-card-border);
 }
 
 .dark .studio-topbar {
-  background-color: #0F172A;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  background-color: var(--pack-dark-bg);
+  border-bottom: 1px solid var(--pack-dark-border);
 }
 
 .taskbar-pill-cyan,
@@ -1640,18 +1713,41 @@ body {
 /* ========================================================================= */
 .toon-quest-hero {
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
-  color: #F8FAFC !important;
+  border: 1.5px solid var(--pack-hero-border) !important;
+  background: var(--pack-hero) !important;
+  color: #FFFDF7 !important;
   padding: 1.5rem 1.75rem;
   box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.28) !important;
 }
 
 .dark .toon-quest-hero {
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
-  color: #F8FAFC !important;
+  border-color: var(--pack-hero-border) !important;
+  background: var(--pack-hero) !important;
+  color: #FFFDF7 !important;
   box-shadow: 0 12px 28px -8px rgba(2, 6, 23, 0.65) !important;
+}
+
+/* Royal Zone Separation Classes (v110.0 Plan 02) */
+.royal-zone-basic {
+  background: var(--pack-band-a);
+  border: 1px solid var(--pack-card-border);
+  border-radius: 18px;
+}
+
+.dark .royal-zone-basic {
+  background: var(--pack-dark-card);
+  border-color: var(--pack-dark-border);
+}
+
+.royal-zone-advanced {
+  background: var(--pack-band-accent);
+  border: 1px solid var(--pack-card-border);
+  border-radius: 18px;
+}
+
+.dark .royal-zone-advanced {
+  background: linear-gradient(135deg, var(--pack-dark-card) 0%, var(--pack-dark-band-b) 100%);
+  border-color: var(--pack-dark-border);
 }
 
 .toon-quest-hero .arcanum-progress-track {

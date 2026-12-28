@@ -135,18 +135,20 @@ function PageSkeleton() {
   );
 }
 
-type PaletteId = 'ocean' | 'multicolor' | 'emerald';
+type PaletteId = 'crimson-gold' | 'emerald-gold' | 'sapphire-coral' | 'royal-violet';
 
-const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string }> = [
-  { id: 'ocean', label: 'Deep Teal – Hoàng Kim (Mặc định)', dot: 'bg-[#0D9488] dark:bg-teal-400' },
-  { id: 'multicolor', label: 'Đa Sắc Tương Phản (Dễ nhìn)', dot: 'bg-[#F59E0B] dark:bg-amber-400' },
-  { id: 'emerald', label: 'Lục Bảo – San Hô', dot: 'bg-[#047857] dark:bg-emerald-400' },
+const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string; dot2: string }> = [
+  { id: 'crimson-gold', label: '👑 Đỏ Hoàng Gia – Vàng Kim', dot: 'bg-[#991B1B]', dot2: 'bg-[#F59E0B]' },
+  { id: 'emerald-gold', label: '🌿 Ngọc Bích – Vàng Kim', dot: 'bg-[#0F766E]', dot2: 'bg-[#F59E0B]' },
+  { id: 'sapphire-coral', label: '🔷 Xanh Học Viện – Cam San Hô', dot: 'bg-[#1D4ED8]', dot2: 'bg-[#F97316]' },
+  { id: 'royal-violet', label: '🔮 Tím Hoàng Tộc – Vàng Chanh', dot: 'bg-[#6D28D9]', dot2: 'bg-[#EAB308]' },
 ];
 
 function normalizePalette(raw: string | null): PaletteId {
-  if (raw === 'multicolor') return 'multicolor';
-  if (raw === 'emerald') return 'emerald';
-  return 'ocean';
+  if (raw === 'emerald-gold') return 'emerald-gold';
+  if (raw === 'sapphire-coral') return 'sapphire-coral';
+  if (raw === 'royal-violet') return 'royal-violet';
+  return 'crimson-gold';
 }
 
 export default function App() {
@@ -175,9 +177,9 @@ export default function App() {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [palette, setPalette] = useState<PaletteId>(() => {
     try {
-      return normalizePalette(window.localStorage.getItem('sml_palette'));
+      return normalizePalette(window.localStorage.getItem('sml_palette_v110'));
     } catch {
-      return 'ocean';
+      return 'crimson-gold';
     }
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -281,7 +283,7 @@ export default function App() {
     setPalette(next);
     setPaletteOpen(false);
     try {
-      window.localStorage.setItem('sml_palette', next);
+      window.localStorage.setItem('sml_palette_v110', next);
     } catch {}
   };
 
@@ -744,14 +746,14 @@ export default function App() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.97 }}
                       transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                      className="teal-glass-card absolute right-0 top-11 z-50 w-64 rounded-2xl p-3 text-popover-foreground shadow-xl"
+                      className="teal-glass-card absolute right-0 top-11 z-50 w-72 rounded-2xl p-3 text-popover-foreground shadow-xl"
                     >
                       <div className="flex items-center justify-between px-1 pb-2">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                          3 Gói Màu Chủ Đạo
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                          Chọn Gói Màu Sắc
                         </span>
                         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
-                          60–30–10
+                          4 Gói Màu
                         </span>
                       </div>
                       <div className="flex flex-col gap-1.5">
@@ -763,21 +765,20 @@ export default function App() {
                               type="button"
                               onClick={() => selectPalette(p.id)}
                               className={cn(
-                                'flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-bold transition',
+                                'flex w-full items-center justify-between gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-bold transition',
                                 isPicked
                                   ? 'border-primary bg-primary/10 text-foreground shadow-2xs ring-1 ring-primary/25'
                                   : 'border-slate-200/80 bg-slate-50/70 text-foreground hover:border-primary/50 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-900/60 dark:hover:bg-slate-800'
                               )}
                             >
-                              <span
-                                className={cn(
-                                  'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white shadow-xs',
-                                  p.dot
-                                )}
-                              >
-                                {isPicked && <Check className="h-3 w-3 stroke-[3]" />}
+                              <span className="flex min-w-0 items-center gap-2">
+                                <span className="flex shrink-0 items-center -space-x-1">
+                                  <span className={cn('h-4 w-4 rounded-full ring-1 ring-white dark:ring-slate-900', p.dot)} />
+                                  <span className={cn('h-4 w-4 rounded-full ring-1 ring-white dark:ring-slate-900', p.dot2)} />
+                                </span>
+                                <span className="truncate">{p.label}</span>
                               </span>
-                              <span className="truncate">{p.label}</span>
+                              {isPicked && <Check className="h-3.5 w-3.5 shrink-0 text-primary stroke-[3]" />}
                             </button>
                           );
                         })}

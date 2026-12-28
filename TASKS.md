@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v110.0 (Plan 01: Hệ 4 Gói Màu Sắc Toàn Diện — Mặc Định 👑 Đỏ Hoàng Gia – Vàng Kim)**:
+  - Định nghĩa 4 gói màu `--pack-*` (`crimson-gold` mặc định, `emerald-gold`, `sapphire-coral`, `royal-violet`) + `.royal-zone-basic` / `.royal-zone-advanced` trong `web/src/index.css`.
+  - Cập nhật `web/src/App.tsx` dùng `sml_palette_v110` mặc định `crimson-gold` (0 ghi `localStorage` lúc khởi tạo) và Popover `Chọn Gói Màu Sắc` trên Studio Topbar.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `noTokenInWebStorage: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v109.0 (Plan 02: Dọn Sạch Nhiễu Chuẩn Brilliant.org & Notion/Linear Trên Toàn Bộ 6 Tab)**:
   - Gỡ sạch `ZdogMathEmblem`, `RoughHighlight`, `RoughSketchBox`, `TypedMascotLine`, `TiltCartoonCard`, `CartoonSpringList`, `KawaiiMascot` khỏi `HomeLanding.tsx`, `GameView.tsx`, `ForumView.tsx`, `TheoryLabView.tsx`, `MathVerseView.tsx` & `AdminDashboard.tsx` (0 matches).
   - Phẳng hóa 3 Cụm Nhóm Công Cụ Giáo Viên chuẩn Notion/Linear (`bg-white border border-slate-200`), giữ nguyên 100% Avatar 5 lớp, Shop 46 món, Đối kháng 2 bên 60fps & mọi tính năng D1.

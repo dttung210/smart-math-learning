@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v110.0 — Plan 01: Hệ 4 Gói Màu Sắc Toàn Diện (Mặc Định 👑 Đỏ Hoàng Gia – Vàng Kim) — 2026-12-28
+- **Hệ 4 Gói Màu CSS Variables (`web/src/index.css`)**:
+  - Định nghĩa đủ 4 gói màu (`crimson-gold` mặc định, `emerald-gold`, `sapphire-coral`, `royal-violet`) với hệ biến `--pack-*` nối trực tiếp vào `.app-sidebar-shell`, `.toon-quest-hero`, `.teal-band-mist`, `.teal-band-glass`, `.teal-band-deep`, `.teal-glass-header`, `.teal-glass-card`, `.studio-topbar`, `.btn-amber-contrast`, `.ribbon-filter-pill-active` và Dark Mode tương thích (`#16060A` cho `crimson-gold`, `#0B1120` cho các gói khác).
+  - Bổ sung `.royal-zone-basic` & `.royal-zone-advanced`; giữ nguyên `.video-focus-smooth`.
+- **Popover Chọn 4 Gói Màu Trên Topbar (`web/src/App.tsx`)**:
+  - Cập nhật `PaletteId` với mặc định `'crimson-gold'` (`👑 Đỏ Hoàng Gia – Vàng Kim`) lưu qua khóa `sml_palette_v110` (0 ghi `localStorage` khi khởi tạo).
+  - Nâng cấp nút Bảng màu thành Popover `Chọn Gói Màu Sắc` hiển thị 4 gói kèm 2 chấm màu xem trước & dấu tích đang chọn.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+
 ## v109.0 — Plan 02: Dọn Sạch Nhiễu Chuẩn Brilliant.org & Notion/Linear Trên Toàn Bộ 6 Tab — 2026-12-28
 - **Trang Chủ, Đấu Trường & Diễn Đàn (`HomeLanding.tsx`, `GameView.tsx`, `ForumView.tsx`)**:
   - Gỡ bỏ `ZdogMathEmblem`, `RoughHighlight`, `TypedMascotLine`, `TiltCartoonCard`, `CartoonSpringList`, `KawaiiMascot` gây nhiễu; giữ nguyên bố cục Hero 2 cột sạch (`heroAboveTheFoldOk: true`), Avatar 5 lớp `<CartoonHeroAvatar />`, Shop 46 món, Bản đồ 4 Đảo Pháo Đài 3D, 4 Ải Đối kháng 2 bên 60fps, `ArcanumQuestBar`, Ghim bài, Hashtag, Upload đa tệp 10 ngày & Lightbox.
