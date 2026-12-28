@@ -176,34 +176,45 @@ async function main() {
     await page.click('button[type="submit"]');
     await page.waitForSelector('text=Tất cả lớp của em');
 
-    // Verify all 8 mobile nav buttons + Khám phá desktop dropdown unlock immediately after student login
-    await page.waitForSelector('nav button:has-text("Lý thuyết")');
-    await page.waitForSelector('nav button:has-text("MathVerse")');
-    await page.waitForSelector('nav button:has-text("Công cụ")');
-    const mobileVisibleNavCount = await page.locator('nav[aria-label="Điều hướng chính"] > button').count();
-    assert(mobileVisibleNavCount === 8, `Expected 8 nav buttons on mobile after login, got ${mobileVisibleNavCount}`);
+    // Verify all 8 mobile drawer nav buttons unlock immediately after student login
+    await page.click('button[aria-label="Mở menu điều hướng"]');
+    await page.waitForSelector('nav[aria-label="Menu di động"] button:has-text("Lý thuyết")');
+    await page.waitForSelector('nav[aria-label="Menu di động"] button:has-text("MathVerse")');
+    await page.waitForSelector('nav[aria-label="Menu di động"] button:has-text("Công cụ")');
+    const mobileVisibleNavCount = await page.locator('nav[aria-label="Menu di động"] button').count();
+    assert(mobileVisibleNavCount === 8, `Expected 8 nav buttons in mobile drawer after login, got ${mobileVisibleNavCount}`);
+    await page.click('button[aria-label="Đóng menu"]');
 
-    // Verify 1280px laptop Navbar has ZERO clipping on all visible tabs (including Lý thuyết, Khám phá, Giáo viên)
+    // Verify 1280px laptop Left Sidebar has ZERO clipping on all visible tabs (including Lý thuyết, Khám phá, Giáo viên)
     await page.setViewportSize({ width: 1280, height: 800 });
     const navClipAudit = await page.evaluate(() => {
-      const header = document.querySelector('header');
+      const aside = document.querySelector('aside.app-sidebar-shell');
       const nav = document.querySelector('nav[aria-label="Điều hướng chính"]');
-      if (!header || !nav) return { ok: false, reason: 'missing header/nav' };
-      const hRect = header.getBoundingClientRect();
+      if (!aside || !nav) return { ok: false, reason: 'missing aside/nav' };
+      const aRect = aside.getBoundingClientRect();
       const nRect = nav.getBoundingClientRect();
       const btns = Array.from(nav.querySelectorAll('button'))
         .filter((b) => b.getBoundingClientRect().width > 0)
         .map((b) => {
           const r = b.getBoundingClientRect();
-          return { text: b.textContent?.trim(), left: r.left, right: r.right, clipped: r.right > nRect.right + 1 || r.right > hRect.right + 1 };
+          return { text: b.textContent?.trim(), left: r.left, right: r.right, clipped: r.right > nRect.right + 1 || r.right > aRect.right + 1 };
         });
       return { ok: btns.length === 7 && btns.every((b) => !b.clipped), btns };
     });
-    assert(navClipAudit.ok, `Laptop 1280px Navbar clipped: ${JSON.stringify(navClipAudit)}`);
-    await page.setViewportSize({ width: 390, height: 844 });
+    assert(navClipAudit.ok, `Laptop 1280px Sidebar clipped: ${JSON.stringify(navClipAudit)}`);
+
+    const clickNavTab = async (label) => {
+      const desktopBtn = page.locator(`nav[aria-label="Điều hướng chính"] button:has-text("${label}")`).first();
+      if (await desktopBtn.isVisible().catch(() => false)) {
+        await desktopBtn.click();
+        return;
+      }
+      await page.click('button[aria-label="Mở menu điều hướng"]');
+      await page.click(`nav[aria-label="Menu di động"] button:has-text("${label}")`);
+    };
 
     // Verify Phòng Lý Thuyết (/theory-lab) End-to-End: Synthesis Quiz -> Diagnostic -> Video Recommendation -> 1-Click Open Video
-    await page.click('nav button:has-text("Lý thuyết")');
+    await clickNavTab('Lý thuyết');
     await page.waitForSelector('text=Kiểm Tra Lý Thuyết Tổng Hợp Theo Chương');
     await page.click('button:has-text("Kiểm tra Lý thuyết ngay")');
     await page.waitForSelector('button:has-text("Nộp bài & Chẩn đoán Lỗ hổng")');
@@ -214,7 +225,7 @@ async function main() {
     await page.waitForSelector('text=Video Công Khai Test');
     await page.click('button:has-text("Xem ngay bài giảng này")');
     await page.waitForSelector('text=Danh mục bài giảng');
-    await page.click('nav button:has-text("Học sinh")');
+    await clickNavTab('Học sinh');
     await page.click('button:has-text("Về thư viện lớp")').catch(() => {});
     await page.waitForSelector('text=Tất cả lớp của em').catch(async () => {
       // Already in classroom, click back to library button if present
@@ -267,11 +278,12 @@ async function main() {
     const storage = await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }));
     assert(storage.local.length === 0 && storage.session.length === 0, 'Tokens must not be in WebStorage');
 
+    await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert(!overflow, 'Mobile horizontal overflow detected');
 
     // Verify Forum works end-to-end for logged-in student (normal, reactions, icon picker, comment like, anonymous)
-    await page.click('nav button:has-text("Diễn đàn")');
+    await clickNavTab('Diễn đàn');
     await page.waitForSelector('text=Diễn đàn Hỏi bài & Giải đáp');
     await page.fill('textarea[placeholder*="Em đang thắc mắc bài nào"]', 'Câu hỏi kiểm thử diễn đàn tự xóa 10 ngày ');
     await page.click('button:has-text("Chọn Icon")');
@@ -312,7 +324,7 @@ async function main() {
     const adminGameUnauth = await page.evaluate(() => fetch('/api/admin/game/overview').then((r) => r.status));
     assert(adminGameUnauth === 401 || adminGameUnauth === 403, `Expected 401/403 on student hitting admin game API, got ${adminGameUnauth}`);
 
-    await page.click('nav button:has-text("Trò chơi")');
+    await clickNavTab('Trò chơi');
     await page.waitForSelector('button:has-text("Toán 9")');
     await page.click('button:has-text("Toán 9")');
     await page.waitForSelector('text=Chương 1. Căn bậc hai');
@@ -356,7 +368,7 @@ async function main() {
     await page.waitForSelector('text=Linh Vật Đồng Hành');
 
     // Handle native confirm? Playwright auto-dismisses confirm unless accepted, let's switch back to Học sinh to logout cleanly
-    await page.click('nav button:has-text("Học sinh")');
+    await clickNavTab('Học sinh');
     await page.waitForSelector('button:has-text("Đăng xuất")');
 
     await page.click('button:has-text("Đăng xuất")');

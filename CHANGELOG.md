@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v95.0 — Plan A: App Studio Left Sidebar (`#06131A`), 7 Tab Màu Riêng & Xóa Sạch Nền Be — 2026-12-28
+- **Xóa sạch nền be cũ & Nâng cấp Obsidian-Teal (`web/src/index.css`)**:
+  - Loại bỏ 100% `#EAE4D8` / `#FFFDF8`; Dark Obsidian-Teal (`.dark` mặc định) dùng `--background: #0B1E28`, `.teal-band-mist` (`#0B1E28`), `.teal-band-glass` (`#102A37`), `.teal-band-deep` (`#06131A`), `.teal-glass-card` (`rgba(18, 44, 58, 0.94)`). Light Mode Xám-Băng (`#E6EFF4`, `#D7E7F0`, `#FFFFFF`).
+  - Bổ sung `.app-sidebar-shell` (`#06131A` cố định cả Dark & Light), `.studio-topbar`, `.taskbar-pill-cyan`, `.taskbar-pill-violet`, `.taskbar-pill-amber` và `[data-active-tab]` accent tokens cho 7 tab. Giữ nguyên `.video-focus-smooth`.
+- **App Studio Left Sidebar & Studio Topbar (`web/src/App.tsx`)**:
+  - Cắt đứt cache nền be cũ bằng khóa `sml_theme_v95` (mặc định `darkMode = true`, không tự ghi `localStorage` khi khởi tạo).
+  - Tái cấu trúc khung ứng dụng sang Left Sidebar cố định (`w-[220px]` ↔ thu gọn `w-[72px]`, 7 tab màu riêng biệt trong `TAB_STUDIO_THEME`) + Mobile Slide-in Drawer (`< lg`) + Studio Topbar với cụm Taskbar Icon rực rỡ (`Cài App`, `Bảng màu`, `Sáng/Tối`, `Vào học`/`Tài khoản`) và `data-active-tab`.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `19/19` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - Cập nhật selector Left Sidebar + Mobile Drawer trong `web/tests/e2e-cloudflare-fullstack.mjs` -> E2E PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+  - Kiểm tra 5 viewports (`360/390/768/1024/1440px`) trên production `0px` tràn ngang.
+
 ## v94.0 — Plan 05: 3 Nhân Vật 3D Khác Biệt & 4 Sân Khấu Game 3D WebGL — 2026-12-28
 - **3 Mô hình Nhân vật 3D & Boss (`web/src/components/game3d/heroModels3D.ts`)**:
   - `createHeroMesh3D(THREE, heroClass)`: dựng 3 mô hình 3D khác biệt rõ rệt cho `knight` (giáp bạc-xanh lam + Đại Kiếm Năng Lượng + Khiên Lục Giác), `mage` (áo choàng tím-hồng + mũ chóp vàng + Trượng Pha Lê + 2 vòng ma trận xoay), `ranger` (áo choàng Ngọc Lục Bảo-Hoàng Kim + Cung Tia Chớp + vệt gió vàng).

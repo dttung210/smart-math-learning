@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v95.0 (Plan A: App Studio Left Sidebar `#06131A`, 7 Tab Màu Riêng & Xóa Sạch Nền Be)**:
+  - Xóa sạch `#EAE4D8` / `#FFFDF8` trong `web/src/index.css`; bổ sung `.app-sidebar-shell` (`#06131A`), `.studio-topbar`, `.taskbar-pill-*` và `[data-active-tab]` cho 7 tab.
+  - Tái cấu trúc `web/src/App.tsx` sang Left Sidebar `w-[220px]`/`w-[72px]`, 7 tab màu riêng (`TAB_STUDIO_THEME`), Mobile Drawer (`< lg`), Studio Topbar và reset cache theme sang `sml_theme_v95` (mặc định Dark Obsidian-Teal `#0B1E28`).
+  - Cập nhật selector Left Sidebar + Mobile Drawer trong `web/tests/e2e-cloudflare-fullstack.mjs`; `npm run check` (`19/19`), `e2e-cloudflare-fullstack.mjs` (`ok: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360/390/768/1024/1440px`) `0px` overflow và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v94.0 (Plan 05: 3 Nhân Vật 3D Khác Biệt & 4 Sân Khấu Game 3D WebGL)**:
   - Tạo `web/src/components/game3d/heroModels3D.ts` (3 mô hình `knight`/`mage`/`ranger` + `createBossMesh3D` + `createHeroProjectile3D`) và `web/src/components/game3d/KnightArenaStageWebGL.tsx` (4 cảnh 3D theo `stageNum === 1..4` + `dispose()` đầy đủ).
   - Cập nhật `web/src/components/GameStage3DCanvas.tsx` tích hợp `useGraphicsMode()`, `React.lazy`/`Suspense` và nút gạt `3D WebGL ↔ 2D` trong khung `h-[170px] sm:h-[235px]`.

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { ArrowRight, ArrowUp, BookOpen, Box, Brain, Calculator, Check, ChevronDown, Compass, Download, Gamepad2, Home, Lock, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, Users, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, BookOpen, Box, Brain, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight, Compass, Download, Gamepad2, Home, Lock, Menu, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, User, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { AuroraFluidBackground } from '@/components/ui/nexus-primitives';
@@ -67,29 +67,54 @@ const NAV_ITEMS: Array<{
   { id: 'admin', label: 'Giáo viên', mobileLabel: 'Giáo viên', icon: Settings },
 ];
 
-const TEAL_ACTIVE_PILL =
-  'bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0891B2] text-white font-bold shadow-md shadow-teal-600/20';
-
-const TAB_ACTIVE_GRADIENTS: Record<AppView, string> = {
-  home: TEAL_ACTIVE_PILL,
-  student: TEAL_ACTIVE_PILL,
-  theory: TEAL_ACTIVE_PILL,
-  game: TEAL_ACTIVE_PILL,
-  tools: TEAL_ACTIVE_PILL,
-  mathverse: TEAL_ACTIVE_PILL,
-  forum: TEAL_ACTIVE_PILL,
-  admin: TEAL_ACTIVE_PILL,
-};
-
-const TAB_ICON_ACCENTS: Record<AppView, string> = {
-  home: 'text-teal-700 dark:text-teal-300',
-  student: 'text-teal-700 dark:text-teal-300',
-  theory: 'text-teal-700 dark:text-teal-300',
-  game: 'text-teal-700 dark:text-teal-300',
-  tools: 'text-teal-700 dark:text-teal-300',
-  mathverse: 'text-teal-700 dark:text-teal-300',
-  forum: 'text-teal-700 dark:text-teal-300',
-  admin: 'text-teal-700 dark:text-teal-300',
+const TAB_STUDIO_THEME: Record<
+  AppView,
+  {
+    icon: string;
+    active: string;
+    dot: string;
+  }
+> = {
+  home: {
+    icon: 'text-amber-400',
+    active: 'bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/45 shadow-sm',
+    dot: 'bg-amber-400',
+  },
+  student: {
+    icon: 'text-cyan-400',
+    active: 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/45 shadow-sm',
+    dot: 'bg-cyan-400',
+  },
+  theory: {
+    icon: 'text-violet-400',
+    active: 'bg-violet-500/20 text-violet-200 ring-1 ring-violet-400/45 shadow-sm',
+    dot: 'bg-violet-400',
+  },
+  game: {
+    icon: 'text-rose-400',
+    active: 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-400/45 shadow-sm',
+    dot: 'bg-rose-400',
+  },
+  tools: {
+    icon: 'text-teal-400',
+    active: 'bg-teal-500/20 text-teal-200 ring-1 ring-teal-400/45 shadow-sm',
+    dot: 'bg-teal-400',
+  },
+  mathverse: {
+    icon: 'text-teal-300',
+    active: 'bg-teal-500/20 text-teal-100 ring-1 ring-teal-300/45 shadow-sm',
+    dot: 'bg-teal-300',
+  },
+  forum: {
+    icon: 'text-emerald-400',
+    active: 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/45 shadow-sm',
+    dot: 'bg-emerald-400',
+  },
+  admin: {
+    icon: 'text-indigo-400',
+    active: 'bg-indigo-500/20 text-indigo-200 ring-1 ring-indigo-400/45 shadow-sm',
+    dot: 'bg-indigo-400',
+  },
 };
 
 function PageSkeleton() {
@@ -133,13 +158,15 @@ export default function App() {
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
-      const saved = window.localStorage.getItem('sml_theme');
+      const saved = window.localStorage.getItem('sml_theme_v95');
       if (saved === 'light') return false;
       return true;
     } catch {
       return true;
     }
   });
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [palette, setPalette] = useState<PaletteId>(() => {
     try {
       return normalizePalette(window.localStorage.getItem('sml_palette'));
@@ -299,7 +326,7 @@ export default function App() {
     setDarkMode((prev) => {
       const next = !prev;
       try {
-        window.localStorage.setItem('sml_theme', next ? 'dark' : 'light');
+        window.localStorage.setItem('sml_theme_v95', next ? 'dark' : 'light');
       } catch {}
       return next;
     });
@@ -308,6 +335,7 @@ export default function App() {
   function navigate(next: AppView) {
     setExploreOpen(false);
     setPaletteOpen(false);
+    setMobileDrawerOpen(false);
     if (next !== 'student') {
       setRemediationContext(null);
     }
@@ -336,181 +364,312 @@ export default function App() {
   }
 
   const activePaletteDot = COLOR_PALETTES.find((p) => p.id === palette)?.dot || 'bg-[#0D9488]';
+  const activeNavItem = NAV_ITEMS.find((i) => i.id === view) ?? NAV_ITEMS[0];
+  const activeTabTheme = TAB_STUDIO_THEME[view];
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="teal-band-mist relative flex min-h-screen flex-col overflow-x-clip text-foreground transition-colors">
+    <div
+      data-active-tab={view}
+      className="teal-band-mist relative flex min-h-screen overflow-x-clip text-foreground transition-colors"
+    >
       <AuroraFluidBackground />
 
-      {/* Micro-Studio Command Bar — 3 Distinct Clusters */}
-      <header className="pwa-safe-top command-bar-shell sticky top-0 z-40 w-full">
-        <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-2 px-3 sm:h-[60px] sm:px-5">
-          {/* Cluster 1 (Left): Brand + Hairline Divider */}
-          <div className="flex shrink-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigate('home')}
-              className="group flex shrink-0 items-center gap-2 text-left"
-            >
-              <div className="relative shrink-0">
-                {logoFailed ? (
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#0891B2] text-xs font-extrabold tracking-tight text-white shadow-sm ring-2 ring-teal-500/35">
-                    TT
-                  </div>
-                ) : (
-                  <img
-                    src={brandLogoUrl}
-                    alt="Toán Thầy Tùng"
-                    onError={() => setLogoFailed(true)}
-                    className="h-8 w-8 rounded-full bg-[#F0FDFA] object-cover shadow-sm ring-2 ring-teal-500/35 transition-transform duration-200 group-hover:scale-105"
-                  />
-                )}
-              </div>
+      {/* Desktop App Studio Left Sidebar (#06131A) */}
+      <aside
+        className={cn(
+          'app-sidebar-shell hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:flex-col transition-[width] duration-200',
+          sidebarCollapsed ? 'lg:w-[72px]' : 'lg:w-[220px]'
+        )}
+      >
+        {/* Sidebar Top: Brand */}
+        <div className="flex h-14 shrink-0 items-center border-b border-white/10 px-3">
+          <button
+            type="button"
+            onClick={() => navigate('home')}
+            className={cn(
+              'group flex min-w-0 items-center gap-2.5 text-left',
+              sidebarCollapsed && 'mx-auto justify-center'
+            )}
+            title="Toán Thầy Tùng"
+          >
+            <div className="relative shrink-0">
+              {logoFailed ? (
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#0891B2] text-xs font-extrabold tracking-tight text-white shadow-sm ring-2 ring-teal-400/40">
+                  TT
+                </div>
+              ) : (
+                <img
+                  src={brandLogoUrl}
+                  alt="Toán Thầy Tùng"
+                  onError={() => setLogoFailed(true)}
+                  className="h-9 w-9 rounded-full bg-[#F0FDFA] object-cover shadow-sm ring-2 ring-teal-400/40 transition-transform duration-200 group-hover:scale-105"
+                />
+              )}
+            </div>
+            {!sidebarCollapsed && (
               <div className="min-w-0">
-                <strong className="font-display block whitespace-nowrap text-xs font-extrabold tracking-tight text-teal-900 sm:text-sm dark:text-teal-200">
-                  TOÁN <span className="text-teal-700 dark:text-amber-300">THẦY TÙNG</span>
+                <strong className="font-display block truncate text-xs font-extrabold tracking-tight text-white">
+                  TOÁN THẦY TÙNG
                 </strong>
-                <small className="hidden truncate text-[10px] font-medium text-muted-foreground 2xl:block">
-                  Học Toán THCS &amp; Ôn thi vào 10
+                <small className="block truncate text-[10px] font-medium text-teal-200/70">
+                  App Studio THCS
                 </small>
               </div>
-            </button>
-            <div aria-hidden="true" className="hidden h-5 w-px bg-teal-500/25 md:block" />
-          </div>
-
-          {/* Cluster 2 (Center): Command Nav Rail <-> Mobile Floating Bottom Dock */}
-          <nav
-            aria-label="Điều hướng chính"
-            className={cn(
-              'vision-pill-nav command-nav-rail pwa-safe-bottom fixed inset-x-2 bottom-3 z-50 md:static md:flex md:shrink-0 md:items-center md:gap-1 md:overflow-visible',
-              isAuthenticated ? 'flex items-center justify-between gap-0.5 overflow-x-auto no-scrollbar' : 'grid grid-cols-3'
             )}
-          >
-            {visibleNavItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = view === item.id;
-              const isInDesktopDropdown = item.id === 'tools' || item.id === 'mathverse';
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-current={isActive ? 'page' : undefined}
-                  onMouseEnter={() => prefetchView(item.id)}
-                  onFocus={() => prefetchView(item.id)}
-                  onClick={() => navigate(item.id)}
-                  className={cn(
-                    'relative z-0 flex shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[9.5px] font-bold transition-all duration-150 md:flex-row md:gap-1.5 md:px-2.5 md:py-1.5 md:text-xs lg:px-3',
-                    isInDesktopDropdown && 'md:hidden',
-                    isAuthenticated && 'min-w-[46px] md:min-w-0',
-                    isActive
-                      ? 'command-nav-item-active text-white'
-                      : 'command-nav-item text-slate-700 dark:text-teal-100/85'
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      'h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4',
-                      isActive ? 'text-white' : TAB_ICON_ACCENTS[item.id]
-                    )}
-                  />
-                  <span className="md:hidden">{item.mobileLabel}</span>
-                  <span className="hidden md:inline">{item.label}</span>
-                </button>
-              );
-            })}
+          </button>
+        </div>
 
-            {/* Desktop "Khám phá ▾" dropdown for Công cụ & MathVerse */}
-            {isAuthenticated && desktopPrimaryNav.length > 0 && (
-              <div ref={exploreMenuRef} className="relative hidden md:block">
+        {/* Sidebar Body: Vertical Colored Navigation */}
+        <nav
+          aria-label="Điều hướng chính"
+          className="flex-1 space-y-1 overflow-y-auto px-2.5 py-3 no-scrollbar"
+        >
+          {desktopPrimaryNav.map((item) => {
+            const Icon = item.icon;
+            const isActive = view === item.id;
+            const tabTheme = TAB_STUDIO_THEME[item.id];
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onMouseEnter={() => prefetchView(item.id)}
+                onFocus={() => prefetchView(item.id)}
+                onClick={() => navigate(item.id)}
+                title={sidebarCollapsed ? item.label : undefined}
+                className={cn(
+                  'group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition-all duration-150',
+                  sidebarCollapsed && 'justify-center px-0',
+                  isActive
+                    ? tabTheme.active
+                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                )}
+              >
+                <Icon className={cn('h-4 w-4 shrink-0', tabTheme.icon)} />
+                {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+              </button>
+            );
+          })}
+
+          {/* Khám phá (Công cụ & MathVerse) when authenticated */}
+          {isAuthenticated && (
+            <div ref={exploreMenuRef} className="pt-2">
+              {!sidebarCollapsed && (
                 <button
                   type="button"
                   aria-expanded={exploreOpen}
-                  aria-current={view === 'tools' || view === 'mathverse' ? 'page' : undefined}
-                  onClick={() => {
-                    setExploreOpen((v) => !v);
-                    setPaletteOpen(false);
-                  }}
+                  onClick={() => setExploreOpen((v) => !v)}
                   onMouseEnter={() => {
                     prefetchView('tools');
                     prefetchView('mathverse');
                   }}
-                  className={cn(
-                    'relative z-0 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold transition-all duration-150 lg:px-3',
-                    view === 'tools' || view === 'mathverse'
-                      ? 'command-nav-item-active text-white'
-                      : 'command-nav-item text-slate-700 dark:text-teal-100/85'
-                  )}
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-300/75 hover:bg-white/5 hover:text-teal-200"
                 >
-                  <Compass
-                    className={cn(
-                      'h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4',
-                      view === 'tools' || view === 'mathverse' ? 'text-white' : 'text-teal-700 dark:text-teal-300'
-                    )}
-                  />
-                  <span>Khám phá</span>
-                  <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-150', exploreOpen && 'rotate-180')} />
+                  <span className="flex items-center gap-1.5">
+                    <Compass className="h-3.5 w-3.5 text-teal-400" />
+                    Khám phá
+                  </span>
+                  <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', exploreOpen && 'rotate-180')} />
                 </button>
-                <AnimatePresence>
-                  {exploreOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 4, scale: 0.97 }}
-                      transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                      className="teal-glass-card absolute right-0 top-11 z-50 w-56 rounded-2xl p-2 text-popover-foreground shadow-xl lg:left-0 lg:right-auto"
-                    >
+              )}
+              {(sidebarCollapsed || exploreOpen || view === 'tools' || view === 'mathverse') && (
+                <div className="mt-1 space-y-1">
+                  {(['tools', 'mathverse'] as const).map((subId) => {
+                    const subItem = NAV_ITEMS.find((i) => i.id === subId)!;
+                    const SubIcon = subItem.icon;
+                    const isActive = view === subId;
+                    const tabTheme = TAB_STUDIO_THEME[subId];
+                    return (
                       <button
+                        key={subId}
                         type="button"
-                        onClick={() => navigate('tools')}
+                        aria-current={isActive ? 'page' : undefined}
+                        onMouseEnter={() => prefetchView(subId)}
+                        onFocus={() => prefetchView(subId)}
+                        onClick={() => navigate(subId)}
+                        title={sidebarCollapsed ? subItem.label : undefined}
                         className={cn(
-                          'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
-                          view === 'tools'
-                            ? 'command-nav-item-active text-white'
-                            : 'command-nav-item text-slate-700 dark:text-teal-100/85'
+                          'group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs font-bold transition-all duration-150',
+                          sidebarCollapsed && 'justify-center px-0',
+                          isActive
+                            ? tabTheme.active
+                            : 'text-slate-300 hover:bg-white/5 hover:text-white'
                         )}
                       >
-                        <Calculator className={cn('h-4 w-4 shrink-0', view === 'tools' ? 'text-white' : 'text-teal-700 dark:text-teal-300')} />
-                        <div>
-                          <div>Công cụ Toán</div>
-                          <div className="text-[10px] font-medium opacity-75">GeoGebra 3D/2D &amp; Vinacal</div>
-                        </div>
+                        <SubIcon className={cn('h-4 w-4 shrink-0', tabTheme.icon)} />
+                        {!sidebarCollapsed && <span className="truncate">{subItem.label}</span>}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => navigate('mathverse')}
-                        className={cn(
-                          'mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-extrabold transition',
-                          view === 'mathverse'
-                            ? 'command-nav-item-active text-white'
-                            : 'command-nav-item text-slate-700 dark:text-teal-100/85'
-                        )}
-                      >
-                        <Box className={cn('h-4 w-4 shrink-0', view === 'mathverse' ? 'text-white' : 'text-teal-700 dark:text-teal-300')} />
-                        <div>
-                          <div>MathVerse 3D</div>
-                          <div className="text-[10px] font-medium opacity-75">Bảo tàng &amp; 35 Kỳ Quan 3D</div>
-                        </div>
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            )}
-          </nav>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </nav>
 
-          {/* Cluster 3 (Right): Taskbar Icon Dock + Divider + Primary Account/Login */}
+        {/* Sidebar Footer: Profile (if auth) + Collapse Toggle */}
+        <div className="shrink-0 space-y-2 border-t border-white/10 p-2.5">
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => navigate('student')}
+              className={cn(
+                'flex w-full items-center gap-2.5 rounded-xl bg-white/5 px-2.5 py-2 text-left transition hover:bg-white/10',
+                sidebarCollapsed && 'justify-center px-0'
+              )}
+              title="Tài khoản đang học"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/40">
+                <User className="h-3.5 w-3.5" />
+              </span>
+              {!sidebarCollapsed && (
+                <div className="min-w-0">
+                  <div className="truncate text-[11px] font-extrabold text-white">Học viên</div>
+                  <div className="truncate text-[10px] text-teal-200/70">Đang hoạt động</div>
+                </div>
+              )}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed((c) => !c)}
+            aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            className={cn(
+              'flex w-full items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-slate-300 transition hover:bg-white/10 hover:text-white',
+              sidebarCollapsed && 'justify-center px-0'
+            )}
+          >
+            {sidebarCollapsed ? (
+              <ChevronRight className="h-4 w-4 shrink-0" />
+            ) : (
+              <>
+                <ChevronLeft className="h-4 w-4 shrink-0" />
+                <span>Thu gọn</span>
+              </>
+            )}
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile Slide-in Drawer (< lg) */}
+      <AnimatePresence>
+        {mobileDrawerOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileDrawerOpen(false)}
+              className="fixed inset-0 bg-slate-950/65 backdrop-blur-xs"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="app-sidebar-shell fixed inset-y-0 left-0 z-50 flex w-[260px] max-w-[85vw] flex-col shadow-2xl"
+            >
+              <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-4">
+                <button
+                  type="button"
+                  onClick={() => navigate('home')}
+                  className="flex items-center gap-2.5 text-left"
+                >
+                  {logoFailed ? (
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#0891B2] text-xs font-extrabold text-white">
+                      TT
+                    </div>
+                  ) : (
+                    <img
+                      src={brandLogoUrl}
+                      alt="Toán Thầy Tùng"
+                      onError={() => setLogoFailed(true)}
+                      className="h-8 w-8 rounded-full bg-[#F0FDFA] object-cover ring-2 ring-teal-400/40"
+                    />
+                  )}
+                  <strong className="font-display text-xs font-extrabold tracking-tight text-white">
+                    TOÁN THẦY TÙNG
+                  </strong>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  aria-label="Đóng menu"
+                  className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <nav aria-label="Menu di động" className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
+                {visibleNavItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = view === item.id;
+                  const tabTheme = TAB_STUDIO_THEME[item.id];
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => navigate(item.id)}
+                      className={cn(
+                        'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold transition',
+                        isActive
+                          ? tabTheme.active
+                          : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                      )}
+                    >
+                      <Icon className={cn('h-4 w-4 shrink-0', tabTheme.icon)} />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Right Content Area */}
+      <div
+        className={cn(
+          'flex min-w-0 flex-1 flex-col transition-[padding-left] duration-200',
+          sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-[220px]'
+        )}
+      >
+        {/* Studio Topbar */}
+        <header className="pwa-safe-top studio-topbar sticky top-0 z-30 flex h-14 w-full items-center justify-between gap-3 px-3 sm:px-5">
+          {/* Topbar Left: Mobile Menu Button + Active Tab Indicator */}
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-label="Mở menu điều hướng"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-teal-500/20 bg-white/70 text-teal-900 transition hover:bg-teal-50 lg:hidden dark:bg-white/5 dark:text-teal-100 dark:hover:bg-white/10"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/40', activeTabTheme.dot)} />
+              <span className="font-display truncate text-sm font-extrabold text-foreground">
+                {activeNavItem.label}
+              </span>
+            </div>
+          </div>
+
+          {/* Topbar Right: Colorful Taskbar Icon Cluster + Primary Action */}
           <div className="flex shrink-0 items-center gap-2">
-            <div className="taskbar-icon-dock">
+            <div className="flex items-center gap-1.5">
               {!isStandalone && (
                 <button
                   type="button"
                   onClick={() => void handleInstallAppClick()}
-                  className="taskbar-icon-btn inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-extrabold text-teal-800 dark:text-teal-200"
+                  className="taskbar-pill-cyan inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition"
                   title="Cài ứng dụng (PWA)"
                   aria-label="Cài ứng dụng Toán Thầy Tùng"
                 >
                   <Download className="h-3.5 w-3.5 shrink-0" />
-                  <span className="inline md:hidden 2xl:inline">Cài App</span>
+                  <span className="hidden sm:inline">Cài App</span>
                 </button>
               )}
               <div ref={paletteMenuRef} className="relative">
@@ -523,10 +682,10 @@ export default function App() {
                   }}
                   aria-label="Đổi bảng màu"
                   title="Đổi bảng màu"
-                  className="taskbar-icon-btn flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-extrabold text-slate-700 dark:text-teal-100"
+                  className="taskbar-pill-violet flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition"
                 >
-                  <Palette className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-300" />
-                  <span className={cn('h-2 w-2 shrink-0 rounded-full ring-1 ring-white/40', activePaletteDot)} />
+                  <Palette className="h-3.5 w-3.5 shrink-0" />
+                  <span className={cn('h-2 w-2 shrink-0 rounded-full ring-1 ring-white/50', activePaletteDot)} />
                 </button>
                 <AnimatePresence>
                   {paletteOpen && (
@@ -582,27 +741,29 @@ export default function App() {
                 onClick={toggleDarkMode}
                 aria-label={darkMode ? 'Chế độ Sáng / Tối: Tối' : 'Chế độ Sáng / Tối: Sáng'}
                 title="Chế độ Sáng / Tối"
-                className="taskbar-icon-btn flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-extrabold text-slate-700 dark:text-amber-300"
+                className="taskbar-pill-amber flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-xs font-extrabold transition"
               >
                 {darkMode ? <Sun className="h-3.5 w-3.5 shrink-0" /> : <Moon className="h-3.5 w-3.5 shrink-0" />}
               </button>
             </div>
 
-            {view === 'home' && !isAuthenticated && (
-              <>
-                <div aria-hidden="true" className="hidden h-5 w-px bg-teal-400/25 lg:block" />
-                <button
-                  type="button"
-                  onClick={() => navigate('student')}
-                  className="btn-amber-contrast hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold lg:inline-flex"
-                >
+            <button
+              type="button"
+              onClick={() => navigate('student')}
+              className="btn-amber-contrast hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-extrabold sm:inline-flex"
+            >
+              {isAuthenticated ? (
+                <>
+                  <User className="h-3.5 w-3.5" /> Tài khoản
+                </>
+              ) : (
+                <>
                   Vào học <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </>
-            )}
+                </>
+              )}
+            </button>
           </div>
-        </div>
-      </header>
+        </header>
 
       <main
         className={cn(
@@ -881,6 +1042,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      </div>
     </div>
     </MotionConfig>
   );

@@ -36,7 +36,8 @@
 :root,
 :root[data-palette='ocean'],
 :root[data-palette='teal'] {
-  --theme-background: #FFFFFF;
+  --background: #E6EFF4;
+  --theme-background: #E6EFF4;
   --theme-foreground: #0F172A;
   --theme-primary: #0284C7;
   --theme-primary-foreground: #FFFFFF;
@@ -73,7 +74,8 @@
 .dark,
 .dark[data-palette='ocean'],
 .dark[data-palette='teal'] {
-  --theme-background: #0B1120;
+  --background: #0B1E28;
+  --theme-background: #0B1E28;
   --theme-foreground: #F8FAFC;
   --theme-primary: #38BDF8;
   --theme-primary-foreground: #082F49;
@@ -1040,61 +1042,59 @@ body {
 }
 
 /* ========================================================================= */
-/* TEAL GLASSMORPHISM & MOTION STUDIO SYSTEM (v90.0 — DEEP TEAL + AMBER)     */
+/* TEAL GLASSMORPHISM & APP STUDIO SYSTEM (v95.0 — OBSIDIAN-TEAL + ICE-GRAY) */
 /* ========================================================================= */
 .teal-band-mist {
-  background: #EAE4D8;
-  border-top: 1px solid rgba(148, 184, 180, 0.45);
+  background: #E6EFF4;
+  border-top: 1px solid rgba(143, 181, 198, 0.5);
 }
 
 .dark .teal-band-mist {
-  background: #0B1F26;
+  background: #0B1E28;
   border-top-color: rgba(45, 212, 191, 0.16);
 }
 
 .teal-band-glass {
-  background: #DCE9E8;
-  border-top: 1px solid rgba(15, 118, 110, 0.24);
-  border-bottom: 1px solid rgba(15, 118, 110, 0.24);
+  background: #D7E7F0;
+  border-top: 1px solid rgba(143, 181, 198, 0.65);
+  border-bottom: 1px solid rgba(143, 181, 198, 0.65);
 }
 
 .dark .teal-band-glass {
-  background: #112D38;
-  border-top-color: rgba(45, 212, 191, 0.2);
-  border-bottom-color: rgba(45, 212, 191, 0.2);
+  background: #102A37;
+  border-top-color: rgba(45, 212, 191, 0.22);
+  border-bottom-color: rgba(45, 212, 191, 0.22);
 }
 
 .teal-band-deep {
-  background: #07151B;
+  background: #06131A;
   color: #F8FAFC;
 }
 
 .dark .teal-band-deep {
-  background: #07151B;
+  background: #06131A;
   color: #F8FAFC;
 }
 
 .teal-glass-header {
-  background-color: rgba(234, 228, 216, 0.92);
+  background-color: rgba(244, 249, 252, 0.95);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid #B7C9C5;
+  border-bottom: 1px solid #9BB8C7;
 }
 
 .dark .teal-glass-header {
-  background-color: rgba(7, 21, 27, 0.9);
-  border-bottom: 1px solid rgba(45, 212, 191, 0.28);
+  background-color: rgba(7, 23, 32, 0.94);
+  border-bottom: 1px solid rgba(45, 212, 191, 0.26);
 }
 
 .teal-glass-card {
-  background-color: rgba(255, 253, 248, 0.92);
-  backdrop-filter: blur(16px) saturate(145%);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
-  border: 1.5px solid #94B8B4;
+  background-color: #FFFFFF;
+  border: 1.5px solid #8FB5C6;
   border-radius: 1.25rem;
   box-shadow:
-    0 12px 30px -12px rgba(15, 23, 42, 0.14),
-    0 2px 8px -2px rgba(15, 23, 42, 0.06);
+    0 12px 30px -12px rgba(15, 23, 42, 0.12),
+    0 2px 8px -2px rgba(15, 23, 42, 0.05);
   transition:
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 220ms ease,
@@ -1104,40 +1104,40 @@ body {
 .teal-glass-card:hover {
   border-color: #0F766E;
   box-shadow:
-    0 18px 36px -12px rgba(15, 118, 110, 0.22),
+    0 18px 36px -12px rgba(15, 118, 110, 0.2),
     0 4px 12px -2px rgba(15, 23, 42, 0.08);
 }
 
 .dark .teal-glass-card {
-  background-color: rgba(16, 40, 50, 0.88);
-  border: 1.5px solid rgba(45, 212, 191, 0.3);
+  background-color: rgba(18, 44, 58, 0.94);
+  border: 1px solid rgba(45, 212, 191, 0.3);
   box-shadow:
-    0 12px 30px -10px rgba(0, 0, 0, 0.45),
+    0 12px 30px -10px rgba(0, 0, 0, 0.48),
     inset 0 1px 0 rgba(94, 234, 212, 0.12);
 }
 
 .dark .teal-glass-card:hover {
   border-color: rgba(45, 212, 191, 0.52);
   box-shadow:
-    0 18px 38px -10px rgba(0, 0, 0, 0.62),
+    0 18px 38px -10px rgba(0, 0, 0, 0.64),
     0 4px 14px rgba(13, 148, 136, 0.22),
     inset 0 1px 0 rgba(94, 234, 212, 0.2);
 }
 
 .teal-glass-panel {
-  background-color: rgba(255, 253, 248, 0.9);
+  background-color: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1.5px solid #94B8B4;
-  box-shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.14);
+  border: 1.5px solid #8FB5C6;
+  box-shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.12);
 }
 
 .dark .teal-glass-panel {
-  background-color: rgba(12, 33, 42, 0.9);
-  border: 1.5px solid rgba(245, 158, 11, 0.3);
+  background-color: rgba(14, 37, 50, 0.95);
+  border: 1px solid rgba(245, 158, 11, 0.36);
   box-shadow:
     0 16px 36px -14px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(251, 191, 36, 0.12);
+    inset 0 1px 0 rgba(251, 191, 36, 0.14);
 }
 
 /* Hot-Cold Contrast Primary CTA (Orange-Amber on Deep Teal-Slate) */
@@ -1279,30 +1279,30 @@ body {
 }
 
 /* ========================================================================= */
-/* MICRO-STUDIO COMMAND BAR & UNIFIED ACTION RIBBONS (v92.0)                 */
+/* MICRO-STUDIO COMMAND BAR & UNIFIED ACTION RIBBONS (v95.0 ICE-GRAY)        */
 /* ========================================================================= */
 .command-bar-shell {
-  background-color: rgba(234, 228, 216, 0.94);
-  border-bottom: 1px solid #94B8B4;
+  background-color: rgba(244, 249, 252, 0.95);
+  border-bottom: 1px solid #9BB8C7;
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
 }
 
 .dark .command-bar-shell {
-  background-color: rgba(7, 21, 27, 0.92);
+  background-color: rgba(7, 23, 32, 0.94);
   border-bottom: 1px solid rgba(45, 212, 191, 0.24);
 }
 
 .command-nav-rail {
   border-radius: 0.75rem;
   padding: 0.25rem;
-  border: 1px solid #94B8B4;
-  background-color: rgba(220, 233, 232, 0.85);
+  border: 1px solid #8FB5C6;
+  background-color: #D7E7F0;
 }
 
 .dark .command-nav-rail {
   border-color: rgba(45, 212, 191, 0.22);
-  background-color: rgba(11, 31, 38, 0.85);
+  background-color: rgba(11, 30, 40, 0.85);
 }
 
 .command-nav-item {
@@ -1340,14 +1340,14 @@ body {
   align-items: center;
   gap: 0.25rem;
   border-radius: 0.75rem;
-  border: 1px solid #94B8B4;
-  background-color: rgba(255, 253, 248, 0.82);
+  border: 1px solid #8FB5C6;
+  background-color: #FFFFFF;
   padding: 0.25rem 0.375rem;
 }
 
 .dark .taskbar-icon-dock {
   border-color: rgba(45, 212, 191, 0.24);
-  background-color: rgba(12, 33, 42, 0.88);
+  background-color: rgba(14, 37, 50, 0.92);
 }
 
 .taskbar-icon-btn {
@@ -1374,22 +1374,22 @@ body {
 
 .unified-action-ribbon {
   border-radius: 1rem;
-  border: 1.5px solid #94B8B4;
-  background-color: rgba(255, 253, 248, 0.94);
+  border: 1.5px solid #8FB5C6;
+  background-color: #FFFFFF;
   padding: 0.75rem;
-  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.12);
 }
 
 .dark .unified-action-ribbon {
-  border-color: rgba(45, 212, 191, 0.28);
-  background-color: rgba(16, 40, 50, 0.92);
+  border-color: rgba(45, 212, 191, 0.3);
+  background-color: rgba(18, 44, 58, 0.94);
   box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.48);
 }
 
 .ribbon-filter-pill {
   border-radius: 0.65rem;
-  border: 1px solid #94B8B4;
-  background-color: rgba(234, 228, 216, 0.75);
+  border: 1px solid #8FB5C6;
+  background-color: #E6EFF4;
   color: #0F172A;
   font-weight: 700;
   transition:
@@ -1400,18 +1400,18 @@ body {
 
 .ribbon-filter-pill:hover {
   border-color: #0F766E;
-  background-color: rgba(220, 233, 232, 0.95);
+  background-color: #D7E7F0;
 }
 
 .dark .ribbon-filter-pill {
   border-color: rgba(45, 212, 191, 0.24);
-  background-color: rgba(11, 31, 38, 0.85);
+  background-color: rgba(11, 30, 40, 0.88);
   color: #CCFBF1;
 }
 
 .dark .ribbon-filter-pill:hover {
   border-color: rgba(45, 212, 191, 0.5);
-  background-color: rgba(17, 45, 56, 0.95);
+  background-color: rgba(16, 42, 55, 0.95);
 }
 
 .ribbon-filter-pill-active {
@@ -1423,4 +1423,104 @@ body {
   box-shadow:
     inset 0 -2px 0 rgba(255, 255, 255, 0.6),
     0 6px 16px -6px rgba(234, 88, 12, 0.48);
+}
+
+/* ========================================================================= */
+/* APP STUDIO LEFT SIDEBAR + TOPBAR + VIBRANT TASKBAR PILLS (v95.0)          */
+/* ========================================================================= */
+.app-sidebar-shell {
+  background-color: #06131A;
+  color: #F8FAFC;
+  border-right: 1px solid rgba(45, 212, 191, 0.22);
+  box-shadow: 4px 0 28px -8px rgba(0, 0, 0, 0.45);
+}
+
+.studio-topbar {
+  background-color: rgba(244, 249, 252, 0.95);
+  border-bottom: 1px solid #9BB8C7;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+.dark .studio-topbar {
+  background-color: rgba(7, 23, 32, 0.94);
+  border-bottom: 1px solid rgba(45, 212, 191, 0.22);
+}
+
+.taskbar-pill-cyan,
+.taskbar-pill-violet,
+.taskbar-pill-amber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 0.65rem;
+  font-weight: 700;
+  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+.taskbar-pill-cyan:hover,
+.taskbar-pill-violet:hover,
+.taskbar-pill-amber:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.taskbar-pill-cyan {
+  background-color: rgba(6, 182, 212, 0.14);
+  border: 1.5px solid #0891B2;
+  color: #0E7490;
+}
+
+.dark .taskbar-pill-cyan {
+  background-color: rgba(6, 182, 212, 0.18);
+  border-color: rgba(34, 211, 238, 0.55);
+  color: #67E8F9;
+}
+
+.taskbar-pill-violet {
+  background-color: rgba(124, 58, 237, 0.12);
+  border: 1.5px solid #7C3AED;
+  color: #5B21B6;
+}
+
+.dark .taskbar-pill-violet {
+  background-color: rgba(139, 92, 246, 0.2);
+  border-color: rgba(167, 139, 250, 0.55);
+  color: #DDD6FE;
+}
+
+.taskbar-pill-amber {
+  background-color: rgba(245, 158, 11, 0.16);
+  border: 1.5px solid #D97706;
+  color: #B45309;
+}
+
+.dark .taskbar-pill-amber {
+  background-color: rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.6);
+  color: #FDE68A;
+}
+
+/* Tab-specific accent tokens for App Studio */
+[data-active-tab='home'] {
+  --tab-accent: #F59E0B;
+}
+[data-active-tab='student'] {
+  --tab-accent: #06B6D4;
+}
+[data-active-tab='theory'] {
+  --tab-accent: #8B5CF6;
+}
+[data-active-tab='game'] {
+  --tab-accent: #F43F5E;
+}
+[data-active-tab='forum'] {
+  --tab-accent: #10B981;
+}
+[data-active-tab='admin'] {
+  --tab-accent: #6366F1;
+}
+[data-active-tab='mathverse'] {
+  --tab-accent: #14B8A6;
 }
