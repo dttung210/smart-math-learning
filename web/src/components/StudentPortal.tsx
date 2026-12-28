@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { VisionProgressRing } from '@/components/ui/nexus-primitives';
 import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
+import { CartoonSpringList } from '@/components/cartoon/CartoonSpringList';
+import { RoughHighlight } from '@/components/cartoon/RoughHighlight';
 import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
 import { getDefaultWardrobeState, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import {
@@ -1134,7 +1136,12 @@ export function StudentPortal({
                       auraId={activeWardrobe.auraId}
                       size={56}
                     />
-                    <KawaiiMascot name="Backpack-excited" size={40} className="hidden sm:inline-block" />
+                    <KawaiiMascot
+                      character="Backpack"
+                      mood={overallPct >= 80 ? 'blissful' : inProgressCount > 0 ? 'excited' : 'happy'}
+                      size={40}
+                      className="hidden sm:inline-block"
+                    />
                   </button>
                   {onOpenWardrobe && (
                     <button
@@ -1149,7 +1156,7 @@ export function StudentPortal({
                 <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-600/90 px-3 py-1 text-[11px] font-extrabold text-white shadow-sm ring-1 ring-teal-300/40">
-                      🔥 Mục tiêu hôm nay: Xem 1 Video + Vượt 1 Ải 3D
+                      🔥 <RoughHighlight type="underline" color="#38BDF8">Mục tiêu hôm nay</RoughHighlight>: Xem 1 Video + Vượt 1 Ải 3D
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black text-slate-950 shadow-xs">
                       ⚡ +10 XP / Video
@@ -1285,7 +1292,7 @@ export function StudentPortal({
                   </p>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <CartoonSpringList className="space-y-4">
                   {filteredCourseCards.map((c) => {
                     const isCustomImg = /^https?:\/\//i.test(c.cover_theme || '');
                     const isAdv =
@@ -1438,7 +1445,7 @@ export function StudentPortal({
                       </div>
                     );
                   })}
-                </div>
+                </CartoonSpringList>
               )}
             </div>
 

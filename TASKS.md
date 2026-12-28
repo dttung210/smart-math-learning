@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v102.0 (Plan 02: Hoạt Hình Sống Động Trên Trang Chủ, Học Sinh & Phòng Lý Thuyết)**:
+  - Tích hợp `ZdogMathEmblem`, `RoughHighlight`, `triggerCartoonBurst`, `CartoonSpringList` vào `HomeLanding.tsx` (giữ `ctaBottom <= 720px` tại `1366×768`).
+  - Tích hợp `CartoonSpringList`, `RoughHighlight`, `KawaiiMascot` (`Backpack`) vào `StudentPortal.tsx`; tích hợp `RoughSketchBox`, `triggerCartoonBurst`, `KawaiiMascot` (`Planet` đủ 4 biểu cảm) vào `TheoryLabView.tsx`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`) và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v101.0 (Plan 01: Lõi Thư Viện Hoạt Hình Thật `WebStudioVN_Fusion` & Vũ Trụ Candy Comic `2.5px`)**:
   - Cài đặt `zdog`, `rough-notation`, `roughjs`, `animejs` + `@types/animejs`; tạo 5 component dùng chung trong `web/src/components/cartoon/` (`ZdogMathEmblem`, `RoughHighlight`, `RoughSketchBox`, `CartoonBurstFx`, `CartoonSpringList`).
   - Nâng cấp `KawaiiMascot` hỗ trợ 48 SVG (`12` nhân vật × `4` biểu cảm `happy`/`excited`/`blissful`/`shocked`) và hệ màu Vũ Trụ Candy `#0A1628` / Bầu Trời Candy `#EDF5FF` + viền Comic `2.5px` + bóng cứng `4px 4px 0` trong `web/src/index.css`.

@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v102.0 — Plan 02: Trải Nghiệm Hoạt Hình Sống Động Trên Trang Chủ, Học Sinh & Phòng Lý Thuyết — 2026-12-28
+- **Trang Chủ (`web/src/components/HomeLanding.tsx`)**:
+  - Gắn `<ZdogMathEmblem variant="planet" size={96} />` nổi xoay 3D tương tác ở góc trên phải khung Hero, `<RoughHighlight type="underline" color="#F59E0B">` cho `"Chinh phục mọi kỳ thi."`, `triggerCartoonBurst(e.currentTarget, 'gold')` khi chọn đúng đáp án Phòng Học Thử KaTeX, và `<CartoonSpringList>` bọc 3 thẻ Không Gian Học Tập; giữ nguyên `heroAboveTheFoldOk: true` tại `1366×768` và `loading="eager"` trên mọi ảnh.
+- **Cổng Học Sinh (`web/src/components/StudentPortal.tsx`)**:
+  - Bọc danh sách khóa học bằng `<CartoonSpringList>`, gắn `<RoughHighlight type="underline" color="#38BDF8">Mục tiêu hôm nay</RoughHighlight>`, và nâng cấp `<KawaiiMascot character="Backpack" />` đổi biểu cảm theo tiến độ (`blissful`, `excited`, `happy`); giữ nguyên `ClassroomVideoStage` 60fps & nút lọc lớp.
+- **Phòng Lý Thuyết (`web/src/components/TheoryLabView.tsx`)**:
+  - Bọc khung kết quả chẩn đoán bằng `<RoughSketchBox stroke="#38BDF8">`, nâng cấp `<KawaiiMascot character="Planet" />` đổi đủ 4 biểu cảm (`happy`, `excited`, `shocked`, `blissful`), và kích hoạt `triggerCartoonBurst(null, 'victory')` khi đạt kết quả tốt.
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`).
+
 ## v101.0 — Plan 01: Lõi Thư Viện Hoạt Hình Thật (`WebStudioVN_Fusion`) & Vũ Trụ Candy Comic `2.5px` — 2026-12-28
 - **Bộ 5 Component Hoạt Hình Dùng Chung (`web/src/components/cartoon/`)**:
   - Cài đặt `zdog`, `rough-notation`, `roughjs`, `animejs` & `@types/animejs`.

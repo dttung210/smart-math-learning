@@ -22,6 +22,8 @@ import { TealReveal } from '@/components/ui/TealGlassPrimitives';
 import { apiRequest } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { CartoonIcon, KawaiiMascot } from '@/components/ui/CartoonIcon';
+import { RoughSketchBox } from '@/components/cartoon/RoughSketchBox';
+import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
 
 interface TheoryChapterSummary {
   id: string;
@@ -392,6 +394,9 @@ export function TheoryLabView({
       };
       const res = await apiRequest<SubmitResult & { ok: true }>('/api/theory-lab/submit', 'POST', payload);
       setResult(res);
+      if (res.passed || res.pct >= 80) {
+        triggerCartoonBurst(null, 'victory');
+      }
       void loadChapters();
     } catch (err: any) {
       setErrorMsg(err?.message || 'Không nộp được bài kiểm tra.');
@@ -449,24 +454,30 @@ export function TheoryLabView({
           </button>
         </div>
 
-        {/* Summary Diagnostic Card — Teal Glassmorphism */}
-        <div
-          className={cn(
-            'teal-glass-card border-t-4 p-6 sm:p-8',
-            result.passed ? 'border-t-emerald-600 dark:border-t-emerald-500' : 'border-t-amber-500 dark:border-t-amber-400'
-          )}
-        >
-          <div className="grid items-center gap-6 md:grid-cols-12">
-            <div className="flex flex-col items-center justify-center md:col-span-4">
-              <VisionProgressRing
-                percent={result.pct}
-                size={132}
-                strokeWidth={10}
-                tone={result.passed ? 'emerald' : 'amber'}
-                label={`${result.pct}%`}
-                sublabel={`${result.score}/${result.total} câu`}
-              />
-            </div>
+        {/* Summary Diagnostic Card — RoughSketchBox + Teal Glassmorphism */}
+        <RoughSketchBox stroke="#38BDF8" className="p-0">
+          <div
+            className={cn(
+              'teal-glass-card border-t-4 p-6 sm:p-8',
+              result.passed ? 'border-t-emerald-600 dark:border-t-emerald-500' : 'border-t-amber-500 dark:border-t-amber-400'
+            )}
+          >
+            <div className="grid items-center gap-6 md:grid-cols-12">
+              <div className="flex flex-col items-center justify-center gap-2 md:col-span-4">
+                <VisionProgressRing
+                  percent={result.pct}
+                  size={132}
+                  strokeWidth={10}
+                  tone={result.passed ? 'emerald' : 'amber'}
+                  label={`${result.pct}%`}
+                  sublabel={`${result.score}/${result.total} câu`}
+                />
+                <KawaiiMascot
+                  character="Planet"
+                  mood={result.passed ? 'blissful' : result.pct >= 50 ? 'excited' : 'shocked'}
+                  size={52}
+                />
+              </div>
             <div className="space-y-3 md:col-span-8">
               <span
                 className={cn(
@@ -512,7 +523,8 @@ export function TheoryLabView({
               </p>
             </div>
           </div>
-        </div>
+          </div>
+        </RoughSketchBox>
 
         {/* BẢN ĐỒ THÀNH THẠO THEO TỪNG BÀI HỌC (ĐỎ / VÀNG / XANH) */}
         {result.lessonBreakdown && result.lessonBreakdown.length > 0 && (
@@ -1118,7 +1130,11 @@ export function TheoryLabView({
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-1 backdrop-blur-sm">
-                <KawaiiMascot name="Planet-happy" size={48} />
+                <KawaiiMascot
+                  character="Planet"
+                  mood={masteryPct >= 80 ? 'blissful' : masteryPct > 0 ? 'excited' : 'happy'}
+                  size={48}
+                />
               </div>
               <div className="min-w-0 space-y-1.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-400/15 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-100">

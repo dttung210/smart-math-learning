@@ -25,6 +25,10 @@ import {
 } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { TealGlassCard, TealReveal } from '@/components/ui/TealGlassPrimitives';
+import { ZdogMathEmblem } from '@/components/cartoon/ZdogMathEmblem';
+import { RoughHighlight } from '@/components/cartoon/RoughHighlight';
+import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
+import { CartoonSpringList } from '@/components/cartoon/CartoonSpringList';
 import { MathFormula, RichMathText } from '@/components/MathText';
 import { getGameLevelInfo } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -445,7 +449,10 @@ export function HomeLanding({
               </div>
 
               <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-foreground dark:text-white sm:text-4xl lg:text-[42px] xl:text-[46px]">
-                Hiểu bản chất Toán học. Chinh phục mọi kỳ thi.
+                Hiểu bản chất Toán học.{' '}
+                <RoughHighlight type="underline" color="#F59E0B">
+                  Chinh phục mọi kỳ thi.
+                </RoughHighlight>
               </h1>
 
               <p className="max-w-xl text-sm leading-relaxed text-slate-700 dark:text-teal-100/85 sm:text-base">
@@ -521,22 +528,27 @@ export function HomeLanding({
               )}
             </TealReveal>
 
-            {/* Cột phải (6 cols): Khung ảnh Học viện cỡ lớn sạch sẽ + đúng 1 thẻ nổi nhỏ góc dưới */}
+            {/* Cột phải (6 cols): Khung ảnh Học viện cỡ lớn sạch sẽ + Zdog 3D Emblem nổi góc trên phải */}
             <TealReveal delay={0.06} className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-2xl border border-teal-900/15 shadow-2xl dark:border-teal-400/30">
-                <img
-                  src="/images/home-hero-editorial.jpg"
-                  alt="Học viện Toán Thầy Tùng"
-                  width={1200}
-                  height={675}
-                  loading="eager"
-                  decoding="async"
-                  className="h-[260px] w-full object-cover sm:h-[320px] lg:h-[360px]"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
-                <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/80 px-3.5 py-1.5 text-xs font-bold text-white shadow-md backdrop-blur-md">
-                  <span className="h-2 w-2 rounded-full bg-amber-400" />
-                  <span>4.134+ câu chuẩn SGK • 100% Miễn phí</span>
+              <div className="relative">
+                <div className="hidden sm:block absolute -top-4 -right-3 z-20">
+                  <ZdogMathEmblem variant="planet" size={96} />
+                </div>
+                <div className="relative overflow-hidden rounded-2xl border border-teal-900/15 shadow-2xl dark:border-teal-400/30">
+                  <img
+                    src="/images/home-hero-editorial.jpg"
+                    alt="Học viện Toán Thầy Tùng"
+                    width={1200}
+                    height={675}
+                    loading="eager"
+                    decoding="async"
+                    className="h-[260px] w-full object-cover sm:h-[320px] lg:h-[360px]"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
+                  <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/80 px-3.5 py-1.5 text-xs font-bold text-white shadow-md backdrop-blur-md">
+                    <span className="h-2 w-2 rounded-full bg-amber-400" />
+                    <span>4.134+ câu chuẩn SGK • 100% Miễn phí</span>
+                  </div>
                 </div>
               </div>
             </TealReveal>
@@ -652,7 +664,12 @@ export function HomeLanding({
                             <button
                               key={opt.key}
                               type="button"
-                              onClick={() => setPickedOption(opt.key)}
+                              onClick={(e) => {
+                                setPickedOption(opt.key);
+                                if (opt.key === currentChallenge.correctKey) {
+                                  triggerCartoonBurst(e.currentTarget, 'gold');
+                                }
+                              }}
                               className={cn(
                                 'flex items-center gap-3 rounded-xl border-[1.5px] px-4 py-3 text-left text-sm font-semibold transition-all',
                                 showRight
@@ -852,7 +869,7 @@ export function HomeLanding({
             </p>
           </TealReveal>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <CartoonSpringList className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {SHOWCASE_CARDS.map((card, index) => {
               const Icon = card.icon;
               const handleAction = () => {
@@ -921,7 +938,7 @@ export function HomeLanding({
                 </TealReveal>
               );
             })}
-          </div>
+          </CartoonSpringList>
         </div>
       </section>
 
