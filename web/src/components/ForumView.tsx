@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { KawaiiMascot } from '@/components/ui/CartoonIcon';
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
+import { TypedMascotLine } from '@/components/cartoon/TypedMascotLine';
 import {
   Clock,
   Crown,
@@ -745,7 +746,7 @@ export function ForumView({
     <div className="mx-auto max-w-6xl space-y-6 overflow-x-clip pb-8">
       {/* TEAL GLASSMORPHISM — DEEP TEAL COMMUNITY HEADER */}
       <TealReveal>
-        <section className="teal-band-deep rounded-2xl border border-teal-500/25 p-5 shadow-lg sm:p-7">
+        <section className="toon-quest-hero teal-band-deep p-5 text-white sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-1 backdrop-blur-sm">
@@ -758,9 +759,15 @@ export function ForumView({
                 <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   Diễn đàn Hỏi bài &amp; Giải đáp ({posts.length} bài đang hoạt động)
                 </h1>
-                <p className="max-w-2xl text-xs leading-relaxed text-teal-50/85 sm:text-sm">
-                  Trao đổi bài khó, đăng câu hỏi ẩn danh hoặc kèm ảnh chụp bài làm — Thầy Tùng và bạn bè giải đáp trực tiếp.
-                </p>
+                <div className="text-xs font-medium text-teal-100/90 sm:text-sm">
+                  <TypedMascotLine
+                    strings={[
+                      'Trao đổi bài khó, dán ảnh bài làm Ctrl+V cực nhanh!',
+                      'Thầy Tùng và bạn bè hỗ trợ giải đáp trực tiếp từng bước!',
+                      'Gắn #hashtag hoặc ẩn danh khi cần hỏi bài thoải mái!',
+                    ]}
+                  />
+                </div>
               </div>
             </div>
 
@@ -801,7 +808,7 @@ export function ForumView({
       <div className="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-6">
       {/* LEFT STICKY SIDEBAR — TEAL GLASS PANEL */}
       <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
-        <div className="unified-action-ribbon rounded-2xl p-5">
+        <div className="toon-tool-group unified-action-ribbon rounded-2xl p-5">
           <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
             <span>Bài viết &amp; tệp đính kèm trên Diễn đàn tự động lưu 10 ngày rồi xóa để bảng tin luôn gọn nhẹ.</span>

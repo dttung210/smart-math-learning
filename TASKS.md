@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v106.0 (Plan 03: Tái Cấu Trúc 3 Cụm Quản Trị Giáo Viên, Trang Chủ Tilt 3D & Diễn Đàn `ToonStudioVN`)**:
+  - Tái cấu trúc 9 mục quản trị trong `AdminDashboard.tsx` thành 3 Cụm Nhóm Công Cụ `.toon-tool-group` (`📚 GIẢNG DẠY`, `👩‍🎓 HỌC SINH & TƯƠNG TÁC`, `⚙️ HỆ THỐNG`) + `.toon-quest-hero`.
+  - Bọc 3 thẻ Band 3 bằng `<TiltCartoonCard>` & thêm `<TypedMascotLine />` vào Band 2 trong `HomeLanding.tsx`; nâng cấp `ForumView.tsx` sang `.toon-quest-hero` + `<TypedMascotLine />` + `.toon-tool-group`.
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360/390/768/1024/1440px`) `0px` overflow và deploy Cloudflare Workers (`https://toan.thaytung.workers.dev`) PASS.
 - [x] **v105.0 (Plan 02: Gọn Thẻ Nhiệm Vụ Học Sinh, Đấu Trường Tilt 3D, Lý Thuyết & Confetti Shop)**:
   - Gộp 2 banner đầu trang `StudentPortal.tsx` thành 1 `.toon-quest-hero` gọn sạch (`TypedMascotLine` + `ArcanumQuestBar` + `TiltCartoonCard` cho khóa học); nâng cấp `GameView.tsx` (`.toon-quest-hero`, `.toon-tool-group`, `TiltCartoonCard` cho 3 cấp độ).
   - Nâng cấp `TheoryLabView.tsx` (`.toon-quest-hero`, `.toon-tool-group`, `triggerConfettiCelebrate('victory')`) và `WardrobeShopModal.tsx` (`triggerConfettiCelebrate('shop')`).

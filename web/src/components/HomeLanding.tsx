@@ -29,6 +29,8 @@ import { ZdogMathEmblem } from '@/components/cartoon/ZdogMathEmblem';
 import { RoughHighlight } from '@/components/cartoon/RoughHighlight';
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
 import { CartoonSpringList } from '@/components/cartoon/CartoonSpringList';
+import { TiltCartoonCard } from '@/components/cartoon/TiltCartoonCard';
+import { TypedMascotLine } from '@/components/cartoon/TypedMascotLine';
 import { MathFormula, RichMathText } from '@/components/MathText';
 import { getGameLevelInfo } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -572,6 +574,13 @@ export function HomeLanding({
               <h2 className="font-display mt-1 text-2xl font-extrabold tracking-tight text-foreground dark:text-white sm:text-3xl">
                 Thử sức KaTeX &amp; Thẻ Lật Lý Thuyết 3D
               </h2>
+              <TypedMascotLine
+                strings={[
+                  'Chọn khối lớp 6–9 và thử giải nhanh KaTeX ngay tại đây!',
+                  'Lật thẻ lý thuyết 3D để ghi nhớ công thức chuẩn SGK!',
+                ]}
+                className="mt-1 block text-xs font-semibold text-teal-700 dark:text-teal-200/85"
+              />
             </div>
 
             {/* Grade Quick Selector */}
@@ -882,6 +891,7 @@ export function HomeLanding({
 
               return (
                 <TealReveal key={card.num} delay={index * 0.05}>
+                  <TiltCartoonCard className="h-full">
                   <TealGlassCard className="group flex h-full flex-col overflow-hidden p-0">
                     <div className="border-b border-teal-500/15 bg-white/40 p-2.5 dark:border-teal-400/15 dark:bg-slate-900/40">
                       <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-teal-500/20 bg-slate-900 dark:border-teal-400/20">
@@ -935,6 +945,7 @@ export function HomeLanding({
                       </div>
                     </div>
                   </TealGlassCard>
+                  </TiltCartoonCard>
                 </TealReveal>
               );
             })}

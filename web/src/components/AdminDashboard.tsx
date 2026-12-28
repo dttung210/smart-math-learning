@@ -1274,9 +1274,9 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* TEAL DEEP GLASS ADMIN CONSOLE HEADER */}
+      {/* TEAL DEEP GLASS ADMIN CONSOLE HEADER (.toon-quest-hero) */}
       <TealReveal>
-      <div className="teal-band-deep overflow-hidden rounded-2xl px-5 py-4 text-white shadow-lg">
+      <div className="teal-band-deep toon-quest-hero overflow-hidden px-5 py-5 text-white shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-teal-300 ring-1 ring-white/25">
@@ -1395,70 +1395,102 @@ export function AdminDashboard() {
         </button>
       </div>
 
-      {/* HORIZONTAL MICRO-STUDIO UNIFIED ACTION RIBBON */}
-      <div className="unified-action-ribbon rounded-2xl p-2">
-        <nav className="no-scrollbar flex flex-wrap items-center gap-2" aria-label="Menu quản trị">
-          {(() => {
-            const totalDmUnread = dmThreads.reduce((sum, t) => sum + (t.unread_count || 0), 0);
-            const navItems = [
-              { id: 'content', label: 'Học liệu & Video', cartoon: 'books', count: data.catalog.videos.length },
-              { id: 'flashcards', label: 'Ghép cặp Lý thuyết', cartoon: 'brain', count: (data.flashcards || []).length },
-              { id: 'game', label: 'Kho Trò chơi', cartoon: 'video-game' },
-              { id: 'qa', label: 'Hỏi đáp', cartoon: 'light-bulb', count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
-              { id: 'dm', label: 'Nhắn tin riêng', cartoon: 'open-book', count: totalDmUnread > 0 ? totalDmUnread : undefined, highlight: totalDmUnread > 0 },
-              { id: 'students', label: 'Học sinh', cartoon: 'school', count: data.students.length },
-              { id: 'arena', label: 'Đấu trường XP', cartoon: 'trophy' },
-              { id: 'backups', label: 'Sao lưu D1', cartoon: 'gem-stone' },
-              { id: 'system', label: 'Hệ thống', cartoon: 'gear' },
-            ] as const;
-            return navItems.map((item) => {
-              const isAct = activeSection === item.id;
-              const isAlert = 'highlight' in item && item.highlight;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    if (item.id === 'arena') {
-                      apiRequest<{ ok: true; overallLeaderboard: ArenaOverallEntry[]; attempts: any[] }>(
-                        `/api/admin/arena${arenaChapterFilter ? `?chapterId=${encodeURIComponent(arenaChapterFilter)}` : ''}`,
-                        'GET'
-                      ).then(setArenaData).catch(() => {});
-                    } else if (item.id === 'dm') {
-                      void loadDmThreads();
-                      if (dmMode === 'single' && dmSelectedStudentId) {
-                        void loadDmMessages(dmSelectedStudentId);
-                      }
-                    }
-                  }}
-                  className={cn(
-                    'inline-flex items-center gap-2 transition-all sm:text-sm',
-                    isAct ? 'ribbon-filter-pill-active font-bold text-white' : 'ribbon-filter-pill font-semibold'
-                  )}
-                >
-                  <CartoonIcon name={item.cartoon} size={18} />
-                  <span className="whitespace-nowrap">{item.label}</span>
-                  {'count' in item && item.count !== undefined && (
-                    <span
+      {/* 3-GROUP HORIZONTAL TOON TOOL GROUPS */}
+      <nav className="grid grid-cols-1 gap-3 lg:grid-cols-12" aria-label="Menu quản trị">
+        {(() => {
+          const totalDmUnread = dmThreads.reduce((sum, t) => sum + (t.unread_count || 0), 0);
+          const groups = [
+            {
+              key: 'teach',
+              colSpan: 'lg:col-span-4',
+              title: '📚 GIẢNG DẠY',
+              titleClass: 'text-cyan-700 dark:text-cyan-300',
+              items: [
+                { id: 'content', label: 'Học liệu & Video', cartoon: 'books', count: data.catalog.videos.length },
+                { id: 'flashcards', label: 'Ghép cặp Lý thuyết', cartoon: 'brain', count: (data.flashcards || []).length },
+                { id: 'game', label: 'Kho Trò chơi', cartoon: 'video-game' },
+              ],
+            },
+            {
+              key: 'students',
+              colSpan: 'lg:col-span-5',
+              title: '👩‍🎓 HỌC SINH & TƯƠNG TÁC',
+              titleClass: 'text-fuchsia-700 dark:text-fuchsia-300',
+              items: [
+                { id: 'students', label: 'Học sinh', cartoon: 'school', count: data.students.length },
+                { id: 'qa', label: 'Hỏi đáp', cartoon: 'light-bulb', count: pendingQuestionsCount, highlight: pendingQuestionsCount > 0 },
+                { id: 'dm', label: 'Nhắn tin riêng', cartoon: 'open-book', count: totalDmUnread > 0 ? totalDmUnread : undefined, highlight: totalDmUnread > 0 },
+                { id: 'arena', label: 'Đấu trường XP', cartoon: 'trophy' },
+              ],
+            },
+            {
+              key: 'system',
+              colSpan: 'lg:col-span-3',
+              title: '⚙️ HỆ THỐNG',
+              titleClass: 'text-amber-700 dark:text-amber-300',
+              items: [
+                { id: 'backups', label: 'Sao lưu D1', cartoon: 'gem-stone' },
+                { id: 'system', label: 'Hệ thống', cartoon: 'gear' },
+              ],
+            },
+          ] as const;
+
+          return groups.map((grp) => (
+            <div key={grp.key} className={cn('toon-tool-group flex flex-col gap-2 p-3', grp.colSpan)}>
+              <div className={cn('text-[11px] font-black uppercase tracking-wider', grp.titleClass)}>
+                {grp.title}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {grp.items.map((item) => {
+                  const isAct = activeSection === item.id;
+                  const isAlert = 'highlight' in item && item.highlight;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveSection(item.id);
+                        if (item.id === 'arena') {
+                          apiRequest<{ ok: true; overallLeaderboard: ArenaOverallEntry[]; attempts: any[] }>(
+                            `/api/admin/arena${arenaChapterFilter ? `?chapterId=${encodeURIComponent(arenaChapterFilter)}` : ''}`,
+                            'GET'
+                          ).then(setArenaData).catch(() => {});
+                        } else if (item.id === 'dm') {
+                          void loadDmThreads();
+                          if (dmMode === 'single' && dmSelectedStudentId) {
+                            void loadDmMessages(dmSelectedStudentId);
+                          }
+                        }
+                      }}
                       className={cn(
-                        'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums',
-                        isAct
-                          ? 'bg-white/25 text-white'
-                          : isAlert
-                            ? 'bg-rose-500 text-white'
-                            : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                        'inline-flex items-center gap-1.5 transition-all sm:text-xs',
+                        isAct ? 'ribbon-filter-pill-active font-bold text-white' : 'ribbon-filter-pill font-semibold'
                       )}
                     >
-                      {item.count}
-                    </span>
-                  )}
-                </button>
-              );
-            });
-          })()}
-        </nav>
-      </div>
+                      <CartoonIcon name={item.cartoon} size={17} />
+                      <span className="whitespace-nowrap">{item.label}</span>
+                      {'count' in item && item.count !== undefined && (
+                        <span
+                          className={cn(
+                            'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums',
+                            isAct
+                              ? 'bg-white/25 text-white'
+                              : isAlert
+                                ? 'bg-rose-500 text-white'
+                                : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                          )}
+                        >
+                          {item.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ));
+        })()}
+      </nav>
 
       {/* FULL-WIDTH MAIN WORKSPACE */}
       <div className="min-w-0 space-y-5">

@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v106.0 — Plan 03: Tái Cấu Trúc 3 Cụm Quản Trị Giáo Viên, Trang Chủ Tilt 3D & Diễn Đàn `ToonStudioVN` — 2026-12-28
+- **Bảng Điều Khiển Giáo Viên (`web/src/components/AdminDashboard.tsx`)**:
+  - Tái cấu trúc thanh 9 mục quản trị thành **3 Cụm Nhóm Công Cụ `.toon-tool-group` nằm ngang** (`grid-cols-1 lg:grid-cols-12 gap-3`): Cụm 1 (`📚 GIẢNG DẠY` Cyan), Cụm 2 (`👩‍🎓 HỌC SINH & TƯƠNG TÁC` Violet), Cụm 3 (`⚙️ HỆ THỐNG` Amber); nâng cấp tiêu đề đầu trang sang `.toon-quest-hero`, bảo toàn 100% số đếm, nút `Mở khóa giới tính`, đổi ảnh bìa lớp, nhắn tin 2 chiều & lịch sử xem/đăng nhập.
+- **Trang Chủ & Diễn Đàn (`HomeLanding.tsx`, `ForumView.tsx`)**:
+  - `HomeLanding.tsx`: bọc 3 thẻ Không Gian Học Tập (Band 3) bằng `<TiltCartoonCard className="h-full">` và gắn `<TypedMascotLine />` ở đầu Band 2 (giữ nguyên `heroAboveTheFoldOk`, `loading="eager"`, `"Giải nhanh KaTeX"`, `aria-label="Chạm để lật thử thẻ lý thuyết"`).
+  - `ForumView.tsx`: nâng cấp banner đầu Diễn đàn sang `.toon-quest-hero` gắn `<TypedMascotLine />` và gom bộ lọc chủ đề + hashtag trong `.toon-tool-group` thoáng mắt (giữ nguyên 100% Ghim bài, Hashtag, Upload đa tệp 10 ngày, Lightbox & `forumUpgradeTested`).
+- **Kiểm chứng & Deploy**:
+  - `npm run check`: `20/20` unit tests PASS, `tsc --noEmit` & `vite build` sạch lỗi.
+  - `node tests/e2e-cloudflare-fullstack.mjs`: PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `mobileNoOverflow: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`, `forumUpgradeTested: true`), kiểm tra 5 viewport (`360/390/768/1024/1440px`) `0px` tràn ngang.
+
 ## v105.0 — Plan 02: Gọn Thẻ Nhiệm Vụ Học Sinh, Đấu Trường Tilt 3D, Lý Thuyết & Confetti Shop — 2026-12-28
 - **Cổng Học Sinh (`web/src/components/StudentPortal.tsx`)**:
   - Gộp 2 banner chồng nhau đầu trang thành **1 Thẻ Nhiệm Vụ Hôm Nay** `.toon-quest-hero` gọn sạch: `<CartoonHeroAvatar size={64} />` + `<TypedMascotLine />` + 2 CTA chính (`Tiếp tục bài đang học`, `Phòng Thay Đồ & Shop 💎`), `<ArcanumQuestBar tone="cyan" />`, và 1 dải nút phụ thoáng sạch; bọc từng thẻ Khóa học bằng `<TiltCartoonCard>` (nghiêng 3D 5°).
