@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Stage3DProps } from './types';
 import type { StudentWardrobeState } from '@/lib/wardrobeCatalog';
-import { resolveHeroAuraColor, resolveHeroStudioPortrait } from '@/lib/wardrobeStudioAssets';
 import type { AvatarAction } from '@/components/avatar/CartoonHeroAvatar';
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
 import { triggerConfettiCelebrate } from '@/components/cartoon/ConfettiCelebrate';
@@ -11,18 +10,6 @@ import {
 } from './CartoonEnemySprite';
 
 const ArenaBattle3DWebGL = lazy(() => import('./ArenaBattle3DWebGL'));
-
-function resolveStageBossPortrait(stageNum: 1 | 2 | 3 | 4, gradeNum?: number): string {
-  if (stageNum === 4) {
-    if (gradeNum === 7) return '/images/game3d/boss-g7-golem-3d.jpg';
-    if (gradeNum === 8) return '/images/game3d/boss-g8-warlock-3d.jpg';
-    if (gradeNum === 9) return '/images/game3d/boss-g9-viete-3d.jpg';
-    return '/images/game3d/boss-g6-dragon-3d.jpg';
-  }
-  if (stageNum === 1) return '/images/game3d/boss-g7-golem-3d.jpg';
-  if (stageNum === 2) return '/images/game3d/boss-g8-warlock-3d.jpg';
-  return '/images/game3d/boss-g9-viete-3d.jpg';
-}
 
 export interface KnightArenaStageProps extends Stage3DProps {
   wardrobe?: StudentWardrobeState | null;
@@ -394,9 +381,6 @@ export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
   }, []);
 
   const enemyMeta = getStageEnemyMeta(stageNum, gradeNum, bossName);
-  const heroPortrait = resolveHeroStudioPortrait(wardrobe);
-  const heroAuraColor = resolveHeroAuraColor(wardrobe);
-  const bossPortrait = resolveStageBossPortrait(stageNum, gradeNum);
 
   return (
     <div
@@ -425,14 +409,20 @@ export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
           alt={`Đấu trường Ải ${stageNum}`}
           loading="eager"
           decoding="async"
-          className="h-full w-full object-cover opacity-70"
+          className="h-full w-full object-cover opacity-45"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#07151B]/65 via-[#07151B]/20 to-[#07151B]/75" />
       </div>
 
-      {/* Main Full-Width 3D WebGL PBR Arena Stage (4 distinct 3D stages + particles) */}
+      {/* Main Full-Width 3D WebGL PBR Arena Stage (Real .glb Hero vs Real .glb Enemy) */}
       <div className="absolute inset-0 z-10">
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className="flex h-full w-full items-center justify-center text-xs font-bold text-teal-200">
+              Đang nạp mô hình 3D...
+            </div>
+          }
+        >
           <ArenaBattle3DWebGL
             stageNum={stageNum}
             gradeNum={gradeNum}
@@ -445,98 +435,6 @@ export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
             className="h-full w-full"
           />
         </Suspense>
-      </div>
-
-      {/* LEFT: Anime 3D Studio Hero Portrait */}
-      <div
-        ref={heroWrapRef}
-        className="pointer-events-none absolute bottom-3 left-3 z-20 flex flex-col items-center will-change-transform sm:bottom-4 sm:left-8"
-      >
-        <div
-          style={{
-            boxShadow:
-              heroAction === 'hurt'
-                ? '0 0 28px rgba(244,63,94,0.85)'
-                : `0 0 26px -2px ${heroAuraColor}`,
-          }}
-          className={`relative h-28 w-28 overflow-hidden rounded-full border-2 bg-[#090E1C] transition-all duration-150 sm:h-36 sm:w-36 ${
-            heroAction === 'hurt'
-              ? 'border-rose-400 brightness-110'
-              : heroAction === 'attack' || heroAction === 'ultimate'
-                ? 'scale-110 border-amber-300'
-                : shieldActive
-                  ? 'border-cyan-300'
-                  : doubleActive
-                    ? 'border-amber-400'
-                    : 'border-white/40'
-          }`}
-        >
-          <img
-            src={heroPortrait}
-            alt={studentName}
-            loading="eager"
-            decoding="async"
-            className="h-full w-full object-cover object-top"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/25"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 45%, transparent 56%, rgba(9,14,28,0.65) 100%)',
-            }}
-          />
-        </div>
-        <div
-          aria-hidden="true"
-          className="-mt-2 h-3 w-24 rounded-full bg-black/60 blur-[3px]"
-        />
-      </div>
-
-      {/* RIGHT: 3D Studio Boss Portrait */}
-      <div
-        ref={enemyWrapRef}
-        className="pointer-events-none absolute bottom-3 right-3 z-20 flex flex-col items-center will-change-transform sm:bottom-4 sm:right-8"
-      >
-        <div
-          style={{
-            boxShadow:
-              enemyState === 'hurt'
-                ? '0 0 32px rgba(255,255,255,0.9)'
-                : enemyState === 'attack'
-                  ? '0 0 28px rgba(244,63,94,0.85)'
-                  : '0 0 24px rgba(225,29,72,0.45)',
-          }}
-          className={`relative h-28 w-28 overflow-hidden rounded-full border-2 bg-[#14070D] transition-all duration-150 sm:h-36 sm:w-36 ${
-            enemyState === 'defeated'
-              ? 'scale-75 border-slate-500 opacity-30 grayscale'
-              : enemyState === 'hurt'
-                ? 'border-white brightness-150'
-                : enemyState === 'attack'
-                  ? 'scale-110 border-rose-400'
-                  : 'border-rose-400/60'
-          }`}
-        >
-          <img
-            src={bossPortrait}
-            alt={enemyMeta.name}
-            loading="eager"
-            decoding="async"
-            className="h-full w-full object-cover object-top"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full ring-1 ring-inset ring-rose-300/25"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 45%, transparent 56%, rgba(20,7,13,0.68) 100%)',
-            }}
-          />
-        </div>
-        <div
-          aria-hidden="true"
-          className="-mt-2 h-3 w-24 rounded-full bg-black/60 blur-[3px]"
-        />
       </div>
 
       {/* TOP VS COMBAT HUD */}

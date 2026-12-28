@@ -2,6 +2,9 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v122.0 (Plan 02 & Plan 03: Đưa Mô Hình 3D `.glb` Thật & Hoạt Ảnh Xương `AnimationMixer` Vào Đấu Trường 4 Ải Không Cuộn)**:
+  - Nâng cấp `ArenaBattle3DWebGL.tsx` (`loadEquippedHero3D` ↔ `loadEnemyGlb3D`, biên đạo `Idle`/`Running_A`/đòn đánh/`2H_Melee_Attack_Spin`/`Hit_A`/`Cheer`/`Death_A` qua `AnimationMixer`, ánh sáng 3 điểm + `dispose()`) & gỡ 2 thẻ ảnh 2D đè trong `KnightArenaStageWebGL.tsx` (giữ nền `opacity-45` & HUD gọn).
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `7.16s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`f54759dd-f903-486a-ac07-76ed44533d2a`, `/api/health` HTTP 200 & `/models/kaykit/Skeleton_Warrior.glb` HTTP 200) và chụp 3 ảnh QA `1366×768` (`qa_v122_wardrobe_glb_starter.png`, `qa_v122_wardrobe_glb_equipped.png`, `qa_v122_battle_glb_3d_real.png`) PASS.
 - [x] **v121.0 (Plan 01: Mô Hình 3D `.glb` Thật Có Khung Xương & Động Cơ Gắn Đồ Thật Vào Xương Trong Phòng Thay Đồ 3D Xoay 360°)**:
   - Thêm 8 mô hình `.glb` KayKit CC0 (`web/public/models/kaykit/` + `LICENSE.txt`) & tạo `glbHeroEngine.ts` (`GLTFLoader`, `SkeletonUtils.clone`, gắn váy/cầu vai/12 mũ/10 vũ khí/6 cánh vào đúng xương `hips`/`head`/`handslot.r`/`chest`, `AnimationMixer` `crossFadeTo`, `loadEnemyGlb3D`).
   - Đại tu `HeroAvatar3DWebGL.tsx` (mô hình `.glb` thật xoay 360° + clip `Cheer`/`Attack` + 40 hạt nổ + `dispose()`) & `WardrobeShopModal.tsx` (tự khoe đồ `attack`/`victory` khi preview).

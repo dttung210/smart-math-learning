@@ -1,5 +1,14 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v122.0 — Plan 02 & Plan 03: Đưa Mô Hình 3D `.glb` Thật & Hoạt Ảnh Xương `AnimationMixer` Vào Đấu Trường 4 Ải Không Cuộn — 2026-12-28
+- **Đấu Trường 4 Ải Dùng Mô Hình 3D `.glb` Thật (`web/src/components/game3d/ArenaBattle3DWebGL.tsx`, `KnightArenaStageWebGL.tsx`)**:
+  - `ArenaBattle3DWebGL.tsx`: tích hợp `loadEquippedHero3D(wardrobe)` (bên Trái `x = -2.35`) ↔ `loadEnemyGlb3D(stageNum, gradeNum)` (bên Phải `x = +2.35`, `1.05x` Ải 1–3 & `1.32x` Trùm Cuối Ải 4) với `HemisphereLight` + `DirectionalLight` + Rim Light trên cả 4 bối cảnh 3D WebGL khác biệt.
+  - Biên đạo hoạt ảnh xương thật qua `THREE.AnimationMixer`: `Idle`, `Running_A` lao tới -> tung đòn đúng vũ khí / `2H_Melee_Attack_Spin` (Combo x3 + camera zoom + sóng xung kích + 48 hạt) -> `Hit_A` -> lùi về; `Death_A` / `Cheer` khi thắng/thua; dọn sạch RAM (`cancelAnimationFrame`, `ResizeObserver.disconnect()`, `hero.dispose()`, `enemy.dispose()`, `renderer.dispose()`).
+  - `KnightArenaStageWebGL.tsx`: gỡ bỏ hoàn toàn 2 thẻ ảnh `<img>` 2D đè trên sân khấu để 2 mô hình 3D `.glb` thật chiến đấu trực diện làm nhân vật chính duy nhất; giữ nền HD `opacity-45`, HUD gọn, số sát thương bay & `triggerConfettiCelebrate('victory')`.
+- **Kiểm chứng, 3 Ảnh QA Production & Deploy**:
+  - `npm run check` (`20/20` unit tests, `tsc --noEmit`, `vite build` `7.16s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`f54759dd-f903-486a-ac07-76ed44533d2a`, `/api/health` HTTP 200 & `/models/kaykit/Skeleton_Warrior.glb` HTTP 200).
+  - Chụp & kiểm tra trực quan 3 ảnh `1366×768` trên `https://toan.thaytung.workers.dev/?v=122`: `qa_v122_wardrobe_glb_starter.png`, `qa_v122_wardrobe_glb_equipped.png`, `qa_v122_battle_glb_3d_real.png`.
+
 ## v121.0 — Plan 01: Mô Hình 3D `.glb` Thật Có Khung Xương & Động Cơ Gắn Đồ Thật Vào Xương Trong Phòng Thay Đồ 3D Xoay 360° — 2026-12-28
 - **Bộ 8 Mô Hình 3D `.glb` CC0 KayKit (`web/public/models/kaykit/`, `SOURCES.md`)**:
   - Bổ sung 4 Hero (`Knight.glb`, `Mage.glb`, `Rogue.glb`, `Barbarian.glb`) & 4 Enemy/Boss (`Skeleton_Minion.glb`, `Skeleton_Rogue.glb`, `Skeleton_Mage.glb`, `Skeleton_Warrior.glb`) kèm `LICENSE.txt` CC0.
