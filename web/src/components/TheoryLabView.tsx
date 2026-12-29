@@ -1445,11 +1445,11 @@ export function TheoryLabView({
                           )}
                         >
                           {chapterLevel === 'mastered'
-                            ? `✓ Đạt ${pct}%`
+                            ? `✓ Đạt ${pct ?? 100}%`
                             : chapterLevel === 'review'
-                              ? `⚠ Cần ôn ${pct}%`
+                              ? `⚠ Cần ôn ${pct ?? 60}%`
                               : chapterLevel === 'weak'
-                                ? `✗ Hổng ${pct}%`
+                                ? (typeof pct === 'number' ? `✗ Hổng ${pct}%` : 'Chưa kiểm tra')
                                 : 'Chưa kiểm tra'}
                         </span>
                       </div>

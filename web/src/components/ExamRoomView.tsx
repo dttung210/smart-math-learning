@@ -273,7 +273,7 @@ export function ExamRoomView() {
               <div className="teal-glass-card space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-700">
                   <h2 className="font-display text-base font-extrabold text-foreground">
-                    Phần I. Trắc nghiệm ({mcqList.length} câu • {activeExam.mcq_max_score} điểm)
+                    Phần I. Trắc nghiệm ({mcqList.length} câu • {(activeExam as unknown as Record<string, unknown>).totalMcqPoints as number ?? (activeExam as unknown as Record<string, unknown>).total_mcq_points as number ?? activeExam.mcq_max_score ?? 6} điểm)
                   </h2>
                 </div>
 
@@ -339,7 +339,7 @@ export function ExamRoomView() {
             <div className="teal-glass-card space-y-4 p-5 sm:p-6">
               <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-700">
                 <h2 className="font-display text-base font-extrabold text-foreground">
-                  Phần II. Tự luận ({essayList.length} câu • {activeExam.essay_max_score} điểm)
+                  Phần II. Tự luận ({essayList.length} câu • {(activeExam as unknown as Record<string, unknown>).totalEssayPoints as number ?? (activeExam as unknown as Record<string, unknown>).total_essay_points as number ?? activeExam.essay_max_score ?? 4} điểm)
                 </h2>
               </div>
 
