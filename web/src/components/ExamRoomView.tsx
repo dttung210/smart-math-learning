@@ -581,7 +581,9 @@ export function ExamRoomView() {
                   <div className="mb-1 text-xs font-black uppercase text-amber-700 dark:text-amber-300">
                     Bài Tự luận {idx + 1} {eq.points ? `(${eq.points}đ)` : ''}
                   </div>
-                  <RichMathText text={eq.prompt} />
+                  <div className="whitespace-pre-line leading-relaxed">
+                    <RichMathText text={eq.prompt} />
+                  </div>
                 </div>
               ))}
 
@@ -931,7 +933,7 @@ export function ExamRoomView() {
                               </span>
                             )}
                           </div>
-                          <div className="text-sm font-bold text-foreground">
+                          <div className="whitespace-pre-line text-sm font-bold leading-relaxed text-foreground">
                             <RichMathText text={rq.prompt} />
                           </div>
                           {isMcq && Array.isArray(rq.options) && (
@@ -959,8 +961,8 @@ export function ExamRoomView() {
                             </div>
                           )}
                           {(rq.explanation || rq.rubric) && (
-                            <div className="rounded-lg border border-amber-300/60 bg-amber-50/70 p-2.5 text-xs text-slate-900 dark:bg-amber-950/30 dark:text-amber-100">
-                              <strong className="text-amber-800 dark:text-amber-300">Lời giải / Đáp án: </strong>
+                            <div className="whitespace-pre-line rounded-lg border border-amber-300/60 bg-amber-50/70 p-3 text-xs leading-relaxed text-slate-900 dark:bg-amber-950/30 dark:text-amber-100">
+                              <strong className="mb-1 block text-amber-800 dark:text-amber-300">Lời giải chi tiết:</strong>
                               <RichMathText text={rq.explanation || rq.rubric || ''} />
                             </div>
                           )}

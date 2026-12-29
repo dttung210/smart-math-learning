@@ -37,24 +37,36 @@ const CATEGORY_TABS: Array<{ id: WardrobeCategory; label: string; emoji: string 
   { id: 'aura', label: 'Hiệu Ứng', emoji: '✨' },
 ];
 
-// 100% HAND-ILLUSTRATED UNIQUE ANIME OUTFITS ONLY — ZERO RECOLORS!
+// 100% HAND-ILLUSTRATED UNIQUE ANIME OUTFITS ONLY — ZERO RECOLORS! (12 Boy + 15 Girl)
 const CURATED_OUTFIT_IDS: Record<AvatarGender, string[]> = {
   boy: [
     'outfit_boy_uniform',
     'outfit_boy_neon_jacket',
     'outfit_boy_soccer_math',
+    'outfit_boy_geo_spear',
+    'outfit_boy_dendro_bow',
     'outfit_boy_silver_armor',
+    'outfit_boy_shadow_dual',
+    'outfit_boy_frost_staff',
     'outfit_boy_thunder_warrior',
+    'outfit_boy_royal_cannon',
+    'outfit_boy_abyss_sword',
     'outfit_boy_fire_dragon',
   ],
   girl: [
     'outfit_girl_uniform',
     'outfit_girl_sporty',
     'outfit_girl_morning_star',
+    'outfit_girl_frost_staff',
+    'outfit_girl_dendro_bow',
     'outfit_girl_ruby_warrior',
     'outfit_girl_moon_mage',
+    'outfit_girl_electro_katana',
     'outfit_girl_jade_mermaid',
+    'outfit_girl_geo_spear',
     'outfit_girl_starlight_princess',
+    'outfit_girl_royal_sniper',
+    'outfit_girl_celestia_dual',
     'outfit_girl_storm_valkyrie',
     'outfit_girl_phoenix_queen',
   ],
@@ -470,7 +482,7 @@ export function WardrobeShopModal({
                 </Suspense>
                 <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2">
                   <span className="truncate rounded-full border border-white/15 bg-slate-950/75 px-3 py-0.5 text-[10px] font-bold text-teal-100 backdrop-blur-sm">
-                    ✨ 100% Trang phục Anime độc bản (không đổi màu) • 6 Cánh Lượn • 6 Hiệu ứng động!
+                    ✨ 27 Trang phục Anime vẽ tay độc bản (0 đổi màu) • 10 Cánh Lượn • 6 Hiệu ứng động!
                   </span>
                 </div>
               </div>

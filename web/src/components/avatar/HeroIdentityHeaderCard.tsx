@@ -67,7 +67,7 @@ export function HeroIdentityHeaderCard({
       data-testid="hero-identity-header-card"
       aria-label="Bảng Hồ Sơ Lữ Khách Teyvat"
       className={cn(
-        'mb-4 flex flex-col gap-3 rounded-2xl border border-[#D3BC8E]/65 bg-gradient-to-r from-[#121A30] via-[#1B2848] to-[#262040] p-3 text-[#ECE5D8] shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3',
+        'mb-3 flex flex-col gap-2.5 rounded-2xl border border-[#D3BC8E]/70 bg-gradient-to-r from-[#11192E] via-[#192544] to-[#231D3B] px-3 py-2 text-[#ECE5D8] shadow-md sm:flex-row sm:items-center sm:justify-between sm:px-4',
         className
       )}
     >
@@ -86,7 +86,7 @@ export function HeroIdentityHeaderCard({
             <circle cx="50" cy="50" r="42" fill="none" stroke="#D3BC8E" strokeWidth="1.2" strokeDasharray="4 3" />
             <circle cx="50" cy="50" r="32" fill="none" stroke="#D3BC8E" strokeWidth="0.9" />
           </svg>
-          <div className="relative z-10 h-[84px] w-[72px] shrink-0">
+          <div className="relative z-10 h-[66px] w-[58px] shrink-0">
             <AnimeHero2DRig
               wardrobe={wardrobe}
               action={emote}
@@ -95,7 +95,7 @@ export function HeroIdentityHeaderCard({
             />
           </div>
           {petId !== 'pet_none' && (
-            <div className="relative z-10 -ml-3 mb-1 h-11 w-11 shrink-0">
+            <div className="relative z-10 -ml-2.5 mb-0.5 h-9 w-9 shrink-0">
               <AnimePet2DRig
                 petId={petId}
                 action={emote === 'attack' ? 'attack' : emote === 'victory' ? 'victory' : 'idle'}

@@ -318,6 +318,72 @@ function renderWings(wingId: string, uid: string) {
     );
   }
 
+  if (wingId === 'wing_sakura_blossom') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '114px 134px', animation: 'animeWingFlapL 1.5s ease-in-out infinite' }}>
+          <path d="M114 134 C76 72, 16 62, 10 108 C30 124, 24 152, 52 174 C80 176, 100 156, 114 144 Z" fill="#F472B6" fillOpacity="0.86" stroke="#FDF2F8" strokeWidth="2.4" />
+          <ellipse cx="52" cy="108" rx="16" ry="9" transform="rotate(-24 52 108)" fill="#FBCFE8" />
+          <ellipse cx="74" cy="144" rx="14" ry="8" transform="rotate(18 74 144)" fill="#FCE7F3" />
+        </g>
+        <g style={{ transformOrigin: '146px 134px', animation: 'animeWingFlapR 1.5s ease-in-out infinite' }}>
+          <path d="M146 134 C184 72, 244 62, 250 108 C230 124, 236 152, 208 174 C180 176, 160 156, 146 144 Z" fill="#F472B6" fillOpacity="0.86" stroke="#FDF2F8" strokeWidth="2.4" />
+          <ellipse cx="208" cy="108" rx="16" ry="9" transform="rotate(24 208 108)" fill="#FBCFE8" />
+          <ellipse cx="186" cy="144" rx="14" ry="8" transform="rotate(-18 186 144)" fill="#FCE7F3" />
+        </g>
+      </g>
+    );
+  }
+
+  if (wingId === 'wing_emerald_seraph') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '114px 134px', animation: 'animeWingFlapL 1.4s ease-in-out infinite' }}>
+          <path d="M114 134 C78 68, 16 50, 6 94 C28 110, 14 138, 36 164 C68 172, 96 156, 114 144 Z" fill="#10B981" fillOpacity="0.88" stroke="#FDE047" strokeWidth="2.4" />
+          <path d="M104 136 C74 98, 36 86, 26 112 C48 124, 72 142, 104 140 Z" fill="#A7F3D0" fillOpacity="0.72" />
+        </g>
+        <g style={{ transformOrigin: '146px 134px', animation: 'animeWingFlapR 1.4s ease-in-out infinite' }}>
+          <path d="M146 134 C182 68, 244 50, 254 94 C232 110, 246 138, 224 164 C192 172, 164 156, 146 144 Z" fill="#10B981" fillOpacity="0.88" stroke="#FDE047" strokeWidth="2.4" />
+          <path d="M156 136 C186 98, 224 86, 234 112 C212 124, 188 142, 156 140 Z" fill="#A7F3D0" fillOpacity="0.72" />
+        </g>
+      </g>
+    );
+  }
+
+  if (wingId === 'wing_dragon_lord') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '114px 134px', animation: 'animeWingFlapL 1.25s ease-in-out infinite' }}>
+          <path d="M114 134 L12 58 L38 112 L8 148 L52 162 L32 192 L82 166 L114 148 Z" fill="#B91C1C" fillOpacity="0.92" stroke="#FACC15" strokeWidth="2.8" />
+          <line x1="110" y1="136" x2="26" y2="74" stroke="#FDE047" strokeWidth="2.4" />
+          <line x1="108" y1="142" x2="26" y2="146" stroke="#FDE047" strokeWidth="2" />
+        </g>
+        <g style={{ transformOrigin: '146px 134px', animation: 'animeWingFlapR 1.25s ease-in-out infinite' }}>
+          <path d="M146 134 L248 58 L222 112 L252 148 L208 162 L228 192 L178 166 L146 148 Z" fill="#B91C1C" fillOpacity="0.92" stroke="#FACC15" strokeWidth="2.8" />
+          <line x1="150" y1="136" x2="234" y2="74" stroke="#FDE047" strokeWidth="2.4" />
+          <line x1="152" y1="142" x2="234" y2="146" stroke="#FDE047" strokeWidth="2" />
+        </g>
+      </g>
+    );
+  }
+
+  if (wingId === 'wing_eclipse_shadow') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '114px 134px', animation: 'animeWingFlapL 1.3s ease-in-out infinite' }}>
+          <path d="M114 134 C72 60, 14 48, 6 98 C28 116, 10 148, 36 184 C68 184, 96 162, 114 146 Z" fill="#1E1B4B" fillOpacity="0.94" stroke="#F43F5E" strokeWidth="2.6" />
+          <path d="M104 136 C74 96, 36 84, 24 114 C46 130, 74 148, 104 142 Z" fill="#7C3AED" fillOpacity="0.58" />
+          <circle cx="38" cy="112" r="5" fill="#F43F5E" />
+        </g>
+        <g style={{ transformOrigin: '146px 134px', animation: 'animeWingFlapR 1.3s ease-in-out infinite' }}>
+          <path d="M146 134 C188 60, 246 48, 254 98 C232 116, 250 148, 224 184 C192 184, 164 162, 146 146 Z" fill="#1E1B4B" fillOpacity="0.94" stroke="#F43F5E" strokeWidth="2.6" />
+          <path d="M156 136 C186 96, 224 84, 236 114 C214 130, 186 148, 156 142 Z" fill="#7C3AED" fillOpacity="0.58" />
+          <circle cx="222" cy="112" r="5" fill="#F43F5E" />
+        </g>
+      </g>
+    );
+  }
+
   return null;
 }
 
@@ -979,10 +1045,18 @@ function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteC
         return { src: '/anime/genshin/girl-gunner.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_morning_star':
         return { src: '/anime/genshin/girl-sakura.webp', hasBuiltInWeapon: true };
-      case 'outfit_girl_frost_empress':
-        return { src: '/anime/genshin/girl-frost.webp', hasBuiltInWeapon: true };
-      case 'outfit_girl_cyber_sniper':
-        return { src: '/anime/genshin/girl-sniper.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_frost_staff':
+        return { src: '/anime/genshin/girl-frost-staff.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_dendro_bow':
+        return { src: '/anime/genshin/girl-dendro-bow.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_electro_katana':
+        return { src: '/anime/genshin/girl-electro-katana.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_geo_spear':
+        return { src: '/anime/genshin/girl-geo-spear.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_royal_sniper':
+        return { src: '/anime/genshin/girl-royal-sniper.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_celestia_dual':
+        return { src: '/anime/genshin/girl-celestia-dual.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_jade_mermaid':
         return { src: '/anime/genshin/girl-hydro.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_moon_mage':
@@ -991,8 +1065,6 @@ function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteC
         return { src: '/anime/genshin/girl-knight.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_ruby_warrior':
         return { src: '/anime/genshin/girl-celestia.webp', hasBuiltInWeapon: true };
-      case 'outfit_girl_starlight_mage':
-        return { src: '/anime/genshin/girl-starlight.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_storm_valkyrie':
         return { src: '/anime/genshin/girl-valkyrie.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_phoenix_queen':
@@ -1007,24 +1079,24 @@ function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteC
       return { src: '/anime/genshin/boy-gunner.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_soccer_math':
       return { src: '/anime/genshin/boy-anemo.webp', hasBuiltInWeapon: true };
-    case 'outfit_boy_frost_paladin':
-      return { src: '/anime/genshin/boy-paladin.webp', hasBuiltInWeapon: true };
-    case 'outfit_boy_dendro_ranger':
-      return { src: '/anime/genshin/boy-dendro.webp', hasBuiltInWeapon: true };
-    case 'outfit_boy_cyber_sniper':
-      return { src: '/anime/genshin/boy-sniper.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_geo_spear':
+      return { src: '/anime/genshin/boy-geo-spear.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_dendro_bow':
+      return { src: '/anime/genshin/boy-dendro-bow.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_shadow_dual':
+      return { src: '/anime/genshin/boy-shadow-dual.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_frost_staff':
+      return { src: '/anime/genshin/boy-frost-staff.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_royal_cannon':
+      return { src: '/anime/genshin/boy-royal-cannon.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_abyss_sword':
+      return { src: '/anime/genshin/boy-abyss-sword.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_silver_armor':
     case 'outfit_boy_night_mage':
       return { src: '/anime/genshin/boy-knight.webp', hasBuiltInWeapon: true };
-    case 'outfit_boy_storm_lord':
-      return { src: '/anime/genshin/boy-storm.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_thunder_warrior':
     case 'outfit_boy_galaxy_prince':
       return { src: '/anime/genshin/boy-thunder.webp', hasBuiltInWeapon: true };
-    case 'outfit_boy_celestia_archon':
-      return { src: '/anime/genshin/boy-archon.webp', hasBuiltInWeapon: true };
-    case 'outfit_boy_cosmic_emperor':
-      return { src: '/anime/genshin/boy-emperor.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_fire_dragon':
       return { src: '/anime/genshin/boy-dragon.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_uniform':
