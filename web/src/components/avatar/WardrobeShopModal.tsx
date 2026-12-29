@@ -32,18 +32,39 @@ export interface WardrobeShopModalProps {
 }
 
 const CATEGORY_TABS: Array<{ id: WardrobeCategory; label: string; emoji: string }> = [
-  { id: 'outfit', label: 'Nhân vật & Đồ', emoji: '👗' },
-  { id: 'hat', label: 'Mũ', emoji: '👑' },
-  { id: 'shield', label: 'Khiên', emoji: '🛡️' },
-  { id: 'weapon', label: 'Kiếm & Vũ khí', emoji: '⚔️' },
-  { id: 'pet', label: 'Linh vật', emoji: '🐾' },
-  { id: 'aura', label: 'Hào quang', emoji: '✨' },
+  { id: 'outfit', label: 'Nhân vật', emoji: '✦' },
+  { id: 'hat', label: 'Mũ', emoji: '✦' },
+  { id: 'shield', label: 'Khiên', emoji: '✦' },
+  { id: 'weapon', label: 'Vũ khí', emoji: '✦' },
+  { id: 'pet', label: 'Linh vật', emoji: '✦' },
+  { id: 'aura', label: 'Cánh Lượn', emoji: '✦' },
 ];
 
-const TIER_BADGES: Record<WardrobeItem['tier'], { label: string; cls: string }> = {
-  starter: { label: 'Cơ bản', cls: 'bg-slate-700/80 text-slate-200 border-slate-500/50' },
-  pro: { label: 'Cao cấp', cls: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/50' },
-  legend: { label: 'Huyền thoại', cls: 'bg-amber-500/25 text-amber-200 border-amber-400/60' },
+const TIER_BADGES: Record<
+  WardrobeItem['tier'],
+  { label: string; stars: string; cls: string; headerGradient: string; borderCls: string }
+> = {
+  starter: {
+    label: '★★★',
+    stars: '★★★',
+    cls: 'bg-[#355C8C]/80 text-sky-100 border-[#4F86C6]/70',
+    headerGradient: 'linear-gradient(135deg, #355C8C 0%, #4F86C6 100%)',
+    borderCls: 'border-[#4F86C6]/50',
+  },
+  pro: {
+    label: '★★★★',
+    stars: '★★★★',
+    cls: 'bg-[#634294]/85 text-purple-100 border-[#9A68D8]/75',
+    headerGradient: 'linear-gradient(135deg, #634294 0%, #9A68D8 100%)',
+    borderCls: 'border-[#9A68D8]/60',
+  },
+  legend: {
+    label: '★★★★★',
+    stars: '★★★★★',
+    cls: 'bg-[#A66A1E]/90 text-amber-100 border-[#E8A838]/85',
+    headerGradient: 'linear-gradient(135deg, #A66A1E 0%, #E8A838 100%)',
+    borderCls: 'border-[#E8A838]/75',
+  },
 };
 
 export function WardrobeShopModal({
@@ -246,32 +267,32 @@ export function WardrobeShopModal({
       aria-modal="true"
       aria-label="Phòng Thay Đồ & Cửa Hàng Thời Trang"
     >
-      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-teal-400/40 bg-[#081A24] text-white shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#06131A] px-4 py-3 sm:px-6">
+      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[#D3BC8E]/70 bg-gradient-to-b from-[#0E1528] via-[#131C35] to-[#0B1020] text-[#ECE5D8] shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
+        {/* Celestia Header */}
+        <div className="flex items-center justify-between gap-3 border-b border-[#D3BC8E]/30 bg-[#0B1122]/95 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-lg ring-1 ring-amber-400/40">
-              ✨
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D3BC8E]/55 bg-[#D3BC8E]/15 text-base font-black text-[#D3BC8E]">
+              ✦
             </span>
             <div className="min-w-0">
-              <h2 className="font-display truncate text-sm font-black text-white sm:text-base">
-                Phòng Thay Đồ &amp; Cửa Hàng Kim Cương
+              <h2 className="font-display truncate text-sm font-black tracking-wide text-[#ECE5D8] sm:text-base">
+                ✦ Kho Trang Bị &amp; Nhân Vật Teyvat
               </h2>
-              <p className="truncate text-[11px] font-semibold text-teal-200/80">
-                Tùy biến nhân vật hoạt hình chuẩn THCS &amp; vung vũ khí chiến đấu
+              <p className="truncate text-[11px] font-semibold text-[#D3BC8E]/85">
+                Phòng Thay Đồ Celestia • Chuẩn Độ Hiếm ★★★ / ★★★★ / ★★★★★
               </p>
             </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/50 bg-violet-500/20 px-3 py-1 text-xs font-black text-violet-100">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#D3BC8E]/60 bg-[#1B2746] px-3 py-1 text-xs font-black text-[#ECE5D8]">
               💎 {diamonds.toLocaleString('vi-VN')}
             </span>
             <button
               type="button"
               onClick={onClose}
               aria-label="Đóng Phòng Thay Đồ"
-              className="rounded-xl border border-white/15 bg-white/10 p-1.5 text-slate-200 transition hover:bg-white/20 hover:text-white"
+              className="rounded-full border border-[#D3BC8E]/40 bg-white/5 p-1.5 text-[#ECE5D8] transition hover:bg-[#D3BC8E]/20"
             >
               <X className="h-5 w-5" />
             </button>
@@ -362,16 +383,16 @@ export function WardrobeShopModal({
 
           {/* 2-Column Stage + Shop */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* Left: Live Cartoon Avatar Stage */}
-            <div className="flex flex-col items-center justify-between rounded-2xl border border-teal-400/25 bg-gradient-to-b from-[#0C2736] to-[#06131A] p-4 lg:col-span-5">
-              <div className="flex w-full items-center justify-between text-[11px] font-bold text-teal-200">
-                <span>Sân khấu Anime 2D</span>
+            {/* Left: Live Celestia Anime Stage */}
+            <div className="flex flex-col items-center justify-between rounded-2xl border border-[#D3BC8E]/35 bg-gradient-to-b from-[#15203B]/90 to-[#0B1020] p-4 lg:col-span-5">
+              <div className="flex w-full items-center justify-between text-[11px] font-bold text-[#D3BC8E]">
+                <span>✦ Sân khấu Celestia</span>
                 <button
                   type="button"
                   onClick={() => setPreviewAction((a) => (a === 'attack' ? 'ultimate' : 'attack'))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/20 px-2.5 py-1 text-[11px] font-extrabold text-amber-200 transition hover:bg-amber-500/30"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#D3BC8E]/60 bg-[#ECE5D8] px-3 py-1 text-[11px] font-black text-[#2B303A] shadow transition hover:brightness-95"
                 >
-                  <Swords className="h-3.5 w-3.5" />
+                  <Swords className="h-3.5 w-3.5 text-[#A66A1E]" />
                   ⚔️ Thử tung chiêu
                 </button>
               </div>
@@ -453,31 +474,31 @@ export function WardrobeShopModal({
                     disabled={busy || isPreviewEquipped}
                     onClick={() => void handleEquipOrBuy(previewItem)}
                     className={cn(
-                      'flex w-full items-center justify-center gap-1.5 rounded-xl border-b-[3px] px-4 py-2 text-xs font-black transition active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-60',
+                      'flex w-full items-center justify-center gap-1.5 rounded-full border border-[#D3BC8E]/60 px-4 py-2 text-xs font-black transition active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-60',
                       isPreviewEquipped
-                        ? 'border-emerald-700 bg-emerald-600/30 text-emerald-200'
-                        : isPreviewOwned
-                          ? 'border-cyan-700 bg-gradient-to-r from-cyan-500 to-teal-500 text-slate-950 hover:brightness-110'
-                          : 'border-amber-700 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 hover:brightness-110'
+                        ? 'bg-emerald-600/30 text-emerald-200 border-emerald-400/50'
+                        : 'bg-[#ECE5D8] text-[#2B303A] shadow-md hover:brightness-95'
                     )}
                   >
                     {isPreviewEquipped ? (
                       <>
-                        <Check className="h-4 w-4" /> Đang mặc
+                        <Check className="h-4 w-4" /> Đang trang bị
                       </>
                     ) : isPreviewOwned ? (
                       <>
-                        <Sparkles className="h-4 w-4" /> Mặc ngay
+                        <span className="text-[#A66A1E]">◆</span> Trang bị ngay
                       </>
                     ) : (
-                      <>Mua bằng {previewItem.price} 💎</>
+                      <>
+                        <span className="text-[#A66A1E]">◆</span> Mở khóa {previewItem.price} 💎
+                      </>
                     )}
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Right: 4 Category Tabs & Filtered Catalog */}
+            {/* Right: 6 Celestia Category Tabs & Rarity Cards */}
             <div className="flex flex-col lg:col-span-7">
               <div className="mb-3 flex flex-wrap gap-1.5">
                 {CATEGORY_TABS.map((tab) => {
@@ -488,13 +509,13 @@ export function WardrobeShopModal({
                       type="button"
                       onClick={() => setActiveCategory(tab.id)}
                       className={cn(
-                        'inline-flex items-center gap-1.5 rounded-xl border-2 border-b-[3px] px-3 py-1.5 text-xs font-extrabold transition active:translate-y-[1px]',
+                        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-extrabold transition',
                         active
-                          ? 'border-amber-500 border-b-amber-700 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950'
-                          : 'border-white/15 bg-white/5 text-slate-200 hover:bg-white/10'
+                          ? 'border-[#D3BC8E] bg-[#ECE5D8] text-[#2B303A] shadow'
+                          : 'border-[#D3BC8E]/30 bg-[#1B2746]/70 text-[#ECE5D8] hover:border-[#D3BC8E]/70'
                       )}
                     >
-                      <span>{tab.emoji}</span>
+                      <span className={active ? 'text-[#A66A1E]' : 'text-[#D3BC8E]'}>{tab.emoji}</span>
                       <span>{tab.label}</span>
                     </button>
                   );
@@ -515,6 +536,7 @@ export function WardrobeShopModal({
                     (item.category === 'weapon' && wardrobe.weaponId === item.id) ||
                     (item.category === 'pet' && (wardrobe.petId || 'pet_slime_math') === item.id) ||
                     (item.category === 'aura' && wardrobe.auraId === item.id);
+                  const tierMeta = TIER_BADGES[item.tier];
 
                   return (
                     <div
@@ -529,40 +551,49 @@ export function WardrobeShopModal({
                         }
                       }}
                       className={cn(
-                        'flex cursor-pointer flex-col justify-between rounded-xl border-2 p-3 transition',
+                        'flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border bg-[#111930]/95 transition',
                         isSelected
-                          ? 'border-cyan-400 bg-cyan-500/15 shadow-md'
-                          : 'border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10'
+                          ? 'border-[#D3BC8E] ring-2 ring-[#D3BC8E]/40 shadow-lg'
+                          : `${tierMeta.borderCls} hover:border-[#D3BC8E]/75`
                       )}
                     >
                       <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-2">
+                        {/* Genshin Rarity Header Strip */}
+                        <div
+                          className="flex items-center justify-between gap-2 px-3 py-2 text-white"
+                          style={{ background: tierMeta.headerGradient }}
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
                             <span
-                              className="h-5 w-5 shrink-0 rounded-full ring-2 ring-white/30"
+                              className="h-4 w-4 shrink-0 rounded-full ring-2 ring-white/50"
                               style={{ background: `linear-gradient(135deg, ${item.color}, ${item.accent})` }}
                             />
-                            <span className="text-xs font-black text-white">{item.name}</span>
+                            <span className="truncate text-xs font-black drop-shadow-sm">{item.name}</span>
                           </div>
+                          <span className="shrink-0 text-[10px] font-black tracking-tight text-amber-100 drop-shadow">
+                            {tierMeta.stars}
+                          </span>
+                        </div>
+                        <div className="px-3 pt-2">
                           {isEquipped && (
-                            <span className="shrink-0 rounded-full bg-emerald-500/25 px-2 py-0.5 text-[10px] font-black text-emerald-200">
-                              Đang mặc
+                            <span className="mb-1 inline-block rounded-full bg-emerald-500/25 px-2 py-0.5 text-[10px] font-black text-emerald-200">
+                              ✓ Đang mặc
                             </span>
                           )}
+                          <p className="text-[11px] text-[#ECE5D8]/80">{item.description}</p>
+                          {item.specialEffect && (
+                            <div className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-[#D3BC8E]/40 bg-[#D3BC8E]/10 px-2 py-0.5 text-[10px] font-bold text-[#D3BC8E]">
+                              ✦ {item.specialEffect}
+                            </div>
+                          )}
                         </div>
-                        <p className="mt-1.5 text-[11px] text-slate-300">{item.description}</p>
-                        {item.specialEffect && (
-                          <div className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-200">
-                            ✨ {item.specialEffect}
-                          </div>
-                        )}
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between gap-2">
+                      <div className="mt-3 flex items-center justify-between gap-2 px-3 pb-2.5">
                         <span
                           className={cn(
                             'rounded-full border px-2 py-0.5 text-[10px] font-extrabold',
-                            TIER_BADGES[item.tier].cls
+                            tierMeta.cls
                           )}
                         >
                           {item.price === 0 ? 'Miễn phí' : `${item.price} 💎`}
@@ -576,15 +607,13 @@ export function WardrobeShopModal({
                             void handleEquipOrBuy(item);
                           }}
                           className={cn(
-                            'rounded-lg px-2.5 py-1 text-[11px] font-black transition disabled:opacity-50',
+                            'rounded-full px-3 py-1 text-[11px] font-black transition disabled:opacity-50',
                             isEquipped
                               ? 'bg-emerald-500/20 text-emerald-200'
-                              : isOwned
-                                ? 'bg-cyan-500/25 text-cyan-100 hover:bg-cyan-500/40'
-                                : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                              : 'bg-[#ECE5D8] text-[#2B303A] hover:brightness-95'
                           )}
                         >
-                          {isEquipped ? 'Đang mặc' : isOwned ? 'Mặc' : `Mua ${item.price} 💎`}
+                          {isEquipped ? 'Đang mặc' : isOwned ? '◆ Mặc' : `◆ ${item.price} 💎`}
                         </button>
                       </div>
                     </div>

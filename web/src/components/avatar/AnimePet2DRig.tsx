@@ -67,6 +67,13 @@ export default function AnimePet2DRig({
         </defs>
 
         <g style={{ transformOrigin: '60px 80px', animation: anim }}>
+          {/* Genshin Seelie / Paimon Fairy Halo & Floating Stardust */}
+          <ellipse cx="60" cy="14" rx="17" ry="4.5" fill="none" stroke="#D3BC8E" strokeWidth="2.2" />
+          <circle cx="20" cy="34" r="2.2" fill="#FEF08A" opacity="0.85" />
+          <circle cx="102" cy="40" r="2.5" fill="#7DD3FC" opacity="0.85" />
+          <polygon points="96,18 98,22 102,23 98,25 96,29 94,25 90,23 94,22" fill="#FEF08A" opacity="0.9" />
+          <path d="M40 62 C24 44, 14 54, 24 68 Z" fill="#E0F2FE" fillOpacity="0.65" stroke="#D3BC8E" strokeWidth="1.4" />
+          <path d="M80 62 C96 44, 106 54, 96 68 Z" fill="#E0F2FE" fillOpacity="0.65" stroke="#D3BC8E" strokeWidth="1.4" />
           {petId === 'pet_fox_star' && (
             <g>
               <g style={{ transformOrigin: '36px 86px', animation: 'petTailWag 1.2s ease-in-out infinite' }}>

@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-29
 
+- [x] **v137.0 (Nhân Vật Anime Chuẩn Genshin Impact & Cửa Hàng Celestia Độ Hiếm 3★ / 4★ / 5★)**:
+  - Nâng cấp `AnimeHero2DRig.tsx` (`viewBox="0 0 260 320"`, tỉ lệ thanh thiếu niên Genshin, mắt ánh sao, Thần Nhãn Nguyên Tố, áo choàng đuôi én / váy xếp tầng viền vàng `#D3BC8E`, 16 tóc/mắt, 12 Mũ, 6 Khiên, 14 Vũ khí, 6 Cánh Lượn) & `AnimePet2DRig.tsx` (phong cách Seelie / Paimon hào quang vàng đồng `#D3BC8E`).
+  - Nâng cấp `HeroAvatar3DWebGL.tsx` (nền bầu trời sao đêm Celestia `#0E1528 -> #1B2746`, Astrolabe 2 lớp `#D3BC8E`) & `WardrobeShopModal.tsx` (`✦ Kho Trang Bị & Nhân Vật Teyvat`, 6 Tab, thẻ phân bậc 3★/4★/5★, nút `#ECE5D8`).
+  - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `7.01s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`7341f606-e0a9-4967-b8d0-0cf290f51034`, `/api/health` HTTP 200).
 - [x] **v136.0 (Phòng Thi Thử Upload 2 File Đề & Đáp Án & Trạm Quét Ảnh Chấm Bài Tự Luận AI Gemini)**:
   - Áp dụng D1 Migration `0059_azota_exam_files_and_modes.sql`, nâng cấp `worker/index.mjs` (`examMode`, `/exam-file`, `/answer-file` chặn `403` khi chưa nộp, `POST /api/admin/ai/grade-essay-scan` chặn `401` khi chưa đăng nhập) & thêm test `azota-gemini.test.mjs` (`25/25` PASS).
   - Nâng cấp `AdminGeminiAndExamPanel.tsx` (chế độ thi, 2 ô upload Đề/Đáp án, `📸 Trạm Quét Ảnh Chấm Bài Tự Luận` xoay 90°/lightbox/AI Gemini) & `ExamRoomView.tsx` (huy hiệu chế độ/file, nhúng xem Đề thi & mở khóa Đáp án).

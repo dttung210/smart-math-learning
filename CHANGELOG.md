@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v137.0 — Nhân Vật Anime Chuẩn Genshin Impact & Cửa Hàng Celestia Độ Hiếm 3★ / 4★ / 5★ — 2026-12-29
+- **Nhân Vật Anime Chuẩn Genshin Impact (`web/src/components/avatar/AnimeHero2DRig.tsx`, `web/src/components/avatar/AnimePet2DRig.tsx`)**:
+  - `AnimeHero2DRig.tsx` (`viewBox="0 0 260 320"`): Tỉ lệ thanh thiếu niên Genshin thanh thoát (cằm V sắc nét, mắt dài ánh sao ✦ + 2 điểm sáng trắng + mi đậm, tóc nhiều lọn + hair halo, cổ thanh, chân dài + bốt chiến binh viền vàng), Thần Nhãn Nguyên Tố (Vision Emblem) đổi màu theo bộ đồ, trạng thái Tân binh Lữ Khách gọn gàng, áo choàng đuôi én / váy xếp tầng viền vàng `#D3BC8E` cho các bộ 4★/5★, giữ đủ 16 kiểu tóc/mắt, 12 Mũ, 6 Khiên tay trái, 14 Vũ khí và 6 Cánh Lượn.
+  - `AnimePet2DRig.tsx`: Nâng cấp phong cách Tiên Linh Seelie / Paimon Genshin (vòng hào quang vàng đồng `#D3BC8E` trên đầu, đôi cánh tiên nhỏ, hạt bụi sao lơ lửng).
+- **Sân Khấu & Cửa Hàng Celestia (`web/src/components/avatar/HeroAvatar3DWebGL.tsx`, `web/src/components/avatar/WardrobeShopModal.tsx`)**:
+  - `HeroAvatar3DWebGL.tsx`: Nền bầu trời sao đêm Celestia (`#0E1528 -> #1B2746`), Vòng Tinh Đồ Astrolabe 2 lớp viền vàng đồng (`#D3BC8E`) xoay chậm phía sau nhân vật, hạt sao bay lên, bệ ánh sáng Nguyên Tố, hiển thị `<AnimeHero2DRig />` + `<AnimePet2DRig />`.
+  - `WardrobeShopModal.tsx`: Khung modal nền tối Celestia viền vàng đồng `#D3BC8E`, tiêu đề `✦ Kho Trang Bị & Nhân Vật Teyvat`, 6 Tab (`✦ Nhân vật`, `✦ Mũ`, `✦ Khiên`, `✦ Vũ khí`, `✦ Linh vật`, `✦ Cánh Lượn`), thẻ vật phẩm phân bậc độ hiếm Genshin (`★★★` `#355C8C -> #4F86C6`, `★★★★` `#634294 -> #9A68D8`, `★★★★★` `#A66A1E -> #E8A838`), nút hành động kem ngà `#ECE5D8` bo tròn (`rounded-full`) với kim cương `◆`.
+- **Kiểm chứng & Deploy**:
+  - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `7.01s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`7341f606-e0a9-4967-b8d0-0cf290f51034`, `/api/health` HTTP 200).
+
 ## v136.0 — Phòng Thi Thử Upload 2 File Đề & Đáp Án (Tự Luyện Mở Đáp Án / Nộp Ảnh Thầy Chấm) & Trạm Quét Ảnh Chấm Bài Tự Luận AI Gemini — 2026-12-29
 - **Backend Upload 2 File Đề/Đáp Án & Trạm Quét Ảnh AI (`web/migrations/0059_azota_exam_files_and_modes.sql`, `web/worker/index.mjs`, `web/tests/azota-gemini.test.mjs`)**:
   - Thêm `examMode` (`'self_practice' | 'teacher_graded'`), `examFileData`/`answerFileData` (base64 `<2.4MB` hoặc link `https://`) vào `POST /api/admin/exams` & `PATCH /api/admin/exams/:id`.
