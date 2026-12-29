@@ -20,14 +20,21 @@ import { cn } from '@/lib/utils';
 export interface ExamSummary {
   id: string;
   title: string;
-  grade: number;
-  duration_min: number;
+  grade: number | string;
+  duration_min?: number;
+  durationMinutes?: number;
+  duration_minutes?: number;
   open_at?: string | null;
   close_at?: string | null;
-  mcq_max_score: number;
-  essay_max_score: number;
+  mcq_max_score?: number;
+  essay_max_score?: number;
+  totalMcqPoints?: number;
+  total_mcq_points?: number;
+  totalEssayPoints?: number;
+  total_essay_points?: number;
   status: string;
   examMode?: 'self_practice' | 'teacher_graded';
+  exam_mode?: 'self_practice' | 'teacher_graded';
   hasExamFile?: boolean;
   examFileName?: string | null;
   examFileMime?: string | null;
@@ -36,7 +43,9 @@ export interface ExamSummary {
   answerFileMime?: string | null;
   window_status?: 'open' | 'upcoming' | 'closed';
   mcq_count?: number;
+  mcqCount?: number;
   essay_count?: number;
+  essayCount?: number;
   my_submitted?: boolean;
 }
 
@@ -46,6 +55,12 @@ export interface ExamQuestionPublic {
   prompt: string;
   options?: string[];
   points?: number;
+}
+
+export interface ReviewQuestion extends ExamQuestionPublic {
+  correctIndex?: number;
+  explanation?: string;
+  rubric?: string;
 }
 
 export interface ExamDetail extends ExamSummary {
@@ -71,6 +86,7 @@ export function ExamRoomView() {
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const [roomMode, setRoomMode] = useState<'self_practice' | 'teacher_graded'>('self_practice');
   const [gradeFilter, setGradeFilter] = useState<number>(0);
 
   // Active exam state
@@ -86,11 +102,14 @@ export function ExamRoomView() {
   const [submission, setSubmission] = useState<ExamSubmission | null>(null);
   const [resultExamTitle, setResultExamTitle] = useState('');
   const [resultExamId, setResultExamId] = useState('');
+  const [resultMcqAnswers, setResultMcqAnswers] = useState<Record<string, number>>({});
   const [resultExamMeta, setResultExamMeta] = useState<{
     examMode?: 'self_practice' | 'teacher_graded';
     hasAnswerFile?: boolean;
     answerFileName?: string | null;
     answerFileMime?: string | null;
+    reviewQuestions?: ReviewQuestion[];
+    answerKeyText?: string;
   } | null>(null);
   const [refreshingResult, setRefreshingResult] = useState(false);
 
@@ -120,7 +139,16 @@ export function ExamRoomView() {
     setErrorMsg('');
     try {
       const elapsedSec = Math.max(1, Math.round((Date.now() - startTsRef.current) / 1000));
-      const res = await apiRequest<{ ok: true; submission: ExamSubmission }>(
+      const res = await apiRequest<{
+        ok: true;
+        submission: ExamSubmission;
+        examMode?: 'self_practice' | 'teacher_graded';
+        reviewQuestions?: ReviewQuestion[];
+        answerKeyText?: string;
+        hasAnswerFile?: boolean;
+        answerFileName?: string;
+        answerFileMime?: string;
+      }>(
         `/api/exams/${encodeURIComponent(activeExam.id)}/submit`,
         'POST',
         {
@@ -133,11 +161,14 @@ export function ExamRoomView() {
       setSubmission(res.submission);
       setResultExamTitle(activeExam.title);
       setResultExamId(activeExam.id);
+      setResultMcqAnswers(mcqAnswers);
       setResultExamMeta({
-        examMode: activeExam.examMode,
-        hasAnswerFile: activeExam.hasAnswerFile,
-        answerFileName: activeExam.answerFileName,
-        answerFileMime: activeExam.answerFileMime,
+        examMode: res.examMode || activeExam.examMode || activeExam.exam_mode,
+        hasAnswerFile: res.hasAnswerFile ?? activeExam.hasAnswerFile,
+        answerFileName: res.answerFileName || activeExam.answerFileName,
+        answerFileMime: res.answerFileMime || activeExam.answerFileMime,
+        reviewQuestions: res.reviewQuestions,
+        answerKeyText: res.answerKeyText,
       });
       setActiveExam(null);
       void loadExams();
@@ -148,9 +179,11 @@ export function ExamRoomView() {
     }
   }, [activeExam, submitting, mcqAnswers, essayText, essayImages, loadExams]);
 
-  // Azota countdown timer
+  // Azota countdown timer (only enforces auto-submit in teacher_graded mode)
   useEffect(() => {
     if (!activeExam) return;
+    const isSelfPractice = (activeExam.examMode || activeExam.exam_mode) === 'self_practice';
+    if (isSelfPractice) return;
     const id = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -180,7 +213,8 @@ export function ExamRoomView() {
       setEssayText('');
       setEssayImages([]);
       setSubmission(null);
-      setSecondsLeft(Math.max(60, (res.exam.duration_min || 45) * 60));
+      const mins = res.exam.durationMinutes ?? res.exam.duration_minutes ?? res.exam.duration_min ?? 45;
+      setSecondsLeft(Math.max(60, mins * 60));
       startTsRef.current = Date.now();
       autoSubmittedRef.current = false;
     } catch (err) {
@@ -251,24 +285,42 @@ export function ExamRoomView() {
     }
   }
 
+  const selfPracticeCount = useMemo(
+    () => exams.filter((e) => (e.examMode || e.exam_mode) === 'self_practice').length,
+    [exams]
+  );
+  const teacherGradedCount = useMemo(
+    () => exams.filter((e) => (e.examMode || e.exam_mode) !== 'self_practice').length,
+    [exams]
+  );
+
   const filteredExams = useMemo(() => {
-    if (gradeFilter === 0) return exams;
-    return exams.filter((e) => Number(e.grade) === gradeFilter);
-  }, [exams, gradeFilter]);
+    return exams.filter((e) => {
+      const mode = (e.examMode || e.exam_mode) === 'self_practice' ? 'self_practice' : 'teacher_graded';
+      if (mode !== roomMode) return false;
+      if (gradeFilter === 0) return true;
+      const gNum = Number(String(e.grade).replace(/\D+/g, ''));
+      return gNum === gradeFilter;
+    });
+  }, [exams, roomMode, gradeFilter]);
 
   // 1. TAKING EXAM VIEW (AZOTA 2-COLUMN LAYOUT)
   if (activeExam) {
+    const isSelfPractice = (activeExam.examMode || activeExam.exam_mode) === 'self_practice';
     const mcqList = (activeExam.questions || []).filter((q) => q.type === 'mcq');
     const essayList = (activeExam.questions || []).filter((q) => q.type === 'essay');
     const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
     const ss = String(secondsLeft % 60).padStart(2, '0');
+    const gradeLabel = String(activeExam.grade).startsWith('Toán')
+      ? activeExam.grade
+      : `Toán ${activeExam.grade}`;
 
     return (
       <div className="mx-auto max-w-6xl space-y-5 pb-10">
         <div className="toon-quest-hero flex flex-wrap items-center justify-between gap-3 p-4 text-white sm:p-5">
           <div className="min-w-0">
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
-              Phòng Thi Trực Tuyến • Toán {activeExam.grade}
+              {isSelfPractice ? '📖 Chế độ Tự Luyện' : '🧑‍🏫 Phòng Thi Kiểu Azota'} • {gradeLabel}
             </div>
             <h1 className="font-display truncate text-lg font-extrabold text-white sm:text-xl">
               {activeExam.title}
@@ -414,7 +466,9 @@ export function ExamRoomView() {
 
               <div className="space-y-3">
                 <label className="block text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-                  Ghi chú lời giải (tùy chọn) &amp; Chụp / Tải ảnh bài làm giấy (tối đa 4 ảnh)
+                  {isSelfPractice
+                    ? 'Tự nháp lời giải (tùy chọn — làm xong bấm Hoàn thành để xem ngay Đáp án chi tiết)'
+                    : 'Ghi chú lời giải (tùy chọn) & Chụp / Tải ảnh bài làm giấy (tối đa 4 ảnh)'}
                 </label>
                 <textarea
                   rows={3}
@@ -470,22 +524,33 @@ export function ExamRoomView() {
             </div>
           </div>
 
-          {/* Right Sticky Column: Azota Timer + Answer Sheet + Submit */}
+          {/* Right Sticky Column: Mode Timer / Status + Answer Sheet + Submit */}
           <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4">
             <div className="teal-glass-card space-y-4 p-5">
-              <div className="rounded-2xl bg-slate-950 p-4 text-center text-white">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                  Thời gian còn lại
+              {isSelfPractice ? (
+                <div className="rounded-2xl border border-emerald-400/50 bg-emerald-950/90 p-4 text-center text-white">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
+                    📖 Chế độ Tự Luyện
+                  </div>
+                  <div className="mt-1 text-sm font-black text-white">
+                    Tự do thời gian • Mở Đáp Án ngay khi xong
+                  </div>
                 </div>
-                <div
-                  className={cn(
-                    'mt-1 font-mono text-3xl font-black tabular-nums',
-                    secondsLeft <= 60 ? 'animate-pulse text-rose-400' : 'text-white'
-                  )}
-                >
-                  {mm}:{ss}
+              ) : (
+                <div className="rounded-2xl bg-slate-950 p-4 text-center text-white">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    Thời gian còn lại
+                  </div>
+                  <div
+                    className={cn(
+                      'mt-1 font-mono text-3xl font-black tabular-nums',
+                      secondsLeft <= 60 ? 'animate-pulse text-rose-400' : 'text-white'
+                    )}
+                  >
+                    {mm}:{ss}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div>
                 <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-foreground">
@@ -525,14 +590,14 @@ export function ExamRoomView() {
                 type="button"
                 disabled={submitting}
                 onClick={() => {
-                  if (window.confirm('Xác nhận nộp bài thi ngay?')) {
+                  if (isSelfPractice || window.confirm('Xác nhận nộp bài thi ngay?')) {
                     void handleSubmitExam();
                   }
                 }}
                 className="btn-amber-contrast flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-black shadow-md disabled:opacity-60"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                <span>🚀 Nộp Bài Thi</span>
+                <span>{isSelfPractice ? '✅ Hoàn thành & Xem Đáp Án' : '🚀 Nộp Bài Thi'}</span>
               </button>
             </div>
           </aside>
@@ -593,9 +658,94 @@ export function ExamRoomView() {
             <div className="font-extrabold text-foreground">Nhận xét từ Thầy Tùng:</div>
             <p className="mt-1 text-muted-foreground">
               {submission.teacher_feedback ||
-                'Ảnh bài làm Tự luận đã được gửi thẳng về bảng chấm bài của Thầy. Bấm kiểm tra lại sau khi Thầy chấm xong nhé!'}
+                (resultExamMeta?.examMode === 'self_practice'
+                  ? 'Em đã hoàn thành bài Tự Luyện! Đáp án chi tiết từng câu đã được mở khóa ngay bên dưới.'
+                  : 'Ảnh bài làm Tự luận đã được gửi thẳng về bảng chấm bài của Thầy. Bấm kiểm tra lại sau khi Thầy chấm xong nhé!')}
             </p>
           </div>
+
+          {resultExamMeta?.examMode === 'self_practice' &&
+            Array.isArray(resultExamMeta.reviewQuestions) &&
+            resultExamMeta.reviewQuestions.length > 0 && (
+              <div className="space-y-4 rounded-2xl border-2 border-emerald-500/50 bg-emerald-50/60 p-4 dark:bg-emerald-950/25">
+                <div className="font-display text-base font-black text-emerald-800 dark:text-emerald-200">
+                  📖 Đề Bài, Đáp Án &amp; Lời Giải Chi Tiết Từng Câu
+                </div>
+                <div className="space-y-3">
+                  {resultExamMeta.reviewQuestions.map((rq, idx) => {
+                    const picked = resultMcqAnswers[rq.id];
+                    const isMcq = rq.type === 'mcq';
+                    const isRight = isMcq && picked === rq.correctIndex;
+                    const letters = ['A', 'B', 'C', 'D'];
+                    return (
+                      <div
+                        key={rq.id}
+                        className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-black text-primary">
+                            Câu {idx + 1} ({isMcq ? 'Trắc nghiệm' : 'Tự luận'} • {rq.points ?? 1}đ)
+                          </span>
+                          {isMcq && (
+                            <span
+                              className={cn(
+                                'rounded-full px-2.5 py-0.5 text-[11px] font-black',
+                                isRight
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-rose-100 text-rose-800'
+                              )}
+                            >
+                              {isRight ? '✓ Đúng' : '✕ Chưa đúng'}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-sm font-bold text-foreground">
+                          <RichMathText text={rq.prompt} />
+                        </div>
+                        {isMcq && Array.isArray(rq.options) && (
+                          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                            {rq.options.map((opt, oi) => {
+                              const isCorrectOpt = oi === rq.correctIndex;
+                              const isPickedOpt = oi === picked;
+                              return (
+                                <div
+                                  key={oi}
+                                  className={cn(
+                                    'rounded-lg border px-2.5 py-1.5 text-xs font-semibold',
+                                    isCorrectOpt
+                                      ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100'
+                                      : isPickedOpt
+                                        ? 'border-rose-400 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-100'
+                                        : 'border-slate-200 text-muted-foreground dark:border-slate-700'
+                                  )}
+                                >
+                                  <strong className="mr-1.5">{letters[oi]}.</strong>
+                                  <RichMathText text={opt} />
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                        {(rq.explanation || rq.rubric) && (
+                          <div className="rounded-lg border border-amber-300/60 bg-amber-50/70 p-2.5 text-xs text-slate-900 dark:bg-amber-950/30 dark:text-amber-100">
+                            <strong className="text-amber-800 dark:text-amber-300">Lời giải / Đáp án: </strong>
+                            <RichMathText text={rq.explanation || rq.rubric || ''} />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {resultExamMeta.answerKeyText && (
+                  <div className="rounded-xl border border-emerald-400/50 bg-white p-3 text-xs dark:bg-slate-900">
+                    <div className="font-extrabold text-foreground">Ghi chú Đáp án tổng hợp:</div>
+                    <div className="mt-1 whitespace-pre-wrap text-muted-foreground">
+                      <RichMathText text={resultExamMeta.answerKeyText} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
           {resultExamMeta?.hasAnswerFile &&
             (resultExamMeta.examMode === 'self_practice' ||
@@ -685,6 +835,55 @@ export function ExamRoomView() {
         </div>
       </div>
 
+      {/* 2 Prominent Mode Selector Cards */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => setRoomMode('self_practice')}
+          className={cn(
+            'teal-glass-card flex flex-col items-start gap-2 rounded-2xl border-2 p-5 text-left transition',
+            roomMode === 'self_practice'
+              ? 'border-emerald-600 ring-2 ring-emerald-500/30'
+              : 'border-slate-200/80 opacity-85 hover:opacity-100'
+          )}
+        >
+          <div className="flex w-full items-center justify-between gap-2">
+            <span className="font-display text-base font-black text-foreground">
+              📖 Chế Độ Tự Luyện
+            </span>
+            <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-black text-white">
+              {selfPracticeCount} đề
+            </span>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Tự làm đề không áp lực, làm xong xem ngay Đề, Đáp Án từng câu &amp; Lời giải chi tiết của Thầy.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setRoomMode('teacher_graded')}
+          className={cn(
+            'teal-glass-card flex flex-col items-start gap-2 rounded-2xl border-2 p-5 text-left transition',
+            roomMode === 'teacher_graded'
+              ? 'border-primary ring-2 ring-primary/30'
+              : 'border-slate-200/80 opacity-85 hover:opacity-100'
+          )}
+        >
+          <div className="flex w-full items-center justify-between gap-2">
+            <span className="font-display text-base font-black text-foreground">
+              🧑‍🏫 Phòng Thi Kiểu Azota
+            </span>
+            <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-black text-primary-foreground">
+              {teacherGradedCount} đề
+            </span>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Tính giờ đếm ngược chuẩn thi thật, phiếu trả lời, chụp/upload ảnh bài làm Tự luận gửi Giáo viên &amp; AI chấm.
+          </p>
+        </button>
+      </div>
+
       {/* Grade Filter */}
       <div className="toon-tool-group flex flex-wrap items-center gap-2 p-3.5">
         {[
@@ -726,12 +925,19 @@ export function ExamRoomView() {
           {filteredExams.map((exam) => {
             const isClosed = exam.window_status === 'closed';
             const isUpcoming = exam.window_status === 'upcoming';
+            const gradeLabel = String(exam.grade).startsWith('Toán')
+              ? exam.grade
+              : `Toán ${exam.grade}`;
+            const durationVal = exam.durationMinutes ?? exam.duration_minutes ?? exam.duration_min ?? 45;
+            const mcqVal = exam.mcqCount ?? exam.mcq_count ?? 0;
+            const essayVal = exam.essayCount ?? exam.essay_count ?? 0;
+            const isSelfMode = (exam.examMode || exam.exam_mode) === 'self_practice';
             return (
               <div key={exam.id} className="teal-glass-card flex flex-col justify-between p-5">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-extrabold text-primary">
-                      Toán {exam.grade}
+                      {gradeLabel}
                     </span>
                     <span
                       className={cn(
@@ -751,10 +957,10 @@ export function ExamRoomView() {
 
                   <div className="flex flex-wrap gap-2 text-xs font-semibold text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" /> {exam.duration_min} phút
+                      <Clock className="h-3.5 w-3.5" /> ⏱️ {durationVal} phút
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <FileText className="h-3.5 w-3.5" /> {exam.mcq_count ?? 0} TN • {exam.essay_count ?? 0} TL
+                      <FileText className="h-3.5 w-3.5" /> {mcqVal} TN • {essayVal} TL
                     </span>
                   </div>
 
@@ -762,12 +968,12 @@ export function ExamRoomView() {
                     <span
                       className={cn(
                         'rounded-lg px-2 py-0.5 text-[11px] font-extrabold',
-                        exam.examMode === 'self_practice'
+                        isSelfMode
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                           : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
                       )}
                     >
-                      {exam.examMode === 'self_practice'
+                      {isSelfMode
                         ? '📖 Tự luyện có Đáp án'
                         : '🧑‍🏫 Thi tính giờ • Nộp ảnh Thầy chấm'}
                     </span>

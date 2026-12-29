@@ -310,12 +310,18 @@ export function AdminGeminiKeysPanel({ notify }: { notify: (msg: string) => void
 interface AdminExamRecord {
   id: string;
   title: string;
-  grade: number;
-  duration_min: number;
+  grade: number | string;
+  duration_min?: number;
+  durationMinutes?: number;
+  duration_minutes?: number;
   open_at?: string | null;
   close_at?: string | null;
-  mcq_max_score: number;
-  essay_max_score: number;
+  mcq_max_score?: number;
+  essay_max_score?: number;
+  totalMcqPoints?: number;
+  total_mcq_points?: number;
+  totalEssayPoints?: number;
+  total_essay_points?: number;
   status: string;
   examMode?: 'self_practice' | 'teacher_graded';
   exam_mode?: 'self_practice' | 'teacher_graded';
@@ -819,7 +825,9 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-foreground">{ex.title}</span>
-                    <Badge variant="outline">Toán {ex.grade}</Badge>
+                    <Badge variant="outline">
+                      {String(ex.grade).startsWith('Toán') ? ex.grade : `Toán ${ex.grade}`}
+                    </Badge>
                     <Badge className={ex.status === 'published' ? 'bg-emerald-600 text-white' : 'bg-slate-500 text-white'}>
                       {ex.status}
                     </Badge>
@@ -830,7 +838,9 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
                     {ex.hasAnswerFile && <Badge className="bg-teal-600 text-white">✅ File Đáp Án</Badge>}
                   </div>
                   <div className="mt-1 text-xs text-muted-foreground">
-                    {ex.duration_min} phút • TN: {ex.mcq_max_score}đ • TL: {ex.essay_max_score}đ
+                    {ex.durationMinutes ?? ex.duration_minutes ?? ex.duration_min ?? 45} phút • TN:{' '}
+                    {ex.totalMcqPoints ?? ex.total_mcq_points ?? ex.mcq_max_score ?? 6}đ • TL:{' '}
+                    {ex.totalEssayPoints ?? ex.total_essay_points ?? ex.essay_max_score ?? 4}đ
                   </div>
                 </div>
                 <div className="flex gap-2">

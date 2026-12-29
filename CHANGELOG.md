@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v140.0 — Phòng Luyện Thi Tổng Hợp 2 Chế Độ (Tự Luyện Xem Đáp Án vs Azota Thầy Chấm) & Dọn Tab Lý Thuyết — 2026-12-29
+- **Backend & D1 Seed (`web/migrations/0060_seed_self_practice_exam.sql`, `web/worker/index.mjs`)**:
+  - Áp dụng D1 Migration `0060_seed_self_practice_exam.sql` (seed Đề Tự Luyện Mẫu Toán 9 `id=2`, `exam_mode='self_practice'` bên cạnh Đề Thi Azota Mẫu `id=1`, `exam_mode='teacher_graded'`).
+  - `POST /api/exams/:id/submit`: Khi `exam_mode === 'self_practice'`, trả thêm `examMode: 'self_practice'`, `reviewQuestions` (đầy đủ `id, type, points, prompt, options, correctIndex, explanation, rubric`), `answerKeyText`, `hasAnswerFile`, `answerFileName`, `answerFileMime`.
+  - `GET /api/exams` & `GET /api/admin/exams`: trả đồng thời camelCase (`durationMinutes`, `mcqCount`, `essayCount`, `totalMcqPoints`, `totalEssayPoints`, `examMode`) và snake_case (`duration_minutes`, `mcq_count`, `essay_count`, `mcq_max_score`, `essay_max_score`, `exam_mode`).
+- **Giao Diện Phòng Luyện Thi, Admin & Tab Lý Thuyết (`ExamRoomView.tsx`, `AdminGeminiAndExamPanel.tsx`, `TheoryLabView.tsx`)**:
+  - `ExamRoomView.tsx`: bổ sung 2 Thẻ Chọn Chế Độ lớn (`📖 Chế Độ Tự Luyện` vs `🧑‍🏫 Phòng Thi Kiểu Azota`), sửa triệt để lỗi lặp `Toán Toán 9` và hiển thị `durationMinutes • mcqCount TN • essayCount TL`, phân biệt luồng `self_practice` (tự do thời gian, nút `✅ Hoàn thành & Xem Đáp Án`, mở khóa ngay Đề bài + Đáp án + Lời giải KaTeX + File Đáp án) với `teacher_graded` (đồng hồ đếm ngược Azota, phiếu trả lời, upload tối đa 4 ảnh Tự luận).
+  - `AdminGeminiAndExamPanel.tsx`: sửa danh sách đề đọc chuẩn `durationMinutes`, `totalMcqPoints`, `totalEssayPoints` và tránh lặp `Toán Toán`.
+  - `TheoryLabView.tsx`: gỡ bỏ hoàn toàn 3 nút thừa (`🃏 Thẻ Lật 3D`, `🗺️ Sơ Đồ Tư Duy`, `🩺 Chẩn Đoán 3 Màu`) và state `studyMode`.
+- **Kiểm chứng, 3 Ảnh QA Production & Deploy**:
+  - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `6.07s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`c56cf72e-57c0-4e8d-9ae9-bb8d807e8260`, `/api/health` HTTP 200 & `/api/exams` HTTP 200 trả cả `id=2` và `id=1`) và kiểm tra 3 ảnh QA `1366×768` (`qa_v140_exam_room_2modes.png`, `qa_v140_self_practice_answers.png`, `qa_v140_theory_cleaned.png`) PASS.
+
 ## v139.0 — Thiết Kế Toàn Bộ Website Theo Chủ Đề Genshin Impact (Teyvat & Celestia) — 2026-12-29
 - **Gói Màu Mặc Định `genshin-teyvat` (`web/src/index.css`)**:
   - Bổ sung gói màu `[data-palette='genshin-teyvat']` (`✦ Teyvat Hoàng Kim — Genshin Impact`) và đặt làm mặc định `:root` (giữ nguyên toàn bộ 8 gói màu cũ `crimson-gold`..`sakura-indigo`): Sidebar Celestia `#131A2E -> #1B2642` viền vàng đồng `#D3BC8E`, nền giấy da cổ `#F4EFE2`/`#E8DEC6`, `.toon-quest-hero` Celestia đêm sao, `.teal-glass-card` `#FFFDF7` viền `#D3BC8E`, Dark Mode `#0B1020`, và giữ `h1` contrast chuẩn E2E (`#1E2538` Light / `#F8FAFC` Dark).

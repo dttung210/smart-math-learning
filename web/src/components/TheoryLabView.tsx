@@ -253,7 +253,6 @@ export function TheoryLabView({
   const [lastOpenedVideoId, setLastOpenedVideoId] = useState<string>(savedSession?.lastOpenedVideoId || '');
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
   const [showGuideModal, setShowGuideModal] = useState(false);
-  const [studyMode, setStudyMode] = useState<'flashcard' | 'mindmap' | 'diagnostic'>('diagnostic');
 
   // Persist active diagnostic result in parent App state across tab switches
   useEffect(() => {
@@ -1303,46 +1302,6 @@ export function TheoryLabView({
                   </button>
                 ))}
               </div>
-            </div>
-
-            {/* 3 Raised 3D Mode Tabs */}
-            <div className="flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-700/60">
-              <button
-                type="button"
-                onClick={() => setStudyMode('flashcard')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-xl border-b-4 px-3.5 py-2 text-xs font-extrabold transition active:translate-y-0.5',
-                  studyMode === 'flashcard'
-                    ? 'border-amber-700 bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md'
-                    : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200'
-                )}
-              >
-                🃏 Thẻ Lật 3D
-              </button>
-              <button
-                type="button"
-                onClick={() => setStudyMode('mindmap')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-xl border-b-4 px-3.5 py-2 text-xs font-extrabold transition active:translate-y-0.5',
-                  studyMode === 'mindmap'
-                    ? 'border-emerald-700 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md'
-                    : 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200'
-                )}
-              >
-                🗺️ Sơ Đồ Tư Duy
-              </button>
-              <button
-                type="button"
-                onClick={() => setStudyMode('diagnostic')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-xl border-b-4 px-3.5 py-2 text-xs font-extrabold transition active:translate-y-0.5',
-                  studyMode === 'diagnostic'
-                    ? 'border-rose-700 bg-gradient-to-r from-rose-500 to-red-600 text-white shadow-md'
-                    : 'border-rose-300 bg-rose-50 text-rose-900 hover:bg-rose-100 dark:border-rose-700 dark:bg-rose-950/50 dark:text-rose-200'
-                )}
-              >
-                🩺 Chẩn Đoán 3 Màu
-              </button>
             </div>
 
             {/* Compact Mastery Summary Strip */}

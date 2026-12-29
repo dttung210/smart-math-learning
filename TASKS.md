@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-29
 
+- [x] **v140.0 (Phòng Luyện Thi Tổng Hợp 2 Chế Độ: Tự Luyện Xem Đáp Án vs Azota Thầy Chấm & Dọn Tab Lý Thuyết)**:
+  - Áp dụng D1 Migration `0060_seed_self_practice_exam.sql` (seed Đề Tự Luyện `id=2`), nâng cấp `worker/index.mjs` (`reviewQuestions` cho `self_practice`, đồng bộ camelCase & snake_case trên `/api/exams` & `/api/admin/exams`).
+  - Nâng cấp `ExamRoomView.tsx` (2 Thẻ Chọn Chế Độ lớn, sửa `Toán Toán 9` & `durationMinutes/mcqCount/essayCount`, mở khóa ngay Đáp án + Lời giải KaTeX khi nộp `self_practice`), `AdminGeminiAndExamPanel.tsx` (sửa `phút • TN • TL`) và `TheoryLabView.tsx` (gỡ 3 nút thừa & `studyMode`).
+  - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `6.07s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`), deploy Cloudflare Workers (`c56cf72e-57c0-4e8d-9ae9-bb8d807e8260`, `/api/health` HTTP 200, `/api/exams` HTTP 200) và chụp 3 ảnh QA `1366×768` (`qa_v140_exam_room_2modes.png`, `qa_v140_self_practice_answers.png`, `qa_v140_theory_cleaned.png`) PASS.
 - [x] **v139.0 (Thiết Kế Toàn Bộ Website Theo Chủ Đề Genshin Impact: Teyvat & Celestia)**:
   - Nâng cấp `index.css` (`genshin-teyvat` mặc định `:root` + giữ 8 gói màu cũ, Celestia `#131A2E -> #1B2642`, giấy da `#F4EFE2`/`#E8DEC6`, viền `#D3BC8E`, `h1` contrast `#1E2538`/`#F8FAFC`), `App.tsx` (`✦ Teyvat (Genshin)`, Sidebar/Footer `#D3BC8E`), `HeroIdentityHeaderCard.tsx` (`Bảng Hồ Sơ Lữ Khách Teyvat`) & `HomeLanding.tsx` (`✦ Học Viện Toán Teyvat`).
   - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `6.11s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`), deploy Cloudflare Workers (`a8d29418-f36d-43fb-9b02-d7e676e5a520`, `/api/health` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v139_genshin_home.png`, `qa_v139_genshin_student_portal.png`, `qa_v139_genshin_theory_lab.png`, `qa_v139_genshin_exam_room.png`) PASS.

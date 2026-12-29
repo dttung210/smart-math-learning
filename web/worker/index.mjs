@@ -7061,11 +7061,34 @@ app.get('/api/admin/exams', async (c) => {
        ORDER BY e.updated_at DESC, e.id DESC`
     )
     .all();
-  const exams = (res?.results || []).map((e) => ({
-    ...e,
-    questions: safeParseJsonArray(e.questions_json),
-    availability: computeExamAvailability(e),
-  }));
+  const exams = (res?.results || []).map((e) => {
+    const qs = safeParseJsonArray(e.questions_json);
+    const mcqCount = qs.filter((q) => q.type === 'mcq').length;
+    const essayCount = qs.filter((q) => q.type === 'essay').length;
+    const examMode = e.exam_mode || 'teacher_graded';
+    return {
+      ...e,
+      questions: qs,
+      availability: computeExamAvailability(e),
+      examMode,
+      exam_mode: examMode,
+      durationMinutes: Number(e.duration_minutes) || 45,
+      mcqCount,
+      mcq_count: mcqCount,
+      essayCount,
+      essay_count: essayCount,
+      totalMcqPoints: Number(e.total_mcq_points) || 0,
+      mcq_max_score: Number(e.total_mcq_points) || 0,
+      totalEssayPoints: Number(e.total_essay_points) || 0,
+      essay_max_score: Number(e.total_essay_points) || 0,
+      hasExamFile: Boolean(e.exam_file_data),
+      examFileName: e.exam_file_name || '',
+      examFileMime: e.exam_file_mime || '',
+      hasAnswerFile: Boolean(e.answer_file_data),
+      answerFileName: e.answer_file_name || '',
+      answerFileMime: e.answer_file_mime || '',
+    };
+  });
   return jsonRes(c, { ok: true, exams });
 });
 
@@ -7524,26 +7547,38 @@ app.get('/api/exams', async (c) => {
     const qs = safeParseJsonArray(e.questions_json);
     const mcqCount = qs.filter((q) => q.type === 'mcq').length;
     const essayCount = qs.filter((q) => q.type === 'essay').length;
+    const examMode = e.exam_mode || 'teacher_graded';
+    const dur = Number(e.duration_minutes) || 45;
+    const mcqPts = Number(e.total_mcq_points) || 0;
+    const essayPts = Number(e.total_essay_points) || 0;
     return {
       id: e.id,
       title: e.title,
       grade: e.grade,
       subject: e.subject,
       description: e.description,
-      duration_minutes: e.duration_minutes,
+      duration_minutes: dur,
+      durationMinutes: dur,
       open_at: e.open_at,
       close_at: e.close_at,
-      examMode: e.exam_mode || 'teacher_graded',
+      examMode,
+      exam_mode: examMode,
       hasExamFile: Boolean(e.has_exam_file),
       examFileName: e.exam_file_name || '',
       examFileMime: e.exam_file_mime || '',
       hasAnswerFile: Boolean(e.has_answer_file),
       answerFileName: e.answer_file_name || '',
       answerFileMime: e.answer_file_mime || '',
-      total_mcq_points: e.total_mcq_points,
-      total_essay_points: e.total_essay_points,
+      total_mcq_points: mcqPts,
+      totalMcqPoints: mcqPts,
+      mcq_max_score: mcqPts,
+      total_essay_points: essayPts,
+      totalEssayPoints: essayPts,
+      essay_max_score: essayPts,
       mcqCount,
+      mcq_count: mcqCount,
       essayCount,
+      essay_count: essayCount,
       availability: computeExamAvailability(e),
       created_at: e.created_at,
     };
@@ -7723,6 +7758,28 @@ app.post('/api/exams/:id/submit', async (c) => {
     )
     .run();
 
+  const examMode = exam.exam_mode || 'teacher_graded';
+  const selfPracticePayload =
+    examMode === 'self_practice'
+      ? {
+          examMode: 'self_practice',
+          reviewQuestions: questions.map((q) => ({
+            id: String(q.id || ''),
+            type: q.type === 'essay' ? 'essay' : 'mcq',
+            points: Number(q.points) || 0,
+            prompt: String(q.prompt || ''),
+            options: Array.isArray(q.options) ? q.options.map((o) => String(o)) : [],
+            correctIndex: Number(q.correctIndex),
+            explanation: String(q.explanation || ''),
+            rubric: String(q.rubric || ''),
+          })),
+          answerKeyText: String(exam.answer_key_text || ''),
+          hasAnswerFile: Boolean(exam.answer_file_data),
+          answerFileName: String(exam.answer_file_name || ''),
+          answerFileMime: String(exam.answer_file_mime || ''),
+        }
+      : { examMode };
+
   return jsonRes(c, {
     ok: true,
     submissionId: ins?.meta?.last_row_id || null,
@@ -7731,6 +7788,7 @@ app.post('/api/exams/:id/submit', async (c) => {
     mcqTotalCount: graded.mcqTotalCount,
     essayImageCount: validImages.length,
     status,
+    ...selfPracticePayload,
   });
 });
 
