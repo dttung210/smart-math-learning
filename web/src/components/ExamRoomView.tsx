@@ -135,6 +135,22 @@ export function ExamRoomView() {
   const startTsRef = useRef<number>(0);
   const autoSubmittedRef = useRef<boolean>(false);
 
+  const effectiveCourses = useMemo<ExamCourseOption[]>(() => {
+    if (courses.length > 0) return courses;
+    return [
+      { id: 'CRS_KNTT_6', title: 'Toán 6 – KNTT' },
+      { id: 'CRS_KNTT_7', title: 'Toán 7 – KNTT' },
+      { id: 'CRS_KNTT_8', title: 'Toán 8 – KNTT' },
+      { id: 'CRS_KNTT_9', title: 'Toán 9 – KNTT' },
+    ];
+  }, [courses]);
+
+  useEffect(() => {
+    if (!selectedCourseId && effectiveCourses.length > 0) {
+      setSelectedCourseId(effectiveCourses[0].id);
+    }
+  }, [selectedCourseId, effectiveCourses]);
+
   const loadExams = useCallback(async () => {
     setLoading(true);
     setErrorMsg('');
@@ -1161,7 +1177,7 @@ export function ExamRoomView() {
 
         {/* Single-Class Selector Pills */}
         <div className="flex flex-wrap items-center gap-2">
-          {courses.map((cr) => {
+          {effectiveCourses.map((cr) => {
             const countForCourse = modeAndCatExams.filter((e) => matchesCourse(e, cr.id)).length;
             const active = selectedCourseId === cr.id;
             return (
