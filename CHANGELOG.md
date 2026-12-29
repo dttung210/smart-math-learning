@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v132.0 — Plan 02: Linh Vật Đứng Cạnh Hỗ Trợ Đánh Boss Trong 4 Ải & Khung Nhận Diện Avatar Nhân Vật Anime Cố Định Đầu Tab — 2026-12-29
+- **Linh Vật Hỗ Trợ Đánh Boss 4 Ải (`web/src/components/game2d/AnimeBattleArena2D.tsx`)**:
+  - Hiển thị `<AnimePet2DRig petId={wardrobe?.petId || 'pet_slime_math'} />` đứng/bay ngay bên cạnh Nhân vật Anime (tự chạy theo khi Auto-Run mở màn, ẩn khi `pet_none`).
+  - Khi Nhân vật tung chiêu (`attack` / `ultimate`), Linh vật chuyển `action="attack"` và phóng thêm tia năng lượng hỗ trợ mini theo màu `petId` bay trúng Boss; khi chiến thắng (`victory`), Linh vật nhảy ăn mừng cùng Nhân vật.
+- **Khung Nhận Diện Nhân Vật Anime Cố Định Đầu Tab (`web/src/components/avatar/HeroIdentityHeaderCard.tsx`, `web/src/App.tsx`)**:
+  - Tạo `HeroIdentityHeaderCard.tsx` (`data-testid="hero-identity-header-card"`): khung 1 hàng ngang gọn đẹp hiển thị `<AnimeHero2DRig showPedestal />` + `<AnimePet2DRig />`, tên học sinh, huy hiệu `💎 Kim Cương`, 5 nhãn trang bị đang mang, gợi ý theo Tab, 2 nút biểu cảm (`👋 Vẫy tay`, `⚔️ Tung chiêu`) & nút `✨ Phòng Thay Đồ & Shop` (0 ghi `localStorage`/`sessionStorage` khi mount).
+  - `App.tsx`: gỡ bỏ hoàn toàn `<CompanionAvatar3D />` nổi góc dưới-phải, đặt `<HeroIdentityHeaderCard />` ở đầu 5 Tab học sinh (`student`, `exam`, `theory`, `game`, `forum`), tự ẩn khi ở `home` & `isInBattle`.
+- **Kiểm chứng, 4 Ảnh QA Production & Deploy**:
+  - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.49s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`ab3babb4-2784-4e39-a118-5ff508c9cbf5`, `/api/health` HTTP 200).
+  - Chụp & kiểm tra trực quan 4 ảnh `1366×768` trên `https://toan.thaytung.workers.dev/?v=132`: `qa_v132_wardrobe_6tabs_pet_shield.png`, `qa_v132_wardrobe_different_outfit_hero.png`, `qa_v132_tab_top_identity_frame.png`, `qa_v132_battle_with_pet_boss.png`.
+
 ## v131.0 — Plan 01: Thời Trang Anime Lắp Ghép (16 Thiết Kế Nhân Vật Riêng • 6 Khiên Tay Trái • 4 Kiếm Anime Mới • 7 Linh Vật Đồng Hành & Phòng Thay Đồ 6 Tab) — 2026-12-29
 - **Mở Rộng Kho Thời Trang & D1 Migration 0058 (`0058_wardrobe_pet_and_shield.sql`, `wardrobeCatalog.mjs`, `worker/index.mjs`, `api.ts`)**:
   - Thêm cột `shield_id` (`shield_none`) & `pet_id` (`pet_slime_math`) vào `student_wardrobe`; mở rộng `WardrobeCategory` thêm `'shield'` & `'pet'`, cập nhật `GET /api/student/wardrobe` & `POST /api/student/wardrobe/equip`.

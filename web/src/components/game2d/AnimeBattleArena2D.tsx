@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AnimeHero2DRig, { type AnimeHeroAction } from '@/components/avatar/AnimeHero2DRig';
+import AnimePet2DRig from '@/components/avatar/AnimePet2DRig';
 import AnimeMonster2DRig from './AnimeMonster2DRig';
 import type { StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import { resolveHeroAuraColor } from '@/lib/wardrobeStudioAssets';
@@ -143,6 +144,25 @@ export default function AnimeBattleArena2D({
     : heroAction === 'defeat'
       ? 'hurt'
       : heroAction;
+
+  const petId = wardrobe?.petId || 'pet_slime_math';
+  const petAction: 'idle' | 'attack' | 'victory' =
+    heroAction === 'victory' || enemyState === 'defeated'
+      ? 'victory'
+      : heroAction === 'attack' || heroAction === 'ultimate' || heroDashing
+        ? 'attack'
+        : 'idle';
+  const petLeft = introRunning ? '7%' : heroDashing ? '41%' : '7%';
+  const petProjColor =
+    petId === 'pet_dragon_baby' || petId === 'pet_phoenix_spirit'
+      ? '#F97316'
+      : petId === 'pet_cat_lightning'
+        ? '#FACC15'
+        : petId === 'pet_owl_sage'
+          ? '#C084FC'
+          : petId === 'pet_fox_star'
+            ? '#FBBF24'
+            : '#38BDF8';
 
   const heroLeft = introRunning ? '14%' : heroDashing ? '50%' : '14%';
   const pct = Math.max(0, Math.min(1, Number(progress || 0)));
@@ -345,6 +365,16 @@ export default function AnimeBattleArena2D({
         </div>
       )}
 
+      {/* ================= COMPANION PET 2D ANIME RIG ================= */}
+      {petId !== 'pet_none' && (
+        <div
+          className="pointer-events-none absolute bottom-[15%] z-20 h-[28%] w-20 transition-all duration-300 ease-out"
+          style={{ left: petLeft }}
+        >
+          <AnimePet2DRig petId={petId} action={petAction} className="h-full w-full" />
+        </div>
+      )}
+
       {/* ================= HERO 2D ANIME RIG ================= */}
       <div
         className="pointer-events-none absolute bottom-[12%] z-20 h-[62%] w-40 transition-all duration-300 ease-out"
@@ -409,6 +439,24 @@ export default function AnimeBattleArena2D({
               <path d="M16 8 Q68 42 16 76 Q44 42 16 8 Z" fill={vfxColor} stroke="#FFFFFF" strokeWidth="2.5" />
             </svg>
           )}
+        </div>
+      )}
+
+      {/* ================= PET MINI SUPPORT PROJECTILE ================= */}
+      {heroSkillBurst > 0 && petId !== 'pet_none' && (
+        <div
+          key={`pet-vfx-${heroSkillBurst}`}
+          className="pointer-events-none absolute bottom-[30%] left-[16%] z-25"
+          style={{ animation: 'projFlyRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+        >
+          <svg width="34" height="34" viewBox="0 0 34 34">
+            <polygon
+              points="17,2 21,12 32,13 23,20 26,31 17,25 8,31 11,20 2,13 13,12"
+              fill={petProjColor}
+              stroke="#FFFFFF"
+              strokeWidth="2"
+            />
+          </svg>
         </div>
       )}
 

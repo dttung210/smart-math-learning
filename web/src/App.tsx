@@ -5,7 +5,7 @@ import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
 import { CartoonIcon } from '@/components/ui/CartoonIcon';
 import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
-import { CompanionAvatar3D } from '@/components/avatar/CompanionAvatar3D';
+import { HeroIdentityHeaderCard } from '@/components/avatar/HeroIdentityHeaderCard';
 import { WardrobeShopModal } from '@/components/avatar/WardrobeShopModal';
 import { AuroraFluidBackground } from '@/components/ui/nexus-primitives';
 import { getStudentWardrobe } from '@/lib/api';
@@ -875,6 +875,20 @@ export default function App() {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
+        {isAuthenticated &&
+          !isInBattle &&
+          (view === 'student' ||
+            view === 'exam' ||
+            view === 'theory' ||
+            view === 'game' ||
+            view === 'forum') && (
+            <HeroIdentityHeaderCard
+              activeTab={view}
+              wardrobe={wardrobe}
+              diamonds={wardrobeDiamonds}
+              onOpenWardrobe={() => setWardrobeOpen(true)}
+            />
+          )}
         {view === 'home' && (
           <HomeLanding
             isAuthenticated={isAuthenticated}
@@ -1153,12 +1167,6 @@ export default function App() {
         </div>
       </footer>
       </div>
-      <CompanionAvatar3D
-        activeTab={view === 'exam' ? 'theory' : view}
-        wardrobe={wardrobe}
-        hidden={isInBattle}
-        onOpenWardrobe={() => setWardrobeOpen(true)}
-      />
       <WardrobeShopModal
         open={wardrobeOpen}
         onClose={() => setWardrobeOpen(false)}

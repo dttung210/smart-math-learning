@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-29
 
+- [x] **v132.0 (Plan 02: Linh Vật Đứng Cạnh Hỗ Trợ Đánh Boss Trong 4 Ải & Khung Nhận Diện Avatar Nhân Vật Anime Cố Định Đầu Tab)**:
+  - Nâng cấp `AnimeBattleArena2D.tsx` thêm `<AnimePet2DRig />` đứng/bay bên cạnh Nhân vật Anime, tự chạy Auto-Run, phóng tia hỗ trợ mini khi đánh & nhảy ăn mừng khi thắng.
+  - Tạo `HeroIdentityHeaderCard.tsx` (khung nhận diện 1 hàng ngang đầu Tab có Hero + Linh vật + 5 nhãn đồ + 2 nút biểu cảm + nút `Phòng Thay Đồ & Shop`), gỡ bỏ hoàn toàn `<CompanionAvatar3D />` nổi góc dưới-phải trong `App.tsx` (tự ẩn khi ở `home` & `isInBattle`).
+  - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.49s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`ab3babb4-2784-4e39-a118-5ff508c9cbf5`, `/api/health` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v132_wardrobe_6tabs_pet_shield.png`, `qa_v132_wardrobe_different_outfit_hero.png`, `qa_v132_tab_top_identity_frame.png`, `qa_v132_battle_with_pet_boss.png`) PASS.
 - [x] **v131.0 (Plan 01: Thời Trang Anime Lắp Ghép — 16 Thiết Kế Nhân Vật Riêng • 6 Khiên Tay Trái • 4 Kiếm Anime Mới • 7 Linh Vật Đồng Hành & Phòng Thay Đồ 6 Tab)**:
   - Áp dụng D1 Migration `0058_wardrobe_pet_and_shield.sql` (`shield_id`, `pet_id`), mở rộng `wardrobeCatalog.mjs`/`.d.mts`/`.ts`, `worker/index.mjs` & `api.ts` (4 Kiếm Anime mới, 6 Khiên tay trái, 7 Linh vật đồng hành).
   - Nâng cấp `AnimeHero2DRig.tsx` (16 kiểu tóc/mắt riêng, `renderShield` tay trái, 4 Kiếm mới), tạo `AnimePet2DRig.tsx` (6 Linh vật 60fps), nâng cấp `HeroAvatar3DWebGL.tsx` & `WardrobeShopModal.tsx` thành 6 Tab thời trang lắp ghép.
