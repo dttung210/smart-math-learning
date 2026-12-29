@@ -3979,12 +3979,17 @@ app.get('/api/game/hub', async (c) => {
            LEFT JOIN student_wardrobe sw ON sw.student_id = u.id
            LEFT JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
            WHERE u.role = 'student' AND u.status = 'active'
-             AND u.grade_level = ?
+             AND EXISTS (
+               SELECT 1 FROM enrollments en
+               JOIN courses cr ON cr.id = en.course_id
+               WHERE en.user_id = u.id AND en.status = 'active'
+                 AND (cr.id LIKE '%_' || ? OR cr.title LIKE '%Toán ' || ? || '%')
+             )
            GROUP BY u.id
            ORDER BY COALESCE(w.ranked_score, 0) DESC, w.total_xp DESC, COALESCE(SUM(a.xp_earned), 0) DESC, total_stars DESC, chapters_done DESC, u.code ASC
            LIMIT 100`
         )
-        .bind(lbGrade, lbGrade)
+        .bind(lbGrade, String(lbGrade), String(lbGrade))
     : db.prepare(
         `SELECT u.id AS user_id, u.code, u.full_name,
                 (SELECT c.title FROM enrollments e2 JOIN courses c ON c.id = e2.course_id WHERE e2.user_id = u.id AND e2.status = 'active' ORDER BY e2.created_at DESC LIMIT 1) AS class_label,
@@ -4217,12 +4222,17 @@ app.get('/api/leaderboard/public', async (c) => {
              LEFT JOIN student_wardrobe sw ON sw.student_id = u.id
              LEFT JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
              WHERE u.role = 'student' AND u.status = 'active'
-               AND u.grade_level = ?
+               AND EXISTS (
+                 SELECT 1 FROM enrollments en
+                 JOIN courses cr ON cr.id = en.course_id
+                 WHERE en.user_id = u.id AND en.status = 'active'
+                   AND (cr.id LIKE '%_' || ? OR cr.title LIKE '%Toán ' || ? || '%')
+               )
              GROUP BY u.id
              ORDER BY COALESCE(w.ranked_score, 0) DESC, w.total_xp DESC, total_stars DESC, chapters_done DESC, u.code ASC
              LIMIT 30`
           )
-          .bind(grade, grade)
+          .bind(grade, String(grade), String(grade))
       : db.prepare(
           `SELECT u.id AS user_id, u.code, u.full_name,
                   (SELECT c.title FROM enrollments e2 JOIN courses c ON c.id = e2.course_id WHERE e2.user_id = u.id AND e2.status = 'active' ORDER BY e2.created_at DESC LIMIT 1) AS class_label,

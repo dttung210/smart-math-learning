@@ -3267,46 +3267,49 @@ export function AdminDashboard() {
                           <span>{formatRelativeTimeVi(s.last_login_at)}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="min-w-[190px] max-w-[220px] space-y-1.5">
-                        <select
-                          aria-label={`Chọn lớp chính thức cho ${s.full_name}`}
-                          value={Number((s as { grade_level?: number }).grade_level || 0)}
-                          onChange={async (e) => {
-                            const nextGrade = Number(e.target.value);
-                            try {
-                              await apiRequest('/api/admin/students/update', 'POST', {
-                                userId: s.id,
-                                gradeLevel: nextGrade,
-                                syncCourseForGrade: nextGrade >= 6 && nextGrade <= 9,
-                              });
-                              notify(
-                                nextGrade >= 6
-                                  ? `Đã phân quyền ${s.full_name} vào Lớp Toán ${nextGrade} & cập nhật BXH!`
-                                  : `Đã gỡ khối lớp của ${s.full_name}.`
-                              );
-                              await loadDashboard();
-                            } catch (err) {
-                              notify(err instanceof Error ? err.message : 'Lỗi đổi lớp học sinh');
-                            }
-                          }}
-                          className="h-8 w-full rounded-lg border border-amber-400/70 bg-amber-50/70 px-2 text-xs font-extrabold text-slate-900 focus:border-primary focus:outline-none dark:border-amber-500/40 dark:bg-slate-900 dark:text-amber-200"
-                        >
-                          <option value={0}>— Chọn Khối / Lớp —</option>
-                          <option value={6}>📘 Lớp Toán 6</option>
-                          <option value={7}>📗 Lớp Toán 7</option>
-                          <option value={8}>📙 Lớp Toán 8</option>
-                          <option value={9}>📕 Lớp Toán 9</option>
-                        </select>
-                        <div className="flex flex-wrap gap-1">
-                          {s.courseIds.length === 0 ? (
-                            <span className="text-[11px] text-slate-400">Chưa cấp khóa</span>
-                          ) : (
-                            s.courseIds.map((cid) => (
-                              <Badge key={cid} className="bg-teal-50 text-[10px] font-medium text-teal-800 hover:bg-teal-50 dark:bg-teal-950 dark:text-teal-200">
-                                {courseNameMap[cid] || cid}
-                              </Badge>
-                            ))
-                          )}
+                      <TableCell className="min-w-[230px] max-w-[280px]">
+                        <div className="flex flex-wrap gap-1.5">
+                          {data.catalog.courses.map((cr) => {
+                            const checked = s.courseIds.includes(cr.id);
+                            const shortTitle = cr.title.replace(/\s*[–-]\s*KNTT/i, '').trim();
+                            return (
+                              <label
+                                key={cr.id}
+                                className={`inline-flex cursor-pointer select-none items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
+                                  checked
+                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-900 shadow-xs dark:border-emerald-500/70 dark:bg-emerald-950/60 dark:text-emerald-200'
+                                    : 'border-slate-200 bg-white text-slate-600 hover:border-primary/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  className="h-3.5 w-3.5 accent-emerald-600"
+                                  checked={checked}
+                                  onChange={async (e) => {
+                                    const isChecked = e.target.checked;
+                                    const nextCourseIds = isChecked
+                                      ? Array.from(new Set([...s.courseIds, cr.id]))
+                                      : s.courseIds.filter((cid) => cid !== cr.id);
+                                    try {
+                                      await apiRequest('/api/admin/students/update', 'POST', {
+                                        userId: s.id,
+                                        courseIds: nextCourseIds,
+                                      });
+                                      notify(
+                                        isChecked
+                                          ? `Đã cấp quyền ${shortTitle} cho ${s.full_name} & cập nhật BXH!`
+                                          : `Đã gỡ quyền ${shortTitle} của ${s.full_name}!`
+                                      );
+                                      await loadDashboard();
+                                    } catch (err) {
+                                      notify(err instanceof Error ? err.message : 'Lỗi phân quyền lớp học sinh');
+                                    }
+                                  }}
+                                />
+                                <span>{shortTitle}</span>
+                              </label>
+                            );
+                          })}
                         </div>
                       </TableCell>
                       <TableCell className="text-xs">
