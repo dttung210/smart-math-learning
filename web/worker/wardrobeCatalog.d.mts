@@ -1,5 +1,5 @@
 export type AvatarGender = 'boy' | 'girl';
-export type WardrobeCategory = 'outfit' | 'hat' | 'weapon' | 'aura';
+export type WardrobeCategory = 'outfit' | 'hat' | 'weapon' | 'shield' | 'pet' | 'aura';
 
 export interface WardrobeItem {
   id: string;
@@ -21,6 +21,8 @@ export interface StudentWardrobeState {
   hatId: string;
   outfitId: string;
   weaponId: string;
+  shieldId?: string;
+  petId?: string;
   auraId: string;
   ownedItems: string[];
 }

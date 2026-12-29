@@ -32,10 +32,12 @@ export interface WardrobeShopModalProps {
 }
 
 const CATEGORY_TABS: Array<{ id: WardrobeCategory; label: string; emoji: string }> = [
-  { id: 'outfit', label: 'Áo Giáp / Váy', emoji: '👕' },
-  { id: 'hat', label: 'Mũ & Phụ Kiện', emoji: '👑' },
-  { id: 'weapon', label: 'Vũ Khí', emoji: '⚔️' },
-  { id: 'aura', label: 'Hào Quang', emoji: '✨' },
+  { id: 'outfit', label: 'Nhân vật & Đồ', emoji: '👗' },
+  { id: 'hat', label: 'Mũ', emoji: '👑' },
+  { id: 'shield', label: 'Khiên', emoji: '🛡️' },
+  { id: 'weapon', label: 'Kiếm & Vũ khí', emoji: '⚔️' },
+  { id: 'pet', label: 'Linh vật', emoji: '🐾' },
+  { id: 'aura', label: 'Hào quang', emoji: '✨' },
 ];
 
 const TIER_BADGES: Record<WardrobeItem['tier'], { label: string; cls: string }> = {
@@ -59,6 +61,8 @@ export function WardrobeShopModal({
     outfitId: wardrobe.outfitId,
     weaponId: wardrobe.weaponId,
     auraId: wardrobe.auraId,
+    shieldId: wardrobe.shieldId || 'shield_none',
+    petId: wardrobe.petId || 'pet_slime_math',
   });
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -71,6 +75,8 @@ export function WardrobeShopModal({
       outfitId: wardrobe.outfitId,
       weaponId: wardrobe.weaponId,
       auraId: wardrobe.auraId,
+      shieldId: wardrobe.shieldId || 'shield_none',
+      petId: wardrobe.petId || 'pet_slime_math',
     });
     setFeedback(null);
   }, [open, wardrobe]);
@@ -93,23 +99,42 @@ export function WardrobeShopModal({
       ? previewSlots.outfitId
       : activeCategory === 'hat'
         ? previewSlots.hatId
-        : activeCategory === 'weapon'
-          ? previewSlots.weaponId
-          : previewSlots.auraId;
+        : activeCategory === 'shield'
+          ? previewSlots.shieldId
+          : activeCategory === 'weapon'
+            ? previewSlots.weaponId
+            : activeCategory === 'pet'
+              ? previewSlots.petId
+              : previewSlots.auraId;
 
   const previewItem = getWardrobeItem(activePreviewId) ?? catalogItems[0];
   const ownedSet = useMemo(() => new Set(wardrobe.ownedItems), [wardrobe.ownedItems]);
-  const equippedBadges = useMemo(
-    () =>
-      resolveEquippedGearBadges({
-        gender: effectiveGender,
-        hatId: previewSlots.hatId,
-        outfitId: previewSlots.outfitId,
-        weaponId: previewSlots.weaponId,
-        auraId: previewSlots.auraId,
-      }),
-    [effectiveGender, previewSlots]
-  );
+  const equippedBadges = useMemo(() => {
+    const base = resolveEquippedGearBadges({
+      gender: effectiveGender,
+      hatId: previewSlots.hatId,
+      outfitId: previewSlots.outfitId,
+      weaponId: previewSlots.weaponId,
+      auraId: previewSlots.auraId,
+    });
+    const shieldItem = getWardrobeItem(previewSlots.shieldId);
+    const petItem = getWardrobeItem(previewSlots.petId);
+    return [
+      ...base,
+      {
+        slot: 'shield',
+        label: 'Khiên',
+        name: shieldItem?.name || 'Không cầm khiên',
+        color: shieldItem?.color || '#94A3B8',
+      },
+      {
+        slot: 'pet',
+        label: 'Linh vật',
+        name: petItem?.name || 'Slime Toán Học',
+        color: petItem?.color || '#38BDF8',
+      },
+    ];
+  }, [effectiveGender, previewSlots]);
 
   if (!open) return null;
 
@@ -124,6 +149,8 @@ export function WardrobeShopModal({
         outfitId: res.wardrobe.outfitId,
         weaponId: res.wardrobe.weaponId,
         auraId: res.wardrobe.auraId,
+        shieldId: res.wardrobe.shieldId || 'shield_none',
+        petId: res.wardrobe.petId || 'pet_slime_math',
       });
       setPreviewAction('victory');
       triggerCartoonBurst(null, 'candy');
@@ -153,6 +180,8 @@ export function WardrobeShopModal({
       outfitId: item.category === 'outfit' ? item.id : prev.outfitId,
       weaponId: item.category === 'weapon' ? item.id : prev.weaponId,
       auraId: item.category === 'aura' ? item.id : prev.auraId,
+      shieldId: item.category === 'shield' ? item.id : prev.shieldId,
+      petId: item.category === 'pet' ? item.id : prev.petId,
     }));
   }
 
@@ -171,9 +200,13 @@ export function WardrobeShopModal({
             ? { outfitId: item.id }
             : item.category === 'hat'
               ? { hatId: item.id }
-              : item.category === 'weapon'
-                ? { weaponId: item.id }
-                : { auraId: item.id };
+              : item.category === 'shield'
+                ? { shieldId: item.id }
+                : item.category === 'weapon'
+                  ? { weaponId: item.id }
+                  : item.category === 'pet'
+                    ? { petId: item.id }
+                    : { auraId: item.id };
         const res = await equipWardrobeItems(payload);
         onWardrobeChange(res.wardrobe);
         setPreviewAction('victory');
@@ -200,7 +233,9 @@ export function WardrobeShopModal({
   const isPreviewEquipped = previewItem
     ? (previewItem.category === 'outfit' && wardrobe.outfitId === previewItem.id) ||
       (previewItem.category === 'hat' && wardrobe.hatId === previewItem.id) ||
+      (previewItem.category === 'shield' && (wardrobe.shieldId || 'shield_none') === previewItem.id) ||
       (previewItem.category === 'weapon' && wardrobe.weaponId === previewItem.id) ||
+      (previewItem.category === 'pet' && (wardrobe.petId || 'pet_slime_math') === previewItem.id) ||
       (previewItem.category === 'aura' && wardrobe.auraId === previewItem.id)
     : false;
 
@@ -363,6 +398,8 @@ export function WardrobeShopModal({
                     outfitId={previewSlots.outfitId}
                     weaponId={previewSlots.weaponId}
                     auraId={previewSlots.auraId}
+                    shieldId={previewSlots.shieldId}
+                    petId={previewSlots.petId}
                     action={previewAction}
                     className="h-full w-full"
                   />
@@ -474,7 +511,9 @@ export function WardrobeShopModal({
                   const isEquipped =
                     (item.category === 'outfit' && wardrobe.outfitId === item.id) ||
                     (item.category === 'hat' && wardrobe.hatId === item.id) ||
+                    (item.category === 'shield' && (wardrobe.shieldId || 'shield_none') === item.id) ||
                     (item.category === 'weapon' && wardrobe.weaponId === item.id) ||
+                    (item.category === 'pet' && (wardrobe.petId || 'pet_slime_math') === item.id) ||
                     (item.category === 'aura' && wardrobe.auraId === item.id);
 
                   return (

@@ -2203,6 +2203,8 @@ function parseWardrobeRow(row) {
     hatId: row.hat_id || 'hat_none',
     outfitId: row.outfit_id || (gender === 'girl' ? 'outfit_girl_uniform' : 'outfit_boy_uniform'),
     weaponId: row.weapon_id || 'weapon_wood_sword',
+    shieldId: row.shield_id || 'shield_none',
+    petId: row.pet_id || 'pet_slime_math',
     auraId: row.aura_id || 'aura_none',
     ownedItems: Array.from(ownedSet),
   };
@@ -2218,7 +2220,7 @@ app.get('/api/student/wardrobe', async (c) => {
     db.prepare('SELECT diamonds FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id),
     db
       .prepare(
-        'SELECT student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json FROM student_wardrobe WHERE student_id = ?'
+        'SELECT * FROM student_wardrobe WHERE student_id = ?'
       )
       .bind(auth.user.id),
   ]);
@@ -2246,7 +2248,7 @@ app.post('/api/student/wardrobe/choose-gender', async (c) => {
 
   const existing = await db
     .prepare(
-      'SELECT student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json FROM student_wardrobe WHERE student_id = ?'
+      'SELECT * FROM student_wardrobe WHERE student_id = ?'
     )
     .bind(auth.user.id)
     .first();
@@ -2318,7 +2320,7 @@ app.post('/api/student/wardrobe/buy', async (c) => {
 
   const existing = await db
     .prepare(
-      'SELECT student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json FROM student_wardrobe WHERE student_id = ?'
+      'SELECT * FROM student_wardrobe WHERE student_id = ?'
     )
     .bind(auth.user.id)
     .first();
@@ -2405,7 +2407,7 @@ app.post('/api/student/wardrobe/equip', async (c) => {
 
   const existing = await db
     .prepare(
-      'SELECT student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json FROM student_wardrobe WHERE student_id = ?'
+      'SELECT * FROM student_wardrobe WHERE student_id = ?'
     )
     .bind(auth.user.id)
     .first();
@@ -2434,6 +2436,10 @@ app.post('/api/student/wardrobe/equip', async (c) => {
   if (!outfitCheck.ok) return jsonRes(c, { ok: false, error: outfitCheck.error }, 400);
   const weaponCheck = validateSlot(body?.weaponId, 'weapon', wardrobe.weaponId);
   if (!weaponCheck.ok) return jsonRes(c, { ok: false, error: weaponCheck.error }, 400);
+  const shieldCheck = validateSlot(body?.shieldId, 'shield', wardrobe.shieldId || 'shield_none');
+  if (!shieldCheck.ok) return jsonRes(c, { ok: false, error: shieldCheck.error }, 400);
+  const petCheck = validateSlot(body?.petId, 'pet', wardrobe.petId || 'pet_slime_math');
+  if (!petCheck.ok) return jsonRes(c, { ok: false, error: petCheck.error }, 400);
   const auraCheck = validateSlot(body?.auraId, 'aura', wardrobe.auraId);
   if (!auraCheck.ok) return jsonRes(c, { ok: false, error: auraCheck.error }, 400);
 
@@ -2442,17 +2448,21 @@ app.post('/api/student/wardrobe/equip', async (c) => {
     hatId: hatCheck.id,
     outfitId: outfitCheck.id,
     weaponId: weaponCheck.id,
+    shieldId: shieldCheck.id,
+    petId: petCheck.id,
     auraId: auraCheck.id,
   };
 
   await db
     .prepare(
-      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, shield_id, pet_id, aura_id, owned_items_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
        ON CONFLICT(student_id) DO UPDATE SET
          hat_id = excluded.hat_id,
          outfit_id = excluded.outfit_id,
          weapon_id = excluded.weapon_id,
+         shield_id = excluded.shield_id,
+         pet_id = excluded.pet_id,
          aura_id = excluded.aura_id,
          updated_at = datetime('now')`
     )
@@ -2463,6 +2473,8 @@ app.post('/api/student/wardrobe/equip', async (c) => {
       nextWardrobe.hatId,
       nextWardrobe.outfitId,
       nextWardrobe.weaponId,
+      nextWardrobe.shieldId,
+      nextWardrobe.petId,
       nextWardrobe.auraId,
       JSON.stringify(nextWardrobe.ownedItems)
     )

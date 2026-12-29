@@ -720,6 +720,8 @@ export async function equipWardrobeItems(slots: {
   outfitId?: string;
   weaponId?: string;
   auraId?: string;
+  shieldId?: string;
+  petId?: string;
 }) {
   return apiRequest<{ ok: true; wardrobe: StudentWardrobeState }>(
     '/api/student/wardrobe/equip',

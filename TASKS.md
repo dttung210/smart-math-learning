@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-29
 
+- [x] **v131.0 (Plan 01: Thời Trang Anime Lắp Ghép — 16 Thiết Kế Nhân Vật Riêng • 6 Khiên Tay Trái • 4 Kiếm Anime Mới • 7 Linh Vật Đồng Hành & Phòng Thay Đồ 6 Tab)**:
+  - Áp dụng D1 Migration `0058_wardrobe_pet_and_shield.sql` (`shield_id`, `pet_id`), mở rộng `wardrobeCatalog.mjs`/`.d.mts`/`.ts`, `worker/index.mjs` & `api.ts` (4 Kiếm Anime mới, 6 Khiên tay trái, 7 Linh vật đồng hành).
+  - Nâng cấp `AnimeHero2DRig.tsx` (16 kiểu tóc/mắt riêng, `renderShield` tay trái, 4 Kiếm mới), tạo `AnimePet2DRig.tsx` (6 Linh vật 60fps), nâng cấp `HeroAvatar3DWebGL.tsx` & `WardrobeShopModal.tsx` thành 6 Tab thời trang lắp ghép.
+  - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.35s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`) và deploy Cloudflare Workers (`/api/health` HTTP 200) PASS.
 - [x] **v130.0 (Plan 02: Game 2D Anime Action RPG 4 Lớp Parallax, 4 Quái/Rồng 2D Ghép Khớp & Hoạt Ảnh Tung Chiêu Tương Tác)**:
   - Tạo `AnimeMonster2DRig.tsx` (4 Quái/Rồng 2D cel-shading 60fps) & `AnimeBattleArena2D.tsx` (4 màn chơi 2D Parallax 4 lớp, Auto-Run 1.1s, chiêu thức theo vũ khí, Cut-in `⚡ TUYỆT KỸ ANIME COMBO xN!`), gỡ bỏ hoàn toàn `ArenaBattle3DWebGL` trong `KnightArenaStageWebGL.tsx` (chunk `29.98 kB`).
   - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.08s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`cc3b0fa3-1b73-4eff-a4b8-967a92c04f97`, `/api/health` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v130_anime2d_wardrobe_base.png`, `qa_v130_anime2d_wardrobe_fullgear.png`, `qa_v130_anime2d_stage1_bridge.png`, `qa_v130_anime2d_stage4_dragon_boss.png`) PASS.

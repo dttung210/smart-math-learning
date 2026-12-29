@@ -587,6 +587,78 @@ function renderHat(hatId: string) {
   }
 }
 
+interface CharacterVisualStyle {
+  hairColor: string;
+  hairHighlight: string;
+  eyeColor: string;
+  hairVariant: 'spiky' | 'swept' | 'parted' | 'crown' | 'twin' | 'ponytail' | 'wave' | 'regal';
+}
+
+const OUTFIT_CHARACTER_STYLES: Record<string, CharacterVisualStyle> = {
+  // 8 Boy Designs
+  outfit_boy_uniform: { hairColor: '#1E293B', hairHighlight: '#475569', eyeColor: '#0284C7', hairVariant: 'spiky' },
+  outfit_boy_neon_jacket: { hairColor: '#0F766E', hairHighlight: '#2DD4BF', eyeColor: '#06B6D4', hairVariant: 'swept' },
+  outfit_boy_soccer_math: { hairColor: '#78350F', hairHighlight: '#D97706', eyeColor: '#10B981', hairVariant: 'spiky' },
+  outfit_boy_silver_armor: { hairColor: '#CBD5E1', hairHighlight: '#F8FAFC', eyeColor: '#38BDF8', hairVariant: 'parted' },
+  outfit_boy_night_mage: { hairColor: '#312E81', hairHighlight: '#818CF8', eyeColor: '#A855F7', hairVariant: 'swept' },
+  outfit_boy_thunder_warrior: { hairColor: '#CA8A04', hairHighlight: '#FEF08A', eyeColor: '#F59E0B', hairVariant: 'spiky' },
+  outfit_boy_galaxy_prince: { hairColor: '#4C1D95', hairHighlight: '#C084FC', eyeColor: '#FBBF24', hairVariant: 'crown' },
+  outfit_boy_fire_dragon: { hairColor: '#991B1B', hairHighlight: '#FB7185', eyeColor: '#F97316', hairVariant: 'crown' },
+  // 8 Girl Designs
+  outfit_girl_uniform: { hairColor: '#3B0764', hairHighlight: '#A855F7', eyeColor: '#EC4899', hairVariant: 'twin' },
+  outfit_girl_morning_star: { hairColor: '#D97706', hairHighlight: '#FDE047', eyeColor: '#F43F5E', hairVariant: 'ponytail' },
+  outfit_girl_sporty: { hairColor: '#0F766E', hairHighlight: '#5EEAD4', eyeColor: '#14B8A6', hairVariant: 'ponytail' },
+  outfit_girl_ruby_warrior: { hairColor: '#9F1239', hairHighlight: '#FDA4AF', eyeColor: '#E11D48', hairVariant: 'wave' },
+  outfit_girl_moon_mage: { hairColor: '#4338CA', hairHighlight: '#C7D2FE', eyeColor: '#8B5CF6', hairVariant: 'wave' },
+  outfit_girl_jade_mermaid: { hairColor: '#047857', hairHighlight: '#67E8F9', eyeColor: '#10B981', hairVariant: 'wave' },
+  outfit_girl_starlight_princess: { hairColor: '#7E22CE', hairHighlight: '#FDE047', eyeColor: '#A855F7', hairVariant: 'regal' },
+  outfit_girl_phoenix_queen: { hairColor: '#C2410C', hairHighlight: '#FDE047', eyeColor: '#EA580C', hairVariant: 'regal' },
+};
+
+function renderShield(shieldId: string) {
+  if (!shieldId || shieldId === 'shield_none') return null;
+
+  switch (shieldId) {
+    case 'shield_wood_round':
+      return (
+        <g>
+          <circle cx="74" cy="158" r="20" fill="#B45309" stroke="#FDE68A" strokeWidth="3.5" />
+          <circle cx="74" cy="158" r="7" fill="#FBBF24" stroke="#78350F" strokeWidth="2" />
+        </g>
+      );
+    case 'shield_crystal_kite':
+      return (
+        <g>
+          <polygon points="56,138 92,138 88,168 74,186 60,168" fill="#0EA5E9" stroke="#BAE6FD" strokeWidth="3" />
+          <polygon points="74,146 82,160 74,174 66,160" fill="#E0F2FE" />
+        </g>
+      );
+    case 'shield_moon_silver':
+      return (
+        <g>
+          <circle cx="74" cy="158" r="21" fill="#4C1D95" stroke="#E0E7FF" strokeWidth="3.5" />
+          <path d="M68 146 A12 12 0 1 0 82 168 A9 9 0 1 1 68 146 Z" fill="#FDE047" />
+        </g>
+      );
+    case 'shield_thunder_aegis':
+      return (
+        <g>
+          <polygon points="54,136 94,136 90,170 74,190 58,170" fill="#1E293B" stroke="#FACC15" strokeWidth="3.5" />
+          <polygon points="76,144 66,160 75,160 71,178 84,158 75,158" fill="#FEF08A" />
+        </g>
+      );
+    case 'shield_dragon_ruby':
+      return (
+        <g>
+          <polygon points="52,134 74,126 96,134 90,172 74,192 58,172" fill="#BE123C" stroke="#FBBF24" strokeWidth="3.5" />
+          <polygon points="74,144 84,158 74,174 64,158" fill="#FDE047" stroke="#9F1239" strokeWidth="2" />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
 function renderWeapon(weaponId: string) {
   switch (weaponId) {
     case 'weapon_leaf_bow':
@@ -654,6 +726,40 @@ function renderWeapon(weaponId: string) {
           <circle cx="192" cy="84" r="6" fill="#FDE047" />
         </g>
       );
+    case 'weapon_sakura_katana':
+      return (
+        <g>
+          <line x1="156" y1="174" x2="164" y2="152" stroke="#9D174D" strokeWidth="5.5" />
+          <circle cx="164" cy="151" r="6" fill="#FDE047" stroke="#9D174D" strokeWidth="1.5" />
+          <path d="M162 148 Q182 106 196 74 L200 84 Q186 116 170 152 Z" fill="#FBCFE8" stroke="#F472B6" strokeWidth="2.2" />
+        </g>
+      );
+    case 'weapon_frost_blade':
+      return (
+        <g>
+          <line x1="156" y1="176" x2="164" y2="152" stroke="#0369A1" strokeWidth="6" />
+          <polygon points="150,148 178,154 164,144" fill="#BAE6FD" />
+          <polygon points="162,148 190,66 200,76 174,152" fill="#7DD3FC" stroke="#E0F2FE" strokeWidth="2.5" />
+          <circle cx="178" cy="112" r="4" fill="#FFFFFF" />
+        </g>
+      );
+    case 'weapon_shadow_katana':
+      return (
+        <g>
+          <line x1="156" y1="174" x2="164" y2="152" stroke="#1E1B4B" strokeWidth="5.5" />
+          <rect x="152" y="148" width="24" height="5" rx="2" transform="rotate(18 164 150)" fill="#C084FC" />
+          <path d="M162 148 Q184 102 200 68 L204 78 Q188 114 170 152 Z" fill="#3B0764" stroke="#A855F7" strokeWidth="2.4" />
+        </g>
+      );
+    case 'weapon_phoenix_greatsword':
+      return (
+        <g>
+          <line x1="156" y1="178" x2="164" y2="152" stroke="#991B1B" strokeWidth="6.5" />
+          <polygon points="146,144 182,156 164,140" fill="#FDE047" stroke="#EA580C" strokeWidth="1.8" />
+          <polygon points="162,148 194,58 206,70 176,152" fill="#F97316" stroke="#FEF08A" strokeWidth="2.5" />
+          <line x1="169" y1="142" x2="194" y2="72" stroke="#FEF08A" strokeWidth="3" />
+        </g>
+      );
     case 'weapon_light_blade':
       return (
         <g>
@@ -689,12 +795,16 @@ export default function AnimeHero2DRig({
     wardrobe?.outfitId || (gender === 'girl' ? 'outfit_girl_uniform' : 'outfit_boy_uniform');
   const hatId = wardrobe?.hatId || 'hat_none';
   const weaponId = wardrobe?.weaponId || 'weapon_wood_sword';
+  const shieldId = wardrobe?.shieldId || 'shield_none';
   const auraId = wardrobe?.auraId || 'aura_none';
   const isGirl = gender === 'girl' || outfitId.includes('girl');
 
   const vfxColor = resolveHeroAuraColor(wardrobe);
   const outfitItem = getWardrobeItem(outfitId);
   const accentColor = outfitItem?.accent || '#FBBF24';
+  const charStyle =
+    OUTFIT_CHARACTER_STYLES[outfitId] ||
+    (isGirl ? OUTFIT_CHARACTER_STYLES.outfit_girl_uniform : OUTFIT_CHARACTER_STYLES.outfit_boy_uniform);
 
   const bodyAnim =
     action === 'run'
@@ -711,8 +821,9 @@ export default function AnimeHero2DRig({
       : 'animeWeaponIdle 2.2s ease-in-out infinite';
 
   const isAttacking = action === 'attack' || action === 'ultimate';
-  const hairMain = isGirl ? '#7C3AED' : '#1E293B';
-  const hairHighlight = isGirl ? '#C084FC' : '#475569';
+  const hairMain = charStyle.hairColor;
+  const hairHighlight = charStyle.hairHighlight;
+  const eyeColor = charStyle.eyeColor;
 
   return (
     <div
@@ -765,8 +876,20 @@ export default function AnimeHero2DRig({
           {/* 2. Cape Layer */}
           {renderCape(outfitId)}
 
-          {/* 3. Back Hair Layer */}
-          {isGirl ? (
+          {/* 3. Back Hair Layer (Distinct by Outfit Character Style) */}
+          {charStyle.hairVariant === 'twin' ? (
+            <g fill={hairMain} stroke="#0F172A" strokeWidth="2.2">
+              <path d="M74 84 C54 114, 50 156, 66 184 C78 164, 80 128, 82 96 Z" />
+              <path d="M166 84 C186 114, 190 156, 174 184 C162 164, 160 128, 158 96 Z" />
+            </g>
+          ) : charStyle.hairVariant === 'ponytail' ? (
+            <path
+              d="M150 74 C184 74, 194 128, 172 172 C158 148, 158 112, 146 92 Z"
+              fill={hairMain}
+              stroke="#0F172A"
+              strokeWidth="2.2"
+            />
+          ) : isGirl ? (
             <path
               d="M72 86 C64 134, 62 174, 78 192 L162 192 C178 174, 176 134, 168 86 Z"
               fill={hairMain}
@@ -804,7 +927,7 @@ export default function AnimeHero2DRig({
             </g>
           </g>
 
-          {/* 5. Left Arm */}
+          {/* 5. Left Arm + Left-Hand Shield */}
           <g>
             <path
               d="M96 130 L78 164"
@@ -819,6 +942,7 @@ export default function AnimeHero2DRig({
               strokeLinecap="round"
             />
             <circle cx="77" cy="166" r="6" fill="#FFE4C4" stroke="#9A3412" strokeWidth="1.5" />
+            {renderShield(shieldId)}
           </g>
 
           {/* 6. Torso Group (16 Distinct Outfits) */}
@@ -852,12 +976,12 @@ export default function AnimeHero2DRig({
               <g style={{ transformOrigin: '120px 90px', animation: 'animeEyeBlink 4.2s infinite' }}>
                 {/* Left Eye */}
                 <ellipse cx="103" cy="91" rx="7.5" ry="9.5" fill="#0F172A" />
-                <ellipse cx="103" cy="93" rx="5.5" ry="6" fill={isGirl ? '#EC4899' : '#0284C7'} />
+                <ellipse cx="103" cy="93" rx="5.5" ry="6" fill={eyeColor} />
                 <circle cx="100.5" cy="87.5" r="2.8" fill="#FFFFFF" />
                 <circle cx="105.5" cy="95" r="1.4" fill="#FFFFFF" />
                 {/* Right Eye */}
                 <ellipse cx="137" cy="91" rx="7.5" ry="9.5" fill="#0F172A" />
-                <ellipse cx="137" cy="93" rx="5.5" ry="6" fill={isGirl ? '#EC4899' : '#0284C7'} />
+                <ellipse cx="137" cy="93" rx="5.5" ry="6" fill={eyeColor} />
                 <circle cx="134.5" cy="87.5" r="2.8" fill="#FFFFFF" />
                 <circle cx="139.5" cy="95" r="1.4" fill="#FFFFFF" />
                 {/* Determined Brows on Attack */}

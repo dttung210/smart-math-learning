@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AnimeHero2DRig from './AnimeHero2DRig';
+import AnimePet2DRig from './AnimePet2DRig';
 import { resolveHeroAuraColor } from '@/lib/wardrobeStudioAssets';
 import type { AvatarGender } from '@/lib/wardrobeCatalog';
 import { cn } from '@/lib/utils';
@@ -12,6 +13,8 @@ export interface HeroAvatar3DWebGLProps {
   outfitId?: string;
   weaponId?: string;
   auraId?: string;
+  shieldId?: string;
+  petId?: string;
   action?: HeroStudioAction;
   className?: string;
 }
@@ -52,20 +55,28 @@ export default function HeroAvatar3DWebGL({
   outfitId = 'outfit_boy_uniform',
   weaponId = 'weapon_wood_sword',
   auraId = 'aura_none',
+  shieldId = 'shield_none',
+  petId = 'pet_slime_math',
   action = 'idle',
   className = '',
 }: HeroAvatar3DWebGLProps) {
   const [equipPulse, setEquipPulse] = useState(false);
 
-  const wardrobeState = { gender, hatId, outfitId, weaponId, auraId };
+  const wardrobeState = { gender, hatId, outfitId, weaponId, auraId, shieldId, petId };
   const vfxColor = resolveHeroAuraColor(wardrobeState);
   const isSkillAction = action === 'attack' || action === 'ultimate' || action === 'victory';
+  const petAction: 'idle' | 'attack' | 'victory' =
+    action === 'attack' || action === 'ultimate'
+      ? 'attack'
+      : action === 'victory'
+        ? 'victory'
+        : 'idle';
 
   useEffect(() => {
     setEquipPulse(true);
     const t = window.setTimeout(() => setEquipPulse(false), 620);
     return () => window.clearTimeout(t);
-  }, [gender, hatId, outfitId, weaponId, auraId]);
+  }, [gender, hatId, outfitId, weaponId, auraId, shieldId, petId]);
 
   return (
     <div
@@ -133,14 +144,23 @@ export default function HeroAvatar3DWebGL({
         </div>
       )}
 
-      {/* Center 2D Articulated Anime Character */}
-      <div className="relative z-10 flex h-full w-full items-center justify-center pb-4 pt-1">
+      {/* Center 2D Articulated Anime Character + Companion Pet */}
+      <div className="relative z-10 flex h-full w-full items-end justify-center gap-1 pb-5 pt-1">
         <AnimeHero2DRig
           wardrobe={wardrobeState}
           action={action}
           showPedestal
-          className="h-full max-h-[250px] w-auto drop-shadow-[0_14px_24px_rgba(0,0,0,0.68)]"
+          className="h-full max-h-[245px] w-auto drop-shadow-[0_14px_24px_rgba(0,0,0,0.68)]"
         />
+        {petId && petId !== 'pet_none' && (
+          <div className="-ml-4 mb-2 shrink-0">
+            <AnimePet2DRig
+              petId={petId}
+              action={petAction}
+              className="h-20 w-20 drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)] sm:h-24 sm:w-24"
+            />
+          </div>
+        )}
       </div>
     </div>
   );

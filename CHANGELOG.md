@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v131.0 — Plan 01: Thời Trang Anime Lắp Ghép (16 Thiết Kế Nhân Vật Riêng • 6 Khiên Tay Trái • 4 Kiếm Anime Mới • 7 Linh Vật Đồng Hành & Phòng Thay Đồ 6 Tab) — 2026-12-29
+- **Mở Rộng Kho Thời Trang & D1 Migration 0058 (`0058_wardrobe_pet_and_shield.sql`, `wardrobeCatalog.mjs`, `worker/index.mjs`, `api.ts`)**:
+  - Thêm cột `shield_id` (`shield_none`) & `pet_id` (`pet_slime_math`) vào `student_wardrobe`; mở rộng `WardrobeCategory` thêm `'shield'` & `'pet'`, cập nhật `GET /api/student/wardrobe` & `POST /api/student/wardrobe/equip`.
+  - Bổ sung 4 Kiếm Anime mới (`weapon_sakura_katana`, `weapon_frost_blade`, `weapon_shadow_katana`, `weapon_phoenix_greatsword`), 6 Khiên tay trái (`shield_none`..`shield_dragon_ruby`), và 7 Linh vật đồng hành (`pet_none`, `pet_slime_math` miễn phí, `pet_fox_star`..`pet_phoenix_spirit`).
+- **16 Thiết Kế Nhân Vật Riêng, Khiên Tay Trái, Linh Vật 2D & Phòng Thay Đồ 6 Tab (`AnimeHero2DRig.tsx`, `AnimePet2DRig.tsx`, `HeroAvatar3DWebGL.tsx`, `WardrobeShopModal.tsx`)**:
+  - `AnimeHero2DRig.tsx`: mỗi trong 16 `outfitId` có kiểu tóc, màu tóc & màu mắt riêng biệt (`OUTFIT_CHARACTER_STYLES`), gắn 5 mẫu Khiên chi tiết lên tay trái (`renderShield`) & vẽ chi tiết 4 thanh Kiếm Anime mới trên tay phải.
+  - `AnimePet2DRig.tsx` & `HeroAvatar3DWebGL.tsx`: tạo rig SVG Anime 2D 60fps cho 6 Linh vật đồng hành đứng/bay ngay bên cạnh nhân vật trên Sân khấu Anime 2D.
+  - `WardrobeShopModal.tsx`: nâng cấp thành 6 Tab thời trang lắp ghép (`👗 Nhân vật & Đồ`, `👑 Mũ`, `🛡️ Khiên`, `⚔️ Kiếm & Vũ khí`, `🐾 Linh vật`, `✨ Hào quang`) + 6 huy hiệu trang bị dưới sân khấu.
+- **Kiểm chứng & Deploy**:
+  - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.35s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev/api/health` HTTP 200).
+
 ## v130.0 — Plan 02: Game 2D Anime Action RPG 4 Lớp Parallax, 4 Quái/Rồng 2D Ghép Khớp & Hoạt Ảnh Tung Chiêu Tương Tác — 2026-12-29
 - **4 Quái / Trùm 2D Anime Ghép Khớp (`web/src/components/game2d/AnimeMonster2DRig.tsx`)**:
   - `viewBox="0 0 260 260"` SVG cel-shading + keyframe 60fps riêng cho 4 Ải: Ải 1 Vệ Binh Đá Cổ Ngữ (búa ngọc), Ải 2 Chiến Binh Sét Tốc Độ (song kiếm sét), Ải 3 Pháp Sư Tháp Hắc Ám (sách cổ + 3 cầu xoay), Ải 4 Hỏa Long Trùm Cuối (cánh đỏ-vàng vỗ 60fps, đuôi vẫy, khạc cầu lửa) với đủ trạng thái `idle`, `attack`, `hurt`, `defeated`.
