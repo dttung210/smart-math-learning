@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v139.0 — Thiết Kế Toàn Bộ Website Theo Chủ Đề Genshin Impact (Teyvat & Celestia) — 2026-12-29
+- **Gói Màu Mặc Định `genshin-teyvat` (`web/src/index.css`)**:
+  - Bổ sung gói màu `[data-palette='genshin-teyvat']` (`✦ Teyvat Hoàng Kim — Genshin Impact`) và đặt làm mặc định `:root` (giữ nguyên toàn bộ 8 gói màu cũ `crimson-gold`..`sakura-indigo`): Sidebar Celestia `#131A2E -> #1B2642` viền vàng đồng `#D3BC8E`, nền giấy da cổ `#F4EFE2`/`#E8DEC6`, `.toon-quest-hero` Celestia đêm sao, `.teal-glass-card` `#FFFDF7` viền `#D3BC8E`, Dark Mode `#0B1020`, và giữ `h1` contrast chuẩn E2E (`#1E2538` Light / `#F8FAFC` Dark).
+- **Shell, Bảng Hồ Sơ & Trang Chủ Teyvat (`web/src/App.tsx`, `web/src/components/avatar/HeroIdentityHeaderCard.tsx`, `web/src/components/HomeLanding.tsx`)**:
+  - `App.tsx`: đặt `'genshin-teyvat'` (`✦ Teyvat (Genshin)`) làm mặc định (không ghi `localStorage` khi mount), Sidebar viền `#D3BC8E/35`, tab đang chọn `#ECE5D8`, Footer viền `#D3BC8E`.
+  - `HeroIdentityHeaderCard.tsx`: nâng cấp thành **Bảng Hồ Sơ Lữ Khách Teyvat** nền Celestia đêm sao viền `#D3BC8E/65`, vòng tinh đồ nhỏ sau nhân vật, 3 nút `✦ Vẫy tay`, `✦ Tung chiêu`, `✦ Kho Trang Bị Teyvat`.
+  - `HomeLanding.tsx`: huy hiệu `✦ Học Viện Toán Teyvat • Toán THCS 6–9 & Ôn thi vào 10 (KNTT)`, đường phân cách kim cương vàng `✦ ━━━ ✦`, nút CTA Teyvat giữ nguyên `<h1>` tương phản & `hero-primary-cta` trong `720px`.
+- **Kiểm chứng, 4 Ảnh QA Production & Deploy**:
+  - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `6.11s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`a8d29418-f36d-43fb-9b02-d7e676e5a520`, `/api/health` HTTP 200) và kiểm tra 4 ảnh QA `1366×768` (`qa_v139_genshin_home.png`, `qa_v139_genshin_student_portal.png`, `qa_v139_genshin_theory_lab.png`, `qa_v139_genshin_exam_room.png`) PASS.
+
 ## v138.0 — 4 Màn Chơi Theo 4 Vùng Đất Genshin Impact (Mondstadt • Inazuma • Liyue • Natlan) + 4 Boss Teyvat & Phản Ứng Nguyên Tố — 2026-12-29
 - **4 Boss Teyvat 2D Cel-Shading (`web/src/components/game2d/AnimeMonster2DRig.tsx`)**:
   - Ải 1: **Thủ Vệ Di Tích (Ruin Guard 2D)** — giáp đồng cổ đại + lõi mắt cam phát sáng.

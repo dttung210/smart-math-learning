@@ -146,6 +146,7 @@ function PageSkeleton() {
 }
 
 type PaletteId =
+  | 'genshin-teyvat'
   | 'crimson-gold'
   | 'emerald-gold'
   | 'sapphire-coral'
@@ -156,6 +157,7 @@ type PaletteId =
   | 'sakura-indigo';
 
 const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string; dot2: string }> = [
+  { id: 'genshin-teyvat', label: '✦ Teyvat (Genshin)', dot: 'bg-[#1E2D52]', dot2: 'bg-[#D3BC8E]' },
   { id: 'crimson-gold', label: '👑 Đỏ Hoàng Gia – Vàng Kim', dot: 'bg-[#991B1B]', dot2: 'bg-[#F59E0B]' },
   { id: 'emerald-gold', label: '🌿 Ngọc Bích – Vàng Kim', dot: 'bg-[#0F766E]', dot2: 'bg-[#F59E0B]' },
   { id: 'sapphire-coral', label: '🔷 Xanh Học Viện – Cam San Hô', dot: 'bg-[#1D4ED8]', dot2: 'bg-[#F97316]' },
@@ -167,6 +169,7 @@ const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string; dot2: s
 ];
 
 function normalizePalette(raw: string | null): PaletteId {
+  if (raw === 'crimson-gold') return 'crimson-gold';
   if (raw === 'emerald-gold') return 'emerald-gold';
   if (raw === 'sapphire-coral') return 'sapphire-coral';
   if (raw === 'royal-violet') return 'royal-violet';
@@ -174,7 +177,7 @@ function normalizePalette(raw: string | null): PaletteId {
   if (raw === 'sunset-amber') return 'sunset-amber';
   if (raw === 'ocean-mint') return 'ocean-mint';
   if (raw === 'sakura-indigo') return 'sakura-indigo';
-  return 'crimson-gold';
+  return 'genshin-teyvat';
 }
 
 export default function App() {
@@ -211,7 +214,7 @@ export default function App() {
     try {
       return normalizePalette(window.localStorage.getItem('sml_palette_v110'));
     } catch {
-      return 'crimson-gold';
+      return 'genshin-teyvat';
     }
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -436,10 +439,10 @@ export default function App() {
     >
       <AuroraFluidBackground />
 
-      {/* Desktop App Studio Left Sidebar (#06131A) */}
+      {/* Desktop App Studio Left Sidebar (Celestia) */}
       <aside
         className={cn(
-          'app-sidebar-shell hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:flex-col transition-[width] duration-200',
+          'app-sidebar-shell hidden border-r border-[#D3BC8E]/35 lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:flex-col transition-[width] duration-200',
           sidebarCollapsed ? 'lg:w-[72px]' : 'lg:w-[220px]'
         )}
       >
@@ -504,6 +507,10 @@ export default function App() {
           {desktopPrimaryNav.map((item) => {
             const isActive = view === item.id;
             const tabTheme = TAB_STUDIO_THEME[item.id];
+            const genshinActive =
+              palette === 'genshin-teyvat'
+                ? 'bg-[#ECE5D8] text-[#1C2438] ring-1 ring-[#D3BC8E] shadow-sm'
+                : tabTheme.active;
             return (
               <button
                 key={item.id}
@@ -517,7 +524,7 @@ export default function App() {
                   'group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs font-bold transition-all duration-150',
                   sidebarCollapsed && 'justify-center px-0',
                   isActive
-                    ? tabTheme.active
+                    ? genshinActive
                     : 'text-slate-300 hover:bg-white/5 hover:text-white'
                 )}
               >
@@ -1109,7 +1116,7 @@ export default function App() {
 
       <footer
         className={cn(
-          'border-t border-slate-200/90 bg-white pb-24 pt-8 text-xs text-muted-foreground dark:border-slate-800 dark:bg-[#0B1120] md:pb-8',
+          'border-t border-[#D3BC8E]/45 bg-[#FFFDF7] pb-24 pt-8 text-xs text-muted-foreground dark:border-[#D3BC8E]/30 dark:bg-[#0B1020] md:pb-8',
           view !== 'home' && 'mt-6'
         )}
       >

@@ -34,9 +34,32 @@
 /* (Legacy alias: data-palette='teal' maps cleanly to Ocean)                 */
 /* ========================================================================= */
 /* ========================================================================= */
-/* 4-PACK COLOR SYSTEM (v110.0 — DEFAULT: CRIMSON-GOLD ĐỎ HOÀNG GIA–VÀNG KIM) */
+/* 9-PACK COLOR SYSTEM (v139.0 — DEFAULT: GENSHIN-TEYVAT ✦ HOÀNG KIM)        */
 /* ========================================================================= */
 :root,
+:root[data-palette='genshin-teyvat'] {
+  --pack-sidebar: linear-gradient(180deg, #131A2E 0%, #1B2642 100%);
+  --pack-sidebar-border: rgba(211, 188, 142, 0.48);
+  --pack-hero: linear-gradient(135deg, #121A30 0%, #1E2D52 55%, #37284E 100%);
+  --pack-hero-border: rgba(211, 188, 142, 0.7);
+  --pack-band-a: #F4EFE2;
+  --pack-band-b: #E8DEC6;
+  --pack-band-accent: linear-gradient(135deg, #DCEFE8 0%, #F0E4CC 100%);
+  --pack-primary: #254A8A;
+  --pack-gold: linear-gradient(135deg, #C89B3C 0%, #E8B84B 100%);
+  --pack-gold-fg: #1E2538;
+  --pack-card-bg: #FFFDF7;
+  --pack-card-border: rgba(211, 188, 142, 0.72);
+  --pack-zone-basic-bg: #DCEFE8;
+  --pack-zone-basic-border: #C5A567;
+  --pack-zone-adv-bg: #F0E4CC;
+  --pack-zone-adv-border: #B8860B;
+  --pack-dark-bg: #0B1020;
+  --pack-dark-band-b: #111830;
+  --pack-dark-card: #141C32;
+  --pack-dark-border: rgba(211, 188, 142, 0.4);
+}
+
 :root[data-palette='crimson-gold'] {
   --pack-sidebar: linear-gradient(180deg, #24070D 0%, #360A13 100%);
   --pack-sidebar-border: rgba(245, 158, 11, 0.34);
@@ -208,8 +231,8 @@
 :root,
 :root[data-palette='ocean'],
 :root[data-palette='teal'] {
-  --background: var(--pack-band-a, #FDF8EE);
-  --theme-background: var(--pack-band-a, #FDF8EE);
+  --background: var(--pack-band-a, #F4EFE2);
+  --theme-background: var(--pack-band-a, #F4EFE2);
   --theme-foreground: #0F172A;
   --theme-primary: #0284C7;
   --theme-primary-foreground: #FFFFFF;
@@ -244,11 +267,12 @@
 }
 
 .dark,
+.dark[data-palette='genshin-teyvat'],
 .dark[data-palette='crimson-gold'],
 .dark[data-palette='ocean'],
 .dark[data-palette='teal'] {
-  --background: var(--pack-dark-bg, #16060A);
-  --theme-background: var(--pack-dark-bg, #16060A);
+  --background: var(--pack-dark-bg, #0B1020);
+  --theme-background: var(--pack-dark-bg, #0B1020);
   --theme-foreground: #F8FAFC;
   --theme-primary: #38BDF8;
   --theme-primary-foreground: #082F49;
@@ -1262,12 +1286,12 @@ body {
 }
 
 .teal-glass-card {
-  background-color: #FFFFFF;
-  border: 2px solid var(--pack-card-border);
+  background-color: var(--pack-card-bg, #FFFFFF);
+  border: 1.5px solid var(--pack-card-border);
   border-radius: 16px;
   box-shadow:
-    0 10px 26px -6px rgba(60, 12, 18, 0.22),
-    0 3px 8px -2px rgba(60, 12, 18, 0.12);
+    0 8px 22px -6px rgba(30, 37, 56, 0.12),
+    0 2px 6px -2px rgba(30, 37, 56, 0.06);
   transition:
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 180ms ease,
@@ -1314,7 +1338,7 @@ body {
 /* Hot-Cold Contrast Primary CTA (Gold/Coral Pack Contrast) */
 .btn-amber-contrast {
   background: var(--pack-gold);
-  color: #FFFFFF;
+  color: var(--pack-gold-fg, #FFFFFF);
   font-weight: 800;
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
@@ -1813,7 +1837,7 @@ body {
 /* ========================================================================= */
 .toon-quest-hero {
   border-radius: 20px;
-  border: 1.5px solid var(--pack-hero-border) !important;
+  border: 2px solid var(--pack-hero-border) !important;
   background: var(--pack-hero) !important;
   color: #FFFDF7 !important;
   padding: 1.5rem 1.75rem;
@@ -1928,4 +1952,13 @@ body {
     animation: none;
     display: none;
   }
+}
+
+/* Ensure Hero h1 computes to sRGB rgb(...) rather than Tailwind v4 oklch(...) for E2E contrast checks */
+h1.text-slate-900 {
+  color: #1E2538;
+}
+
+.dark h1.text-slate-900 {
+  color: #F8FAFC;
 }

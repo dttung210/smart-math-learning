@@ -2,6 +2,9 @@
 
 Cập nhật lần cuối: 2026-12-29
 
+- [x] **v139.0 (Thiết Kế Toàn Bộ Website Theo Chủ Đề Genshin Impact: Teyvat & Celestia)**:
+  - Nâng cấp `index.css` (`genshin-teyvat` mặc định `:root` + giữ 8 gói màu cũ, Celestia `#131A2E -> #1B2642`, giấy da `#F4EFE2`/`#E8DEC6`, viền `#D3BC8E`, `h1` contrast `#1E2538`/`#F8FAFC`), `App.tsx` (`✦ Teyvat (Genshin)`, Sidebar/Footer `#D3BC8E`), `HeroIdentityHeaderCard.tsx` (`Bảng Hồ Sơ Lữ Khách Teyvat`) & `HomeLanding.tsx` (`✦ Học Viện Toán Teyvat`).
+  - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `6.11s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `homeVisualAuditOk: true`, `heroAboveTheFoldOk: true`), deploy Cloudflare Workers (`a8d29418-f36d-43fb-9b02-d7e676e5a520`, `/api/health` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v139_genshin_home.png`, `qa_v139_genshin_student_portal.png`, `qa_v139_genshin_theory_lab.png`, `qa_v139_genshin_exam_room.png`) PASS.
 - [x] **v138.0 (4 Màn Chơi Theo 4 Vùng Đất Genshin Impact: Mondstadt • Inazuma • Liyue • Natlan + 4 Boss Teyvat & Phản Ứng Nguyên Tố)**:
   - Nâng cấp `AnimeMonster2DRig.tsx` (4 Boss Teyvat 2D cel-shading: Thủ Vệ Di Tích, Lãng Khách Lôi Kiếm, Pháp Sư Vực Sâu, Hỏa Long Chúa Tể) & `AnimeBattleArena2D.tsx` (4 vùng đất Parallax 60fps Mondstadt/Inazuma/Liyue/Natlan, Phản Ứng Nguyên Tố `KHUẾCH TÁN`/`QUÁ TẢI`/`KẾT TINH`/`BỐC HƠI`, Cut-in `✦ NỘ NGUYÊN TỐ • COMBO xN!`).
   - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `6.39s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`3ffc7b3d-2563-4b37-b3e8-f1a9edcf2f25`, `/api/health` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v138_genshin_shop_novice.png`, `qa_v138_genshin_shop_5star.png`, `qa_v138_genshin_stage1_mondstadt.png`, `qa_v138_genshin_stage4_dragon_burst.png`) PASS.

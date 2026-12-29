@@ -426,50 +426,56 @@ export function HomeLanding({
           )}
 
           <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-            {/* Khối Lớn Trái (7 cols): Thẻ Hoàng Gia Ivory–Gold */}
-            <TealReveal className="flex flex-col justify-between space-y-4 rounded-3xl border-2 border-amber-500/35 bg-white p-6 shadow-lg dark:bg-[#220A10] sm:p-7 lg:col-span-7">
+            {/* Khối Lớn Trái (7 cols): Thẻ Teyvat Hoàng Kim (Parchment & Gold) */}
+            <TealReveal className="flex flex-col justify-between space-y-4 rounded-3xl border-2 border-[#D3BC8E]/75 bg-[#FFFDF7] p-6 shadow-lg dark:border-[#D3BC8E]/40 dark:bg-[#141C32] sm:p-7 lg:col-span-7">
               <div className="space-y-3.5">
-                <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-red-800/20 bg-amber-50/90 py-1 pl-1.5 pr-3.5 text-xs font-bold tracking-wide text-red-900 dark:border-amber-400/30 dark:bg-red-950/70 dark:text-amber-200">
+                <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#D3BC8E]/70 bg-[#F4EFE2] py-1 pl-1.5 pr-3.5 text-xs font-bold tracking-wide text-[#1E2538] dark:border-[#D3BC8E]/45 dark:bg-[#1B2642] dark:text-[#ECE5D8]">
                   {!logoBroken ? (
                     <img
                       src={brandLogoUrl}
                       alt="Logo Toán Thầy Tùng"
                       loading="eager"
                       onError={() => setLogoBroken(true)}
-                      className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-amber-500/50"
+                      className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-[#C89B3C]"
                     />
                   ) : (
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-800 text-[9px] font-bold text-white">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#254A8A] text-[9px] font-bold text-white">
                       TT
                     </span>
                   )}
-                  <span className="truncate">Học viện Toán Thầy Tùng • THCS 6–9 &amp; Ôn thi 10</span>
+                  <span className="truncate">✦ Học Viện Toán Teyvat • Toán THCS 6–9 &amp; Ôn thi vào 10 (KNTT)</span>
                 </div>
 
-                <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-foreground dark:text-white sm:text-4xl lg:text-[40px]">
+                <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#1E2538] dark:text-[#F8FAFC] sm:text-4xl lg:text-[40px]">
                   Hiểu bản chất Toán học. Chinh phục mọi kỳ thi.
                 </h1>
 
-                <p className="max-w-xl text-sm leading-relaxed text-slate-700 dark:text-amber-50/85 sm:text-base">
-                  Nền tảng học Toán THCS chuẩn SGK Kết nối Tri thức: Video bài giảng 60fps, Chẩn đoán Lý thuyết 3 màu và Đấu trường 4 Game 3D RPG.
+                <p className="max-w-xl text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-base">
+                  Nền tảng học Toán THCS chuẩn SGK Kết nối Tri thức: Video bài giảng 60fps, Chẩn đoán Lý thuyết 3 màu và Đấu trường 4 Vùng Đất Teyvat.
                 </p>
 
+                <div className="flex items-center gap-2 text-[11px] font-black tracking-[0.22em] text-[#B8860B] dark:text-[#D3BC8E]" aria-hidden="true">
+                  <span>✦</span>
+                  <span className="h-[1.5px] w-16 bg-gradient-to-r from-[#D3BC8E] to-transparent" />
+                  <span>✦</span>
+                </div>
+
                 {/* Hàng nút CTA đặt NGAY dưới mô tả */}
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex flex-wrap items-center gap-3 pt-0.5">
                   <button
                     type="button"
                     data-testid="hero-primary-cta"
                     onClick={onGoStudent}
-                    className="btn-amber-contrast inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold shadow-lg"
+                    className="btn-amber-contrast inline-flex items-center justify-center gap-2 rounded-full border border-[#D3BC8E] px-6 py-3 text-sm font-black shadow-lg"
                   >
-                    {isAuthenticated ? 'Vào học ngay' : 'Đăng nhập Học sinh'}
+                    {isAuthenticated ? '✦ Vào học ngay' : '✦ Đăng nhập Học sinh'}
                     <ArrowRight className="h-4 w-4" />
                   </button>
 
                   <button
                     type="button"
                     onClick={scrollToShowcase}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#991B1B] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#7F1D1D]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D3BC8E]/60 bg-[#1B2642] px-5 py-3 text-sm font-bold text-[#ECE5D8] shadow-sm transition hover:bg-[#254A8A]"
                   >
                     Khám phá Lớp học
                   </button>
