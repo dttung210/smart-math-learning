@@ -777,6 +777,54 @@ function renderWeapon(weaponId: string) {
   }
 }
 
+interface GenshinSpriteConfig {
+  src: string;
+  filter?: string;
+}
+
+function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteConfig {
+  if (isGirl) {
+    switch (outfitId) {
+      case 'outfit_girl_morning_star':
+        return { src: '/anime/genshin/girl-novice.webp', filter: 'hue-rotate(155deg) saturate(1.2)' };
+      case 'outfit_girl_sporty':
+        return { src: '/anime/genshin/girl-novice.webp', filter: 'hue-rotate(-35deg) saturate(1.18)' };
+      case 'outfit_girl_jade_mermaid':
+        return { src: '/anime/genshin/girl-knight.webp', filter: 'hue-rotate(-30deg) saturate(1.18)' };
+      case 'outfit_girl_moon_mage':
+        return { src: '/anime/genshin/girl-knight.webp', filter: 'hue-rotate(44deg) saturate(1.22)' };
+      case 'outfit_girl_starlight_princess':
+        return { src: '/anime/genshin/girl-knight.webp' };
+      case 'outfit_girl_ruby_warrior':
+        return { src: '/anime/genshin/girl-celestia.webp' };
+      case 'outfit_girl_phoenix_queen':
+        return { src: '/anime/genshin/girl-celestia.webp', filter: 'saturate(1.24) brightness(1.05)' };
+      case 'outfit_girl_uniform':
+      default:
+        return { src: '/anime/genshin/girl-novice.webp' };
+    }
+  }
+  switch (outfitId) {
+    case 'outfit_boy_neon_jacket':
+      return { src: '/anime/genshin/boy-novice.webp', filter: 'hue-rotate(155deg) saturate(1.22)' };
+    case 'outfit_boy_soccer_math':
+      return { src: '/anime/genshin/boy-novice.webp', filter: 'hue-rotate(85deg) saturate(1.18)' };
+    case 'outfit_boy_silver_armor':
+      return { src: '/anime/genshin/boy-knight.webp' };
+    case 'outfit_boy_night_mage':
+      return { src: '/anime/genshin/boy-knight.webp', filter: 'hue-rotate(52deg) saturate(1.24) brightness(0.96)' };
+    case 'outfit_boy_thunder_warrior':
+      return { src: '/anime/genshin/boy-knight.webp', filter: 'hue-rotate(195deg) saturate(1.26)' };
+    case 'outfit_boy_galaxy_prince':
+      return { src: '/anime/genshin/boy-knight.webp', filter: 'hue-rotate(78deg) saturate(1.3) contrast(1.05)' };
+    case 'outfit_boy_fire_dragon':
+      return { src: '/anime/genshin/boy-knight.webp', filter: 'hue-rotate(148deg) saturate(1.42) contrast(1.06)' };
+    case 'outfit_boy_uniform':
+    default:
+      return { src: '/anime/genshin/boy-novice.webp' };
+  }
+}
+
 export default function AnimeHero2DRig({
   wardrobe,
   action = 'idle',
@@ -817,9 +865,11 @@ export default function AnimeHero2DRig({
       : 'animeWeaponIdle 2.2s ease-in-out infinite';
 
   const isAttacking = action === 'attack' || action === 'ultimate';
-  const hairMain = charStyle.hairColor;
-  const hairHighlight = charStyle.hairHighlight;
   const eyeColor = charStyle.eyeColor;
+  // Keep legacy helpers referenced for typecheck cleanliness
+  void accentColor;
+  void renderCape;
+  void renderOutfitTorso;
 
   return (
     <div
@@ -871,160 +921,55 @@ export default function AnimeHero2DRig({
         )}
 
         <g style={{ transformOrigin: '130px 282px', animation: bodyAnim }}>
-          {/* 1. Back Wind Glider / Aura Layer */}
+          {/* 1. Back Wind Glider / Celestia Aura Layer */}
           {renderBackAura(auraId, uid, vfxColor)}
 
-          {/* 2. Swallowtail Cape Layer */}
-          {renderCape(outfitId)}
+          {/* 2. High-Res Illustrated Genshin Impact Anime Character Sprite */}
+          {(() => {
+            const sprite = resolveGenshinSprite(outfitId, isGirl);
+            const hurtFilter =
+              action === 'hurt'
+                ? 'brightness(1.22) sepia(0.55) hue-rotate(-38deg) saturate(2.4)'
+                : '';
+            const combinedFilter = [sprite.filter, hurtFilter].filter(Boolean).join(' ') || undefined;
+            return (
+              <image
+                href={sprite.src}
+                x="26"
+                y="24"
+                width="208"
+                height="272"
+                preserveAspectRatio="xMidYMax meet"
+                style={{
+                  filter: combinedFilter,
+                  transition: 'filter 0.25s ease',
+                }}
+              />
+            );
+          })()}
 
-          {/* 3. Back Hair Layer */}
-          {charStyle.hairVariant === 'twin' ? (
-            <g fill={hairMain} stroke="#0F172A" strokeWidth="2">
-              <path d="M96 66 C76 106, 72 154, 88 188 C100 166, 102 124, 104 82 Z" />
-              <path d="M164 66 C184 106, 188 154, 172 188 C160 166, 158 124, 156 82 Z" />
+          {/* 3. Modular Left-Hand Shield Overlay */}
+          {shieldId && shieldId !== 'shield_none' && (
+            <g transform="translate(-8, -4)">
+              {renderShield(shieldId)}
             </g>
-          ) : charStyle.hairVariant === 'ponytail' ? (
-            <path
-              d="M156 56 C188 58, 196 122, 174 172 C160 144, 160 104, 152 78 Z"
-              fill={hairMain}
-              stroke="#0F172A"
-              strokeWidth="2"
-            />
-          ) : isGirl ? (
-            <path
-              d="M94 64 C84 122, 82 174, 98 198 L162 198 C178 174, 176 122, 166 64 Z"
-              fill={hairMain}
-              stroke="#1E1B4B"
-              strokeWidth="2.2"
-            />
-          ) : (
-            <path
-              d="M96 64 L88 92 L104 88 L156 88 L172 92 L164 64 Z"
-              fill={hairMain}
-              stroke="#0F172A"
-              strokeWidth="2"
-            />
           )}
 
-          {/* 4. Slender Teen Legs + High Warrior Boots */}
-          <g>
-            <g
-              style={{
-                transformOrigin: '118px 184px',
-                animation: action === 'run' ? 'animeLegRunL 0.34s linear infinite' : undefined,
-              }}
-            >
-              <rect x="111" y="182" width="13" height="62" rx="6" fill={isGirl ? '#FFEDD5' : '#1E293B'} stroke="#0F172A" strokeWidth="2.2" />
-              {/* High Warrior Boot */}
-              <path d="M109 236 L126 236 L128 286 L105 286 Z" fill="#1E293B" stroke="#0F172A" strokeWidth="2.2" />
-              <line x1="109" y1="240" x2="126" y2="240" stroke={accentColor} strokeWidth="3" />
+          {/* 4. Modular Headgear / Crown Overlay aligned to Genshin Character Head */}
+          {hatId && hatId !== 'hat_none' && (
+            <g transform="translate(0, -14) scale(0.92)" style={{ transformOrigin: '130px 44px' }}>
+              {renderHat(hatId)}
             </g>
-            <g
-              style={{
-                transformOrigin: '142px 184px',
-                animation: action === 'run' ? 'animeLegRunR 0.34s linear infinite' : undefined,
-              }}
-            >
-              <rect x="136" y="182" width="13" height="62" rx="6" fill={isGirl ? '#FFEDD5' : '#1E293B'} stroke="#0F172A" strokeWidth="2.2" />
-              <path d="M134 236 L151 236 L155 286 L132 286 Z" fill="#1E293B" stroke="#0F172A" strokeWidth="2.2" />
-              <line x1="134" y1="240" x2="151" y2="240" stroke={accentColor} strokeWidth="3" />
+          )}
+
+          {/* 5. Modular Right-Hand Weapon Overlay with 60fps Attack Swing Animation */}
+          <g style={{ transformOrigin: '164px 146px', animation: weaponAnim }}>
+            <g transform="translate(4, -6)">
+              {renderWeapon(weaponId)}
             </g>
           </g>
 
-          {/* 5. Left Arm + Left-Hand Shield */}
-          <g>
-            <path d="M106 124 L86 166" stroke="#FFE4C4" strokeWidth="8.5" strokeLinecap="round" />
-            <circle cx="85" cy="168" r="5.5" fill="#FFE4C4" stroke="#9A3412" strokeWidth="1.4" />
-            {renderShield(shieldId)}
-          </g>
-
-          {/* 6. Torso Group + Vision Emblem */}
-          {renderOutfitTorso(outfitId, isGirl, charStyle.visionColor)}
-
-          {/* 7. Sleek Teen Genshin Head + Sparkling Star Eyes + 12 Hats */}
-          <g>
-            {/* Slender Neck */}
-            <rect x="124" y="102" width="12" height="18" rx="4" fill="#FDBA74" />
-            {/* V-Chin Anime Face */}
-            <path
-              d="M98 72 C98 44, 162 44, 162 72 C162 94, 145 106, 130 108 C115 106, 98 94, 98 72 Z"
-              fill="#FFEDD5"
-              stroke="#9A3412"
-              strokeWidth="1.9"
-            />
-            <ellipse cx="108" cy="86" rx="5" ry="2.6" fill="#FB7185" opacity="0.42" />
-            <ellipse cx="152" cy="86" rx="5" ry="2.6" fill="#FB7185" opacity="0.42" />
-
-            {/* Genshin Sparkling Eyes */}
-            {action === 'hurt' ? (
-              <g stroke="#1E293B" strokeWidth="2.6" fill="none" strokeLinecap="round">
-                <path d="M109 73 L119 78 L109 83" />
-                <path d="M151 73 L141 78 L151 83" />
-              </g>
-            ) : (
-              <g style={{ transformOrigin: '130px 78px', animation: 'animeEyeBlink 4.2s infinite' }}>
-                <path d="M107 70 Q116 65 124 72" fill="none" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
-                <path d="M136 72 Q144 65 153 70" fill="none" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
-                <ellipse cx="116" cy="78" rx="6.8" ry="8.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.3" />
-                <ellipse cx="116" cy="79" rx="5.2" ry="6.4" fill={`url(#${uid}-iris)`} />
-                <polygon points="116,75 117.5,78 120.5,79.5 117.5,81 116,84 114.5,81 111.5,79.5 114.5,78" fill="#FEF08A" opacity="0.8" />
-                <circle cx="113.5" cy="74.5" r="2.4" fill="#FFFFFF" />
-                <circle cx="118.5" cy="82" r="1.2" fill="#FFFFFF" />
-
-                <ellipse cx="144" cy="78" rx="6.8" ry="8.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.3" />
-                <ellipse cx="144" cy="79" rx="5.2" ry="6.4" fill={`url(#${uid}-iris)`} />
-                <polygon points="144,75 145.5,78 148.5,79.5 145.5,81 144,84 142.5,81 139.5,79.5 142.5,78" fill="#FEF08A" opacity="0.8" />
-                <circle cx="141.5" cy="74.5" r="2.4" fill="#FFFFFF" />
-                <circle cx="146.5" cy="82" r="1.2" fill="#FFFFFF" />
-
-                {isAttacking && (
-                  <g stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round">
-                    <line x1="108" y1="65" x2="122" y2="69" />
-                    <line x1="152" y1="65" x2="138" y2="69" />
-                  </g>
-                )}
-              </g>
-            )}
-
-            {/* Mouth */}
-            {action === 'hurt' ? (
-              <circle cx="130" cy="94" r="3.5" fill="#E11D48" />
-            ) : isAttacking ? (
-              <path d="M124 92 Q130 98 136 92 Z" fill="#E11D48" stroke="#881337" strokeWidth="1.3" />
-            ) : (
-              <path d="M124 92 Q130 97 136 92" fill="none" stroke="#9A3412" strokeWidth="2" strokeLinecap="round" />
-            )}
-
-            {/* Multi-Lock Genshin Front Bangs + Hair Halo */}
-            {isGirl ? (
-              <path
-                d="M94 72 C94 36, 166 36, 166 72 C156 54, 146 62, 140 48 C134 64, 126 64, 120 48 C114 62, 104 54, 94 72 Z"
-                fill={hairMain}
-                stroke="#1E1B4B"
-                strokeWidth="2"
-              />
-            ) : (
-              <path
-                d="M94 70 C94 36, 166 36, 166 70 L156 52 L144 66 L132 42 L118 66 L106 50 Z"
-                fill={hairMain}
-                stroke="#0F172A"
-                strokeWidth="2"
-              />
-            )}
-            <path d="M106 49 Q130 42 154 49" fill="none" stroke={hairHighlight} strokeWidth="2.8" strokeLinecap="round" opacity="0.72" />
-
-            {/* 12 Distinct 2D Anime Hats */}
-            {renderHat(hatId)}
-          </g>
-
-          {/* 8. Weapon Arm Group (14 Detailed Weapons) */}
-          <g style={{ transformOrigin: '154px 124px', animation: weaponAnim }}>
-            <path d="M154 124 L172 166" stroke="#FFE4C4" strokeWidth="8.5" strokeLinecap="round" />
-            <circle cx="173" cy="168" r="5.5" fill="#FFE4C4" stroke="#9A3412" strokeWidth="1.4" />
-            {renderWeapon(weaponId)}
-          </g>
-
-          {/* 9. Slash Arc VFX on Attack/Ultimate */}
+          {/* 6. Elemental Slash Arc VFX on Attack/Ultimate */}
           {isAttacking && (
             <path
               d="M164 62 Q244 134 176 218"
