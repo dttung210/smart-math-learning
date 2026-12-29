@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Stage3DProps } from './types';
 import type { StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import type { AvatarAction } from '@/components/avatar/CartoonHeroAvatar';
+import AnimeBattleArena2D from '@/components/game2d/AnimeBattleArena2D';
 import { triggerCartoonBurst } from '@/components/cartoon/CartoonBurstFx';
 import { triggerConfettiCelebrate } from '@/components/cartoon/ConfettiCelebrate';
 import {
@@ -9,20 +10,11 @@ import {
   type EnemyState,
 } from './CartoonEnemySprite';
 
-const ArenaBattle3DWebGL = lazy(() => import('./ArenaBattle3DWebGL'));
-
 export interface KnightArenaStageProps extends Stage3DProps {
   wardrobe?: StudentWardrobeState | null;
   gradeNum?: number;
   studentName?: string;
 }
-
-const STAGE_BACKDROPS: Record<1 | 2 | 3 | 4, string> = {
-  1: '/images/game3d/stage1-bridge-3d.jpg',
-  2: '/images/game3d/stage2-corridor-3d.jpg',
-  3: '/images/game3d/stage3-tower-3d.jpg',
-  4: '/images/game3d/stage4-boss-arena-3d.jpg',
-};
 
 interface Particle2D {
   x: number;
@@ -399,42 +391,19 @@ export default function KnightArenaStageWebGL(props: KnightArenaStageProps) {
         freezeActive ? 'ring-2 ring-inset ring-sky-300/75' : ''
       }`}
     >
-      {/* 4-Stage 3D HD Backdrop */}
-      <div
-        ref={bgRef}
-        className="pointer-events-none absolute inset-0 transition-transform duration-75 will-change-transform"
-      >
-        <img
-          src={STAGE_BACKDROPS[stageNum] || STAGE_BACKDROPS[1]}
-          alt={`Đấu trường Ải ${stageNum}`}
-          loading="eager"
-          decoding="async"
-          className="h-full w-full object-cover opacity-45"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#07151B]/65 via-[#07151B]/20 to-[#07151B]/75" />
-      </div>
-
-      {/* Main Full-Width 3D WebGL PBR Arena Stage (Real .glb Hero vs Real .glb Enemy) */}
+      {/* Main Full-Width 2D Anime Action RPG 4-Layer Parallax Arena */}
       <div className="absolute inset-0 z-10">
-        <Suspense
-          fallback={
-            <div className="flex h-full w-full items-center justify-center text-xs font-bold text-teal-200">
-              Đang nạp mô hình 3D...
-            </div>
-          }
-        >
-          <ArenaBattle3DWebGL
-            stageNum={stageNum}
-            gradeNum={gradeNum}
-            wardrobe={wardrobe}
-            heroAction={heroAction}
-            enemyState={enemyState}
-            combo={combo}
-            progress={progress}
-            vfxTriggerKey={eventSeq}
-            className="h-full w-full"
-          />
-        </Suspense>
+        <AnimeBattleArena2D
+          stageNum={stageNum}
+          gradeNum={gradeNum}
+          wardrobe={wardrobe}
+          heroAction={heroAction}
+          enemyState={enemyState}
+          combo={combo}
+          progress={progress}
+          vfxTriggerKey={eventSeq}
+          className="h-full w-full"
+        />
       </div>
 
       {/* TOP VS COMBAT HUD */}

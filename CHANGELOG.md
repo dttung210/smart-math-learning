@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v130.0 — Plan 02: Game 2D Anime Action RPG 4 Lớp Parallax, 4 Quái/Rồng 2D Ghép Khớp & Hoạt Ảnh Tung Chiêu Tương Tác — 2026-12-29
+- **4 Quái / Trùm 2D Anime Ghép Khớp (`web/src/components/game2d/AnimeMonster2DRig.tsx`)**:
+  - `viewBox="0 0 260 260"` SVG cel-shading + keyframe 60fps riêng cho 4 Ải: Ải 1 Vệ Binh Đá Cổ Ngữ (búa ngọc), Ải 2 Chiến Binh Sét Tốc Độ (song kiếm sét), Ải 3 Pháp Sư Tháp Hắc Ám (sách cổ + 3 cầu xoay), Ải 4 Hỏa Long Trùm Cuối (cánh đỏ-vàng vỗ 60fps, đuôi vẫy, khạc cầu lửa) với đủ trạng thái `idle`, `attack`, `hurt`, `defeated`.
+- **Sân Khấu 2D Action RPG 4 Lớp Parallax (`web/src/components/game2d/AnimeBattleArena2D.tsx`, `KnightArenaStageWebGL.tsx`)**:
+  - `AnimeBattleArena2D.tsx`: 4 màn chơi 2D Parallax 4 lớp chiều sâu riêng biệt, Auto-Run mở màn (1.1s), lao đòn kèm dư ảnh, chiêu thức 2D riêng theo loại vũ khí đang cầm (Kiếm khí, Mũi tên ánh sáng, Cầu phép, Lốc hoa anh đào, Tia sét, Thương lửa), Cut-in `⚡ TUYỆT KỸ ANIME COMBO xN!` khi `combo >= 3` / `ultimate`, phản đòn Quái/Rồng & ăn mừng chiến thắng.
+  - `KnightArenaStageWebGL.tsx`: hủy bỏ hoàn toàn `ArenaBattle3DWebGL` (Three.js `.glb` 3D), render trực tiếp `<AnimeBattleArena2D />` toàn chiều ngang (chunk `29.98 kB`), giữ nguyên HUD đối kháng, số sát thương bay 60fps, `triggerConfettiCelebrate('victory')` & bố cục Không Cuộn `100vh`.
+- **Kiểm chứng, 4 Ảnh QA Production & Deploy**:
+  - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.08s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`cc3b0fa3-1b73-4eff-a4b8-967a92c04f97`, `/api/health` HTTP 200).
+  - Chụp & kiểm tra trực quan 4 ảnh `1366×768` trên `https://toan.thaytung.workers.dev/?v=130`: `qa_v130_anime2d_wardrobe_base.png`, `qa_v130_anime2d_wardrobe_fullgear.png`, `qa_v130_anime2d_stage1_bridge.png`, `qa_v130_anime2d_stage4_dragon_boss.png`.
+
 ## v129.0 — Plan 01: Nhân Vật 2D Anime Ghép Khớp 60fps Chi Tiết Từng Món Đồ & Phòng Thay Đồ 2D Anime — 2026-12-29
 - **Nhân Vật 2D Anime Cel-Shading 60fps (`web/src/components/avatar/AnimeHero2DRig.tsx`)**:
   - Xây dựng nhân vật 2D Anime Chibi/Action RPG (`viewBox="0 0 240 280"`) gồm các lớp khớp tách rời (`backAuraLayer`, `capeLayer`, `backHairLayer`, `legsGroup`, `torsoGroup`, `headGroup`, `weaponArmGroup`, `slashArc`) chạy keyframe 60fps (`idle`, `run`, `attack`, `ultimate`, `hurt`, `victory`, `greet`).

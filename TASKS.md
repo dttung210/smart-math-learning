@@ -2,6 +2,9 @@
 
 Cập nhật lần cuối: 2026-12-29
 
+- [x] **v130.0 (Plan 02: Game 2D Anime Action RPG 4 Lớp Parallax, 4 Quái/Rồng 2D Ghép Khớp & Hoạt Ảnh Tung Chiêu Tương Tác)**:
+  - Tạo `AnimeMonster2DRig.tsx` (4 Quái/Rồng 2D cel-shading 60fps) & `AnimeBattleArena2D.tsx` (4 màn chơi 2D Parallax 4 lớp, Auto-Run 1.1s, chiêu thức theo vũ khí, Cut-in `⚡ TUYỆT KỸ ANIME COMBO xN!`), gỡ bỏ hoàn toàn `ArenaBattle3DWebGL` trong `KnightArenaStageWebGL.tsx` (chunk `29.98 kB`).
+  - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.08s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`cc3b0fa3-1b73-4eff-a4b8-967a92c04f97`, `/api/health` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v130_anime2d_wardrobe_base.png`, `qa_v130_anime2d_wardrobe_fullgear.png`, `qa_v130_anime2d_stage1_bridge.png`, `qa_v130_anime2d_stage4_dragon_boss.png`) PASS.
 - [x] **v129.0 (Plan 01: Nhân Vật 2D Anime Ghép Khớp 60fps Chi Tiết Từng Món Đồ & Phòng Thay Đồ 2D Anime)**:
   - Tạo `AnimeHero2DRig.tsx` (`viewBox="0 0 240 280"`, 16 trang phục + 12 mũ + 10 vũ khí + 6 cánh/hào quang 60fps), đại tu `HeroAvatar3DWebGL.tsx` (bỏ `three`/`glbHeroEngine.ts`, dùng `<AnimeHero2DRig showPedestal />`, chunk `3.35 kB`), và đồng bộ `WardrobeShopModal.tsx`, `CartoonHeroAvatar.tsx`, `CompanionAvatar3D.tsx`.
   - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.88s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`) và deploy Cloudflare Workers (`/api/health` HTTP 200) PASS.
