@@ -580,7 +580,7 @@ export function HomeLanding({
               >
                 <div className="relative overflow-hidden rounded-2xl">
                   <img
-                    src="/images/home-hero-editorial.jpg"
+                    src="/images/home-hero-editorial.jpg?v=181"
                     alt="Học viện Toán Thầy Tùng"
                     width={1200}
                     height={675}
@@ -604,7 +604,7 @@ export function HomeLanding({
                   className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#D3BC8E]/80 bg-[#1B1228] p-4 text-left text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110"
                 >
                   <img
-                    src="/images/home-rpg-arena-3d.jpg"
+                    src="/images/home-rpg-arena-3d.jpg?v=181"
                     alt="Đấu trường Đối kháng 3D Teyvat"
                     className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
@@ -628,7 +628,7 @@ export function HomeLanding({
                   className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#D3BC8E]/80 bg-[#0F172A] p-4 text-left text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110"
                 >
                   <img
-                    src="/images/home-theory-lab-3d.jpg"
+                    src="/images/home-theory-lab-3d.jpg?v=181"
                     alt="Chẩn đoán Lý thuyết 3 màu"
                     className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
@@ -1166,7 +1166,7 @@ export function HomeLanding({
               <div className="space-y-4 lg:col-span-7">
                 <div className="overflow-hidden rounded-xl border border-teal-500/20 bg-white/60 p-2.5 dark:border-teal-400/20 dark:bg-slate-900/60">
                   <img
-                    src={`/images/grade-${currentTrack.id}-editorial.jpg`}
+                    src={`/images/grade-${currentTrack.id}-editorial.jpg?v=181`}
                     alt={`Minh họa trọng tâm ${currentTrack.label} KNTT`}
                     width={1200}
                     height={675}
