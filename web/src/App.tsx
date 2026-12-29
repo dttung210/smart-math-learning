@@ -456,25 +456,29 @@ export default function App() {
           >
             <div className="relative shrink-0">
               {logoFailed ? (
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#0891B2] text-xs font-extrabold tracking-tight text-white shadow-sm ring-2 ring-teal-400/40">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#B45309] to-[#E11D48] text-sm font-black tracking-tight text-white shadow-lg ring-2 ring-amber-300/80">
                   TT
                 </div>
               ) : (
                 <img
                   src={brandLogoUrl}
                   alt="Toán Thầy Tùng"
+                  loading="eager"
                   onError={() => setLogoFailed(true)}
-                  className="h-9 w-9 rounded-full bg-[#F0FDFA] object-cover shadow-sm ring-2 ring-teal-400/40 transition-transform duration-200 group-hover:scale-105"
+                  className={cn(
+                    'rounded-full bg-[#FCF9EC] object-cover shadow-lg shadow-amber-500/20 ring-2 ring-amber-300/80 transition-transform duration-200 group-hover:scale-105',
+                    sidebarCollapsed ? 'h-11 w-11' : 'h-12 w-12'
+                  )}
                 />
               )}
             </div>
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <strong className="font-display block truncate text-xs font-extrabold tracking-tight text-white">
+                <strong className="font-display block truncate text-sm font-black tracking-tight text-white">
                   TOÁN THẦY TÙNG
                 </strong>
-                <small className="block truncate text-[10px] font-medium text-teal-200/70">
-                  Cartoon Studio 3D
+                <small className="block truncate text-[11px] font-semibold text-amber-200/85">
+                  Toán THCS &amp; Ôn vào 10
                 </small>
               </div>
             )}
@@ -654,18 +658,19 @@ export default function App() {
                   className="flex items-center gap-2.5 text-left"
                 >
                   {logoFailed ? (
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#0891B2] text-xs font-extrabold text-white">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#B45309] to-[#E11D48] text-sm font-black text-white ring-2 ring-amber-300/80">
                       TT
                     </div>
                   ) : (
                     <img
                       src={brandLogoUrl}
                       alt="Toán Thầy Tùng"
+                      loading="eager"
                       onError={() => setLogoFailed(true)}
-                      className="h-8 w-8 rounded-full bg-[#F0FDFA] object-cover ring-2 ring-teal-400/40"
+                      className="h-11 w-11 rounded-full bg-[#FCF9EC] object-cover shadow-md ring-2 ring-amber-300/80"
                     />
                   )}
-                  <strong className="font-display text-xs font-extrabold tracking-tight text-white">
+                  <strong className="font-display text-sm font-black tracking-tight text-white">
                     TOÁN THẦY TÙNG
                   </strong>
                 </button>
@@ -1110,25 +1115,50 @@ export default function App() {
       >
         <div className="mx-auto grid max-w-[1320px] gap-6 px-5 sm:px-6 md:grid-cols-3 md:items-start">
           {/* Cột 1: Thương hiệu */}
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2.5">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3.5">
               <img
                 src={brandLogoUrl}
                 alt="Toán Thầy Tùng"
-                className="h-8 w-8 rounded-full bg-[#FCF9EC] object-cover ring-2 ring-primary/35"
+                loading="eager"
+                className="h-14 w-14 shrink-0 rounded-full bg-[#FCF9EC] object-cover shadow-md ring-2 ring-amber-500/75"
               />
               <div>
-                <div className="font-display text-sm font-extrabold tracking-tight text-foreground">
+                <div className="font-display text-base font-black tracking-tight text-foreground">
                   TOÁN <span className="text-primary">THẦY TÙNG</span>
                 </div>
-                <div className="text-[11px] font-medium text-muted-foreground">
+                <div className="text-xs font-semibold text-muted-foreground">
                   Toán THCS 6–9 &amp; Ôn thi vào 10 (SGK KNTT)
                 </div>
               </div>
             </div>
-            <p className="max-w-xs text-[11px] leading-relaxed text-muted-foreground">
-              Không gian học Toán trực quan kết hợp Video 16:9, Infographic, Phòng Lý thuyết chẩn đoán &amp; Đấu trường 4 Ải.
+            <p className="max-w-sm text-[11px] leading-relaxed text-muted-foreground">
+              Không gian học Toán trực quan kết hợp Video 16:9, Infographic, Phòng Lý thuyết chẩn đoán, Phòng Luyện thi Azota &amp; Đấu trường 4 Ải.
             </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href="tel:0346081166"
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-extrabold text-emerald-700 transition hover:bg-emerald-500 hover:text-white dark:text-emerald-300"
+              >
+                📞 SĐT: 0346081166
+              </a>
+              <a
+                href="https://zalo.me/0346081166"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-[11px] font-extrabold text-sky-700 transition hover:bg-sky-500 hover:text-white dark:text-sky-300"
+              >
+                💬 Zalo: Thầy Tùng
+              </a>
+              <a
+                href="https://www.facebook.com/dang.tung.572106/?locale=vi_VN"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-blue-600/40 bg-blue-600/10 px-3 py-1.5 text-[11px] font-extrabold text-blue-700 transition hover:bg-blue-600 hover:text-white dark:text-blue-300"
+              >
+                📘 Facebook Thầy Tùng
+              </a>
+            </div>
           </div>
 
           {/* Cột 2: Liên kết nhanh */}
