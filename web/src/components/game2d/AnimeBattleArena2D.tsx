@@ -127,6 +127,7 @@ export default function AnimeBattleArena2D({
 }: AnimeBattleArena2DProps) {
   const [introRunning, setIntroRunning] = useState(true);
   const [heroPhase, setHeroPhase] = useState<'idle' | 'dash' | 'strike' | 'retreat'>('idle');
+  const [bossPhase, setBossPhase] = useState<'idle' | 'charge' | 'strike'>('idle');
   const [shaking, setShaking] = useState(false);
   const [heroSkillBurst, setHeroSkillBurst] = useState<number>(0);
   const [enemyAttackBurst, setEnemyAttackBurst] = useState<number>(0);
@@ -180,14 +181,34 @@ export default function AnimeBattleArena2D({
       };
     }
     if (enemyState === 'attack') {
-      setEnemyAttackBurst(vfxTriggerKey);
-      setHeroHitFlash(true);
-      setShaking(true);
-      const t1 = window.setTimeout(() => setShaking(false), 850);
-      const t2 = window.setTimeout(() => setHeroHitFlash(false), 1450);
+      // Phase 1 (0..380ms): Boss charges energy + displays Skill Name (Hero NOT hit yet!)
+      setBossPhase('charge');
+      setEnemyAttackBurst(0);
+      setHeroHitFlash(false);
+
+      // Phase 2 (380ms): Boss unleashes accurate projectile/beam toward Hero
+      const tCharge = window.setTimeout(() => {
+        setBossPhase('strike');
+        setEnemyAttackBurst(vfxTriggerKey);
+      }, 380);
+
+      // Exact impact moment (600ms): Beam reaches Hero -> Hero recoils + red flash + -1 heart + screen shake!
+      const tImpact = window.setTimeout(() => {
+        setHeroHitFlash(true);
+        setShaking(true);
+      }, 600);
+
+      const tShakeOff = window.setTimeout(() => setShaking(false), 1150);
+      const tDone = window.setTimeout(() => {
+        setHeroHitFlash(false);
+        setBossPhase('idle');
+      }, 1580);
+
       return () => {
-        window.clearTimeout(t1);
-        window.clearTimeout(t2);
+        window.clearTimeout(tCharge);
+        window.clearTimeout(tImpact);
+        window.clearTimeout(tShakeOff);
+        window.clearTimeout(tDone);
       };
     }
   }, [vfxTriggerKey, heroAction, enemyState, combo]);
@@ -226,10 +247,12 @@ export default function AnimeBattleArena2D({
   };
   const stageBgUrl = stageBgMap[stageNum] || stageBgMap[1];
 
-  // Hero walks step-by-step smoothly toward Boss on ground (no teleport jump), strikes, then walks back!
+  // Hero walks step-by-step smoothly toward Boss (Gunners stop at mid-range 34% to fire laser; Melee walks up to 55%!)
   const heroLeft =
     heroPhase === 'dash' || heroPhase === 'strike'
-      ? '54%'
+      ? isGunner
+        ? '34%'
+        : '55%'
       : heroHitFlash
         ? '9%'
         : '14%';
@@ -466,11 +489,19 @@ export default function AnimeBattleArena2D({
 
       {/* ================= MONSTER / DRAGON AAA ANIME BOSS RIG ================= */}
       <div
-        className="pointer-events-none absolute bottom-[10%] right-[8%] z-20 h-[76%] w-52 transition-transform duration-300"
+        className="pointer-events-none absolute bottom-[10%] z-20 h-[76%] w-52 transition-all duration-300"
         style={{
+          right: bossPhase === 'strike' ? '15%' : '8%',
           transform: heroPhase === 'strike' ? 'translateX(16px) rotate(4deg)' : 'translateX(0px)',
         }}
       >
+        {/* Phase 1 Boss Charge Glow Ring before unleashing attack */}
+        {bossPhase === 'charge' && (
+          <div
+            className="pointer-events-none absolute inset-4 rounded-full border-4 border-amber-300/90 bg-rose-500/20 blur-[1px]"
+            style={{ animation: 'impactBurst 0.42s ease-out infinite' }}
+          />
+        )}
         {heroSkillBurst > 0 && (
           <div
             key={`dmg-${heroSkillBurst}`}
@@ -483,34 +514,39 @@ export default function AnimeBattleArena2D({
         <AnimeMonster2DRig stageNum={stageNum} state={enemyState} gradeNum={gradeNum} className="h-full w-full" />
       </div>
 
-      {/* ================= CINEMATIC 3-LAYER HERO SLASH / ENERGY BLAST ON BOSS (~1.05s) ================= */}
+      {/* ================= CINEMATIC HERO SLASH / GUNNER LASER ALIGNED TO BOSS HITBOX (~1.05s) ================= */}
       {heroSkillBurst > 0 && (
-        <div
-          key={`hero-vfx-${heroSkillBurst}`}
-          className="pointer-events-none absolute bottom-[22%] right-[10%] z-25"
-          style={{ animation: 'xSlashPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
-        >
-          {skillType === 'arrow' ? (
-            /* Fontaine Crystal Gunner Energy Blast + Impact Ring */
-            <svg width="180" height="84" viewBox="0 0 180 84">
-              <line x1="6" y1="42" x2="136" y2="42" stroke="#0284C7" strokeWidth="18" strokeLinecap="round" opacity="0.65" />
-              <line x1="8" y1="42" x2="140" y2="42" stroke="#38BDF8" strokeWidth="11" strokeLinecap="round" />
-              <line x1="14" y1="42" x2="136" y2="42" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" />
-              <polygon points="128,12 174,42 128,72" fill="#FEF08A" stroke="#38BDF8" strokeWidth="3" />
-              <circle cx="152" cy="42" r="26" fill="none" stroke="#E0F2FE" strokeWidth="3" strokeDasharray="8 6" />
+        skillType === 'arrow' ? (
+          /* Fontaine Gunner: Continuous Crystal Energy Beam from Hero Gun Barrel (left 43%) straight into Boss Chest (right 16%)! */
+          <div
+            key={`hero-beam-${heroSkillBurst}`}
+            className="pointer-events-none absolute bottom-[34%] left-[43%] right-[16%] z-25 h-16 origin-left"
+            style={{ animation: 'fireBreathBeam 0.95s ease-out forwards' }}
+          >
+            <svg viewBox="0 0 460 64" preserveAspectRatio="none" className="h-full w-full overflow-visible">
+              <line x1="0" y1="32" x2="425" y2="32" stroke="#0284C7" strokeWidth="22" strokeLinecap="round" opacity="0.65" />
+              <line x1="4" y1="32" x2="430" y2="32" stroke="#38BDF8" strokeWidth="12" strokeLinecap="round" />
+              <line x1="10" y1="32" x2="428" y2="32" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+              <circle cx="436" cy="32" r="24" fill="#FEF08A" fillOpacity="0.9" stroke="#38BDF8" strokeWidth="4" />
             </svg>
-          ) : (
-            /* Huge 3-Layer Crescent Sword Slash + Hit Flash */
-            <svg width="170" height="170" viewBox="0 0 170 170">
-              <path d="M22 14 Q156 85 22 156 Q88 85 22 14 Z" fill={vfxColor} fillOpacity="0.92" stroke="#FFFFFF" strokeWidth="4.5" />
-              <path d="M40 28 Q134 85 40 142 Q88 85 40 28 Z" fill="#FEF08A" fillOpacity="0.95" />
-              <line x1="20" y1="150" x2="152" y2="20" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+          </div>
+        ) : (
+          /* Melee Hero: Huge 3-Layer Crescent Sword Slash right at Hero-Boss intersection (right 13%) */
+          <div
+            key={`hero-vfx-${heroSkillBurst}`}
+            className="pointer-events-none absolute bottom-[22%] right-[13%] z-25"
+            style={{ animation: 'xSlashPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+          >
+            <svg width="176" height="176" viewBox="0 0 176 176">
+              <path d="M22 14 Q160 88 22 162 Q90 88 22 14 Z" fill={vfxColor} fillOpacity="0.92" stroke="#FFFFFF" strokeWidth="4.5" />
+              <path d="M40 28 Q138 88 40 148 Q90 88 40 28 Z" fill="#FEF08A" fillOpacity="0.95" />
+              <line x1="20" y1="156" x2="156" y2="20" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
               {(heroAction === 'ultimate' || combo >= 3) && (
-                <path d="M148 14 Q14 85 148 156 Q82 85 148 14 Z" fill="#FDE047" fillOpacity="0.88" stroke="#FFFFFF" strokeWidth="3.5" />
+                <path d="M154 14 Q16 88 154 162 Q86 88 154 14 Z" fill="#FDE047" fillOpacity="0.88" stroke="#FFFFFF" strokeWidth="3.5" />
               )}
             </svg>
-          )}
-        </div>
+          </div>
+        )
       )}
 
       {/* ================= PET SIGNATURE COMBAT SKILL VFX ================= */}

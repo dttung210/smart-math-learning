@@ -1092,6 +1092,13 @@ export default function AnimeHero2DRig({
         }}
       >
         <defs>
+          <filter id={`${uid}-glow`} x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
           <linearGradient id={`${uid}-fire`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#FDE047" />
             <stop offset="55%" stopColor="#F97316" />
@@ -1125,8 +1132,8 @@ export default function AnimeHero2DRig({
         )}
 
         <g style={{ transformOrigin: '130px 282px', animation: bodyAnim }}>
-          {/* 1. Ambient Surrounding Aura Layer (STRICTLY OFF when aura_none!) */}
-          {renderBackAura(auraId, uid, vfxColor)}
+          {/* 1. Ambient Surrounding Aura Layer with Soft Luminous Glow (STRICTLY OFF when aura_none!) */}
+          <g filter={`url(#${uid}-glow)`}>{renderBackAura(auraId, uid, vfxColor)}</g>
 
           {/* 2. Dedicated Multi-Layered Animated Wings Layer (wingId) */}
           {renderWings(wingId, uid)}
