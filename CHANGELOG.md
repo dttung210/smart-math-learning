@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v128.0 (v127.0 + QA Production) — Hệ Thống Xoay Vòng Key Gemini + Cập Nhật Mô Hình Mới Nhất + Phòng Luyện Thi Kiểu Azota Toàn Diện — 2026-12-28
+- **Backend Xoay Vòng Key Gemini & Phòng Thi Azota (`web/worker/geminiRotator.mjs`, `web/worker/index.mjs`, `web/migrations/0057_azota_exam_and_gemini_ai.sql`, `web/tests/azota-gemini.test.mjs`)**:
+  - `geminiRotator.mjs`: `maskApiKey` (`AIza...xxxx`, tuyệt đối không lộ key thô), `getActiveGeminiModel`, `refreshGeminiModels`, `callGeminiWithRotation` (Round-Robin tối đa 8 key `enabled = 1`, tự bỏ qua 429/400/401/403, hỗ trợ ảnh base64 `inlineData`, cập nhật `usage_count`/`error_count`/`last_status`/`last_used_at` vào D1) & `gradeMcqAnswers`.
+  - `worker/index.mjs`: Admin AI (`/api/admin/ai/config`, `/keys`, `/keys/:id`, `/models/refresh`, `/models/select`), Admin Azota Exam (`/api/admin/exams`, `/parse-ai`, `/submissions`, `/ai-grade`, `/grade`), Student/Public Exam (`/api/exams`, `/api/exams/:id` gỡ đáp án mẫu, `/submit` chấm TN trên server + tối đa 4 ảnh TL `<650KB/ảnh`, `/my-submission`).
+- **Frontend Phòng Luyện Thi Azota & Quản Trị AI/Đề Thi (`ExamRoomView.tsx`, `AdminGeminiAndExamPanel.tsx`, `App.tsx`, `AdminDashboard.tsx`)**:
+  - `ExamRoomView.tsx` & `App.tsx`: Tab `📝 Luyện thi` (`/exam`), làm bài 2 cột kiểu Azota với đồng hồ đếm ngược, phiếu trả lời nhanh, nén ảnh bài làm tự luận `<350KB` & màn hình kết quả.
+  - `AdminGeminiAndExamPanel.tsx` & `AdminDashboard.tsx`: Tab `🤖 AI Gemini` (danh sách key che mặt nạ, dán nhiều key, nút `🔄 Cập nhật mô hình mới nhất`, chọn model) & Tab `📝 Phòng thi Azota` (AI tách đề/đáp án, cài giờ mở/đóng, AI Gemini chấm ảnh tự luận + chốt điểm tay).
+- **Kiểm chứng, 4 Ảnh QA Production & Deploy**:
+  - Security scan: 0 raw `AIza` keys trong code/git/API response.
+  - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.42s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`2f089b4d-eac2-464d-b158-5288b9326996`, `/api/health` HTTP 200 & `GET /api/exams` HTTP 200).
+  - Chụp & kiểm tra trực quan 4 ảnh `1366×768` trên `https://toan.thaytung.workers.dev/?v=128`: `qa_v128_multicolor_theory.png`, `qa_v128_azota_exam_room.png`, `qa_v128_admin_gemini_keys.png`, `qa_v128_admin_exam_grading.png`.
+
 ## v126.0 — Plan 01: Thêm 4 Gói Màu Đa Sắc & Đại Tu Phòng Chẩn Đoán Lý Thuyết Hoạt Hình Trực Quan — 2026-12-28
 - **Hệ Thống 8 Gói Màu Tương Phản Đậm (`web/src/index.css`, `web/src/App.tsx`)**:
   - Bổ sung 4 gói màu mới bên cạnh 4 gói cũ: `multicolor-vivid` (`🌈 Đa Sắc Học Đường`), `sunset-amber` (`☀️ Hoàng Hôn Năng Động`), `ocean-mint` (`🌊 Đại Dương Neon`), `sakura-indigo` (`🌸 Anh Đào Học Viện`), đầy đủ token Light & Dark Mode tương phản cao, 0 ghi `localStorage` khi mount.

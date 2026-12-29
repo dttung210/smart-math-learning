@@ -1,0 +1,686 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Bot,
+  Check,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { apiRequest } from '@/lib/api';
+
+async function apiMutate<T = any>(
+  path: string,
+  method: 'PATCH' | 'DELETE',
+  body?: unknown
+): Promise<T> {
+  const res = await fetch(path, {
+    method,
+    credentials: 'same-origin',
+    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({ ok: false, error: `Lỗi HTTP ${res.status}` }));
+  if (!res.ok || data.ok === false) {
+    throw new Error(data.error || data.message || data.code || `Yêu cầu thất bại (${res.status})`);
+  }
+  return data as T;
+}
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+
+interface MaskedGeminiKey {
+  id: string;
+  key_mask: string;
+  enabled: number;
+  priority: number;
+  usage_count: number;
+  error_count: number;
+  last_status: string | null;
+  last_error: string | null;
+}
+
+export function AdminGeminiKeysPanel({ notify }: { notify: (msg: string) => void }) {
+  const [loading, setLoading] = useState(true);
+  const [keys, setKeys] = useState<MaskedGeminiKey[]>([]);
+  const [activeModel, setActiveModel] = useState('gemini-2.5-flash');
+  const [availableModels, setAvailableModels] = useState<string[]>(['gemini-2.5-flash']);
+  const [keysInput, setKeysInput] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const loadConfig = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await apiRequest<{
+        ok: true;
+        keys: MaskedGeminiKey[];
+        activeModel: string;
+        availableModels: string[];
+      }>('/api/admin/ai/config', 'GET');
+      setKeys(res.keys || []);
+      if (res.activeModel) setActiveModel(res.activeModel);
+      if (Array.isArray(res.availableModels) && res.availableModels.length > 0) {
+        setAvailableModels(res.availableModels);
+      }
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Không tải được cấu hình Gemini.');
+    } finally {
+      setLoading(false);
+    }
+  }, [notify]);
+
+  useEffect(() => {
+    void loadConfig();
+  }, [loadConfig]);
+
+  async function handleAddKeys() {
+    if (!keysInput.trim()) return;
+    setBusy(true);
+    try {
+      const res = await apiRequest<{ ok: true; added?: number }>('/api/admin/ai/keys', 'POST', {
+        keysText: keysInput,
+      });
+      setKeysInput('');
+      notify(`Đã thêm ${res.added ?? 'các'} Gemini API key mới (đã che mặt nạ an toàn).`);
+      await loadConfig();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Lỗi khi thêm key Gemini.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleToggleKey(k: MaskedGeminiKey) {
+    try {
+      await apiMutate(`/api/admin/ai/keys/${encodeURIComponent(k.id)}`, 'PATCH', {
+        enabled: !k.enabled,
+      });
+      await loadConfig();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Không thể đổi trạng thái key.');
+    }
+  }
+
+  async function handleDeleteKey(id: string) {
+    if (!window.confirm('Xóa Gemini key này khỏi danh sách xoay vòng?')) return;
+    try {
+      await apiMutate(`/api/admin/ai/keys/${encodeURIComponent(id)}`, 'DELETE');
+      notify('Đã xóa key Gemini.');
+      await loadConfig();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Lỗi khi xóa key.');
+    }
+  }
+
+  async function handleRefreshModels() {
+    setBusy(true);
+    try {
+      const res = await apiRequest<{ ok: true; models: string[] }>(
+        '/api/admin/ai/models/refresh',
+        'POST',
+        {}
+      );
+      if (Array.isArray(res.models) && res.models.length > 0) {
+        setAvailableModels(res.models);
+      }
+      notify(`Đã đồng bộ ${res.models?.length || 0} mô hình Gemini mới nhất từ Google.`);
+      await loadConfig();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Không thể cập nhật danh sách mô hình.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSelectModel() {
+    setBusy(true);
+    try {
+      await apiRequest('/api/admin/ai/models/select', 'POST', { model: activeModel });
+      notify(`Đã lưu mô hình Gemini mặc định: ${activeModel}`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Lỗi khi lưu mô hình.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="teal-glass-card space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display flex items-center gap-2 text-lg font-extrabold text-foreground">
+              <Bot className="h-5 w-5 text-primary" /> Hệ thống Xoay vòng API Key &amp; Mô hình Gemini
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Mọi key đều được lưu bảo mật trên Cloudflare D1 và chỉ hiển thị dạng mặt nạ (AIza...xxxx).
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={() => void handleRefreshModels()}
+            className="font-bold"
+          >
+            <RefreshCw className={cn('mr-1.5 h-4 w-4', busy && 'animate-spin')} />
+            🔄 Cập nhật mô hình mới nhất
+          </Button>
+        </div>
+
+        {/* Model Selector */}
+        <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900/50">
+          <div className="min-w-[240px] flex-1 space-y-1.5">
+            <Label className="text-xs font-extrabold">Mô hình Gemini đang dùng để Tách đề &amp; Chấm bài</Label>
+            <select
+              value={activeModel}
+              onChange={(e) => setActiveModel(e.target.value)}
+              className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-foreground dark:border-slate-700 dark:bg-slate-900"
+            >
+              {availableModels.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Button disabled={busy} onClick={() => void handleSelectModel()} className="btn-teal-primary h-10 font-bold">
+            <Check className="mr-1.5 h-4 w-4" /> Lưu mô hình
+          </Button>
+        </div>
+
+        {/* Paste Multiple Keys */}
+        <div className="space-y-2">
+          <Label className="text-xs font-extrabold">Thêm nhiều Gemini API Key (mỗi dòng 1 key)</Label>
+          <textarea
+            rows={3}
+            value={keysInput}
+            onChange={(e) => setKeysInput(e.target.value)}
+            placeholder="Dán các API key mới vào đây (mỗi dòng 1 key)..."
+            className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs text-foreground dark:border-slate-700 dark:bg-slate-900"
+          />
+          <Button disabled={busy || !keysInput.trim()} onClick={() => void handleAddKeys()} className="btn-amber-contrast font-bold">
+            <Plus className="mr-1.5 h-4 w-4" /> Thêm Key vào vòng xoay
+          </Button>
+        </div>
+      </div>
+
+      {/* Key List */}
+      <div className="teal-glass-card overflow-hidden p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="font-display text-sm font-extrabold text-foreground">
+            Danh sách Key Xoay vòng ({keys.length} key)
+          </h3>
+        </div>
+        {loading ? (
+          <div className="py-8 text-center text-xs font-bold text-muted-foreground">
+            <Loader2 className="mr-2 inline h-4 w-4 animate-spin" /> Đang tải danh sách key...
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+            {keys.map((k) => (
+              <div
+                key={k.id}
+                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-slate-900/60"
+              >
+                <div className="min-w-0">
+                  <div className="font-mono text-xs font-black text-foreground">{k.key_mask}</div>
+                  <div className="mt-1 flex flex-wrap gap-1.5 text-[10px] font-bold text-muted-foreground">
+                    <span>Dùng: {k.usage_count}</span>
+                    <span>• Lỗi: {k.error_count}</span>
+                    {k.last_status && <span>• {k.last_status}</span>}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void handleToggleKey(k)}
+                    className={cn(
+                      'h-7 px-2 text-[11px] font-bold',
+                      k.enabled ? 'border-emerald-400 text-emerald-700' : 'border-slate-300 text-slate-500'
+                    )}
+                  >
+                    {k.enabled ? 'Bật' : 'Tắt'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void handleDeleteKey(k.id)}
+                    className="h-7 px-2 text-rose-600 hover:bg-rose-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface AdminExamRecord {
+  id: string;
+  title: string;
+  grade: number;
+  duration_min: number;
+  open_at?: string | null;
+  close_at?: string | null;
+  mcq_max_score: number;
+  essay_max_score: number;
+  status: string;
+  questions?: Array<{ id: string; type: 'mcq' | 'essay'; prompt: string; options?: string[]; correctIndex?: number; points?: number }>;
+}
+
+interface AdminSubmissionRecord {
+  id: string;
+  student_id: string;
+  student_code?: string;
+  student_name?: string;
+  mcq_score: number;
+  essay_score: number | null;
+  total_score: number | null;
+  essay_text?: string | null;
+  essay_images?: string[];
+  ai_suggested_score?: number | null;
+  ai_feedback?: string | null;
+  teacher_feedback?: string | null;
+  submitted_at?: string;
+}
+
+export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void }) {
+  const [exams, setExams] = useState<AdminExamRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  // Create / Edit Exam Form
+  const [title, setTitle] = useState('');
+  const [grade, setGrade] = useState(9);
+  const [durationMin, setDurationMin] = useState(45);
+  const [openAt, setOpenAt] = useState('');
+  const [closeAt, setCloseAt] = useState('');
+  const [mcqMaxScore, setMcqMaxScore] = useState(7);
+  const [essayMaxScore, setEssayMaxScore] = useState(3);
+  const [status, setStatus] = useState<'published' | 'draft'>('published');
+  const [rawText, setRawText] = useState('');
+  const [parsedQuestions, setParsedQuestions] = useState<any[]>([]);
+
+  // Submissions Drawer
+  const [selectedExam, setSelectedExam] = useState<AdminExamRecord | null>(null);
+  const [submissions, setSubmissions] = useState<AdminSubmissionRecord[]>([]);
+  const [gradeInputs, setGradeInputs] = useState<Record<string, { score: string; feedback: string }>>({});
+
+  const loadExams = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await apiRequest<{ ok: true; exams: AdminExamRecord[] }>('/api/admin/exams', 'GET');
+      setExams(res.exams || []);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Không tải được danh sách đề thi.');
+    } finally {
+      setLoading(false);
+    }
+  }, [notify]);
+
+  useEffect(() => {
+    void loadExams();
+  }, [loadExams]);
+
+  async function handleParseWithAi() {
+    if (!rawText.trim()) return;
+    setBusy(true);
+    try {
+      const res = await apiRequest<{ ok: true; questions: any[] }>('/api/admin/exams/parse-ai', 'POST', {
+        rawText,
+        grade,
+      });
+      setParsedQuestions(res.questions || []);
+      notify(`AI Gemini đã tách thành công ${res.questions?.length || 0} câu hỏi!`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Lỗi khi phân tích đề bằng AI.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCreateExam() {
+    if (!title.trim()) {
+      notify('Vui lòng nhập tiêu đề đề thi.');
+      return;
+    }
+    setBusy(true);
+    try {
+      await apiRequest('/api/admin/exams', 'POST', {
+        title: title.trim(),
+        grade,
+        duration_min: durationMin,
+        open_at: openAt || null,
+        close_at: closeAt || null,
+        mcq_max_score: mcqMaxScore,
+        essay_max_score: essayMaxScore,
+        status,
+        questions: parsedQuestions,
+      });
+      setTitle('');
+      setRawText('');
+      setParsedQuestions([]);
+      notify('Đã tạo đề thi Azota mới thành công!');
+      await loadExams();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Lỗi khi tạo đề thi.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteExam(id: string) {
+    if (!window.confirm('Xóa đề thi này?')) return;
+    try {
+      await apiMutate(`/api/admin/exams/${encodeURIComponent(id)}`, 'DELETE');
+      notify('Đã xóa đề thi.');
+      await loadExams();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Lỗi khi xóa đề thi.');
+    }
+  }
+
+  async function handleOpenSubmissions(exam: AdminExamRecord) {
+    setSelectedExam(exam);
+    try {
+      const res = await apiRequest<{ ok: true; submissions: AdminSubmissionRecord[] }>(
+        `/api/admin/exams/${encodeURIComponent(exam.id)}/submissions`,
+        'GET'
+      );
+      const list = res.submissions || [];
+      setSubmissions(list);
+      const map: Record<string, { score: string; feedback: string }> = {};
+      for (const s of list) {
+        map[s.id] = {
+          score: s.essay_score !== null && s.essay_score !== undefined ? String(s.essay_score) : String(s.ai_suggested_score ?? ''),
+          feedback: s.teacher_feedback || s.ai_feedback || '',
+        };
+      }
+      setGradeInputs(map);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Không tải được bài nộp.');
+    }
+  }
+
+  async function handleAiGradeSubmission(subId: string) {
+    setBusy(true);
+    try {
+      const res = await apiRequest<{ ok: true; suggestedScore?: number; feedback?: string }>(
+        `/api/admin/submissions/${encodeURIComponent(subId)}/ai-grade`,
+        'POST',
+        {}
+      );
+      setGradeInputs((prev) => ({
+        ...prev,
+        [subId]: {
+          score: res.suggestedScore !== undefined ? String(res.suggestedScore) : prev[subId]?.score || '',
+          feedback: res.feedback || prev[subId]?.feedback || '',
+        },
+      }));
+      notify('AI Gemini đã chấm gợi ý xong bài Tự luận!');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'AI chấm tự luận thất bại.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSaveGrade(subId: string) {
+    const entry = gradeInputs[subId];
+    if (!entry) return;
+    setBusy(true);
+    try {
+      await apiRequest(`/api/admin/submissions/${encodeURIComponent(subId)}/grade`, 'POST', {
+        essayScore: Number(entry.score || 0),
+        teacherFeedback: entry.feedback || '',
+      });
+      notify('Đã lưu điểm Tự luận & gửi nhận xét cho học sinh!');
+      if (selectedExam) await handleOpenSubmissions(selectedExam);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Lỗi khi lưu điểm.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Create & AI Parse Form */}
+      <div className="teal-glass-card space-y-4 p-5">
+        <h2 className="font-display text-lg font-extrabold text-foreground">
+          📝 Tạo Đề Thi Kiểu Azota &amp; Phân Tích AI Gemini
+        </h2>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-1 sm:col-span-2">
+            <Label className="text-xs font-bold">Tiêu đề đề thi</Label>
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="VD: Đề thi thử vào 10 — Đề số 02" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-bold">Khối lớp</Label>
+            <select
+              value={grade}
+              onChange={(e) => setGrade(Number(e.target.value))}
+              className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold dark:border-slate-700 dark:bg-slate-900"
+            >
+              <option value={6}>Toán 6</option>
+              <option value={7}>Toán 7</option>
+              <option value={8}>Toán 8</option>
+              <option value={9}>Toán 9 / Vào 10</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-bold">Thời lượng (phút)</Label>
+            <Input type="number" value={durationMin} onChange={(e) => setDurationMin(Number(e.target.value))} />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-bold">Giờ mở đề (tùy chọn)</Label>
+            <Input type="datetime-local" value={openAt} onChange={(e) => setOpenAt(e.target.value)} />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-bold">Giờ đóng đề (tùy chọn)</Label>
+            <Input type="datetime-local" value={closeAt} onChange={(e) => setCloseAt(e.target.value)} />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-bold">Điểm TN / Điểm TL</Label>
+            <div className="flex gap-2">
+              <Input type="number" value={mcqMaxScore} onChange={(e) => setMcqMaxScore(Number(e.target.value))} />
+              <Input type="number" value={essayMaxScore} onChange={(e) => setEssayMaxScore(Number(e.target.value))} />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs font-bold">Trạng thái</Label>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value as 'published' | 'draft')}
+              className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold dark:border-slate-700 dark:bg-slate-900"
+            >
+              <option value="published">Công khai (Published)</option>
+              <option value="draft">Bản nháp (Draft)</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-xs font-extrabold">
+            Dán nội dung Đề thi &amp; Đáp án thô để AI Gemini tự tách Trắc nghiệm / Tự luận
+          </Label>
+          <textarea
+            rows={4}
+            value={rawText}
+            onChange={(e) => setRawText(e.target.value)}
+            placeholder="Dán văn bản đề thi + đáp án vào đây..."
+            className="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs text-foreground dark:border-slate-700 dark:bg-slate-900"
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              disabled={busy || !rawText.trim()}
+              onClick={() => void handleParseWithAi()}
+              className="btn-amber-contrast font-bold"
+            >
+              <Sparkles className="mr-1.5 h-4 w-4" /> ✨ Phân tích đề &amp; đáp án bằng AI Gemini
+            </Button>
+            <Button
+              type="button"
+              disabled={busy || !title.trim()}
+              onClick={() => void handleCreateExam()}
+              className="btn-teal-primary font-bold"
+            >
+              <Plus className="mr-1.5 h-4 w-4" /> Lưu &amp; Xuất bản Đề thi
+            </Button>
+          </div>
+          {parsedQuestions.length > 0 && (
+            <div className="rounded-xl border border-emerald-400/50 bg-emerald-50/70 p-3 text-xs font-bold text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
+              ✓ Đã tách {parsedQuestions.length} câu hỏi sẵn sàng lưu vào đề thi.
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Existing Exams List */}
+      <div className="teal-glass-card space-y-3 p-5">
+        <h3 className="font-display text-base font-extrabold text-foreground">
+          Danh sách Đề thi ({exams.length})
+        </h3>
+        {loading ? (
+          <div className="py-6 text-center text-xs text-muted-foreground">Đang tải đề thi...</div>
+        ) : (
+          <div className="space-y-2.5">
+            {exams.map((ex) => (
+              <div
+                key={ex.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-900/50"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-foreground">{ex.title}</span>
+                    <Badge variant="outline">Toán {ex.grade}</Badge>
+                    <Badge className={ex.status === 'published' ? 'bg-emerald-600 text-white' : 'bg-slate-500 text-white'}>
+                      {ex.status}
+                    </Badge>
+                  </div>
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    {ex.duration_min} phút • TN: {ex.mcq_max_score}đ • TL: {ex.essay_max_score}đ
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => void handleOpenSubmissions(ex)} className="font-bold">
+                    👁️ Xem bài nộp &amp; Chấm AI
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => void handleDeleteExam(ex.id)} className="text-rose-600">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Submissions Grading Panel */}
+      {selectedExam && (
+        <div className="teal-glass-card space-y-4 p-5">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-base font-extrabold text-foreground">
+              Bài nộp học sinh: {selectedExam.title} ({submissions.length})
+            </h3>
+            <Button size="sm" variant="outline" onClick={() => setSelectedExam(null)}>
+              Đóng
+            </Button>
+          </div>
+
+          {submissions.length === 0 ? (
+            <p className="text-xs text-muted-foreground">Chưa có học sinh nào nộp bài cho đề này.</p>
+          ) : (
+            <div className="space-y-4">
+              {submissions.map((sub) => {
+                const inp = gradeInputs[sub.id] || { score: '', feedback: '' };
+                return (
+                  <div
+                    key={sub.id}
+                    className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-bold text-foreground">
+                        {sub.student_name || sub.student_id} ({sub.student_code || 'HS'})
+                      </div>
+                      <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                        Trắc nghiệm: {sub.mcq_score}đ • Tổng: {sub.total_score ?? sub.mcq_score}đ
+                      </div>
+                    </div>
+
+                    {Array.isArray(sub.essay_images) && sub.essay_images.length > 0 && (
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {sub.essay_images.map((img, i) => (
+                          <a key={i} href={img} target="_blank" rel="noreferrer">
+                            <img src={img} alt={`Bài làm ${i + 1}`} className="h-28 w-full rounded-lg border object-cover" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+                      <Input
+                        type="number"
+                        step="0.25"
+                        placeholder="Điểm Tự luận"
+                        value={inp.score}
+                        onChange={(e) =>
+                          setGradeInputs((p) => ({
+                            ...p,
+                            [sub.id]: { ...inp, score: e.target.value },
+                          }))
+                        }
+                      />
+                      <Input
+                        className="sm:col-span-3"
+                        placeholder="Nhận xét gửi học sinh..."
+                        value={inp.feedback}
+                        onChange={(e) =>
+                          setGradeInputs((p) => ({
+                            ...p,
+                            [sub.id]: { ...inp, feedback: e.target.value },
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => void handleAiGradeSubmission(sub.id)}
+                        className="btn-amber-contrast font-bold"
+                      >
+                        🤖 AI Gemini chấm ảnh tự luận
+                      </Button>
+                      <Button
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => void handleSaveGrade(sub.id)}
+                        className="btn-teal-primary font-bold"
+                      >
+                        ✅ Lưu điểm &amp; Gửi HS
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

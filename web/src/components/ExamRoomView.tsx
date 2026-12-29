@@ -1,0 +1,697 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Camera,
+  CheckCircle2,
+  Clock,
+  FileText,
+  Loader2,
+  RefreshCw,
+  Send,
+  Trash2,
+  Trophy,
+  X,
+} from 'lucide-react';
+import { apiRequest, compressImageToDataUrl } from '@/lib/api';
+import { RichMathText } from '@/components/MathText';
+import { CartoonIcon } from '@/components/ui/CartoonIcon';
+import { cn } from '@/lib/utils';
+
+export interface ExamSummary {
+  id: string;
+  title: string;
+  grade: number;
+  duration_min: number;
+  open_at?: string | null;
+  close_at?: string | null;
+  mcq_max_score: number;
+  essay_max_score: number;
+  status: string;
+  window_status?: 'open' | 'upcoming' | 'closed';
+  mcq_count?: number;
+  essay_count?: number;
+  my_submitted?: boolean;
+}
+
+export interface ExamQuestionPublic {
+  id: string;
+  type: 'mcq' | 'essay';
+  prompt: string;
+  options?: string[];
+  points?: number;
+}
+
+export interface ExamDetail extends ExamSummary {
+  questions: ExamQuestionPublic[];
+}
+
+export interface ExamSubmission {
+  id: string;
+  exam_id: string;
+  mcq_score: number;
+  essay_score: number | null;
+  total_score: number | null;
+  teacher_feedback?: string | null;
+  ai_suggested_score?: number | null;
+  ai_feedback?: string | null;
+  essay_images?: string[];
+  submitted_at?: string;
+  graded_at?: string | null;
+}
+
+export function ExamRoomView() {
+  const [exams, setExams] = useState<ExamSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [gradeFilter, setGradeFilter] = useState<number>(0);
+
+  // Active exam state
+  const [activeExam, setActiveExam] = useState<ExamDetail | null>(null);
+  const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>({});
+  const [essayText, setEssayText] = useState('');
+  const [essayImages, setEssayImages] = useState<string[]>([]);
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [startingId, setStartingId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Result state
+  const [submission, setSubmission] = useState<ExamSubmission | null>(null);
+  const [resultExamTitle, setResultExamTitle] = useState('');
+  const [resultExamId, setResultExamId] = useState('');
+  const [refreshingResult, setRefreshingResult] = useState(false);
+
+  const startTsRef = useRef<number>(0);
+  const autoSubmittedRef = useRef<boolean>(false);
+
+  const loadExams = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const res = await apiRequest<{ ok: true; exams: ExamSummary[] }>('/api/exams', 'GET');
+      setExams(res.exams || []);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không tải được danh sách đề thi.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadExams();
+  }, [loadExams]);
+
+  const handleSubmitExam = useCallback(async () => {
+    if (!activeExam || submitting) return;
+    setSubmitting(true);
+    setErrorMsg('');
+    try {
+      const elapsedSec = Math.max(1, Math.round((Date.now() - startTsRef.current) / 1000));
+      const res = await apiRequest<{ ok: true; submission: ExamSubmission }>(
+        `/api/exams/${encodeURIComponent(activeExam.id)}/submit`,
+        'POST',
+        {
+          answers: mcqAnswers,
+          essayText,
+          essayImages,
+          elapsedSec,
+        }
+      );
+      setSubmission(res.submission);
+      setResultExamTitle(activeExam.title);
+      setResultExamId(activeExam.id);
+      setActiveExam(null);
+      void loadExams();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Nộp bài thi thất bại.');
+    } finally {
+      setSubmitting(false);
+    }
+  }, [activeExam, submitting, mcqAnswers, essayText, essayImages, loadExams]);
+
+  // Azota countdown timer
+  useEffect(() => {
+    if (!activeExam) return;
+    const id = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(id);
+          if (!autoSubmittedRef.current) {
+            autoSubmittedRef.current = true;
+            void handleSubmitExam();
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [activeExam, handleSubmitExam]);
+
+  async function handleStartExam(examId: string) {
+    setStartingId(examId);
+    setErrorMsg('');
+    try {
+      const res = await apiRequest<{ ok: true; exam: ExamDetail }>(
+        `/api/exams/${encodeURIComponent(examId)}`,
+        'GET'
+      );
+      setActiveExam(res.exam);
+      setMcqAnswers({});
+      setEssayText('');
+      setEssayImages([]);
+      setSubmission(null);
+      setSecondsLeft(Math.max(60, (res.exam.duration_min || 45) * 60));
+      startTsRef.current = Date.now();
+      autoSubmittedRef.current = false;
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể mở đề thi.');
+    } finally {
+      setStartingId(null);
+    }
+  }
+
+  async function handleViewMySubmission(exam: ExamSummary) {
+    setStartingId(exam.id);
+    setErrorMsg('');
+    try {
+      const res = await apiRequest<{ ok: true; submission: ExamSubmission | null }>(
+        `/api/exams/${encodeURIComponent(exam.id)}/my-submission`,
+        'GET'
+      );
+      if (!res.submission) {
+        setErrorMsg('Em chưa có bài nộp cho đề thi này.');
+      } else {
+        setSubmission(res.submission);
+        setResultExamTitle(exam.title);
+        setResultExamId(exam.id);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể tải kết quả.');
+    } finally {
+      setStartingId(null);
+    }
+  }
+
+  async function handleRefreshSubmission() {
+    if (!resultExamId) return;
+    setRefreshingResult(true);
+    try {
+      const res = await apiRequest<{ ok: true; submission: ExamSubmission | null }>(
+        `/api/exams/${encodeURIComponent(resultExamId)}/my-submission`,
+        'GET'
+      );
+      if (res.submission) setSubmission(res.submission);
+    } catch {}
+    finally {
+      setRefreshingResult(false);
+    }
+  }
+
+  async function handleEssayUpload(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const remaining = Math.max(0, 4 - essayImages.length);
+    const slice = Array.from(files).slice(0, remaining);
+    const nextImgs: string[] = [];
+    for (const file of slice) {
+      try {
+        const compressed = await compressImageToDataUrl(file, 1100, 0.72);
+        nextImgs.push(compressed);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : 'Không thể nén ảnh bài làm.');
+      }
+    }
+    if (nextImgs.length > 0) {
+      setEssayImages((prev) => [...prev, ...nextImgs].slice(0, 4));
+    }
+  }
+
+  const filteredExams = useMemo(() => {
+    if (gradeFilter === 0) return exams;
+    return exams.filter((e) => Number(e.grade) === gradeFilter);
+  }, [exams, gradeFilter]);
+
+  // 1. TAKING EXAM VIEW (AZOTA 2-COLUMN LAYOUT)
+  if (activeExam) {
+    const mcqList = (activeExam.questions || []).filter((q) => q.type === 'mcq');
+    const essayList = (activeExam.questions || []).filter((q) => q.type === 'essay');
+    const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+    const ss = String(secondsLeft % 60).padStart(2, '0');
+
+    return (
+      <div className="mx-auto max-w-6xl space-y-5 pb-10">
+        <div className="toon-quest-hero flex flex-wrap items-center justify-between gap-3 p-4 text-white sm:p-5">
+          <div className="min-w-0">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+              Phòng Thi Trực Tuyến • Toán {activeExam.grade}
+            </div>
+            <h1 className="font-display truncate text-lg font-extrabold text-white sm:text-xl">
+              {activeExam.title}
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm('Thoát phòng thi sẽ không lưu bài đang làm. Em chắc chắn muốn thoát?')) {
+                setActiveExam(null);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20"
+          >
+            <X className="h-4 w-4" /> Thoát phòng thi
+          </button>
+        </div>
+
+        {errorMsg && (
+          <div className="rounded-xl border border-rose-400 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-800">
+            {errorMsg}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* Left Column: MCQ + Essay Upload */}
+          <div className="space-y-5 lg:col-span-8">
+            {mcqList.length > 0 && (
+              <div className="teal-glass-card space-y-5 p-5 sm:p-6">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-700">
+                  <h2 className="font-display text-base font-extrabold text-foreground">
+                    Phần I. Trắc nghiệm ({mcqList.length} câu • {activeExam.mcq_max_score} điểm)
+                  </h2>
+                </div>
+
+                <div className="space-y-5">
+                  {mcqList.map((q, idx) => {
+                    const picked = mcqAnswers[q.id];
+                    return (
+                      <div
+                        key={q.id}
+                        id={`exam-q-${q.id}`}
+                        className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900/60"
+                      >
+                        <div className="mb-3 flex items-start gap-2.5">
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-black text-primary-foreground">
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0 flex-1 text-sm font-bold leading-relaxed text-foreground sm:text-base">
+                            <RichMathText text={q.prompt} />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          {(q.options || []).map((optText, optIdx) => {
+                            const letter = ['A', 'B', 'C', 'D'][optIdx] || String(optIdx + 1);
+                            const isPicked = picked === optIdx;
+                            return (
+                              <button
+                                key={optIdx}
+                                type="button"
+                                onClick={() => setMcqAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
+                                className={cn(
+                                  'flex items-center gap-2.5 rounded-xl border-2 px-3.5 py-2.5 text-left text-sm font-semibold transition',
+                                  isPicked
+                                    ? 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-100'
+                                    : 'border-slate-200 bg-white text-foreground hover:border-primary/60 dark:border-slate-700 dark:bg-slate-800/80'
+                                )}
+                              >
+                                <span
+                                  className={cn(
+                                    'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black',
+                                    isPicked
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200'
+                                  )}
+                                >
+                                  {letter}
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                  <RichMathText text={optText} />
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Essay Section */}
+            <div className="teal-glass-card space-y-4 p-5 sm:p-6">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-700">
+                <h2 className="font-display text-base font-extrabold text-foreground">
+                  Phần II. Tự luận ({essayList.length} câu • {activeExam.essay_max_score} điểm)
+                </h2>
+              </div>
+
+              {essayList.map((eq, idx) => (
+                <div
+                  key={eq.id}
+                  className="rounded-xl border border-amber-300/60 bg-amber-50/70 p-4 text-sm font-bold text-slate-900 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-100"
+                >
+                  <div className="mb-1 text-xs font-black uppercase text-amber-700 dark:text-amber-300">
+                    Bài Tự luận {idx + 1} {eq.points ? `(${eq.points}đ)` : ''}
+                  </div>
+                  <RichMathText text={eq.prompt} />
+                </div>
+              ))}
+
+              <div className="space-y-3">
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+                  Ghi chú lời giải (tùy chọn) &amp; Chụp / Tải ảnh bài làm giấy (tối đa 4 ảnh)
+                </label>
+                <textarea
+                  rows={3}
+                  value={essayText}
+                  onChange={(e) => setEssayText(e.target.value)}
+                  placeholder="Em có thể gõ tóm tắt kết quả hoặc chụp ảnh bài làm trên giấy ở bên dưới..."
+                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-foreground dark:border-slate-700 dark:bg-slate-900"
+                />
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="btn-amber-contrast inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold">
+                    <Camera className="h-4 w-4" />
+                    <span>📷 Chụp / Chọn ảnh bài làm Tự luận ({essayImages.length}/4)</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={essayImages.length >= 4}
+                      onChange={(e) => {
+                        void handleEssayUpload(e.target.files);
+                        e.target.value = '';
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {essayImages.length > 0 && (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {essayImages.map((src, i) => (
+                      <div
+                        key={i}
+                        className="relative overflow-hidden rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900"
+                      >
+                        <img
+                          src={src}
+                          alt={`Ảnh bài làm ${i + 1}`}
+                          className="h-28 w-full rounded-lg object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setEssayImages((prev) => prev.filter((_, idx) => idx !== i))}
+                          aria-label="Xóa ảnh"
+                          className="absolute right-2 top-2 rounded-full bg-rose-600 p-1 text-white shadow hover:bg-rose-500"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Sticky Column: Azota Timer + Answer Sheet + Submit */}
+          <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4">
+            <div className="teal-glass-card space-y-4 p-5">
+              <div className="rounded-2xl bg-slate-950 p-4 text-center text-white">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                  Thời gian còn lại
+                </div>
+                <div
+                  className={cn(
+                    'mt-1 font-mono text-3xl font-black tabular-nums',
+                    secondsLeft <= 60 ? 'animate-pulse text-rose-400' : 'text-white'
+                  )}
+                >
+                  {mm}:{ss}
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-foreground">
+                  <span>Phiếu trả lời Trắc nghiệm</span>
+                  <span className="text-primary">
+                    {Object.keys(mcqAnswers).length}/{mcqList.length}
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-2">
+                  {mcqList.map((q, idx) => {
+                    const answered = mcqAnswers[q.id] !== undefined;
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() =>
+                          document.getElementById(`exam-q-${q.id}`)?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center',
+                          })
+                        }
+                        className={cn(
+                          'flex h-9 items-center justify-center rounded-lg border text-xs font-black transition',
+                          answered
+                            ? 'border-emerald-600 bg-emerald-600 text-white'
+                            : 'border-slate-300 bg-slate-50 text-slate-700 hover:border-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                        )}
+                      >
+                        {idx + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => {
+                  if (window.confirm('Xác nhận nộp bài thi ngay?')) {
+                    void handleSubmitExam();
+                  }
+                }}
+                className="btn-amber-contrast flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-black shadow-md disabled:opacity-60"
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                <span>🚀 Nộp Bài Thi</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. RESULT VIEW
+  if (submission) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-5 pb-10">
+        <div className="toon-quest-hero p-6 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                Kết quả bài thi
+              </div>
+              <h1 className="font-display mt-1 text-2xl font-extrabold text-white">
+                {resultExamTitle}
+              </h1>
+            </div>
+            <Trophy className="h-10 w-10 text-amber-300" />
+          </div>
+        </div>
+
+        <div className="teal-glass-card space-y-5 p-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-center dark:border-emerald-700 dark:bg-emerald-950/50">
+              <div className="text-xs font-bold text-emerald-800 dark:text-emerald-200">
+                Điểm Trắc nghiệm
+              </div>
+              <div className="font-display mt-1 text-2xl font-black text-emerald-700 dark:text-emerald-300">
+                {submission.mcq_score} đ
+              </div>
+            </div>
+            <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-center dark:border-amber-700 dark:bg-amber-950/50">
+              <div className="text-xs font-bold text-amber-800 dark:text-amber-200">
+                Điểm Tự luận
+              </div>
+              <div className="font-display mt-1 text-2xl font-black text-amber-700 dark:text-amber-300">
+                {submission.essay_score !== null && submission.essay_score !== undefined
+                  ? `${submission.essay_score} đ`
+                  : 'Chờ Thầy chấm'}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-sky-300 bg-sky-50 p-4 text-center dark:border-sky-700 dark:bg-sky-950/50">
+              <div className="text-xs font-bold text-sky-800 dark:text-sky-200">Tổng điểm</div>
+              <div className="font-display mt-1 text-2xl font-black text-sky-700 dark:text-sky-300">
+                {submission.total_score !== null && submission.total_score !== undefined
+                  ? `${submission.total_score} đ`
+                  : `${submission.mcq_score} + TL`}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-700 dark:bg-slate-900/60">
+            <div className="font-extrabold text-foreground">Nhận xét từ Thầy Tùng:</div>
+            <p className="mt-1 text-muted-foreground">
+              {submission.teacher_feedback ||
+                'Ảnh bài làm Tự luận đã được gửi thẳng về bảng chấm bài của Thầy. Bấm kiểm tra lại sau khi Thầy chấm xong nhé!'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={refreshingResult}
+              onClick={() => void handleRefreshSubmission()}
+              className="btn-teal-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold"
+            >
+              <RefreshCw className={cn('h-4 w-4', refreshingResult && 'animate-spin')} />
+              Cập nhật điểm Tự luận
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubmission(null)}
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
+              ← Về Sảnh Phòng Luyện Thi
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. EXAM HALL VIEW
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 pb-10">
+      <div className="toon-quest-hero p-5 text-white sm:p-7">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10">
+              <CartoonIcon name="books" size={32} />
+            </div>
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-400/20 px-3 py-0.5 text-[11px] font-extrabold text-amber-200">
+                Phòng Thi Chuẩn Azota • Tự Động Chấm Trắc Nghiệm + Chụp Ảnh Tự Luận
+              </span>
+              <h1 className="font-display mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">
+                Phòng Luyện Thi Tổng Hợp
+              </h1>
+              <p className="mt-1 text-xs text-sky-100/90 sm:text-sm">
+                Làm đề thi có đồng hồ đếm ngược, phiếu trả lời trực quan và nộp ảnh bài tự luận trực tiếp cho Thầy chấm.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadExams()}
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 text-xs font-extrabold text-white hover:bg-white/20"
+          >
+            <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> Làm mới
+          </button>
+        </div>
+      </div>
+
+      {/* Grade Filter */}
+      <div className="toon-tool-group flex flex-wrap items-center gap-2 p-3.5">
+        {[
+          { g: 0, label: 'Tất cả khối' },
+          { g: 6, label: 'Toán 6' },
+          { g: 7, label: 'Toán 7' },
+          { g: 8, label: 'Toán 8' },
+          { g: 9, label: 'Toán 9 / Ôn vào 10' },
+        ].map((item) => (
+          <button
+            key={item.g}
+            type="button"
+            onClick={() => setGradeFilter(item.g)}
+            className={
+              gradeFilter === item.g ? 'ribbon-filter-pill ribbon-filter-pill-active' : 'ribbon-filter-pill'
+            }
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {errorMsg && (
+        <div className="rounded-xl border border-rose-400 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-800">
+          {errorMsg}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="flex items-center justify-center py-14 text-sm font-bold text-muted-foreground">
+          <Loader2 className="mr-2 h-5 w-5 animate-spin text-primary" /> Đang tải danh sách đề thi...
+        </div>
+      ) : filteredExams.length === 0 ? (
+        <div className="teal-glass-card p-10 text-center text-sm font-bold text-muted-foreground">
+          Chưa có đề thi nào được mở trong khối lớp này.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {filteredExams.map((exam) => {
+            const isClosed = exam.window_status === 'closed';
+            const isUpcoming = exam.window_status === 'upcoming';
+            return (
+              <div key={exam.id} className="teal-glass-card flex flex-col justify-between p-5">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-extrabold text-primary">
+                      Toán {exam.grade}
+                    </span>
+                    <span
+                      className={cn(
+                        'rounded-full px-2.5 py-0.5 text-[11px] font-extrabold',
+                        isClosed
+                          ? 'bg-slate-200 text-slate-700'
+                          : isUpcoming
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-emerald-100 text-emerald-800'
+                      )}
+                    >
+                      {isClosed ? 'Đã đóng' : isUpcoming ? 'Sắp mở' : 'Đang mở'}
+                    </span>
+                  </div>
+
+                  <h3 className="font-display text-lg font-extrabold text-foreground">{exam.title}</h3>
+
+                  <div className="flex flex-wrap gap-2 text-xs font-semibold text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5" /> {exam.duration_min} phút
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <FileText className="h-3.5 w-3.5" /> {exam.mcq_count ?? 0} TN • {exam.essay_count ?? 0} TL
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-200/70 pt-4 dark:border-slate-700/60">
+                  <button
+                    type="button"
+                    disabled={startingId === exam.id || isClosed || isUpcoming}
+                    onClick={() => void handleStartExam(exam.id)}
+                    className="btn-amber-contrast flex-1 rounded-xl px-4 py-2.5 text-xs font-black disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {startingId === exam.id ? 'Đang mở...' : '📝 Bắt đầu làm bài'}
+                  </button>
+                  {exam.my_submitted && (
+                    <button
+                      type="button"
+                      onClick={() => void handleViewMySubmission(exam)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/50 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Kết quả
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

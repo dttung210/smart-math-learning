@@ -1,6 +1,13 @@
 import { Hono } from 'hono';
 import { PUBLIC_CATALOG_SQL } from './catalog.mjs';
 import { getDefaultWardrobeState, getStarterOwnedItems, getWardrobeItem } from './wardrobeCatalog.mjs';
+import {
+  callGeminiWithRotation,
+  getActiveGeminiModel,
+  gradeMcqAnswers,
+  maskApiKey,
+  refreshGeminiModels,
+} from './geminiRotator.mjs';
 
 const ADMIN_COOKIE = 'sml_admin_sid';
 const STUDENT_COOKIE = 'sml_student_sid';
@@ -6853,6 +6860,703 @@ app.post('/api/admin/dm/delete', async (c) => {
   }
   await db.prepare('DELETE FROM direct_messages WHERE id = ?').bind(messageId).run();
   return jsonRes(c, { ok: true });
+});
+
+// ================= GEMINI AI ROTATOR & AZOTA EXAM ROOM (v127.0) =================
+function computeExamAvailability(exam) {
+  if (!exam || exam.status !== 'published') return 'draft';
+  const nowMs = Date.now();
+  if (exam.open_at) {
+    const openMs = Date.parse(String(exam.open_at));
+    if (Number.isFinite(openMs) && nowMs < openMs) return 'upcoming';
+  }
+  if (exam.close_at) {
+    const closeMs = Date.parse(String(exam.close_at));
+    if (Number.isFinite(closeMs) && nowMs > closeMs) return 'closed';
+  }
+  return 'open';
+}
+
+function safeParseJsonArray(raw, fallback = []) {
+  try {
+    const parsed = JSON.parse(String(raw || '[]'));
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function stripQuestionAnswers(questions) {
+  return (Array.isArray(questions) ? questions : []).map((q) => ({
+    id: String(q.id || ''),
+    type: q.type === 'essay' ? 'essay' : 'mcq',
+    points: Number(q.points) || 0,
+    prompt: String(q.prompt || ''),
+    options: Array.isArray(q.options) ? q.options.map((o) => String(o)) : [],
+  }));
+}
+
+app.get('/api/admin/ai/config', async (c) => {
+  const db = c.env.DB;
+  const activeModel = await getActiveGeminiModel(db);
+  const [modelsRow, syncRow, keysRes] = await db.batch([
+    db.prepare("SELECT value FROM ai_settings WHERE key = 'available_models_json'"),
+    db.prepare("SELECT value FROM ai_settings WHERE key = 'last_models_sync_at'"),
+    db.prepare(
+      `SELECT id, label, key_mask, enabled, priority, usage_count, error_count, last_status, last_error, last_used_at, created_at
+       FROM ai_gemini_keys
+       ORDER BY priority DESC, id ASC`
+    ),
+  ]);
+  const availableModels = safeParseJsonArray(modelsRow?.results?.[0]?.value, [
+    'gemini-2.5-flash',
+    'gemini-2.5-pro',
+    'gemini-2.0-flash',
+  ]);
+  const lastSyncedAt = String(syncRow?.results?.[0]?.value || '');
+  return jsonRes(c, {
+    ok: true,
+    activeModel,
+    availableModels,
+    lastSyncedAt,
+    keys: keysRes?.results || [],
+  });
+});
+
+app.post('/api/admin/ai/keys', async (c) => {
+  const db = c.env.DB;
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+  const rawText = String(body.keysText || body.apiKey || '').trim();
+  const label = String(body.label || '').trim().slice(0, 80);
+  const priority = Number.isFinite(Number(body.priority)) ? Number(body.priority) : 0;
+
+  const candidates = rawText
+    .split(/[\r\n,;]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 12);
+
+  if (!candidates.length) {
+    return jsonRes(c, { ok: false, error: 'Không tìm thấy API Key hợp lệ.' }, 400);
+  }
+
+  let addedCount = 0;
+  for (const k of candidates) {
+    const mask = maskApiKey(k);
+    const res = await db
+      .prepare(
+        'INSERT OR IGNORE INTO ai_gemini_keys (label, api_key, key_mask, enabled, priority) VALUES (?, ?, ?, 1, ?)'
+      )
+      .bind(label, k, mask, priority)
+      .run();
+    if (res?.meta?.changes > 0) addedCount += 1;
+  }
+
+  return jsonRes(c, { ok: true, addedCount });
+});
+
+app.patch('/api/admin/ai/keys/:id', async (c) => {
+  const db = c.env.DB;
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id) || id <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID key không hợp lệ.' }, 400);
+  }
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+  const updates = [];
+  const binds = [];
+  if (typeof body.enabled === 'boolean' || body.enabled === 0 || body.enabled === 1) {
+    updates.push('enabled = ?');
+    binds.push(body.enabled ? 1 : 0);
+  }
+  if (body.priority !== undefined && Number.isFinite(Number(body.priority))) {
+    updates.push('priority = ?');
+    binds.push(Number(body.priority));
+  }
+  if (typeof body.label === 'string') {
+    updates.push('label = ?');
+    binds.push(body.label.trim().slice(0, 80));
+  }
+  if (!updates.length) {
+    return jsonRes(c, { ok: false, error: 'Không có trường cần cập nhật.' }, 400);
+  }
+  binds.push(id);
+  await db.prepare(`UPDATE ai_gemini_keys SET ${updates.join(', ')} WHERE id = ?`).bind(...binds).run();
+  return jsonRes(c, { ok: true });
+});
+
+app.delete('/api/admin/ai/keys/:id', async (c) => {
+  const db = c.env.DB;
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id) || id <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID key không hợp lệ.' }, 400);
+  }
+  await db.prepare('DELETE FROM ai_gemini_keys WHERE id = ?').bind(id).run();
+  return jsonRes(c, { ok: true });
+});
+
+app.post('/api/admin/ai/models/refresh', async (c) => {
+  const result = await refreshGeminiModels(c.env.DB);
+  return jsonRes(c, result, result.ok ? 200 : 502);
+});
+
+app.post('/api/admin/ai/models/select', async (c) => {
+  const db = c.env.DB;
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+  const model = String(body.model || '').trim();
+  if (!model || !model.startsWith('gemini-')) {
+    return jsonRes(c, { ok: false, error: 'Tên mô hình Gemini không hợp lệ.' }, 400);
+  }
+  await db
+    .prepare(
+      "INSERT INTO ai_settings (key, value, updated_at) VALUES ('active_model', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
+    )
+    .bind(model)
+    .run();
+  return jsonRes(c, { ok: true, activeModel: model });
+});
+
+app.get('/api/admin/exams', async (c) => {
+  const db = c.env.DB;
+  const res = await db
+    .prepare(
+      `SELECT e.*,
+        (SELECT COUNT(*) FROM azota_submissions s WHERE s.exam_id = e.id) AS submission_count
+       FROM azota_exams e
+       ORDER BY e.updated_at DESC, e.id DESC`
+    )
+    .all();
+  const exams = (res?.results || []).map((e) => ({
+    ...e,
+    questions: safeParseJsonArray(e.questions_json),
+    availability: computeExamAvailability(e),
+  }));
+  return jsonRes(c, { ok: true, exams });
+});
+
+app.post('/api/admin/exams', async (c) => {
+  const db = c.env.DB;
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+  const title = String(body.title || '').trim();
+  if (!title) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng nhập tiêu đề đề thi.' }, 400);
+  }
+  const grade = String(body.grade || 'Toán 9').trim();
+  const subject = String(body.subject || 'Toán THCS').trim();
+  const description = String(body.description || '').trim();
+  const durationMinutes = Math.max(5, Math.min(240, Number(body.durationMinutes) || 45));
+  const openAt = body.openAt ? String(body.openAt).trim() : null;
+  const closeAt = body.closeAt ? String(body.closeAt).trim() : null;
+  const status = body.status === 'draft' ? 'draft' : 'published';
+  const sourceContent = String(body.sourceContent || '');
+  const answerKeyText = String(body.answerKeyText || '');
+  const questions = Array.isArray(body.questions) ? body.questions : [];
+  const totalMcqPoints = Number(body.totalMcqPoints) >= 0 ? Number(body.totalMcqPoints) : 6.0;
+  const totalEssayPoints = Number(body.totalEssayPoints) >= 0 ? Number(body.totalEssayPoints) : 4.0;
+  const allowAiGrade = body.allowAiGrade === false || body.allowAiGrade === 0 ? 0 : 1;
+
+  const ins = await db
+    .prepare(
+      `INSERT INTO azota_exams
+        (title, grade, subject, description, duration_minutes, open_at, close_at, status, source_content, answer_key_text, questions_json, total_mcq_points, total_essay_points, allow_ai_grade)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      title,
+      grade,
+      subject,
+      description,
+      durationMinutes,
+      openAt,
+      closeAt,
+      status,
+      sourceContent,
+      answerKeyText,
+      JSON.stringify(questions),
+      totalMcqPoints,
+      totalEssayPoints,
+      allowAiGrade
+    )
+    .run();
+
+  return jsonRes(c, { ok: true, id: ins?.meta?.last_row_id || null });
+});
+
+app.patch('/api/admin/exams/:id', async (c) => {
+  const db = c.env.DB;
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id) || id <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID đề thi không hợp lệ.' }, 400);
+  }
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const updates = ["updated_at = datetime('now')"];
+  const binds = [];
+  const mapStr = [
+    ['title', 'title'],
+    ['grade', 'grade'],
+    ['subject', 'subject'],
+    ['description', 'description'],
+    ['status', 'status'],
+    ['sourceContent', 'source_content'],
+    ['answerKeyText', 'answer_key_text'],
+  ];
+  for (const [k, col] of mapStr) {
+    if (typeof body[k] === 'string') {
+      updates.push(`${col} = ?`);
+      binds.push(body[k]);
+    }
+  }
+  if (body.durationMinutes !== undefined) {
+    updates.push('duration_minutes = ?');
+    binds.push(Math.max(5, Math.min(240, Number(body.durationMinutes) || 45)));
+  }
+  if (body.openAt !== undefined) {
+    updates.push('open_at = ?');
+    binds.push(body.openAt ? String(body.openAt).trim() : null);
+  }
+  if (body.closeAt !== undefined) {
+    updates.push('close_at = ?');
+    binds.push(body.closeAt ? String(body.closeAt).trim() : null);
+  }
+  if (Array.isArray(body.questions)) {
+    updates.push('questions_json = ?');
+    binds.push(JSON.stringify(body.questions));
+  }
+  if (body.totalMcqPoints !== undefined) {
+    updates.push('total_mcq_points = ?');
+    binds.push(Number(body.totalMcqPoints) || 0);
+  }
+  if (body.totalEssayPoints !== undefined) {
+    updates.push('total_essay_points = ?');
+    binds.push(Number(body.totalEssayPoints) || 0);
+  }
+  if (body.allowAiGrade !== undefined) {
+    updates.push('allow_ai_grade = ?');
+    binds.push(body.allowAiGrade ? 1 : 0);
+  }
+
+  binds.push(id);
+  await db.prepare(`UPDATE azota_exams SET ${updates.join(', ')} WHERE id = ?`).bind(...binds).run();
+  return jsonRes(c, { ok: true });
+});
+
+app.delete('/api/admin/exams/:id', async (c) => {
+  const db = c.env.DB;
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id) || id <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID đề thi không hợp lệ.' }, 400);
+  }
+  await db.prepare('DELETE FROM azota_exams WHERE id = ?').bind(id).run();
+  return jsonRes(c, { ok: true });
+});
+
+app.post('/api/admin/exams/parse-ai', async (c) => {
+  const db = c.env.DB;
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+  const sourceContent = String(body.sourceContent || '').trim();
+  const answerKeyText = String(body.answerKeyText || '').trim();
+  if (!sourceContent) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng dán nội dung đề thi để AI phân tích.' }, 400);
+  }
+
+  const prompt = `Bạn là trợ lý sư phạm Toán THCS. Hãy phân tích đề thi và đáp án sau thành JSON chuẩn.
+Yêu cầu:
+- Trả về DUY NHẤT JSON object theo cấu trúc:
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq" | "essay",
+      "points": number,
+      "prompt": "Nội dung câu hỏi dùng LaTeX $...$",
+      "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"], // chỉ cần cho mcq
+      "correctIndex": 0, // 0..3 cho mcq
+      "explanation": "Lời giải ngắn cho mcq",
+      "rubric": "Hướng dẫn chấm điểm cho essay"
+    }
+  ],
+  "totalMcqPoints": number,
+  "totalEssayPoints": number
+}
+
+NỘI DUNG ĐỀ THI:
+${sourceContent}
+
+ĐÁP ÁN / HƯỚNG DẪN CHẤM (nếu có):
+${answerKeyText || '(Tự suy luận đáp án chính xác theo Toán THCS)'}`;
+
+  const aiRes = await callGeminiWithRotation(db, {
+    prompt,
+    responseMimeType: 'application/json',
+  });
+  if (!aiRes.ok) {
+    return jsonRes(c, { ok: false, error: aiRes.error }, 502);
+  }
+
+  try {
+    const cleaned = aiRes.text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const parsed = JSON.parse(cleaned);
+    const questions = Array.isArray(parsed?.questions) ? parsed.questions : [];
+    return jsonRes(c, {
+      ok: true,
+      questions,
+      totalMcqPoints: Number(parsed?.totalMcqPoints) || 6.0,
+      totalEssayPoints: Number(parsed?.totalEssayPoints) || 4.0,
+      model: aiRes.model,
+      keyMask: aiRes.keyMask,
+    });
+  } catch {
+    return jsonRes(c, { ok: false, error: 'AI trả về định dạng JSON chưa hợp lệ, vui lòng thử lại.' }, 502);
+  }
+});
+
+app.get('/api/admin/exams/:id/submissions', async (c) => {
+  const db = c.env.DB;
+  const examId = Number(c.req.param('id'));
+  if (!Number.isInteger(examId) || examId <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID đề thi không hợp lệ.' }, 400);
+  }
+  const res = await db
+    .prepare('SELECT * FROM azota_submissions WHERE exam_id = ? ORDER BY submitted_at DESC, id DESC')
+    .bind(examId)
+    .all();
+  const submissions = (res?.results || []).map((s) => ({
+    ...s,
+    essay_images: safeParseJsonArray(s.essay_images_json),
+  }));
+  return jsonRes(c, { ok: true, submissions });
+});
+
+app.post('/api/admin/submissions/:id/ai-grade', async (c) => {
+  const db = c.env.DB;
+  const subId = Number(c.req.param('id'));
+  if (!Number.isInteger(subId) || subId <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID bài nộp không hợp lệ.' }, 400);
+  }
+
+  const sub = await db.prepare('SELECT * FROM azota_submissions WHERE id = ?').bind(subId).first();
+  if (!sub) return jsonRes(c, { ok: false, error: 'Không tìm thấy bài nộp.' }, 404);
+  const exam = await db.prepare('SELECT * FROM azota_exams WHERE id = ?').bind(sub.exam_id).first();
+  if (!exam) return jsonRes(c, { ok: false, error: 'Không tìm thấy đề thi.' }, 404);
+
+  const essayImages = safeParseJsonArray(sub.essay_images_json);
+  if (!essayImages.length) {
+    return jsonRes(c, { ok: false, error: 'Bài nộp này chưa có ảnh bài làm Tự luận.' }, 400);
+  }
+
+  const maxEssay = Number(exam.total_essay_points) || 4.0;
+  const questions = safeParseJsonArray(exam.questions_json).filter((q) => q.type === 'essay');
+
+  const prompt = `Bạn là giáo viên Toán THCS giàu kinh nghiệm. Hãy đọc ảnh bài làm tự luận của học sinh và chấm điểm công tâm đối chiếu với đề và đáp án mẫu.
+Điểm tối đa phần tự luận: ${maxEssay}.
+Các câu tự luận:
+${JSON.stringify(questions, null, 2)}
+
+Đáp án mẫu / biểu điểm:
+${exam.answer_key_text || ''}
+
+Hãy trả về JSON:
+{
+  "suggestedScore": number (từ 0 đến ${maxEssay}),
+  "feedback": "Nhận xét chi tiết từng ý đúng/sai, lỗi trình bày và lời khuyên cho học sinh bằng tiếng Việt"
+}`;
+
+  const aiRes = await callGeminiWithRotation(db, {
+    prompt,
+    imageDataUrls: essayImages,
+    responseMimeType: 'application/json',
+  });
+  if (!aiRes.ok) {
+    return jsonRes(c, { ok: false, error: aiRes.error }, 502);
+  }
+
+  let suggestedScore = 0;
+  let feedback = aiRes.text;
+  try {
+    const cleaned = aiRes.text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const parsed = JSON.parse(cleaned);
+    suggestedScore = Math.max(0, Math.min(maxEssay, Number(parsed?.suggestedScore) || 0));
+    feedback = String(parsed?.feedback || aiRes.text);
+  } catch {
+    // keep raw feedback text
+  }
+
+  await db
+    .prepare('UPDATE azota_submissions SET ai_feedback = ? WHERE id = ?')
+    .bind(feedback, subId)
+    .run();
+
+  return jsonRes(c, {
+    ok: true,
+    suggestedScore,
+    feedback,
+    model: aiRes.model,
+    keyMask: aiRes.keyMask,
+  });
+});
+
+app.post('/api/admin/submissions/:id/grade', async (c) => {
+  const db = c.env.DB;
+  const subId = Number(c.req.param('id'));
+  if (!Number.isInteger(subId) || subId <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID bài nộp không hợp lệ.' }, 400);
+  }
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const sub = await db.prepare('SELECT mcq_score FROM azota_submissions WHERE id = ?').bind(subId).first();
+  if (!sub) return jsonRes(c, { ok: false, error: 'Không tìm thấy bài nộp.' }, 404);
+
+  const essayScore = Math.max(0, Number(body.essayScore) || 0);
+  const teacherFeedback = String(body.teacherFeedback || '').trim();
+  const totalScore = Math.round(((Number(sub.mcq_score) || 0) + essayScore) * 100) / 100;
+  const adminSub = c.get('adminSub') || 'teacher';
+
+  await db
+    .prepare(
+      `UPDATE azota_submissions
+       SET essay_score = ?, total_score = ?, teacher_feedback = ?, status = 'graded', graded_by = ?, graded_at = datetime('now')
+       WHERE id = ?`
+    )
+    .bind(essayScore, totalScore, teacherFeedback, String(adminSub), subId)
+    .run();
+
+  return jsonRes(c, { ok: true, essayScore, totalScore, teacherFeedback });
+});
+
+// Public / Student Azota Exam Endpoints
+app.get('/api/exams', async (c) => {
+  const db = c.env.DB;
+  const res = await db
+    .prepare(
+      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, questions_json, total_mcq_points, total_essay_points, created_at
+       FROM azota_exams
+       WHERE status = 'published'
+       ORDER BY id DESC`
+    )
+    .all();
+
+  const exams = (res?.results || []).map((e) => {
+    const qs = safeParseJsonArray(e.questions_json);
+    const mcqCount = qs.filter((q) => q.type === 'mcq').length;
+    const essayCount = qs.filter((q) => q.type === 'essay').length;
+    return {
+      id: e.id,
+      title: e.title,
+      grade: e.grade,
+      subject: e.subject,
+      description: e.description,
+      duration_minutes: e.duration_minutes,
+      open_at: e.open_at,
+      close_at: e.close_at,
+      total_mcq_points: e.total_mcq_points,
+      total_essay_points: e.total_essay_points,
+      mcqCount,
+      essayCount,
+      availability: computeExamAvailability(e),
+      created_at: e.created_at,
+    };
+  });
+
+  return jsonRes(c, { ok: true, exams });
+});
+
+app.get('/api/exams/:id', async (c) => {
+  const db = c.env.DB;
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id) || id <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID đề thi không hợp lệ.' }, 400);
+  }
+  const exam = await db
+    .prepare(
+      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, questions_json, total_mcq_points, total_essay_points
+       FROM azota_exams
+       WHERE id = ? AND status = 'published'`
+    )
+    .bind(id)
+    .first();
+
+  if (!exam) return jsonRes(c, { ok: false, error: 'Không tìm thấy đề thi.' }, 404);
+  const questions = stripQuestionAnswers(safeParseJsonArray(exam.questions_json));
+  return jsonRes(c, {
+    ok: true,
+    exam: {
+      id: exam.id,
+      title: exam.title,
+      grade: exam.grade,
+      subject: exam.subject,
+      description: exam.description,
+      duration_minutes: exam.duration_minutes,
+      open_at: exam.open_at,
+      close_at: exam.close_at,
+      total_mcq_points: exam.total_mcq_points,
+      total_essay_points: exam.total_essay_points,
+      availability: computeExamAvailability(exam),
+      questions,
+    },
+  });
+});
+
+app.post('/api/exams/:id/submit', async (c) => {
+  const db = c.env.DB;
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id) || id <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID đề thi không hợp lệ.' }, 400);
+  }
+
+  const exam = await db
+    .prepare("SELECT * FROM azota_exams WHERE id = ? AND status = 'published'")
+    .bind(id)
+    .first();
+  if (!exam) return jsonRes(c, { ok: false, error: 'Không tìm thấy đề thi.' }, 404);
+
+  const availability = computeExamAvailability(exam);
+  if (availability !== 'open') {
+    return jsonRes(c, { ok: false, error: 'Đề thi hiện đang đóng hoặc chưa tới giờ mở.' }, 403);
+  }
+
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+
+  const stuAuth = await requireStudentSession(c);
+  const stu = stuAuth?.errorRes ? null : stuAuth?.user || null;
+
+  const studentName = String(stu?.full_name || body.studentName || 'Học sinh').trim().slice(0, 80);
+  const studentCode = String(stu?.code || body.studentCode || '').trim().slice(0, 40);
+  const mcqAnswers = body.mcqAnswers && typeof body.mcqAnswers === 'object' ? body.mcqAnswers : {};
+  const rawImages = Array.isArray(body.essayImages) ? body.essayImages.slice(0, 4) : [];
+
+  const validImages = [];
+  for (const img of rawImages) {
+    const s = String(img || '').trim();
+    if (!s.startsWith('data:image/')) continue;
+    // Max ~650KB per image (~900,000 base64 chars)
+    if (s.length > 900000) {
+      return jsonRes(c, { ok: false, error: 'Mỗi ảnh bài làm tự luận không được vượt quá 650KB.' }, 400);
+    }
+    validImages.push(s);
+  }
+
+  const questions = safeParseJsonArray(exam.questions_json);
+  const graded = gradeMcqAnswers(questions, mcqAnswers);
+  const hasEssay = questions.some((q) => q.type === 'essay') || validImages.length > 0;
+  const status = hasEssay ? 'submitted' : 'graded';
+
+  const ins = await db
+    .prepare(
+      `INSERT INTO azota_submissions
+        (exam_id, student_id, student_name, student_code, status, mcq_answers_json, mcq_score, mcq_correct_count, mcq_total_count, essay_images_json, total_score)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      id,
+      stu?.id || null,
+      studentName,
+      studentCode,
+      status,
+      JSON.stringify(mcqAnswers),
+      graded.mcqScore,
+      graded.mcqCorrectCount,
+      graded.mcqTotalCount,
+      JSON.stringify(validImages),
+      graded.mcqScore
+    )
+    .run();
+
+  return jsonRes(c, {
+    ok: true,
+    submissionId: ins?.meta?.last_row_id || null,
+    mcqScore: graded.mcqScore,
+    mcqCorrectCount: graded.mcqCorrectCount,
+    mcqTotalCount: graded.mcqTotalCount,
+    essayImageCount: validImages.length,
+    status,
+  });
+});
+
+app.get('/api/exams/:id/my-submission', async (c) => {
+  const db = c.env.DB;
+  const examId = Number(c.req.param('id'));
+  if (!Number.isInteger(examId) || examId <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID đề thi không hợp lệ.' }, 400);
+  }
+
+  const subIdParam = Number(c.req.query('submissionId'));
+  const stuAuth = await requireStudentSession(c);
+  const stu = stuAuth?.errorRes ? null : stuAuth?.user || null;
+
+  let row = null;
+  if (Number.isInteger(subIdParam) && subIdParam > 0) {
+    row = await db
+      .prepare('SELECT * FROM azota_submissions WHERE id = ? AND exam_id = ?')
+      .bind(subIdParam, examId)
+      .first();
+  } else if (stu?.id) {
+    row = await db
+      .prepare('SELECT * FROM azota_submissions WHERE exam_id = ? AND student_id = ? ORDER BY id DESC LIMIT 1')
+      .bind(examId, stu.id)
+      .first();
+  }
+
+  if (!row) {
+    return jsonRes(c, { ok: true, submission: null });
+  }
+
+  return jsonRes(c, {
+    ok: true,
+    submission: {
+      id: row.id,
+      exam_id: row.exam_id,
+      student_name: row.student_name,
+      status: row.status,
+      mcq_score: row.mcq_score,
+      mcq_correct_count: row.mcq_correct_count,
+      mcq_total_count: row.mcq_total_count,
+      essay_score: row.essay_score,
+      total_score: row.total_score,
+      ai_feedback: row.ai_feedback,
+      teacher_feedback: row.teacher_feedback,
+      submitted_at: row.submitted_at,
+      graded_at: row.graded_at,
+    },
+  });
 });
 
 app.all('/api/*', (c) => jsonRes(c, { ok: false, code: 'NOT_FOUND' }, 404));

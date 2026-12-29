@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-28
 
+- [x] **v128.0 / v127.0 (Plan 02 & Plan 03: Hệ Thống Xoay Vòng Key Gemini + Cập Nhật Mô Hình Mới Nhất + Phòng Luyện Thi Kiểu Azota Toàn Diện)**:
+  - Tạo `web/worker/geminiRotator.mjs` (xoay vòng Round-Robin tối đa 8 key `enabled = 1`, `maskApiKey`, `refreshGeminiModels`, `callGeminiWithRotation` hỗ trợ Vision ảnh TL), mở rộng `web/worker/index.mjs` (Admin AI, Admin Azota Exam, Student/Public Exam), và thêm `web/tests/azota-gemini.test.mjs` (`22/22` unit tests PASS).
+  - Tạo `ExamRoomView.tsx` (Tab `📝 Luyện thi` `/exam`), `AdminGeminiAndExamPanel.tsx` (`🤖 AI Gemini` & `📝 Phòng thi Azota`), nối vào `App.tsx` & `AdminDashboard.tsx`.
+  - Security audit: 0 raw `AIza` keys trong repo/API; `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.42s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`2f089b4d-eac2-464d-b158-5288b9326996`, `/api/health` & `GET /api/exams` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v128_multicolor_theory.png`, `qa_v128_azota_exam_room.png`, `qa_v128_admin_gemini_keys.png`, `qa_v128_admin_exam_grading.png`) PASS.
 - [x] **v126.0 (Plan 01: Thêm 4 Gói Màu Đa Sắc & Đại Tu Phòng Chẩn Đoán Lý Thuyết Hoạt Hình Trực Quan)**:
   - Bổ sung 4 gói màu tương phản đậm (`multicolor-vivid`, `sunset-amber`, `ocean-mint`, `sakura-indigo`) trong `index.css` & mở rộng bộ chọn 8 gói màu trong `App.tsx`.
   - Đại tu `TheoryLabView.tsx`: Banner 3D + thống kê Đèn Giao Thông 3 màu, phân màu riêng Toán 6–9, 3 Tab chế độ 3D (`🃏 Thẻ Lật 3D`, `🗺️ Sơ Đồ Tư Duy`, `🩺 Chẩn Đoán 3 Màu`) & thẻ `border-l-[6px]`.

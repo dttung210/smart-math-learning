@@ -30,6 +30,7 @@ function lazyWithRetry<T extends React.ComponentType<any>>(importer: () => Promi
 }
 
 const loadStudentPortal = () => import('@/components/StudentPortal').then((m) => ({ default: m.StudentPortal }));
+const loadExamRoomView = () => import('@/components/ExamRoomView').then((m) => ({ default: m.ExamRoomView }));
 const loadAdminDashboard = () => import('@/components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }));
 const loadForumView = () => import('@/components/ForumView').then((m) => ({ default: m.ForumView }));
 const loadGameView = () => import('@/components/GameView').then((m) => ({ default: m.GameView }));
@@ -38,6 +39,7 @@ const loadMathToolsView = () => import('@/components/MathToolsView').then((m) =>
 const loadMathVerseView = () => import('@/components/MathVerseView').then((m) => ({ default: m.MathVerseView }));
 
 const StudentPortal = lazyWithRetry(loadStudentPortal);
+const ExamRoomView = lazyWithRetry(loadExamRoomView);
 const AdminDashboard = lazyWithRetry(loadAdminDashboard);
 const ForumView = lazyWithRetry(loadForumView);
 const GameView = lazyWithRetry(loadGameView);
@@ -47,6 +49,7 @@ const MathVerseView = lazyWithRetry(loadMathVerseView);
 
 function prefetchView(v: AppView) {
   if (v === 'student') void loadStudentPortal();
+  else if (v === 'exam') void loadExamRoomView();
   else if (v === 'admin') void loadAdminDashboard();
   else if (v === 'forum') void loadForumView();
   else if (v === 'game') void loadGameView();
@@ -55,7 +58,7 @@ function prefetchView(v: AppView) {
   else if (v === 'mathverse') void loadMathVerseView();
 }
 
-type AppView = 'home' | 'student' | 'theory' | 'forum' | 'game' | 'tools' | 'mathverse' | 'admin';
+type AppView = 'home' | 'student' | 'exam' | 'theory' | 'forum' | 'game' | 'tools' | 'mathverse' | 'admin';
 
 const NAV_ITEMS: Array<{
   id: AppView;
@@ -66,6 +69,7 @@ const NAV_ITEMS: Array<{
 }> = [
   { id: 'home', label: 'Trang chủ', mobileLabel: 'Trang chủ', icon: Home, cartoonIcon: 'house' },
   { id: 'student', label: 'Học sinh', mobileLabel: 'Học sinh', icon: BookOpen, cartoonIcon: 'graduation-cap' },
+  { id: 'exam', label: 'Luyện thi', mobileLabel: 'Thi', icon: BookOpen, cartoonIcon: 'books' },
   { id: 'theory', label: 'Lý thuyết', mobileLabel: 'Lý thuyết', icon: Brain, cartoonIcon: 'brain' },
   { id: 'game', label: 'Trò chơi', mobileLabel: 'Trò chơi', icon: Gamepad2, cartoonIcon: 'video-game' },
   { id: 'tools', label: 'Công cụ', mobileLabel: 'Công cụ', icon: Calculator, cartoonIcon: 'abacus' },
@@ -91,6 +95,11 @@ const TAB_STUDIO_THEME: Record<
     icon: 'text-cyan-400',
     active: 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/45 shadow-sm',
     dot: 'bg-cyan-400',
+  },
+  exam: {
+    icon: 'text-sky-400',
+    active: 'bg-sky-500/20 text-sky-200 ring-1 ring-sky-400/45 shadow-sm',
+    dot: 'bg-sky-400',
   },
   theory: {
     icon: 'text-violet-400',
@@ -177,6 +186,7 @@ export default function App() {
     if (p.startsWith('/tools')) return 'tools';
     if (p.startsWith('/mathverse')) return 'mathverse';
     if (p.startsWith('/game')) return 'game';
+    if (p.startsWith('/exam')) return 'exam';
     if (p.startsWith('/student')) return 'student';
     return 'home';
   });
@@ -287,7 +297,7 @@ export default function App() {
   }, []);
 
   const isProtectedView = (v: AppView) =>
-    v === 'theory' || v === 'game' || v === 'tools' || v === 'mathverse' || v === 'forum';
+    v === 'exam' || v === 'theory' || v === 'game' || v === 'tools' || v === 'mathverse' || v === 'forum';
   const visibleNavItems = isAuthenticated
     ? NAV_ITEMS
     : NAV_ITEMS.filter((item) => item.id === 'home' || item.id === 'student' || item.id === 'admin');
@@ -318,6 +328,7 @@ export default function App() {
       else if (p.startsWith('/tools')) setView('tools');
       else if (p.startsWith('/mathverse')) setView('mathverse');
       else if (p.startsWith('/game')) setView('game');
+      else if (p.startsWith('/exam')) setView('exam');
       else if (p.startsWith('/student')) setView('student');
       else setView('home');
     };
@@ -402,9 +413,11 @@ export default function App() {
                 ? '/mathverse'
                 : target === 'game'
                   ? '/game'
-                  : target === 'student'
-                    ? '/student'
-                    : '/';
+                  : target === 'exam'
+                    ? '/exam'
+                    : target === 'student'
+                      ? '/student'
+                      : '/';
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
@@ -928,6 +941,11 @@ export default function App() {
             <MathVerseView onGoGame={() => navigate('game')} onGoStudent={() => navigate('student')} />
           </Suspense>
         )}
+        {view === 'exam' && isAuthenticated && (
+          <Suspense fallback={<PageSkeleton />}>
+            <ExamRoomView />
+          </Suspense>
+        )}
         {view === 'student' && (
           <Suspense fallback={<PageSkeleton />}>
             <StudentPortal
@@ -1136,7 +1154,7 @@ export default function App() {
       </footer>
       </div>
       <CompanionAvatar3D
-        activeTab={view}
+        activeTab={view === 'exam' ? 'theory' : view}
         wardrobe={wardrobe}
         hidden={isInBattle}
         onOpenWardrobe={() => setWardrobeOpen(true)}

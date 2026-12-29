@@ -64,6 +64,10 @@ import {
   formatRelativeTimeVi,
 } from '@/components/AdminStudentTracking';
 import {
+  AdminAzotaExamPanel,
+  AdminGeminiKeysPanel,
+} from '@/components/AdminGeminiAndExamPanel';
+import {
   AdminDashboardData,
   AdminNode,
   adminUnlockStudentGender,
@@ -149,7 +153,7 @@ export function AdminDashboard() {
   const [showTreeManager, setShowTreeManager] = useState(false);
   const [coverModalCourse, setCoverModalCourse] = useState<(AdminNode & { cover_image?: string | null }) | null>(null);
   const [coverBusy, setCoverBusy] = useState(false);
-  const [activeSection, setActiveSection] = useState<'content' | 'flashcards' | 'qa' | 'dm' | 'students' | 'arena' | 'game' | 'backups' | 'system'>('content');
+  const [activeSection, setActiveSection] = useState<'content' | 'flashcards' | 'exams' | 'qa' | 'dm' | 'students' | 'arena' | 'game' | 'backups' | 'ai' | 'system'>('content');
   const [arenaData, setArenaData] = useState<{ overallLeaderboard: ArenaOverallEntry[]; attempts: any[] } | null>(null);
   const [arenaChapterFilter, setArenaChapterFilter] = useState('');
 
@@ -1401,6 +1405,7 @@ export function AdminDashboard() {
               items: [
                 { id: 'content', label: 'Học liệu & Video', cartoon: 'books', count: data.catalog.videos.length },
                 { id: 'flashcards', label: 'Ghép cặp Lý thuyết', cartoon: 'brain', count: (data.flashcards || []).length },
+                { id: 'exams', label: 'Phòng thi Azota', cartoon: 'open-book' },
                 { id: 'game', label: 'Kho Trò chơi', cartoon: 'video-game' },
               ],
             },
@@ -1423,6 +1428,7 @@ export function AdminDashboard() {
               titleClass: 'text-amber-700 dark:text-amber-300',
               items: [
                 { id: 'backups', label: 'Sao lưu D1', cartoon: 'gem-stone' },
+                { id: 'ai', label: 'AI Gemini', cartoon: 'sparkles' },
                 { id: 'system', label: 'Hệ thống', cartoon: 'gear' },
               ],
             },
@@ -3498,6 +3504,14 @@ export function AdminDashboard() {
 
         {activeSection === 'game' && (
           <AdminGameTab notify={notify} />
+        )}
+
+        {activeSection === 'exams' && (
+          <AdminAzotaExamPanel notify={notify} />
+        )}
+
+        {activeSection === 'ai' && (
+          <AdminGeminiKeysPanel notify={notify} />
         )}
 
         {/* SECTION 3: SAO LƯU */}

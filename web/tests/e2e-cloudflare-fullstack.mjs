@@ -176,13 +176,14 @@ async function main() {
     await page.click('button[type="submit"]');
     await page.waitForSelector('text=Tất cả lớp của em');
 
-    // Verify all 8 mobile drawer nav buttons unlock immediately after student login
+    // Verify all 9 mobile drawer nav buttons unlock immediately after student login
     await page.click('button[aria-label="Mở menu điều hướng"]');
     await page.waitForSelector('nav[aria-label="Menu di động"] button:has-text("Lý thuyết")');
+    await page.waitForSelector('nav[aria-label="Menu di động"] button:has-text("Luyện thi")');
     await page.waitForSelector('nav[aria-label="Menu di động"] button:has-text("MathVerse")');
     await page.waitForSelector('nav[aria-label="Menu di động"] button:has-text("Công cụ")');
     const mobileVisibleNavCount = await page.locator('nav[aria-label="Menu di động"] button').count();
-    assert(mobileVisibleNavCount === 8, `Expected 8 nav buttons in mobile drawer after login, got ${mobileVisibleNavCount}`);
+    assert(mobileVisibleNavCount === 9, `Expected 9 nav buttons in mobile drawer after login, got ${mobileVisibleNavCount}`);
     await page.click('button[aria-label="Đóng menu"]');
 
     // Verify 1280px laptop Left Sidebar has ZERO clipping on all visible tabs (including Lý thuyết, Khám phá, Giáo viên)
@@ -199,7 +200,7 @@ async function main() {
           const r = b.getBoundingClientRect();
           return { text: b.textContent?.trim(), left: r.left, right: r.right, clipped: r.right > nRect.right + 1 || r.right > aRect.right + 1 };
         });
-      return { ok: btns.length === 7 && btns.every((b) => !b.clipped), btns };
+      return { ok: btns.length === 8 && btns.every((b) => !b.clipped), btns };
     });
     assert(navClipAudit.ok, `Laptop 1280px Sidebar clipped: ${JSON.stringify(navClipAudit)}`);
 
