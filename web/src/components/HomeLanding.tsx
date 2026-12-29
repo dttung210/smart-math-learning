@@ -573,12 +573,12 @@ export function HomeLanding({
 
             {/* Khối Phải (5 cols): 2 tầng nổi bật */}
             <TealReveal delay={0.06} className="flex flex-col gap-4 lg:col-span-5">
-              {/* Tầng trên: Khung Đỏ Hoàng Gia viền Vàng Kim bọc ảnh */}
+              {/* Tầng trên: Khung Bản vẽ Kiến trúc Học viện Celestia viền nét mực & Vàng Kim */}
               <div
-                className="relative overflow-hidden rounded-3xl border-2 border-amber-400/50 p-2.5 shadow-xl"
+                className="relative overflow-hidden rounded-2xl border-2 border-[#142536] p-2 shadow-[4px_4px_0px_rgba(20,37,54,0.22)]"
                 style={{ background: 'var(--pack-hero)' }}
               >
-                <div className="relative overflow-hidden rounded-2xl">
+                <div className="relative overflow-hidden rounded-xl border border-[#D3BC8E]/70 bg-[#FAF7F0]">
                   <img
                     src="/images/home-hero-editorial.jpg"
                     alt="Học viện Toán Thầy Tùng"
@@ -588,36 +588,35 @@ export function HomeLanding({
                     decoding="async"
                     className="h-[190px] w-full object-cover sm:h-[210px]"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
-                  <div className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-amber-200 shadow-md backdrop-blur-md">
+                  <div className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-2 rounded-full border border-[#D3BC8E] bg-[#142536]/92 px-3 py-1 text-[11px] font-bold text-amber-200 shadow-md">
                     <span className="h-2 w-2 rounded-full bg-amber-400" />
-                    <span>Ấn phẩm Học viện • 100% Miễn phí</span>
+                    <span>✦ Ấn phẩm Kiến trúc Celestia • 100% Miễn phí</span>
                   </div>
                 </div>
               </div>
 
-              {/* Tầng dưới: 2 Ô Truy Cập Nhanh có Hình Minh Họa Genshin sắc nét */}
+              {/* Tầng dưới: 2 Ô Truy Cập Nhanh phong cách Isometric Blueprint × Genshin */}
               <div className="grid flex-1 grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => (onGoGame || onGoStudent)()}
-                  className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#D3BC8E]/80 bg-[#1B1228] p-4 text-left text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110"
+                  className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#142536] bg-[#FAF7F0] p-3.5 text-left shadow-[3px_3px_0px_rgba(20,37,54,0.2)] transition hover:-translate-y-0.5 hover:border-[#8B1E2B]"
                 >
                   <img
                     src="/images/home-rpg-arena-3d.jpg"
                     alt="Đấu trường Đối kháng 3D Teyvat"
                     className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1020]/95 via-[#0B1020]/50 to-[#0B1020]/20" />
-                  <span className="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D3BC8E]/70 bg-[#0E1528]/80 text-lg shadow backdrop-blur-sm">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-[#142536]/95 via-[#142536]/75 to-transparent" />
+                  <span className="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#D3BC8E] bg-[#142536]/90 text-base shadow">
                     ⚔️
                   </span>
                   <div className="relative z-10 mt-3">
                     <div className="font-display text-xs font-black text-amber-200 drop-shadow sm:text-sm">
-                      ⚔️ Đấu trường Đối kháng 3D
+                      ⚔️ Đấu trường 4 Ải
                     </div>
-                    <div className="mt-0.5 text-[11px] font-bold text-slate-100/95">
-                      4 Ải RPG • Săn Kim Cương 💎
+                    <div className="mt-0.5 text-[11px] font-bold text-[#FAF7F0]">
+                      Săn Kim Cương 💎 &amp; Siêu Xe
                     </div>
                   </div>
                 </button>
@@ -625,23 +624,23 @@ export function HomeLanding({
                 <button
                   type="button"
                   onClick={onGoStudent}
-                  className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#D3BC8E]/80 bg-[#0F172A] p-4 text-left text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110"
+                  className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#142536] bg-[#FAF7F0] p-3.5 text-left shadow-[3px_3px_0px_rgba(20,37,54,0.2)] transition hover:-translate-y-0.5 hover:border-[#8B1E2B]"
                 >
                   <img
                     src="/images/home-theory-lab-3d.jpg"
                     alt="Chẩn đoán Lý thuyết 3 màu"
                     className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1020]/95 via-[#0B1020]/50 to-[#0B1020]/20" />
-                  <span className="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D3BC8E]/70 bg-[#0E1528]/80 text-lg shadow backdrop-blur-sm">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-[#142536]/95 via-[#142536]/75 to-transparent" />
+                  <span className="relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#D3BC8E] bg-[#142536]/90 text-base shadow">
                     🧠
                   </span>
                   <div className="relative z-10 mt-3">
                     <div className="font-display text-xs font-black text-amber-200 drop-shadow sm:text-sm">
                       🧠 Chẩn đoán Lý thuyết
                     </div>
-                    <div className="mt-0.5 text-[11px] font-bold text-slate-100/95">
-                      Bản đồ 3 màu • Nhận +20 💎
+                    <div className="mt-0.5 text-[11px] font-bold text-[#FAF7F0]">
+                      Bản đồ 3 màu • +20 💎
                     </div>
                   </div>
                 </button>
