@@ -2580,7 +2580,7 @@ app.get('/api/admin/dashboard', async (c) => {
     db.prepare('SELECT * FROM videos ORDER BY sort_order, updated_at'),
     db.prepare('SELECT * FROM lesson_infographics ORDER BY sort_order, created_at'),
     db.prepare('SELECT * FROM chapter_flashcards ORDER BY chapter_id, sort_order, created_at'),
-    db.prepare("SELECT id, code, full_name, status, expires_at, single_session, note, last_login_at, last_seen_at, created_at FROM users WHERE role = 'student' AND status <> 'deleted' ORDER BY code"),
+    db.prepare("SELECT id, code, full_name, COALESCE(grade_level, 0) AS grade_level, status, expires_at, single_session, note, last_login_at, last_seen_at, created_at FROM users WHERE role = 'student' AND status <> 'deleted' ORDER BY code"),
     db.prepare("SELECT user_id, course_id FROM enrollments WHERE status = 'active'"),
     db.prepare("SELECT user_id, COUNT(*) AS cnt FROM sessions WHERE role = 'student' AND revoked_at IS NULL AND expires_at > ? GROUP BY user_id").bind(nowSec),
     db.prepare('SELECT user_id, COUNT(*) AS cnt FROM video_progress WHERE watched = 1 GROUP BY user_id'),
@@ -3414,12 +3414,23 @@ app.post('/api/admin/video/update', async (c) => {
 app.post('/api/admin/students/create', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
-  const { fullName, password, expiresAt, note, singleSession, courseIds } = await c.req.json();
+  const { fullName, password, expiresAt, note, singleSession, courseIds, gradeLevel } = await c.req.json();
   const cleanName = String(fullName || '').trim().slice(0, 120);
   if (!cleanName) return jsonRes(c, { ok: false, error: 'Vui lòng nhập họ tên học sinh.' }, 400);
 
   const customPw = String(password || '').trim();
   if (customPw && customPw.length < 6) return jsonRes(c, { ok: false, error: 'Mật khẩu tối thiểu 6 ký tự.' }, 400);
+
+  const inferGradeFromCourseIds = (cids) => {
+    for (const cid of Array.isArray(cids) ? cids : []) {
+      const m = String(cid).match(/(?:_|Toan|Toán\s*)([6789])\b/i);
+      if (m) return Number(m[1]);
+    }
+    return 0;
+  };
+  const resolvedGrade = [6, 7, 8, 9].includes(Number(gradeLevel))
+    ? Number(gradeLevel)
+    : inferGradeFromCourseIds(courseIds);
 
   const rows = await db.prepare("SELECT code FROM users WHERE role = 'student'").all();
   let maxNum = 0;
@@ -3434,15 +3445,15 @@ app.post('/api/admin/students/create', async (c) => {
 
   const stmts = [
     db
-      .prepare("INSERT INTO users (id, code, full_name, role, secret_hash, secret_salt, status, expires_at, single_session, note) VALUES (?, ?, ?, 'student', ?, ?, 'active', ?, ?, ?)")
-      .bind(userId, code, cleanName, hash, salt, expiresAt || null, singleSession === false ? 0 : 1, note || ''),
+      .prepare("INSERT INTO users (id, code, full_name, role, grade_level, secret_hash, secret_salt, status, expires_at, single_session, note) VALUES (?, ?, ?, 'student', ?, ?, ?, 'active', ?, ?, ?)")
+      .bind(userId, code, cleanName, resolvedGrade, hash, salt, expiresAt || null, singleSession === false ? 0 : 1, note || ''),
   ];
   for (const cid of Array.isArray(courseIds) ? courseIds : []) {
     stmts.push(db.prepare("INSERT OR IGNORE INTO enrollments (id, user_id, course_id, status) VALUES (?, ?, ?, 'active')").bind(makeId('ENR'), userId, String(cid)));
   }
   await db.batch(stmts);
   await audit(db, sub, 'admin', 'CREATE_STUDENT', userId, 'OK', code);
-  return jsonRes(c, { ok: true, student: { id: userId, code, full_name: cleanName, expires_at: expiresAt || '', oneTimeSecret: plainPassword } });
+  return jsonRes(c, { ok: true, student: { id: userId, code, full_name: cleanName, grade_level: resolvedGrade, expires_at: expiresAt || '', oneTimeSecret: plainPassword } });
 });
 
 app.post('/api/admin/students/bulk', async (c) => {
@@ -3496,18 +3507,32 @@ app.post('/api/admin/students/bulk', async (c) => {
 app.post('/api/admin/students/update', async (c) => {
   const db = c.env.DB;
   const sub = c.get('adminSub');
-  const { userId, fullName, expiresAt, note, status, singleSession, courseIds } = await c.req.json();
+  const { userId, fullName, expiresAt, note, status, singleSession, courseIds, gradeLevel, syncCourseForGrade } = await c.req.json();
   if (!userId) return jsonRes(c, { ok: false, error: 'Thiếu userId.' }, 400);
 
   const cur = await db.prepare('SELECT * FROM users WHERE id = ?').bind(String(userId)).first();
   if (!cur) return jsonRes(c, { ok: false, error: 'Không tìm thấy học sinh.' }, 404);
 
   const nextStatus = ['active', 'locked', 'deleted'].includes(status) ? status : cur.status;
+  let nextGrade = Number(cur.grade_level || 0);
+  if (gradeLevel !== undefined && [0, 6, 7, 8, 9].includes(Number(gradeLevel))) {
+    nextGrade = Number(gradeLevel);
+  } else if (Array.isArray(courseIds) && courseIds.length > 0) {
+    for (const cid of courseIds) {
+      const m = String(cid).match(/(?:_|Toan|Toán\s*)([6789])\b/i);
+      if (m) {
+        nextGrade = Number(m[1]);
+        break;
+      }
+    }
+  }
+
   const stmts = [
     db
-      .prepare('UPDATE users SET full_name = ?, expires_at = ?, note = ?, status = ?, single_session = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+      .prepare('UPDATE users SET full_name = ?, grade_level = ?, expires_at = ?, note = ?, status = ?, single_session = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
       .bind(
         fullName !== undefined ? String(fullName).trim().slice(0, 120) : cur.full_name,
+        nextGrade,
         expiresAt !== undefined ? (expiresAt || null) : cur.expires_at,
         note !== undefined ? String(note).slice(0, 200) : cur.note,
         nextStatus,
@@ -3518,15 +3543,28 @@ app.post('/api/admin/students/update', async (c) => {
   if (nextStatus === 'locked' || nextStatus === 'deleted') {
     stmts.push(db.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND role = 'student' AND revoked_at IS NULL").bind(Math.floor(Date.now() / 1000), cur.id));
   }
-  if (Array.isArray(courseIds)) {
+  if (syncCourseForGrade && [6, 7, 8, 9].includes(nextGrade)) {
+    const matchedCourse = await db
+      .prepare("SELECT id FROM courses WHERE id LIKE '%_' || ? OR title LIKE '%Toán ' || ? || '%' ORDER BY sort_order ASC LIMIT 1")
+      .bind(String(nextGrade), String(nextGrade))
+      .first();
+    if (matchedCourse?.id) {
+      stmts.push(db.prepare('DELETE FROM enrollments WHERE user_id = ?').bind(cur.id));
+      stmts.push(
+        db
+          .prepare("INSERT OR IGNORE INTO enrollments (id, user_id, course_id, status) VALUES (?, ?, ?, 'active')")
+          .bind(makeId('ENR'), cur.id, String(matchedCourse.id))
+      );
+    }
+  } else if (Array.isArray(courseIds)) {
     stmts.push(db.prepare('DELETE FROM enrollments WHERE user_id = ?').bind(cur.id));
     for (const cid of courseIds) {
       stmts.push(db.prepare("INSERT OR IGNORE INTO enrollments (id, user_id, course_id, status) VALUES (?, ?, ?, 'active')").bind(makeId('ENR'), cur.id, String(cid)));
     }
   }
   await db.batch(stmts);
-  await audit(db, sub, 'admin', 'UPDATE_STUDENT', cur.id, 'OK', nextStatus);
-  return jsonRes(c, { ok: true });
+  await audit(db, sub, 'admin', 'UPDATE_STUDENT', cur.id, 'OK', `${nextStatus}|G${nextGrade}`);
+  return jsonRes(c, { ok: true, gradeLevel: nextGrade });
 });
 
 app.post('/api/admin/students/reset-secret', async (c) => {
@@ -3941,23 +3979,12 @@ app.get('/api/game/hub', async (c) => {
            LEFT JOIN student_wardrobe sw ON sw.student_id = u.id
            LEFT JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
            WHERE u.role = 'student' AND u.status = 'active'
-             AND (
-               EXISTS (
-                 SELECT 1 FROM enrollments en
-                 JOIN courses cr ON cr.id = en.course_id
-                 WHERE en.user_id = u.id AND en.status = 'active'
-                   AND (cr.id LIKE '%_' || ? OR cr.title LIKE '%Toán ' || ? || '%')
-               )
-               OR EXISTS (
-                 SELECT 1 FROM game_stage_attempts ga
-                 WHERE ga.user_id = u.id AND ga.grade = ?
-               )
-             )
+             AND u.grade_level = ?
            GROUP BY u.id
            ORDER BY COALESCE(w.ranked_score, 0) DESC, w.total_xp DESC, COALESCE(SUM(a.xp_earned), 0) DESC, total_stars DESC, chapters_done DESC, u.code ASC
            LIMIT 100`
         )
-        .bind(lbGrade, String(lbGrade), String(lbGrade), lbGrade)
+        .bind(lbGrade, lbGrade)
     : db.prepare(
         `SELECT u.id AS user_id, u.code, u.full_name,
                 (SELECT c.title FROM enrollments e2 JOIN courses c ON c.id = e2.course_id WHERE e2.user_id = u.id AND e2.status = 'active' ORDER BY e2.created_at DESC LIMIT 1) AS class_label,
@@ -4190,23 +4217,12 @@ app.get('/api/leaderboard/public', async (c) => {
              LEFT JOIN student_wardrobe sw ON sw.student_id = u.id
              LEFT JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
              WHERE u.role = 'student' AND u.status = 'active'
-               AND (
-                 EXISTS (
-                   SELECT 1 FROM enrollments en
-                   JOIN courses cr ON cr.id = en.course_id
-                   WHERE en.user_id = u.id AND en.status = 'active'
-                     AND (cr.id LIKE '%_' || ? OR cr.title LIKE '%Toán ' || ? || '%')
-                 )
-                 OR EXISTS (
-                   SELECT 1 FROM game_stage_attempts ga
-                   WHERE ga.user_id = u.id AND ga.grade = ?
-                 )
-               )
+               AND u.grade_level = ?
              GROUP BY u.id
              ORDER BY COALESCE(w.ranked_score, 0) DESC, w.total_xp DESC, total_stars DESC, chapters_done DESC, u.code ASC
              LIMIT 30`
           )
-          .bind(grade, String(grade), String(grade), grade)
+          .bind(grade, grade)
       : db.prepare(
           `SELECT u.id AS user_id, u.code, u.full_name,
                   (SELECT c.title FROM enrollments e2 JOIN courses c ON c.id = e2.course_id WHERE e2.user_id = u.id AND e2.status = 'active' ORDER BY e2.created_at DESC LIMIT 1) AS class_label,
