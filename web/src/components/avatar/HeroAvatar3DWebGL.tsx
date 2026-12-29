@@ -84,7 +84,7 @@ export default function HeroAvatar3DWebGL({
     <div
       data-testid="hero-anime-2d-stage"
       className={cn(
-        'relative flex h-full w-full items-center justify-center overflow-hidden rounded-2xl border border-[#D3BC8E]/35 select-none',
+        'game-live-motion relative flex h-full w-full items-center justify-center overflow-hidden rounded-2xl border border-[#D3BC8E]/35 select-none',
         className
       )}
       style={{

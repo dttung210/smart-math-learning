@@ -37,32 +37,24 @@ const CATEGORY_TABS: Array<{ id: WardrobeCategory; label: string; emoji: string 
   { id: 'aura', label: 'Hiệu Ứng', emoji: '✨' },
 ];
 
+// 100% HAND-ILLUSTRATED UNIQUE ANIME OUTFITS ONLY — ZERO RECOLORS!
 const CURATED_OUTFIT_IDS: Record<AvatarGender, string[]> = {
   boy: [
     'outfit_boy_uniform',
     'outfit_boy_neon_jacket',
     'outfit_boy_soccer_math',
-    'outfit_boy_frost_paladin',
-    'outfit_boy_dendro_ranger',
-    'outfit_boy_cyber_sniper',
     'outfit_boy_silver_armor',
-    'outfit_boy_storm_lord',
     'outfit_boy_thunder_warrior',
-    'outfit_boy_celestia_archon',
-    'outfit_boy_cosmic_emperor',
     'outfit_boy_fire_dragon',
   ],
   girl: [
     'outfit_girl_uniform',
     'outfit_girl_sporty',
     'outfit_girl_morning_star',
-    'outfit_girl_frost_empress',
-    'outfit_girl_cyber_sniper',
     'outfit_girl_ruby_warrior',
     'outfit_girl_moon_mage',
     'outfit_girl_jade_mermaid',
     'outfit_girl_starlight_princess',
-    'outfit_girl_starlight_mage',
     'outfit_girl_storm_valkyrie',
     'outfit_girl_phoenix_queen',
   ],
@@ -478,7 +470,7 @@ export function WardrobeShopModal({
                 </Suspense>
                 <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2">
                   <span className="truncate rounded-full border border-white/15 bg-slate-950/75 px-3 py-0.5 text-[10px] font-bold text-teal-100 backdrop-blur-sm">
-                    ✨ 12 Trang phục Nam/Nữ độc bản • 6 Cánh Lượn • 6 Hiệu ứng động &amp; Linh vật!
+                    ✨ 100% Trang phục Anime độc bản (không đổi màu) • 6 Cánh Lượn • 6 Hiệu ứng động!
                   </span>
                 </div>
               </div>
@@ -575,7 +567,7 @@ export function WardrobeShopModal({
 
               <CartoonSpringList
                 key={activeCategory}
-                className="grid max-h-[370px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2"
+                className="grid max-h-[460px] grid-cols-1 gap-3 overflow-y-auto pr-1.5 sm:grid-cols-2"
               >
                 {catalogItems.map((item) => {
                   const isOwned = ownedSet.has(item.id) || item.price === 0;
@@ -600,7 +592,7 @@ export function WardrobeShopModal({
                         }
                       }}
                       className={cn(
-                        'flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border bg-[#111930]/95 transition',
+                        'flex min-h-[150px] cursor-pointer flex-col justify-between overflow-hidden rounded-xl border bg-[#111930]/95 transition',
                         isSelected
                           ? 'border-[#D3BC8E] ring-2 ring-[#D3BC8E]/40 shadow-lg'
                           : `${tierMeta.borderCls} hover:border-[#D3BC8E]/75`

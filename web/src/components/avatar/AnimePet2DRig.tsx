@@ -47,24 +47,45 @@ export default function AnimePet2DRig({
         : 'petBounce 1.9s ease-in-out infinite';
 
   return (
-    <div className={cn('relative inline-flex select-none items-center justify-center', className)}>
+    <div className={cn('game-live-motion relative inline-flex select-none items-center justify-center', className)}>
       <style>{PET_CSS}</style>
       <svg
         viewBox="0 0 120 120"
         className="h-full w-full overflow-visible drop-shadow-[0_6px_12px_rgba(15,23,42,0.45)]"
       >
         <defs>
-          <radialGradient id={`${uid}-slime`} cx="40%" cy="35%" r="60%">
-            <stop offset="0%" stopColor="#E0F2FE" />
-            <stop offset="55%" stopColor="#38BDF8" />
-            <stop offset="100%" stopColor="#0284C7" />
+          <filter id={`${uid}-pet-glow`} x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <radialGradient id={`${uid}-slime`} cx="35%" cy="30%" r="68%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="32%" stopColor="#7DD3FC" />
+            <stop offset="72%" stopColor="#0EA5E9" />
+            <stop offset="100%" stopColor="#0369A1" />
+          </radialGradient>
+          <radialGradient id={`${uid}-pika`} cx="38%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#FEF9C3" />
+            <stop offset="55%" stopColor="#FACC15" />
+            <stop offset="100%" stopColor="#CA8A04" />
+          </radialGradient>
+          <radialGradient id={`${uid}-kitsune`} cx="35%" cy="30%" r="68%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="68%" stopColor="#FFF1F2" />
+            <stop offset="100%" stopColor="#FBCFE8" />
           </radialGradient>
           <linearGradient id={`${uid}-fire`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#FEF08A" />
-            <stop offset="55%" stopColor="#F97316" />
+            <stop offset="50%" stopColor="#F97316" />
             <stop offset="100%" stopColor="#E11D48" />
           </linearGradient>
         </defs>
+
+        {/* Ground Luminous Ring */}
+        <ellipse cx="60" cy="108" rx="30" ry="6" fill="#0F172A" fillOpacity="0.32" />
 
         <g style={{ transformOrigin: '60px 80px', animation: anim }}>
           {/* Tiểu Hồ Ly Cửu Vĩ (Kitsune - Thay thế hoàn toàn Doraemon!) */}
@@ -80,16 +101,16 @@ export default function AnimePet2DRig({
                 <path d="M36 92 C12 96, 8 72, 22 66 C32 64, 38 78, 38 92 Z" fill="#FDF2F8" stroke="#EC4899" strokeWidth="2" />
               </g>
               {/* Snow-White Body & Red Shrine Scarf + Golden Bell */}
-              <ellipse cx="62" cy="84" rx="20" ry="18" fill="#FFFDFD" stroke="#BE185D" strokeWidth="2.2" />
+              <ellipse cx="62" cy="84" rx="20" ry="18" fill={`url(#${uid}-kitsune)`} stroke="#BE185D" strokeWidth="2.2" />
               <path d="M46 71 Q62 80 78 71 L74 79 Q62 86 50 79 Z" fill="#E11D48" stroke="#881337" strokeWidth="1.6" />
               <circle cx="62" cy="80" r="4.8" fill="#FACC15" stroke="#92400E" strokeWidth="1.5" />
               {/* Pointed Kitsune Ears with Pink Inner Glow */}
-              <polygon points="44,44 36,14 58,34" fill="#FFFDFD" stroke="#BE185D" strokeWidth="2.2" />
+              <polygon points="44,44 36,14 58,34" fill={`url(#${uid}-kitsune)`} stroke="#BE185D" strokeWidth="2.2" />
               <polygon points="45,38 41,22 54,34" fill="#F472B6" />
-              <polygon points="80,44 88,14 66,34" fill="#FFFDFD" stroke="#BE185D" strokeWidth="2.2" />
+              <polygon points="80,44 88,14 66,34" fill={`url(#${uid}-kitsune)`} stroke="#BE185D" strokeWidth="2.2" />
               <polygon points="79,38 83,22 70,34" fill="#F472B6" />
               {/* Cute Fox Head with Forehead Sacred Seal */}
-              <circle cx="62" cy="52" r="23" fill="#FFFFFF" stroke="#BE185D" strokeWidth="2.2" />
+              <circle cx="62" cy="52" r="23" fill={`url(#${uid}-kitsune)`} stroke="#BE185D" strokeWidth="2.2" />
               <polygon points="62,34 65,40 62,46 59,40" fill="#EC4899" />
               {/* Sparkling 2-Tone Anime Eyes & Rosy Cheeks */}
               <ellipse cx="52" cy="52" rx="4.8" ry="5.8" fill="#7E22CE" />
@@ -124,9 +145,9 @@ export default function AnimePet2DRig({
               <path d="M36 23 L30 12 L42 20 Z" fill="#1E293B" />
               <path d="M74 42 L92 14 L66 32 Z" fill="#FACC15" stroke="#854D0E" strokeWidth="2.2" />
               <path d="M84 24 L92 14 L78 21 Z" fill="#1E293B" />
-              {/* Chubby Yellow Body & Head */}
-              <ellipse cx="60" cy="84" rx="20" ry="20" fill="#FACC15" stroke="#854D0E" strokeWidth="2.2" />
-              <circle cx="60" cy="52" r="24" fill="#FDE047" stroke="#854D0E" strokeWidth="2.2" />
+              {/* Chubby Yellow Body & Head with Soft Anime Shading */}
+              <ellipse cx="60" cy="84" rx="20" ry="20" fill={`url(#${uid}-pika)`} stroke="#854D0E" strokeWidth="2.2" />
+              <circle cx="60" cy="52" r="24" fill={`url(#${uid}-pika)`} stroke="#854D0E" strokeWidth="2.2" />
               {/* Cute Paws */}
               <ellipse cx="47" cy="82" rx="5" ry="7" transform="rotate(-18 47 82)" fill="#FDE047" stroke="#854D0E" strokeWidth="1.8" />
               <ellipse cx="73" cy="82" rx="5" ry="7" transform="rotate(18 73 82)" fill="#FDE047" stroke="#854D0E" strokeWidth="1.8" />

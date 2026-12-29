@@ -103,8 +103,9 @@ export function ExamRoomView() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [roomMode, setRoomMode] = useState<'self_practice' | 'teacher_graded'>('self_practice');
-  const [practiceCategory, setPracticeCategory] = useState<'all' | 'chapter' | 'semester'>('all');
-  const [selectedCourseId, setSelectedCourseId] = useState<string>('all');
+  const [practiceCategory, setPracticeCategory] = useState<'chapter' | 'semester'>('chapter');
+  const [selectedCourseId, setSelectedCourseId] = useState<string>('');
+  const [selectedChapterExamId, setSelectedChapterExamId] = useState<string>('');
 
   // Active exam state
   const [activeExam, setActiveExam] = useState<ExamDetail | null>(null);
@@ -143,8 +144,9 @@ export function ExamRoomView() {
         'GET'
       );
       setExams(res.exams || []);
-      if (Array.isArray(res.courses)) {
+      if (Array.isArray(res.courses) && res.courses.length > 0) {
         setCourses(res.courses);
+        setSelectedCourseId((prev) => prev || res.courses![0].id);
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Không tải được danh sách đề thi.');
@@ -369,26 +371,43 @@ export function ExamRoomView() {
     return exams.filter((e) => {
       const mode = (e.examMode || e.exam_mode) === 'self_practice' ? 'self_practice' : 'teacher_graded';
       if (mode !== roomMode) return false;
-      if (roomMode === 'self_practice' && practiceCategory !== 'all') {
+      if (roomMode === 'self_practice') {
         const cat = e.examCategory || e.exam_category || 'general';
-        if (cat !== practiceCategory) return false;
+        if (practiceCategory === 'chapter') return cat === 'chapter' || cat === 'general';
+        return cat === 'semester';
       }
       return true;
     });
   }, [exams, roomMode, practiceCategory]);
 
   const matchesCourse = useCallback((e: ExamSummary, cid: string) => {
+    if (!cid || cid === 'all') return true;
     const eCid = e.courseId || e.course_id || '';
     if (eCid) return eCid === cid;
-    // Fallback for legacy exams without course_id: match KNTT grade
     const gNum = Number(String(e.grade).replace(/\D+/g, ''));
     return cid === `CRS_KNTT_${gNum}`;
   }, []);
 
-  const filteredExams = useMemo(() => {
-    if (selectedCourseId === 'all') return modeAndCatExams;
+  const courseExams = useMemo(() => {
+    if (!selectedCourseId || selectedCourseId === 'all') return modeAndCatExams;
     return modeAndCatExams.filter((e) => matchesCourse(e, selectedCourseId));
   }, [modeAndCatExams, selectedCourseId, matchesCourse]);
+
+  // Auto-select first chapter exam when switching class or mode so ONLY 1 chapter exam shows at a time!
+  useEffect(() => {
+    if (roomMode === 'self_practice' && practiceCategory === 'chapter') {
+      if (courseExams.length > 0 && !courseExams.some((e) => e.id === selectedChapterExamId)) {
+        setSelectedChapterExamId(courseExams[0].id);
+      }
+    }
+  }, [roomMode, practiceCategory, courseExams, selectedChapterExamId]);
+
+  const filteredExams = useMemo(() => {
+    if (roomMode === 'self_practice' && practiceCategory === 'chapter' && selectedChapterExamId) {
+      return courseExams.filter((e) => e.id === selectedChapterExamId);
+    }
+    return courseExams;
+  }, [roomMode, practiceCategory, courseExams, selectedChapterExamId]);
 
   // 1. TAKING EXAM VIEW (AZOTA 2-COLUMN LAYOUT)
   if (activeExam) {
@@ -1106,71 +1125,90 @@ export function ExamRoomView() {
         </button>
       </div>
 
-      {/* Self-Practice Sub-Category Filter (Chapter Regular Exams vs Semester Review Bank) */}
-      {roomMode === 'self_practice' && (
-        <div className="toon-tool-group flex flex-wrap items-center gap-2 p-3.5">
-          {[
-            { id: 'all' as const, label: `📚 Tất cả đề tự luyện (${selfPracticeCount})` },
-            {
-              id: 'chapter' as const,
-              label: `📘 Kiểm tra thường xuyên theo Chương • 30 TN + 10 TL (${chapterExamCount})`,
-            },
-            {
-              id: 'semester' as const,
-              label: `🏆 Tự Ôn Thi Học Kì GK1–CK2 • 30 TN + 20 TL (${semesterExamCount})`,
-            },
-          ].map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setPracticeCategory(cat.id)}
-              className={
-                practiceCategory === cat.id
-                  ? 'ribbon-filter-pill ribbon-filter-pill-active'
-                  : 'ribbon-filter-pill'
-              }
-            >
-              {cat.label}
-            </button>
-          ))}
+      {/* Step 2 & Step 3: Clean 3-Step Selector (Class -> Type -> Exact Chapter) — NEVER dumps all 56 exams! */}
+      <div className="toon-tool-group space-y-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+            Bước 1: Chọn Lớp học
+          </div>
+          {roomMode === 'self_practice' && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setPracticeCategory('chapter')}
+                className={
+                  practiceCategory === 'chapter'
+                    ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                    : 'ribbon-filter-pill'
+                }
+              >
+                📘 Theo Chương ({chapterExamCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setPracticeCategory('semester')}
+                className={
+                  practiceCategory === 'semester'
+                    ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                    : 'ribbon-filter-pill'
+                }
+              >
+                🏆 Ôn Thi Học Kì ({semesterExamCount})
+              </button>
+            </div>
+          )}
         </div>
-      )}
 
-      {/* Dynamic Class Tabs synced automatically from Teacher's Classes (courses) */}
-      <div className="toon-tool-group space-y-2 p-3.5">
-        <div className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
-          🎓 Chọn Lớp học (đồng bộ tự động từ danh sách Lớp của Giáo viên)
-        </div>
+        {/* Single-Class Selector Pills */}
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedCourseId('all')}
-            className={
-              selectedCourseId === 'all'
-                ? 'ribbon-filter-pill ribbon-filter-pill-active'
-                : 'ribbon-filter-pill'
-            }
-          >
-            Tất cả lớp ({modeAndCatExams.length})
-          </button>
           {courses.map((cr) => {
             const countForCourse = modeAndCatExams.filter((e) => matchesCourse(e, cr.id)).length;
+            const active = selectedCourseId === cr.id;
             return (
               <button
                 key={cr.id}
                 type="button"
                 onClick={() => setSelectedCourseId(cr.id)}
-                className={
-                  selectedCourseId === cr.id
-                    ? 'ribbon-filter-pill ribbon-filter-pill-active'
-                    : 'ribbon-filter-pill'
-                }
+                className={active ? 'ribbon-filter-pill ribbon-filter-pill-active' : 'ribbon-filter-pill'}
               >
                 {cr.title} ({countForCourse})
               </button>
             );
           })}
         </div>
+
+        {/* Step 3 (Chapter Mode): Pick 1 exact Chapter -> displays ONLY that Chapter's exam! */}
+        {roomMode === 'self_practice' && practiceCategory === 'chapter' && courseExams.length > 0 && (
+          <div className="space-y-2 border-t border-slate-200/70 pt-3 dark:border-slate-700/60">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+              Bước 2: Chọn Chương cụ thể (bấm Chương nào chỉ hiện đúng đề Chương đó)
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {courseExams.map((ex, idx) => {
+                const shortLabel =
+                  ex.chapterLabel ||
+                  ex.chapter_label ||
+                  (ex.title.match(/Chương\s+[IVX0-9]+/i)?.[0] ?? `Đề ${idx + 1}`);
+                const active = selectedChapterExamId === ex.id;
+                return (
+                  <button
+                    key={ex.id}
+                    type="button"
+                    onClick={() => setSelectedChapterExamId(ex.id)}
+                    className={cn(
+                      'rounded-lg border px-3 py-1.5 text-xs font-extrabold transition',
+                      active
+                        ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+                        : 'border-slate-300 bg-white text-slate-800 hover:border-emerald-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                    )}
+                  >
+                    {shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {errorMsg && (

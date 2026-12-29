@@ -84,7 +84,7 @@ export default function AnimeMonster2DRig({
           : 'monsterHover 2.4s ease-in-out infinite';
 
   return (
-    <div className={cn('relative inline-flex select-none items-center justify-center', className)}>
+    <div className={cn('game-live-motion relative inline-flex select-none items-center justify-center', className)}>
       <style>{MONSTER_CSS}</style>
       <svg
         viewBox="0 0 260 260"

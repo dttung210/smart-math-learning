@@ -1008,9 +1008,9 @@ textarea:focus-visible {
     animation: none !important;
   }
 
-  *,
-  *::before,
-  *::after {
+  *:not(.game-live-motion):not(.game-live-motion *),
+  *:not(.game-live-motion):not(.game-live-motion *)::before,
+  *:not(.game-live-motion):not(.game-live-motion *)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

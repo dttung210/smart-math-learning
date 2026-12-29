@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AnimeHero2DRig, { type AnimeHeroAction } from '@/components/avatar/AnimeHero2DRig';
 import AnimePet2DRig from '@/components/avatar/AnimePet2DRig';
 import AnimeMonster2DRig from './AnimeMonster2DRig';
@@ -134,12 +134,26 @@ export default function AnimeBattleArena2D({
   const [showCutIn, setShowCutIn] = useState(false);
   const [heroHitFlash, setHeroHitFlash] = useState(false);
 
+  const lastTriggeredKeyRef = useRef<number>(0);
+  const heroTimersRef = useRef<number[]>([]);
+  const bossTimersRef = useRef<number[]>([]);
+
+  const clearTimerList = (ref: { current: number[] }) => {
+    for (const id of ref.current) window.clearTimeout(id);
+    ref.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      clearTimerList(heroTimersRef);
+      clearTimerList(bossTimersRef);
+    };
+  }, []);
+
   const vfxColor = resolveHeroAuraColor(wardrobe);
   const isGunner =
     wardrobe?.outfitId === 'outfit_boy_neon_jacket' ||
-    wardrobe?.outfitId === 'outfit_girl_sporty' ||
-    wardrobe?.outfitId === 'outfit_boy_cyber_sniper' ||
-    wardrobe?.outfitId === 'outfit_girl_cyber_sniper';
+    wardrobe?.outfitId === 'outfit_girl_sporty';
   const skillType = isGunner ? 'arrow' : 'slash';
 
   // Initial 1.1s Auto-Run entrance into battle stance
@@ -149,67 +163,61 @@ export default function AnimeBattleArena2D({
     return () => window.clearTimeout(t);
   }, [stageNum]);
 
-  // 3-Phase Cinematic Melee Choreography (~1.5s Slow-Mo for crystal-clear observation!) + Stage-Specific Boss Ultimate Skills
+  // Ref-managed Combat Choreography (NEVER cancelled when parent resets heroAction/enemyState to 'idle'!)
   useEffect(() => {
-    if (!vfxTriggerKey) return;
+    if (!vfxTriggerKey || vfxTriggerKey === lastTriggeredKeyRef.current) return;
+    lastTriggeredKeyRef.current = vfxTriggerKey;
+
     if (heroAction === 'attack' || heroAction === 'ultimate') {
+      clearTimerList(heroTimersRef);
       setIntroRunning(false);
       setHeroPhase('dash');
       const isUlt = heroAction === 'ultimate' || combo >= 3;
       if (isUlt) setShowCutIn(true);
 
-      const t1 = window.setTimeout(() => {
-        setHeroPhase('strike');
-        setHeroSkillBurst(vfxTriggerKey);
-        setShaking(true);
-      }, 360);
-
-      const t2 = window.setTimeout(() => {
-        setHeroPhase('retreat');
-        setShaking(false);
-      }, 1150);
-
-      const t3 = window.setTimeout(() => {
-        setHeroPhase('idle');
-        setShowCutIn(false);
-      }, 1520);
-
-      return () => {
-        window.clearTimeout(t1);
-        window.clearTimeout(t2);
-        window.clearTimeout(t3);
-      };
+      heroTimersRef.current.push(
+        window.setTimeout(() => {
+          setHeroPhase('strike');
+          setHeroSkillBurst(vfxTriggerKey);
+          setShaking(true);
+        }, 420),
+        window.setTimeout(() => {
+          setHeroPhase('retreat');
+          setShaking(false);
+        }, 1180),
+        window.setTimeout(() => {
+          setHeroPhase('idle');
+          setHeroSkillBurst(0);
+          setShowCutIn(false);
+        }, 1680)
+      );
+      return;
     }
+
     if (enemyState === 'attack') {
-      // Phase 1 (0..380ms): Boss charges energy + displays Skill Name (Hero NOT hit yet!)
+      clearTimerList(bossTimersRef);
       setBossPhase('charge');
       setEnemyAttackBurst(0);
       setHeroHitFlash(false);
 
-      // Phase 2 (380ms): Boss unleashes accurate projectile/beam toward Hero
-      const tCharge = window.setTimeout(() => {
-        setBossPhase('strike');
-        setEnemyAttackBurst(vfxTriggerKey);
-      }, 380);
-
-      // Exact impact moment (600ms): Beam reaches Hero -> Hero recoils + red flash + -1 heart + screen shake!
-      const tImpact = window.setTimeout(() => {
-        setHeroHitFlash(true);
-        setShaking(true);
-      }, 600);
-
-      const tShakeOff = window.setTimeout(() => setShaking(false), 1150);
-      const tDone = window.setTimeout(() => {
-        setHeroHitFlash(false);
-        setBossPhase('idle');
-      }, 1580);
-
-      return () => {
-        window.clearTimeout(tCharge);
-        window.clearTimeout(tImpact);
-        window.clearTimeout(tShakeOff);
-        window.clearTimeout(tDone);
-      };
+      bossTimersRef.current.push(
+        window.setTimeout(() => {
+          setBossPhase('strike');
+          setEnemyAttackBurst(vfxTriggerKey);
+        }, 380),
+        window.setTimeout(() => {
+          setHeroHitFlash(true);
+          setShaking(true);
+        }, 620),
+        window.setTimeout(() => {
+          setShaking(false);
+        }, 1180),
+        window.setTimeout(() => {
+          setHeroHitFlash(false);
+          setBossPhase('idle');
+          setEnemyAttackBurst(0);
+        }, 1620)
+      );
     }
   }, [vfxTriggerKey, heroAction, enemyState, combo]);
 
@@ -279,8 +287,9 @@ export default function AnimeBattleArena2D({
 
   return (
     <div
+      data-testid="anime-battle-arena-2d"
       className={cn(
-        'relative h-full w-full overflow-hidden rounded-2xl bg-gradient-to-b select-none',
+        'game-live-motion relative h-full w-full overflow-hidden rounded-2xl bg-gradient-to-b select-none',
         skyGradient,
         className
       )}
@@ -449,12 +458,16 @@ export default function AnimeBattleArena2D({
         </div>
       )}
 
-      {/* ================= HERO 2D ANIME RIG (SMOOTH WALKING STEP FORWARD TO STRIKE & WALK BACK) ================= */}
+      {/* ================= HERO 2D ANIME RIG (SMOOTH WALKING STEP FORWARD, LEAN-SLASH & GUARANTEED RETURN) ================= */}
       <div
+        data-testid="arena-hero-wrapper"
         className="pointer-events-none absolute bottom-[10%] z-20 h-[72%] w-44 transition-all duration-500 ease-in-out"
         style={{
           left: heroLeft,
-          transform: `translateY(${heroJumpY})`,
+          transform:
+            heroPhase === 'strike'
+              ? 'translateY(-6px) rotate(12deg) scale(1.07)'
+              : `translateY(${heroJumpY})`,
         }}
       >
         {/* Subtle footstep dust puffs while Hero walks forward */}

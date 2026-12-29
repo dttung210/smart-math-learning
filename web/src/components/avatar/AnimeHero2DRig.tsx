@@ -1078,7 +1078,7 @@ export default function AnimeHero2DRig({
   return (
     <div
       className={cn(
-        'relative inline-flex select-none items-center justify-center',
+        'game-live-motion relative inline-flex select-none items-center justify-center',
         compact ? 'h-full w-full' : 'h-full w-full max-w-[280px]',
         className
       )}
