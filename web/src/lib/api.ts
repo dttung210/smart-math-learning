@@ -723,11 +723,42 @@ export async function equipWardrobeItems(slots: {
   shieldId?: string;
   wingId?: string;
   petId?: string;
+  supercarId?: string;
 }) {
   return apiRequest<{ ok: true; wardrobe: StudentWardrobeState }>(
     '/api/student/wardrobe/equip',
     'POST',
     slots
+  );
+}
+
+export interface PublicLeaderboardEntry {
+  rank: number;
+  user_id: string;
+  code: string;
+  full_name: string;
+  class_label?: string;
+  ranked_score: number;
+  total_xp: number;
+  diamonds: number;
+  total_stars: number;
+  chapters_done: number;
+  vip_title?: string;
+  wardrobe: {
+    gender: AvatarGender;
+    outfitId: string;
+    wingId: string;
+    petId: string;
+    supercarId: string;
+    auraId: string;
+  };
+}
+
+export async function getPublicLeaderboard(grade = 0) {
+  const qs = grade >= 6 && grade <= 10 ? `?grade=${grade}` : '';
+  return apiRequest<{ ok: true; grade: number; leaderboard: PublicLeaderboardEntry[] }>(
+    `/api/leaderboard/public${qs}`,
+    'GET'
   );
 }
 

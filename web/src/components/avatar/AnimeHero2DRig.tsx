@@ -1069,6 +1069,16 @@ function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteC
         return { src: '/anime/genshin/girl-valkyrie.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_phoenix_queen':
         return { src: '/anime/genshin/girl-phoenix.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_mythic_phoenix':
+        return { src: '/heroes/mythic_girl_phoenix.png', hasBuiltInWeapon: true };
+      case 'outfit_girl_mythic_quantum':
+        return { src: '/heroes/mythic_girl_quantum.png', hasBuiltInWeapon: true };
+      case 'outfit_girl_mythic_moon':
+        return { src: '/heroes/mythic_girl_moon.png', hasBuiltInWeapon: true };
+      case 'outfit_girl_mythic_seraphim':
+        return { src: '/heroes/mythic_girl_seraphim.png', hasBuiltInWeapon: true };
+      case 'outfit_girl_mythic_cosmos':
+        return { src: '/heroes/mythic_girl_cosmos.png', hasBuiltInWeapon: true };
       case 'outfit_girl_uniform':
       default:
         return { src: '/anime/genshin/girl-novice.webp', hasBuiltInWeapon: true };
@@ -1099,6 +1109,16 @@ function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteC
       return { src: '/anime/genshin/boy-thunder.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_fire_dragon':
       return { src: '/anime/genshin/boy-dragon.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_mythic_dragon':
+      return { src: '/heroes/mythic_boy_dragon.png', hasBuiltInWeapon: true };
+    case 'outfit_boy_mythic_quantum':
+      return { src: '/heroes/mythic_boy_quantum.png', hasBuiltInWeapon: true };
+    case 'outfit_boy_mythic_thunder':
+      return { src: '/heroes/mythic_boy_thunder.png', hasBuiltInWeapon: true };
+    case 'outfit_boy_mythic_ocean':
+      return { src: '/heroes/mythic_boy_ocean.png', hasBuiltInWeapon: true };
+    case 'outfit_boy_mythic_cosmos':
+      return { src: '/heroes/mythic_boy_cosmos.png', hasBuiltInWeapon: true };
     case 'outfit_boy_uniform':
     default:
       return { src: '/anime/genshin/boy-novice.webp', hasBuiltInWeapon: true };

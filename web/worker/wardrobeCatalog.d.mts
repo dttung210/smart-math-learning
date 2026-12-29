@@ -1,5 +1,5 @@
 export type AvatarGender = 'boy' | 'girl';
-export type WardrobeCategory = 'outfit' | 'hat' | 'weapon' | 'shield' | 'wing' | 'pet' | 'aura';
+export type WardrobeCategory = 'outfit' | 'hat' | 'weapon' | 'shield' | 'wing' | 'pet' | 'supercar' | 'aura';
 
 export interface WardrobeItem {
   id: string;
@@ -7,7 +7,7 @@ export interface WardrobeItem {
   category: WardrobeCategory;
   genderScope: 'boy' | 'girl' | 'unisex';
   price: number;
-  tier: 'starter' | 'pro' | 'legend';
+  tier: 'starter' | 'pro' | 'legend' | 'mythic';
   color: string;
   accent: string;
   vfxColor?: string;
@@ -24,6 +24,7 @@ export interface StudentWardrobeState {
   shieldId?: string;
   wingId?: string;
   petId?: string;
+  supercarId?: string;
   auraId: string;
   ownedItems: string[];
 }

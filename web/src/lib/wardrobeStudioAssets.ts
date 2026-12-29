@@ -5,7 +5,25 @@ export interface EquippedGearBadge {
   label: string;
   name: string;
   color: string;
-  tier: 'starter' | 'pro' | 'legend';
+  tier: 'starter' | 'pro' | 'legend' | 'mythic';
+}
+
+export const SUPERCAR_IMAGE_MAP: Record<string, string> = {
+  car_dragon: '/supercars/car_dragon.png',
+  car_phoenix: '/supercars/car_phoenix.png',
+  car_quantum: '/supercars/car_quantum.png',
+  car_thunder: '/supercars/car_thunder.png',
+  car_ocean: '/supercars/car_ocean.png',
+  car_tiger: '/supercars/car_tiger.png',
+  car_xuanwu: '/supercars/car_xuanwu.png',
+  car_angel: '/supercars/car_angel.png',
+  car_black_dragon: '/supercars/car_black_dragon.png',
+  car_galaxy: '/supercars/car_galaxy.png',
+};
+
+export function getSupercarImageSrc(supercarId?: string | null): string | null {
+  if (!supercarId || supercarId === 'car_none') return null;
+  return SUPERCAR_IMAGE_MAP[supercarId] || null;
 }
 
 const BOY_PORTRAITS: Record<string, string> = {

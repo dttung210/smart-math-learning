@@ -56,6 +56,8 @@ import { RichMathText } from './MathText';
 import { GameGuideModal } from './GameGuideModal';
 import AnimeHero2DRig from '@/components/avatar/AnimeHero2DRig';
 import AnimePet2DRig from '@/components/avatar/AnimePet2DRig';
+import { getSupercarImageSrc } from '@/lib/wardrobeStudioAssets';
+import { getWardrobeItem } from '@/lib/wardrobeCatalog';
 import { GameBattleStage, GameVictoryCelebration, type BattleFxState } from './GameBattleStage';
 import { GameCampaignPlayer, type CampaignStagePayload } from './GameCampaignPlayer';
 import { GameSagaMap3D } from './GameSagaMap3D';
@@ -2915,18 +2917,35 @@ export function GameView({
                           {isFirst ? '🥇 Hạng 1' : isSecond ? '🥈 Hạng 2' : '🥉 Hạng 3'}
                         </span>
 
-                        <div
-                          className={`relative flex h-28 w-28 items-end justify-center overflow-hidden rounded-2xl border-2 bg-[#0B1020]/90 p-1 shadow-xl ${frame.ring}`}
-                        >
-                          <AnimeHero2DRig
-                            wardrobe={podiumUser.wardrobe}
-                            action="idle"
-                            compact
-                            className="h-24 w-20"
-                          />
-                          {podiumUser.wardrobe?.petId && podiumUser.wardrobe.petId !== 'pet_none' && (
-                            <div className="absolute bottom-1 right-1 h-9 w-9">
-                              <AnimePet2DRig petId={podiumUser.wardrobe.petId} className="h-full w-full" />
+                        <div className="flex items-end justify-center gap-2">
+                          <div
+                            className={`relative flex h-28 w-28 items-end justify-center overflow-hidden rounded-2xl border-2 bg-[#0B1020]/90 p-1 shadow-xl ${frame.ring}`}
+                          >
+                            <AnimeHero2DRig
+                              wardrobe={podiumUser.wardrobe}
+                              action="idle"
+                              compact
+                              className="h-24 w-20"
+                            />
+                            {!getSupercarImageSrc(podiumUser.wardrobe?.supercarId) &&
+                              podiumUser.wardrobe?.petId &&
+                              podiumUser.wardrobe.petId !== 'pet_none' && (
+                                <div className="absolute bottom-1 right-1 h-9 w-9">
+                                  <AnimePet2DRig petId={podiumUser.wardrobe.petId} className="h-full w-full" />
+                                </div>
+                              )}
+                          </div>
+                          {getSupercarImageSrc(podiumUser.wardrobe?.supercarId) && (
+                            <div
+                              title={getWardrobeItem(podiumUser.wardrobe?.supercarId || '')?.name || 'Siêu Xe 2D Anime'}
+                              className="flex h-16 w-28 items-center justify-center rounded-2xl border-2 border-amber-400/75 bg-slate-950/90 p-1.5 shadow-[0_0_20px_rgba(251,191,36,0.45)]"
+                            >
+                              <img
+                                src={getSupercarImageSrc(podiumUser.wardrobe?.supercarId)!}
+                                alt="Siêu Xe 2D Anime"
+                                className="max-h-full w-full object-contain"
+                                loading="lazy"
+                              />
                             </div>
                           )}
                         </div>
@@ -3052,6 +3071,19 @@ export function GameView({
                                   className="h-11 w-10"
                                 />
                               </div>
+                              {getSupercarImageSrc(row.wardrobe?.supercarId) && (
+                                <div
+                                  title={getWardrobeItem(row.wardrobe?.supercarId || '')?.name || 'Siêu Xe 2D Anime'}
+                                  className="flex h-11 w-20 shrink-0 items-center justify-center rounded-xl border border-amber-400/70 bg-slate-950/90 px-1 shadow-sm"
+                                >
+                                  <img
+                                    src={getSupercarImageSrc(row.wardrobe?.supercarId)!}
+                                    alt="Siêu Xe 2D Anime"
+                                    className="max-h-9 w-full object-contain"
+                                    loading="lazy"
+                                  />
+                                </div>
+                              )}
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5 font-bold text-foreground dark:text-white">
                                   <button

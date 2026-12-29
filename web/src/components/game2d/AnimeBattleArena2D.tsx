@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import AnimeHero2DRig, { type AnimeHeroAction } from '@/components/avatar/AnimeHero2DRig';
 import AnimePet2DRig from '@/components/avatar/AnimePet2DRig';
 import AnimeMonster2DRig from './AnimeMonster2DRig';
-import type { StudentWardrobeState } from '@/lib/wardrobeCatalog';
-import { resolveHeroAuraColor } from '@/lib/wardrobeStudioAssets';
+import { getWardrobeItem, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
+import { getSupercarImageSrc, resolveHeroAuraColor } from '@/lib/wardrobeStudioAssets';
 import type { EnemyState } from '@/components/game3d/CartoonEnemySprite';
 import { cn } from '@/lib/utils';
 
@@ -235,6 +235,13 @@ export default function AnimeBattleArena2D({
 
   const heroDashing = heroPhase === 'dash' || heroPhase === 'strike';
   const petId = wardrobe?.petId || 'pet_slime_math';
+  const supercarId = wardrobe?.supercarId || 'car_none';
+  const supercarSrc = getSupercarImageSrc(supercarId);
+  const supercarItem = supercarId !== 'car_none' ? getWardrobeItem(supercarId) : undefined;
+  const outfitItem = wardrobe?.outfitId ? getWardrobeItem(wardrobe.outfitId) : undefined;
+  const correctBonusDiamonds =
+    (supercarSrc && (supercarItem?.price || 0) > 5000 ? 10 : 0) +
+    ((outfitItem?.price || 0) >= 10000 ? 20 : 0);
   const petAction: 'idle' | 'attack' | 'victory' =
     heroAction === 'victory' || enemyState === 'defeated'
       ? 'victory'
@@ -442,8 +449,68 @@ export default function AnimeBattleArena2D({
         </div>
       )}
 
-      {/* ================= COMPANION PET 2D ANIME RIG (ARC FLIGHT TO ATTACK BOSS!) ================= */}
-      {petId !== 'pet_none' && (
+      {/* ================= COMPANION: 2D ANIME SUPERCAR (REPLACES PET & FIRES MISSILES!) OR PET ================= */}
+      {supercarSrc ? (
+        <>
+          <div
+            data-testid="arena-supercar-companion"
+            className="pointer-events-none absolute bottom-[10%] left-[1.5%] z-25 flex h-[34%] w-36 items-end justify-center transition-all duration-300 sm:w-44"
+            style={{
+              transform: heroDashing
+                ? 'translateX(14px) rotate(-3deg) scale(1.06)'
+                : 'translateX(0px) scale(1)',
+            }}
+          >
+            <div
+              className="pointer-events-none absolute bottom-0 inset-x-3 h-3 rounded-full blur-md opacity-80"
+              style={{ backgroundColor: supercarItem?.vfxColor || '#F59E0B' }}
+            />
+            <img
+              src={supercarSrc}
+              alt={supercarItem?.name || 'Siêu Xe 2D Anime'}
+              className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]"
+            />
+          </div>
+
+          {heroSkillBurst > 0 && (
+            <div
+              key={`car-missile-${heroSkillBurst}`}
+              className="pointer-events-none absolute bottom-[26%] left-[14%] right-[14%] z-30 h-20 origin-left"
+              style={{ animation: 'fireBreathBeam 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+            >
+              <svg viewBox="0 0 520 80" preserveAspectRatio="none" className="h-full w-full overflow-visible">
+                <path
+                  d="M 10 56 Q 250 2 490 36"
+                  fill="none"
+                  stroke={supercarItem?.vfxColor || '#F97316'}
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray="18 8"
+                  opacity="0.9"
+                />
+                <path d="M 10 56 Q 250 2 490 36" fill="none" stroke="#FEF08A" strokeWidth="3" strokeLinecap="round" />
+                <path
+                  d="M 18 66 Q 260 44 495 48"
+                  fill="none"
+                  stroke="#EF4444"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  opacity="0.85"
+                />
+                <path d="M 18 66 Q 260 44 495 48" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+                <g transform="translate(480, 34) rotate(8)">
+                  <polygon points="0,-6 18,0 0,6 4,0" fill="#FFFFFF" stroke="#F59E0B" strokeWidth="2" />
+                </g>
+                <g transform="translate(486, 48) rotate(3)">
+                  <polygon points="0,-5 16,0 0,5 3,0" fill="#FEF08A" stroke="#EF4444" strokeWidth="2" />
+                </g>
+                <circle cx="502" cy="42" r="24" fill="#F97316" fillOpacity="0.85" />
+                <circle cx="502" cy="42" r="14" fill="#FEF08A" fillOpacity="0.95" />
+              </svg>
+            </div>
+          )}
+        </>
+      ) : petId !== 'pet_none' ? (
         <div
           className="pointer-events-none absolute z-25 h-[28%] w-20 transition-all duration-500 ease-in-out"
           style={{ left: petLeft, bottom: petBottom, transform: petTilt }}
@@ -455,6 +522,16 @@ export default function AnimeBattleArena2D({
             />
           )}
           <AnimePet2DRig petId={petId} action={petAction} className="h-full w-full" />
+        </div>
+      ) : null}
+
+      {heroSkillBurst > 0 && correctBonusDiamonds > 0 && (
+        <div
+          key={`dia-bonus-${heroSkillBurst}`}
+          className="pointer-events-none absolute left-[18%] top-[16%] z-35 rounded-full border-2 border-amber-300 bg-gradient-to-r from-[#8B1E2B] via-amber-600 to-yellow-500 px-3.5 py-1 text-xs font-black text-white shadow-[0_0_20px_rgba(251,191,36,0.85)]"
+          style={{ animation: 'reactionPop 1.15s ease-out forwards' }}
+        >
+          💎 +{correctBonusDiamonds} Kim Cương!
         </div>
       )}
 

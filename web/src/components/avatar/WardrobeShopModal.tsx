@@ -20,6 +20,7 @@ import {
   type WardrobeCategory,
   type WardrobeItem,
 } from '@/lib/wardrobeCatalog';
+import { getSupercarImageSrc } from '@/lib/wardrobeStudioAssets';
 import { cn } from '@/lib/utils';
 
 export interface WardrobeShopModalProps {
@@ -32,12 +33,13 @@ export interface WardrobeShopModalProps {
 
 const CATEGORY_TABS: Array<{ id: WardrobeCategory; label: string; emoji: string }> = [
   { id: 'outfit', label: 'Trang Phục', emoji: '✦' },
+  { id: 'supercar', label: 'Siêu Xe', emoji: '🏎️' },
   { id: 'pet', label: 'Linh Vật', emoji: '🐾' },
   { id: 'wing', label: 'Cánh Lượn', emoji: '🪽' },
   { id: 'aura', label: 'Hiệu Ứng', emoji: '✨' },
 ];
 
-// 100% HAND-ILLUSTRATED UNIQUE ANIME OUTFITS ONLY — ZERO RECOLORS! (12 Boy + 15 Girl)
+// 100% HAND-ILLUSTRATED UNIQUE ANIME OUTFITS ONLY — ZERO RECOLORS! (17 Boy + 20 Girl, incl. 10 Mythic 10k-25k 💎)
 const CURATED_OUTFIT_IDS: Record<AvatarGender, string[]> = {
   boy: [
     'outfit_boy_uniform',
@@ -52,6 +54,11 @@ const CURATED_OUTFIT_IDS: Record<AvatarGender, string[]> = {
     'outfit_boy_royal_cannon',
     'outfit_boy_abyss_sword',
     'outfit_boy_fire_dragon',
+    'outfit_boy_mythic_dragon',
+    'outfit_boy_mythic_quantum',
+    'outfit_boy_mythic_thunder',
+    'outfit_boy_mythic_ocean',
+    'outfit_boy_mythic_cosmos',
   ],
   girl: [
     'outfit_girl_uniform',
@@ -69,6 +76,11 @@ const CURATED_OUTFIT_IDS: Record<AvatarGender, string[]> = {
     'outfit_girl_celestia_dual',
     'outfit_girl_storm_valkyrie',
     'outfit_girl_phoenix_queen',
+    'outfit_girl_mythic_phoenix',
+    'outfit_girl_mythic_quantum',
+    'outfit_girl_mythic_moon',
+    'outfit_girl_mythic_seraphim',
+    'outfit_girl_mythic_cosmos',
   ],
 };
 
@@ -117,6 +129,13 @@ const TIER_BADGES: Record<
     headerGradient: 'linear-gradient(135deg, #A66A1E 0%, #E8A838 100%)',
     borderCls: 'border-[#E8A838]/75',
   },
+  mythic: {
+    label: '✦ THẦN THOẠI',
+    stars: '★★★★★★',
+    cls: 'bg-gradient-to-r from-[#8B1E2B] to-[#C89B3C] text-amber-50 border-[#FDE047]/90',
+    headerGradient: 'linear-gradient(135deg, #8B1E2B 0%, #B91C1C 45%, #C89B3C 100%)',
+    borderCls: 'border-[#FDE047]/80',
+  },
 };
 
 export function WardrobeShopModal({
@@ -132,6 +151,7 @@ export function WardrobeShopModal({
   const [previewSlots, setPreviewSlots] = useState({
     outfitId: wardrobe.outfitId,
     petId: wardrobe.petId || 'pet_slime_math',
+    supercarId: wardrobe.supercarId || 'car_none',
     wingId: wardrobe.wingId || 'wing_none',
     auraId: wardrobe.auraId || 'aura_none',
   });
@@ -144,6 +164,7 @@ export function WardrobeShopModal({
     setPreviewSlots({
       outfitId: wardrobe.outfitId,
       petId: wardrobe.petId || 'pet_slime_math',
+      supercarId: wardrobe.supercarId || 'car_none',
       wingId: wardrobe.wingId || 'wing_none',
       auraId: wardrobe.auraId || 'aura_none',
     });
@@ -185,19 +206,28 @@ export function WardrobeShopModal({
   const activePreviewId =
     activeCategory === 'outfit'
       ? previewSlots.outfitId
-      : activeCategory === 'pet'
-        ? previewSlots.petId
-        : activeCategory === 'wing'
-          ? previewSlots.wingId
-          : previewSlots.auraId;
+      : activeCategory === 'supercar'
+        ? previewSlots.supercarId
+        : activeCategory === 'pet'
+          ? previewSlots.petId
+          : activeCategory === 'wing'
+            ? previewSlots.wingId
+            : previewSlots.auraId;
 
   const previewItem = getWardrobeItem(activePreviewId) ?? catalogItems[0];
   const ownedSet = useMemo(() => new Set(wardrobe.ownedItems), [wardrobe.ownedItems]);
+  const ownedSupercarsCount = useMemo(
+    () => wardrobe.ownedItems.filter((id) => id.startsWith('car_') && id !== 'car_none').length,
+    [wardrobe.ownedItems]
+  );
+  const previewSupercarSrc = getSupercarImageSrc(previewSlots.supercarId);
   const equippedBadges = useMemo(() => {
     const outfitItem = getWardrobeItem(previewSlots.outfitId);
+    const carItem = getWardrobeItem(previewSlots.supercarId);
     const petItem = getWardrobeItem(previewSlots.petId);
     const wingItem = getWardrobeItem(previewSlots.wingId);
     const auraItem = getWardrobeItem(previewSlots.auraId);
+    const hasCar = Boolean(previewSlots.supercarId && previewSlots.supercarId !== 'car_none');
     return [
       {
         slot: 'outfit',
@@ -206,10 +236,10 @@ export function WardrobeShopModal({
         color: outfitItem?.color || '#38BDF8',
       },
       {
-        slot: 'pet',
-        label: 'Linh vật',
-        name: petItem?.name || 'Slime Toán Học',
-        color: petItem?.color || '#38BDF8',
+        slot: hasCar ? 'supercar' : 'pet',
+        label: hasCar ? '🏎️ Siêu Xe' : 'Linh vật',
+        name: hasCar ? carItem?.name || 'Siêu Xe' : petItem?.name || 'Slime Toán Học',
+        color: hasCar ? carItem?.color || '#F59E0B' : petItem?.color || '#38BDF8',
       },
       {
         slot: 'wing',
@@ -237,6 +267,7 @@ export function WardrobeShopModal({
       setPreviewSlots({
         outfitId: res.wardrobe.outfitId,
         petId: res.wardrobe.petId || 'pet_slime_math',
+        supercarId: res.wardrobe.supercarId || 'car_none',
         wingId: res.wardrobe.wingId || 'wing_none',
         auraId: res.wardrobe.auraId || 'aura_none',
       });
@@ -256,7 +287,7 @@ export function WardrobeShopModal({
   function handleSelectPreview(item: WardrobeItem) {
     setFeedback(null);
     setPreviewAction(
-      item.category === 'pet'
+      item.category === 'pet' || item.category === 'supercar'
         ? 'attack'
         : item.category === 'aura'
           ? 'ultimate'
@@ -266,6 +297,7 @@ export function WardrobeShopModal({
       ...prev,
       outfitId: item.category === 'outfit' ? item.id : prev.outfitId,
       petId: item.category === 'pet' ? item.id : prev.petId,
+      supercarId: item.category === 'supercar' ? item.id : prev.supercarId,
       wingId: item.category === 'wing' ? item.id : prev.wingId,
       auraId: item.category === 'aura' ? item.id : prev.auraId,
     }));
@@ -284,22 +316,24 @@ export function WardrobeShopModal({
         const payload =
           item.category === 'outfit'
             ? { outfitId: item.id }
-            : item.category === 'pet'
-              ? { petId: item.id }
-              : item.category === 'wing'
-                ? { wingId: item.id }
-                : { auraId: item.id };
+            : item.category === 'supercar'
+              ? { supercarId: item.id }
+              : item.category === 'pet'
+                ? { petId: item.id, supercarId: 'car_none' }
+                : item.category === 'wing'
+                  ? { wingId: item.id }
+                  : { auraId: item.id };
         const res = await equipWardrobeItems(payload);
         onWardrobeChange(res.wardrobe);
         setPreviewAction('victory');
-        setFeedback({ type: 'ok', text: `Đã mặc: ${item.name}` });
+        setFeedback({ type: 'ok', text: `Đã trang bị: ${item.name}` });
       } else {
         const res = await buyWardrobeItem(item.id);
         onWardrobeChange(res.wardrobe, res.diamonds);
         setPreviewAction('ultimate');
         triggerCartoonBurst(null, 'gold');
         triggerConfettiCelebrate('shop');
-        setFeedback({ type: 'ok', text: `Đã mua & mặc ${item.name} (-${item.price} 💎)!` });
+        setFeedback({ type: 'ok', text: `Đã mua & trang bị ${item.name} (-${item.price.toLocaleString('vi-VN')} 💎)!` });
       }
     } catch (err) {
       setFeedback({
@@ -314,7 +348,8 @@ export function WardrobeShopModal({
   const isPreviewOwned = previewItem ? ownedSet.has(previewItem.id) || previewItem.price === 0 : false;
   const isPreviewEquipped = previewItem
     ? (previewItem.category === 'outfit' && wardrobe.outfitId === previewItem.id) ||
-      (previewItem.category === 'pet' && (wardrobe.petId || 'pet_slime_math') === previewItem.id) ||
+      (previewItem.category === 'supercar' && (wardrobe.supercarId || 'car_none') === previewItem.id) ||
+      (previewItem.category === 'pet' && (wardrobe.petId || 'pet_slime_math') === previewItem.id && (wardrobe.supercarId || 'car_none') === 'car_none') ||
       (previewItem.category === 'wing' && (wardrobe.wingId || 'wing_none') === previewItem.id) ||
       (previewItem.category === 'aura' && (wardrobe.auraId || 'aura_none') === previewItem.id)
     : false;
@@ -473,16 +508,23 @@ export function WardrobeShopModal({
                   <HeroAvatar3DWebGL
                     gender={effectiveGender}
                     outfitId={previewSlots.outfitId}
-                    petId={previewSlots.petId}
+                    petId={previewSupercarSrc ? 'pet_none' : previewSlots.petId}
                     wingId={previewSlots.wingId}
                     auraId={previewSlots.auraId}
                     action={previewAction}
                     className="h-full w-full"
                   />
                 </Suspense>
+                {previewSupercarSrc && (
+                  <img
+                    src={previewSupercarSrc}
+                    alt="Siêu Xe 2D Anime"
+                    className="pointer-events-none absolute bottom-7 right-2 z-20 h-24 w-auto max-w-[54%] object-contain drop-shadow-[0_10px_22px_rgba(251,191,36,0.55)]"
+                  />
+                )}
                 <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2">
                   <span className="truncate rounded-full border border-white/15 bg-slate-950/75 px-3 py-0.5 text-[10px] font-bold text-teal-100 backdrop-blur-sm">
-                    ✨ 27 Trang phục Anime vẽ tay độc bản (0 đổi màu) • 10 Cánh Lượn • 6 Hiệu ứng động!
+                    ✨ 37 Trang phục Anime (10 Thần Thoại) • 10 Siêu Xe 2D • 10 Cánh Lượn!
                   </span>
                 </div>
               </div>
@@ -577,6 +619,17 @@ export function WardrobeShopModal({
                 })}
               </div>
 
+              {activeCategory === 'supercar' && (
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/45 bg-gradient-to-r from-[#8B1E2B]/40 via-[#1B2746]/80 to-[#C89B3C]/30 px-3.5 py-2 text-xs">
+                  <span className="font-black text-amber-200">
+                    🏎️ Bộ Sưu Tập Siêu Xe 2D Anime: {ownedSupercarsCount} / 10 Siêu Xe
+                  </span>
+                  <span className="text-[11px] font-bold text-emerald-300">
+                    Thay Pet phóng Tên Lửa • +10 💎/câu đúng • Đỗ cạnh Avatar BXH!
+                  </span>
+                </div>
+              )}
+
               <CartoonSpringList
                 key={activeCategory}
                 className="grid max-h-[460px] grid-cols-1 gap-3 overflow-y-auto pr-1.5 sm:grid-cols-2"
@@ -586,10 +639,12 @@ export function WardrobeShopModal({
                   const isSelected = activePreviewId === item.id;
                   const isEquipped =
                     (item.category === 'outfit' && wardrobe.outfitId === item.id) ||
-                    (item.category === 'pet' && (wardrobe.petId || 'pet_slime_math') === item.id) ||
+                    (item.category === 'supercar' && (wardrobe.supercarId || 'car_none') === item.id) ||
+                    (item.category === 'pet' && (wardrobe.petId || 'pet_slime_math') === item.id && (wardrobe.supercarId || 'car_none') === 'car_none') ||
                     (item.category === 'wing' && (wardrobe.wingId || 'wing_none') === item.id) ||
                     (item.category === 'aura' && (wardrobe.auraId || 'aura_none') === item.id);
                   const tierMeta = TIER_BADGES[item.tier];
+                  const carThumb = item.category === 'supercar' ? getSupercarImageSrc(item.id) : null;
 
                   return (
                     <div
@@ -628,9 +683,19 @@ export function WardrobeShopModal({
                           </span>
                         </div>
                         <div className="px-3 pt-2">
+                          {carThumb && (
+                            <div className="mb-2 flex h-20 items-center justify-center rounded-lg border border-white/10 bg-slate-950/70 p-1.5">
+                              <img
+                                src={carThumb}
+                                alt={item.name}
+                                className="max-h-full w-auto object-contain drop-shadow-[0_4px_12px_rgba(251,191,36,0.45)]"
+                                loading="lazy"
+                              />
+                            </div>
+                          )}
                           {isEquipped && (
                             <span className="mb-1 inline-block rounded-full bg-emerald-500/25 px-2 py-0.5 text-[10px] font-black text-emerald-200">
-                              ✓ Đang mặc
+                              ✓ Đang trang bị
                             </span>
                           )}
                           <p className="text-[11px] text-[#ECE5D8]/80">{item.description}</p>

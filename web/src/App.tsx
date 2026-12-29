@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ArrowRight, ArrowUp, BookOpen, Box, Brain, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight, Compass, Download, Gamepad2, Home, Lock, Menu, Moon, Palette, PlusSquare, Settings, Share, Smartphone, Sun, User, Users, X } from 'lucide-react';
 import brandLogoUrl from '@/assets/brand-logo.jpg';
 import { HomeLanding } from '@/components/HomeLanding';
+import { HomeLeaderboardSection } from '@/components/HomeLeaderboardSection';
 import { CartoonIcon } from '@/components/ui/CartoonIcon';
 import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
 import { HeroIdentityHeaderCard } from '@/components/avatar/HeroIdentityHeaderCard';
@@ -895,14 +896,21 @@ export default function App() {
             />
           )}
         {view === 'home' && (
-          <HomeLanding
-            isAuthenticated={isAuthenticated}
-            onGoStudent={() => navigate('student')}
-            onGoAdmin={() => navigate('admin')}
-            onGoGame={() => navigate('game')}
-            onGoForum={() => navigate('forum')}
-            onGoMathVerse={() => navigate('mathverse')}
-          />
+          <div className="space-y-6">
+            <HomeLanding
+              isAuthenticated={isAuthenticated}
+              onGoStudent={() => navigate('student')}
+              onGoAdmin={() => navigate('admin')}
+              onGoGame={() => navigate('game')}
+              onGoForum={() => navigate('forum')}
+              onGoMathVerse={() => navigate('mathverse')}
+            />
+            <div className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+              <HomeLeaderboardSection
+                onOpenArena={() => navigate(isAuthenticated ? 'game' : 'student')}
+              />
+            </div>
+          </div>
         )}
         {isProtectedView(view) && !authChecked && <PageSkeleton />}
         {isProtectedView(view) && authChecked && !isAuthenticated && (

@@ -2212,6 +2212,7 @@ function parseWardrobeRow(row) {
     shieldId: row.shield_id || 'shield_none',
     wingId: row.wing_id || 'wing_none',
     petId: row.pet_id || 'pet_slime_math',
+    supercarId: row.supercar_id || 'car_none',
     auraId: row.aura_id || 'aura_none',
     ownedItems: Array.from(ownedSet),
   };
@@ -2367,13 +2368,14 @@ app.post('/api/student/wardrobe/buy', async (c) => {
     shieldId: item.category === 'shield' ? item.id : (wardrobe.shieldId || 'shield_none'),
     wingId: item.category === 'wing' ? item.id : (wardrobe.wingId || 'wing_none'),
     petId: item.category === 'pet' ? item.id : (wardrobe.petId || 'pet_slime_math'),
+    supercarId: item.category === 'supercar' ? item.id : (wardrobe.supercarId || 'car_none'),
     auraId: item.category === 'aura' ? item.id : wardrobe.auraId,
   };
 
   await db
     .prepare(
-      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, shield_id, wing_id, pet_id, aura_id, owned_items_json, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, shield_id, wing_id, pet_id, supercar_id, aura_id, owned_items_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
        ON CONFLICT(student_id) DO UPDATE SET
          hat_id = excluded.hat_id,
          outfit_id = excluded.outfit_id,
@@ -2381,6 +2383,7 @@ app.post('/api/student/wardrobe/buy', async (c) => {
          shield_id = excluded.shield_id,
          wing_id = excluded.wing_id,
          pet_id = excluded.pet_id,
+         supercar_id = excluded.supercar_id,
          aura_id = excluded.aura_id,
          owned_items_json = excluded.owned_items_json,
          updated_at = datetime('now')`
@@ -2395,6 +2398,7 @@ app.post('/api/student/wardrobe/buy', async (c) => {
       nextWardrobe.shieldId,
       nextWardrobe.wingId,
       nextWardrobe.petId,
+      nextWardrobe.supercarId,
       nextWardrobe.auraId,
       JSON.stringify(nextWardrobe.ownedItems)
     )
@@ -2458,6 +2462,8 @@ app.post('/api/student/wardrobe/equip', async (c) => {
   if (!wingCheck.ok) return jsonRes(c, { ok: false, error: wingCheck.error }, 400);
   const petCheck = validateSlot(body?.petId, 'pet', wardrobe.petId || 'pet_slime_math');
   if (!petCheck.ok) return jsonRes(c, { ok: false, error: petCheck.error }, 400);
+  const supercarCheck = validateSlot(body?.supercarId, 'supercar', wardrobe.supercarId || 'car_none');
+  if (!supercarCheck.ok) return jsonRes(c, { ok: false, error: supercarCheck.error }, 400);
   const auraCheck = validateSlot(body?.auraId, 'aura', wardrobe.auraId);
   if (!auraCheck.ok) return jsonRes(c, { ok: false, error: auraCheck.error }, 400);
 
@@ -2469,13 +2475,14 @@ app.post('/api/student/wardrobe/equip', async (c) => {
     shieldId: shieldCheck.id,
     wingId: wingCheck.id,
     petId: petCheck.id,
+    supercarId: supercarCheck.id,
     auraId: auraCheck.id,
   };
 
   await db
     .prepare(
-      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, shield_id, wing_id, pet_id, aura_id, owned_items_json, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, shield_id, wing_id, pet_id, supercar_id, aura_id, owned_items_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
        ON CONFLICT(student_id) DO UPDATE SET
          hat_id = excluded.hat_id,
          outfit_id = excluded.outfit_id,
@@ -2483,6 +2490,7 @@ app.post('/api/student/wardrobe/equip', async (c) => {
          shield_id = excluded.shield_id,
          wing_id = excluded.wing_id,
          pet_id = excluded.pet_id,
+         supercar_id = excluded.supercar_id,
          aura_id = excluded.aura_id,
          updated_at = datetime('now')`
     )
@@ -2496,6 +2504,7 @@ app.post('/api/student/wardrobe/equip', async (c) => {
       nextWardrobe.shieldId,
       nextWardrobe.wingId,
       nextWardrobe.petId,
+      nextWardrobe.supercarId,
       nextWardrobe.auraId,
       JSON.stringify(nextWardrobe.ownedItems)
     )
@@ -3907,6 +3916,7 @@ app.get('/api/game/hub', async (c) => {
     ? db
         .prepare(
           `SELECT u.id AS user_id, u.code, u.full_name,
+                  (SELECT c.title FROM enrollments e2 JOIN courses c ON c.id = e2.course_id WHERE e2.user_id = u.id AND e2.status = 'active' ORDER BY e2.created_at DESC LIMIT 1) AS class_label,
                   COALESCE(w.ranked_score, 0) AS ranked_score,
                   COALESCE(w.total_xp, 0) AS total_xp,
                   COALESCE(w.diamonds, 0) AS diamonds,
@@ -3922,6 +3932,7 @@ app.get('/api/game/hub', async (c) => {
                   sw.outfit_id AS sw_outfit_id,
                   sw.wing_id AS sw_wing_id,
                   sw.pet_id AS sw_pet_id,
+                  sw.supercar_id AS sw_supercar_id,
                   sw.aura_id AS sw_aura_id,
                   COUNT(a.id) AS chapters_done,
                   COALESCE(SUM(a.stars), 0) AS total_stars
@@ -3930,13 +3941,26 @@ app.get('/api/game/hub', async (c) => {
            LEFT JOIN student_wardrobe sw ON sw.student_id = u.id
            LEFT JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
            WHERE u.role = 'student' AND u.status = 'active'
+             AND (
+               EXISTS (
+                 SELECT 1 FROM enrollments en
+                 JOIN courses cr ON cr.id = en.course_id
+                 WHERE en.user_id = u.id AND en.status = 'active'
+                   AND (cr.id LIKE '%_' || ? OR cr.title LIKE '%Toán ' || ? || '%')
+               )
+               OR EXISTS (
+                 SELECT 1 FROM game_stage_attempts ga
+                 WHERE ga.user_id = u.id AND ga.grade = ?
+               )
+             )
            GROUP BY u.id
            ORDER BY COALESCE(w.ranked_score, 0) DESC, w.total_xp DESC, COALESCE(SUM(a.xp_earned), 0) DESC, total_stars DESC, chapters_done DESC, u.code ASC
            LIMIT 100`
         )
-        .bind(lbGrade)
+        .bind(lbGrade, String(lbGrade), String(lbGrade), lbGrade)
     : db.prepare(
         `SELECT u.id AS user_id, u.code, u.full_name,
+                (SELECT c.title FROM enrollments e2 JOIN courses c ON c.id = e2.course_id WHERE e2.user_id = u.id AND e2.status = 'active' ORDER BY e2.created_at DESC LIMIT 1) AS class_label,
                 COALESCE(w.ranked_score, 0) AS ranked_score,
                 COALESCE(w.total_xp, 0) AS total_xp,
                 COALESCE(w.diamonds, 0) AS diamonds,
@@ -3952,6 +3976,7 @@ app.get('/api/game/hub', async (c) => {
                 sw.outfit_id AS sw_outfit_id,
                 sw.wing_id AS sw_wing_id,
                 sw.pet_id AS sw_pet_id,
+                sw.supercar_id AS sw_supercar_id,
                 sw.aura_id AS sw_aura_id,
                 COUNT(a.id) AS chapters_done,
                 COALESCE(SUM(a.stars), 0) AS total_stars
@@ -4109,6 +4134,7 @@ app.get('/api/game/hub', async (c) => {
       user_id: r.user_id,
       code: r.code,
       full_name: r.full_name,
+      class_label: String(r.class_label || ''),
       ranked_score: Number(r.ranked_score || 0),
       total_xp: Number(r.total_xp || 0),
       diamonds: Number(r.diamonds || 0),
@@ -4128,9 +4154,108 @@ app.get('/api/game/hub', async (c) => {
         outfitId: String(r.sw_outfit_id || (r.sw_gender === 'girl' ? 'outfit_girl_uniform' : 'outfit_boy_uniform')),
         wingId: String(r.sw_wing_id || 'wing_none'),
         petId: String(r.sw_pet_id || 'pet_slime_math'),
+        supercarId: String(r.sw_supercar_id || 'car_none'),
         auraId: String(r.sw_aura_id || 'aura_none'),
       },
       isMe: r.user_id === auth.user.id,
+    })),
+  });
+});
+
+// Public School & Grade Leaderboard (v178.0 — Home Page + Game Arena 5-Mode Filter)
+app.get('/api/leaderboard/public', async (c) => {
+  const db = c.env.DB;
+  if (!db) return jsonRes(c, { ok: false, error: 'DB unavailable' }, 503);
+  const grade = Number(c.req.query('grade') || 0);
+  const stmt =
+    grade >= 6 && grade <= 10
+      ? db
+          .prepare(
+            `SELECT u.id AS user_id, u.code, u.full_name,
+                    (SELECT c.title FROM enrollments e2 JOIN courses c ON c.id = e2.course_id WHERE e2.user_id = u.id AND e2.status = 'active' ORDER BY e2.created_at DESC LIMIT 1) AS class_label,
+                    COALESCE(w.ranked_score, 0) AS ranked_score,
+                    COALESCE(w.total_xp, 0) AS total_xp,
+                    COALESCE(w.diamonds, 0) AS diamonds,
+                    COALESCE(w.vip_title, '') AS vip_title,
+                    sw.gender AS sw_gender,
+                    sw.outfit_id AS sw_outfit_id,
+                    sw.wing_id AS sw_wing_id,
+                    sw.pet_id AS sw_pet_id,
+                    sw.supercar_id AS sw_supercar_id,
+                    sw.aura_id AS sw_aura_id,
+                    COUNT(a.id) AS chapters_done,
+                    COALESCE(SUM(a.stars), 0) AS total_stars
+             FROM users u
+             LEFT JOIN game_student_wallet w ON w.user_id = u.id
+             LEFT JOIN student_wardrobe sw ON sw.student_id = u.id
+             LEFT JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
+             WHERE u.role = 'student' AND u.status = 'active'
+               AND (
+                 EXISTS (
+                   SELECT 1 FROM enrollments en
+                   JOIN courses cr ON cr.id = en.course_id
+                   WHERE en.user_id = u.id AND en.status = 'active'
+                     AND (cr.id LIKE '%_' || ? OR cr.title LIKE '%Toán ' || ? || '%')
+                 )
+                 OR EXISTS (
+                   SELECT 1 FROM game_stage_attempts ga
+                   WHERE ga.user_id = u.id AND ga.grade = ?
+                 )
+               )
+             GROUP BY u.id
+             ORDER BY COALESCE(w.ranked_score, 0) DESC, w.total_xp DESC, total_stars DESC, chapters_done DESC, u.code ASC
+             LIMIT 30`
+          )
+          .bind(grade, String(grade), String(grade), grade)
+      : db.prepare(
+          `SELECT u.id AS user_id, u.code, u.full_name,
+                  (SELECT c.title FROM enrollments e2 JOIN courses c ON c.id = e2.course_id WHERE e2.user_id = u.id AND e2.status = 'active' ORDER BY e2.created_at DESC LIMIT 1) AS class_label,
+                  COALESCE(w.ranked_score, 0) AS ranked_score,
+                  COALESCE(w.total_xp, 0) AS total_xp,
+                  COALESCE(w.diamonds, 0) AS diamonds,
+                  COALESCE(w.vip_title, '') AS vip_title,
+                  sw.gender AS sw_gender,
+                  sw.outfit_id AS sw_outfit_id,
+                  sw.wing_id AS sw_wing_id,
+                  sw.pet_id AS sw_pet_id,
+                  sw.supercar_id AS sw_supercar_id,
+                  sw.aura_id AS sw_aura_id,
+                  COUNT(a.id) AS chapters_done,
+                  COALESCE(SUM(a.stars), 0) AS total_stars
+           FROM users u
+           LEFT JOIN game_student_wallet w ON w.user_id = u.id
+           LEFT JOIN student_wardrobe sw ON sw.student_id = u.id
+           LEFT JOIN game_stage_attempts a ON a.user_id = u.id
+           WHERE u.role = 'student' AND u.status = 'active'
+           GROUP BY u.id
+           ORDER BY COALESCE(w.ranked_score, 0) DESC, w.total_xp DESC, total_stars DESC, chapters_done DESC, u.code ASC
+           LIMIT 30`
+        );
+
+  const res = await stmt.all();
+  return jsonRes(c, {
+    ok: true,
+    grade: grade >= 6 && grade <= 10 ? grade : 0,
+    leaderboard: (res.results || []).map((r, i) => ({
+      rank: i + 1,
+      user_id: r.user_id,
+      code: r.code,
+      full_name: r.full_name,
+      class_label: String(r.class_label || ''),
+      ranked_score: Number(r.ranked_score || 0),
+      total_xp: Number(r.total_xp || 0),
+      diamonds: Number(r.diamonds || 0),
+      total_stars: Number(r.total_stars || 0),
+      chapters_done: Number(r.chapters_done || 0),
+      vip_title: String(r.vip_title || ''),
+      wardrobe: {
+        gender: r.sw_gender === 'girl' ? 'girl' : 'boy',
+        outfitId: String(r.sw_outfit_id || (r.sw_gender === 'girl' ? 'outfit_girl_uniform' : 'outfit_boy_uniform')),
+        wingId: String(r.sw_wing_id || 'wing_none'),
+        petId: String(r.sw_pet_id || 'pet_slime_math'),
+        supercarId: String(r.sw_supercar_id || 'car_none'),
+        auraId: String(r.sw_aura_id || 'aura_none'),
+      },
     })),
   });
 });
@@ -5058,7 +5183,19 @@ app.post('/api/game/campaign/complete', async (c) => {
   const isWeeklyBonus = chList.length > 0 && chList[weekNum % chList.length]?.chapter_id === chapterId;
 
   const baseDia = passed ? (alreadyDone ? 10 : stageReward.diamonds * 3) : 0;
-  const diamondsEarned = (isWeeklyBonus ? Math.round(baseDia * 1.5) : baseDia) + questDia;
+  // v177.0: Supercar (>5000 💎) awards +10 💎/correct; Mythic Outfit (>=10000 💎) awards +20 💎/correct (stackable -> +30 💎/correct)
+  const swBonusRow = await db
+    .prepare('SELECT outfit_id, supercar_id FROM student_wardrobe WHERE student_id = ?')
+    .bind(auth.user.id)
+    .first()
+    .catch(() => null);
+  const eqOutfitItem = swBonusRow?.outfit_id ? getWardrobeItem(String(swBonusRow.outfit_id)) : null;
+  const eqSupercarItem = swBonusRow?.supercar_id ? getWardrobeItem(String(swBonusRow.supercar_id)) : null;
+  const mythicOutfitBonus = eqOutfitItem && eqOutfitItem.price >= 10000 ? correctCount * 20 : 0;
+  const supercarBonus =
+    eqSupercarItem && eqSupercarItem.id !== 'car_none' && eqSupercarItem.price > 5000 ? correctCount * 10 : 0;
+  const gearDiamondBonus = mythicOutfitBonus + supercarBonus;
+  const diamondsEarned = (isWeeklyBonus ? Math.round(baseDia * 1.5) : baseDia) + questDia + gearDiamondBonus;
   const earnedNewMedal = passed && stageNum === 4 && !prog?.medal_earned;
   const earnedCrown = passed && stageNum === 4 && tier === 3 && !prog?.crown_earned;
   const nextTierUnlocked =
