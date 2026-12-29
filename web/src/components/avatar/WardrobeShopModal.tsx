@@ -42,16 +42,28 @@ const CURATED_OUTFIT_IDS: Record<AvatarGender, string[]> = {
     'outfit_boy_uniform',
     'outfit_boy_neon_jacket',
     'outfit_boy_soccer_math',
+    'outfit_boy_frost_paladin',
+    'outfit_boy_dendro_ranger',
+    'outfit_boy_cyber_sniper',
     'outfit_boy_silver_armor',
+    'outfit_boy_storm_lord',
     'outfit_boy_thunder_warrior',
+    'outfit_boy_celestia_archon',
+    'outfit_boy_cosmic_emperor',
     'outfit_boy_fire_dragon',
   ],
   girl: [
     'outfit_girl_uniform',
     'outfit_girl_sporty',
     'outfit_girl_morning_star',
+    'outfit_girl_frost_empress',
+    'outfit_girl_cyber_sniper',
+    'outfit_girl_ruby_warrior',
     'outfit_girl_moon_mage',
     'outfit_girl_jade_mermaid',
+    'outfit_girl_starlight_princess',
+    'outfit_girl_starlight_mage',
+    'outfit_girl_storm_valkyrie',
     'outfit_girl_phoenix_queen',
   ],
 };
@@ -72,6 +84,7 @@ const CURATED_AURA_IDS = [
   'aura_frost_crystal',
   'aura_electro_storm',
   'aura_fire_dragon',
+  'aura_celestia_runes',
   'aura_galaxy_halo',
 ];
 
@@ -465,7 +478,7 @@ export function WardrobeShopModal({
                 </Suspense>
                 <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2">
                   <span className="truncate rounded-full border border-white/15 bg-slate-950/75 px-3 py-0.5 text-[10px] font-bold text-teal-100 backdrop-blur-sm">
-                    ✨ 6 Trang phục độc bản • Linh vật Pokémon/Doraemon • Cánh lượn &amp; Hiệu ứng!
+                    ✨ 12 Trang phục Nam/Nữ độc bản • 6 Cánh Lượn • 6 Hiệu ứng động &amp; Linh vật!
                   </span>
                 </div>
               </div>

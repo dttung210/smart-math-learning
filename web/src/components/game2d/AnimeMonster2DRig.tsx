@@ -21,11 +21,32 @@ const MONSTER_CSS = `
   0%, 100% { transform: translateY(0px) scale(1); }
   50% { transform: translateY(-7px) scale(1.015); }
 }
-@keyframes monsterAttackLunge {
-  0% { transform: translateX(0px) scale(1); }
-  35% { transform: translateX(-42px) translateY(-10px) scale(1.09); }
-  70% { transform: translateX(-28px) scale(1.05); }
-  100% { transform: translateX(0px) scale(1); }
+@keyframes bossGolemSlam {
+  0% { transform: translate(0px, 0px) scale(1); }
+  25% { transform: translate(-24px, -42px) scale(1.08) rotate(-5deg); }
+  45% { transform: translate(-52px, 8px) scale(1.12, 0.92) rotate(-8deg); }
+  72% { transform: translate(-42px, 0px) scale(1.04); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+@keyframes bossSamuraiDash {
+  0% { transform: translate(0px, 0px) skewX(0deg); }
+  22% { transform: translate(16px, 0px) skewX(8deg); }
+  48% { transform: translate(-86px, -10px) skewX(-14deg) scale(1.08); }
+  75% { transform: translate(-64px, 0px) skewX(-6deg); }
+  100% { transform: translate(0px, 0px) skewX(0deg); }
+}
+@keyframes bossWarlockLevitate {
+  0% { transform: translate(0px, 0px) scale(1); filter: brightness(1); }
+  35% { transform: translate(-22px, -36px) scale(1.1); filter: brightness(1.45) drop-shadow(0 0 18px #c084fc); }
+  70% { transform: translate(-34px, -28px) scale(1.08); filter: brightness(1.3); }
+  100% { transform: translate(0px, 0px) scale(1); filter: brightness(1); }
+}
+@keyframes bossDragonRoar {
+  0% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
+  28% { transform: translate(18px, -22px) scale(1.1) rotate(8deg); }
+  52% { transform: translate(-58px, -8px) scale(1.16) rotate(-7deg); filter: brightness(1.35) drop-shadow(0 0 22px #f97316); }
+  78% { transform: translate(-44px, -6px) scale(1.1); }
+  100% { transform: translate(0px, 0px) scale(1) rotate(0deg); filter: brightness(1); }
 }
 @keyframes monsterHurtShake {
   0%, 100% { transform: translateX(0px) rotate(0deg); filter: brightness(1); }
@@ -46,11 +67,18 @@ export default function AnimeMonster2DRig({
   const uid = useId().replace(/:/g, '');
   const boss = BOSS_SPRITES[stageNum] || BOSS_SPRITES[1];
 
+  const attackAnimByStage: Record<1 | 2 | 3 | 4, string> = {
+    1: 'bossGolemSlam 1.25s cubic-bezier(0.22, 1, 0.36, 1)',
+    2: 'bossSamuraiDash 1.2s cubic-bezier(0.22, 1, 0.36, 1)',
+    3: 'bossWarlockLevitate 1.3s ease-in-out',
+    4: 'bossDragonRoar 1.35s cubic-bezier(0.22, 1, 0.36, 1)',
+  };
+
   const rootAnim =
     state === 'attack'
-      ? 'monsterAttackLunge 0.62s cubic-bezier(0.22, 1, 0.36, 1)'
+      ? attackAnimByStage[stageNum]
       : state === 'hurt'
-        ? 'monsterHurtShake 0.45s ease-in-out'
+        ? 'monsterHurtShake 0.65s ease-in-out'
         : state === 'defeated'
           ? 'monsterDefeated 0.75s ease-out forwards'
           : 'monsterHover 2.4s ease-in-out infinite';

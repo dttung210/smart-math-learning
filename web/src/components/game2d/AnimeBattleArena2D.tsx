@@ -97,7 +97,7 @@ function resolvePetSkillMeta(petId: string): {
   color: string;
 } {
   if (petId === 'pet_robo_cat') {
-    return { kind: 'air_cannon', label: '🔵 ĐẠI BÁC KHÔNG KHÍ!', color: '#38BDF8' };
+    return { kind: 'air_cannon', label: '🌸 HỒ HỎA TINH TÚ!', color: '#F472B6' };
   }
   if (petId === 'pet_thunder_mouse' || petId === 'pet_cat_lightning') {
     return { kind: 'thunderbolt', label: '⚡ THẬP VẠN VÔN!', color: '#FACC15' };
@@ -136,7 +136,9 @@ export default function AnimeBattleArena2D({
   const vfxColor = resolveHeroAuraColor(wardrobe);
   const isGunner =
     wardrobe?.outfitId === 'outfit_boy_neon_jacket' ||
-    wardrobe?.outfitId === 'outfit_girl_sporty';
+    wardrobe?.outfitId === 'outfit_girl_sporty' ||
+    wardrobe?.outfitId === 'outfit_boy_cyber_sniper' ||
+    wardrobe?.outfitId === 'outfit_girl_cyber_sniper';
   const skillType = isGunner ? 'arrow' : 'slash';
 
   // Initial 1.1s Auto-Run entrance into battle stance
@@ -210,7 +212,10 @@ export default function AnimeBattleArena2D({
       : heroDashing
         ? 'attack'
         : 'idle';
-  const petLeft = heroPhase === 'dash' || heroPhase === 'strike' ? '44%' : '7%';
+  // Pet flies in an arc up and straight toward Boss to attack, then glides back!
+  const petLeft = heroPhase === 'dash' ? '38%' : heroPhase === 'strike' ? '56%' : '7%';
+  const petBottom = heroPhase === 'dash' ? '44%' : heroPhase === 'strike' ? '36%' : '15%';
+  const petTilt = heroPhase === 'dash' ? 'rotate(12deg) scale(1.12)' : heroPhase === 'strike' ? 'rotate(-6deg) scale(1.18)' : 'rotate(0deg) scale(1)';
   const petSkill = resolvePetSkillMeta(petId);
 
   const stageBgMap: Record<1 | 2 | 3 | 4, string> = {
@@ -221,18 +226,14 @@ export default function AnimeBattleArena2D({
   };
   const stageBgUrl = stageBgMap[stageNum] || stageBgMap[1];
 
+  // Hero walks step-by-step smoothly toward Boss on ground (no teleport jump), strikes, then walks back!
   const heroLeft =
     heroPhase === 'dash' || heroPhase === 'strike'
-      ? '58%'
+      ? '54%'
       : heroHitFlash
         ? '9%'
         : '14%';
-  const heroJumpY =
-    heroPhase === 'dash'
-      ? '-24px'
-      : heroPhase === 'strike'
-        ? '-10px'
-        : '0px';
+  const heroJumpY = '0px';
   const pct = Math.max(0, Math.min(1, Number(progress || 0)));
 
   const skyGradient =
@@ -409,34 +410,37 @@ export default function AnimeBattleArena2D({
         </div>
       )}
 
-      {/* ================= COMPANION PET 2D ANIME RIG ================= */}
+      {/* ================= COMPANION PET 2D ANIME RIG (ARC FLIGHT TO ATTACK BOSS!) ================= */}
       {petId !== 'pet_none' && (
         <div
-          className="pointer-events-none absolute bottom-[15%] z-20 h-[28%] w-20 transition-all duration-300 ease-out"
-          style={{ left: petLeft }}
+          className="pointer-events-none absolute z-25 h-[28%] w-20 transition-all duration-500 ease-in-out"
+          style={{ left: petLeft, bottom: petBottom, transform: petTilt }}
         >
+          {heroDashing && (
+            <div
+              className="pointer-events-none absolute -left-8 top-1/2 h-3 w-12 -translate-y-1/2 rounded-full blur-sm opacity-80"
+              style={{ background: `linear-gradient(90deg, transparent, ${petSkill.color})` }}
+            />
+          )}
           <AnimePet2DRig petId={petId} action={petAction} className="h-full w-full" />
         </div>
       )}
 
-      {/* ================= HERO 2D ANIME RIG (PHYSICAL LEAP-DASH & RECOIL) ================= */}
+      {/* ================= HERO 2D ANIME RIG (SMOOTH WALKING STEP FORWARD TO STRIKE & WALK BACK) ================= */}
       <div
-        className="pointer-events-none absolute bottom-[10%] z-20 h-[72%] w-44 transition-all duration-200 ease-out"
+        className="pointer-events-none absolute bottom-[10%] z-20 h-[72%] w-44 transition-all duration-500 ease-in-out"
         style={{
           left: heroLeft,
           transform: `translateY(${heroJumpY})`,
         }}
       >
-        {/* 2 Speed Afterimages while Dashing / Striking */}
-        {heroDashing && (
-          <>
-            <div className="absolute inset-0 -translate-x-16 opacity-25 blur-[1.5px]">
-              <AnimeHero2DRig wardrobe={wardrobe} action="run" facing="right" compact />
-            </div>
-            <div className="absolute inset-0 -translate-x-8 opacity-45 blur-[0.8px]">
-              <AnimeHero2DRig wardrobe={wardrobe} action="attack" facing="right" compact />
-            </div>
-          </>
+        {/* Subtle footstep dust puffs while Hero walks forward */}
+        {heroPhase === 'dash' && (
+          <div className="pointer-events-none absolute bottom-2 -left-6 flex items-center gap-1.5 opacity-80">
+            <span className="h-3 w-3 rounded-full bg-amber-100/80 blur-[1px]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/70 blur-[1px]" />
+            <span className="h-2 w-2 rounded-full bg-amber-200/70" />
+          </div>
         )}
         {/* Red Hurt Flash & Floating -1 Heart Damage Number when struck */}
         {heroHitFlash && (
@@ -524,15 +528,15 @@ export default function AnimeBattleArena2D({
           </div>
 
           {petSkill.kind === 'air_cannon' && (
-            /* Doraemon Air Cannon: 3 Expanding Cyan Shockwave Rings */
+            /* Kitsune Sacred Fox-Fire Orbs spiraling into Boss */
             <div
-              className="absolute bottom-[28%] left-[44%]"
-              style={{ animation: 'projFlyRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+              className="absolute bottom-[30%] left-[48%]"
+              style={{ animation: 'projFlyRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
             >
-              <svg width="96" height="84" viewBox="0 0 96 84">
-                <ellipse cx="22" cy="42" rx="10" ry="22" fill="none" stroke="#BAE6FD" strokeWidth="4" opacity="0.8" />
-                <ellipse cx="48" cy="42" rx="14" ry="30" fill="none" stroke="#38BDF8" strokeWidth="5" opacity="0.92" />
-                <ellipse cx="76" cy="42" rx="16" ry="36" fill="none" stroke="#0284C7" strokeWidth="6" />
+              <svg width="104" height="84" viewBox="0 0 104 84">
+                <circle cx="24" cy="42" r="14" fill="#F472B6" fillOpacity="0.85" stroke="#FEF08A" strokeWidth="3" />
+                <circle cx="56" cy="24" r="16" fill="#EC4899" fillOpacity="0.9" stroke="#FFFFFF" strokeWidth="3" />
+                <circle cx="78" cy="52" r="15" fill="#FDE047" fillOpacity="0.9" stroke="#F472B6" strokeWidth="3" />
               </svg>
             </div>
           )}

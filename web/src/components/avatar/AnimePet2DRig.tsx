@@ -67,46 +67,43 @@ export default function AnimePet2DRig({
         </defs>
 
         <g style={{ transformOrigin: '60px 80px', animation: anim }}>
-          {/* Mèo Máy Tương Lai (Doraemon-inspired) */}
+          {/* Tiểu Hồ Ly Cửu Vĩ (Kitsune - Thay thế hoàn toàn Doraemon!) */}
           {petId === 'pet_robo_cat' && (
             <g>
-              {/* Body */}
-              <ellipse cx="60" cy="84" rx="22" ry="20" fill="#0284C7" stroke="#0C4A6E" strokeWidth="2.4" />
-              {/* White Belly & 4D Pocket */}
-              <ellipse cx="60" cy="86" rx="15" ry="13" fill="#FFFFFF" />
-              <path d="M49 85 L71 85 A11 11 0 0 1 49 85 Z" fill="#F8FAFC" stroke="#0C4A6E" strokeWidth="1.8" />
-              {/* Little White Hands & Feet */}
-              <circle cx="36" cy="80" r="6" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="2" />
-              <circle cx="84" cy="80" r="6" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="2" />
-              <ellipse cx="48" cy="102" rx="8" ry="4.5" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="2" />
-              <ellipse cx="72" cy="102" rx="8" ry="4.5" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="2" />
-              {/* Round Blue Head & White Face */}
-              <circle cx="60" cy="48" r="28" fill="#0284C7" stroke="#0C4A6E" strokeWidth="2.4" />
-              <ellipse cx="60" cy="53" rx="22" ry="19" fill="#FFFFFF" />
-              {/* Big Oval Eyes */}
-              <ellipse cx="52" cy="40" rx="5.5" ry="7" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="1.8" />
-              <ellipse cx="68" cy="40" rx="5.5" ry="7" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="1.8" />
-              <circle cx="53.5" cy="41" r="2.2" fill="#0F172A" />
-              <circle cx="66.5" cy="41" r="2.2" fill="#0F172A" />
-              <circle cx="54" cy="39.5" r="0.9" fill="#FFFFFF" />
-              <circle cx="67" cy="39.5" r="0.9" fill="#FFFFFF" />
-              {/* Glossy Red Nose & Smile */}
-              <circle cx="60" cy="48" r="4.5" fill="#EF4444" stroke="#991B1B" strokeWidth="1.5" />
-              <circle cx="58.5" cy="46.5" r="1.4" fill="#FFFFFF" />
-              <line x1="60" y1="52.5" x2="60" y2="62" stroke="#0F172A" strokeWidth="1.8" />
-              <path d="M46 57 Q60 69 74 57" fill="none" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" />
-              {/* 6 Whiskers */}
-              <line x1="36" y1="48" x2="48" y2="50" stroke="#0F172A" strokeWidth="1.5" />
-              <line x1="35" y1="54" x2="48" y2="54" stroke="#0F172A" strokeWidth="1.5" />
-              <line x1="36" y1="60" x2="48" y2="58" stroke="#0F172A" strokeWidth="1.5" />
-              <line x1="84" y1="48" x2="72" y2="50" stroke="#0F172A" strokeWidth="1.5" />
-              <line x1="85" y1="54" x2="72" y2="54" stroke="#0F172A" strokeWidth="1.5" />
-              <line x1="84" y1="60" x2="72" y2="58" stroke="#0F172A" strokeWidth="1.5" />
-              {/* Red Collar & Golden Bell */}
-              <rect x="42" y="69" width="36" height="5.5" rx="2.5" fill="#EF4444" stroke="#991B1B" strokeWidth="1.6" />
-              <circle cx="60" cy="75" r="5" fill="#FACC15" stroke="#92400E" strokeWidth="1.6" />
-              <line x1="56" y1="74" x2="64" y2="74" stroke="#92400E" strokeWidth="1.2" />
-              <circle cx="60" cy="76.5" r="1.2" fill="#92400E" />
+              {/* Soft Sacred Sakura Aura Halo */}
+              <circle cx="60" cy="60" r="46" fill="#F472B6" fillOpacity="0.12" />
+              <ellipse cx="60" cy="14" rx="16" ry="4" fill="none" stroke="#FDE047" strokeWidth="2" />
+              {/* Three Fluffy Animated Kitsune Tails */}
+              <g style={{ transformOrigin: '40px 88px', animation: 'petTailWag 1.1s ease-in-out infinite' }}>
+                <path d="M40 88 C14 78, 8 46, 26 42 C38 42, 46 66, 44 88 Z" fill="#FFF1F2" stroke="#EC4899" strokeWidth="2.2" />
+                <path d="M18 48 C22 40, 30 42, 32 52 C24 54, 18 52, 18 48 Z" fill="#F472B6" />
+                <path d="M36 92 C12 96, 8 72, 22 66 C32 64, 38 78, 38 92 Z" fill="#FDF2F8" stroke="#EC4899" strokeWidth="2" />
+              </g>
+              {/* Snow-White Body & Red Shrine Scarf + Golden Bell */}
+              <ellipse cx="62" cy="84" rx="20" ry="18" fill="#FFFDFD" stroke="#BE185D" strokeWidth="2.2" />
+              <path d="M46 71 Q62 80 78 71 L74 79 Q62 86 50 79 Z" fill="#E11D48" stroke="#881337" strokeWidth="1.6" />
+              <circle cx="62" cy="80" r="4.8" fill="#FACC15" stroke="#92400E" strokeWidth="1.5" />
+              {/* Pointed Kitsune Ears with Pink Inner Glow */}
+              <polygon points="44,44 36,14 58,34" fill="#FFFDFD" stroke="#BE185D" strokeWidth="2.2" />
+              <polygon points="45,38 41,22 54,34" fill="#F472B6" />
+              <polygon points="80,44 88,14 66,34" fill="#FFFDFD" stroke="#BE185D" strokeWidth="2.2" />
+              <polygon points="79,38 83,22 70,34" fill="#F472B6" />
+              {/* Cute Fox Head with Forehead Sacred Seal */}
+              <circle cx="62" cy="52" r="23" fill="#FFFFFF" stroke="#BE185D" strokeWidth="2.2" />
+              <polygon points="62,34 65,40 62,46 59,40" fill="#EC4899" />
+              {/* Sparkling 2-Tone Anime Eyes & Rosy Cheeks */}
+              <ellipse cx="52" cy="52" rx="4.8" ry="5.8" fill="#7E22CE" />
+              <ellipse cx="72" cy="52" rx="4.8" ry="5.8" fill="#7E22CE" />
+              <circle cx="52" cy="54" r="2.2" fill="#F472B6" />
+              <circle cx="72" cy="54" r="2.2" fill="#F472B6" />
+              <circle cx="50.5" cy="49.5" r="2" fill="#FFFFFF" />
+              <circle cx="70.5" cy="49.5" r="2" fill="#FFFFFF" />
+              <ellipse cx="44" cy="59" rx="4.5" ry="2.6" fill="#FDA4AF" opacity="0.85" />
+              <ellipse cx="80" cy="59" rx="4.5" ry="2.6" fill="#FDA4AF" opacity="0.85" />
+              <path d="M57 60 Q62 65 67 60" fill="none" stroke="#9D174D" strokeWidth="2" strokeLinecap="round" />
+              {/* Floating Kitsune Fox-Fire Wisps */}
+              <circle cx="24" cy="30" r="3.5" fill="#F472B6" />
+              <circle cx="98" cy="34" r="3.5" fill="#FDE047" />
             </g>
           )}
 

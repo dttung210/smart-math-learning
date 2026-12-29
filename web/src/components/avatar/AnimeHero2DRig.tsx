@@ -33,8 +33,21 @@ const RIG_CSS = `
   50% { opacity: 1; transform: scale(1.04); }
 }
 @keyframes animeRunBob {
-  0%, 100% { transform: translateY(0px) rotate(3deg); }
-  50% { transform: translateY(-7px) rotate(6deg); }
+  0%, 100% { transform: translateY(0px) rotate(-3deg) scaleX(1); }
+  25% { transform: translateY(-6px) rotate(3deg) scaleX(1.015); }
+  50% { transform: translateY(0px) rotate(4deg) scaleX(1); }
+  75% { transform: translateY(-6px) rotate(-2deg) scaleX(0.985); }
+}
+@keyframes animeSparkFloat {
+  0% { transform: translateY(18px) scale(0.7); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-44px) scale(1.1); opacity: 0; }
+}
+@keyframes animeBoltFlash {
+  0%, 100% { opacity: 0.25; }
+  20%, 45% { opacity: 1; }
+  65% { opacity: 0.35; }
+  80% { opacity: 0.95; }
 }
 @keyframes animeVictoryHop {
   0%, 100% { transform: translateY(0px) scale(1); }
@@ -252,6 +265,59 @@ function renderWings(wingId: string, uid: string) {
     );
   }
 
+  if (wingId === 'wing_frost_crystal') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '114px 134px', animation: 'animeWingFlapL 1.45s ease-in-out infinite' }}>
+          <polygon points="114,134 22,74 44,122 14,142 64,158 114,144" fill="#38BDF8" fillOpacity="0.82" stroke="#E0F2FE" strokeWidth="2.4" />
+          <polygon points="106,136 46,96 58,126 36,144 76,152" fill="#BAE6FD" fillOpacity="0.88" stroke="#FFFFFF" strokeWidth="1.6" />
+          <circle cx="38" cy="100" r="4" fill="#FFFFFF" />
+        </g>
+        <g style={{ transformOrigin: '146px 134px', animation: 'animeWingFlapR 1.45s ease-in-out infinite' }}>
+          <polygon points="146,134 238,74 216,122 246,142 196,158 146,144" fill="#38BDF8" fillOpacity="0.82" stroke="#E0F2FE" strokeWidth="2.4" />
+          <polygon points="154,136 214,96 202,126 224,144 184,152" fill="#BAE6FD" fillOpacity="0.88" stroke="#FFFFFF" strokeWidth="1.6" />
+          <circle cx="222" cy="100" r="4" fill="#FFFFFF" />
+        </g>
+      </g>
+    );
+  }
+
+  if (wingId === 'wing_electro_thunder') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '114px 134px', animation: 'animeWingFlapL 1.15s ease-in-out infinite' }}>
+          <path d="M114 134 L18 68 L48 112 L10 138 L52 152 L28 184 L114 146 Z" fill="#7C3AED" fillOpacity="0.86" stroke="#FACC15" strokeWidth="2.4" />
+          <polyline points="104,136 62,108 72,126 32,128" fill="none" stroke="#FEF08A" strokeWidth="2.8" strokeLinecap="round" style={{ animation: 'animeBoltFlash 1.1s infinite' }} />
+        </g>
+        <g style={{ transformOrigin: '146px 134px', animation: 'animeWingFlapR 1.15s ease-in-out infinite' }}>
+          <path d="M146 134 L242 68 L212 112 L250 138 L208 152 L232 184 L146 146 Z" fill="#7C3AED" fillOpacity="0.86" stroke="#FACC15" strokeWidth="2.4" />
+          <polyline points="156,136 198,108 188,126 228,128" fill="none" stroke="#FEF08A" strokeWidth="2.8" strokeLinecap="round" style={{ animation: 'animeBoltFlash 1.1s infinite' }} />
+        </g>
+      </g>
+    );
+  }
+
+  if (wingId === 'wing_galaxy_nebula') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '114px 134px', animation: 'animeWingFlapL 1.6s ease-in-out infinite' }}>
+          <path d="M114 134 C72 62, 10 56, 8 106 C26 128, 12 154, 42 182 C72 186, 98 162, 114 146 Z" fill="#4F46E5" fillOpacity="0.88" stroke="#F472B6" strokeWidth="2.4" />
+          <path d="M106 136 C74 92, 34 86, 26 116 C42 136, 72 152, 106 142 Z" fill="#A855F7" fillOpacity="0.72" />
+          <circle cx="44" cy="104" r="3.5" fill="#FEF08A" />
+          <circle cx="62" cy="138" r="2.8" fill="#67E8F9" />
+          <circle cx="38" cy="156" r="3" fill="#FBCFE8" />
+        </g>
+        <g style={{ transformOrigin: '146px 134px', animation: 'animeWingFlapR 1.6s ease-in-out infinite' }}>
+          <path d="M146 134 C188 62, 250 56, 252 106 C234 128, 248 154, 218 182 C188 186, 162 162, 146 146 Z" fill="#4F46E5" fillOpacity="0.88" stroke="#F472B6" strokeWidth="2.4" />
+          <path d="M154 136 C186 92, 226 86, 234 116 C218 136, 188 152, 154 142 Z" fill="#A855F7" fillOpacity="0.72" />
+          <circle cx="216" cy="104" r="3.5" fill="#FEF08A" />
+          <circle cx="198" cy="138" r="2.8" fill="#67E8F9" />
+          <circle cx="222" cy="156" r="3" fill="#FBCFE8" />
+        </g>
+      </g>
+    );
+  }
+
   return null;
 }
 
@@ -347,6 +413,33 @@ function renderBackAura(auraId: string, uid: string, vfxColor: string) {
           <circle cx="130" cy="158" r="82" fill="none" stroke="#FDE047" strokeWidth="1.8" strokeDasharray="6 10" opacity="0.72" />
         </g>
         <ellipse cx="130" cy="284" rx="88" ry="16" fill="none" stroke="#F97316" strokeWidth="2.8" opacity="0.85" />
+      </g>
+    );
+  }
+
+  if (auraId === 'aura_celestia_runes') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 10s linear infinite' }}>
+          <circle cx="130" cy="158" r="106" fill="none" stroke="#D3BC8E" strokeWidth="2.6" strokeDasharray="14 6" opacity="0.92" />
+          <polygon points="130,52 222,210 38,210" fill="none" stroke="#FEF08A" strokeWidth="1.8" opacity="0.75" />
+          <polygon points="130,264 222,106 38,106" fill="none" stroke="#D3BC8E" strokeWidth="1.8" opacity="0.75" />
+        </g>
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 7s linear infinite reverse' }}>
+          <circle cx="130" cy="158" r="82" fill="none" stroke="#FBBF24" strokeWidth="2" strokeDasharray="4 8" opacity="0.85" />
+          {[0, 90, 180, 270].map((deg) => (
+            <polygon
+              key={deg}
+              transform={`rotate(${deg} 130 158)`}
+              points="130,68 134,76 142,78 135,83 137,91 130,86 123,91 125,83 118,78 126,76"
+              fill="#FEF08A"
+            />
+          ))}
+        </g>
+        <g style={{ animation: 'animeSparkFloat 2.4s ease-out infinite' }}>
+          <circle cx="64" cy="230" r="4" fill="#FEF08A" />
+          <circle cx="196" cy="220" r="3.5" fill="#FBBF24" />
+        </g>
       </g>
     );
   }
@@ -886,6 +979,10 @@ function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteC
         return { src: '/anime/genshin/girl-gunner.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_morning_star':
         return { src: '/anime/genshin/girl-sakura.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_frost_empress':
+        return { src: '/anime/genshin/girl-frost.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_cyber_sniper':
+        return { src: '/anime/genshin/girl-sniper.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_jade_mermaid':
         return { src: '/anime/genshin/girl-hydro.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_moon_mage':
@@ -894,6 +991,10 @@ function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteC
         return { src: '/anime/genshin/girl-knight.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_ruby_warrior':
         return { src: '/anime/genshin/girl-celestia.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_starlight_mage':
+        return { src: '/anime/genshin/girl-starlight.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_storm_valkyrie':
+        return { src: '/anime/genshin/girl-valkyrie.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_phoenix_queen':
         return { src: '/anime/genshin/girl-phoenix.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_uniform':
@@ -906,12 +1007,24 @@ function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteC
       return { src: '/anime/genshin/boy-gunner.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_soccer_math':
       return { src: '/anime/genshin/boy-anemo.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_frost_paladin':
+      return { src: '/anime/genshin/boy-paladin.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_dendro_ranger':
+      return { src: '/anime/genshin/boy-dendro.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_cyber_sniper':
+      return { src: '/anime/genshin/boy-sniper.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_silver_armor':
     case 'outfit_boy_night_mage':
       return { src: '/anime/genshin/boy-knight.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_storm_lord':
+      return { src: '/anime/genshin/boy-storm.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_thunder_warrior':
     case 'outfit_boy_galaxy_prince':
       return { src: '/anime/genshin/boy-thunder.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_celestia_archon':
+      return { src: '/anime/genshin/boy-archon.webp', hasBuiltInWeapon: true };
+    case 'outfit_boy_cosmic_emperor':
+      return { src: '/anime/genshin/boy-emperor.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_fire_dragon':
       return { src: '/anime/genshin/boy-dragon.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_uniform':
