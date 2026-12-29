@@ -2,6 +2,9 @@
 
 Cập nhật lần cuối: 2026-12-29
 
+- [x] **v138.0 (4 Màn Chơi Theo 4 Vùng Đất Genshin Impact: Mondstadt • Inazuma • Liyue • Natlan + 4 Boss Teyvat & Phản Ứng Nguyên Tố)**:
+  - Nâng cấp `AnimeMonster2DRig.tsx` (4 Boss Teyvat 2D cel-shading: Thủ Vệ Di Tích, Lãng Khách Lôi Kiếm, Pháp Sư Vực Sâu, Hỏa Long Chúa Tể) & `AnimeBattleArena2D.tsx` (4 vùng đất Parallax 60fps Mondstadt/Inazuma/Liyue/Natlan, Phản Ứng Nguyên Tố `KHUẾCH TÁN`/`QUÁ TẢI`/`KẾT TINH`/`BỐC HƠI`, Cut-in `✦ NỘ NGUYÊN TỐ • COMBO xN!`).
+  - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `6.39s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`3ffc7b3d-2563-4b37-b3e8-f1a9edcf2f25`, `/api/health` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v138_genshin_shop_novice.png`, `qa_v138_genshin_shop_5star.png`, `qa_v138_genshin_stage1_mondstadt.png`, `qa_v138_genshin_stage4_dragon_burst.png`) PASS.
 - [x] **v137.0 (Nhân Vật Anime Chuẩn Genshin Impact & Cửa Hàng Celestia Độ Hiếm 3★ / 4★ / 5★)**:
   - Nâng cấp `AnimeHero2DRig.tsx` (`viewBox="0 0 260 320"`, tỉ lệ thanh thiếu niên Genshin, mắt ánh sao, Thần Nhãn Nguyên Tố, áo choàng đuôi én / váy xếp tầng viền vàng `#D3BC8E`, 16 tóc/mắt, 12 Mũ, 6 Khiên, 14 Vũ khí, 6 Cánh Lượn) & `AnimePet2DRig.tsx` (phong cách Seelie / Paimon hào quang vàng đồng `#D3BC8E`).
   - Nâng cấp `HeroAvatar3DWebGL.tsx` (nền bầu trời sao đêm Celestia `#0E1528 -> #1B2746`, Astrolabe 2 lớp `#D3BC8E`) & `WardrobeShopModal.tsx` (`✦ Kho Trang Bị & Nhân Vật Teyvat`, 6 Tab, thẻ phân bậc 3★/4★/5★, nút `#ECE5D8`).

@@ -79,6 +79,16 @@ const ARENA_CSS = `
   35% { transform: scale(1.15) rotate(0deg); opacity: 1; }
   100% { transform: scale(1.35) rotate(8deg); opacity: 0; }
 }
+@keyframes reactionPop {
+  0% { transform: translateY(14px) scale(0.75); opacity: 0; }
+  25% { transform: translateY(-4px) scale(1.12); opacity: 1; }
+  80% { transform: translateY(-12px) scale(1); opacity: 1; }
+  100% { transform: translateY(-22px) scale(0.95); opacity: 0; }
+}
+@keyframes lanternRise {
+  0% { transform: translateY(0px); opacity: 0.9; }
+  100% { transform: translateY(-180px); opacity: 0; }
+}
 `;
 
 function resolveWeaponSkillType(weaponId: string): 'slash' | 'arrow' | 'magic' | 'petal' | 'thunder' | 'spear' {
@@ -206,12 +216,21 @@ export default function AnimeBattleArena2D({
 
   const skyGradient =
     stageNum === 1
-      ? 'from-[#081b33] via-[#0f3460] to-[#16213e]'
+      ? 'from-[#0ea5e9] via-[#38bdf8] to-[#bae6fd]' // Mondstadt bright Anemo sky
       : stageNum === 2
-        ? 'from-[#1a0b2e] via-[#31105e] to-[#1e1b4b]'
+        ? 'from-[#1e0b36] via-[#4c1d95] to-[#2e1065]' // Inazuma Electro violet dusk
         : stageNum === 3
-          ? 'from-[#042f2e] via-[#1e1b4b] to-[#31105e]'
-          : 'from-[#2a0808] via-[#6b0f1a] to-[#1c0d0d]';
+          ? 'from-[#451a03] via-[#b45309] to-[#f59e0b]' // Liyue golden-amber sunset
+          : 'from-[#2a0808] via-[#7f1d1d] to-[#1c0d0d]'; // Natlan Pyro eclipse
+
+  const reactionLabel =
+    stageNum === 1
+      ? { text: '🌪️ KHUẾCH TÁN!', color: '#34D399' }
+      : stageNum === 2
+        ? { text: '⚡ QUÁ TẢI!', color: '#C084FC' }
+        : stageNum === 3
+          ? { text: '💎 KẾT TINH!', color: '#FBBF24' }
+          : { text: '🔥 BỐC HƠI!', color: '#F97316' };
 
   return (
     <div
@@ -224,80 +243,96 @@ export default function AnimeBattleArena2D({
     >
       <style>{ARENA_CSS}</style>
 
-      {/* ================= LAYER 1: SKY / STARS / AURORA ================= */}
+      {/* ================= LAYER 1: TEYVAT SKY / CLOUDS / ECLIPSE ================= */}
       <div className="pointer-events-none absolute inset-0">
         {stageNum === 1 && (
+          /* Mondstadt Sun & Drifting White Clouds */
           <>
-            <div className="absolute right-[14%] top-[10%] h-14 w-14 rounded-full bg-sky-100/90 shadow-[0_0_40px_rgba(125,211,252,0.75)]" />
-            <div className="absolute inset-x-0 top-0 h-1/2 opacity-50" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, #bae6fd 1.5px, transparent 1.5px), radial-gradient(circle at 60% 20%, #e0f2fe 2px, transparent 2px), radial-gradient(circle at 82% 38%, #7dd3fc 1.5px, transparent 1.5px)', backgroundSize: '180px 120px' }} />
+            <div className="absolute right-[14%] top-[8%] h-14 w-14 rounded-full bg-amber-100/95 shadow-[0_0_40px_rgba(254,240,138,0.85)]" />
+            <div
+              className="flex w-[200%] items-center justify-around pt-6 opacity-80"
+              style={{ animation: 'parallaxSlow 26s linear infinite' }}
+            >
+              {[1, 2, 3, 4, 5, 6].map((c) => (
+                <div key={c} className="h-7 w-28 rounded-full bg-white/75 blur-[2px]" />
+              ))}
+            </div>
           </>
         )}
         {stageNum === 2 && (
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_15%,rgba(250,204,21,0.22),transparent_60%)]" />
+          /* Inazuma Electro Dusk & Lightning Glow */
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(192,132,252,0.32),transparent_62%)]" />
         )}
         {stageNum === 3 && (
+          /* Liyue Golden Sunset & Rising Red Paper Lanterns */
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            {Array.from({ length: 14 }).map((_, i) => (
-              <span
+            <div className="absolute left-[46%] top-[12%] h-20 w-20 rounded-full bg-amber-200/80 blur-sm" />
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div
                 key={i}
-                className="absolute h-2 w-2 rotate-45 bg-amber-300/80 shadow-[0_0_8px_#fde047]"
+                className="absolute bottom-4 h-5 w-3.5 rounded-sm border border-amber-300 bg-rose-600/90 shadow-[0_0_10px_#f59e0b]"
                 style={{
-                  left: `${(i * 7.3 + 5) % 95}%`,
-                  animation: `starFall ${2.2 + (i % 4) * 0.5}s linear infinite`,
-                  animationDelay: `${(i % 5) * 0.4}s`,
+                  left: `${(i * 9.5 + 4) % 92}%`,
+                  animation: `lanternRise ${4.2 + (i % 3) * 1.1}s linear infinite`,
+                  animationDelay: `${(i % 4) * 0.8}s`,
                 }}
               />
             ))}
           </div>
         )}
         {stageNum === 4 && (
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_35%,rgba(244,63,94,0.35),transparent_60%)]" />
+          /* Natlan Pyro Solar Eclipse */
+          <>
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_30%,rgba(244,63,94,0.4),transparent_60%)]" />
+            <div className="absolute right-[24%] top-[10%] h-16 w-16 rounded-full border-4 border-amber-400 bg-zinc-950 shadow-[0_0_38px_#f97316]" />
+          </>
         )}
       </div>
 
-      {/* ================= LAYER 2: DISTANT ARCHITECTURE ================= */}
+      {/* ================= LAYER 2: TEYVAT DISTANT LANDMARKS ================= */}
       <div className="pointer-events-none absolute inset-x-0 bottom-[22%] h-[58%]">
         {stageNum === 1 && (
-          <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="h-full w-full opacity-75">
-            {/* Floating Crystal Islands */}
-            <polygon points="120,90 210,70 185,125 140,120" fill="#0f3d4c" stroke="#38bdf8" strokeWidth="2" />
-            <polygon points="480,60 590,45 550,110 500,100" fill="#0f3d4c" stroke="#38bdf8" strokeWidth="2" />
-            {/* Ancient City Gate at End of Bridge */}
-            <rect x="930" y="55" width="44" height="165" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
-            <rect x="1080" y="55" width="44" height="165" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
-            <rect x="920" y="75" width="214" height="32" fill="#334155" stroke="#38bdf8" strokeWidth="2" />
-            <path d="M985 220 A42 52 0 0 1 1069 220" fill="#0ea5e9" fillOpacity="0.35" stroke="#7dd3fc" strokeWidth="4" />
+          /* Mondstadt Rotating Windmill + White Stone Walls & Red Roofs */
+          <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="h-full w-full">
+            <rect x="820" y="90" width="290" height="130" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="2" />
+            <polygon points="810,90 965,44 1120,90" fill="#dc2626" stroke="#991b1b" strokeWidth="2" />
+            <rect x="210" y="70" width="56" height="150" fill="#f1f5f9" stroke="#94a3b8" strokeWidth="2" />
+            <polygon points="200,70 238,34 276,70" fill="#dc2626" />
+            <g style={{ transformOrigin: '238px 82px', animation: 'astroSpin 9s linear infinite' }}>
+              <rect x="233" y="22" width="10" height="120" rx="4" fill="#fde68a" stroke="#92400e" strokeWidth="2" />
+              <rect x="178" y="77" width="120" height="10" rx="4" fill="#fde68a" stroke="#92400e" strokeWidth="2" />
+            </g>
           </svg>
         )}
         {stageNum === 2 && (
-          <div
-            className="flex h-full w-[200%] items-end opacity-55"
-            style={{ animation: `parallaxSlow ${Math.max(4, 10 - combo)}s linear infinite` }}
-          >
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div key={i} className="mx-10 flex h-[85%] w-10 flex-col items-center justify-between border-x-2 border-amber-400/50 bg-indigo-950/75">
-                <div className="h-4 w-14 rounded bg-amber-400/70" />
-                <div className="h-3 w-3 rounded-full bg-yellow-300 shadow-[0_0_12px_#fde047]" />
-                <div className="h-4 w-14 rounded bg-amber-400/70" />
-              </div>
-            ))}
-          </div>
+          /* Inazuma Crimson Torii Gate & Sacred Sakura Tree */
+          <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="h-full w-full opacity-90">
+            <rect x="460" y="65" width="24" height="155" fill="#991b1b" />
+            <rect x="680" y="65" width="24" height="155" fill="#991b1b" />
+            <path d="M415 56 Q582 72 749 56 L736 74 Q582 86 428 74 Z" fill="#dc2626" stroke="#450a0a" strokeWidth="2" />
+            <rect x="442" y="96" width="280" height="14" fill="#b91c1c" />
+            {/* Sacred Sakura Canopy */}
+            <circle cx="980" cy="96" r="68" fill="#f472b6" fillOpacity="0.65" />
+            <circle cx="920" cy="118" r="46" fill="#fbcfe8" fillOpacity="0.55" />
+          </svg>
         )}
         {stageNum === 3 && (
-          <div className="relative flex h-full w-full items-center justify-center opacity-75">
+          /* Liyue Karst Peaks + Golden Geo Astrolabe */
+          <div className="relative flex h-full w-full items-center justify-center">
+            <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="absolute inset-0 h-full w-full opacity-75">
+              <polygon points="80,220 140,40 200,220" fill="#78350f" />
+              <polygon points="240,220 310,65 380,220" fill="#92400e" />
+              <polygon points="860,220 930,30 1000,220" fill="#78350f" />
+            </svg>
             <div
-              className="h-52 w-52 rounded-full border-4 border-dashed border-amber-400/60 shadow-[0_0_30px_rgba(251,191,36,0.3)]"
+              className="h-48 w-48 rounded-full border-4 border-dashed border-[#D3BC8E]/80 shadow-[0_0_30px_rgba(251,191,36,0.35)]"
               style={{ animation: 'astroSpin 18s linear infinite' }}
-            />
-            <div
-              className="absolute h-36 w-36 rounded-full border-4 border-purple-400/65"
-              style={{ animation: 'astroSpin 11s linear infinite reverse' }}
             />
           </div>
         )}
         {stageNum === 4 && (
+          /* Natlan Volcanic Fortress & Dragon Throne */
           <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="h-full w-full opacity-85">
-            {/* Ruined Fortress & Dragon Throne Silhouette */}
             <polygon points="40,220 40,90 110,120 140,70 190,220" fill="#18181b" stroke="#f43f5e" strokeWidth="2" />
             <polygon points="880,220 910,60 950,20 980,95 1030,95 1060,20 1100,60 1130,220" fill="#18181b" stroke="#f97316" strokeWidth="3" />
             <circle cx="1005" cy="120" r="18" fill="#f43f5e" opacity="0.8" />
@@ -305,28 +340,35 @@ export default function AnimeBattleArena2D({
         )}
       </div>
 
-      {/* ================= LAYER 3: MIDGROUND SCROLLING VFX ================= */}
+      {/* ================= LAYER 3: MIDGROUND PARTICLES (ANEMO / SAKURA / PYRO) ================= */}
       <div className="pointer-events-none absolute inset-x-0 bottom-[20%] h-[42%] overflow-hidden">
         {stageNum === 1 && (
-          <div
-            className="flex h-full w-[200%] items-end justify-around"
-            style={{ animation: 'parallaxSlow 16s linear infinite' }}
-          >
-            {Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="flex flex-col items-center">
-                <div className="h-5 w-5 rotate-45 rounded-sm bg-sky-400 shadow-[0_0_16px_#38bdf8]" />
-                <div className="h-16 w-2 bg-slate-700" />
-              </div>
+          <div className="relative h-full w-full">
+            {Array.from({ length: 14 }).map((_, i) => (
+              <span
+                key={i}
+                className="absolute h-2.5 w-2.5 rounded-full bg-emerald-300/85 shadow-[0_0_10px_#34d399]"
+                style={{
+                  left: `${(i * 7.2 + 5) % 94}%`,
+                  bottom: `${(i * 19) % 70}%`,
+                  animation: `emberRise ${2.6 + (i % 3) * 0.7}s ease-out infinite`,
+                }}
+              />
             ))}
           </div>
         )}
         {stageNum === 2 && (
-          <div
-            className="flex h-full w-[200%] items-center justify-around opacity-65"
-            style={{ animation: `parallaxFast ${Math.max(1.5, 4.5 - combo * 0.35)}s linear infinite` }}
-          >
-            {Array.from({ length: 14 }).map((_, i) => (
-              <div key={i} className="h-1 w-24 rounded-full bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
+          <div className="relative h-full w-full">
+            {Array.from({ length: 16 }).map((_, i) => (
+              <span
+                key={i}
+                className="absolute h-2.5 w-4 rotate-45 rounded-full bg-pink-300/85 shadow-[0_0_8px_#f472b6]"
+                style={{
+                  left: `${(i * 6.5 + 3) % 95}%`,
+                  animation: `starFall ${2.4 + (i % 4) * 0.6}s linear infinite`,
+                  animationDelay: `${(i % 5) * 0.35}s`,
+                }}
+              />
             ))}
           </div>
         )}
@@ -390,15 +432,29 @@ export default function AnimeBattleArena2D({
         )}
       </div>
 
-      {/* ================= ANIME CUT-IN BANNER ON COMBO / ULTIMATE ================= */}
+      {/* ================= GENSHIN ELEMENTAL BURST CUT-IN ================= */}
       {showCutIn && (
         <div
-          className="pointer-events-none absolute inset-x-0 top-[26%] z-30 flex items-center justify-center"
+          className="pointer-events-none absolute inset-x-0 top-[24%] z-30 flex items-center justify-center"
           style={{ animation: 'cutInSlide 1.0s ease-out forwards' }}
         >
-          <div className="rounded-xl border-2 border-amber-300 bg-gradient-to-r from-rose-600/95 via-amber-500/95 to-purple-600/95 px-6 py-2 text-sm font-black tracking-wider text-white shadow-[0_0_30px_rgba(251,191,36,0.85)]">
-            ⚡ TUYỆT KỸ ANIME COMBO x{Math.max(combo, 3)}!
+          <div className="rounded-xl border-2 border-[#D3BC8E] bg-gradient-to-r from-[#0E1528]/95 via-amber-600/95 to-[#1B2746]/95 px-6 py-2 text-sm font-black tracking-wider text-[#ECE5D8] shadow-[0_0_30px_rgba(211,188,142,0.85)]">
+            ✦ NỘ NGUYÊN TỐ • COMBO x{Math.max(combo, 3)}!
           </div>
+        </div>
+      )}
+
+      {/* ================= GENSHIN ELEMENTAL REACTION POPUP ON BOSS ================= */}
+      {heroSkillBurst > 0 && (
+        <div
+          key={`react-${heroSkillBurst}`}
+          className="pointer-events-none absolute right-[10%] top-[18%] z-30 rounded-full border border-[#D3BC8E]/80 bg-slate-950/80 px-3.5 py-1 text-xs font-black tracking-wide shadow-lg"
+          style={{
+            color: reactionLabel.color,
+            animation: 'reactionPop 0.75s ease-out forwards',
+          }}
+        >
+          {reactionLabel.text}
         </div>
       )}
 

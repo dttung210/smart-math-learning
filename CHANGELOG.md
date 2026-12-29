@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v138.0 — 4 Màn Chơi Theo 4 Vùng Đất Genshin Impact (Mondstadt • Inazuma • Liyue • Natlan) + 4 Boss Teyvat & Phản Ứng Nguyên Tố — 2026-12-29
+- **4 Boss Teyvat 2D Cel-Shading (`web/src/components/game2d/AnimeMonster2DRig.tsx`)**:
+  - Ải 1: **Thủ Vệ Di Tích (Ruin Guard 2D)** — giáp đồng cổ đại + lõi mắt cam phát sáng.
+  - Ải 2: **Lãng Khách Lôi Kiếm (Kairagi Samurai 2D)** — giáp samurai tím-vàng + thanh Lôi Kiếm.
+  - Ải 3: **Pháp Sư Vực Sâu (Abyss Mage 2D)** — áo choàng lông trắng-tím lơ lửng + khiên cầu nguyên tố.
+  - Ải 4: **Hỏa Long Chúa Tể (Fire Dragon 2D)** — vỗ cánh 60fps + khè Luồng Lửa Rồng 3 lớp trực diện.
+- **4 Vùng Đất Teyvat Parallax 60fps & Phản Ứng Nguyên Tố (`web/src/components/game2d/AnimeBattleArena2D.tsx`)**:
+  - 4 vùng đất tách biệt: **Mondstadt** (trời xanh, cối xay gió quay 60fps, tường thành đá trắng mái đỏ, hạt Phong), **Inazuma** (hoàng hôn tím, Cổng Torii đỏ, hoa Anh Đào rơi), **Liyue** (núi đá vôi, đèn lồng đỏ bay lên, vòng tinh đồ Nham đồng vàng), **Natlan** (bầu trời nhật thực đỏ-vàng, pháo đài núi lửa, tàn lửa Hỏa).
+  - Giữ biên đạo cận chiến 3 pha `dash -> strike -> retreat`, bật chữ **Phản Ứng Nguyên Tố** (`🌪️ KHUẾCH TÁN!`, `⚡ QUÁ TẢI!`, `💎 KẾT TINH!`, `🔥 BỐC HƠI!`) và **Cut-in `✦ NỘ NGUYÊN TỐ • COMBO xN!`** viền `#D3BC8E` khi `combo >= 3`.
+- **Kiểm chứng, 4 Ảnh QA Production & Deploy**:
+  - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `6.39s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`3ffc7b3d-2563-4b37-b3e8-f1a9edcf2f25`, `/api/health` HTTP 200) và kiểm tra 4 ảnh QA `1366×768` (`qa_v138_genshin_shop_novice.png`, `qa_v138_genshin_shop_5star.png`, `qa_v138_genshin_stage1_mondstadt.png`, `qa_v138_genshin_stage4_dragon_burst.png`) PASS.
+
 ## v137.0 — Nhân Vật Anime Chuẩn Genshin Impact & Cửa Hàng Celestia Độ Hiếm 3★ / 4★ / 5★ — 2026-12-29
 - **Nhân Vật Anime Chuẩn Genshin Impact (`web/src/components/avatar/AnimeHero2DRig.tsx`, `web/src/components/avatar/AnimePet2DRig.tsx`)**:
   - `AnimeHero2DRig.tsx` (`viewBox="0 0 260 320"`): Tỉ lệ thanh thiếu niên Genshin thanh thoát (cằm V sắc nét, mắt dài ánh sao ✦ + 2 điểm sáng trắng + mi đậm, tóc nhiều lọn + hair halo, cổ thanh, chân dài + bốt chiến binh viền vàng), Thần Nhãn Nguyên Tố (Vision Emblem) đổi màu theo bộ đồ, trạng thái Tân binh Lữ Khách gọn gàng, áo choàng đuôi én / váy xếp tầng viền vàng `#D3BC8E` cho các bộ 4★/5★, giữ đủ 16 kiểu tóc/mắt, 12 Mũ, 6 Khiên tay trái, 14 Vũ khí và 6 Cánh Lượn.

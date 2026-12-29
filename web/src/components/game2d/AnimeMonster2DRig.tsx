@@ -87,84 +87,84 @@ export default function AnimeMonster2DRig({
 
         <g style={{ transformOrigin: '130px 140px', animation: rootAnim }}>
           {stageNum === 1 && (
-            /* ẢI 1: Vệ Binh Đá Cổ Ngữ (Crystal Stone Golem) */
+            /* ẢI 1: Thủ Vệ Di Tích (Ruin Guard 2D — Bronze Ancient Armor + Glowing Orange Core) */
             <g>
-              <circle cx="130" cy="135" r="56" fill={`url(#${uid}-core-glow)`} opacity="0.55" />
-              {/* Floating Stone Shoulder Blocks */}
-              <polygon points="56,92 88,76 96,112 64,122" fill="#334155" stroke="#0F172A" strokeWidth="3" />
-              <polygon points="204,92 172,76 164,112 196,122" fill="#334155" stroke="#0F172A" strokeWidth="3" />
-              {/* Torso */}
-              <polygon points="88,88 172,88 160,186 100,186" fill="#475569" stroke="#0F172A" strokeWidth="3.5" />
-              {/* Glowing Crystal Core */}
-              <polygon points="130,112 148,136 130,162 112,136" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="2.5" />
-              {/* Head */}
-              <polygon points="104,52 156,52 162,88 98,88" fill="#64748B" stroke="#0F172A" strokeWidth="3" />
-              <rect x="108" y="64" width="16" height="8" rx="3" fill="#38BDF8" />
-              <rect x="136" y="64" width="16" height="8" rx="3" fill="#38BDF8" />
-              {/* Left Arm holding Jade Crystal Hammer */}
-              <g style={{ transformOrigin: '82px 116px', animation: armAnim }}>
-                <rect x="52" y="114" width="24" height="58" rx="8" fill="#475569" stroke="#0F172A" strokeWidth="3" />
-                <line x1="62" y1="168" x2="26" y2="104" stroke="#0F172A" strokeWidth="7" strokeLinecap="round" />
-                <polygon points="12,86 44,74 54,106 22,118" fill="#10B981" stroke="#A7F3D0" strokeWidth="2.5" />
+              <circle cx="130" cy="135" r="58" fill={`url(#${uid}-core-glow)`} opacity="0.45" />
+              {/* Heavy Bronze Pauldrons */}
+              <polygon points="50,86 92,70 100,114 58,124" fill="#92400E" stroke="#451A03" strokeWidth="3" />
+              <polygon points="210,86 168,70 160,114 202,124" fill="#92400E" stroke="#451A03" strokeWidth="3" />
+              {/* Mechanical Torso */}
+              <polygon points="84,84 176,84 162,188 98,188" fill="#B45309" stroke="#451A03" strokeWidth="3.5" />
+              <polygon points="104,104 156,104 148,166 112,166" fill="#78350F" stroke="#D3BC8E" strokeWidth="2" />
+              {/* Glowing Orange Ruin Cyclops Eye & Core */}
+              <circle cx="130" cy="70" r="22" fill="#78350F" stroke="#451A03" strokeWidth="3" />
+              <circle cx="130" cy="70" r="11" fill="#F97316" stroke="#FEF08A" strokeWidth="2.5" />
+              <circle cx="130" cy="136" r="13" fill="#F97316" stroke="#FEF08A" strokeWidth="2.5" />
+              {/* Heavy Mechanical Arms */}
+              <g style={{ transformOrigin: '80px 116px', animation: armAnim }}>
+                <rect x="48" y="114" width="26" height="68" rx="8" fill="#92400E" stroke="#451A03" strokeWidth="3" />
+                <circle cx="61" cy="176" r="16" fill="#D97706" stroke="#451A03" strokeWidth="3" />
               </g>
-              {/* Right Arm */}
-              <rect x="176" y="114" width="24" height="54" rx="8" fill="#475569" stroke="#0F172A" strokeWidth="3" />
-              {/* Floating Legs */}
-              <rect x="102" y="192" width="22" height="36" rx="6" fill="#334155" stroke="#0F172A" strokeWidth="3" />
-              <rect x="136" y="192" width="22" height="36" rx="6" fill="#334155" stroke="#0F172A" strokeWidth="3" />
+              <rect x="186" y="114" width="26" height="64" rx="8" fill="#92400E" stroke="#451A03" strokeWidth="3" />
+              {/* Pillar Legs */}
+              <rect x="98" y="190" width="24" height="42" rx="6" fill="#78350F" stroke="#451A03" strokeWidth="3" />
+              <rect x="138" y="190" width="24" height="42" rx="6" fill="#78350F" stroke="#451A03" strokeWidth="3" />
             </g>
           )}
 
           {stageNum === 2 && (
-            /* ẢI 2: Chiến Binh Sét Tốc Độ (Lightning Assassin) */
+            /* ẢI 2: Lãng Khách Lôi Kiếm (Kairagi Samurai 2D — Purple-Gold Kabuto + Electro Katana) */
             <g>
-              {/* Flowing Purple Cape */}
-              <path d="M116 96 L196 106 L216 208 L138 196 Z" fill="#4C1D95" stroke="#A855F7" strokeWidth="2.5" />
-              {/* Body */}
-              <path d="M106 96 L154 96 L148 176 L112 176 Z" fill="#1E1B4B" stroke="#0F172A" strokeWidth="3" />
-              <polygon points="132,110 120,132 132,132 126,154 144,126 132,126" fill="#FACC15" stroke="#FEF08A" strokeWidth="1.5" />
-              {/* Spiked Shoulder Armor */}
-              <polygon points="84,106 108,88 114,112" fill="#FACC15" stroke="#854D0E" strokeWidth="2.5" />
-              <polygon points="176,106 152,88 146,112" fill="#FACC15" stroke="#854D0E" strokeWidth="2.5" />
-              {/* Head & Visor Mask */}
-              <circle cx="130" cy="68" r="28" fill="#1E293B" stroke="#0F172A" strokeWidth="3" />
-              <polygon points="104,64 152,60 148,78 106,76" fill="#0F172A" />
-              <polygon points="110,67 124,69 112,73" fill="#FACC15" />
-              <polygon points="134,69 148,66 144,73" fill="#FACC15" />
-              {/* Dual Lightning Blades */}
+              {/* Flowing Electro Scarf */}
+              <path d="M116 92 L198 102 L218 202 L138 190 Z" fill="#4C1D95" stroke="#A855F7" strokeWidth="2.5" />
+              {/* Samurai Armor Body */}
+              <path d="M102 96 L158 96 L152 180 L108 180 Z" fill="#312E81" stroke="#D3BC8E" strokeWidth="2.8" />
+              <path d="M108 118 L152 118 M108 142 L152 142" stroke="#D3BC8E" strokeWidth="2.5" />
+              {/* Samurai Shoulder Plates */}
+              <polygon points="82,108 108,88 114,116" fill="#5B21B6" stroke="#D3BC8E" strokeWidth="2.5" />
+              <polygon points="178,108 152,88 146,116" fill="#5B21B6" stroke="#D3BC8E" strokeWidth="2.5" />
+              {/* Horned Kabuto Helmet */}
+              <path d="M98 76 C98 40, 162 40, 162 76 Z" fill="#1E1B4B" stroke="#D3BC8E" strokeWidth="2.5" />
+              <polygon points="122,44 106,18 128,38" fill="#FACC15" stroke="#92400E" strokeWidth="1.8" />
+              <polygon points="138,44 154,18 132,38" fill="#FACC15" stroke="#92400E" strokeWidth="1.8" />
+              <rect x="108" y="62" width="44" height="16" rx="4" fill="#0F172A" />
+              <circle cx="120" cy="70" r="3.5" fill="#C084FC" />
+              <circle cx="140" cy="70" r="3.5" fill="#C084FC" />
+              {/* Electro Katana */}
               <g style={{ transformOrigin: '104px 118px', animation: armAnim }}>
-                <path d="M104 118 L72 146" stroke="#1E293B" strokeWidth="10" strokeLinecap="round" />
-                <polygon points="74,144 18,124 58,158" fill="#FACC15" stroke="#FEF08A" strokeWidth="2.5" />
+                <path d="M104 118 L72 148" stroke="#1E293B" strokeWidth="9" strokeLinecap="round" />
+                <path d="M72 148 Q34 118 14 88 L22 82 Q44 112 78 144 Z" fill="#C084FC" stroke="#FEF08A" strokeWidth="2.2" />
               </g>
-              <polygon points="154,132 198,162 162,152" fill="#FACC15" stroke="#FEF08A" strokeWidth="2" />
               {/* Legs */}
-              <rect x="112" y="176" width="14" height="48" rx="5" fill="#0F172A" />
-              <rect x="136" y="176" width="14" height="48" rx="5" fill="#0F172A" />
+              <rect x="112" y="180" width="14" height="46" rx="5" fill="#1E1B4B" stroke="#0F172A" strokeWidth="2" />
+              <rect x="136" y="180" width="14" height="46" rx="5" fill="#1E1B4B" stroke="#0F172A" strokeWidth="2" />
             </g>
           )}
 
           {stageNum === 3 && (
-            /* ẢI 3: Pháp Sư Tháp Hắc Ám (Grand Dark Warlock) */
+            /* ẢI 3: Pháp Sư Vực Sâu (Abyss Mage 2D — Fur-Collared Robe + Elemental Shield Bubble) */
             <g>
-              {/* Orbiting 3 Magic Orbs */}
+              {/* Protective Elemental Bubble */}
+              <circle cx="130" cy="136" r="88" fill="#A855F7" fillOpacity="0.12" stroke="#C084FC" strokeWidth="2.5" strokeDasharray="10 6" />
+              {/* Orbiting 3 Abyss Orbs */}
               <g style={{ transformOrigin: '130px 128px', animation: 'warlockOrbSpin 7s linear infinite' }}>
-                <circle cx="130" cy="40" r="11" fill="#A855F7" stroke="#FDE047" strokeWidth="2.5" />
-                <circle cx="52" cy="170" r="11" fill="#A855F7" stroke="#FDE047" strokeWidth="2.5" />
-                <circle cx="208" cy="170" r="11" fill="#A855F7" stroke="#FDE047" strokeWidth="2.5" />
+                <circle cx="130" cy="40" r="10" fill="#A855F7" stroke="#FDE047" strokeWidth="2.5" />
+                <circle cx="54" cy="172" r="10" fill="#A855F7" stroke="#FDE047" strokeWidth="2.5" />
+                <circle cx="206" cy="172" r="10" fill="#A855F7" stroke="#FDE047" strokeWidth="2.5" />
               </g>
-              {/* Robe */}
-              <path d="M98 98 L162 98 L182 224 L78 224 Z" fill="#3B0764" stroke="#FBBF24" strokeWidth="3" />
-              <path d="M116 98 L130 176 L144 98" fill="#6B21A8" stroke="#FBBF24" strokeWidth="2" />
-              {/* Hooded Head */}
-              <path d="M92 86 C92 38, 168 38, 168 86 L154 96 L106 96 Z" fill="#581C87" stroke="#FBBF24" strokeWidth="2.5" />
-              <circle cx="130" cy="74" r="20" fill="#0F172A" />
-              <circle cx="122" cy="74" r="4.5" fill="#C084FC" />
-              <circle cx="138" cy="74" r="4.5" fill="#C084FC" />
-              {/* Open Ancient Spellbook */}
+              {/* Abyss Robe + Fluffy White Collar */}
+              <path d="M98 100 L162 100 L178 220 L82 220 Z" fill="#3B0764" stroke="#D3BC8E" strokeWidth="2.8" />
+              <ellipse cx="130" cy="104" rx="38" ry="14" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2.5" />
+              {/* Horned Abyss Mask & Ears */}
+              <polygon points="94,76 74,48 106,62" fill="#581C87" stroke="#D3BC8E" strokeWidth="2" />
+              <polygon points="166,76 186,48 154,62" fill="#581C87" stroke="#D3BC8E" strokeWidth="2" />
+              <circle cx="130" cy="74" r="24" fill="#F8FAFC" stroke="#4C1D95" strokeWidth="2.5" />
+              <circle cx="121" cy="74" r="4.5" fill="#F59E0B" />
+              <circle cx="139" cy="74" r="4.5" fill="#F59E0B" />
+              {/* Abyssal Staff */}
               <g style={{ transformOrigin: '86px 136px', animation: armAnim }}>
-                <polygon points="44,122 80,114 82,150 46,156" fill="#FEF3C7" stroke="#B45309" strokeWidth="2.5" />
-                <polygon points="80,114 114,124 112,158 82,150" fill="#FDE68A" stroke="#B45309" strokeWidth="2.5" />
-                <circle cx="78" cy="134" r="7" fill="#C084FC" />
+                <line x1="76" y1="186" x2="76" y2="96" stroke="#D3BC8E" strokeWidth="5" strokeLinecap="round" />
+                <circle cx="76" cy="86" r="12" fill="#7C3AED" stroke="#FEF08A" strokeWidth="2.5" />
               </g>
             </g>
           )}
