@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-29
 
+- [x] **v135.0 (Nhân Vật Anime Tân Binh Kiếm Gỗ → Nâng Cấp Giáp Đẹp & Hoạt Cảnh Giao Chiến 3 Pha Cho Cả 4 Ải)**:
+  - Nâng cấp `AnimeHero2DRig.tsx` (khuôn mặt cằm V, mắt 2 tầng tròng gradient, tân binh `outfit_boy_uniform`/`outfit_girl_uniform` mộc mạc cầm Kiếm Gỗ).
+  - Nâng cấp `AnimeMonster2DRig.tsx` & `AnimeBattleArena2D.tsx`: 3 Pha Cận Chiến (`dash` 14%→56% + dư ảnh → `strike` chém kiếm khí trực diện → `retreat`) và 4 chiêu phản đòn từng Ải (Ải 4 Boss Rồng Lửa khè Luồng Lửa Rồng 3 lớp `fireBreathBeam` trực diện vào Nhân vật).
+  - `npm run check` (`24/24` unit tests, `tsc --noEmit`, `vite build` `7.69s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`60c8cddd-ba2b-40a6-ad2f-ed8b1cdc7735`, `/api/health` HTTP 200) và chụp 4 ảnh QA `1366×768` (`qa_v135_novice_wood_sword.png`, `qa_v135_upgraded_anime_hero.png`, `qa_v135_hero_dash_slash_boss.png`, `qa_v135_dragon_fire_breath_hero.png`) PASS.
 - [x] **v133.0 (Ghi Nhớ Đăng Nhập Bảo Mật 180d/90d & Giao Diện Đăng Nhập 2 Cột Sang Trọng)**:
   - Nâng cấp `worker/index.mjs` (`buildCookie`, `POST /api/student/login` `Max-Age=15552000` 180 ngày, `POST /api/admin/login` `Max-Age=7776000` 90 ngày, session cookie khi `rememberMe=false`, `Max-Age=0` khi logout) & thêm `tests/worker-auth.test.mjs`.
   - Mở rộng `api.ts`, đại tu `StudentPortal.tsx` & `AdminDashboard.tsx` sang bố cục 2 cột sang trọng kèm nút bật/tắt `🔒 Tự lưu đăng nhập` / `🔒 Lưu đăng nhập Gmail` (0 lưu token vào `localStorage`/`sessionStorage`).

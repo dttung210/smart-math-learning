@@ -1,5 +1,16 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v135.0 — Nhân Vật Anime Tân Binh Kiếm Gỗ → Nâng Cấp Giáp Đẹp & Hoạt Cảnh Giao Chiến 3 Pha Cho Cả 4 Ải — 2026-12-29
+- **Khuôn Mặt Anime Cằm V & Tân Binh Kiếm Gỗ (`web/src/components/avatar/AnimeHero2DRig.tsx`)**:
+  - Nâng cấp khuôn mặt Anime cằm V mềm mại, mắt to 2 tầng tròng gradient + mi cong + 2 chấm sáng trắng + chớp mắt tự nhiên, mái tóc nhiều lọn highlight.
+  - `outfit_boy_uniform` & `outfit_girl_uniform` tối giản mộc mạc chuẩn Tân binh Kiếm Gỗ (`Kiếm Gỗ Tập Sự`, chưa giáp/mũ/khiên/cánh) để làm nổi bật sự lột xác khi mua trang bị trong Shop.
+- **Hoạt Cảnh Giao Chiến 3 Pha & Phản Đòn 4 Ải (`AnimeMonster2DRig.tsx`, `AnimeBattleArena2D.tsx`)**:
+  - Trả lời ĐÚNG (`attack`/`ultimate`): 3 Pha Cận Chiến 860ms — `0–260ms` `dash` bứt tốc từ `14% -> 56%` kèm 2 dư ảnh + Linh vật bay theo -> `260–580ms` `strike` chém kiếm khí/chiêu theo vũ khí trực diện vào Boss (+ X-Slash khi `ultimate`) -> `580–860ms` `retreat` lùi về `14%`.
+  - Trả lời SAI (`enemyState === 'attack'`): Ải 1 Sóng chấn động đá & 4 mảnh pha lê; Ải 2 Nhát chém chữ X song kiếm sét vàng; Ải 3 Chùm tia hắc ám tím-đen + 3 cầu phép; Ải 4 Boss Rồng Lửa há hàm khè Luồng Lửa Rồng 3 lớp (`Fire Breath Beam`) trực diện vào Nhân vật Anime (`hurt` `>_<`).
+- **Kiểm chứng, 4 Ảnh QA Production & Deploy**:
+  - `npm run check` (`24/24` unit tests, `tsc --noEmit`, `vite build` `7.69s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`60c8cddd-ba2b-40a6-ad2f-ed8b1cdc7735`, `/api/health` HTTP 200).
+  - Chụp & kiểm tra trực quan 4 ảnh `1366×768` trên `https://toan.thaytung.workers.dev/?v=135`: `qa_v135_novice_wood_sword.png`, `qa_v135_upgraded_anime_hero.png`, `qa_v135_hero_dash_slash_boss.png`, `qa_v135_dragon_fire_breath_hero.png`.
+
 ## v133.0 — Ghi Nhớ Đăng Nhập Bảo Mật (HttpOnly Persistent Cookie) & Đại Tu Giao Diện Đăng Nhập 2 Cột Sang Trọng — 2026-12-29
 - **Ghi Nhớ Đăng Nhập Bảo Mật Qua `HttpOnly` Persistent Cookie (`web/worker/index.mjs`, `web/tests/worker-auth.test.mjs`, `web/src/lib/api.ts`)**:
   - `buildCookie(name, value, maxAgeSec, reqUrl)`: đặt `HttpOnly; SameSite=Lax; Path=/` (+ `Secure` trên HTTPS); chỉ gắn `Max-Age` khi `rememberMe === true`.

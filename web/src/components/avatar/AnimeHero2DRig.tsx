@@ -373,13 +373,9 @@ function renderOutfitTorso(outfitId: string, isGirl: boolean) {
     case 'outfit_girl_uniform':
       return (
         <g>
-          <path d="M98 126 L142 126 L140 164 L100 164 Z" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.5" />
-          <path d="M100 126 L120 144 L140 126 Z" fill="#1E3A8A" />
-          <polygon points="112,140 128,140 120,152" fill="#EC4899" />
-          <path d="M98 164 L142 164 L154 196 L86 196 Z" fill="#1E3A8A" stroke="#0F172A" strokeWidth="2.5" />
-          <line x1="108" y1="165" x2="102" y2="195" stroke="#3B82F6" strokeWidth="1.8" />
-          <line x1="120" y1="165" x2="120" y2="195" stroke="#3B82F6" strokeWidth="1.8" />
-          <line x1="132" y1="165" x2="138" y2="195" stroke="#3B82F6" strokeWidth="1.8" />
+          <path d="M99 126 L141 126 L139 164 L101 164 Z" fill="#F8FAFC" stroke="#334155" strokeWidth="2.4" />
+          <path d="M108 126 L120 138 L132 126" fill="none" stroke="#64748B" strokeWidth="2" />
+          <path d="M100 164 L140 164 L148 194 L92 194 Z" fill="#334155" stroke="#0F172A" strokeWidth="2.4" />
         </g>
       );
     case 'outfit_girl_morning_star':
@@ -454,19 +450,17 @@ function renderOutfitTorso(outfitId: string, isGirl: boolean) {
       if (isGirl) {
         return (
           <g>
-            <path d="M98 126 L142 126 L140 164 L100 164 Z" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.5" />
-            <path d="M100 126 L120 144 L140 126 Z" fill="#1E3A8A" />
-            <polygon points="112,140 128,140 120,152" fill="#EC4899" />
-            <path d="M98 164 L142 164 L154 196 L86 196 Z" fill="#1E3A8A" stroke="#0F172A" strokeWidth="2.5" />
+            <path d="M99 126 L141 126 L139 164 L101 164 Z" fill="#F8FAFC" stroke="#334155" strokeWidth="2.4" />
+            <path d="M108 126 L120 138 L132 126" fill="none" stroke="#64748B" strokeWidth="2" />
+            <path d="M100 164 L140 164 L148 194 L92 194 Z" fill="#334155" stroke="#0F172A" strokeWidth="2.4" />
           </g>
         );
       }
       return (
         <g>
-          <path d="M96 126 L144 126 L146 182 L94 182 Z" fill="#0284C7" stroke="#0F172A" strokeWidth="2.5" />
-          <polygon points="110,126 130,126 120,154" fill="#FFFFFF" />
-          <polygon points="117,130 123,130 122,158 120,164 118,158" fill="#E11D48" />
-          <circle cx="120" cy="170" r="2.5" fill="#FBBF24" />
+          <path d="M97 126 L143 126 L144 180 L96 180 Z" fill="#F8FAFC" stroke="#334155" strokeWidth="2.4" />
+          <path d="M108 126 L120 139 L132 126" fill="none" stroke="#64748B" strokeWidth="2" />
+          <rect x="96" y="172" width="48" height="8" rx="2" fill="#334155" />
         </g>
       );
   }
@@ -851,6 +845,11 @@ export default function AnimeHero2DRig({
             <stop offset="0%" stopColor={vfxColor} stopOpacity="0.65" />
             <stop offset="100%" stopColor={vfxColor} stopOpacity="0" />
           </radialGradient>
+          <linearGradient id={`${uid}-iris`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0F172A" />
+            <stop offset="55%" stopColor={eyeColor} />
+            <stop offset="100%" stopColor="#E0F2FE" />
+          </linearGradient>
         </defs>
 
         {showPedestal && (
@@ -952,43 +951,43 @@ export default function AnimeHero2DRig({
           <g>
             {/* Neck */}
             <rect x="113" y="114" width="14" height="14" rx="4" fill="#FDBA74" />
-            {/* Face */}
-            <ellipse
-              cx="120"
-              cy="90"
-              rx="40"
-              ry="38"
+            {/* Soft V-Chin Anime Face */}
+            <path
+              d="M80 86 C80 54, 160 54, 160 86 C160 112, 138 126, 120 128 C102 126, 80 112, 80 86 Z"
               fill="#FFEDD5"
               stroke="#9A3412"
-              strokeWidth="2.2"
+              strokeWidth="2.1"
             />
             {/* Rosy Cheeks */}
-            <ellipse cx="94" cy="100" rx="6.5" ry="3.5" fill="#FB7185" opacity="0.45" />
-            <ellipse cx="146" cy="100" rx="6.5" ry="3.5" fill="#FB7185" opacity="0.45" />
+            <ellipse cx="93" cy="102" rx="6.5" ry="3.2" fill="#FB7185" opacity="0.45" />
+            <ellipse cx="147" cy="102" rx="6.5" ry="3.2" fill="#FB7185" opacity="0.45" />
 
-            {/* Anime Eyes */}
+            {/* Sparkling 2-Layer Anime Eyes + Curved Lashes */}
             {action === 'hurt' ? (
               <g stroke="#1E293B" strokeWidth="3" fill="none" strokeLinecap="round">
-                <path d="M96 86 L106 92 L96 98" />
-                <path d="M144 86 L134 92 L144 98" />
+                <path d="M95 88 L106 94 L95 100" />
+                <path d="M145 88 L134 94 L145 100" />
               </g>
             ) : (
-              <g style={{ transformOrigin: '120px 90px', animation: 'animeEyeBlink 4.2s infinite' }}>
+              <g style={{ transformOrigin: '120px 92px', animation: 'animeEyeBlink 4.2s infinite' }}>
+                {/* Curved Upper Lashes */}
+                <path d="M93 84 Q103 78 113 85" fill="none" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round" />
+                <path d="M127 85 Q137 78 147 84" fill="none" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round" />
                 {/* Left Eye */}
-                <ellipse cx="103" cy="91" rx="7.5" ry="9.5" fill="#0F172A" />
-                <ellipse cx="103" cy="93" rx="5.5" ry="6" fill={eyeColor} />
-                <circle cx="100.5" cy="87.5" r="2.8" fill="#FFFFFF" />
-                <circle cx="105.5" cy="95" r="1.4" fill="#FFFFFF" />
+                <ellipse cx="103" cy="93" rx="8" ry="10" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.4" />
+                <ellipse cx="103" cy="94" rx="6.2" ry="7.6" fill={`url(#${uid}-iris)`} />
+                <circle cx="100" cy="89" r="3" fill="#FFFFFF" />
+                <circle cx="106" cy="97.5" r="1.5" fill="#FFFFFF" />
                 {/* Right Eye */}
-                <ellipse cx="137" cy="91" rx="7.5" ry="9.5" fill="#0F172A" />
-                <ellipse cx="137" cy="93" rx="5.5" ry="6" fill={eyeColor} />
-                <circle cx="134.5" cy="87.5" r="2.8" fill="#FFFFFF" />
-                <circle cx="139.5" cy="95" r="1.4" fill="#FFFFFF" />
+                <ellipse cx="137" cy="93" rx="8" ry="10" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.4" />
+                <ellipse cx="137" cy="94" rx="6.2" ry="7.6" fill={`url(#${uid}-iris)`} />
+                <circle cx="134" cy="89" r="3" fill="#FFFFFF" />
+                <circle cx="140" cy="97.5" r="1.5" fill="#FFFFFF" />
                 {/* Determined Brows on Attack */}
                 {isAttacking && (
                   <g stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round">
-                    <line x1="95" y1="78" x2="110" y2="83" />
-                    <line x1="145" y1="78" x2="130" y2="83" />
+                    <line x1="94" y1="78" x2="111" y2="83" />
+                    <line x1="146" y1="78" x2="129" y2="83" />
                   </g>
                 )}
               </g>

@@ -205,16 +205,21 @@ export default function AnimeMonster2DRig({
               {/* Golden Horns */}
               <polygon points="104,66 124,22 128,64" fill="#FBBF24" stroke="#78350F" strokeWidth="2.5" />
               <polygon points="124,68 148,28 144,72" fill="#F59E0B" stroke="#78350F" strokeWidth="2.5" />
-              {/* Snout & Open Jaw */}
+              {/* Snout & Open Jaw (Wider when breathing fire!) */}
               <polygon points="48,76 92,64 98,90 54,94" fill="#DC2626" stroke="#450A0A" strokeWidth="3" />
-              <polygon points="56,94 94,90 92,106 60,104" fill="#991B1B" stroke="#450A0A" strokeWidth="2.5" />
+              <polygon
+                points={state === 'attack' ? '52,102 94,90 92,114 58,116' : '56,94 94,90 92,106 60,104'}
+                fill="#991B1B"
+                stroke="#450A0A"
+                strokeWidth="2.5"
+              />
               {/* Glowing Amber Eye */}
               <polygon points="84,72 98,70 94,80" fill="#FEF08A" />
-              {/* Fireball Breath on Attack */}
+              {/* Mouth Fire Core on Attack */}
               {state === 'attack' && (
                 <g>
-                  <circle cx="34" cy="92" r="20" fill={`url(#${uid}-dragon-fire)`} stroke="#FEF08A" strokeWidth="3" />
-                  <polygon points="18,86 -10,92 18,98" fill="#FEF08A" />
+                  <circle cx="46" cy="96" r="22" fill={`url(#${uid}-dragon-fire)`} stroke="#FEF08A" strokeWidth="3" />
+                  <circle cx="40" cy="96" r="11" fill="#FFFFFF" opacity="0.9" />
                 </g>
               )}
               {/* Claws */}

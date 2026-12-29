@@ -68,6 +68,17 @@ const ARENA_CSS = `
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+@keyframes fireBreathBeam {
+  0% { transform: scaleX(0.1); opacity: 0.4; }
+  30% { transform: scaleX(1.02); opacity: 1; }
+  80% { transform: scaleX(1); opacity: 0.96; }
+  100% { transform: scaleX(1.08); opacity: 0; }
+}
+@keyframes xSlashPop {
+  0% { transform: scale(0.4) rotate(-15deg); opacity: 0; }
+  35% { transform: scale(1.15) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.35) rotate(8deg); opacity: 0; }
+}
 `;
 
 function resolveWeaponSkillType(weaponId: string): 'slash' | 'arrow' | 'magic' | 'petal' | 'thunder' | 'spear' {
@@ -91,11 +102,12 @@ export default function AnimeBattleArena2D({
   className = '',
 }: AnimeBattleArena2DProps) {
   const [introRunning, setIntroRunning] = useState(true);
-  const [heroDashing, setHeroDashing] = useState(false);
+  const [heroPhase, setHeroPhase] = useState<'idle' | 'dash' | 'strike' | 'retreat'>('idle');
   const [shaking, setShaking] = useState(false);
   const [heroSkillBurst, setHeroSkillBurst] = useState<number>(0);
   const [enemyAttackBurst, setEnemyAttackBurst] = useState<number>(0);
   const [showCutIn, setShowCutIn] = useState(false);
+  const [heroHitFlash, setHeroHitFlash] = useState(false);
 
   const vfxColor = resolveHeroAuraColor(wardrobe);
   const weaponId = wardrobe?.weaponId || 'weapon_wood_sword';
@@ -108,23 +120,31 @@ export default function AnimeBattleArena2D({
     return () => window.clearTimeout(t);
   }, [stageNum]);
 
-  // Trigger interactive combat choreography on vfxTriggerKey
+  // 3-Phase Melee Choreography (860ms) + Stage-Specific Enemy Counterattacks
   useEffect(() => {
     if (!vfxTriggerKey) return;
     if (heroAction === 'attack' || heroAction === 'ultimate') {
       setIntroRunning(false);
-      setHeroDashing(true);
-      setHeroSkillBurst(vfxTriggerKey);
+      setHeroPhase('dash');
       const isUlt = heroAction === 'ultimate' || combo >= 3;
-      if (isUlt) {
-        setShowCutIn(true);
+      if (isUlt) setShowCutIn(true);
+
+      const t1 = window.setTimeout(() => {
+        setHeroPhase('strike');
+        setHeroSkillBurst(vfxTriggerKey);
         setShaking(true);
-      } else {
-        setShaking(true);
-      }
-      const t1 = window.setTimeout(() => setHeroDashing(false), 480);
-      const t2 = window.setTimeout(() => setShaking(false), 360);
-      const t3 = window.setTimeout(() => setShowCutIn(false), 1050);
+      }, 260);
+
+      const t2 = window.setTimeout(() => {
+        setHeroPhase('retreat');
+        setShaking(false);
+      }, 580);
+
+      const t3 = window.setTimeout(() => {
+        setHeroPhase('idle');
+        setShowCutIn(false);
+      }, 860);
+
       return () => {
         window.clearTimeout(t1);
         window.clearTimeout(t2);
@@ -133,26 +153,38 @@ export default function AnimeBattleArena2D({
     }
     if (enemyState === 'attack') {
       setEnemyAttackBurst(vfxTriggerKey);
+      setHeroHitFlash(true);
       setShaking(true);
-      const t = window.setTimeout(() => setShaking(false), 400);
-      return () => window.clearTimeout(t);
+      const t1 = window.setTimeout(() => setShaking(false), 400);
+      const t2 = window.setTimeout(() => setHeroHitFlash(false), 700);
+      return () => {
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+      };
     }
   }, [vfxTriggerKey, heroAction, enemyState, combo]);
 
   const effectiveHeroAction: AnimeHeroAction = introRunning
     ? 'run'
-    : heroAction === 'defeat'
-      ? 'hurt'
-      : heroAction;
+    : heroPhase === 'dash' || heroPhase === 'retreat'
+      ? 'run'
+      : heroPhase === 'strike'
+        ? heroAction === 'ultimate' || combo >= 3
+          ? 'ultimate'
+          : 'attack'
+        : heroAction === 'defeat' || heroHitFlash
+          ? 'hurt'
+          : heroAction;
 
+  const heroDashing = heroPhase === 'dash' || heroPhase === 'strike';
   const petId = wardrobe?.petId || 'pet_slime_math';
   const petAction: 'idle' | 'attack' | 'victory' =
     heroAction === 'victory' || enemyState === 'defeated'
       ? 'victory'
-      : heroAction === 'attack' || heroAction === 'ultimate' || heroDashing
+      : heroDashing
         ? 'attack'
         : 'idle';
-  const petLeft = introRunning ? '7%' : heroDashing ? '41%' : '7%';
+  const petLeft = heroPhase === 'dash' || heroPhase === 'strike' ? '45%' : '7%';
   const petProjColor =
     petId === 'pet_dragon_baby' || petId === 'pet_phoenix_spirit'
       ? '#F97316'
@@ -164,7 +196,12 @@ export default function AnimeBattleArena2D({
             ? '#FBBF24'
             : '#38BDF8';
 
-  const heroLeft = introRunning ? '14%' : heroDashing ? '50%' : '14%';
+  const heroLeft =
+    heroPhase === 'dash' || heroPhase === 'strike'
+      ? '56%'
+      : heroHitFlash
+        ? '10%'
+        : '14%';
   const pct = Math.max(0, Math.min(1, Number(progress || 0)));
 
   const skyGradient =
@@ -377,14 +414,23 @@ export default function AnimeBattleArena2D({
 
       {/* ================= HERO 2D ANIME RIG ================= */}
       <div
-        className="pointer-events-none absolute bottom-[12%] z-20 h-[62%] w-40 transition-all duration-300 ease-out"
+        className="pointer-events-none absolute bottom-[12%] z-20 h-[62%] w-40 transition-all duration-200 ease-out"
         style={{ left: heroLeft }}
       >
-        {/* Speed Afterimage while Dashing */}
+        {/* 2 Speed Afterimages while Dashing / Striking */}
         {heroDashing && (
-          <div className="absolute inset-0 -translate-x-8 opacity-35 blur-[1px]">
-            <AnimeHero2DRig wardrobe={wardrobe} action="attack" facing="right" compact />
-          </div>
+          <>
+            <div className="absolute inset-0 -translate-x-14 opacity-25 blur-[1.5px]">
+              <AnimeHero2DRig wardrobe={wardrobe} action="run" facing="right" compact />
+            </div>
+            <div className="absolute inset-0 -translate-x-7 opacity-40 blur-[0.8px]">
+              <AnimeHero2DRig wardrobe={wardrobe} action="attack" facing="right" compact />
+            </div>
+          </>
+        )}
+        {/* Red Hurt Flash Aura when struck */}
+        {heroHitFlash && (
+          <div className="absolute inset-2 rounded-full bg-rose-500/35 blur-md" />
         )}
         <div className="h-full w-full">
           <AnimeHero2DRig
@@ -401,42 +447,45 @@ export default function AnimeBattleArena2D({
         <AnimeMonster2DRig stageNum={stageNum} state={enemyState} gradeNum={gradeNum} className="h-full w-full" />
       </div>
 
-      {/* ================= WEAPON-SPECIFIC 2D SKILL PROJECTILE ================= */}
+      {/* ================= WEAPON-SPECIFIC MELEE SLASH ON BOSS ================= */}
       {heroSkillBurst > 0 && (
         <div
           key={`hero-vfx-${heroSkillBurst}`}
-          className="pointer-events-none absolute bottom-[38%] left-[24%] z-25"
-          style={{ animation: 'projFlyRight 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+          className="pointer-events-none absolute bottom-[26%] right-[12%] z-25"
+          style={{ animation: 'xSlashPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
         >
           {skillType === 'arrow' ? (
-            <svg width="88" height="28" viewBox="0 0 88 28">
-              <line x1="4" y1="14" x2="72" y2="14" stroke={vfxColor} strokeWidth="5" strokeLinecap="round" />
-              <polygon points="68,4 88,14 68,24" fill="#FEF08A" />
+            <svg width="130" height="44" viewBox="0 0 130 44">
+              <line x1="6" y1="22" x2="108" y2="22" stroke={vfxColor} strokeWidth="7" strokeLinecap="round" />
+              <polygon points="100,6 128,22 100,38" fill="#FEF08A" />
             </svg>
           ) : skillType === 'magic' ? (
-            <svg width="64" height="64" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="22" fill={vfxColor} fillOpacity="0.45" stroke="#FEF08A" strokeWidth="4" />
-              <polygon points="32,8 56,32 32,56 8,32" fill="#FFFFFF" fillOpacity="0.8" />
+            <svg width="108" height="108" viewBox="0 0 108 108">
+              <circle cx="54" cy="54" r="38" fill={vfxColor} fillOpacity="0.45" stroke="#FEF08A" strokeWidth="5" />
+              <polygon points="54,10 98,54 54,98 10,54" fill="#FFFFFF" fillOpacity="0.85" />
             </svg>
           ) : skillType === 'petal' ? (
-            <svg width="72" height="54" viewBox="0 0 72 54">
-              <ellipse cx="22" cy="18" rx="12" ry="6" transform="rotate(-20 22 18)" fill="#F472B6" />
-              <ellipse cx="46" cy="34" rx="14" ry="7" transform="rotate(15 46 34)" fill="#FBCFE8" />
-              <ellipse cx="36" cy="14" rx="10" ry="5" fill="#67E8F9" />
+            <svg width="116" height="90" viewBox="0 0 116 90">
+              <ellipse cx="34" cy="28" rx="18" ry="8" transform="rotate(-24 34 28)" fill="#F472B6" />
+              <ellipse cx="78" cy="52" rx="20" ry="9" transform="rotate(18 78 52)" fill="#FBCFE8" />
+              <ellipse cx="56" cy="22" rx="16" ry="7" fill="#67E8F9" />
             </svg>
           ) : skillType === 'thunder' ? (
-            <svg width="68" height="72" viewBox="0 0 68 72">
-              <polygon points="38,4 16,38 34,38 24,68 54,28 36,28" fill="#FACC15" stroke="#FEF08A" strokeWidth="2.5" />
+            <svg width="100" height="120" viewBox="0 0 100 120">
+              <polygon points="56,4 22,62 48,62 34,116 82,46 54,46" fill="#FACC15" stroke="#FEF08A" strokeWidth="3.5" />
             </svg>
           ) : skillType === 'spear' ? (
-            <svg width="96" height="32" viewBox="0 0 96 32">
-              <path d="M4 16 L76 16" stroke="#F97316" strokeWidth="7" strokeLinecap="round" />
-              <polygon points="70,4 96,16 70,28" fill="#FEF08A" />
+            <svg width="136" height="52" viewBox="0 0 136 52">
+              <path d="M6 26 L108 26" stroke="#F97316" strokeWidth="9" strokeLinecap="round" />
+              <polygon points="98,6 134,26 98,46" fill="#FEF08A" />
             </svg>
           ) : (
-            /* Crescent Sword Wave */
-            <svg width="74" height="84" viewBox="0 0 74 84">
-              <path d="M16 8 Q68 42 16 76 Q44 42 16 8 Z" fill={vfxColor} stroke="#FFFFFF" strokeWidth="2.5" />
+            /* Huge Crescent Sword Slash (or X-Slash on Ultimate) */
+            <svg width="128" height="128" viewBox="0 0 128 128">
+              <path d="M18 14 Q112 64 18 114 Q68 64 18 14 Z" fill={vfxColor} stroke="#FFFFFF" strokeWidth="3.5" />
+              {(heroAction === 'ultimate' || combo >= 3) && (
+                <path d="M110 14 Q16 64 110 114 Q60 64 110 14 Z" fill="#FDE047" fillOpacity="0.85" stroke="#FFFFFF" strokeWidth="3" />
+              )}
             </svg>
           )}
         </div>
@@ -446,8 +495,8 @@ export default function AnimeBattleArena2D({
       {heroSkillBurst > 0 && petId !== 'pet_none' && (
         <div
           key={`pet-vfx-${heroSkillBurst}`}
-          className="pointer-events-none absolute bottom-[30%] left-[16%] z-25"
-          style={{ animation: 'projFlyRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+          className="pointer-events-none absolute bottom-[30%] left-[44%] z-25"
+          style={{ animation: 'projFlyRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
         >
           <svg width="34" height="34" viewBox="0 0 34 34">
             <polygon
@@ -460,23 +509,63 @@ export default function AnimeBattleArena2D({
         </div>
       )}
 
-      {/* ================= ENEMY ATTACK PROJECTILE ================= */}
+      {/* ================= STAGE-SPECIFIC ENEMY COUNTERATTACKS ================= */}
       {enemyAttackBurst > 0 && (
-        <div
-          key={`enemy-vfx-${enemyAttackBurst}`}
-          className="pointer-events-none absolute bottom-[38%] right-[24%] z-25"
-          style={{ animation: 'projFlyLeft 0.48s ease-out forwards' }}
-        >
-          <svg width="58" height="58" viewBox="0 0 58 58">
-            <circle
-              cx="29"
-              cy="29"
-              r="20"
-              fill={stageNum === 4 ? '#F97316' : stageNum === 3 ? '#A855F7' : stageNum === 2 ? '#FACC15' : '#38BDF8'}
-              stroke="#FEF08A"
-              strokeWidth="4"
-            />
-          </svg>
+        <div key={`enemy-vfx-${enemyAttackBurst}`} className="pointer-events-none absolute inset-0 z-25">
+          {stageNum === 4 ? (
+            /* Ải 4: Massive 3-Layer Dragon Fire Breath Beam from Dragon Mouth straight to Hero */
+            <div
+              className="absolute bottom-[32%] left-[18%] right-[22%] h-24 origin-right"
+              style={{ animation: 'fireBreathBeam 0.65s ease-out forwards' }}
+            >
+              <svg viewBox="0 0 600 96" preserveAspectRatio="none" className="h-full w-full overflow-visible">
+                <polygon points="600,40 12,8 0,48 12,88 600,56" fill="#DC2626" opacity="0.88" />
+                <polygon points="600,43 26,20 10,48 26,76 600,53" fill="#F97316" opacity="0.95" />
+                <polygon points="600,46 48,34 24,48 48,62 600,50" fill="#FEF08A" />
+                {[60, 130, 210, 300, 390, 480].map((cx, i) => (
+                  <circle key={i} cx={cx} cy={22 + (i % 3) * 24} r={5 + (i % 2) * 3} fill="#FDE047" />
+                ))}
+              </svg>
+            </div>
+          ) : stageNum === 3 ? (
+            /* Ải 3: Purple-Black Dark Energy Beam + 3 Magic Orbs */
+            <div
+              className="absolute bottom-[34%] left-[18%] right-[22%] h-16 origin-right"
+              style={{ animation: 'fireBreathBeam 0.58s ease-out forwards' }}
+            >
+              <svg viewBox="0 0 600 64" preserveAspectRatio="none" className="h-full w-full">
+                <rect x="0" y="18" width="600" height="28" rx="14" fill="#581C87" opacity="0.9" />
+                <rect x="0" y="25" width="600" height="14" rx="7" fill="#C084FC" />
+                <circle cx="80" cy="32" r="14" fill="#A855F7" stroke="#FDE047" strokeWidth="3" />
+                <circle cx="240" cy="20" r="11" fill="#A855F7" stroke="#FDE047" strokeWidth="2.5" />
+                <circle cx="420" cy="44" r="11" fill="#A855F7" stroke="#FDE047" strokeWidth="2.5" />
+              </svg>
+            </div>
+          ) : stageNum === 2 ? (
+            /* Ải 2: Golden Dual-Sword X-Slash on Hero */
+            <div
+              className="absolute bottom-[24%] left-[12%] z-25"
+              style={{ animation: 'xSlashPop 0.52s ease-out forwards' }}
+            >
+              <svg width="132" height="132" viewBox="0 0 132 132">
+                <line x1="16" y1="16" x2="116" y2="116" stroke="#FACC15" strokeWidth="12" strokeLinecap="round" />
+                <line x1="116" y1="16" x2="16" y2="116" stroke="#FEF08A" strokeWidth="12" strokeLinecap="round" />
+              </svg>
+            </div>
+          ) : (
+            /* Ải 1: Stone Shockwave & 4 Sharp Crystal Shards */
+            <div
+              className="absolute bottom-[18%] left-[16%] right-[22%] h-20 origin-right"
+              style={{ animation: 'fireBreathBeam 0.55s ease-out forwards' }}
+            >
+              <svg viewBox="0 0 600 80" preserveAspectRatio="none" className="h-full w-full">
+                <polygon points="100,76 126,18 152,76" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="3" />
+                <polygon points="220,76 248,14 276,76" fill="#0EA5E9" stroke="#E0F2FE" strokeWidth="3" />
+                <polygon points="350,76 376,22 402,76" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="3" />
+                <polygon points="470,76 496,26 522,76" fill="#0EA5E9" stroke="#E0F2FE" strokeWidth="3" />
+              </svg>
+            </div>
+          )}
         </div>
       )}
 
