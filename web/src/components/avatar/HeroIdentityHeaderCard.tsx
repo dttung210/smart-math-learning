@@ -51,16 +51,14 @@ export function HeroIdentityHeaderCard({
     const outfit = getWardrobeItem(
       wardrobe.outfitId || (isGirl ? 'outfit_girl_uniform' : 'outfit_boy_uniform')
     );
-    const hat = getWardrobeItem(wardrobe.hatId || 'hat_none');
-    const shield = getWardrobeItem(wardrobe.shieldId || 'shield_none');
-    const weapon = getWardrobeItem(wardrobe.weaponId || 'weapon_wood_sword');
     const pet = getWardrobeItem(petId);
+    const wing = getWardrobeItem(wardrobe.wingId || 'wing_none');
+    const aura = getWardrobeItem(wardrobe.auraId || 'aura_none');
     return [
-      { icon: '✦', label: outfit?.name || (isGirl ? 'Lữ Khách Nữ' : 'Lữ Khách Nam') },
-      { icon: '👑', label: hat?.name || 'Không đội mũ' },
-      { icon: '🛡️', label: shield?.name || 'Không cầm khiên' },
-      { icon: '⚔️', label: weapon?.name || 'Kiếm Gỗ Tập Sự' },
+      { icon: '✦', label: outfit?.name || (isGirl ? 'Đồng phục Nữ' : 'Đồng phục Nam') },
       { icon: '🐾', label: pet?.name || 'Slime Toán Học' },
+      { icon: '🪽', label: wing?.name || 'Không mang cánh' },
+      { icon: '✨', label: aura?.name || 'Tắt hiệu ứng' },
     ];
   }, [wardrobe, petId]);
 

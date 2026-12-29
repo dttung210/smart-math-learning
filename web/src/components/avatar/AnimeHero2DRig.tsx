@@ -23,8 +23,14 @@ export interface AnimeHero2DRigProps {
 
 const RIG_CSS = `
 @keyframes animeIdleBob {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+  0%, 100% { transform: translateY(0px) scaleY(1) rotate(0deg); }
+  25% { transform: translateY(-3px) scaleY(1.016) rotate(-0.8deg); }
+  50% { transform: translateY(-6px) scaleY(1.024) rotate(0deg); }
+  75% { transform: translateY(-3px) scaleY(1.012) rotate(0.8deg); }
+}
+@keyframes animeAuraPulse {
+  0%, 100% { opacity: 0.72; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.04); }
 }
 @keyframes animeRunBob {
   0%, 100% { transform: translateY(0px) rotate(3deg); }
@@ -112,20 +118,169 @@ const OUTFIT_CHARACTER_STYLES: Record<string, CharacterVisualStyle> = {
   outfit_girl_phoenix_queen: { hairColor: '#C2410C', hairHighlight: '#FDE047', eyeColor: '#EA580C', visionColor: '#F97316', hairVariant: 'regal' },
 };
 
+function renderWings(wingId: string, uid: string) {
+  if (!wingId || wingId === 'wing_none') return null;
+
+  if (wingId === 'wing_celestia_angel') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '114px 132px', animation: 'animeWingFlapL 1.55s ease-in-out infinite' }}>
+          {/* Outer Primary Plumes */}
+          <path
+            d="M114 134 C82 78, 22 46, 4 86 C20 104, 38 112, 16 132 C42 142, 62 138, 36 160 C64 166, 94 152, 114 142 Z"
+            fill="#F8FAFC"
+            stroke="#D3BC8E"
+            strokeWidth="2.4"
+          />
+          {/* Mid Celestial Gold Feathers */}
+          <path
+            d="M108 136 C80 96, 36 78, 22 100 C44 114, 60 120, 46 136 C70 144, 92 142, 108 138 Z"
+            fill="#E0F2FE"
+            stroke="#BAE6FD"
+            strokeWidth="1.8"
+          />
+          <path d="M96 134 C72 108, 42 96, 20 106" stroke="#D3BC8E" strokeWidth="2.2" fill="none" />
+          <path d="M98 142 C72 132, 48 130, 32 142" stroke="#93C5FD" strokeWidth="1.8" fill="none" />
+        </g>
+        <g style={{ transformOrigin: '146px 132px', animation: 'animeWingFlapR 1.55s ease-in-out infinite' }}>
+          <path
+            d="M146 134 C178 78, 238 46, 256 86 C240 104, 222 112, 244 132 C218 142, 198 138, 224 160 C196 166, 166 152, 146 142 Z"
+            fill="#F8FAFC"
+            stroke="#D3BC8E"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M152 136 C180 96, 224 78, 238 100 C216 114, 200 120, 214 136 C190 144, 168 142, 152 138 Z"
+            fill="#E0F2FE"
+            stroke="#BAE6FD"
+            strokeWidth="1.8"
+          />
+          <path d="M164 134 C188 108, 218 96, 240 106" stroke="#D3BC8E" strokeWidth="2.2" fill="none" />
+          <path d="M162 142 C188 132, 212 130, 228 142" stroke="#93C5FD" strokeWidth="1.8" fill="none" />
+        </g>
+      </g>
+    );
+  }
+
+  if (wingId === 'wing_starlight_butterfly') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '116px 134px', animation: 'animeWingFlapL 1.35s ease-in-out infinite' }}>
+          <path
+            d="M116 134 C72 64, 10 66, 16 116 C24 142, 66 144, 110 140 Z"
+            fill="#F472B6"
+            fillOpacity="0.82"
+            stroke="#FDE68A"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M104 132 C74 88, 34 88, 34 116 C40 128, 70 132, 100 134 Z"
+            fill="#FDF2F8"
+            fillOpacity="0.45"
+          />
+          <circle cx="52" cy="108" r="8" fill="#67E8F9" fillOpacity="0.85" stroke="#FFFFFF" strokeWidth="1.6" />
+          <path
+            d="M112 142 C66 144, 28 170, 44 198 C64 210, 96 180, 114 152 Z"
+            fill="#38BDF8"
+            fillOpacity="0.84"
+            stroke="#E0F2FE"
+            strokeWidth="2.2"
+          />
+          <circle cx="64" cy="176" r="5.5" fill="#FEF08A" />
+        </g>
+        <g style={{ transformOrigin: '144px 134px', animation: 'animeWingFlapR 1.35s ease-in-out infinite' }}>
+          <path
+            d="M144 134 C188 64, 250 66, 244 116 C236 142, 194 144, 150 140 Z"
+            fill="#F472B6"
+            fillOpacity="0.82"
+            stroke="#FDE68A"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M156 132 C186 88, 226 88, 226 116 C220 128, 190 132, 160 134 Z"
+            fill="#FDF2F8"
+            fillOpacity="0.45"
+          />
+          <circle cx="208" cy="108" r="8" fill="#67E8F9" fillOpacity="0.85" stroke="#FFFFFF" strokeWidth="1.6" />
+          <path
+            d="M148 142 C194 144, 232 170, 216 198 C196 210, 164 180, 146 152 Z"
+            fill="#38BDF8"
+            fillOpacity="0.84"
+            stroke="#E0F2FE"
+            strokeWidth="2.2"
+          />
+          <circle cx="196" cy="176" r="5.5" fill="#FEF08A" />
+        </g>
+      </g>
+    );
+  }
+
+  if (wingId === 'wing_phoenix_flame') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '114px 134px', animation: 'animeWingFlapL 1.1s ease-in-out infinite' }}>
+          <path
+            d="M114 136 C78 74, 12 48, 4 94 C30 106, 14 132, 26 154 C52 152, 38 176, 62 186 C86 172, 102 156, 114 144 Z"
+            fill={`url(#${uid}-fire)`}
+            stroke="#FEF08A"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M106 138 C80 100, 42 86, 26 106 C48 118, 60 128, 48 148 C72 150, 92 146, 106 140 Z"
+            fill="#FDE047"
+            fillOpacity="0.72"
+          />
+          <circle cx="26" cy="76" r="3.5" fill="#FEF08A" />
+          <circle cx="46" cy="186" r="3" fill="#F97316" />
+        </g>
+        <g style={{ transformOrigin: '146px 134px', animation: 'animeWingFlapR 1.1s ease-in-out infinite' }}>
+          <path
+            d="M146 136 C182 74, 248 48, 256 94 C230 106, 246 132, 234 154 C208 152, 222 176, 198 186 C174 172, 158 156, 146 144 Z"
+            fill={`url(#${uid}-fire)`}
+            stroke="#FEF08A"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M154 138 C180 100, 218 86, 234 106 C212 118, 200 128, 212 148 C188 150, 168 146, 154 140 Z"
+            fill="#FDE047"
+            fillOpacity="0.72"
+          />
+          <circle cx="234" cy="76" r="3.5" fill="#FEF08A" />
+          <circle cx="214" cy="186" r="3" fill="#F97316" />
+        </g>
+      </g>
+    );
+  }
+
+  return null;
+}
+
 function renderBackAura(auraId: string, uid: string, vfxColor: string) {
   if (!auraId || auraId === 'aura_none') return null;
 
   if (auraId === 'aura_sakura_petals') {
     return (
       <g>
-        <g style={{ transformOrigin: '130px 155px', animation: 'animeOrbitSpin 10s linear infinite' }}>
-          <ellipse cx="42" cy="96" rx="9" ry="5" transform="rotate(-25 42 96)" fill="#F9A8D4" stroke="#FDF2F8" strokeWidth="1.2" />
-          <ellipse cx="218" cy="112" rx="10" ry="5.5" transform="rotate(30 218 112)" fill="#F472B6" stroke="#FDF2F8" strokeWidth="1.2" />
-          <ellipse cx="52" cy="218" rx="8" ry="4.5" transform="rotate(40 52 218)" fill="#FBCFE8" />
-          <ellipse cx="206" cy="212" rx="9" ry="5" transform="rotate(-35 206 212)" fill="#F472B6" />
-          <ellipse cx="130" cy="40" rx="8" ry="4.5" fill="#F9A8D4" />
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeAuraPulse 2.8s ease-in-out infinite' }}>
+          <circle cx="130" cy="158" r="102" fill="none" stroke="#F472B6" strokeWidth="2.2" strokeDasharray="8 8" opacity="0.72" />
+          <circle cx="130" cy="158" r="84" fill="none" stroke="#FBCFE8" strokeWidth="1.4" opacity="0.55" />
         </g>
-        <circle cx="130" cy="160" r="96" fill="none" stroke="#F9A8D4" strokeWidth="1.6" strokeDasharray="6 10" opacity="0.65" />
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 9s linear infinite' }}>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, idx) => (
+            <g key={deg} transform={`rotate(${deg} 130 158)`}>
+              <ellipse
+                cx="130"
+                cy={idx % 2 === 0 ? 52 : 66}
+                rx={idx % 2 === 0 ? 11 : 8}
+                ry={idx % 2 === 0 ? 6 : 4.5}
+                transform={`rotate(${idx * 18} 130 ${idx % 2 === 0 ? 52 : 66})`}
+                fill={idx % 2 === 0 ? '#F472B6' : '#FBCFE8'}
+                stroke="#FDF2F8"
+                strokeWidth="1.2"
+              />
+            </g>
+          ))}
+        </g>
       </g>
     );
   }
@@ -133,13 +288,23 @@ function renderBackAura(auraId: string, uid: string, vfxColor: string) {
   if (auraId === 'aura_frost_crystal') {
     return (
       <g>
-        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 12s linear infinite' }}>
-          <circle cx="130" cy="158" r="98" fill="none" stroke="#67E8F9" strokeWidth="2" strokeDasharray="10 8" opacity="0.7" />
-          <polygon points="44,102 52,114 44,126 36,114" fill="#BAE6FD" stroke="#E0F2FE" strokeWidth="1.5" />
-          <polygon points="216,102 224,114 216,126 208,114" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="1.5" />
-          <polygon points="130,52 138,64 130,76 122,64" fill="#E0F2FE" stroke="#38BDF8" strokeWidth="1.5" />
-          <polygon points="58,224 64,234 58,244 52,234" fill="#7DD3FC" />
-          <polygon points="202,224 208,234 202,244 196,234" fill="#7DD3FC" />
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 11s linear infinite' }}>
+          <circle cx="130" cy="158" r="102" fill="none" stroke="#38BDF8" strokeWidth="2.4" strokeDasharray="12 6" opacity="0.82" />
+          {[0, 60, 120, 180, 240, 300].map((deg) => (
+            <g key={deg} transform={`rotate(${deg} 130 158)`}>
+              <polygon points="130,44 139,60 130,76 121,60" fill="#BAE6FD" stroke="#E0F2FE" strokeWidth="1.8" />
+              <line x1="130" y1="48" x2="130" y2="72" stroke="#0284C7" strokeWidth="1.4" />
+            </g>
+          ))}
+        </g>
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 16s linear infinite reverse' }}>
+          <polygon
+            points="130,68 208,113 208,203 130,248 52,203 52,113"
+            fill="none"
+            stroke="#67E8F9"
+            strokeWidth="1.8"
+            opacity="0.65"
+          />
         </g>
       </g>
     );
@@ -148,117 +313,40 @@ function renderBackAura(auraId: string, uid: string, vfxColor: string) {
   if (auraId === 'aura_electro_storm') {
     return (
       <g>
-        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 5.5s linear infinite' }}>
-          <circle cx="130" cy="158" r="96" fill="none" stroke="#C084FC" strokeWidth="2.5" strokeDasharray="16 8" opacity="0.82" />
-          <polyline points="42,90 56,108 44,118 62,138" fill="none" stroke="#FDE047" strokeWidth="2.8" strokeLinecap="round" />
-          <polyline points="218,90 204,108 216,118 198,138" fill="none" stroke="#E879F9" strokeWidth="2.8" strokeLinecap="round" />
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 4.8s linear infinite' }}>
+          <circle cx="130" cy="158" r="100" fill="none" stroke="#C084FC" strokeWidth="3" strokeDasharray="18 8" opacity="0.9" />
+          <polyline points="38,88 54,108 42,118 62,140" fill="none" stroke="#FDE047" strokeWidth="3.2" strokeLinecap="round" />
+          <polyline points="222,88 206,108 218,118 198,140" fill="none" stroke="#E879F9" strokeWidth="3.2" strokeLinecap="round" />
+          <polyline points="118,48 134,64 124,72 142,88" fill="none" stroke="#FACC15" strokeWidth="2.8" strokeLinecap="round" />
         </g>
-        <ellipse cx="130" cy="284" rx="84" ry="15" fill="none" stroke="#A855F7" strokeWidth="2.5" opacity="0.75" />
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 7.5s linear infinite reverse' }}>
+          <ellipse cx="130" cy="158" rx="108" ry="52" transform="rotate(-22 130 158)" fill="none" stroke="#A855F7" strokeWidth="2.2" opacity="0.8" />
+        </g>
+        <ellipse cx="130" cy="284" rx="86" ry="15" fill="none" stroke="#FACC15" strokeWidth="2.4" opacity="0.8" />
       </g>
     );
   }
 
-  if (auraId === 'aura_angel_wings') {
+  if (auraId === 'aura_fire_dragon') {
     return (
       <g>
-        <g style={{ transformOrigin: '112px 136px', animation: 'animeWingFlapL 1.5s ease-in-out infinite' }}>
-          <path
-            d="M112 136 C78 90, 20 66, 8 98 C24 114, 42 122, 22 140 C46 150, 66 146, 48 164 C74 166, 98 152, 112 144 Z"
-            fill="#F8FAFC"
-            stroke="#D3BC8E"
-            strokeWidth="2.4"
-          />
-          <path d="M98 134 C72 108, 40 96, 22 108" stroke="#BAE6FD" strokeWidth="2.4" fill="none" />
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 6.5s linear infinite' }}>
+          <circle cx="130" cy="158" r="102" fill="none" stroke={`url(#${uid}-fire)`} strokeWidth="3.4" strokeDasharray="22 10" opacity="0.9" />
+          {[0, 90, 180, 270].map((deg) => (
+            <g key={deg} transform={`rotate(${deg} 130 158)`}>
+              <path
+                d="M130 44 C140 54, 140 66, 130 72 C120 66, 120 54, 130 44 Z"
+                fill={`url(#${uid}-fire)`}
+                stroke="#FEF08A"
+                strokeWidth="1.6"
+              />
+            </g>
+          ))}
         </g>
-        <g style={{ transformOrigin: '148px 136px', animation: 'animeWingFlapR 1.5s ease-in-out infinite' }}>
-          <path
-            d="M148 136 C182 90, 240 66, 252 98 C236 114, 218 122, 238 140 C214 150, 194 146, 212 164 C186 166, 162 152, 148 144 Z"
-            fill="#F8FAFC"
-            stroke="#D3BC8E"
-            strokeWidth="2.4"
-          />
-          <path d="M162 134 C188 108, 220 96, 238 108" stroke="#BAE6FD" strokeWidth="2.4" fill="none" />
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 9s linear infinite reverse' }}>
+          <circle cx="130" cy="158" r="82" fill="none" stroke="#FDE047" strokeWidth="1.8" strokeDasharray="6 10" opacity="0.72" />
         </g>
-      </g>
-    );
-  }
-
-  if (auraId === 'aura_butterfly_wings') {
-    return (
-      <g>
-        <g style={{ transformOrigin: '114px 136px', animation: 'animeWingFlapL 1.3s ease-in-out infinite' }}>
-          <path
-            d="M114 136 C74 78, 16 78, 22 120 C30 140, 68 142, 106 140 Z"
-            fill="#F472B6"
-            fillOpacity="0.82"
-            stroke="#FCE7F3"
-            strokeWidth="2.4"
-          />
-          <path
-            d="M112 142 C68 144, 34 168, 48 194 C66 204, 94 176, 114 152 Z"
-            fill="#67E8F9"
-            fillOpacity="0.82"
-            stroke="#E0F2FE"
-            strokeWidth="2"
-          />
-        </g>
-        <g style={{ transformOrigin: '146px 136px', animation: 'animeWingFlapR 1.3s ease-in-out infinite' }}>
-          <path
-            d="M146 136 C186 78, 244 78, 238 120 C230 140, 192 142, 154 140 Z"
-            fill="#F472B6"
-            fillOpacity="0.82"
-            stroke="#FCE7F3"
-            strokeWidth="2.4"
-          />
-          <path
-            d="M148 142 C192 144, 226 168, 212 194 C194 204, 166 176, 146 152 Z"
-            fill="#67E8F9"
-            fillOpacity="0.82"
-            stroke="#E0F2FE"
-            strokeWidth="2"
-          />
-        </g>
-      </g>
-    );
-  }
-
-  if (auraId === 'aura_phoenix_flame') {
-    return (
-      <g>
-        <g style={{ transformOrigin: '114px 138px', animation: 'animeWingFlapL 1.1s ease-in-out infinite' }}>
-          <path
-            d="M114 138 C78 86, 18 64, 10 104 C36 114, 20 138, 32 158 C56 156, 44 178, 66 184 C88 172, 104 156, 114 146 Z"
-            fill={`url(#${uid}-fire)`}
-            stroke="#FEF08A"
-            strokeWidth="2"
-          />
-        </g>
-        <g style={{ transformOrigin: '146px 138px', animation: 'animeWingFlapR 1.1s ease-in-out infinite' }}>
-          <path
-            d="M146 138 C182 86, 242 64, 250 104 C224 114, 240 138, 228 158 C204 156, 216 178, 194 184 C172 172, 156 156, 146 146 Z"
-            fill={`url(#${uid}-fire)`}
-            stroke="#FEF08A"
-            strokeWidth="2"
-          />
-        </g>
-      </g>
-    );
-  }
-
-  if (auraId === 'aura_frost_ice') {
-    return (
-      <g style={{ transformOrigin: '130px 144px', animation: 'animeOrbitSpin 9s linear infinite' }}>
-        {[0, 60, 120, 180, 240, 300].map((deg) => (
-          <g key={deg} transform={`rotate(${deg} 130 144)`}>
-            <polygon
-              points="130,36 138,52 130,66 122,52"
-              fill="#67E8F9"
-              stroke="#E0F2FE"
-              strokeWidth="2"
-              opacity="0.9"
-            />
-          </g>
-        ))}
+        <ellipse cx="130" cy="284" rx="88" ry="16" fill="none" stroke="#F97316" strokeWidth="2.8" opacity="0.85" />
       </g>
     );
   }
@@ -266,60 +354,25 @@ function renderBackAura(auraId: string, uid: string, vfxColor: string) {
   if (auraId === 'aura_galaxy_halo') {
     return (
       <g>
-        <g style={{ transformOrigin: '130px 144px', animation: 'animeOrbitSpin 10s linear infinite' }}>
-          <circle
-            cx="130"
-            cy="144"
-            r="96"
-            fill="none"
-            stroke="#C084FC"
-            strokeWidth="3.5"
-            strokeDasharray="16 8"
-            opacity="0.85"
-          />
-          <circle cx="130" cy="48" r="6" fill="#FDE047" />
-          <circle cx="130" cy="240" r="6" fill="#38BDF8" />
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 9s linear infinite' }}>
+          <circle cx="130" cy="158" r="104" fill="none" stroke="#C084FC" strokeWidth="3.2" strokeDasharray="16 8" opacity="0.88" />
+          <circle cx="130" cy="54" r="7" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.5" />
+          <circle cx="130" cy="262" r="6" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="1.5" />
+          <circle cx="26" cy="158" r="5" fill="#F472B6" />
+          <circle cx="234" cy="158" r="5" fill="#34D399" />
         </g>
-        <g style={{ transformOrigin: '130px 144px', animation: 'animeOrbitSpin 7s linear infinite reverse' }}>
-          <ellipse
-            cx="130"
-            cy="144"
-            rx="106"
-            ry="48"
-            transform="rotate(-24 130 144)"
-            fill="none"
-            stroke="#D3BC8E"
-            strokeWidth="2.5"
-            opacity="0.85"
-          />
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 6.5s linear infinite reverse' }}>
+          <ellipse cx="130" cy="158" rx="112" ry="50" transform="rotate(-24 130 158)" fill="none" stroke="#D3BC8E" strokeWidth="2.5" opacity="0.9" />
+          <ellipse cx="130" cy="158" rx="112" ry="50" transform="rotate(24 130 158)" fill="none" stroke="#38BDF8" strokeWidth="1.8" opacity="0.75" />
         </g>
       </g>
     );
   }
 
-  // aura_star_ring
+  // Fallback for legacy aura ids
   return (
-    <g style={{ transformOrigin: '130px 144px', animation: 'animeOrbitSpin 11s linear infinite' }}>
-      <circle
-        cx="130"
-        cy="144"
-        r="86"
-        fill="none"
-        stroke={vfxColor}
-        strokeWidth="3"
-        strokeDasharray="10 8"
-        opacity="0.82"
-      />
-      {[0, 90, 180, 270].map((deg) => (
-        <polygon
-          key={deg}
-          transform={`rotate(${deg} 130 144)`}
-          points="130,50 133,57 140,58 134,62 136,69 130,65 124,69 126,62 120,58 127,57"
-          fill="#FEF08A"
-          stroke="#F59E0B"
-          strokeWidth="1.2"
-        />
-      ))}
+    <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 10s linear infinite' }}>
+      <circle cx="130" cy="158" r="90" fill="none" stroke={vfxColor} strokeWidth="2.8" strokeDasharray="12 8" opacity="0.82" />
     </g>
   );
 }
@@ -829,39 +882,41 @@ interface GenshinSpriteConfig {
 function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteConfig {
   if (isGirl) {
     switch (outfitId) {
-      case 'outfit_girl_morning_star':
       case 'outfit_girl_sporty':
-        return { src: '/anime/genshin/girl-sakura.webp', headOffsetY: -6 };
+        return { src: '/anime/genshin/girl-gunner.webp', hasBuiltInWeapon: true };
+      case 'outfit_girl_morning_star':
+        return { src: '/anime/genshin/girl-sakura.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_jade_mermaid':
-        return { src: '/anime/genshin/girl-hydro.webp', hasBuiltInWeapon: true, headOffsetY: -2 };
+        return { src: '/anime/genshin/girl-hydro.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_moon_mage':
-        return { src: '/anime/genshin/girl-moon.webp', headOffsetY: -6 };
+        return { src: '/anime/genshin/girl-moon.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_starlight_princess':
-        return { src: '/anime/genshin/girl-knight.webp', headOffsetY: -6 };
+        return { src: '/anime/genshin/girl-knight.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_ruby_warrior':
-        return { src: '/anime/genshin/girl-celestia.webp', headOffsetY: -6 };
+        return { src: '/anime/genshin/girl-celestia.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_phoenix_queen':
-        return { src: '/anime/genshin/girl-phoenix.webp', hasBuiltInWeapon: true, headOffsetY: -2 };
+        return { src: '/anime/genshin/girl-phoenix.webp', hasBuiltInWeapon: true };
       case 'outfit_girl_uniform':
       default:
-        return { src: '/anime/genshin/girl-novice.webp', headOffsetY: -6 };
+        return { src: '/anime/genshin/girl-novice.webp', hasBuiltInWeapon: true };
     }
   }
   switch (outfitId) {
     case 'outfit_boy_neon_jacket':
+      return { src: '/anime/genshin/boy-gunner.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_soccer_math':
-      return { src: '/anime/genshin/boy-anemo.webp', hasBuiltInWeapon: true, headOffsetY: -2 };
+      return { src: '/anime/genshin/boy-anemo.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_silver_armor':
     case 'outfit_boy_night_mage':
-      return { src: '/anime/genshin/boy-knight.webp', headOffsetY: -6 };
+      return { src: '/anime/genshin/boy-knight.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_thunder_warrior':
     case 'outfit_boy_galaxy_prince':
-      return { src: '/anime/genshin/boy-thunder.webp', hasBuiltInWeapon: true, headOffsetY: -2 };
+      return { src: '/anime/genshin/boy-thunder.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_fire_dragon':
-      return { src: '/anime/genshin/boy-dragon.webp', hasBuiltInWeapon: true, headOffsetY: -2 };
+      return { src: '/anime/genshin/boy-dragon.webp', hasBuiltInWeapon: true };
     case 'outfit_boy_uniform':
     default:
-      return { src: '/anime/genshin/boy-novice.webp', headOffsetY: -6 };
+      return { src: '/anime/genshin/boy-novice.webp', hasBuiltInWeapon: true };
   }
 }
 
@@ -877,9 +932,7 @@ export default function AnimeHero2DRig({
   const gender = wardrobe?.gender === 'girl' ? 'girl' : 'boy';
   const outfitId =
     wardrobe?.outfitId || (gender === 'girl' ? 'outfit_girl_uniform' : 'outfit_boy_uniform');
-  const hatId = wardrobe?.hatId || 'hat_none';
-  const weaponId = wardrobe?.weaponId || 'weapon_wood_sword';
-  const shieldId = wardrobe?.shieldId || 'shield_none';
+  const wingId = wardrobe?.wingId || 'wing_none';
   const auraId = wardrobe?.auraId || 'aura_none';
   const isGirl = gender === 'girl' || outfitId.includes('girl');
 
@@ -897,12 +950,7 @@ export default function AnimeHero2DRig({
         ? 'animeVictoryHop 0.65s ease-in-out infinite'
         : action === 'hurt'
           ? 'animeHurtShake 0.4s ease-in-out 2'
-          : 'animeIdleBob 2.2s ease-in-out infinite';
-
-  const weaponAnim =
-    action === 'attack' || action === 'ultimate'
-      ? 'animeWeaponSwing 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards'
-      : 'animeWeaponIdle 2.2s ease-in-out infinite';
+          : 'animeIdleBob 2.4s ease-in-out infinite';
 
   const isAttacking = action === 'attack' || action === 'ultimate';
   const eyeColor = charStyle.eyeColor;
@@ -910,6 +958,9 @@ export default function AnimeHero2DRig({
   void accentColor;
   void renderCape;
   void renderOutfitTorso;
+  void renderHat;
+  void renderShield;
+  void renderWeapon;
 
   return (
     <div
@@ -961,62 +1012,36 @@ export default function AnimeHero2DRig({
         )}
 
         <g style={{ transformOrigin: '130px 282px', animation: bodyAnim }}>
-          {/* 1. Back Wind Glider / Ambient Surrounding Aura Layer */}
+          {/* 1. Ambient Surrounding Aura Layer (STRICTLY OFF when aura_none!) */}
           {renderBackAura(auraId, uid, vfxColor)}
 
-          {/* 2. High-Res Illustrated Genshin Impact Anime Character Sprite (ZERO hue-rotate!) */}
+          {/* 2. Dedicated Multi-Layered Animated Wings Layer (wingId) */}
+          {renderWings(wingId, uid)}
+
+          {/* 3. High-Res Illustrated Genshin Impact Character Sprite (ZERO detached overlays, ZERO hue-rotate!) */}
           {(() => {
             const sprite = resolveGenshinSprite(outfitId, isGirl);
             const hurtFilter =
               action === 'hurt'
                 ? 'brightness(1.25) sepia(0.55) hue-rotate(-38deg) saturate(2.5)'
                 : undefined;
-            const showModularWeapon = !sprite.hasBuiltInWeapon || weaponId !== 'weapon_wood_sword';
             return (
-              <>
-                <image
-                  href={sprite.src}
-                  x="22"
-                  y="20"
-                  width="216"
-                  height="276"
-                  preserveAspectRatio="xMidYMax meet"
-                  style={{
-                    filter: hurtFilter,
-                    transition: 'filter 0.2s ease',
-                  }}
-                />
-
-                {/* 3. Modular Left-Hand Shield Overlay (snugly aligned to left forearm) */}
-                {shieldId && shieldId !== 'shield_none' && (
-                  <g transform="translate(-4, 6) scale(0.84)" style={{ transformOrigin: '80px 168px' }}>
-                    {renderShield(shieldId)}
-                  </g>
-                )}
-
-                {/* 4. Modular Headgear / Crown Overlay snugly seated on hairline */}
-                {hatId && hatId !== 'hat_none' && (
-                  <g
-                    transform={`translate(0, ${sprite.headOffsetY ?? -6}) scale(0.76)`}
-                    style={{ transformOrigin: '130px 52px' }}
-                  >
-                    {renderHat(hatId)}
-                  </g>
-                )}
-
-                {/* 5. Modular Right-Hand Weapon Overlay aligned cleanly at right wrist */}
-                {showModularWeapon && (
-                  <g style={{ transformOrigin: '164px 166px', animation: weaponAnim }}>
-                    <g transform="translate(-2, 4) scale(0.86) rotate(8 172 168)">
-                      {renderWeapon(weaponId)}
-                    </g>
-                  </g>
-                )}
-              </>
+              <image
+                href={sprite.src}
+                x="22"
+                y="20"
+                width="216"
+                height="276"
+                preserveAspectRatio="xMidYMax meet"
+                style={{
+                  filter: hurtFilter,
+                  transition: 'filter 0.2s ease',
+                }}
+              />
             );
           })()}
 
-          {/* 6. Elemental Slash Arc VFX on Attack/Ultimate */}
+          {/* 4. Elemental Slash / Energy Burst Arc VFX on Attack/Ultimate */}
           {isAttacking && (
             <path
               d="M164 62 Q244 134 176 218"

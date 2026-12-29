@@ -2210,6 +2210,7 @@ function parseWardrobeRow(row) {
     outfitId: row.outfit_id || (gender === 'girl' ? 'outfit_girl_uniform' : 'outfit_boy_uniform'),
     weaponId: row.weapon_id || 'weapon_wood_sword',
     shieldId: row.shield_id || 'shield_none',
+    wingId: row.wing_id || 'wing_none',
     petId: row.pet_id || 'pet_slime_math',
     auraId: row.aura_id || 'aura_none',
     ownedItems: Array.from(ownedSet),
@@ -2363,17 +2364,23 @@ app.post('/api/student/wardrobe/buy', async (c) => {
     hatId: item.category === 'hat' ? item.id : wardrobe.hatId,
     outfitId: item.category === 'outfit' ? item.id : wardrobe.outfitId,
     weaponId: item.category === 'weapon' ? item.id : wardrobe.weaponId,
+    shieldId: item.category === 'shield' ? item.id : (wardrobe.shieldId || 'shield_none'),
+    wingId: item.category === 'wing' ? item.id : (wardrobe.wingId || 'wing_none'),
+    petId: item.category === 'pet' ? item.id : (wardrobe.petId || 'pet_slime_math'),
     auraId: item.category === 'aura' ? item.id : wardrobe.auraId,
   };
 
   await db
     .prepare(
-      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, aura_id, owned_items_json, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, shield_id, wing_id, pet_id, aura_id, owned_items_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
        ON CONFLICT(student_id) DO UPDATE SET
          hat_id = excluded.hat_id,
          outfit_id = excluded.outfit_id,
          weapon_id = excluded.weapon_id,
+         shield_id = excluded.shield_id,
+         wing_id = excluded.wing_id,
+         pet_id = excluded.pet_id,
          aura_id = excluded.aura_id,
          owned_items_json = excluded.owned_items_json,
          updated_at = datetime('now')`
@@ -2385,6 +2392,9 @@ app.post('/api/student/wardrobe/buy', async (c) => {
       nextWardrobe.hatId,
       nextWardrobe.outfitId,
       nextWardrobe.weaponId,
+      nextWardrobe.shieldId,
+      nextWardrobe.wingId,
+      nextWardrobe.petId,
       nextWardrobe.auraId,
       JSON.stringify(nextWardrobe.ownedItems)
     )
@@ -2444,6 +2454,8 @@ app.post('/api/student/wardrobe/equip', async (c) => {
   if (!weaponCheck.ok) return jsonRes(c, { ok: false, error: weaponCheck.error }, 400);
   const shieldCheck = validateSlot(body?.shieldId, 'shield', wardrobe.shieldId || 'shield_none');
   if (!shieldCheck.ok) return jsonRes(c, { ok: false, error: shieldCheck.error }, 400);
+  const wingCheck = validateSlot(body?.wingId, 'wing', wardrobe.wingId || 'wing_none');
+  if (!wingCheck.ok) return jsonRes(c, { ok: false, error: wingCheck.error }, 400);
   const petCheck = validateSlot(body?.petId, 'pet', wardrobe.petId || 'pet_slime_math');
   if (!petCheck.ok) return jsonRes(c, { ok: false, error: petCheck.error }, 400);
   const auraCheck = validateSlot(body?.auraId, 'aura', wardrobe.auraId);
@@ -2455,19 +2467,21 @@ app.post('/api/student/wardrobe/equip', async (c) => {
     outfitId: outfitCheck.id,
     weaponId: weaponCheck.id,
     shieldId: shieldCheck.id,
+    wingId: wingCheck.id,
     petId: petCheck.id,
     auraId: auraCheck.id,
   };
 
   await db
     .prepare(
-      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, shield_id, pet_id, aura_id, owned_items_json, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+      `INSERT INTO student_wardrobe (student_id, gender, gender_locked, hat_id, outfit_id, weapon_id, shield_id, wing_id, pet_id, aura_id, owned_items_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
        ON CONFLICT(student_id) DO UPDATE SET
          hat_id = excluded.hat_id,
          outfit_id = excluded.outfit_id,
          weapon_id = excluded.weapon_id,
          shield_id = excluded.shield_id,
+         wing_id = excluded.wing_id,
          pet_id = excluded.pet_id,
          aura_id = excluded.aura_id,
          updated_at = datetime('now')`
@@ -2480,6 +2494,7 @@ app.post('/api/student/wardrobe/equip', async (c) => {
       nextWardrobe.outfitId,
       nextWardrobe.weaponId,
       nextWardrobe.shieldId,
+      nextWardrobe.wingId,
       nextWardrobe.petId,
       nextWardrobe.auraId,
       JSON.stringify(nextWardrobe.ownedItems)

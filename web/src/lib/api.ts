@@ -721,6 +721,7 @@ export async function equipWardrobeItems(slots: {
   weaponId?: string;
   auraId?: string;
   shieldId?: string;
+  wingId?: string;
   petId?: string;
 }) {
   return apiRequest<{ ok: true; wardrobe: StudentWardrobeState }>(

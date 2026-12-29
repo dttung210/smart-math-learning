@@ -67,13 +67,136 @@ export default function AnimePet2DRig({
         </defs>
 
         <g style={{ transformOrigin: '60px 80px', animation: anim }}>
-          {/* Genshin Seelie / Paimon Fairy Halo & Floating Stardust */}
-          <ellipse cx="60" cy="14" rx="17" ry="4.5" fill="none" stroke="#D3BC8E" strokeWidth="2.2" />
-          <circle cx="20" cy="34" r="2.2" fill="#FEF08A" opacity="0.85" />
-          <circle cx="102" cy="40" r="2.5" fill="#7DD3FC" opacity="0.85" />
-          <polygon points="96,18 98,22 102,23 98,25 96,29 94,25 90,23 94,22" fill="#FEF08A" opacity="0.9" />
-          <path d="M40 62 C24 44, 14 54, 24 68 Z" fill="#E0F2FE" fillOpacity="0.65" stroke="#D3BC8E" strokeWidth="1.4" />
-          <path d="M80 62 C96 44, 106 54, 96 68 Z" fill="#E0F2FE" fillOpacity="0.65" stroke="#D3BC8E" strokeWidth="1.4" />
+          {/* Mèo Máy Tương Lai (Doraemon-inspired) */}
+          {petId === 'pet_robo_cat' && (
+            <g>
+              {/* Body */}
+              <ellipse cx="60" cy="84" rx="22" ry="20" fill="#0284C7" stroke="#0C4A6E" strokeWidth="2.4" />
+              {/* White Belly & 4D Pocket */}
+              <ellipse cx="60" cy="86" rx="15" ry="13" fill="#FFFFFF" />
+              <path d="M49 85 L71 85 A11 11 0 0 1 49 85 Z" fill="#F8FAFC" stroke="#0C4A6E" strokeWidth="1.8" />
+              {/* Little White Hands & Feet */}
+              <circle cx="36" cy="80" r="6" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="2" />
+              <circle cx="84" cy="80" r="6" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="2" />
+              <ellipse cx="48" cy="102" rx="8" ry="4.5" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="2" />
+              <ellipse cx="72" cy="102" rx="8" ry="4.5" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="2" />
+              {/* Round Blue Head & White Face */}
+              <circle cx="60" cy="48" r="28" fill="#0284C7" stroke="#0C4A6E" strokeWidth="2.4" />
+              <ellipse cx="60" cy="53" rx="22" ry="19" fill="#FFFFFF" />
+              {/* Big Oval Eyes */}
+              <ellipse cx="52" cy="40" rx="5.5" ry="7" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="1.8" />
+              <ellipse cx="68" cy="40" rx="5.5" ry="7" fill="#FFFFFF" stroke="#0C4A6E" strokeWidth="1.8" />
+              <circle cx="53.5" cy="41" r="2.2" fill="#0F172A" />
+              <circle cx="66.5" cy="41" r="2.2" fill="#0F172A" />
+              <circle cx="54" cy="39.5" r="0.9" fill="#FFFFFF" />
+              <circle cx="67" cy="39.5" r="0.9" fill="#FFFFFF" />
+              {/* Glossy Red Nose & Smile */}
+              <circle cx="60" cy="48" r="4.5" fill="#EF4444" stroke="#991B1B" strokeWidth="1.5" />
+              <circle cx="58.5" cy="46.5" r="1.4" fill="#FFFFFF" />
+              <line x1="60" y1="52.5" x2="60" y2="62" stroke="#0F172A" strokeWidth="1.8" />
+              <path d="M46 57 Q60 69 74 57" fill="none" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" />
+              {/* 6 Whiskers */}
+              <line x1="36" y1="48" x2="48" y2="50" stroke="#0F172A" strokeWidth="1.5" />
+              <line x1="35" y1="54" x2="48" y2="54" stroke="#0F172A" strokeWidth="1.5" />
+              <line x1="36" y1="60" x2="48" y2="58" stroke="#0F172A" strokeWidth="1.5" />
+              <line x1="84" y1="48" x2="72" y2="50" stroke="#0F172A" strokeWidth="1.5" />
+              <line x1="85" y1="54" x2="72" y2="54" stroke="#0F172A" strokeWidth="1.5" />
+              <line x1="84" y1="60" x2="72" y2="58" stroke="#0F172A" strokeWidth="1.5" />
+              {/* Red Collar & Golden Bell */}
+              <rect x="42" y="69" width="36" height="5.5" rx="2.5" fill="#EF4444" stroke="#991B1B" strokeWidth="1.6" />
+              <circle cx="60" cy="75" r="5" fill="#FACC15" stroke="#92400E" strokeWidth="1.6" />
+              <line x1="56" y1="74" x2="64" y2="74" stroke="#92400E" strokeWidth="1.2" />
+              <circle cx="60" cy="76.5" r="1.2" fill="#92400E" />
+            </g>
+          )}
+
+          {/* Chuột Điện Vàng (Pikachu-inspired) */}
+          {petId === 'pet_thunder_mouse' && (
+            <g>
+              {/* Lightning Bolt Tail */}
+              <g style={{ transformOrigin: '36px 86px', animation: 'petTailWag 0.85s ease-in-out infinite' }}>
+                <polygon
+                  points="40,86 24,78 30,66 10,56 26,44 38,58 32,68 46,78"
+                  fill="#FACC15"
+                  stroke="#854D0E"
+                  strokeWidth="2.2"
+                />
+              </g>
+              {/* Long Pointed Ears with Black Tips */}
+              <path d="M46 42 L30 12 L54 32 Z" fill="#FACC15" stroke="#854D0E" strokeWidth="2.2" />
+              <path d="M36 23 L30 12 L42 20 Z" fill="#1E293B" />
+              <path d="M74 42 L92 14 L66 32 Z" fill="#FACC15" stroke="#854D0E" strokeWidth="2.2" />
+              <path d="M84 24 L92 14 L78 21 Z" fill="#1E293B" />
+              {/* Chubby Yellow Body & Head */}
+              <ellipse cx="60" cy="84" rx="20" ry="20" fill="#FACC15" stroke="#854D0E" strokeWidth="2.2" />
+              <circle cx="60" cy="52" r="24" fill="#FDE047" stroke="#854D0E" strokeWidth="2.2" />
+              {/* Cute Paws */}
+              <ellipse cx="47" cy="82" rx="5" ry="7" transform="rotate(-18 47 82)" fill="#FDE047" stroke="#854D0E" strokeWidth="1.8" />
+              <ellipse cx="73" cy="82" rx="5" ry="7" transform="rotate(18 73 82)" fill="#FDE047" stroke="#854D0E" strokeWidth="1.8" />
+              {/* Sparkling Anime Eyes & Red Electric Cheeks */}
+              <circle cx="51" cy="49" r="4.5" fill="#0F172A" />
+              <circle cx="69" cy="49" r="4.5" fill="#0F172A" />
+              <circle cx="49.5" cy="47.2" r="1.7" fill="#FFFFFF" />
+              <circle cx="67.5" cy="47.2" r="1.7" fill="#FFFFFF" />
+              <circle cx="42" cy="57" r="5.5" fill="#EF4444" opacity="0.92" />
+              <circle cx="78" cy="57" r="5.5" fill="#EF4444" opacity="0.92" />
+              <polygon points="58,53 62,53 60,55.5" fill="#0F172A" />
+              <path d="M54 58 Q57 62 60 59 Q63 62 66 58" fill="none" stroke="#854D0E" strokeWidth="2" strokeLinecap="round" />
+            </g>
+          )}
+
+          {/* Rồng Lửa Nhỏ (Charmander-inspired) */}
+          {petId === 'pet_flame_lizard' && (
+            <g>
+              {/* Burning Flame Tail */}
+              <g style={{ transformOrigin: '38px 88px', animation: 'petTailWag 1.0s ease-in-out infinite' }}>
+                <path d="M40 88 Q20 84 18 64" fill="none" stroke="#F97316" strokeWidth="7" strokeLinecap="round" />
+                <path d="M18 66 C8 54, 14 38, 22 36 C28 48, 30 58, 20 66 Z" fill={`url(#${uid}-fire)`} stroke="#FEF08A" strokeWidth="1.5" />
+                <path d="M19 62 C15 54, 18 46, 22 45 C24 52, 24 58, 19 62 Z" fill="#FEF08A" />
+              </g>
+              {/* Orange Body & Cream Belly */}
+              <ellipse cx="62" cy="84" rx="20" ry="20" fill="#F97316" stroke="#9A3412" strokeWidth="2.2" />
+              <ellipse cx="63" cy="86" rx="13" ry="14" fill="#FEF08A" />
+              {/* Head */}
+              <circle cx="62" cy="49" r="22" fill="#FB923C" stroke="#9A3412" strokeWidth="2.2" />
+              {/* Emerald Eyes */}
+              <ellipse cx="54" cy="48" rx="4.2" ry="5.5" fill="#047857" />
+              <ellipse cx="70" cy="48" rx="4.2" ry="5.5" fill="#047857" />
+              <circle cx="53" cy="46" r="1.7" fill="#FFFFFF" />
+              <circle cx="69" cy="46" r="1.7" fill="#FFFFFF" />
+              <path d="M56 58 Q62 63 68 58" fill="none" stroke="#7C2D12" strokeWidth="2.2" strokeLinecap="round" />
+              {/* Little Arms */}
+              <ellipse cx="44" cy="80" rx="5" ry="6" fill="#FB923C" stroke="#9A3412" strokeWidth="1.8" />
+              <ellipse cx="80" cy="80" rx="5" ry="6" fill="#FB923C" stroke="#9A3412" strokeWidth="1.8" />
+            </g>
+          )}
+
+          {/* Rùa Nước Pha Lê (Squirtle-inspired) */}
+          {petId === 'pet_aqua_turtle' && (
+            <g>
+              {/* Curly Aqua Tail */}
+              <g style={{ transformOrigin: '36px 86px', animation: 'petTailWag 1.1s ease-in-out infinite' }}>
+                <path d="M38 88 C16 86, 12 62, 26 58 C34 56, 34 68, 26 70" fill="none" stroke="#38BDF8" strokeWidth="8" strokeLinecap="round" />
+                <path d="M38 88 C16 86, 12 62, 26 58 C34 56, 34 68, 26 70" fill="none" stroke="#0369A1" strokeWidth="2" strokeLinecap="round" />
+              </g>
+              {/* Brown Shell Back & Cream Plastron */}
+              <ellipse cx="56" cy="84" rx="22" ry="20" fill="#B45309" stroke="#78350F" strokeWidth="2.4" />
+              <ellipse cx="64" cy="85" rx="16" ry="17" fill="#FEF3C7" stroke="#B45309" strokeWidth="2.2" />
+              <line x1="50" y1="85" x2="78" y2="85" stroke="#D97706" strokeWidth="1.6" />
+              <line x1="64" y1="70" x2="64" y2="100" stroke="#D97706" strokeWidth="1.6" />
+              {/* Sky Blue Head */}
+              <circle cx="62" cy="48" r="22" fill="#38BDF8" stroke="#0369A1" strokeWidth="2.2" />
+              <ellipse cx="54" cy="47" rx="4.2" ry="5.5" fill="#7C2D12" />
+              <ellipse cx="70" cy="47" rx="4.2" ry="5.5" fill="#7C2D12" />
+              <circle cx="53" cy="45" r="1.7" fill="#FFFFFF" />
+              <circle cx="69" cy="45" r="1.7" fill="#FFFFFF" />
+              <path d="M54 57 Q62 63 70 57" fill="none" stroke="#0369A1" strokeWidth="2.2" strokeLinecap="round" />
+              {/* Blue Arms */}
+              <ellipse cx="44" cy="80" rx="5" ry="6" fill="#38BDF8" stroke="#0369A1" strokeWidth="1.8" />
+              <ellipse cx="82" cy="80" rx="5" ry="6" fill="#38BDF8" stroke="#0369A1" strokeWidth="1.8" />
+            </g>
+          )}
+
           {petId === 'pet_fox_star' && (
             <g>
               <g style={{ transformOrigin: '36px 86px', animation: 'petTailWag 1.2s ease-in-out infinite' }}>
@@ -161,7 +284,7 @@ export default function AnimePet2DRig({
             </g>
           )}
 
-          {(petId === 'pet_slime_math' || !['pet_fox_star', 'pet_owl_sage', 'pet_cat_lightning', 'pet_dragon_baby', 'pet_phoenix_spirit'].includes(petId)) && (
+          {(petId === 'pet_slime_math' || !['pet_robo_cat', 'pet_thunder_mouse', 'pet_flame_lizard', 'pet_aqua_turtle', 'pet_fox_star', 'pet_owl_sage', 'pet_cat_lightning', 'pet_dragon_baby', 'pet_phoenix_spirit'].includes(petId)) && (
             <g>
               <path
                 d="M26 86 C24 52, 42 36, 60 36 C78 36, 96 52, 94 86 C94 98, 26 98, 26 86 Z"

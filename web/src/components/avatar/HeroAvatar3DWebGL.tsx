@@ -12,6 +12,7 @@ export interface HeroAvatar3DWebGLProps {
   hatId?: string;
   outfitId?: string;
   weaponId?: string;
+  wingId?: string;
   auraId?: string;
   shieldId?: string;
   petId?: string;
@@ -54,6 +55,7 @@ export default function HeroAvatar3DWebGL({
   hatId = 'hat_none',
   outfitId = 'outfit_boy_uniform',
   weaponId = 'weapon_wood_sword',
+  wingId = 'wing_none',
   auraId = 'aura_none',
   shieldId = 'shield_none',
   petId = 'pet_slime_math',
@@ -62,7 +64,7 @@ export default function HeroAvatar3DWebGL({
 }: HeroAvatar3DWebGLProps) {
   const [equipPulse, setEquipPulse] = useState(false);
 
-  const wardrobeState = { gender, hatId, outfitId, weaponId, auraId, shieldId, petId };
+  const wardrobeState = { gender, hatId, outfitId, weaponId, wingId, auraId, shieldId, petId };
   const vfxColor = resolveHeroAuraColor(wardrobeState);
   const isSkillAction = action === 'attack' || action === 'ultimate' || action === 'victory';
   const petAction: 'idle' | 'attack' | 'victory' =
@@ -76,7 +78,7 @@ export default function HeroAvatar3DWebGL({
     setEquipPulse(true);
     const t = window.setTimeout(() => setEquipPulse(false), 620);
     return () => window.clearTimeout(t);
-  }, [gender, hatId, outfitId, weaponId, auraId, shieldId, petId]);
+  }, [gender, hatId, outfitId, weaponId, wingId, auraId, shieldId, petId]);
 
   return (
     <div
@@ -153,7 +155,7 @@ export default function HeroAvatar3DWebGL({
       {/* Equip / Skill Slash Flash */}
       {(isSkillAction || equipPulse) && (
         <div
-          key={`${action}-${hatId}-${outfitId}-${weaponId}-${auraId}-${shieldId}-${petId}`}
+          key={`${action}-${outfitId}-${wingId}-${auraId}-${petId}`}
           aria-hidden="true"
           className="celestia-slash-flash pointer-events-none absolute inset-0 flex items-center justify-center"
         >

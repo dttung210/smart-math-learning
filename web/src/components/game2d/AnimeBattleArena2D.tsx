@@ -91,13 +91,27 @@ const ARENA_CSS = `
 }
 `;
 
-function resolveWeaponSkillType(weaponId: string): 'slash' | 'arrow' | 'magic' | 'petal' | 'thunder' | 'spear' {
-  if (weaponId === 'weapon_leaf_bow' || weaponId === 'weapon_rose_bow') return 'arrow';
-  if (weaponId === 'weapon_magic_wand' || weaponId === 'weapon_octa_staff') return 'magic';
-  if (weaponId === 'weapon_butterfly_fan') return 'petal';
-  if (weaponId === 'weapon_thunder_hammer') return 'thunder';
-  if (weaponId === 'weapon_dragon_spear') return 'spear';
-  return 'slash';
+function resolvePetSkillMeta(petId: string): {
+  kind: 'air_cannon' | 'thunderbolt' | 'fireball' | 'hydro_pump' | 'phoenix_cyclone' | 'crystal_bubbles';
+  label: string;
+  color: string;
+} {
+  if (petId === 'pet_robo_cat') {
+    return { kind: 'air_cannon', label: '🔵 ĐẠI BÁC KHÔNG KHÍ!', color: '#38BDF8' };
+  }
+  if (petId === 'pet_thunder_mouse' || petId === 'pet_cat_lightning') {
+    return { kind: 'thunderbolt', label: '⚡ THẬP VẠN VÔN!', color: '#FACC15' };
+  }
+  if (petId === 'pet_flame_lizard' || petId === 'pet_dragon_baby') {
+    return { kind: 'fireball', label: '🔥 CẦU LỬA RỰC CHÁY!', color: '#F97316' };
+  }
+  if (petId === 'pet_aqua_turtle') {
+    return { kind: 'hydro_pump', label: '🌊 THỦY PHÁO ÁP SUẤT!', color: '#0EA5E9' };
+  }
+  if (petId === 'pet_phoenix_spirit') {
+    return { kind: 'phoenix_cyclone', label: '🔥 LỐC LỬA PHƯỢNG HOÀNG!', color: '#F59E0B' };
+  }
+  return { kind: 'crystal_bubbles', label: '💧 BỌT PHA LÊ TOÁN HỌC!', color: '#38BDF8' };
 }
 
 export default function AnimeBattleArena2D({
@@ -120,8 +134,10 @@ export default function AnimeBattleArena2D({
   const [heroHitFlash, setHeroHitFlash] = useState(false);
 
   const vfxColor = resolveHeroAuraColor(wardrobe);
-  const weaponId = wardrobe?.weaponId || 'weapon_wood_sword';
-  const skillType = resolveWeaponSkillType(weaponId);
+  const isGunner =
+    wardrobe?.outfitId === 'outfit_boy_neon_jacket' ||
+    wardrobe?.outfitId === 'outfit_girl_sporty';
+  const skillType = isGunner ? 'arrow' : 'slash';
 
   // Initial 1.1s Auto-Run entrance into battle stance
   useEffect(() => {
@@ -194,17 +210,8 @@ export default function AnimeBattleArena2D({
       : heroDashing
         ? 'attack'
         : 'idle';
-  const petLeft = heroPhase === 'dash' || heroPhase === 'strike' ? '45%' : '7%';
-  const petProjColor =
-    petId === 'pet_dragon_baby' || petId === 'pet_phoenix_spirit'
-      ? '#F97316'
-      : petId === 'pet_cat_lightning'
-        ? '#FACC15'
-        : petId === 'pet_owl_sage'
-          ? '#C084FC'
-          : petId === 'pet_fox_star'
-            ? '#FBBF24'
-            : '#38BDF8';
+  const petLeft = heroPhase === 'dash' || heroPhase === 'strike' ? '44%' : '7%';
+  const petSkill = resolvePetSkillMeta(petId);
 
   const stageBgMap: Record<1 | 2 | 3 | 4, string> = {
     1: '/images/game3d/stage1-bridge-3d.jpg',
@@ -475,29 +482,11 @@ export default function AnimeBattleArena2D({
           style={{ animation: 'xSlashPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
         >
           {skillType === 'arrow' ? (
-            <svg width="130" height="44" viewBox="0 0 130 44">
-              <line x1="6" y1="22" x2="108" y2="22" stroke={vfxColor} strokeWidth="7" strokeLinecap="round" />
-              <polygon points="100,6 128,22 100,38" fill="#FEF08A" />
-            </svg>
-          ) : skillType === 'magic' ? (
-            <svg width="108" height="108" viewBox="0 0 108 108">
-              <circle cx="54" cy="54" r="38" fill={vfxColor} fillOpacity="0.45" stroke="#FEF08A" strokeWidth="5" />
-              <polygon points="54,10 98,54 54,98 10,54" fill="#FFFFFF" fillOpacity="0.85" />
-            </svg>
-          ) : skillType === 'petal' ? (
-            <svg width="116" height="90" viewBox="0 0 116 90">
-              <ellipse cx="34" cy="28" rx="18" ry="8" transform="rotate(-24 34 28)" fill="#F472B6" />
-              <ellipse cx="78" cy="52" rx="20" ry="9" transform="rotate(18 78 52)" fill="#FBCFE8" />
-              <ellipse cx="56" cy="22" rx="16" ry="7" fill="#67E8F9" />
-            </svg>
-          ) : skillType === 'thunder' ? (
-            <svg width="100" height="120" viewBox="0 0 100 120">
-              <polygon points="56,4 22,62 48,62 34,116 82,46 54,46" fill="#FACC15" stroke="#FEF08A" strokeWidth="3.5" />
-            </svg>
-          ) : skillType === 'spear' ? (
-            <svg width="136" height="52" viewBox="0 0 136 52">
-              <path d="M6 26 L108 26" stroke="#F97316" strokeWidth="9" strokeLinecap="round" />
-              <polygon points="98,6 134,26 98,46" fill="#FEF08A" />
+            /* Fontaine Crystal Gunner Energy Blast */
+            <svg width="144" height="54" viewBox="0 0 144 54">
+              <line x1="6" y1="27" x2="118" y2="27" stroke="#38BDF8" strokeWidth="10" strokeLinecap="round" />
+              <line x1="12" y1="27" x2="112" y2="27" stroke="#E0F2FE" strokeWidth="4" strokeLinecap="round" />
+              <polygon points="108,8 140,27 108,46" fill="#FEF08A" stroke="#38BDF8" strokeWidth="2.5" />
             </svg>
           ) : (
             /* Huge Crescent Sword Slash (or X-Slash on Ultimate) */
@@ -511,21 +500,106 @@ export default function AnimeBattleArena2D({
         </div>
       )}
 
-      {/* ================= PET MINI SUPPORT PROJECTILE ================= */}
+      {/* ================= PET SIGNATURE COMBAT SKILL VFX ================= */}
       {heroSkillBurst > 0 && petId !== 'pet_none' && (
-        <div
-          key={`pet-vfx-${heroSkillBurst}`}
-          className="pointer-events-none absolute bottom-[30%] left-[44%] z-25"
-          style={{ animation: 'projFlyRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
-        >
-          <svg width="34" height="34" viewBox="0 0 34 34">
-            <polygon
-              points="17,2 21,12 32,13 23,20 26,31 17,25 8,31 11,20 2,13 13,12"
-              fill={petProjColor}
-              stroke="#FFFFFF"
-              strokeWidth="2"
-            />
-          </svg>
+        <div key={`pet-skill-${heroSkillBurst}`} className="pointer-events-none absolute inset-0 z-25">
+          {/* Pet Skill Name Popup Badge */}
+          <div
+            className="absolute bottom-[54%] left-[40%] rounded-full border border-white/60 bg-slate-950/85 px-3 py-0.5 text-[11px] font-black shadow-lg"
+            style={{
+              color: petSkill.color,
+              animation: 'reactionPop 0.8s ease-out forwards',
+            }}
+          >
+            {petSkill.label}
+          </div>
+
+          {petSkill.kind === 'air_cannon' && (
+            /* Doraemon Air Cannon: 3 Expanding Cyan Shockwave Rings */
+            <div
+              className="absolute bottom-[28%] left-[44%]"
+              style={{ animation: 'projFlyRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+            >
+              <svg width="96" height="84" viewBox="0 0 96 84">
+                <ellipse cx="22" cy="42" rx="10" ry="22" fill="none" stroke="#BAE6FD" strokeWidth="4" opacity="0.8" />
+                <ellipse cx="48" cy="42" rx="14" ry="30" fill="none" stroke="#38BDF8" strokeWidth="5" opacity="0.92" />
+                <ellipse cx="76" cy="42" rx="16" ry="36" fill="none" stroke="#0284C7" strokeWidth="6" />
+              </svg>
+            </div>
+          )}
+
+          {petSkill.kind === 'thunderbolt' && (
+            /* Pikachu 100,000V Sky Thunderbolt striking straight onto Boss */
+            <div
+              className="absolute right-[12%] top-[4%] bottom-[16%] w-28"
+              style={{ animation: 'xSlashPop 0.52s ease-out forwards' }}
+            >
+              <svg viewBox="0 0 110 220" className="h-full w-full overflow-visible">
+                <polygon
+                  points="62,0 24,92 54,92 30,210 92,76 58,76"
+                  fill="#FACC15"
+                  stroke="#FFFFFF"
+                  strokeWidth="4"
+                />
+                <circle cx="52" cy="196" r="24" fill="#FEF08A" opacity="0.85" />
+              </svg>
+            </div>
+          )}
+
+          {petSkill.kind === 'fireball' && (
+            /* Charmander Swirling Fireball */
+            <div
+              className="absolute bottom-[30%] left-[44%]"
+              style={{ animation: 'projFlyRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+            >
+              <svg width="88" height="68" viewBox="0 0 88 68">
+                <ellipse cx="46" cy="34" rx="34" ry="22" fill="#EA580C" opacity="0.9" />
+                <ellipse cx="54" cy="34" rx="22" ry="15" fill="#F97316" />
+                <circle cx="62" cy="34" r="11" fill="#FEF08A" />
+              </svg>
+            </div>
+          )}
+
+          {petSkill.kind === 'hydro_pump' && (
+            /* Squirtle High-Pressure Hydro Pump Beam */
+            <div
+              className="absolute bottom-[30%] left-[46%] right-[16%] h-14 origin-left"
+              style={{ animation: 'fireBreathBeam 0.52s ease-out forwards' }}
+            >
+              <svg viewBox="0 0 420 56" preserveAspectRatio="none" className="h-full w-full">
+                <rect x="0" y="10" width="420" height="36" rx="18" fill="#0284C7" opacity="0.88" />
+                <rect x="0" y="18" width="420" height="20" rx="10" fill="#38BDF8" />
+                <rect x="0" y="24" width="420" height="8" rx="4" fill="#E0F2FE" />
+              </svg>
+            </div>
+          )}
+
+          {petSkill.kind === 'phoenix_cyclone' && (
+            /* Phoenix Golden Flame Cyclone */
+            <div
+              className="absolute bottom-[20%] right-[10%]"
+              style={{ animation: 'xSlashPop 0.58s ease-out forwards' }}
+            >
+              <svg width="136" height="136" viewBox="0 0 136 136">
+                <circle cx="68" cy="68" r="54" fill="none" stroke="#F97316" strokeWidth="9" strokeDasharray="24 12" />
+                <circle cx="68" cy="68" r="36" fill="#FDE047" fillOpacity="0.45" stroke="#FEF08A" strokeWidth="5" />
+              </svg>
+            </div>
+          )}
+
+          {petSkill.kind === 'crystal_bubbles' && (
+            /* Slime Crystal Water Bubble Burst */
+            <div
+              className="absolute bottom-[30%] left-[44%]"
+              style={{ animation: 'projFlyRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+            >
+              <svg width="86" height="64" viewBox="0 0 86 64">
+                <circle cx="26" cy="36" r="14" fill="#38BDF8" fillOpacity="0.75" stroke="#E0F2FE" strokeWidth="3" />
+                <circle cx="52" cy="24" r="16" fill="#0EA5E9" fillOpacity="0.82" stroke="#FFFFFF" strokeWidth="3" />
+                <circle cx="68" cy="44" r="12" fill="#7DD3FC" fillOpacity="0.85" stroke="#FFFFFF" strokeWidth="2.5" />
+              </svg>
+            </div>
+          )}
         </div>
       )}
 

@@ -20,7 +20,6 @@ import {
   type WardrobeCategory,
   type WardrobeItem,
 } from '@/lib/wardrobeCatalog';
-import { resolveEquippedGearBadges } from '@/lib/wardrobeStudioAssets';
 import { cn } from '@/lib/utils';
 
 export interface WardrobeShopModalProps {
@@ -32,12 +31,48 @@ export interface WardrobeShopModalProps {
 }
 
 const CATEGORY_TABS: Array<{ id: WardrobeCategory; label: string; emoji: string }> = [
-  { id: 'outfit', label: 'Nhân vật', emoji: '✦' },
-  { id: 'hat', label: 'Mũ', emoji: '✦' },
-  { id: 'shield', label: 'Khiên', emoji: '✦' },
-  { id: 'weapon', label: 'Vũ khí', emoji: '✦' },
-  { id: 'pet', label: 'Linh vật', emoji: '✦' },
-  { id: 'aura', label: 'Cánh Lượn', emoji: '✦' },
+  { id: 'outfit', label: 'Trang Phục', emoji: '✦' },
+  { id: 'pet', label: 'Linh Vật', emoji: '🐾' },
+  { id: 'wing', label: 'Cánh Lượn', emoji: '🪽' },
+  { id: 'aura', label: 'Hiệu Ứng', emoji: '✨' },
+];
+
+const CURATED_OUTFIT_IDS: Record<AvatarGender, string[]> = {
+  boy: [
+    'outfit_boy_uniform',
+    'outfit_boy_neon_jacket',
+    'outfit_boy_soccer_math',
+    'outfit_boy_silver_armor',
+    'outfit_boy_thunder_warrior',
+    'outfit_boy_fire_dragon',
+  ],
+  girl: [
+    'outfit_girl_uniform',
+    'outfit_girl_sporty',
+    'outfit_girl_morning_star',
+    'outfit_girl_moon_mage',
+    'outfit_girl_jade_mermaid',
+    'outfit_girl_phoenix_queen',
+  ],
+};
+
+const CURATED_PET_IDS = [
+  'pet_none',
+  'pet_slime_math',
+  'pet_robo_cat',
+  'pet_thunder_mouse',
+  'pet_flame_lizard',
+  'pet_aqua_turtle',
+  'pet_phoenix_spirit',
+];
+
+const CURATED_AURA_IDS = [
+  'aura_none',
+  'aura_sakura_petals',
+  'aura_frost_crystal',
+  'aura_electro_storm',
+  'aura_fire_dragon',
+  'aura_galaxy_halo',
 ];
 
 const TIER_BADGES: Record<
@@ -78,12 +113,10 @@ export function WardrobeShopModal({
   const [pickedGender, setPickedGender] = useState<AvatarGender>(wardrobe.gender ?? 'boy');
   const [previewAction, setPreviewAction] = useState<HeroStudioAction>('idle');
   const [previewSlots, setPreviewSlots] = useState({
-    hatId: wardrobe.hatId,
     outfitId: wardrobe.outfitId,
-    weaponId: wardrobe.weaponId,
-    auraId: wardrobe.auraId,
-    shieldId: wardrobe.shieldId || 'shield_none',
     petId: wardrobe.petId || 'pet_slime_math',
+    wingId: wardrobe.wingId || 'wing_none',
+    auraId: wardrobe.auraId || 'aura_none',
   });
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -92,12 +125,10 @@ export function WardrobeShopModal({
     if (!open) return;
     setPickedGender(wardrobe.gender ?? 'boy');
     setPreviewSlots({
-      hatId: wardrobe.hatId,
       outfitId: wardrobe.outfitId,
-      weaponId: wardrobe.weaponId,
-      auraId: wardrobe.auraId,
-      shieldId: wardrobe.shieldId || 'shield_none',
       petId: wardrobe.petId || 'pet_slime_math',
+      wingId: wardrobe.wingId || 'wing_none',
+      auraId: wardrobe.auraId || 'aura_none',
     });
     setFeedback(null);
   }, [open, wardrobe]);
@@ -112,47 +143,68 @@ export function WardrobeShopModal({
   const needsGenderLock = !wardrobe.genderLocked || !wardrobe.gender;
 
   const catalogItems = useMemo(() => {
-    return getCatalogForGender(effectiveGender).filter((item) => item.category === activeCategory);
+    const allForGender = getCatalogForGender(effectiveGender).filter(
+      (item) => item.category === activeCategory
+    );
+    if (activeCategory === 'outfit') {
+      const allowed = CURATED_OUTFIT_IDS[effectiveGender];
+      return allowed
+        .map((id) => allForGender.find((it) => it.id === id))
+        .filter((it): it is WardrobeItem => Boolean(it));
+    }
+    if (activeCategory === 'pet') {
+      return CURATED_PET_IDS
+        .map((id) => allForGender.find((it) => it.id === id))
+        .filter((it): it is WardrobeItem => Boolean(it));
+    }
+    if (activeCategory === 'aura') {
+      return CURATED_AURA_IDS
+        .map((id) => allForGender.find((it) => it.id === id))
+        .filter((it): it is WardrobeItem => Boolean(it));
+    }
+    return allForGender;
   }, [effectiveGender, activeCategory]);
 
   const activePreviewId =
     activeCategory === 'outfit'
       ? previewSlots.outfitId
-      : activeCategory === 'hat'
-        ? previewSlots.hatId
-        : activeCategory === 'shield'
-          ? previewSlots.shieldId
-          : activeCategory === 'weapon'
-            ? previewSlots.weaponId
-            : activeCategory === 'pet'
-              ? previewSlots.petId
-              : previewSlots.auraId;
+      : activeCategory === 'pet'
+        ? previewSlots.petId
+        : activeCategory === 'wing'
+          ? previewSlots.wingId
+          : previewSlots.auraId;
 
   const previewItem = getWardrobeItem(activePreviewId) ?? catalogItems[0];
   const ownedSet = useMemo(() => new Set(wardrobe.ownedItems), [wardrobe.ownedItems]);
   const equippedBadges = useMemo(() => {
-    const base = resolveEquippedGearBadges({
-      gender: effectiveGender,
-      hatId: previewSlots.hatId,
-      outfitId: previewSlots.outfitId,
-      weaponId: previewSlots.weaponId,
-      auraId: previewSlots.auraId,
-    });
-    const shieldItem = getWardrobeItem(previewSlots.shieldId);
+    const outfitItem = getWardrobeItem(previewSlots.outfitId);
     const petItem = getWardrobeItem(previewSlots.petId);
+    const wingItem = getWardrobeItem(previewSlots.wingId);
+    const auraItem = getWardrobeItem(previewSlots.auraId);
     return [
-      ...base,
       {
-        slot: 'shield',
-        label: 'Khiên',
-        name: shieldItem?.name || 'Không cầm khiên',
-        color: shieldItem?.color || '#94A3B8',
+        slot: 'outfit',
+        label: 'Trang phục',
+        name: outfitItem?.name || (effectiveGender === 'girl' ? 'Đồng phục Nữ' : 'Đồng phục Nam'),
+        color: outfitItem?.color || '#38BDF8',
       },
       {
         slot: 'pet',
         label: 'Linh vật',
         name: petItem?.name || 'Slime Toán Học',
         color: petItem?.color || '#38BDF8',
+      },
+      {
+        slot: 'wing',
+        label: 'Cánh lượn',
+        name: wingItem?.name || 'Không mang cánh',
+        color: wingItem?.color || '#D3BC8E',
+      },
+      {
+        slot: 'aura',
+        label: 'Hiệu ứng',
+        name: auraItem?.name || 'Tắt hiệu ứng',
+        color: auraItem?.color || '#94A3B8',
       },
     ];
   }, [effectiveGender, previewSlots]);
@@ -166,12 +218,10 @@ export function WardrobeShopModal({
       const res = await chooseStudentGender(pickedGender);
       onWardrobeChange(res.wardrobe);
       setPreviewSlots({
-        hatId: res.wardrobe.hatId,
         outfitId: res.wardrobe.outfitId,
-        weaponId: res.wardrobe.weaponId,
-        auraId: res.wardrobe.auraId,
-        shieldId: res.wardrobe.shieldId || 'shield_none',
         petId: res.wardrobe.petId || 'pet_slime_math',
+        wingId: res.wardrobe.wingId || 'wing_none',
+        auraId: res.wardrobe.auraId || 'aura_none',
       });
       setPreviewAction('victory');
       triggerCartoonBurst(null, 'candy');
@@ -189,20 +239,18 @@ export function WardrobeShopModal({
   function handleSelectPreview(item: WardrobeItem) {
     setFeedback(null);
     setPreviewAction(
-      item.category === 'hat'
-        ? 'greet'
-        : item.category === 'weapon'
-          ? 'attack'
+      item.category === 'pet'
+        ? 'attack'
+        : item.category === 'aura'
+          ? 'ultimate'
           : 'victory'
     );
     setPreviewSlots((prev) => ({
       ...prev,
-      hatId: item.category === 'hat' ? item.id : prev.hatId,
       outfitId: item.category === 'outfit' ? item.id : prev.outfitId,
-      weaponId: item.category === 'weapon' ? item.id : prev.weaponId,
-      auraId: item.category === 'aura' ? item.id : prev.auraId,
-      shieldId: item.category === 'shield' ? item.id : prev.shieldId,
       petId: item.category === 'pet' ? item.id : prev.petId,
+      wingId: item.category === 'wing' ? item.id : prev.wingId,
+      auraId: item.category === 'aura' ? item.id : prev.auraId,
     }));
   }
 
@@ -219,15 +267,11 @@ export function WardrobeShopModal({
         const payload =
           item.category === 'outfit'
             ? { outfitId: item.id }
-            : item.category === 'hat'
-              ? { hatId: item.id }
-              : item.category === 'shield'
-                ? { shieldId: item.id }
-                : item.category === 'weapon'
-                  ? { weaponId: item.id }
-                  : item.category === 'pet'
-                    ? { petId: item.id }
-                    : { auraId: item.id };
+            : item.category === 'pet'
+              ? { petId: item.id }
+              : item.category === 'wing'
+                ? { wingId: item.id }
+                : { auraId: item.id };
         const res = await equipWardrobeItems(payload);
         onWardrobeChange(res.wardrobe);
         setPreviewAction('victory');
@@ -253,11 +297,9 @@ export function WardrobeShopModal({
   const isPreviewOwned = previewItem ? ownedSet.has(previewItem.id) || previewItem.price === 0 : false;
   const isPreviewEquipped = previewItem
     ? (previewItem.category === 'outfit' && wardrobe.outfitId === previewItem.id) ||
-      (previewItem.category === 'hat' && wardrobe.hatId === previewItem.id) ||
-      (previewItem.category === 'shield' && (wardrobe.shieldId || 'shield_none') === previewItem.id) ||
-      (previewItem.category === 'weapon' && wardrobe.weaponId === previewItem.id) ||
       (previewItem.category === 'pet' && (wardrobe.petId || 'pet_slime_math') === previewItem.id) ||
-      (previewItem.category === 'aura' && wardrobe.auraId === previewItem.id)
+      (previewItem.category === 'wing' && (wardrobe.wingId || 'wing_none') === previewItem.id) ||
+      (previewItem.category === 'aura' && (wardrobe.auraId || 'aura_none') === previewItem.id)
     : false;
 
   return (
@@ -403,9 +445,7 @@ export function WardrobeShopModal({
                     <div className="flex h-full w-full items-center justify-center">
                       <CartoonHeroAvatar
                         gender={effectiveGender}
-                        hatId={previewSlots.hatId}
                         outfitId={previewSlots.outfitId}
-                        weaponId={previewSlots.weaponId}
                         auraId={previewSlots.auraId}
                         action={previewAction === 'greet' ? 'victory' : previewAction}
                         size={180}
@@ -415,19 +455,17 @@ export function WardrobeShopModal({
                 >
                   <HeroAvatar3DWebGL
                     gender={effectiveGender}
-                    hatId={previewSlots.hatId}
                     outfitId={previewSlots.outfitId}
-                    weaponId={previewSlots.weaponId}
-                    auraId={previewSlots.auraId}
-                    shieldId={previewSlots.shieldId}
                     petId={previewSlots.petId}
+                    wingId={previewSlots.wingId}
+                    auraId={previewSlots.auraId}
                     action={previewAction}
                     className="h-full w-full"
                   />
                 </Suspense>
                 <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2">
                   <span className="truncate rounded-full border border-white/15 bg-slate-950/75 px-3 py-0.5 text-[10px] font-bold text-teal-100 backdrop-blur-sm">
-                    ✨ Đổi Giáp / Váy / Mũ / Vũ Khí / Cánh — Nhân vật Anime thay đổi chi tiết ngay lập tức!
+                    ✨ 6 Trang phục độc bản • Linh vật Pokémon/Doraemon • Cánh lượn &amp; Hiệu ứng!
                   </span>
                 </div>
               </div>
@@ -531,11 +569,9 @@ export function WardrobeShopModal({
                   const isSelected = activePreviewId === item.id;
                   const isEquipped =
                     (item.category === 'outfit' && wardrobe.outfitId === item.id) ||
-                    (item.category === 'hat' && wardrobe.hatId === item.id) ||
-                    (item.category === 'shield' && (wardrobe.shieldId || 'shield_none') === item.id) ||
-                    (item.category === 'weapon' && wardrobe.weaponId === item.id) ||
                     (item.category === 'pet' && (wardrobe.petId || 'pet_slime_math') === item.id) ||
-                    (item.category === 'aura' && wardrobe.auraId === item.id);
+                    (item.category === 'wing' && (wardrobe.wingId || 'wing_none') === item.id) ||
+                    (item.category === 'aura' && (wardrobe.auraId || 'aura_none') === item.id);
                   const tierMeta = TIER_BADGES[item.tier];
 
                   return (
