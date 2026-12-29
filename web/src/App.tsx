@@ -147,36 +147,30 @@ function PageSkeleton() {
 
 type PaletteId =
   | 'genshin-teyvat'
-  | 'crimson-gold'
-  | 'emerald-gold'
-  | 'sapphire-coral'
-  | 'royal-violet'
-  | 'multicolor-vivid'
-  | 'sunset-amber'
-  | 'ocean-mint'
-  | 'sakura-indigo';
+  | 'mondstadt-anemo'
+  | 'liyue-geo'
+  | 'inazuma-electro'
+  | 'sumeru-dendro'
+  | 'fontaine-hydro'
+  | 'natlan-pyro';
 
-const COLOR_PALETTES: Array<{ id: PaletteId; label: string; dot: string; dot2: string }> = [
-  { id: 'genshin-teyvat', label: '✦ Teyvat (Genshin)', dot: 'bg-[#1E2D52]', dot2: 'bg-[#D3BC8E]' },
-  { id: 'crimson-gold', label: '👑 Đỏ Hoàng Gia – Vàng Kim', dot: 'bg-[#991B1B]', dot2: 'bg-[#F59E0B]' },
-  { id: 'emerald-gold', label: '🌿 Ngọc Bích – Vàng Kim', dot: 'bg-[#0F766E]', dot2: 'bg-[#F59E0B]' },
-  { id: 'sapphire-coral', label: '🔷 Xanh Học Viện – Cam San Hô', dot: 'bg-[#1D4ED8]', dot2: 'bg-[#F97316]' },
-  { id: 'royal-violet', label: '🔮 Tím Hoàng Tộc – Vàng Chanh', dot: 'bg-[#6D28D9]', dot2: 'bg-[#EAB308]' },
-  { id: 'multicolor-vivid', label: '🌈 Đa Sắc Học Đường', dot: 'bg-[#4F46E5]', dot2: 'bg-[#059669]' },
-  { id: 'sunset-amber', label: '☀️ Hoàng Hôn Năng Động', dot: 'bg-[#EA580C]', dot2: 'bg-[#F59E0B]' },
-  { id: 'ocean-mint', label: '🌊 Đại Dương Neon', dot: 'bg-[#0284C7]', dot2: 'bg-[#0D9488]' },
-  { id: 'sakura-indigo', label: '🌸 Anh Đào Học Viện', dot: 'bg-[#DB2777]', dot2: 'bg-[#4F46E5]' },
+const COLOR_PALETTES: Array<{ id: PaletteId; shortLabel: string; label: string; dot: string; dot2: string }> = [
+  { id: 'genshin-teyvat', shortLabel: '✦ Celestia', label: '✦ Celestia — Bầu Trời Hoàng Kim', dot: 'bg-[#1E2D52]', dot2: 'bg-[#D3BC8E]' },
+  { id: 'mondstadt-anemo', shortLabel: '🍃 Mondstadt', label: '🍃 Mondstadt — Thành Phố Tự Do', dot: 'bg-[#0D9488]', dot2: 'bg-[#38BDF8]' },
+  { id: 'liyue-geo', shortLabel: '🪨 Liyue', label: '🪨 Liyue — Cảng Đá Hoàng Hôn', dot: 'bg-[#B45309]', dot2: 'bg-[#F59E0B]' },
+  { id: 'inazuma-electro', shortLabel: '⚡ Inazuma', label: '⚡ Inazuma — Xứ Sở Hoa Anh Đào', dot: 'bg-[#6D28D9]', dot2: 'bg-[#F472B6]' },
+  { id: 'sumeru-dendro', shortLabel: '🌿 Sumeru', label: '🌿 Sumeru — Học Viện Tri Thức', dot: 'bg-[#15803D]', dot2: 'bg-[#D3BC8E]' },
+  { id: 'fontaine-hydro', shortLabel: '💧 Fontaine', label: '💧 Fontaine — Kinh Đô Pha Lê', dot: 'bg-[#1D4ED8]', dot2: 'bg-[#67E8F9]' },
+  { id: 'natlan-pyro', shortLabel: '🔥 Natlan', label: '🔥 Natlan — Lãnh Địa Hỏa Long', dot: 'bg-[#991B1B]', dot2: 'bg-[#F97316]' },
 ];
 
 function normalizePalette(raw: string | null): PaletteId {
-  if (raw === 'crimson-gold') return 'crimson-gold';
-  if (raw === 'emerald-gold') return 'emerald-gold';
-  if (raw === 'sapphire-coral') return 'sapphire-coral';
-  if (raw === 'royal-violet') return 'royal-violet';
-  if (raw === 'multicolor-vivid') return 'multicolor-vivid';
-  if (raw === 'sunset-amber') return 'sunset-amber';
-  if (raw === 'ocean-mint') return 'ocean-mint';
-  if (raw === 'sakura-indigo') return 'sakura-indigo';
+  if (raw === 'mondstadt-anemo') return 'mondstadt-anemo';
+  if (raw === 'liyue-geo') return 'liyue-geo';
+  if (raw === 'inazuma-electro') return 'inazuma-electro';
+  if (raw === 'sumeru-dendro') return 'sumeru-dendro';
+  if (raw === 'fontaine-hydro') return 'fontaine-hydro';
+  if (raw === 'natlan-pyro') return 'natlan-pyro';
   return 'genshin-teyvat';
 }
 
@@ -212,7 +206,7 @@ export default function App() {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [palette, setPalette] = useState<PaletteId>(() => {
     try {
-      return normalizePalette(window.localStorage.getItem('sml_palette_v110'));
+      return normalizePalette(window.localStorage.getItem('sml_teyvat_nation_v151'));
     } catch {
       return 'genshin-teyvat';
     }
@@ -318,7 +312,7 @@ export default function App() {
     setPalette(next);
     setPaletteOpen(false);
     try {
-      window.localStorage.setItem('sml_palette_v110', next);
+      window.localStorage.setItem('sml_teyvat_nation_v151', next);
     } catch {}
   };
 
@@ -427,7 +421,8 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const activePaletteDot = COLOR_PALETTES.find((p) => p.id === palette)?.dot || 'bg-[#0D9488]';
+  const activePaletteMeta = COLOR_PALETTES.find((p) => p.id === palette) || COLOR_PALETTES[0];
+  const activePaletteDot = activePaletteMeta.dot;
   const activeNavItem = NAV_ITEMS.find((i) => i.id === view) ?? NAV_ITEMS[0];
   const activeTabTheme = TAB_STUDIO_THEME[view];
 
@@ -779,12 +774,12 @@ export default function App() {
                     setPaletteOpen((v) => !v);
                     setExploreOpen(false);
                   }}
-                  aria-label="Đổi bảng màu"
-                  title="Đổi bảng màu"
-                  className="taskbar-pill-violet flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-bold transition"
+                  aria-label="Chọn Vùng Đất Teyvat"
+                  title="Chọn Vùng Đất Teyvat (Genshin Impact)"
+                  className="flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#D3BC8E]/80 bg-[#1B2642] px-3 text-xs font-extrabold text-[#ECE5D8] shadow-sm transition hover:border-[#FDE68A] hover:bg-[#254A8A]"
                 >
-                  <CartoonIcon name="artist-palette" size={16} />
-                  <span className={cn('h-2 w-2 shrink-0 rounded-full ring-1 ring-white/50', activePaletteDot)} />
+                  <span className={cn('h-2 w-2 shrink-0 rounded-full ring-1 ring-[#D3BC8E]', activePaletteDot)} />
+                  <span className="hidden sm:inline">{activePaletteMeta.shortLabel}</span>
                 </button>
                 <AnimatePresence>
                   {paletteOpen && (
@@ -793,14 +788,14 @@ export default function App() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.97 }}
                       transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                      className="teal-glass-card absolute right-0 top-11 z-50 w-72 rounded-2xl p-3 text-popover-foreground shadow-xl"
+                      className="teal-glass-card absolute right-0 top-11 z-50 w-80 rounded-2xl p-3 text-popover-foreground shadow-2xl"
                     >
                       <div className="flex items-center justify-between px-1 pb-2">
                         <span className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                          Chọn Gói Màu Sắc
+                          ✦ Chọn Vùng Đất Teyvat
                         </span>
-                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
-                          8 Gói Màu
+                        <span className="rounded-full border border-[#D3BC8E]/70 bg-[#1B2642] px-2 py-0.5 text-[10px] font-extrabold text-[#ECE5D8]">
+                          7 Vùng Đất
                         </span>
                       </div>
                       <div className="flex flex-col gap-1.5">

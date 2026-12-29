@@ -1954,6 +1954,148 @@ body {
   }
 }
 
+/* =====================================================================
+   v151.0 — 7 VÙNG ĐẤT TEYVAT (GENSHIN IMPACT FULL UI SYSTEM)
+===================================================================== */
+:root[data-palette='mondstadt-anemo'] {
+  --pack-sidebar: linear-gradient(180deg, #0D2B2E 0%, #114045 100%);
+  --pack-sidebar-border: rgba(110, 231, 183, 0.55);
+  --pack-hero: linear-gradient(135deg, #0F3D3E 0%, #0D9488 55%, #0284C7 100%);
+  --pack-hero-border: rgba(211, 188, 142, 0.78);
+  --pack-band-a: #E8F8F5;
+  --pack-band-b: #D2EFEA;
+  --pack-band-accent: linear-gradient(135deg, #CCFBF1 0%, #E0F2FE 100%);
+  --pack-primary: #0F766E;
+  --pack-gold: linear-gradient(135deg, #C89B3C 0%, #E8B84B 100%);
+  --pack-gold-fg: #0F172A;
+  --pack-card-bg: #FAFFFE;
+  --pack-card-border: rgba(13, 148, 136, 0.52);
+  --pack-dark-bg: #07191C;
+  --pack-dark-card: #0D2529;
+  --pack-dark-border: rgba(94, 234, 212, 0.35);
+}
+
+:root[data-palette='liyue-geo'] {
+  --pack-sidebar: linear-gradient(180deg, #27190B 0%, #3E2710 100%);
+  --pack-sidebar-border: rgba(245, 198, 96, 0.6);
+  --pack-hero: linear-gradient(135deg, #451A03 0%, #92400E 55%, #B45309 100%);
+  --pack-hero-border: rgba(251, 191, 36, 0.78);
+  --pack-band-a: #FBF2DC;
+  --pack-band-b: #F3E0B5;
+  --pack-band-accent: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+  --pack-primary: #B45309;
+  --pack-gold: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+  --pack-gold-fg: #1C1917;
+  --pack-card-bg: #FFFDF5;
+  --pack-card-border: rgba(180, 120, 32, 0.62);
+  --pack-dark-bg: #161008;
+  --pack-dark-card: #24190C;
+  --pack-dark-border: rgba(245, 198, 96, 0.4);
+}
+
+:root[data-palette='inazuma-electro'] {
+  --pack-sidebar: linear-gradient(180deg, #1A0E33 0%, #2D1654 100%);
+  --pack-sidebar-border: rgba(244, 114, 182, 0.55);
+  --pack-hero: linear-gradient(135deg, #2E1065 0%, #6D28D9 52%, #BE185D 100%);
+  --pack-hero-border: rgba(244, 114, 182, 0.7);
+  --pack-band-a: #F5EEFE;
+  --pack-band-b: #EBD9FD;
+  --pack-band-accent: linear-gradient(135deg, #F3E8FF 0%, #FCE7F3 100%);
+  --pack-primary: #6D28D9;
+  --pack-gold: linear-gradient(135deg, #D3BC8E 0%, #F472B6 100%);
+  --pack-gold-fg: #1E1B4B;
+  --pack-card-bg: #FDFBFF;
+  --pack-card-border: rgba(147, 51, 234, 0.45);
+  --pack-dark-bg: #0E081C;
+  --pack-dark-card: #1A0F30;
+  --pack-dark-border: rgba(192, 132, 252, 0.4);
+}
+
+:root[data-palette='sumeru-dendro'] {
+  --pack-sidebar: linear-gradient(180deg, #0E261A 0%, #163C28 100%);
+  --pack-sidebar-border: rgba(211, 188, 142, 0.58);
+  --pack-hero: linear-gradient(135deg, #064E3B 0%, #15803D 55%, #0F766E 100%);
+  --pack-hero-border: rgba(211, 188, 142, 0.75);
+  --pack-band-a: #ECF8F0;
+  --pack-band-b: #D7EFE0;
+  --pack-band-accent: linear-gradient(135deg, #DCFCE7 0%, #F3E8D2 100%);
+  --pack-primary: #15803D;
+  --pack-gold: linear-gradient(135deg, #C89B3C 0%, #E8B84B 100%);
+  --pack-gold-fg: #052E16;
+  --pack-card-bg: #FBFFFC;
+  --pack-card-border: rgba(21, 128, 61, 0.48);
+  --pack-dark-bg: #07150E;
+  --pack-dark-card: #0F261A;
+  --pack-dark-border: rgba(134, 239, 172, 0.35);
+}
+
+:root[data-palette='fontaine-hydro'] {
+  --pack-sidebar: linear-gradient(180deg, #0B1B3B 0%, #142F63 100%);
+  --pack-sidebar-border: rgba(103, 232, 249, 0.55);
+  --pack-hero: linear-gradient(135deg, #172554 0%, #1D4ED8 55%, #0284C7 100%);
+  --pack-hero-border: rgba(211, 188, 142, 0.78);
+  --pack-band-a: #EBF4FF;
+  --pack-band-b: #D6E7FF;
+  --pack-band-accent: linear-gradient(135deg, #DBEAFE 0%, #E0F2FE 100%);
+  --pack-primary: #1D4ED8;
+  --pack-gold: linear-gradient(135deg, #C89B3C 0%, #38BDF8 100%);
+  --pack-gold-fg: #0F172A;
+  --pack-card-bg: #FAFCFF;
+  --pack-card-border: rgba(37, 99, 235, 0.45);
+  --pack-dark-bg: #070F22;
+  --pack-dark-card: #0F1D3A;
+  --pack-dark-border: rgba(103, 232, 249, 0.38);
+}
+
+:root[data-palette='natlan-pyro'] {
+  --pack-sidebar: linear-gradient(180deg, #290A0D 0%, #451015 100%);
+  --pack-sidebar-border: rgba(251, 146, 60, 0.6);
+  --pack-hero: linear-gradient(135deg, #6E0E1E 0%, #B91C1C 52%, #EA580C 100%);
+  --pack-hero-border: rgba(251, 191, 36, 0.8);
+  --pack-band-a: #FDF0EC;
+  --pack-band-b: #FADCD3;
+  --pack-band-accent: linear-gradient(135deg, #FEE2E2 0%, #FFEDD5 100%);
+  --pack-primary: #B91C1C;
+  --pack-gold: linear-gradient(135deg, #EA580C 0%, #F59E0B 100%);
+  --pack-gold-fg: #1C1917;
+  --pack-card-bg: #FFFBF9;
+  --pack-card-border: rgba(220, 38, 38, 0.45);
+  --pack-dark-bg: #170608;
+  --pack-dark-card: #270C10;
+  --pack-dark-border: rgba(251, 146, 60, 0.42);
+}
+
+/* Genshin Teyvat Sky + Subtle Constellation Starlight Backdrop */
+body {
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(211, 188, 142, 0.22) 0%, transparent 32%),
+    radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.16) 0%, transparent 34%),
+    radial-gradient(rgba(184, 134, 11, 0.14) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 34px 34px;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(circle at 18% 15%, rgba(211, 188, 142, 0.14) 0%, transparent 36%),
+    radial-gradient(circle at 82% 20%, rgba(99, 102, 241, 0.16) 0%, transparent 38%),
+    radial-gradient(rgba(211, 188, 142, 0.22) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 38px 38px;
+}
+
+/* Genshin Celestia Double-Gold Card Frame with Inner Hairline */
+.teal-glass-card {
+  border: 2px solid var(--pack-card-border, rgba(211, 188, 142, 0.78)) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(211, 188, 142, 0.35),
+    0 10px 26px -10px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Paimon Menu Sidebar Double-Gold Border */
+.app-sidebar-shell {
+  border-right: 2px solid var(--pack-sidebar-border, rgba(211, 188, 142, 0.6)) !important;
+  box-shadow: inset -1px 0 0 rgba(254, 240, 138, 0.22), 4px 0 24px rgba(15, 23, 42, 0.22);
+}
+
 /* Ensure Hero h1 computes to sRGB rgb(...) rather than Tailwind v4 oklch(...) for E2E contrast checks */
 h1.text-slate-900 {
   color: #1E2538;

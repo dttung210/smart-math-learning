@@ -426,9 +426,38 @@ export function HomeLanding({
           )}
 
           <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-            {/* Khối Lớn Trái (7 cols): Thẻ Teyvat Hoàng Kim (Parchment & Gold) */}
-            <TealReveal className="flex flex-col justify-between space-y-4 rounded-3xl border-2 border-[#D3BC8E]/75 bg-[#FFFDF7] p-6 shadow-lg dark:border-[#D3BC8E]/40 dark:bg-[#141C32] sm:p-7 lg:col-span-7">
-              <div className="space-y-3.5">
+            {/* Khối Lớn Trái (7 cols): Hero Teyvat Genshin Impact + Cặp Lữ Khách Nam/Nữ */}
+            <TealReveal className="relative flex flex-col justify-between space-y-4 overflow-hidden rounded-3xl border-2 border-[#D3BC8E] bg-[#FFFDF7] p-6 shadow-xl dark:border-[#D3BC8E]/60 dark:bg-[#141C32] sm:p-7 lg:col-span-7">
+              {/* Soft Teyvat Crystal Bridge Backdrop veiled for crisp text readability */}
+              <img
+                src="/images/game3d/stage1-bridge-3d.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.14] dark:opacity-[0.22]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#FFFDF7]/90 via-[#FFFDF7]/78 to-[#F4EFE2]/82 dark:from-[#0E1528]/92 dark:via-[#141C32]/82 dark:to-[#1B2642]/80"
+              />
+
+              {/* Genshin Impact Traveler Boy & Girl Showcase (Desktop right edge of Hero Card) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-14 right-2 hidden items-end gap-0 sm:flex"
+              >
+                <img
+                  src="/anime/genshin/girl-novice.webp"
+                  alt=""
+                  className="h-44 w-auto object-contain drop-shadow-[0_10px_18px_rgba(15,23,42,0.32)] lg:h-48"
+                />
+                <img
+                  src="/anime/genshin/boy-novice.webp"
+                  alt=""
+                  className="-ml-6 h-48 w-auto object-contain drop-shadow-[0_10px_18px_rgba(15,23,42,0.36)] lg:h-52"
+                />
+              </div>
+
+              <div className="relative z-10 space-y-3.5 sm:pr-44">
                 <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#D3BC8E]/70 bg-[#F4EFE2] py-1 pl-1.5 pr-3.5 text-xs font-bold tracking-wide text-[#1E2538] dark:border-[#D3BC8E]/45 dark:bg-[#1B2642] dark:text-[#ECE5D8]">
                   {!logoBroken ? (
                     <img
