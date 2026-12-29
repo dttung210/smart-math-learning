@@ -129,6 +129,7 @@ export function ExamRoomView() {
     answerKeyText?: string;
   } | null>(null);
   const [refreshingResult, setRefreshingResult] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong_mcq' | 'essay'>('all');
 
   const startTsRef = useRef<number>(0);
   const autoSubmittedRef = useRef<boolean>(false);
@@ -791,86 +792,182 @@ export function ExamRoomView() {
 
           {resultExamMeta?.examMode === 'self_practice' &&
             Array.isArray(resultExamMeta.reviewQuestions) &&
-            resultExamMeta.reviewQuestions.length > 0 && (
-              <div className="space-y-4 rounded-2xl border-2 border-emerald-500/50 bg-emerald-50/60 p-4 dark:bg-emerald-950/25">
-                <div className="font-display text-base font-black text-emerald-800 dark:text-emerald-200">
-                  📖 Đề Bài, Đáp Án &amp; Lời Giải Chi Tiết Từng Câu
-                </div>
-                <div className="space-y-3">
-                  {resultExamMeta.reviewQuestions.map((rq, idx) => {
-                    const picked = resultMcqAnswers[rq.id];
-                    const isMcq = rq.type === 'mcq';
-                    const isRight = isMcq && picked === rq.correctIndex;
-                    const letters = ['A', 'B', 'C', 'D'];
-                    return (
-                      <div
-                        key={rq.id}
-                        className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-black text-primary">
-                            Câu {idx + 1} ({isMcq ? 'Trắc nghiệm' : 'Tự luận'} • {rq.points ?? 1}đ)
-                          </span>
-                          {isMcq && (
-                            <span
-                              className={cn(
-                                'rounded-full px-2.5 py-0.5 text-[11px] font-black',
-                                isRight
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-rose-100 text-rose-800'
-                              )}
-                            >
-                              {isRight ? '✓ Đúng' : '✕ Chưa đúng'}
-                            </span>
+            resultExamMeta.reviewQuestions.length > 0 && (() => {
+              const letters = ['A', 'B', 'C', 'D'];
+              const mcqRevs = resultExamMeta.reviewQuestions.filter((q) => q.type === 'mcq');
+              const essayRevs = resultExamMeta.reviewQuestions.filter((q) => q.type === 'essay');
+              const wrongCount = mcqRevs.filter((q) => resultMcqAnswers[q.id] !== q.correctIndex).length;
+              const visibleRevs = resultExamMeta.reviewQuestions.filter((q) => {
+                if (reviewFilter === 'wrong_mcq') return q.type === 'mcq' && resultMcqAnswers[q.id] !== q.correctIndex;
+                if (reviewFilter === 'essay') return q.type === 'essay';
+                return true;
+              });
+              return (
+                <div className="space-y-4 rounded-2xl border-2 border-emerald-500/50 bg-emerald-50/60 p-4 dark:bg-emerald-950/25">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-display text-base font-black text-emerald-800 dark:text-emerald-200">
+                      📖 Đáp Án Chuẩn &amp; Lời Giải Chi Tiết ({mcqRevs.length} TN • {essayRevs.length} TL)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { id: 'all' as const, label: `📋 Tất cả (${resultExamMeta.reviewQuestions.length})` },
+                        { id: 'wrong_mcq' as const, label: `❌ Câu TN sai (${wrongCount})` },
+                        { id: 'essay' as const, label: `✍️ Tự luận (${essayRevs.length})` },
+                      ].map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setReviewFilter(f.id)}
+                          className={cn(
+                            'rounded-lg border px-2.5 py-1 text-[11px] font-extrabold transition',
+                            reviewFilter === f.id
+                              ? 'border-emerald-700 bg-emerald-700 text-white'
+                              : 'border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-slate-900 dark:text-emerald-200'
                           )}
-                        </div>
-                        <div className="text-sm font-bold text-foreground">
-                          <RichMathText text={rq.prompt} />
-                        </div>
-                        {isMcq && Array.isArray(rq.options) && (
-                          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                            {rq.options.map((opt, oi) => {
-                              const isCorrectOpt = oi === rq.correctIndex;
-                              const isPickedOpt = oi === picked;
-                              return (
-                                <div
-                                  key={oi}
-                                  className={cn(
-                                    'rounded-lg border px-2.5 py-1.5 text-xs font-semibold',
-                                    isCorrectOpt
-                                      ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100'
-                                      : isPickedOpt
-                                        ? 'border-rose-400 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-100'
-                                        : 'border-slate-200 text-muted-foreground dark:border-slate-700'
-                                  )}
-                                >
-                                  <strong className="mr-1.5">{letters[oi]}.</strong>
-                                  <RichMathText text={opt} />
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                        {(rq.explanation || rq.rubric) && (
-                          <div className="rounded-lg border border-amber-300/60 bg-amber-50/70 p-2.5 text-xs text-slate-900 dark:bg-amber-950/30 dark:text-amber-100">
-                            <strong className="text-amber-800 dark:text-amber-300">Lời giải / Đáp án: </strong>
-                            <RichMathText text={rq.explanation || rq.rubric || ''} />
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-                {resultExamMeta.answerKeyText && (
-                  <div className="rounded-xl border border-emerald-400/50 bg-white p-3 text-xs dark:bg-slate-900">
-                    <div className="font-extrabold text-foreground">Ghi chú Đáp án tổng hợp:</div>
-                    <div className="mt-1 whitespace-pre-wrap text-muted-foreground">
-                      <RichMathText text={resultExamMeta.answerKeyText} />
+                        >
+                          {f.label}
+                        </button>
+                      ))}
                     </div>
                   </div>
-                )}
+
+                  {/* Quick MCQ Answer Grid (1.A | 2.B | ...) */}
+                  {mcqRevs.length > 0 && (
+                    <div className="rounded-xl border border-emerald-300/70 bg-white/95 p-3 dark:border-emerald-800 dark:bg-slate-900/90">
+                      <div className="mb-2 text-[11px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                        Bảng Tra Cứu Nhanh Đáp Án Trắc Nghiệm (Bấm vào câu để xem lời giải)
+                      </div>
+                      <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
+                        {mcqRevs.map((rq, idx) => {
+                          const picked = resultMcqAnswers[rq.id];
+                          const isRight = picked === rq.correctIndex;
+                          const correctLtr = letters[rq.correctIndex ?? 0] || '?';
+                          return (
+                            <button
+                              key={rq.id}
+                              type="button"
+                              onClick={() => {
+                                setReviewFilter('all');
+                                window.setTimeout(() => {
+                                  document.getElementById(`rev-q-${rq.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                }, 40);
+                              }}
+                              className={cn(
+                                'rounded-lg border px-1.5 py-1 text-center text-[11px] font-black transition hover:brightness-95',
+                                isRight
+                                  ? 'border-emerald-500 bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200'
+                                  : 'border-rose-400 bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200'
+                              )}
+                            >
+                              {idx + 1}.{correctLtr}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-3">
+                    {visibleRevs.map((rq) => {
+                      const origIdx = resultExamMeta.reviewQuestions!.findIndex((x) => x.id === rq.id);
+                      const picked = resultMcqAnswers[rq.id];
+                      const isMcq = rq.type === 'mcq';
+                      const isRight = isMcq && picked === rq.correctIndex;
+                      return (
+                        <div
+                          key={rq.id}
+                          id={`rev-q-${rq.id}`}
+                          className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-black text-primary">
+                              Câu {origIdx + 1} ({isMcq ? 'Trắc nghiệm' : 'Tự luận'} • {rq.points ?? 1}đ)
+                            </span>
+                            {isMcq && (
+                              <span
+                                className={cn(
+                                  'rounded-full px-2.5 py-0.5 text-[11px] font-black',
+                                  isRight
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-rose-100 text-rose-800'
+                                )}
+                              >
+                                {isRight ? '✓ Đúng' : `✕ Đáp án đúng: ${letters[rq.correctIndex ?? 0] || '?'}`}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-sm font-bold text-foreground">
+                            <RichMathText text={rq.prompt} />
+                          </div>
+                          {isMcq && Array.isArray(rq.options) && (
+                            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                              {rq.options.map((opt, oi) => {
+                                const isCorrectOpt = oi === rq.correctIndex;
+                                const isPickedOpt = oi === picked;
+                                return (
+                                  <div
+                                    key={oi}
+                                    className={cn(
+                                      'rounded-lg border px-2.5 py-1.5 text-xs font-semibold',
+                                      isCorrectOpt
+                                        ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100'
+                                        : isPickedOpt
+                                          ? 'border-rose-400 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-100'
+                                          : 'border-slate-200 text-muted-foreground dark:border-slate-700'
+                                    )}
+                                  >
+                                    <strong className="mr-1.5">{letters[oi]}.</strong>
+                                    <RichMathText text={opt} />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                          {(rq.explanation || rq.rubric) && (
+                            <div className="rounded-lg border border-amber-300/60 bg-amber-50/70 p-2.5 text-xs text-slate-900 dark:bg-amber-950/30 dark:text-amber-100">
+                              <strong className="text-amber-800 dark:text-amber-300">Lời giải / Đáp án: </strong>
+                              <RichMathText text={rq.explanation || rq.rubric || ''} />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {resultExamMeta.answerKeyText && (
+                    <div className="rounded-xl border border-emerald-400/50 bg-white p-3 text-xs dark:bg-slate-900">
+                      <div className="font-extrabold text-foreground">Bảng Tổng Hợp Đáp Án:</div>
+                      <div className="mt-1 whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-muted-foreground">
+                        <RichMathText text={resultExamMeta.answerKeyText} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+          {/* Azota Teacher-Graded Mode: Show submitted essay images sent directly to Teacher */}
+          {resultExamMeta?.examMode !== 'self_practice' && (
+            <div className="space-y-3 rounded-2xl border-2 border-sky-400/60 bg-sky-50/70 p-4 dark:bg-sky-950/30">
+              <div className="font-display text-sm font-black text-sky-900 dark:text-sky-200">
+                🧑‍🏫 Chế Độ Phòng Thi Azota — Bài Tự Luận Đã Gửi Trực Tiếp Cho Thầy Tùng
               </div>
-            )}
+              <p className="text-xs font-medium text-sky-800 dark:text-sky-200/90">
+                Điểm Trắc nghiệm của em đã được chấm tự động ngay trên web. Toàn bộ ảnh bài làm Tự luận đã chuyển thẳng vào bảng chấm bài của Giáo viên (được lưu an toàn để Thầy chấm tay hoặc quét ảnh AI).
+              </p>
+              {Array.isArray(submission.essay_images) && submission.essay_images.length > 0 && (
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {submission.essay_images.map((src, i) => (
+                    <img
+                      key={i}
+                      src={src}
+                      alt={`Ảnh bài làm đã nộp ${i + 1}`}
+                      className="h-28 w-full rounded-xl border border-sky-300 bg-white object-cover"
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {resultExamMeta?.hasAnswerFile &&
             (resultExamMeta.examMode === 'self_practice' ||
