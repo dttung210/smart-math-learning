@@ -307,10 +307,20 @@ export function AdminGeminiKeysPanel({ notify }: { notify: (msg: string) => void
   );
 }
 
+export interface AdminCourseOption {
+  id: string;
+  title: string;
+  sort_order?: number;
+  status?: string;
+}
+
 interface AdminExamRecord {
   id: string;
   title: string;
   grade: number | string;
+  courseId?: string;
+  course_id?: string;
+  courseTitle?: string;
   duration_min?: number;
   durationMinutes?: number;
   duration_minutes?: number;
@@ -348,13 +358,25 @@ interface AdminSubmissionRecord {
   submitted_at?: string;
 }
 
-export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void }) {
+export function AdminAzotaExamPanel({
+  notify,
+  courses: externalCourses,
+}: {
+  notify: (msg: string) => void;
+  courses?: AdminCourseOption[];
+}) {
   const [exams, setExams] = useState<AdminExamRecord[]>([]);
+  const [apiCourses, setApiCourses] = useState<AdminCourseOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
+  const classList =
+    Array.isArray(externalCourses) && externalCourses.length > 0 ? externalCourses : apiCourses;
+
   // Create / Edit Exam Form
   const [title, setTitle] = useState('');
+  const [selectedCourseId, setSelectedCourseId] = useState('');
+  const [filterCourseId, setFilterCourseId] = useState<string>('all');
   const [grade, setGrade] = useState(9);
   const [durationMin, setDurationMin] = useState(45);
   const [openAt, setOpenAt] = useState('');
@@ -389,8 +411,14 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
   const loadExams = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiRequest<{ ok: true; exams: AdminExamRecord[] }>('/api/admin/exams', 'GET');
+      const res = await apiRequest<{ ok: true; exams: AdminExamRecord[]; courses?: AdminCourseOption[] }>(
+        '/api/admin/exams',
+        'GET'
+      );
       setExams(res.exams || []);
+      if (Array.isArray(res.courses)) {
+        setApiCourses(res.courses);
+      }
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Không tải được danh sách đề thi.');
     } finally {
@@ -401,6 +429,13 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
   useEffect(() => {
     void loadExams();
   }, [loadExams]);
+
+  useEffect(() => {
+    if (!selectedCourseId && classList.length > 0) {
+      const def = classList.find((c) => c.id === 'CRS_KNTT_9') || classList[0];
+      if (def) setSelectedCourseId(def.id);
+    }
+  }, [classList, selectedCourseId]);
 
   async function handleParseWithAi() {
     if (!rawText.trim()) return;
@@ -426,15 +461,25 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
     }
     const finalExamData = examFile?.data || (examFileLink.trim().startsWith('https://') ? examFileLink.trim() : '');
     const finalAnswerData = answerFile?.data || (answerFileLink.trim().startsWith('https://') ? answerFileLink.trim() : '');
+    const chosenCourse = classList.find((c) => c.id === selectedCourseId);
+    const derivedGrade = chosenCourse
+      ? chosenCourse.title
+      : `Toán ${grade}`;
     setBusy(true);
     try {
       await apiRequest('/api/admin/exams', 'POST', {
         title: title.trim(),
-        grade,
+        courseId: selectedCourseId || '',
+        grade: derivedGrade,
+        durationMinutes: durationMin,
         duration_min: durationMin,
+        openAt: openAt || null,
         open_at: openAt || null,
+        closeAt: closeAt || null,
         close_at: closeAt || null,
+        totalMcqPoints: mcqMaxScore,
         mcq_max_score: mcqMaxScore,
+        totalEssayPoints: essayMaxScore,
         essay_max_score: essayMaxScore,
         status,
         examMode,
@@ -611,16 +656,34 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
             <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="VD: Đề thi thử vào 10 — Đề số 02" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs font-bold">Khối lớp</Label>
+            <Label className="text-xs font-bold">Lớp học (tự động đồng bộ từ Tab Lớp học)</Label>
             <select
-              value={grade}
-              onChange={(e) => setGrade(Number(e.target.value))}
+              value={selectedCourseId}
+              onChange={(e) => {
+                const cid = e.target.value;
+                setSelectedCourseId(cid);
+                const found = classList.find((c) => c.id === cid);
+                if (found) {
+                  const m = /(\d+)/.exec(found.title);
+                  if (m) setGrade(Number(m[1]));
+                }
+              }}
               className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold dark:border-slate-700 dark:bg-slate-900"
             >
-              <option value={6}>Toán 6</option>
-              <option value={7}>Toán 7</option>
-              <option value={8}>Toán 8</option>
-              <option value={9}>Toán 9 / Vào 10</option>
+              {classList.length > 0 ? (
+                classList.map((cr) => (
+                  <option key={cr.id} value={cr.id}>
+                    {cr.title}
+                  </option>
+                ))
+              ) : (
+                <>
+                  <option value="CRS_KNTT_6">Toán 6</option>
+                  <option value="CRS_KNTT_7">Toán 7</option>
+                  <option value="CRS_KNTT_8">Toán 8</option>
+                  <option value="CRS_KNTT_9">Toán 9 / Vào 10</option>
+                </>
+              )}
             </select>
           </div>
           <div className="space-y-1">
@@ -808,16 +871,69 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
         </div>
       </div>
 
-      {/* Existing Exams List */}
+      {/* Existing Exams List (Filtered by Teacher's Dynamic Classes) */}
       <div className="teal-glass-card space-y-3 p-5">
-        <h3 className="font-display text-base font-extrabold text-foreground">
-          Danh sách Đề thi ({exams.length})
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-base font-extrabold text-foreground">
+            Danh sách Đề thi theo Lớp ({exams.length} đề)
+          </h3>
+          <Button size="sm" variant="outline" onClick={() => void loadExams()} className="text-xs font-bold">
+            <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Đồng bộ Lớp &amp; Đề
+          </Button>
+        </div>
+
+        {/* Dynamic Class Filter Tabs in Teacher Exam Room */}
+        <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-slate-700 dark:bg-slate-900/50">
+          <button
+            type="button"
+            onClick={() => setFilterCourseId('all')}
+            className={cn(
+              'rounded-lg px-2.5 py-1 text-xs font-extrabold transition',
+              filterCourseId === 'all'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200'
+            )}
+          >
+            Tất cả lớp ({exams.length})
+          </button>
+          {classList.map((cr) => {
+            const cnt = exams.filter((ex) => {
+              const cid = ex.courseId || ex.course_id || '';
+              if (cid) return cid === cr.id;
+              const gNum = Number(String(ex.grade).replace(/\D+/g, ''));
+              return cr.id === `CRS_KNTT_${gNum}`;
+            }).length;
+            return (
+              <button
+                key={cr.id}
+                type="button"
+                onClick={() => setFilterCourseId(cr.id)}
+                className={cn(
+                  'rounded-lg px-2.5 py-1 text-xs font-extrabold transition',
+                  filterCourseId === cr.id
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200'
+                )}
+              >
+                {cr.title} ({cnt})
+              </button>
+            );
+          })}
+        </div>
+
         {loading ? (
           <div className="py-6 text-center text-xs text-muted-foreground">Đang tải đề thi...</div>
         ) : (
           <div className="space-y-2.5">
-            {exams.map((ex) => (
+            {exams
+              .filter((ex) => {
+                if (filterCourseId === 'all') return true;
+                const cid = ex.courseId || ex.course_id || '';
+                if (cid) return cid === filterCourseId;
+                const gNum = Number(String(ex.grade).replace(/\D+/g, ''));
+                return filterCourseId === `CRS_KNTT_${gNum}`;
+              })
+              .map((ex) => (
               <div
                 key={ex.id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-900/50"
@@ -826,7 +942,9 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-foreground">{ex.title}</span>
                     <Badge variant="outline">
-                      {String(ex.grade).startsWith('Toán') ? ex.grade : `Toán ${ex.grade}`}
+                      {ex.courseTitle ||
+                        classList.find((c) => c.id === (ex.courseId || ex.course_id))?.title ||
+                        (String(ex.grade).startsWith('Toán') ? ex.grade : `Toán ${ex.grade}`)}
                     </Badge>
                     <Badge className={ex.status === 'published' ? 'bg-emerald-600 text-white' : 'bg-slate-500 text-white'}>
                       {ex.status}

@@ -17,10 +17,19 @@ import { RichMathText } from '@/components/MathText';
 import { CartoonIcon } from '@/components/ui/CartoonIcon';
 import { cn } from '@/lib/utils';
 
+export interface ExamCourseOption {
+  id: string;
+  title: string;
+  sort_order?: number;
+}
+
 export interface ExamSummary {
   id: string;
   title: string;
   grade: number | string;
+  courseId?: string;
+  course_id?: string;
+  courseTitle?: string;
   duration_min?: number;
   durationMinutes?: number;
   duration_minutes?: number;
@@ -88,11 +97,12 @@ export interface ExamSubmission {
 
 export function ExamRoomView() {
   const [exams, setExams] = useState<ExamSummary[]>([]);
+  const [courses, setCourses] = useState<ExamCourseOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [roomMode, setRoomMode] = useState<'self_practice' | 'teacher_graded'>('self_practice');
   const [practiceCategory, setPracticeCategory] = useState<'all' | 'chapter' | 'semester'>('all');
-  const [gradeFilter, setGradeFilter] = useState<number>(0);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>('all');
 
   // Active exam state
   const [activeExam, setActiveExam] = useState<ExamDetail | null>(null);
@@ -125,8 +135,14 @@ export function ExamRoomView() {
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await apiRequest<{ ok: true; exams: ExamSummary[] }>('/api/exams', 'GET');
+      const res = await apiRequest<{ ok: true; exams: ExamSummary[]; courses?: ExamCourseOption[] }>(
+        '/api/exams',
+        'GET'
+      );
       setExams(res.exams || []);
+      if (Array.isArray(res.courses)) {
+        setCourses(res.courses);
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Không tải được danh sách đề thi.');
     } finally {
@@ -317,7 +333,7 @@ export function ExamRoomView() {
     [exams]
   );
 
-  const filteredExams = useMemo(() => {
+  const modeAndCatExams = useMemo(() => {
     return exams.filter((e) => {
       const mode = (e.examMode || e.exam_mode) === 'self_practice' ? 'self_practice' : 'teacher_graded';
       if (mode !== roomMode) return false;
@@ -325,11 +341,22 @@ export function ExamRoomView() {
         const cat = e.examCategory || e.exam_category || 'general';
         if (cat !== practiceCategory) return false;
       }
-      if (gradeFilter === 0) return true;
-      const gNum = Number(String(e.grade).replace(/\D+/g, ''));
-      return gNum === gradeFilter;
+      return true;
     });
-  }, [exams, roomMode, practiceCategory, gradeFilter]);
+  }, [exams, roomMode, practiceCategory]);
+
+  const matchesCourse = useCallback((e: ExamSummary, cid: string) => {
+    const eCid = e.courseId || e.course_id || '';
+    if (eCid) return eCid === cid;
+    // Fallback for legacy exams without course_id: match KNTT grade
+    const gNum = Number(String(e.grade).replace(/\D+/g, ''));
+    return cid === `CRS_KNTT_${gNum}`;
+  }, []);
+
+  const filteredExams = useMemo(() => {
+    if (selectedCourseId === 'all') return modeAndCatExams;
+    return modeAndCatExams.filter((e) => matchesCourse(e, selectedCourseId));
+  }, [modeAndCatExams, selectedCourseId, matchesCourse]);
 
   // 1. TAKING EXAM VIEW (AZOTA 2-COLUMN LAYOUT)
   if (activeExam) {
@@ -962,26 +989,41 @@ export function ExamRoomView() {
         </div>
       )}
 
-      {/* Grade Filter */}
-      <div className="toon-tool-group flex flex-wrap items-center gap-2 p-3.5">
-        {[
-          { g: 0, label: 'Tất cả khối' },
-          { g: 6, label: 'Toán 6' },
-          { g: 7, label: 'Toán 7' },
-          { g: 8, label: 'Toán 8' },
-          { g: 9, label: 'Toán 9 / Ôn vào 10' },
-        ].map((item) => (
+      {/* Dynamic Class Tabs synced automatically from Teacher's Classes (courses) */}
+      <div className="toon-tool-group space-y-2 p-3.5">
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+          🎓 Chọn Lớp học (đồng bộ tự động từ danh sách Lớp của Giáo viên)
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            key={item.g}
             type="button"
-            onClick={() => setGradeFilter(item.g)}
+            onClick={() => setSelectedCourseId('all')}
             className={
-              gradeFilter === item.g ? 'ribbon-filter-pill ribbon-filter-pill-active' : 'ribbon-filter-pill'
+              selectedCourseId === 'all'
+                ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                : 'ribbon-filter-pill'
             }
           >
-            {item.label}
+            Tất cả lớp ({modeAndCatExams.length})
           </button>
-        ))}
+          {courses.map((cr) => {
+            const countForCourse = modeAndCatExams.filter((e) => matchesCourse(e, cr.id)).length;
+            return (
+              <button
+                key={cr.id}
+                type="button"
+                onClick={() => setSelectedCourseId(cr.id)}
+                className={
+                  selectedCourseId === cr.id
+                    ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                    : 'ribbon-filter-pill'
+                }
+              >
+                {cr.title} ({countForCourse})
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {errorMsg && (
@@ -1003,9 +1045,10 @@ export function ExamRoomView() {
           {filteredExams.map((exam) => {
             const isClosed = exam.window_status === 'closed';
             const isUpcoming = exam.window_status === 'upcoming';
-            const gradeLabel = String(exam.grade).startsWith('Toán')
-              ? exam.grade
-              : `Toán ${exam.grade}`;
+            const gradeLabel =
+              exam.courseTitle ||
+              courses.find((cr) => cr.id === (exam.courseId || exam.course_id))?.title ||
+              (String(exam.grade).startsWith('Toán') ? exam.grade : `Toán ${exam.grade}`);
             const durationVal = exam.durationMinutes ?? exam.duration_minutes ?? exam.duration_min ?? 45;
             const mcqVal = exam.mcqCount ?? exam.mcq_count ?? 0;
             const essayVal = exam.essayCount ?? exam.essay_count ?? 0;

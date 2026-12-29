@@ -3571,7 +3571,7 @@ export function AdminDashboard() {
         )}
 
         {activeSection === 'exams' && (
-          <AdminAzotaExamPanel notify={notify} />
+          <AdminAzotaExamPanel notify={notify} courses={data.catalog.courses} />
         )}
 
         {activeSection === 'ai' && (

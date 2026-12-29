@@ -7053,25 +7053,44 @@ app.post('/api/admin/ai/models/select', async (c) => {
 
 app.get('/api/admin/exams', async (c) => {
   const db = c.env.DB;
-  const res = await db
-    .prepare(
-      `SELECT e.*,
-        (SELECT COUNT(*) FROM azota_submissions s WHERE s.exam_id = e.id) AS submission_count
-       FROM azota_exams e
-       ORDER BY e.updated_at DESC, e.id DESC`
-    )
-    .all();
+  const [res, coursesRes] = await Promise.all([
+    db
+      .prepare(
+        `SELECT e.*,
+          (SELECT COUNT(*) FROM azota_submissions s WHERE s.exam_id = e.id) AS submission_count
+         FROM azota_exams e
+         ORDER BY e.updated_at DESC, e.id DESC`
+      )
+      .all(),
+    db
+      .prepare(`SELECT id, title, sort_order, status FROM courses ORDER BY sort_order ASC, id ASC`)
+      .all()
+      .catch(() => ({ results: [] })),
+  ]);
+  const courses = (coursesRes?.results || []).map((cr) => ({
+    id: cr.id,
+    title: cr.title,
+    sort_order: cr.sort_order,
+    status: cr.status,
+  }));
+  const courseTitleMap = new Map(courses.map((cr) => [cr.id, cr.title]));
   const exams = (res?.results || []).map((e) => {
     const qs = safeParseJsonArray(e.questions_json);
     const mcqCount = qs.filter((q) => q.type === 'mcq').length;
     const essayCount = qs.filter((q) => q.type === 'essay').length;
     const examMode = e.exam_mode || 'teacher_graded';
+    const courseId = e.course_id || '';
     return {
       ...e,
       questions: qs,
       availability: computeExamAvailability(e),
       examMode,
       exam_mode: examMode,
+      examCategory: e.exam_category || 'general',
+      exam_category: e.exam_category || 'general',
+      courseId,
+      course_id: courseId,
+      courseTitle: courseTitleMap.get(courseId) || '',
       durationMinutes: Number(e.duration_minutes) || 45,
       mcqCount,
       mcq_count: mcqCount,
@@ -7089,7 +7108,7 @@ app.get('/api/admin/exams', async (c) => {
       answerFileMime: e.answer_file_mime || '',
     };
   });
-  return jsonRes(c, { ok: true, exams });
+  return jsonRes(c, { ok: true, exams, courses });
 });
 
 function validateExamFileData(raw) {
@@ -7146,14 +7165,21 @@ app.post('/api/admin/exams', async (c) => {
   if (!title) {
     return jsonRes(c, { ok: false, error: 'Vui lòng nhập tiêu đề đề thi.' }, 400);
   }
+  const courseId = String(body.courseId || body.course_id || '').trim();
   const grade = String(body.grade || 'Toán 9').trim();
   const subject = String(body.subject || 'Toán THCS').trim();
   const description = String(body.description || '').trim();
-  const durationMinutes = Math.max(5, Math.min(240, Number(body.durationMinutes) || 45));
-  const openAt = body.openAt ? String(body.openAt).trim() : null;
-  const closeAt = body.closeAt ? String(body.closeAt).trim() : null;
+  const durationMinutes = Math.max(
+    5,
+    Math.min(240, Number(body.durationMinutes ?? body.duration_min ?? body.duration_minutes) || 45)
+  );
+  const openAt = body.openAt || body.open_at ? String(body.openAt || body.open_at).trim() : null;
+  const closeAt = body.closeAt || body.close_at ? String(body.closeAt || body.close_at).trim() : null;
   const status = body.status === 'draft' ? 'draft' : 'published';
   const examMode = body.examMode === 'self_practice' ? 'self_practice' : 'teacher_graded';
+  const examCategory = ['chapter', 'semester', 'general'].includes(String(body.examCategory || body.exam_category || ''))
+    ? String(body.examCategory || body.exam_category)
+    : 'general';
   const examFileCheck = validateExamFileData(body.examFileData);
   if (!examFileCheck.ok) return jsonRes(c, { ok: false, error: examFileCheck.error }, 400);
   const answerFileCheck = validateExamFileData(body.answerFileData);
@@ -7166,19 +7192,22 @@ app.post('/api/admin/exams', async (c) => {
   const sourceContent = String(body.sourceContent || '');
   const answerKeyText = String(body.answerKeyText || '');
   const questions = Array.isArray(body.questions) ? body.questions : [];
-  const totalMcqPoints = Number(body.totalMcqPoints) >= 0 ? Number(body.totalMcqPoints) : 6.0;
-  const totalEssayPoints = Number(body.totalEssayPoints) >= 0 ? Number(body.totalEssayPoints) : 4.0;
+  const rawMcqPts = body.totalMcqPoints ?? body.mcq_max_score;
+  const rawEssayPts = body.totalEssayPoints ?? body.essay_max_score;
+  const totalMcqPoints = Number(rawMcqPts) >= 0 ? Number(rawMcqPts) : 6.0;
+  const totalEssayPoints = Number(rawEssayPts) >= 0 ? Number(rawEssayPts) : 4.0;
   const allowAiGrade = body.allowAiGrade === false || body.allowAiGrade === 0 ? 0 : 1;
 
   const ins = await db
     .prepare(
       `INSERT INTO azota_exams
-        (title, grade, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_file_name, exam_file_mime, exam_file_data, answer_file_name, answer_file_mime, answer_file_data, source_content, answer_key_text, questions_json, total_mcq_points, total_essay_points, allow_ai_grade)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        (title, grade, course_id, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_category, exam_file_name, exam_file_mime, exam_file_data, answer_file_name, answer_file_mime, answer_file_data, source_content, answer_key_text, questions_json, total_mcq_points, total_essay_points, allow_ai_grade)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       title,
       grade,
+      courseId,
       subject,
       description,
       durationMinutes,
@@ -7186,6 +7215,7 @@ app.post('/api/admin/exams', async (c) => {
       closeAt,
       status,
       examMode,
+      examCategory,
       examFileName,
       examFileMime,
       examFileCheck.value,
@@ -7222,6 +7252,8 @@ app.patch('/api/admin/exams/:id', async (c) => {
   const mapStr = [
     ['title', 'title'],
     ['grade', 'grade'],
+    ['courseId', 'course_id'],
+    ['course_id', 'course_id'],
     ['subject', 'subject'],
     ['description', 'description'],
     ['status', 'status'],
@@ -7534,14 +7566,29 @@ Yêu cầu trình bày kết quả chấm bài rõ ràng, súc tích theo 4 mụ
 // Public / Student Azota Exam Endpoints
 app.get('/api/exams', async (c) => {
   const db = c.env.DB;
-  const res = await db
-    .prepare(
-      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_category, chapter_label, exam_file_name, exam_file_mime, (CASE WHEN length(exam_file_data) > 0 THEN 1 ELSE 0 END) AS has_exam_file, answer_file_name, answer_file_mime, (CASE WHEN length(answer_file_data) > 0 THEN 1 ELSE 0 END) AS has_answer_file, questions_json, total_mcq_points, total_essay_points, created_at
-       FROM azota_exams
-       WHERE status = 'published'
-       ORDER BY id ASC`
-    )
-    .all();
+  const [res, coursesRes] = await Promise.all([
+    db
+      .prepare(
+        `SELECT id, title, grade, course_id, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_category, chapter_label, exam_file_name, exam_file_mime, (CASE WHEN length(exam_file_data) > 0 THEN 1 ELSE 0 END) AS has_exam_file, answer_file_name, answer_file_mime, (CASE WHEN length(answer_file_data) > 0 THEN 1 ELSE 0 END) AS has_answer_file, questions_json, total_mcq_points, total_essay_points, created_at
+         FROM azota_exams
+         WHERE status = 'published'
+         ORDER BY id ASC`
+      )
+      .all(),
+    db
+      .prepare(
+        `SELECT id, title, sort_order FROM courses WHERE status = 'published' ORDER BY sort_order ASC, id ASC`
+      )
+      .all()
+      .catch(() => ({ results: [] })),
+  ]);
+
+  const courses = (coursesRes?.results || []).map((cr) => ({
+    id: cr.id,
+    title: cr.title,
+    sort_order: cr.sort_order,
+  }));
+  const courseTitleMap = new Map(courses.map((cr) => [cr.id, cr.title]));
 
   const exams = (res?.results || []).map((e) => {
     const qs = safeParseJsonArray(e.questions_json);
@@ -7550,6 +7597,7 @@ app.get('/api/exams', async (c) => {
     const examMode = e.exam_mode || 'teacher_graded';
     const examCategory = e.exam_category || 'general';
     const chapterLabel = e.chapter_label || '';
+    const courseId = e.course_id || '';
     const dur = Number(e.duration_minutes) || 45;
     const mcqPts = Number(e.total_mcq_points) || 0;
     const essayPts = Number(e.total_essay_points) || 0;
@@ -7557,6 +7605,9 @@ app.get('/api/exams', async (c) => {
       id: e.id,
       title: e.title,
       grade: e.grade,
+      courseId,
+      course_id: courseId,
+      courseTitle: courseTitleMap.get(courseId) || '',
       subject: e.subject,
       description: e.description,
       duration_minutes: dur,
@@ -7590,7 +7641,7 @@ app.get('/api/exams', async (c) => {
     };
   });
 
-  return jsonRes(c, { ok: true, exams });
+  return jsonRes(c, { ok: true, exams, courses });
 });
 
 app.get('/api/exams/:id', async (c) => {
