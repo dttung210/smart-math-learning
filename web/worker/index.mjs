@@ -7536,10 +7536,10 @@ app.get('/api/exams', async (c) => {
   const db = c.env.DB;
   const res = await db
     .prepare(
-      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_file_name, exam_file_mime, (CASE WHEN length(exam_file_data) > 0 THEN 1 ELSE 0 END) AS has_exam_file, answer_file_name, answer_file_mime, (CASE WHEN length(answer_file_data) > 0 THEN 1 ELSE 0 END) AS has_answer_file, questions_json, total_mcq_points, total_essay_points, created_at
+      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_category, chapter_label, exam_file_name, exam_file_mime, (CASE WHEN length(exam_file_data) > 0 THEN 1 ELSE 0 END) AS has_exam_file, answer_file_name, answer_file_mime, (CASE WHEN length(answer_file_data) > 0 THEN 1 ELSE 0 END) AS has_answer_file, questions_json, total_mcq_points, total_essay_points, created_at
        FROM azota_exams
        WHERE status = 'published'
-       ORDER BY id DESC`
+       ORDER BY id ASC`
     )
     .all();
 
@@ -7548,6 +7548,8 @@ app.get('/api/exams', async (c) => {
     const mcqCount = qs.filter((q) => q.type === 'mcq').length;
     const essayCount = qs.filter((q) => q.type === 'essay').length;
     const examMode = e.exam_mode || 'teacher_graded';
+    const examCategory = e.exam_category || 'general';
+    const chapterLabel = e.chapter_label || '';
     const dur = Number(e.duration_minutes) || 45;
     const mcqPts = Number(e.total_mcq_points) || 0;
     const essayPts = Number(e.total_essay_points) || 0;
@@ -7563,6 +7565,10 @@ app.get('/api/exams', async (c) => {
       close_at: e.close_at,
       examMode,
       exam_mode: examMode,
+      examCategory,
+      exam_category: examCategory,
+      chapterLabel,
+      chapter_label: chapterLabel,
       hasExamFile: Boolean(e.has_exam_file),
       examFileName: e.exam_file_name || '',
       examFileMime: e.exam_file_mime || '',
@@ -7595,7 +7601,7 @@ app.get('/api/exams/:id', async (c) => {
   }
   const exam = await db
     .prepare(
-      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_file_name, exam_file_mime, (CASE WHEN length(exam_file_data) > 0 THEN 1 ELSE 0 END) AS has_exam_file, answer_file_name, answer_file_mime, (CASE WHEN length(answer_file_data) > 0 THEN 1 ELSE 0 END) AS has_answer_file, questions_json, total_mcq_points, total_essay_points
+      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_category, chapter_label, exam_file_name, exam_file_mime, (CASE WHEN length(exam_file_data) > 0 THEN 1 ELSE 0 END) AS has_exam_file, answer_file_name, answer_file_mime, (CASE WHEN length(answer_file_data) > 0 THEN 1 ELSE 0 END) AS has_answer_file, questions_json, total_mcq_points, total_essay_points
        FROM azota_exams
        WHERE id = ? AND status = 'published'`
     )
@@ -7616,6 +7622,8 @@ app.get('/api/exams/:id', async (c) => {
       open_at: exam.open_at,
       close_at: exam.close_at,
       examMode: exam.exam_mode || 'teacher_graded',
+      examCategory: exam.exam_category || 'general',
+      chapterLabel: exam.chapter_label || '',
       hasExamFile: Boolean(exam.has_exam_file),
       examFileName: exam.exam_file_name || '',
       examFileMime: exam.exam_file_mime || '',

@@ -35,6 +35,10 @@ export interface ExamSummary {
   status: string;
   examMode?: 'self_practice' | 'teacher_graded';
   exam_mode?: 'self_practice' | 'teacher_graded';
+  examCategory?: 'chapter' | 'semester' | 'general';
+  exam_category?: 'chapter' | 'semester' | 'general';
+  chapterLabel?: string;
+  chapter_label?: string;
   hasExamFile?: boolean;
   examFileName?: string | null;
   examFileMime?: string | null;
@@ -87,6 +91,7 @@ export function ExamRoomView() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [roomMode, setRoomMode] = useState<'self_practice' | 'teacher_graded'>('self_practice');
+  const [practiceCategory, setPracticeCategory] = useState<'all' | 'chapter' | 'semester'>('all');
   const [gradeFilter, setGradeFilter] = useState<number>(0);
 
   // Active exam state
@@ -289,6 +294,24 @@ export function ExamRoomView() {
     () => exams.filter((e) => (e.examMode || e.exam_mode) === 'self_practice').length,
     [exams]
   );
+  const chapterExamCount = useMemo(
+    () =>
+      exams.filter(
+        (e) =>
+          (e.examMode || e.exam_mode) === 'self_practice' &&
+          (e.examCategory || e.exam_category) === 'chapter'
+      ).length,
+    [exams]
+  );
+  const semesterExamCount = useMemo(
+    () =>
+      exams.filter(
+        (e) =>
+          (e.examMode || e.exam_mode) === 'self_practice' &&
+          (e.examCategory || e.exam_category) === 'semester'
+      ).length,
+    [exams]
+  );
   const teacherGradedCount = useMemo(
     () => exams.filter((e) => (e.examMode || e.exam_mode) !== 'self_practice').length,
     [exams]
@@ -298,11 +321,15 @@ export function ExamRoomView() {
     return exams.filter((e) => {
       const mode = (e.examMode || e.exam_mode) === 'self_practice' ? 'self_practice' : 'teacher_graded';
       if (mode !== roomMode) return false;
+      if (roomMode === 'self_practice' && practiceCategory !== 'all') {
+        const cat = e.examCategory || e.exam_category || 'general';
+        if (cat !== practiceCategory) return false;
+      }
       if (gradeFilter === 0) return true;
       const gNum = Number(String(e.grade).replace(/\D+/g, ''));
       return gNum === gradeFilter;
     });
-  }, [exams, roomMode, gradeFilter]);
+  }, [exams, roomMode, practiceCategory, gradeFilter]);
 
   // 1. TAKING EXAM VIEW (AZOTA 2-COLUMN LAYOUT)
   if (activeExam) {
@@ -379,7 +406,7 @@ export function ExamRoomView() {
               </div>
             )}
             {mcqList.length > 0 && (
-              <div className="teal-glass-card space-y-5 p-5 sm:p-6">
+              <div id="exam-section-mcq" className="teal-glass-card space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-700">
                   <h2 className="font-display text-base font-extrabold text-foreground">
                     Phần I. Trắc nghiệm ({mcqList.length} câu • {(activeExam as unknown as Record<string, unknown>).totalMcqPoints as number ?? (activeExam as unknown as Record<string, unknown>).total_mcq_points as number ?? activeExam.mcq_max_score ?? 6} điểm)
@@ -445,7 +472,7 @@ export function ExamRoomView() {
             )}
 
             {/* Essay Section */}
-            <div className="teal-glass-card space-y-4 p-5 sm:p-6">
+            <div id="exam-section-essay" className="teal-glass-card space-y-4 p-5 sm:p-6">
               <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-700">
                 <h2 className="font-display text-base font-extrabold text-foreground">
                   Phần II. Tự luận ({essayList.length} câu • {(activeExam as unknown as Record<string, unknown>).totalEssayPoints as number ?? (activeExam as unknown as Record<string, unknown>).total_essay_points as number ?? activeExam.essay_max_score ?? 4} điểm)
@@ -552,6 +579,27 @@ export function ExamRoomView() {
                 </div>
               )}
 
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.getElementById('exam-section-mcq')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="rounded-xl border border-primary/30 bg-primary/10 px-2.5 py-2 text-[11px] font-extrabold text-primary hover:bg-primary/20"
+                >
+                  📋 Phần I ({mcqList.length} TN)
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.getElementById('exam-section-essay')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="rounded-xl border border-amber-500/40 bg-amber-500/15 px-2.5 py-2 text-[11px] font-extrabold text-amber-800 hover:bg-amber-500/25 dark:text-amber-300"
+                >
+                  ✍️ Phần II ({essayList.length} TL)
+                </button>
+              </div>
+
               <div>
                 <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-foreground">
                   <span>Phiếu trả lời Trắc nghiệm</span>
@@ -559,7 +607,7 @@ export function ExamRoomView() {
                     {Object.keys(mcqAnswers).length}/{mcqList.length}
                   </span>
                 </div>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid max-h-56 grid-cols-5 gap-1.5 overflow-y-auto pr-1">
                   {mcqList.map((q, idx) => {
                     const answered = mcqAnswers[q.id] !== undefined;
                     return (
@@ -884,6 +932,36 @@ export function ExamRoomView() {
         </button>
       </div>
 
+      {/* Self-Practice Sub-Category Filter (Chapter Regular Exams vs Semester Review Bank) */}
+      {roomMode === 'self_practice' && (
+        <div className="toon-tool-group flex flex-wrap items-center gap-2 p-3.5">
+          {[
+            { id: 'all' as const, label: `📚 Tất cả đề tự luyện (${selfPracticeCount})` },
+            {
+              id: 'chapter' as const,
+              label: `📘 Kiểm tra thường xuyên theo Chương • 30 TN + 10 TL (${chapterExamCount})`,
+            },
+            {
+              id: 'semester' as const,
+              label: `🏆 Tự Ôn Thi Học Kì GK1–CK2 • 30 TN + 20 TL (${semesterExamCount})`,
+            },
+          ].map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setPracticeCategory(cat.id)}
+              className={
+                practiceCategory === cat.id
+                  ? 'ribbon-filter-pill ribbon-filter-pill-active'
+                  : 'ribbon-filter-pill'
+              }
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Grade Filter */}
       <div className="toon-tool-group flex flex-wrap items-center gap-2 p-3.5">
         {[
@@ -932,6 +1010,8 @@ export function ExamRoomView() {
             const mcqVal = exam.mcqCount ?? exam.mcq_count ?? 0;
             const essayVal = exam.essayCount ?? exam.essay_count ?? 0;
             const isSelfMode = (exam.examMode || exam.exam_mode) === 'self_practice';
+            const cat = exam.examCategory || exam.exam_category || 'general';
+            const chLabel = exam.chapterLabel || exam.chapter_label || '';
             return (
               <div key={exam.id} className="teal-glass-card flex flex-col justify-between p-5">
                 <div className="space-y-3">
@@ -965,6 +1045,16 @@ export function ExamRoomView() {
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
+                    {cat === 'chapter' && (
+                      <span className="rounded-lg bg-indigo-500/15 px-2 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">
+                        📘 Thường xuyên theo Chương
+                      </span>
+                    )}
+                    {cat === 'semester' && (
+                      <span className="rounded-lg bg-amber-500/20 px-2 py-0.5 text-[11px] font-extrabold text-amber-800 dark:text-amber-300">
+                        🏆 Ôn thi Học kì {chLabel ? `• ${chLabel}` : ''}
+                      </span>
+                    )}
                     <span
                       className={cn(
                         'rounded-lg px-2 py-0.5 text-[11px] font-extrabold',
