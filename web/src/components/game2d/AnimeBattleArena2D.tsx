@@ -146,7 +146,7 @@ export default function AnimeBattleArena2D({
     return () => window.clearTimeout(t);
   }, [stageNum]);
 
-  // 3-Phase Melee Choreography (860ms) + Stage-Specific Enemy Counterattacks
+  // 3-Phase Cinematic Melee Choreography (~1.5s Slow-Mo for crystal-clear observation!) + Stage-Specific Boss Ultimate Skills
   useEffect(() => {
     if (!vfxTriggerKey) return;
     if (heroAction === 'attack' || heroAction === 'ultimate') {
@@ -159,17 +159,17 @@ export default function AnimeBattleArena2D({
         setHeroPhase('strike');
         setHeroSkillBurst(vfxTriggerKey);
         setShaking(true);
-      }, 260);
+      }, 360);
 
       const t2 = window.setTimeout(() => {
         setHeroPhase('retreat');
         setShaking(false);
-      }, 580);
+      }, 1150);
 
       const t3 = window.setTimeout(() => {
         setHeroPhase('idle');
         setShowCutIn(false);
-      }, 860);
+      }, 1520);
 
       return () => {
         window.clearTimeout(t1);
@@ -181,8 +181,8 @@ export default function AnimeBattleArena2D({
       setEnemyAttackBurst(vfxTriggerKey);
       setHeroHitFlash(true);
       setShaking(true);
-      const t1 = window.setTimeout(() => setShaking(false), 400);
-      const t2 = window.setTimeout(() => setHeroHitFlash(false), 700);
+      const t1 = window.setTimeout(() => setShaking(false), 850);
+      const t2 = window.setTimeout(() => setHeroHitFlash(false), 1450);
       return () => {
         window.clearTimeout(t1);
         window.clearTimeout(t2);
@@ -461,12 +461,17 @@ export default function AnimeBattleArena2D({
       </div>
 
       {/* ================= MONSTER / DRAGON AAA ANIME BOSS RIG ================= */}
-      <div className="pointer-events-none absolute bottom-[10%] right-[8%] z-20 h-[76%] w-52">
+      <div
+        className="pointer-events-none absolute bottom-[10%] right-[8%] z-20 h-[76%] w-52 transition-transform duration-300"
+        style={{
+          transform: heroPhase === 'strike' ? 'translateX(16px) rotate(4deg)' : 'translateX(0px)',
+        }}
+      >
         {heroSkillBurst > 0 && (
           <div
             key={`dmg-${heroSkillBurst}`}
             className="absolute -top-2 left-1/2 z-30 -translate-x-1/2 rounded-full border border-amber-300 bg-amber-500/95 px-3 py-0.5 text-xs font-black text-slate-950 shadow-lg"
-            style={{ animation: 'reactionPop 0.72s ease-out forwards' }}
+            style={{ animation: 'reactionPop 1.25s ease-out forwards' }}
           >
             {combo >= 3 ? `💥 CRIT -${18 + combo * 4}%` : '⚔️ -15% HP'}
           </div>
@@ -474,26 +479,30 @@ export default function AnimeBattleArena2D({
         <AnimeMonster2DRig stageNum={stageNum} state={enemyState} gradeNum={gradeNum} className="h-full w-full" />
       </div>
 
-      {/* ================= WEAPON-SPECIFIC MELEE SLASH ON BOSS ================= */}
+      {/* ================= CINEMATIC 3-LAYER HERO SLASH / ENERGY BLAST ON BOSS (~1.05s) ================= */}
       {heroSkillBurst > 0 && (
         <div
           key={`hero-vfx-${heroSkillBurst}`}
-          className="pointer-events-none absolute bottom-[26%] right-[12%] z-25"
-          style={{ animation: 'xSlashPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+          className="pointer-events-none absolute bottom-[22%] right-[10%] z-25"
+          style={{ animation: 'xSlashPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
         >
           {skillType === 'arrow' ? (
-            /* Fontaine Crystal Gunner Energy Blast */
-            <svg width="144" height="54" viewBox="0 0 144 54">
-              <line x1="6" y1="27" x2="118" y2="27" stroke="#38BDF8" strokeWidth="10" strokeLinecap="round" />
-              <line x1="12" y1="27" x2="112" y2="27" stroke="#E0F2FE" strokeWidth="4" strokeLinecap="round" />
-              <polygon points="108,8 140,27 108,46" fill="#FEF08A" stroke="#38BDF8" strokeWidth="2.5" />
+            /* Fontaine Crystal Gunner Energy Blast + Impact Ring */
+            <svg width="180" height="84" viewBox="0 0 180 84">
+              <line x1="6" y1="42" x2="136" y2="42" stroke="#0284C7" strokeWidth="18" strokeLinecap="round" opacity="0.65" />
+              <line x1="8" y1="42" x2="140" y2="42" stroke="#38BDF8" strokeWidth="11" strokeLinecap="round" />
+              <line x1="14" y1="42" x2="136" y2="42" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" />
+              <polygon points="128,12 174,42 128,72" fill="#FEF08A" stroke="#38BDF8" strokeWidth="3" />
+              <circle cx="152" cy="42" r="26" fill="none" stroke="#E0F2FE" strokeWidth="3" strokeDasharray="8 6" />
             </svg>
           ) : (
-            /* Huge Crescent Sword Slash (or X-Slash on Ultimate) */
-            <svg width="128" height="128" viewBox="0 0 128 128">
-              <path d="M18 14 Q112 64 18 114 Q68 64 18 14 Z" fill={vfxColor} stroke="#FFFFFF" strokeWidth="3.5" />
+            /* Huge 3-Layer Crescent Sword Slash + Hit Flash */
+            <svg width="170" height="170" viewBox="0 0 170 170">
+              <path d="M22 14 Q156 85 22 156 Q88 85 22 14 Z" fill={vfxColor} fillOpacity="0.92" stroke="#FFFFFF" strokeWidth="4.5" />
+              <path d="M40 28 Q134 85 40 142 Q88 85 40 28 Z" fill="#FEF08A" fillOpacity="0.95" />
+              <line x1="20" y1="150" x2="152" y2="20" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
               {(heroAction === 'ultimate' || combo >= 3) && (
-                <path d="M110 14 Q16 64 110 114 Q60 64 110 14 Z" fill="#FDE047" fillOpacity="0.85" stroke="#FFFFFF" strokeWidth="3" />
+                <path d="M148 14 Q14 85 148 156 Q82 85 148 14 Z" fill="#FDE047" fillOpacity="0.88" stroke="#FFFFFF" strokeWidth="3.5" />
               )}
             </svg>
           )}
@@ -603,60 +612,90 @@ export default function AnimeBattleArena2D({
         </div>
       )}
 
-      {/* ================= STAGE-SPECIFIC ENEMY COUNTERATTACKS ================= */}
+      {/* ================= STAGE-SPECIFIC BOSS SIGNATURE COUNTERATTACKS (~1.35s SLOW-MO) ================= */}
       {enemyAttackBurst > 0 && (
         <div key={`enemy-vfx-${enemyAttackBurst}`} className="pointer-events-none absolute inset-0 z-25">
+          {/* Boss Skill Banner Popup */}
+          <div
+            className="absolute right-[18%] top-[14%] z-30 rounded-full border-2 border-rose-300 bg-slate-950/90 px-4 py-1 text-xs font-black tracking-wide text-amber-200 shadow-xl"
+            style={{ animation: 'reactionPop 1.35s ease-out forwards' }}
+          >
+            {stageNum === 4
+              ? '🔥 HỎA LONG PHUN LỬA!'
+              : stageNum === 3
+                ? '🔮 CẦU HẮC ÁM THIÊN THẠCH!'
+                : stageNum === 2
+                  ? '⚡ LÔI QUANG SONG TRẢM!'
+                  : '🪨 ĐỊA CHẤN THẠCH ĐÌNH!'}
+          </div>
+
           {stageNum === 4 ? (
             /* Ải 4: Massive 3-Layer Dragon Fire Breath Beam from Dragon Mouth straight to Hero */
             <div
-              className="absolute bottom-[32%] left-[18%] right-[22%] h-24 origin-right"
-              style={{ animation: 'fireBreathBeam 0.65s ease-out forwards' }}
+              className="absolute bottom-[28%] left-[14%] right-[20%] h-28 origin-right"
+              style={{ animation: 'fireBreathBeam 1.35s ease-out forwards' }}
             >
-              <svg viewBox="0 0 600 96" preserveAspectRatio="none" className="h-full w-full overflow-visible">
-                <polygon points="600,40 12,8 0,48 12,88 600,56" fill="#DC2626" opacity="0.88" />
-                <polygon points="600,43 26,20 10,48 26,76 600,53" fill="#F97316" opacity="0.95" />
-                <polygon points="600,46 48,34 24,48 48,62 600,50" fill="#FEF08A" />
-                {[60, 130, 210, 300, 390, 480].map((cx, i) => (
-                  <circle key={i} cx={cx} cy={22 + (i % 3) * 24} r={5 + (i % 2) * 3} fill="#FDE047" />
+              <svg viewBox="0 0 600 110" preserveAspectRatio="none" className="h-full w-full overflow-visible">
+                <polygon points="600,42 10,6 0,55 10,104 600,68" fill="#DC2626" opacity="0.92" />
+                <polygon points="600,46 28,22 10,55 28,88 600,64" fill="#F97316" opacity="0.96" />
+                <polygon points="600,50 54,38 26,55 54,72 600,60" fill="#FEF08A" />
+                {[50, 120, 200, 290, 380, 470, 540].map((cx, i) => (
+                  <circle key={i} cx={cx} cy={22 + (i % 3) * 28} r={6 + (i % 2) * 4} fill="#FDE047" />
                 ))}
               </svg>
             </div>
           ) : stageNum === 3 ? (
-            /* Ải 3: Purple-Black Dark Energy Beam + 3 Magic Orbs */
+            /* Ải 3: 3 Rotating Dark Void Orbs + Purple-Gold Arcane Beam */
             <div
-              className="absolute bottom-[34%] left-[18%] right-[22%] h-16 origin-right"
-              style={{ animation: 'fireBreathBeam 0.58s ease-out forwards' }}
+              className="absolute bottom-[30%] left-[15%] right-[20%] h-24 origin-right"
+              style={{ animation: 'fireBreathBeam 1.3s ease-out forwards' }}
             >
-              <svg viewBox="0 0 600 64" preserveAspectRatio="none" className="h-full w-full">
-                <rect x="0" y="18" width="600" height="28" rx="14" fill="#581C87" opacity="0.9" />
-                <rect x="0" y="25" width="600" height="14" rx="7" fill="#C084FC" />
-                <circle cx="80" cy="32" r="14" fill="#A855F7" stroke="#FDE047" strokeWidth="3" />
-                <circle cx="240" cy="20" r="11" fill="#A855F7" stroke="#FDE047" strokeWidth="2.5" />
-                <circle cx="420" cy="44" r="11" fill="#A855F7" stroke="#FDE047" strokeWidth="2.5" />
+              <svg viewBox="0 0 600 96" preserveAspectRatio="none" className="h-full w-full">
+                <rect x="0" y="30" width="600" height="36" rx="18" fill="#4C1D95" opacity="0.92" />
+                <rect x="0" y="38" width="600" height="20" rx="10" fill="#C084FC" />
+                <rect x="0" y="44" width="600" height="8" rx="4" fill="#FEF08A" />
+                <circle cx="80" cy="48" r="20" fill="#7C3AED" stroke="#FDE047" strokeWidth="4" />
+                <circle cx="240" cy="24" r="15" fill="#A855F7" stroke="#FDE047" strokeWidth="3" />
+                <circle cx="420" cy="70" r="15" fill="#A855F7" stroke="#FDE047" strokeWidth="3" />
               </svg>
             </div>
           ) : stageNum === 2 ? (
-            /* Ải 2: Golden Dual-Sword X-Slash on Hero */
-            <div
-              className="absolute bottom-[24%] left-[12%] z-25"
-              style={{ animation: 'xSlashPop 0.52s ease-out forwards' }}
-            >
-              <svg width="132" height="132" viewBox="0 0 132 132">
-                <line x1="16" y1="16" x2="116" y2="116" stroke="#FACC15" strokeWidth="12" strokeLinecap="round" />
-                <line x1="116" y1="16" x2="16" y2="116" stroke="#FEF08A" strokeWidth="12" strokeLinecap="round" />
-              </svg>
-            </div>
+            /* Ải 2: Dual Electro-Gold X-Slash Waves flying across from Samurai to Hero */
+            <>
+              <div
+                className="absolute bottom-[26%] right-[24%]"
+                style={{ animation: 'projFlyLeft 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+              >
+                <svg width="140" height="140" viewBox="0 0 140 140">
+                  <path d="M120 14 Q28 70 120 126 Q74 70 120 14 Z" fill="#A855F7" stroke="#FEF08A" strokeWidth="4" />
+                  <path d="M98 22 Q16 70 98 118 Q58 70 98 22 Z" fill="#FACC15" stroke="#FFFFFF" strokeWidth="3" />
+                </svg>
+              </div>
+              <div
+                className="absolute bottom-[20%] left-[10%] z-25"
+                style={{ animation: 'xSlashPop 1.2s ease-out forwards' }}
+              >
+                <svg width="150" height="150" viewBox="0 0 150 150">
+                  <line x1="16" y1="16" x2="134" y2="134" stroke="#A855F7" strokeWidth="16" strokeLinecap="round" />
+                  <line x1="134" y1="16" x2="16" y2="134" stroke="#FACC15" strokeWidth="14" strokeLinecap="round" />
+                  <line x1="16" y1="16" x2="134" y2="134" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+                  <line x1="134" y1="16" x2="16" y2="134" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+                </svg>
+              </div>
+            </>
           ) : (
-            /* Ải 1: Stone Shockwave & 4 Sharp Crystal Shards */
+            /* Ải 1: Earth-Shattering Crystal Pillars erupting from right to left onto Hero */
             <div
-              className="absolute bottom-[18%] left-[16%] right-[22%] h-20 origin-right"
-              style={{ animation: 'fireBreathBeam 0.55s ease-out forwards' }}
+              className="absolute bottom-[16%] left-[14%] right-[20%] h-28 origin-right"
+              style={{ animation: 'fireBreathBeam 1.25s ease-out forwards' }}
             >
-              <svg viewBox="0 0 600 80" preserveAspectRatio="none" className="h-full w-full">
-                <polygon points="100,76 126,18 152,76" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="3" />
-                <polygon points="220,76 248,14 276,76" fill="#0EA5E9" stroke="#E0F2FE" strokeWidth="3" />
-                <polygon points="350,76 376,22 402,76" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="3" />
-                <polygon points="470,76 496,26 522,76" fill="#0EA5E9" stroke="#E0F2FE" strokeWidth="3" />
+              <svg viewBox="0 0 600 112" preserveAspectRatio="none" className="h-full w-full">
+                <rect x="10" y="92" width="580" height="16" rx="8" fill="#0EA5E9" opacity="0.7" />
+                <polygon points="40,104 72,18 104,104" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="4" />
+                <polygon points="150,104 186,10 222,104" fill="#0284C7" stroke="#E0F2FE" strokeWidth="4" />
+                <polygon points="270,104 304,22 338,104" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="4" />
+                <polygon points="390,104 426,14 462,104" fill="#0EA5E9" stroke="#E0F2FE" strokeWidth="4" />
+                <polygon points="500,104 532,30 564,104" fill="#7DD3FC" stroke="#E0F2FE" strokeWidth="4" />
               </svg>
             </div>
           )}

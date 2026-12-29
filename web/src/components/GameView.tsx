@@ -54,6 +54,8 @@ import {
 } from '../lib/api';
 import { RichMathText } from './MathText';
 import { GameGuideModal } from './GameGuideModal';
+import AnimeHero2DRig from '@/components/avatar/AnimeHero2DRig';
+import AnimePet2DRig from '@/components/avatar/AnimePet2DRig';
 import { GameBattleStage, GameVictoryCelebration, type BattleFxState } from './GameBattleStage';
 import { GameCampaignPlayer, type CampaignStagePayload } from './GameCampaignPlayer';
 import { GameSagaMap3D } from './GameSagaMap3D';
@@ -71,6 +73,7 @@ type GameWalletWithRanked = GameWallet & {
 
 type GameLeaderboardEntryWithRanked = GameLeaderboardEntry & {
   ranked_score?: number;
+  wardrobe?: Partial<StudentWardrobeState>;
 };
 
 interface GameRankedAttempt {
@@ -2912,13 +2915,21 @@ export function GameView({
                           {isFirst ? '🥇 Hạng 1' : isSecond ? '🥈 Hạng 2' : '🥉 Hạng 3'}
                         </span>
 
-                        <SparkleAvatarBox
-                          emoji={frame.emoji}
-                          ring={frame.ring}
-                          sparkle={frame.sparkle || isFirst}
-                          petEmoji={GAME_PETS.find((p) => p.id === podiumUser.active_pet)?.emoji}
-                          size="lg"
-                        />
+                        <div
+                          className={`relative flex h-28 w-28 items-end justify-center overflow-hidden rounded-2xl border-2 bg-[#0B1020]/90 p-1 shadow-xl ${frame.ring}`}
+                        >
+                          <AnimeHero2DRig
+                            wardrobe={podiumUser.wardrobe}
+                            action="idle"
+                            compact
+                            className="h-24 w-20"
+                          />
+                          {podiumUser.wardrobe?.petId && podiumUser.wardrobe.petId !== 'pet_none' && (
+                            <div className="absolute bottom-1 right-1 h-9 w-9">
+                              <AnimePet2DRig petId={podiumUser.wardrobe.petId} className="h-full w-full" />
+                            </div>
+                          )}
+                        </div>
 
                         <button
                           type="button"
@@ -3031,13 +3042,16 @@ export function GameView({
                           </td>
                           <td className="py-3 pr-3">
                             <div className="flex items-center gap-2.5">
-                              <SparkleAvatarBox
-                                emoji={frame.emoji}
-                                ring={frame.ring}
-                                sparkle={frame.sparkle}
-                                petEmoji={GAME_PETS.find((p) => p.id === row.active_pet)?.emoji}
-                                size="sm"
-                              />
+                              <div
+                                className={`relative flex h-12 w-12 shrink-0 items-end justify-center overflow-hidden rounded-xl border-2 bg-[#0B1020]/90 ${frame.ring}`}
+                              >
+                                <AnimeHero2DRig
+                                  wardrobe={row.wardrobe}
+                                  action="idle"
+                                  compact
+                                  className="h-11 w-10"
+                                />
+                              </div>
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5 font-bold text-foreground dark:text-white">
                                   <button

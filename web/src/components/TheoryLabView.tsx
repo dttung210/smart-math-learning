@@ -110,6 +110,7 @@ interface SubmitResult {
   prevPct?: number | null;
   deltaPct?: number;
   improvementXp?: number;
+  diamondsEarned?: number;
   passed: boolean;
   lessonBreakdown?: LessonBreakdownItem[];
   wrongItems: WrongTheoryItem[];
@@ -510,6 +511,11 @@ export function TheoryLabView({
                     : result.deltaPct === 0
                       ? `Giữ vững mức ${result.pct}% so với lần trước`
                       : `Lần trước: ${result.prevPct}% → Lần này: ${result.pct}% (${result.deltaPct}%)`}
+                </div>
+              )}
+              {Number(result.diamondsEarned || 0) > 0 && (
+                <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-amber-400 bg-gradient-to-r from-amber-100 to-emerald-100 px-4 py-1 text-xs font-black text-amber-950 shadow-sm dark:bg-amber-950/70 dark:text-amber-200">
+                  💎 Thưởng hoàn thành Chẩn đoán Lý thuyết: +{result.diamondsEarned} Kim Cương!
                 </div>
               )}
               <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">

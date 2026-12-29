@@ -856,7 +856,7 @@ app.post('/api/student/progress', async (c) => {
           .bind(auth.user.id, videoId),
         db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(auth.user.id),
         db
-          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + 10, diamonds = diamonds + 5, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + 10, diamonds = diamonds + 25, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
           .bind(auth.user.id),
       ]);
     } else {
@@ -3918,10 +3918,16 @@ app.get('/api/game/hub', async (c) => {
                   COALESCE(w.active_pet, '') AS active_pet,
                   COALESCE(w.active_banner, 'default') AS active_banner,
                   COALESCE(w.chapter_medals, 0) AS chapter_medals,
+                  sw.gender AS sw_gender,
+                  sw.outfit_id AS sw_outfit_id,
+                  sw.wing_id AS sw_wing_id,
+                  sw.pet_id AS sw_pet_id,
+                  sw.aura_id AS sw_aura_id,
                   COUNT(a.id) AS chapters_done,
                   COALESCE(SUM(a.stars), 0) AS total_stars
            FROM users u
            LEFT JOIN game_student_wallet w ON w.user_id = u.id
+           LEFT JOIN student_wardrobe sw ON sw.user_id = u.id
            LEFT JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
            WHERE u.role = 'student' AND u.status = 'active'
            GROUP BY u.id
@@ -3942,10 +3948,16 @@ app.get('/api/game/hub', async (c) => {
                 COALESCE(w.active_pet, '') AS active_pet,
                 COALESCE(w.active_banner, 'default') AS active_banner,
                 COALESCE(w.chapter_medals, 0) AS chapter_medals,
+                sw.gender AS sw_gender,
+                sw.outfit_id AS sw_outfit_id,
+                sw.wing_id AS sw_wing_id,
+                sw.pet_id AS sw_pet_id,
+                sw.aura_id AS sw_aura_id,
                 COUNT(a.id) AS chapters_done,
                 COALESCE(SUM(a.stars), 0) AS total_stars
          FROM users u
          LEFT JOIN game_student_wallet w ON w.user_id = u.id
+         LEFT JOIN student_wardrobe sw ON sw.user_id = u.id
          LEFT JOIN game_stage_attempts a ON a.user_id = u.id
          WHERE u.role = 'student' AND u.status = 'active'
          GROUP BY u.id
@@ -4111,6 +4123,13 @@ app.get('/api/game/hub', async (c) => {
       bosses_defeated: Number(r.bosses_defeated || 0),
       chapters_done: Number(r.chapters_done || 0),
       total_stars: Number(r.total_stars || 0),
+      wardrobe: {
+        gender: r.sw_gender === 'girl' ? 'girl' : 'boy',
+        outfitId: String(r.sw_outfit_id || (r.sw_gender === 'girl' ? 'outfit_girl_uniform' : 'outfit_boy_uniform')),
+        wingId: String(r.sw_wing_id || 'wing_none'),
+        petId: String(r.sw_pet_id || 'pet_slime_math'),
+        auraId: String(r.sw_aura_id || 'aura_none'),
+      },
       isMe: r.user_id === auth.user.id,
     })),
   });
@@ -4509,9 +4528,9 @@ app.post('/api/game/submit', async (c) => {
       const fw = await db.prepare('SELECT daily_farm_date, daily_farm_count FROM game_student_wallet WHERE user_id = ?').bind(auth.user.id).first();
       const farmCount = fw?.daily_farm_date === todayYmd ? Number(fw?.daily_farm_count || 0) : 0;
       if (farmCount < 5) {
-        farmDia = 5;
+        farmDia = 15;
         await db
-          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, diamonds = diamonds + 5, daily_farm_date = ?, daily_farm_count = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, diamonds = diamonds + 15, daily_farm_date = ?, daily_farm_count = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
           .bind(practiceXpEarned, todayYmd, farmCount + 1, auth.user.id)
           .run();
       } else {
@@ -4541,7 +4560,7 @@ app.post('/api/game/submit', async (c) => {
 
   const speedBonus = score >= 80 && timeMs <= 120000 ? 25 : score >= 60 && timeMs <= 180000 ? 10 : 0;
   const xpEarned = score + speedBonus;
-  const diamondsEarned = stars * 10 + (score === 100 ? 15 : score >= 40 ? 5 : 0);
+  const diamondsEarned = stars * 25 + (score === 100 ? 35 : score >= 40 ? 15 : 0);
 
   const ordRow = await db
     .prepare('SELECT COALESCE(MAX(join_order), 0) AS mx FROM game_stage_attempts WHERE chapter_id = ?')
@@ -5018,15 +5037,15 @@ app.post('/api/game/campaign/complete', async (c) => {
   const newlyCompletedQuests = [];
   if (passed && maxCombo >= 4 && !questSet.has('combo_4')) {
     questSet.add('combo_4');
-    newlyCompletedQuests.push({ id: 'combo_4', name: 'Chuỗi Chuẩn Xác x4', reward: 15 });
+    newlyCompletedQuests.push({ id: 'combo_4', name: 'Chuỗi Chuẩn Xác x4', reward: 30 });
   }
   if (passed && (stageNum === 3 || stageNum === 4) && heartsLeft >= 3 && !questSet.has('full_hearts')) {
     questSet.add('full_hearts');
-    newlyCompletedQuests.push({ id: 'full_hearts', name: 'Bất Khả Chiến Bại (Nguyên 3 Tim)', reward: 15 });
+    newlyCompletedQuests.push({ id: 'full_hearts', name: 'Bất Khả Chiến Bại (Nguyên 3 Tim)', reward: 30 });
   }
   if (passed && stageNum === 2 && timeMs <= 90000 && !questSet.has('speed_runner')) {
     questSet.add('speed_runner');
-    newlyCompletedQuests.push({ id: 'speed_runner', name: 'Tia Chớp Dưới 90 Giây', reward: 15 });
+    newlyCompletedQuests.push({ id: 'speed_runner', name: 'Tia Chớp Dưới 90 Giây', reward: 30 });
   }
   const questDia = newlyCompletedQuests.reduce((s, q) => s + q.reward, 0);
 
@@ -5038,7 +5057,7 @@ app.post('/api/game/campaign/complete', async (c) => {
   const weekNum = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
   const isWeeklyBonus = chList.length > 0 && chList[weekNum % chList.length]?.chapter_id === chapterId;
 
-  const baseDia = passed ? (alreadyDone ? 0 : stageReward.diamonds) : 0;
+  const baseDia = passed ? (alreadyDone ? 10 : stageReward.diamonds * 3) : 0;
   const diamondsEarned = (isWeeklyBonus ? Math.round(baseDia * 1.5) : baseDia) + questDia;
   const earnedNewMedal = passed && stageNum === 4 && !prog?.medal_earned;
   const earnedCrown = passed && stageNum === 4 && tier === 3 && !prog?.crown_earned;
@@ -6107,10 +6126,11 @@ app.post('/api/theory-lab/submit', async (c) => {
   let prevPct = null;
   let deltaPct = 0;
   let improvementXp = 0;
+  let theoryDiamondsEarned = 0;
 
   if (actor.role === 'student') {
     const prevRow = await db
-      .prepare('SELECT pct FROM theory_lab_results WHERE user_id = ? AND chapter_id = ? LIMIT 1')
+      .prepare('SELECT pct, diamonds_awarded FROM theory_lab_results WHERE user_id = ? AND chapter_id = ? LIMIT 1')
       .bind(actor.userId, chapterId)
       .first()
       .catch(() => null);
@@ -6121,28 +6141,33 @@ app.post('/api/theory-lab/submit', async (c) => {
         improvementXp = 15;
       }
     }
+    const alreadyRewarded = Number(prevRow?.diamonds_awarded || 0) > 0;
+    if (!alreadyRewarded) {
+      theoryDiamondsEarned = 20;
+    }
 
     await db
       .prepare(
-        `INSERT INTO theory_lab_results (id, user_id, chapter_id, score, total, pct, passed, wrong_count, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        `INSERT INTO theory_lab_results (id, user_id, chapter_id, score, total, pct, passed, wrong_count, diamonds_awarded, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
          ON CONFLICT(user_id, chapter_id) DO UPDATE SET
            score = excluded.score,
            total = excluded.total,
            pct = excluded.pct,
            passed = MAX(theory_lab_results.passed, excluded.passed),
            wrong_count = excluded.wrong_count,
+           diamonds_awarded = MAX(theory_lab_results.diamonds_awarded, excluded.diamonds_awarded),
            updated_at = CURRENT_TIMESTAMP`
       )
-      .bind(makeId('TLRES'), actor.userId, chapterId, score, total, pct, passed, wrongItems.length)
+      .bind(makeId('TLRES'), actor.userId, chapterId, score, total, pct, passed, wrongItems.length, theoryDiamondsEarned > 0 ? 1 : Number(prevRow?.diamonds_awarded || 0))
       .run();
 
-    if (improvementXp > 0) {
+    if (improvementXp > 0 || theoryDiamondsEarned > 0) {
       await db.batch([
         db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(actor.userId),
         db
-          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
-          .bind(improvementXp, actor.userId),
+          .prepare('UPDATE game_student_wallet SET total_xp = total_xp + ?, diamonds = diamonds + ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+          .bind(improvementXp, theoryDiamondsEarned, actor.userId),
       ]);
     }
 
@@ -6252,6 +6277,7 @@ app.post('/api/theory-lab/submit', async (c) => {
 
   return jsonRes(c, {
     ok: true,
+    diamondsEarned: theoryDiamondsEarned,
     score,
     total,
     pct,
@@ -7792,7 +7818,13 @@ app.post('/api/exams/:id/submit', async (c) => {
 
   const studentName = String(stu?.full_name || body.studentName || 'Học sinh').trim().slice(0, 80);
   const studentCode = String(stu?.code || body.studentCode || '').trim().slice(0, 40);
-  const mcqAnswers = body.mcqAnswers && typeof body.mcqAnswers === 'object' ? body.mcqAnswers : {};
+  const rawMcq =
+    body.mcqAnswers && typeof body.mcqAnswers === 'object'
+      ? body.mcqAnswers
+      : body.answers && typeof body.answers === 'object'
+        ? body.answers
+        : {};
+  const mcqAnswers = rawMcq;
   const rawImages = Array.isArray(body.essayImages) ? body.essayImages.slice(0, 4) : [];
 
   const validImages = [];
@@ -7808,14 +7840,31 @@ app.post('/api/exams/:id/submit', async (c) => {
 
   const questions = safeParseJsonArray(exam.questions_json);
   const graded = gradeMcqAnswers(questions, mcqAnswers);
+  const examMode = exam.exam_mode || 'teacher_graded';
   const hasEssay = questions.some((q) => q.type === 'essay') || validImages.length > 0;
-  const status = hasEssay ? 'submitted' : 'graded';
+  const status = examMode === 'self_practice' ? 'graded' : hasEssay ? 'submitted' : 'graded';
+  const expiresAtIso =
+    examMode === 'self_practice'
+      ? new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString()
+      : null;
+
+  let examDiamondsEarned = 0;
+  if (stu?.id) {
+    const prevReward = await db
+      .prepare('SELECT id FROM azota_submissions WHERE exam_id = ? AND student_id = ? AND diamonds_awarded > 0 LIMIT 1')
+      .bind(id, stu.id)
+      .first()
+      .catch(() => null);
+    if (!prevReward) {
+      examDiamondsEarned = examMode === 'self_practice' ? 40 : 60;
+    }
+  }
 
   const ins = await db
     .prepare(
       `INSERT INTO azota_submissions
-        (exam_id, student_id, student_name, student_code, status, mcq_answers_json, mcq_score, mcq_correct_count, mcq_total_count, essay_images_json, total_score)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        (exam_id, student_id, student_name, student_code, status, mcq_answers_json, mcq_score, mcq_correct_count, mcq_total_count, essay_images_json, total_score, expires_at, diamonds_awarded)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       id,
@@ -7828,11 +7877,22 @@ app.post('/api/exams/:id/submit', async (c) => {
       graded.mcqCorrectCount,
       graded.mcqTotalCount,
       JSON.stringify(validImages),
-      graded.mcqScore
+      graded.mcqScore,
+      expiresAtIso,
+      examDiamondsEarned
     )
     .run();
 
-  const examMode = exam.exam_mode || 'teacher_graded';
+  if (stu?.id && examDiamondsEarned > 0) {
+    await db.batch([
+      db.prepare('INSERT OR IGNORE INTO game_student_wallet (user_id) VALUES (?)').bind(stu.id),
+      db
+        .prepare('UPDATE game_student_wallet SET diamonds = diamonds + ?, total_xp = total_xp + 25, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+        .bind(examDiamondsEarned, stu.id),
+    ]);
+  }
+
+  const submissionId = ins?.meta?.last_row_id || null;
   const selfPracticePayload =
     examMode === 'self_practice'
       ? {
@@ -7856,7 +7916,23 @@ app.post('/api/exams/:id/submit', async (c) => {
 
   return jsonRes(c, {
     ok: true,
-    submissionId: ins?.meta?.last_row_id || null,
+    submissionId,
+    submission: {
+      id: String(submissionId || ''),
+      exam_id: String(id),
+      student_name: studentName,
+      status,
+      mcq_score: graded.mcqScore,
+      mcq_correct_count: graded.mcqCorrectCount,
+      mcq_total_count: graded.mcqTotalCount,
+      essay_score: null,
+      total_score: graded.mcqScore,
+      essay_images: validImages,
+      expires_at: expiresAtIso,
+      diamonds_awarded: examDiamondsEarned,
+    },
+    diamondsEarned: examDiamondsEarned,
+    imageExpiresAt: expiresAtIso,
     mcqScore: graded.mcqScore,
     mcqCorrectCount: graded.mcqCorrectCount,
     mcqTotalCount: graded.mcqTotalCount,
@@ -7894,11 +7970,42 @@ app.get('/api/exams/:id/my-submission', async (c) => {
     return jsonRes(c, { ok: true, submission: null });
   }
 
+  const exam = await db.prepare('SELECT * FROM azota_exams WHERE id = ?').bind(examId).first();
+  const examMode = exam?.exam_mode || 'teacher_graded';
+  const canShowAnswers = examMode === 'self_practice' || row.status === 'graded';
+  const questions = canShowAnswers ? safeParseJsonArray(exam?.questions_json) : [];
+  let savedMcqAnswers = {};
+  try {
+    savedMcqAnswers = JSON.parse(row.mcq_answers_json || '{}');
+  } catch {}
+  let savedImages = [];
+  try {
+    savedImages = JSON.parse(row.essay_images_json || '[]');
+  } catch {}
+
   return jsonRes(c, {
     ok: true,
+    examMode,
+    mcqAnswers: savedMcqAnswers,
+    reviewQuestions: canShowAnswers
+      ? questions.map((q) => ({
+          id: String(q.id || ''),
+          type: q.type === 'essay' ? 'essay' : 'mcq',
+          points: Number(q.points) || 0,
+          prompt: String(q.prompt || ''),
+          options: Array.isArray(q.options) ? q.options.map((o) => String(o)) : [],
+          correctIndex: Number(q.correctIndex),
+          explanation: String(q.explanation || ''),
+          rubric: String(q.rubric || ''),
+        }))
+      : [],
+    answerKeyText: canShowAnswers ? String(exam?.answer_key_text || '') : '',
+    hasAnswerFile: Boolean(exam?.answer_file_data),
+    answerFileName: String(exam?.answer_file_name || ''),
+    answerFileMime: String(exam?.answer_file_mime || ''),
     submission: {
-      id: row.id,
-      exam_id: row.exam_id,
+      id: String(row.id),
+      exam_id: String(row.exam_id),
       student_name: row.student_name,
       status: row.status,
       mcq_score: row.mcq_score,
@@ -7906,6 +8013,9 @@ app.get('/api/exams/:id/my-submission', async (c) => {
       mcq_total_count: row.mcq_total_count,
       essay_score: row.essay_score,
       total_score: row.total_score,
+      essay_images: Array.isArray(savedImages) ? savedImages : [],
+      expires_at: row.expires_at || null,
+      diamonds_awarded: Number(row.diamonds_awarded || 0),
       ai_feedback: row.ai_feedback,
       teacher_feedback: row.teacher_feedback,
       submitted_at: row.submitted_at,
@@ -7929,6 +8039,14 @@ export default {
       await purgeExpiredForumPosts(env.DB);
       await purgeExpiredAttachmentsAndDms(env.DB);
       await purgeExpiredAccessLogs(env.DB);
+      // Auto-purge self-practice essay images older than 10 days
+      await env.DB
+        .prepare(
+          "UPDATE azota_submissions SET essay_images_json = '[]' WHERE expires_at IS NOT NULL AND expires_at <= ? AND essay_images_json != '[]'"
+        )
+        .bind(new Date().toISOString())
+        .run()
+        .catch(() => {});
     }
   },
 };

@@ -91,6 +91,8 @@ export interface ExamSubmission {
   ai_suggested_score?: number | null;
   ai_feedback?: string | null;
   essay_images?: string[];
+  expires_at?: string | null;
+  diamonds_awarded?: number;
   submitted_at?: string;
   graded_at?: string | null;
 }
@@ -162,7 +164,11 @@ export function ExamRoomView() {
       const elapsedSec = Math.max(1, Math.round((Date.now() - startTsRef.current) / 1000));
       const res = await apiRequest<{
         ok: true;
-        submission: ExamSubmission;
+        submission?: ExamSubmission;
+        submissionId?: number | string | null;
+        mcqScore?: number;
+        diamondsEarned?: number;
+        imageExpiresAt?: string | null;
         examMode?: 'self_practice' | 'teacher_graded';
         reviewQuestions?: ReviewQuestion[];
         answerKeyText?: string;
@@ -173,13 +179,25 @@ export function ExamRoomView() {
         `/api/exams/${encodeURIComponent(activeExam.id)}/submit`,
         'POST',
         {
+          mcqAnswers,
           answers: mcqAnswers,
           essayText,
           essayImages,
           elapsedSec,
         }
       );
-      setSubmission(res.submission);
+      const normalizedSub: ExamSubmission = res.submission || {
+        id: String(res.submissionId || Date.now()),
+        exam_id: String(activeExam.id),
+        status: (res.examMode || activeExam.examMode || activeExam.exam_mode) === 'self_practice' ? 'graded' : 'submitted',
+        mcq_score: Number(res.mcqScore ?? 0),
+        essay_score: null,
+        total_score: Number(res.mcqScore ?? 0),
+        essay_images: essayImages,
+        expires_at: res.imageExpiresAt || null,
+        diamonds_awarded: Number(res.diamondsEarned || 0),
+      };
+      setSubmission(normalizedSub);
       setResultExamTitle(activeExam.title);
       setResultExamId(activeExam.id);
       setResultMcqAnswers(mcqAnswers);
@@ -249,7 +267,17 @@ export function ExamRoomView() {
     setStartingId(exam.id);
     setErrorMsg('');
     try {
-      const res = await apiRequest<{ ok: true; submission: ExamSubmission | null }>(
+      const res = await apiRequest<{
+        ok: true;
+        submission: ExamSubmission | null;
+        examMode?: 'self_practice' | 'teacher_graded';
+        mcqAnswers?: Record<string, number>;
+        reviewQuestions?: ReviewQuestion[];
+        answerKeyText?: string;
+        hasAnswerFile?: boolean;
+        answerFileName?: string;
+        answerFileMime?: string;
+      }>(
         `/api/exams/${encodeURIComponent(exam.id)}/my-submission`,
         'GET'
       );
@@ -259,11 +287,14 @@ export function ExamRoomView() {
         setSubmission(res.submission);
         setResultExamTitle(exam.title);
         setResultExamId(exam.id);
+        setResultMcqAnswers(res.mcqAnswers || {});
         setResultExamMeta({
-          examMode: exam.examMode,
-          hasAnswerFile: exam.hasAnswerFile,
-          answerFileName: exam.answerFileName,
-          answerFileMime: exam.answerFileMime,
+          examMode: res.examMode || exam.examMode || exam.exam_mode,
+          hasAnswerFile: res.hasAnswerFile ?? exam.hasAnswerFile,
+          answerFileName: res.answerFileName || exam.answerFileName,
+          answerFileMime: res.answerFileMime || exam.answerFileMime,
+          reviewQuestions: res.reviewQuestions || [],
+          answerKeyText: res.answerKeyText || '',
         });
       }
     } catch (err) {
@@ -521,8 +552,8 @@ export function ExamRoomView() {
               <div className="space-y-3">
                 <label className="block text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
                   {isSelfPractice
-                    ? 'Tự nháp lời giải (tùy chọn — làm xong bấm Hoàn thành để xem ngay Đáp án chi tiết)'
-                    : 'Ghi chú lời giải (tùy chọn) & Chụp / Tải ảnh bài làm giấy (tối đa 4 ảnh)'}
+                    ? 'Chụp / Tải ảnh bài làm Tự luận (tự động lưu 10 ngày rồi tự xóa — Nộp bài xong mới nhận +40 💎 & mở Đáp án chi tiết)'
+                    : 'Ghi chú lời giải (tùy chọn) & Chụp / Tải ảnh bài làm giấy (tối đa 4 ảnh — Nộp bài nhận +60 💎)'}
                 </label>
                 <textarea
                   rows={3}
@@ -700,6 +731,25 @@ export function ExamRoomView() {
         </div>
 
         <div className="teal-glass-card space-y-5 p-6">
+          {Number(submission.diamonds_awarded || 0) > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-amber-400/80 bg-gradient-to-r from-amber-500/20 via-yellow-400/20 to-emerald-500/20 px-4 py-3">
+              <div className="text-sm font-black text-amber-900 dark:text-amber-200">
+                🎉 Chúc mừng! Em vừa nhận thưởng hoàn thành bài thi:
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-3.5 py-1 text-sm font-black text-slate-950 shadow">
+                +{submission.diamonds_awarded} 💎 &amp; +25 XP
+              </span>
+            </div>
+          )}
+
+          {resultExamMeta?.examMode === 'self_practice' &&
+            Array.isArray(submission.essay_images) &&
+            submission.essay_images.length > 0 && (
+              <div className="rounded-xl border border-sky-400/50 bg-sky-50/80 px-4 py-2.5 text-xs font-bold text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+                🕒 Ảnh bài làm Tự luận ({submission.essay_images.length} ảnh) đã được lưu tạm trong 10 ngày và sẽ tự động xóa sau 10 ngày để tiết kiệm bộ nhớ.
+              </div>
+            )}
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-center dark:border-emerald-700 dark:bg-emerald-950/50">
               <div className="text-xs font-bold text-emerald-800 dark:text-emerald-200">

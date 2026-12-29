@@ -440,25 +440,25 @@ export function HomeLanding({
                 className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#FFFDF7]/90 via-[#FFFDF7]/78 to-[#F4EFE2]/82 dark:from-[#0E1528]/92 dark:via-[#141C32]/82 dark:to-[#1B2642]/80"
               />
 
-              {/* Genshin Impact Traveler Boy & Girl Showcase (Desktop right edge of Hero Card) */}
+              {/* Genshin Impact Traveler Boy & Girl Showcase (Elevated Top-Right so stats below are 100% clear!) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-14 right-2 hidden items-end gap-0 sm:flex"
+                className="pointer-events-none absolute right-2 top-3 z-[5] hidden items-end gap-0 sm:flex"
               >
                 <img
                   src="/anime/genshin/girl-novice.webp"
                   alt=""
-                  className="h-44 w-auto object-contain drop-shadow-[0_10px_18px_rgba(15,23,42,0.32)] lg:h-48"
+                  className="h-44 w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.34)] lg:h-52"
                 />
                 <img
                   src="/anime/genshin/boy-novice.webp"
                   alt=""
-                  className="-ml-6 h-48 w-auto object-contain drop-shadow-[0_10px_18px_rgba(15,23,42,0.36)] lg:h-52"
+                  className="-ml-7 h-48 w-auto object-contain drop-shadow-[0_12px_22px_rgba(15,23,42,0.38)] lg:h-56"
                 />
               </div>
 
-              <div className="relative z-10 space-y-3.5 sm:pr-44">
-                <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#D3BC8E]/70 bg-[#F4EFE2] py-1 pl-1.5 pr-3.5 text-xs font-bold tracking-wide text-[#1E2538] dark:border-[#D3BC8E]/45 dark:bg-[#1B2642] dark:text-[#ECE5D8]">
+              <div className="relative z-10 space-y-3.5 sm:pr-48">
+                <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#D3BC8E]/80 bg-[#F4EFE2] py-1 pl-1.5 pr-3.5 text-xs font-bold tracking-wide text-[#1E2538] shadow-sm dark:border-[#D3BC8E]/50 dark:bg-[#1B2642] dark:text-[#ECE5D8]">
                   {!logoBroken ? (
                     <img
                       src={brandLogoUrl}
@@ -475,18 +475,30 @@ export function HomeLanding({
                   <span className="truncate">✦ Học Viện Toán Teyvat • Toán THCS 6–9 &amp; Ôn thi vào 10 (KNTT)</span>
                 </div>
 
-                <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#1E2538] dark:text-[#F8FAFC] sm:text-4xl lg:text-[40px]">
+                <h1 className="font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-4xl lg:text-[40px]">
                   Hiểu bản chất Toán học. Chinh phục mọi kỳ thi.
                 </h1>
 
-                <p className="max-w-xl text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-base">
+                <p className="max-w-xl text-sm font-medium leading-relaxed text-slate-800 dark:text-slate-200 sm:text-base">
                   Nền tảng học Toán THCS chuẩn SGK Kết nối Tri thức: Video bài giảng 60fps, Chẩn đoán Lý thuyết 3 màu và Đấu trường 4 Vùng Đất Teyvat.
                 </p>
 
-                <div className="flex items-center gap-2 text-[11px] font-black tracking-[0.22em] text-[#B8860B] dark:text-[#D3BC8E]" aria-hidden="true">
-                  <span>✦</span>
-                  <span className="h-[1.5px] w-16 bg-gradient-to-r from-[#D3BC8E] to-transparent" />
-                  <span>✦</span>
+                {/* Dải 7 Nguyên Tố Teyvat đặc trưng Genshin Impact */}
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-black tracking-wide" aria-label="7 Nguyên Tố Teyvat">
+                  {[
+                    { icon: '🌪️', label: 'Phong', cls: 'border-emerald-400/60 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200' },
+                    { icon: '🪨', label: 'Nham', cls: 'border-amber-500/60 bg-amber-500/15 text-amber-900 dark:text-amber-200' },
+                    { icon: '⚡', label: 'Lôi', cls: 'border-purple-500/60 bg-purple-500/15 text-purple-900 dark:text-purple-200' },
+                    { icon: '🌿', label: 'Thảo', cls: 'border-lime-500/60 bg-lime-500/15 text-lime-900 dark:text-lime-200' },
+                    { icon: '💧', label: 'Thủy', cls: 'border-sky-500/60 bg-sky-500/15 text-sky-900 dark:text-sky-200' },
+                    { icon: '🔥', label: 'Hỏa', cls: 'border-rose-500/60 bg-rose-500/15 text-rose-900 dark:text-rose-200' },
+                    { icon: '❄️', label: 'Băng', cls: 'border-cyan-500/60 bg-cyan-500/15 text-cyan-900 dark:text-cyan-200' },
+                  ].map((el) => (
+                    <span key={el.label} className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5', el.cls)}>
+                      <span>{el.icon}</span>
+                      <span>{el.label}</span>
+                    </span>
+                  ))}
                 </div>
 
                 {/* Hàng nút CTA đặt NGAY dưới mô tả */}
@@ -504,55 +516,55 @@ export function HomeLanding({
                   <button
                     type="button"
                     onClick={scrollToShowcase}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D3BC8E]/60 bg-[#1B2642] px-5 py-3 text-sm font-bold text-[#ECE5D8] shadow-sm transition hover:bg-[#254A8A]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D3BC8E]/70 bg-[#1B2642] px-5 py-3 text-sm font-bold text-[#ECE5D8] shadow-sm transition hover:bg-[#254A8A]"
                   >
                     Khám phá Lớp học
                   </button>
                 </div>
               </div>
 
-              {/* Dải 4 con số gọn nền Kem Vàng */}
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <div className="rounded-xl border border-amber-500/25 bg-[#FDF8EE] px-3 py-2.5 dark:border-amber-400/25 dark:bg-red-950/50">
-                  <div className="font-display text-base font-extrabold text-foreground dark:text-white">4.134+</div>
-                  <div className="text-[11px] font-semibold text-slate-600 dark:text-amber-100/80">Câu SGK</div>
+              {/* Dải 4 con số sắc nét 100% (z-10 nổi trên lớp nền, không bị mờ!) */}
+              <div className="relative z-10 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div className="rounded-xl border-2 border-[#D3BC8E]/75 bg-white/95 px-3 py-2.5 shadow-sm dark:border-[#D3BC8E]/45 dark:bg-[#1B2642]/95">
+                  <div className="font-display text-lg font-black text-[#0F172A] dark:text-white">4.134+</div>
+                  <div className="text-xs font-extrabold text-slate-700 dark:text-amber-100">Câu SGK</div>
                 </div>
-                <div className="rounded-xl border border-amber-500/25 bg-[#FDF8EE] px-3 py-2.5 dark:border-amber-400/25 dark:bg-red-950/50">
-                  <div className="font-display text-base font-extrabold text-foreground dark:text-white">350+</div>
-                  <div className="text-[11px] font-semibold text-slate-600 dark:text-amber-100/80">Hình SVG</div>
+                <div className="rounded-xl border-2 border-[#D3BC8E]/75 bg-white/95 px-3 py-2.5 shadow-sm dark:border-[#D3BC8E]/45 dark:bg-[#1B2642]/95">
+                  <div className="font-display text-lg font-black text-[#0F172A] dark:text-white">350+</div>
+                  <div className="text-xs font-extrabold text-slate-700 dark:text-amber-100">Hình SVG</div>
                 </div>
-                <div className="rounded-xl border border-amber-500/25 bg-[#FDF8EE] px-3 py-2.5 dark:border-amber-400/25 dark:bg-red-950/50">
-                  <div className="font-display text-base font-extrabold text-foreground dark:text-white">4</div>
-                  <div className="text-[11px] font-semibold text-slate-600 dark:text-amber-100/80">Game 3D</div>
+                <div className="rounded-xl border-2 border-[#D3BC8E]/75 bg-white/95 px-3 py-2.5 shadow-sm dark:border-[#D3BC8E]/45 dark:bg-[#1B2642]/95">
+                  <div className="font-display text-lg font-black text-[#0F172A] dark:text-white">4</div>
+                  <div className="text-xs font-extrabold text-slate-700 dark:text-amber-100">Vùng Đất RPG</div>
                 </div>
-                <div className="rounded-xl border border-amber-500/25 bg-[#FDF8EE] px-3 py-2.5 dark:border-amber-400/25 dark:bg-red-950/50">
-                  <div className="font-display text-base font-extrabold text-foreground dark:text-white">100%</div>
-                  <div className="text-[11px] font-semibold text-slate-600 dark:text-amber-100/80">Miễn phí</div>
+                <div className="rounded-xl border-2 border-[#D3BC8E]/75 bg-white/95 px-3 py-2.5 shadow-sm dark:border-[#D3BC8E]/45 dark:bg-[#1B2642]/95">
+                  <div className="font-display text-lg font-black text-[#0F172A] dark:text-white">100%</div>
+                  <div className="text-xs font-extrabold text-slate-700 dark:text-amber-100">Miễn phí</div>
                 </div>
               </div>
 
-              {/* Personalized Student Bar when logged in */}
+              {/* Personalized Student Bar when logged in (z-10 rõ đậm 100%, chuẩn Genshin AR badge!) */}
               {homeSummary?.authenticated && homeSummary.student && studentLevel && (
-                <div className="teal-glass-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5">
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#D3BC8E]/80 bg-white/95 px-4 py-2.5 shadow-md dark:border-[#D3BC8E]/50 dark:bg-[#0E1528]/95">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-800 text-white">
-                      <Crown className="h-3.5 w-3.5" />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 text-white shadow">
+                      <Crown className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-bold text-foreground dark:text-white">
-                        Chào mừng trở lại, {homeSummary.student.fullName}
+                      <div className="truncate text-sm font-black text-[#0F172A] dark:text-white">
+                        ✦ Chào mừng trở lại, {homeSummary.student.fullName}
                       </div>
-                      <div className="text-[11px] text-muted-foreground">
-                        Cấp {studentLevel.level} • {studentLevel.title}
+                      <div className="text-xs font-bold text-slate-700 dark:text-[#D3BC8E]">
+                        Hạng Mạo Hiểm AR {studentLevel.level} • {studentLevel.title}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-bold">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/70 dark:text-amber-200">
+                  <div className="flex items-center gap-2 text-xs font-black">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-3 py-1 text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/80 dark:text-amber-200">
                       <Zap className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" /> {homeSummary.wallet?.totalXp || 0} XP
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-emerald-950 dark:border-emerald-500/60 dark:bg-emerald-950/70 dark:text-emerald-200">
-                      <Gem className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> {homeSummary.wallet?.diamonds || 0}
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400 bg-emerald-100 px-3 py-1 text-emerald-950 dark:border-emerald-500/70 dark:bg-emerald-950/80 dark:text-emerald-200">
+                      <Gem className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> {homeSummary.wallet?.diamonds || 0} 💎
                     </span>
                   </div>
                 </div>
@@ -584,22 +596,28 @@ export function HomeLanding({
                 </div>
               </div>
 
-              {/* Tầng dưới: 2 Ô Truy Cập Nhanh nổi bật */}
+              {/* Tầng dưới: 2 Ô Truy Cập Nhanh có Hình Minh Họa Genshin sắc nét */}
               <div className="grid flex-1 grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => (onGoGame || onGoStudent)()}
-                  className="flex flex-col justify-between rounded-2xl border-2 border-amber-400/50 bg-gradient-to-br from-[#991B1B] to-[#7F1D1D] p-4 text-left text-white shadow-md transition hover:-translate-y-0.5 hover:brightness-110"
+                  className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#D3BC8E]/80 bg-[#1B1228] p-4 text-left text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110"
                 >
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/20 text-lg ring-1 ring-amber-300/50">
+                  <img
+                    src="/images/home-rpg-arena-3d.jpg"
+                    alt="Đấu trường Đối kháng 3D Teyvat"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1020]/95 via-[#0B1020]/50 to-[#0B1020]/20" />
+                  <span className="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D3BC8E]/70 bg-[#0E1528]/80 text-lg shadow backdrop-blur-sm">
                     ⚔️
                   </span>
-                  <div className="mt-3">
-                    <div className="font-display text-xs font-black text-amber-200 sm:text-sm">
+                  <div className="relative z-10 mt-3">
+                    <div className="font-display text-xs font-black text-amber-200 drop-shadow sm:text-sm">
                       ⚔️ Đấu trường Đối kháng 3D
                     </div>
-                    <div className="mt-0.5 text-[11px] font-medium text-rose-100/85">
-                      4 Ải RPG • Săn Kim Cương
+                    <div className="mt-0.5 text-[11px] font-bold text-slate-100/95">
+                      4 Ải RPG • Săn Kim Cương 💎
                     </div>
                   </div>
                 </button>
@@ -607,17 +625,23 @@ export function HomeLanding({
                 <button
                   type="button"
                   onClick={onGoStudent}
-                  className="flex flex-col justify-between rounded-2xl border-2 border-amber-400/45 bg-gradient-to-br from-[#0F172A] to-[#1E293B] p-4 text-left text-white shadow-md transition hover:-translate-y-0.5 hover:brightness-110"
+                  className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#D3BC8E]/80 bg-[#0F172A] p-4 text-left text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110"
                 >
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/20 text-lg ring-1 ring-amber-300/50">
+                  <img
+                    src="/images/home-theory-lab-3d.jpg"
+                    alt="Chẩn đoán Lý thuyết 3 màu"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1020]/95 via-[#0B1020]/50 to-[#0B1020]/20" />
+                  <span className="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D3BC8E]/70 bg-[#0E1528]/80 text-lg shadow backdrop-blur-sm">
                     🧠
                   </span>
-                  <div className="mt-3">
-                    <div className="font-display text-xs font-black text-amber-200 sm:text-sm">
+                  <div className="relative z-10 mt-3">
+                    <div className="font-display text-xs font-black text-amber-200 drop-shadow sm:text-sm">
                       🧠 Chẩn đoán Lý thuyết
                     </div>
-                    <div className="mt-0.5 text-[11px] font-medium text-slate-200/85">
-                      Bản đồ 3 màu • Vá lỗ hổng
+                    <div className="mt-0.5 text-[11px] font-bold text-slate-100/95">
+                      Bản đồ 3 màu • Nhận +20 💎
                     </div>
                   </div>
                 </button>
