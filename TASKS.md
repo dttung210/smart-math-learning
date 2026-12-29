@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-29
 
+- [x] **v136.0 (Phòng Thi Thử Upload 2 File Đề & Đáp Án & Trạm Quét Ảnh Chấm Bài Tự Luận AI Gemini)**:
+  - Áp dụng D1 Migration `0059_azota_exam_files_and_modes.sql`, nâng cấp `worker/index.mjs` (`examMode`, `/exam-file`, `/answer-file` chặn `403` khi chưa nộp, `POST /api/admin/ai/grade-essay-scan` chặn `401` khi chưa đăng nhập) & thêm test `azota-gemini.test.mjs` (`25/25` PASS).
+  - Nâng cấp `AdminGeminiAndExamPanel.tsx` (chế độ thi, 2 ô upload Đề/Đáp án, `📸 Trạm Quét Ảnh Chấm Bài Tự Luận` xoay 90°/lightbox/AI Gemini) & `ExamRoomView.tsx` (huy hiệu chế độ/file, nhúng xem Đề thi & mở khóa Đáp án).
+  - `npm run check` (`25/25` unit tests, `tsc --noEmit`, `vite build` `6.11s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`85bc4631-d0c8-4515-a83a-2c71e8002ceb`, `/api/health` HTTP 200) và chụp 3 ảnh QA `1366×768` (`qa_v136_admin_upload_2files.png`, `qa_v136_admin_essay_scanner.png`, `qa_v136_student_exam_room.png`) PASS.
 - [x] **v135.0 (Nhân Vật Anime Tân Binh Kiếm Gỗ → Nâng Cấp Giáp Đẹp & Hoạt Cảnh Giao Chiến 3 Pha Cho Cả 4 Ải)**:
   - Nâng cấp `AnimeHero2DRig.tsx` (khuôn mặt cằm V, mắt 2 tầng tròng gradient, tân binh `outfit_boy_uniform`/`outfit_girl_uniform` mộc mạc cầm Kiếm Gỗ).
   - Nâng cấp `AnimeMonster2DRig.tsx` & `AnimeBattleArena2D.tsx`: 3 Pha Cận Chiến (`dash` 14%→56% + dư ảnh → `strike` chém kiếm khí trực diện → `retreat`) và 4 chiêu phản đòn từng Ải (Ải 4 Boss Rồng Lửa khè Luồng Lửa Rồng 3 lớp `fireBreathBeam` trực diện vào Nhân vật).

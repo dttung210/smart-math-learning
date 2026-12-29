@@ -1,14 +1,56 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Bot,
+  Camera,
   Check,
+  Copy,
+  FileText,
   Loader2,
   Plus,
   RefreshCw,
+  RotateCw,
   Sparkles,
   Trash2,
+  Upload,
+  X,
+  ZoomIn,
 } from 'lucide-react';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, compressImageToDataUrl } from '@/lib/api';
+
+async function readExamOrAnswerFile(file: File): Promise<{ name: string; mime: string; data: string }> {
+  if (file.type.startsWith('image/')) {
+    const compressed = await compressImageToDataUrl(file, 1400, 0.78);
+    return { name: file.name, mime: 'image/webp', data: compressed };
+  }
+  if (file.size > 1.8 * 1024 * 1024) {
+    throw new Error('File PDF/Word tối đa 1.8MB. Với file lớn hơn, hãy dán link Google Drive.');
+  }
+  const data = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Không thể đọc tệp đã chọn.'));
+    reader.readAsDataURL(file);
+  });
+  return { name: file.name, mime: file.type || 'application/pdf', data };
+}
+
+async function rotateImageDataUrl90(dataUrl: string): Promise<string> {
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error('Không thể xoay ảnh.'));
+    el.src = dataUrl;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = img.height;
+  canvas.height = img.width;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return dataUrl;
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(img, -img.width / 2, -img.height / 2);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
 
 async function apiMutate<T = any>(
   path: string,
@@ -275,6 +317,12 @@ interface AdminExamRecord {
   mcq_max_score: number;
   essay_max_score: number;
   status: string;
+  examMode?: 'self_practice' | 'teacher_graded';
+  exam_mode?: 'self_practice' | 'teacher_graded';
+  hasExamFile?: boolean;
+  examFileName?: string | null;
+  hasAnswerFile?: boolean;
+  answerFileName?: string | null;
   questions?: Array<{ id: string; type: 'mcq' | 'essay'; prompt: string; options?: string[]; correctIndex?: number; points?: number }>;
 }
 
@@ -308,8 +356,24 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
   const [mcqMaxScore, setMcqMaxScore] = useState(7);
   const [essayMaxScore, setEssayMaxScore] = useState(3);
   const [status, setStatus] = useState<'published' | 'draft'>('published');
+  const [examMode, setExamMode] = useState<'teacher_graded' | 'self_practice'>('teacher_graded');
+  const [examFile, setExamFile] = useState<{ name: string; mime: string; data: string } | null>(null);
+  const [examFileLink, setExamFileLink] = useState('');
+  const [answerFile, setAnswerFile] = useState<{ name: string; mime: string; data: string } | null>(null);
+  const [answerFileLink, setAnswerFileLink] = useState('');
   const [rawText, setRawText] = useState('');
   const [parsedQuestions, setParsedQuestions] = useState<any[]>([]);
+
+  // Standalone AI Essay Scanner State
+  const [scanStudentImages, setScanStudentImages] = useState<string[]>([]);
+  const [scanAnswerImages, setScanAnswerImages] = useState<string[]>([]);
+  const [scanRubricText, setScanRubricText] = useState('');
+  const [scanMaxScore, setScanMaxScore] = useState(10);
+  const [scanStudentName, setScanStudentName] = useState('');
+  const [scanExamTitle, setScanExamTitle] = useState('');
+  const [scanBusy, setScanBusy] = useState(false);
+  const [scanReport, setScanReport] = useState<{ report: string; modelUsed?: string; keyMask?: string } | null>(null);
+  const [zoomImageSrc, setZoomImageSrc] = useState<string | null>(null);
 
   // Submissions Drawer
   const [selectedExam, setSelectedExam] = useState<AdminExamRecord | null>(null);
@@ -354,6 +418,8 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
       notify('Vui lòng nhập tiêu đề đề thi.');
       return;
     }
+    const finalExamData = examFile?.data || (examFileLink.trim().startsWith('https://') ? examFileLink.trim() : '');
+    const finalAnswerData = answerFile?.data || (answerFileLink.trim().startsWith('https://') ? answerFileLink.trim() : '');
     setBusy(true);
     try {
       await apiRequest('/api/admin/exams', 'POST', {
@@ -365,17 +431,89 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
         mcq_max_score: mcqMaxScore,
         essay_max_score: essayMaxScore,
         status,
+        examMode,
+        examFileName: examFile?.name || (finalExamData ? 'de-thi-link' : null),
+        examFileMime: examFile?.mime || (finalExamData ? 'text/uri-list' : null),
+        examFileData: finalExamData || null,
+        answerFileName: answerFile?.name || (finalAnswerData ? 'dap-an-link' : null),
+        answerFileMime: answerFile?.mime || (finalAnswerData ? 'text/uri-list' : null),
+        answerFileData: finalAnswerData || null,
         questions: parsedQuestions,
       });
       setTitle('');
       setRawText('');
       setParsedQuestions([]);
+      setExamFile(null);
+      setExamFileLink('');
+      setAnswerFile(null);
+      setAnswerFileLink('');
       notify('Đã tạo đề thi Azota mới thành công!');
       await loadExams();
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Lỗi khi tạo đề thi.');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleScanStudentImages(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const slice = Array.from(files).slice(0, Math.max(0, 4 - scanStudentImages.length));
+    const next: string[] = [];
+    for (const f of slice) {
+      try {
+        next.push(await compressImageToDataUrl(f, 1300, 0.78));
+      } catch (err) {
+        notify(err instanceof Error ? err.message : 'Không thể nén ảnh bài làm.');
+      }
+    }
+    if (next.length > 0) setScanStudentImages((prev) => [...prev, ...next].slice(0, 4));
+  }
+
+  async function handleScanAnswerImages(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const slice = Array.from(files).slice(0, Math.max(0, 2 - scanAnswerImages.length));
+    const next: string[] = [];
+    for (const f of slice) {
+      try {
+        next.push(await compressImageToDataUrl(f, 1300, 0.78));
+      } catch (err) {
+        notify(err instanceof Error ? err.message : 'Không thể nén ảnh đáp án.');
+      }
+    }
+    if (next.length > 0) setScanAnswerImages((prev) => [...prev, ...next].slice(0, 2));
+  }
+
+  async function handleRunEssayScanAi() {
+    if (scanStudentImages.length === 0) {
+      notify('Vui lòng chọn ít nhất 1 ảnh bài làm Tự luận của học sinh.');
+      return;
+    }
+    setScanBusy(true);
+    setScanReport(null);
+    try {
+      const res = await apiRequest<{ ok: true; report: string; modelUsed?: string; keyMask?: string }>(
+        '/api/admin/ai/grade-essay-scan',
+        'POST',
+        {
+          studentImages: scanStudentImages,
+          answerImages: scanAnswerImages,
+          rubricText: scanRubricText.trim() || undefined,
+          maxScore: scanMaxScore || 10,
+          studentName: scanStudentName.trim() || undefined,
+          examTitle: scanExamTitle.trim() || undefined,
+        }
+      );
+      setScanReport({
+        report: res.report,
+        modelUsed: res.modelUsed,
+        keyMask: res.keyMask,
+      });
+      notify('AI Gemini đã quét & chấm xong bài Tự luận!');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Quét ảnh chấm Tự luận AI thất bại.');
+    } finally {
+      setScanBusy(false);
     }
   }
 
@@ -511,6 +649,122 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
           </div>
         </div>
 
+        {/* Chế độ Phòng Thi Thử */}
+        <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-900/50">
+          <Label className="text-xs font-extrabold uppercase tracking-wider text-foreground">
+            Chế độ Phòng Thi Thử
+          </Label>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setExamMode('teacher_graded')}
+              className={cn(
+                'rounded-xl border-2 px-3 py-2.5 text-left text-xs font-bold transition',
+                examMode === 'teacher_graded'
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+              )}
+            >
+              🧑‍🏫 Thi theo giờ (Nộp ảnh Tự luận gửi Thầy chấm)
+            </button>
+            <button
+              type="button"
+              onClick={() => setExamMode('self_practice')}
+              className={cn(
+                'rounded-xl border-2 px-3 py-2.5 text-left text-xs font-bold transition',
+                examMode === 'self_practice'
+                  ? 'border-emerald-600 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+              )}
+            >
+              📖 Tự luyện (Học sinh làm xong tự mở File Đáp Án)
+            </button>
+          </div>
+        </div>
+
+        {/* Upload trực tiếp 2 File: File Đề Thi & File Đáp Án */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="space-y-2 rounded-2xl border border-sky-300/60 bg-sky-50/50 p-3.5 dark:border-sky-700/50 dark:bg-sky-950/30">
+            <Label className="flex items-center gap-1.5 text-xs font-extrabold text-sky-900 dark:text-sky-200">
+              <FileText className="h-4 w-4" /> 📄 Upload File Đề Thi (PDF / Ảnh / Word)
+            </Label>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-sky-400 bg-white px-3 py-1.5 text-xs font-extrabold text-sky-800 hover:bg-sky-100 dark:bg-slate-900 dark:text-sky-200">
+                <Upload className="h-3.5 w-3.5" /> Chọn file Đề thi
+                <input
+                  type="file"
+                  accept=".pdf,image/*,.doc,.docx"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!f) return;
+                    try {
+                      setExamFile(await readExamOrAnswerFile(f));
+                    } catch (err) {
+                      notify(err instanceof Error ? err.message : 'Lỗi đọc file đề.');
+                    }
+                  }}
+                />
+              </label>
+              {examFile && (
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                  Đã chọn: {examFile.name}
+                  <button type="button" onClick={() => setExamFile(null)} aria-label="Xóa file đề">
+                    <X className="h-3.5 w-3.5 text-rose-600" />
+                  </button>
+                </span>
+              )}
+            </div>
+            <Input
+              value={examFileLink}
+              onChange={(e) => setExamFileLink(e.target.value)}
+              placeholder="Hoặc dán link Google Drive xem trực tiếp (https://...)"
+              className="h-8 text-xs"
+            />
+          </div>
+
+          <div className="space-y-2 rounded-2xl border border-emerald-300/60 bg-emerald-50/50 p-3.5 dark:border-emerald-700/50 dark:bg-emerald-950/30">
+            <Label className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-900 dark:text-emerald-200">
+              <Check className="h-4 w-4" /> ✅ Upload File Đáp Án / Lời Giải
+            </Label>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-400 bg-white px-3 py-1.5 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100 dark:bg-slate-900 dark:text-emerald-200">
+                <Upload className="h-3.5 w-3.5" /> Chọn file Đáp án
+                <input
+                  type="file"
+                  accept=".pdf,image/*,.doc,.docx"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!f) return;
+                    try {
+                      setAnswerFile(await readExamOrAnswerFile(f));
+                    } catch (err) {
+                      notify(err instanceof Error ? err.message : 'Lỗi đọc file đáp án.');
+                    }
+                  }}
+                />
+              </label>
+              {answerFile && (
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                  Đã chọn: {answerFile.name}
+                  <button type="button" onClick={() => setAnswerFile(null)} aria-label="Xóa file đáp án">
+                    <X className="h-3.5 w-3.5 text-rose-600" />
+                  </button>
+                </span>
+              )}
+            </div>
+            <Input
+              value={answerFileLink}
+              onChange={(e) => setAnswerFileLink(e.target.value)}
+              placeholder="Hoặc dán link Google Drive Đáp án (https://...)"
+              className="h-8 text-xs"
+            />
+          </div>
+        </div>
+
         <div className="space-y-2">
           <Label className="text-xs font-extrabold">
             Dán nội dung Đề thi &amp; Đáp án thô để AI Gemini tự tách Trắc nghiệm / Tự luận
@@ -569,6 +823,11 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
                     <Badge className={ex.status === 'published' ? 'bg-emerald-600 text-white' : 'bg-slate-500 text-white'}>
                       {ex.status}
                     </Badge>
+                    <Badge variant="outline">
+                      {(ex.examMode || ex.exam_mode) === 'self_practice' ? '📖 Tự luyện' : '🧑‍🏫 Thầy chấm'}
+                    </Badge>
+                    {ex.hasExamFile && <Badge className="bg-sky-600 text-white">📄 File Đề</Badge>}
+                    {ex.hasAnswerFile && <Badge className="bg-teal-600 text-white">✅ File Đáp Án</Badge>}
                   </div>
                   <div className="mt-1 text-xs text-muted-foreground">
                     {ex.duration_min} phút • TN: {ex.mcq_max_score}đ • TL: {ex.essay_max_score}đ
@@ -679,6 +938,199 @@ export function AdminAzotaExamPanel({ notify }: { notify: (msg: string) => void 
               })}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Standalone AI Essay Scanner Station */}
+      <div className="teal-glass-card space-y-4 border-2 border-amber-400/40 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-display text-lg font-extrabold text-foreground">
+              📸 Trạm Quét Ảnh Chấm Bài Tự Luận (Hỗ Trợ Giáo Viên)
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Tải 1–4 ảnh bài làm giấy của học sinh + đáp án mẫu (nếu có) để Gemini Vision chấm chi tiết từng bước &amp; đề xuất điểm.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-bold text-muted-foreground">Thang điểm:</span>
+            {[10, 4, 2, 1].map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setScanMaxScore(s)}
+                className={cn(
+                  'rounded-lg border px-2.5 py-1 text-xs font-black transition',
+                  scanMaxScore === s
+                    ? 'border-amber-500 bg-amber-400 text-slate-950'
+                    : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                )}
+              >
+                {s}đ
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Input
+            value={scanStudentName}
+            onChange={(e) => setScanStudentName(e.target.value)}
+            placeholder="Tên học sinh (tùy chọn, VD: Nguyễn Minh Anh)"
+          />
+          <Input
+            value={scanExamTitle}
+            onChange={(e) => setScanExamTitle(e.target.value)}
+            placeholder="Tên đề / Bài tự luận (tùy chọn)"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {/* 1-4 Student Images */}
+          <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900/50">
+            <div className="flex items-center justify-between gap-2">
+              <Label className="text-xs font-extrabold">Ảnh bài làm Tự luận ({scanStudentImages.length}/4)</Label>
+              <label className="btn-amber-contrast inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold">
+                <Camera className="h-3.5 w-3.5" /> Chọn / Chụp ảnh bài làm
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  disabled={scanStudentImages.length >= 4}
+                  className="hidden"
+                  onChange={(e) => {
+                    void handleScanStudentImages(e.target.files);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+            {scanStudentImages.length > 0 && (
+              <div className="grid grid-cols-2 gap-2.5">
+                {scanStudentImages.map((src, idx) => (
+                  <div key={idx} className="relative overflow-hidden rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
+                    <img src={src} alt={`Bài làm ${idx + 1}`} className="h-32 w-full rounded-lg object-cover" />
+                    <div className="mt-1 flex items-center justify-between gap-1">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const rotated = await rotateImageDataUrl90(src);
+                          setScanStudentImages((prev) => prev.map((im, i) => (i === idx ? rotated : im)));
+                        }}
+                        className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-800 hover:bg-slate-200"
+                      >
+                        <RotateCw className="h-3 w-3" /> Xoay 90°
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setZoomImageSrc(src)}
+                        className="inline-flex items-center gap-1 rounded bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800 hover:bg-sky-200"
+                      >
+                        <ZoomIn className="h-3 w-3" /> Phóng to
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setScanStudentImages((prev) => prev.filter((_, i) => i !== idx))}
+                        className="rounded bg-rose-100 p-1 text-rose-700 hover:bg-rose-200"
+                        aria-label="Xóa ảnh"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Answer Key Text + 0-2 Answer Images */}
+          <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900/50">
+            <div className="flex items-center justify-between gap-2">
+              <Label className="text-xs font-extrabold">Đáp án mẫu / Biểu điểm (tùy chọn)</Label>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+                <Upload className="h-3.5 w-3.5" /> + Ảnh Đáp án ({scanAnswerImages.length}/2)
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  disabled={scanAnswerImages.length >= 2}
+                  className="hidden"
+                  onChange={(e) => {
+                    void handleScanAnswerImages(e.target.files);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+            <textarea
+              rows={3}
+              value={scanRubricText}
+              onChange={(e) => setScanRubricText(e.target.value)}
+              placeholder="Dán đáp án mẫu hoặc thang điểm từng ý (VD: Ý a 1đ, Ý b 2đ)..."
+              className="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs text-foreground dark:border-slate-700 dark:bg-slate-900"
+            />
+            {scanAnswerImages.length > 0 && (
+              <div className="grid grid-cols-2 gap-2">
+                {scanAnswerImages.map((src, idx) => (
+                  <div key={idx} className="relative overflow-hidden rounded-xl border bg-white p-1">
+                    <img src={src} alt={`Đáp án ${idx + 1}`} className="h-20 w-full rounded-lg object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setScanAnswerImages((prev) => prev.filter((_, i) => i !== idx))}
+                      className="absolute right-2 top-2 rounded-full bg-rose-600 p-1 text-white"
+                      aria-label="Xóa ảnh đáp án"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          disabled={scanBusy || scanStudentImages.length === 0}
+          onClick={() => void handleRunEssayScanAi()}
+          className="btn-teal-primary font-black"
+        >
+          {scanBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+          🤖 Quét Ảnh &amp; Chấm Tự Luận AI Gemini
+        </Button>
+
+        {scanReport && (
+          <div className="space-y-2.5 rounded-2xl border-2 border-emerald-400/50 bg-emerald-50/70 p-4 dark:bg-emerald-950/35">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-extrabold text-emerald-800 dark:text-emerald-200">
+                ✅ Kết quả AI Gemini ({scanReport.modelUsed || 'gemini'} • {scanReport.keyMask || 'rotator'})
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  void navigator.clipboard.writeText(scanReport.report);
+                  notify('Đã chép nhận xét AI vào bộ nhớ tạm!');
+                }}
+                className="h-7 gap-1 text-xs font-bold"
+              >
+                <Copy className="h-3.5 w-3.5" /> 📋 Chép nhận xét
+              </Button>
+            </div>
+            <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-foreground sm:text-sm">
+              {scanReport.report}
+            </pre>
+          </div>
+        )}
+      </div>
+
+      {zoomImageSrc && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setZoomImageSrc(null)}
+        >
+          <img src={zoomImageSrc} alt="Phóng to bài làm" className="max-h-[90vh] max-w-full rounded-2xl shadow-2xl" />
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import worker from '../worker/index.mjs';
 import { gradeMcqAnswers, maskApiKey } from '../worker/geminiRotator.mjs';
 
 test('maskApiKey never exposes middle characters and handles short/empty keys', () => {
@@ -33,4 +34,25 @@ test('gradeMcqAnswers computes exact server-side MCQ score and ignores essay que
   assert.equal(result.details[0].isCorrect, true);
   assert.equal(result.details[1].isCorrect, false);
   assert.equal(result.details[3].selectedIndex, -1);
+});
+
+test('POST /api/admin/ai/grade-essay-scan rejects unauthenticated requests with 401', async () => {
+  const req = new Request('https://toan.thaytung.workers.dev/api/admin/ai/grade-essay-scan', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://toan.thaytung.workers.dev',
+    },
+    body: JSON.stringify({ studentImages: ['data:image/png;base64,iVBORw0KGgo='] }),
+  });
+  const res = await worker.fetch(req, {
+    DB: {
+      prepare() {
+        return { bind() { return { first: async () => null }; } };
+      },
+    },
+    GOOGLE_CLIENT_ID: 'test-client-id',
+    OWNER_EMAIL: 'owner@example.com',
+  });
+  assert.equal(res.status, 401);
 });

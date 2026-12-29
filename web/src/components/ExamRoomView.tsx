@@ -3,6 +3,7 @@ import {
   Camera,
   CheckCircle2,
   Clock,
+  ExternalLink,
   FileText,
   Loader2,
   RefreshCw,
@@ -26,6 +27,13 @@ export interface ExamSummary {
   mcq_max_score: number;
   essay_max_score: number;
   status: string;
+  examMode?: 'self_practice' | 'teacher_graded';
+  hasExamFile?: boolean;
+  examFileName?: string | null;
+  examFileMime?: string | null;
+  hasAnswerFile?: boolean;
+  answerFileName?: string | null;
+  answerFileMime?: string | null;
   window_status?: 'open' | 'upcoming' | 'closed';
   mcq_count?: number;
   essay_count?: number;
@@ -47,6 +55,7 @@ export interface ExamDetail extends ExamSummary {
 export interface ExamSubmission {
   id: string;
   exam_id: string;
+  status?: string;
   mcq_score: number;
   essay_score: number | null;
   total_score: number | null;
@@ -77,6 +86,12 @@ export function ExamRoomView() {
   const [submission, setSubmission] = useState<ExamSubmission | null>(null);
   const [resultExamTitle, setResultExamTitle] = useState('');
   const [resultExamId, setResultExamId] = useState('');
+  const [resultExamMeta, setResultExamMeta] = useState<{
+    examMode?: 'self_practice' | 'teacher_graded';
+    hasAnswerFile?: boolean;
+    answerFileName?: string | null;
+    answerFileMime?: string | null;
+  } | null>(null);
   const [refreshingResult, setRefreshingResult] = useState(false);
 
   const startTsRef = useRef<number>(0);
@@ -118,6 +133,12 @@ export function ExamRoomView() {
       setSubmission(res.submission);
       setResultExamTitle(activeExam.title);
       setResultExamId(activeExam.id);
+      setResultExamMeta({
+        examMode: activeExam.examMode,
+        hasAnswerFile: activeExam.hasAnswerFile,
+        answerFileName: activeExam.answerFileName,
+        answerFileMime: activeExam.answerFileMime,
+      });
       setActiveExam(null);
       void loadExams();
     } catch (err) {
@@ -183,6 +204,12 @@ export function ExamRoomView() {
         setSubmission(res.submission);
         setResultExamTitle(exam.title);
         setResultExamId(exam.id);
+        setResultExamMeta({
+          examMode: exam.examMode,
+          hasAnswerFile: exam.hasAnswerFile,
+          answerFileName: exam.answerFileName,
+          answerFileMime: exam.answerFileMime,
+        });
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Không thể tải kết quả.');
@@ -267,8 +294,38 @@ export function ExamRoomView() {
         )}
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* Left Column: MCQ + Essay Upload */}
+          {/* Left Column: Embedded Exam File + MCQ + Essay Upload */}
           <div className="space-y-5 lg:col-span-8">
+            {activeExam.hasExamFile && (
+              <div className="teal-glass-card space-y-3 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5 dark:border-slate-700">
+                  <h2 className="font-display text-base font-extrabold text-foreground">
+                    📄 Tài liệu Đề Thi {activeExam.examFileName ? `(${activeExam.examFileName})` : ''}
+                  </h2>
+                  <a
+                    href={`/api/exams/${encodeURIComponent(activeExam.id)}/exam-file`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-extrabold text-primary hover:bg-primary/20"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" /> 🔍 Mở rộng / Tải Đề Thi
+                  </a>
+                </div>
+                {activeExam.examFileMime?.startsWith('image/') ? (
+                  <img
+                    src={`/api/exams/${encodeURIComponent(activeExam.id)}/exam-file`}
+                    alt="Tài liệu Đề Thi"
+                    className="max-h-[540px] w-full rounded-xl border object-contain bg-white"
+                  />
+                ) : (
+                  <iframe
+                    src={`/api/exams/${encodeURIComponent(activeExam.id)}/exam-file`}
+                    title="Tài liệu Đề Thi"
+                    className="h-[460px] w-full rounded-xl border bg-white"
+                  />
+                )}
+              </div>
+            )}
             {mcqList.length > 0 && (
               <div className="teal-glass-card space-y-5 p-5 sm:p-6">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-700">
@@ -540,6 +597,40 @@ export function ExamRoomView() {
             </p>
           </div>
 
+          {resultExamMeta?.hasAnswerFile &&
+            (resultExamMeta.examMode === 'self_practice' ||
+              submission.status === 'graded' ||
+              (submission.essay_score !== null && submission.essay_score !== undefined)) && (
+              <div className="space-y-3 rounded-2xl border-2 border-emerald-400/60 bg-emerald-50/70 p-4 dark:bg-emerald-950/35">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-display text-sm font-black text-emerald-800 dark:text-emerald-200">
+                    🎉 Đáp Án &amp; Lời Giải Chi Tiết Đã Mở Khóa
+                  </div>
+                  <a
+                    href={`/api/exams/${encodeURIComponent(resultExamId)}/answer-file?submissionId=${encodeURIComponent(submission.id)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-500"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" /> Mở / Tải File Đáp Án
+                  </a>
+                </div>
+                {resultExamMeta.answerFileMime?.startsWith('image/') ? (
+                  <img
+                    src={`/api/exams/${encodeURIComponent(resultExamId)}/answer-file?submissionId=${encodeURIComponent(submission.id)}`}
+                    alt="Đáp án chi tiết"
+                    className="max-h-[480px] w-full rounded-xl border bg-white object-contain"
+                  />
+                ) : (
+                  <iframe
+                    src={`/api/exams/${encodeURIComponent(resultExamId)}/answer-file?submissionId=${encodeURIComponent(submission.id)}`}
+                    title="Đáp án chi tiết"
+                    className="h-[420px] w-full rounded-xl border bg-white"
+                  />
+                )}
+              </div>
+            )}
+
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -665,6 +756,31 @@ export function ExamRoomView() {
                     <span className="inline-flex items-center gap-1">
                       <FileText className="h-3.5 w-3.5" /> {exam.mcq_count ?? 0} TN • {exam.essay_count ?? 0} TL
                     </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    <span
+                      className={cn(
+                        'rounded-lg px-2 py-0.5 text-[11px] font-extrabold',
+                        exam.examMode === 'self_practice'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+                      )}
+                    >
+                      {exam.examMode === 'self_practice'
+                        ? '📖 Tự luyện có Đáp án'
+                        : '🧑‍🏫 Thi tính giờ • Nộp ảnh Thầy chấm'}
+                    </span>
+                    {exam.hasExamFile && (
+                      <span className="rounded-lg bg-slate-200/80 px-2 py-0.5 text-[11px] font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                        📄 Có File Đề
+                      </span>
+                    )}
+                    {exam.hasAnswerFile && (
+                      <span className="rounded-lg bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                        ✅ Có File Đáp Án
+                      </span>
+                    )}
                   </div>
                 </div>
 

@@ -7069,6 +7069,48 @@ app.get('/api/admin/exams', async (c) => {
   return jsonRes(c, { ok: true, exams });
 });
 
+function validateExamFileData(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return { ok: true, value: '' };
+  if (s.startsWith('https://')) {
+    if (s.length > 2048) return { ok: false, error: 'Liên kết tệp quá dài.' };
+    return { ok: true, value: s };
+  }
+  const m = /^data:([a-zA-Z0-9.+/-]+);base64,([A-Za-z0-9+/=]+)$/.exec(s);
+  if (!m) {
+    return { ok: false, error: 'Định dạng tệp không hợp lệ (chỉ hỗ trợ PDF/Ảnh/Word hoặc link https://).' };
+  }
+  const approxBytes = Math.floor((m[2].length * 3) / 4);
+  if (approxBytes > 2516582) {
+    return { ok: false, error: 'Tệp đính kèm không được vượt quá 2,4 MB.' };
+  }
+  return { ok: true, value: s };
+}
+
+function serveExamFileResponse(c, fileData, fileName, fileMime) {
+  const raw = String(fileData || '').trim();
+  if (!raw) return jsonRes(c, { ok: false, error: 'Chưa có tệp đính kèm.' }, 404);
+  if (raw.startsWith('https://')) {
+    return c.redirect(raw, 302);
+  }
+  const m = /^data:([a-zA-Z0-9.+/-]+);base64,([A-Za-z0-9+/=]+)$/.exec(raw);
+  if (!m) return jsonRes(c, { ok: false, error: 'Dữ liệu tệp không hợp lệ.' }, 400);
+  const binStr = atob(m[2]);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+  const mime = String(fileMime || m[1] || 'application/octet-stream');
+  const safeName = String(fileName || 'tai-lieu').replace(/["\r\n]/g, '_');
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      'Content-Type': mime,
+      'Content-Disposition': `inline; filename="${safeName}"`,
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
 app.post('/api/admin/exams', async (c) => {
   const db = c.env.DB;
   let body;
@@ -7088,6 +7130,16 @@ app.post('/api/admin/exams', async (c) => {
   const openAt = body.openAt ? String(body.openAt).trim() : null;
   const closeAt = body.closeAt ? String(body.closeAt).trim() : null;
   const status = body.status === 'draft' ? 'draft' : 'published';
+  const examMode = body.examMode === 'self_practice' ? 'self_practice' : 'teacher_graded';
+  const examFileCheck = validateExamFileData(body.examFileData);
+  if (!examFileCheck.ok) return jsonRes(c, { ok: false, error: examFileCheck.error }, 400);
+  const answerFileCheck = validateExamFileData(body.answerFileData);
+  if (!answerFileCheck.ok) return jsonRes(c, { ok: false, error: answerFileCheck.error }, 400);
+
+  const examFileName = String(body.examFileName || '').trim().slice(0, 180);
+  const examFileMime = String(body.examFileMime || '').trim().slice(0, 120);
+  const answerFileName = String(body.answerFileName || '').trim().slice(0, 180);
+  const answerFileMime = String(body.answerFileMime || '').trim().slice(0, 120);
   const sourceContent = String(body.sourceContent || '');
   const answerKeyText = String(body.answerKeyText || '');
   const questions = Array.isArray(body.questions) ? body.questions : [];
@@ -7098,8 +7150,8 @@ app.post('/api/admin/exams', async (c) => {
   const ins = await db
     .prepare(
       `INSERT INTO azota_exams
-        (title, grade, subject, description, duration_minutes, open_at, close_at, status, source_content, answer_key_text, questions_json, total_mcq_points, total_essay_points, allow_ai_grade)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        (title, grade, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_file_name, exam_file_mime, exam_file_data, answer_file_name, answer_file_mime, answer_file_data, source_content, answer_key_text, questions_json, total_mcq_points, total_essay_points, allow_ai_grade)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       title,
@@ -7110,6 +7162,13 @@ app.post('/api/admin/exams', async (c) => {
       openAt,
       closeAt,
       status,
+      examMode,
+      examFileName,
+      examFileMime,
+      examFileCheck.value,
+      answerFileName,
+      answerFileMime,
+      answerFileCheck.value,
       sourceContent,
       answerKeyText,
       JSON.stringify(questions),
@@ -7143,6 +7202,10 @@ app.patch('/api/admin/exams/:id', async (c) => {
     ['subject', 'subject'],
     ['description', 'description'],
     ['status', 'status'],
+    ['examFileName', 'exam_file_name'],
+    ['examFileMime', 'exam_file_mime'],
+    ['answerFileName', 'answer_file_name'],
+    ['answerFileMime', 'answer_file_mime'],
     ['sourceContent', 'source_content'],
     ['answerKeyText', 'answer_key_text'],
   ];
@@ -7151,6 +7214,22 @@ app.patch('/api/admin/exams/:id', async (c) => {
       updates.push(`${col} = ?`);
       binds.push(body[k]);
     }
+  }
+  if (body.examMode === 'self_practice' || body.examMode === 'teacher_graded') {
+    updates.push('exam_mode = ?');
+    binds.push(body.examMode);
+  }
+  if (body.examFileData !== undefined) {
+    const check = validateExamFileData(body.examFileData);
+    if (!check.ok) return jsonRes(c, { ok: false, error: check.error }, 400);
+    updates.push('exam_file_data = ?');
+    binds.push(check.value);
+  }
+  if (body.answerFileData !== undefined) {
+    const check = validateExamFileData(body.answerFileData);
+    if (!check.ok) return jsonRes(c, { ok: false, error: check.error }, 400);
+    updates.push('answer_file_data = ?');
+    binds.push(check.value);
   }
   if (body.durationMinutes !== undefined) {
     updates.push('duration_minutes = ?');
@@ -7379,12 +7458,62 @@ app.post('/api/admin/submissions/:id/grade', async (c) => {
   return jsonRes(c, { ok: true, essayScore, totalScore, teacherFeedback });
 });
 
+app.post('/api/admin/ai/grade-essay-scan', async (c) => {
+  const db = c.env.DB;
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return jsonRes(c, { ok: false, error: 'Dữ liệu JSON không hợp lệ.' }, 400);
+  }
+  const studentImages = Array.isArray(body.studentImages)
+    ? body.studentImages.map((x) => String(x || '').trim()).filter((x) => x.startsWith('data:image/')).slice(0, 4)
+    : [];
+  const answerImages = Array.isArray(body.answerImages)
+    ? body.answerImages.map((x) => String(x || '').trim()).filter((x) => x.startsWith('data:image/')).slice(0, 2)
+    : [];
+
+  if (!studentImages.length) {
+    return jsonRes(c, { ok: false, error: 'Vui lòng tải lên ít nhất 1 ảnh bài làm Tự luận của học sinh.' }, 400);
+  }
+
+  const maxScore = Math.max(1, Math.min(100, Number(body.maxScore) || 10));
+  const studentName = String(body.studentName || 'Học sinh').trim().slice(0, 80);
+  const examTitle = String(body.examTitle || 'Bài tự luận Toán THCS').trim().slice(0, 120);
+  const rubricText = String(body.rubricText || '').trim().slice(0, 4000);
+
+  const prompt = `Bạn là giáo viên Toán THCS chuẩn mực sư phạm Việt Nam.
+Hãy đọc kỹ ${studentImages.length} ảnh đầu tiên (BÀI LÀM TỰ LUẬN của học sinh "${studentName}" cho "${examTitle}").${answerImages.length ? ` ${answerImages.length} ảnh tiếp theo là ĐÁP ÁN MẪU của giáo viên.` : ''}
+${rubricText ? `\nBIỂU ĐIỂM / ĐÁP ÁN MẪU:\n${rubricText}\n` : ''}
+Yêu cầu trình bày kết quả chấm bài rõ ràng, súc tích theo 4 mục:
+1. **Nhận diện & Tóm tắt bài làm**: Ghi lại các bước chính học sinh đã viết.
+2. **Phân tích từng ý đúng & Điểm thành phần (thang ${maxScore} điểm)**: Chỉ rõ ý nào làm đúng, đạt bao nhiêu điểm.
+3. **Lỗi sai & Cách sửa chuẩn đi thi**: Chỉ rõ sai ở bước nào (ĐKXĐ, dấu tương đương, biến đổi, đối chiếu...) và viết lại bước sửa đúng.
+4. **Đề xuất Tổng điểm (${maxScore} điểm) & Lời nhận xét khích lệ gửi học sinh**.`;
+
+  const aiRes = await callGeminiWithRotation(db, {
+    prompt,
+    imageDataUrls: [...studentImages, ...answerImages],
+  });
+
+  if (!aiRes.ok) {
+    return jsonRes(c, { ok: false, error: aiRes.error }, 502);
+  }
+
+  return jsonRes(c, {
+    ok: true,
+    report: aiRes.text,
+    modelUsed: aiRes.model,
+    keyMask: aiRes.keyMask,
+  });
+});
+
 // Public / Student Azota Exam Endpoints
 app.get('/api/exams', async (c) => {
   const db = c.env.DB;
   const res = await db
     .prepare(
-      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, questions_json, total_mcq_points, total_essay_points, created_at
+      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_file_name, exam_file_mime, (CASE WHEN length(exam_file_data) > 0 THEN 1 ELSE 0 END) AS has_exam_file, answer_file_name, answer_file_mime, (CASE WHEN length(answer_file_data) > 0 THEN 1 ELSE 0 END) AS has_answer_file, questions_json, total_mcq_points, total_essay_points, created_at
        FROM azota_exams
        WHERE status = 'published'
        ORDER BY id DESC`
@@ -7404,6 +7533,13 @@ app.get('/api/exams', async (c) => {
       duration_minutes: e.duration_minutes,
       open_at: e.open_at,
       close_at: e.close_at,
+      examMode: e.exam_mode || 'teacher_graded',
+      hasExamFile: Boolean(e.has_exam_file),
+      examFileName: e.exam_file_name || '',
+      examFileMime: e.exam_file_mime || '',
+      hasAnswerFile: Boolean(e.has_answer_file),
+      answerFileName: e.answer_file_name || '',
+      answerFileMime: e.answer_file_mime || '',
       total_mcq_points: e.total_mcq_points,
       total_essay_points: e.total_essay_points,
       mcqCount,
@@ -7424,7 +7560,7 @@ app.get('/api/exams/:id', async (c) => {
   }
   const exam = await db
     .prepare(
-      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, questions_json, total_mcq_points, total_essay_points
+      `SELECT id, title, grade, subject, description, duration_minutes, open_at, close_at, status, exam_mode, exam_file_name, exam_file_mime, (CASE WHEN length(exam_file_data) > 0 THEN 1 ELSE 0 END) AS has_exam_file, answer_file_name, answer_file_mime, (CASE WHEN length(answer_file_data) > 0 THEN 1 ELSE 0 END) AS has_answer_file, questions_json, total_mcq_points, total_essay_points
        FROM azota_exams
        WHERE id = ? AND status = 'published'`
     )
@@ -7444,12 +7580,77 @@ app.get('/api/exams/:id', async (c) => {
       duration_minutes: exam.duration_minutes,
       open_at: exam.open_at,
       close_at: exam.close_at,
+      examMode: exam.exam_mode || 'teacher_graded',
+      hasExamFile: Boolean(exam.has_exam_file),
+      examFileName: exam.exam_file_name || '',
+      examFileMime: exam.exam_file_mime || '',
+      hasAnswerFile: Boolean(exam.has_answer_file),
+      answerFileName: exam.answer_file_name || '',
+      answerFileMime: exam.answer_file_mime || '',
       total_mcq_points: exam.total_mcq_points,
       total_essay_points: exam.total_essay_points,
       availability: computeExamAvailability(exam),
       questions,
     },
   });
+});
+
+app.get('/api/exams/:id/exam-file', async (c) => {
+  const db = c.env.DB;
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id) || id <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID đề thi không hợp lệ.' }, 400);
+  }
+  const exam = await db
+    .prepare('SELECT status, exam_file_data, exam_file_name, exam_file_mime FROM azota_exams WHERE id = ?')
+    .bind(id)
+    .first();
+  if (!exam) return jsonRes(c, { ok: false, error: 'Không tìm thấy đề thi.' }, 404);
+  if (exam.status !== 'published') {
+    const adm = await requireAdminSession(c);
+    if (adm.errorRes) return jsonRes(c, { ok: false, error: 'Đề thi chưa phát hành.' }, 403);
+  }
+  return serveExamFileResponse(c, exam.exam_file_data, exam.exam_file_name, exam.exam_file_mime);
+});
+
+app.get('/api/exams/:id/answer-file', async (c) => {
+  const db = c.env.DB;
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id) || id <= 0) {
+    return jsonRes(c, { ok: false, error: 'ID đề thi không hợp lệ.' }, 400);
+  }
+  const exam = await db
+    .prepare('SELECT status, exam_mode, answer_file_data, answer_file_name, answer_file_mime FROM azota_exams WHERE id = ?')
+    .bind(id)
+    .first();
+  if (!exam) return jsonRes(c, { ok: false, error: 'Không tìm thấy đề thi.' }, 404);
+
+  const adm = await requireAdminSession(c);
+  if (adm.errorRes) {
+    const subIdParam = Number(c.req.query('submissionId'));
+    const stuAuth = await requireStudentSession(c);
+    const stu = stuAuth?.errorRes ? null : stuAuth?.user || null;
+
+    let sub = null;
+    if (Number.isInteger(subIdParam) && subIdParam > 0) {
+      sub = await db
+        .prepare('SELECT id, status FROM azota_submissions WHERE id = ? AND exam_id = ?')
+        .bind(subIdParam, id)
+        .first();
+    } else if (stu?.id) {
+      sub = await db
+        .prepare('SELECT id, status FROM azota_submissions WHERE exam_id = ? AND student_id = ? ORDER BY id DESC LIMIT 1')
+        .bind(id, stu.id)
+        .first();
+    }
+
+    const unlocked = Boolean(sub) && (exam.exam_mode === 'self_practice' || sub.status === 'graded');
+    if (!unlocked) {
+      return jsonRes(c, { ok: false, error: 'Bạn cần nộp bài (hoặc chờ Giáo viên chấm xong) để mở File Đáp Án.' }, 403);
+    }
+  }
+
+  return serveExamFileResponse(c, exam.answer_file_data, exam.answer_file_name, exam.answer_file_mime);
 });
 
 app.post('/api/exams/:id/submit', async (c) => {

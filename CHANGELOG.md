@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v136.0 — Phòng Thi Thử Upload 2 File Đề & Đáp Án (Tự Luyện Mở Đáp Án / Nộp Ảnh Thầy Chấm) & Trạm Quét Ảnh Chấm Bài Tự Luận AI Gemini — 2026-12-29
+- **Backend Upload 2 File Đề/Đáp Án & Trạm Quét Ảnh AI (`web/migrations/0059_azota_exam_files_and_modes.sql`, `web/worker/index.mjs`, `web/tests/azota-gemini.test.mjs`)**:
+  - Thêm `examMode` (`'self_practice' | 'teacher_graded'`), `examFileData`/`answerFileData` (base64 `<2.4MB` hoặc link `https://`) vào `POST /api/admin/exams` & `PATCH /api/admin/exams/:id`.
+  - `GET /api/exams/:id/exam-file` (nhúng inline PDF/Ảnh hoặc redirect link) và `GET /api/exams/:id/answer-file` (chỉ mở khi Admin, hoặc HS đã nộp bài + chế độ `self_practice` hoặc bài đã `graded`, trả `403` nếu chưa đủ điều kiện).
+  - `POST /api/admin/ai/grade-essay-scan` (`requireAdminSession`, trả `401` nếu chưa đăng nhập): nhận 1–4 ảnh bài làm + 0–2 ảnh đáp án mẫu, gọi `callGeminiWithRotation` chấm bài sư phạm Toán THCS chuẩn & đề xuất điểm.
+- **Giao Diện Admin & Học Sinh (`AdminGeminiAndExamPanel.tsx`, `ExamRoomView.tsx`)**:
+  - `AdminGeminiAndExamPanel.tsx`: chọn Chế độ Thi, 2 ô Upload trực tiếp File Đề Thi & File Đáp Án, và khối **`📸 Trạm Quét Ảnh Chấm Bài Tự Luận (Hỗ Trợ Giáo Viên)`** (chọn 1–4 ảnh, xoay 90°, phóng to lightbox, đáp án mẫu, thang điểm, nút `🤖 Quét Ảnh & Chấm Tự Luận AI Gemini` + `📋 Chép nhận xét`).
+  - `ExamRoomView.tsx`: huy hiệu chế độ & file trên thẻ sảnh, nhúng xem trực tiếp File Đề khi làm bài & tự mở khóa File Đáp Án sau khi nộp bài.
+- **Kiểm chứng, 3 Ảnh QA Production & Deploy**:
+  - `npm run check` (`25/25` unit tests gồm test `401` cho `/api/admin/ai/grade-essay-scan`, `tsc --noEmit`, `vite build` `6.11s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`85bc4631-d0c8-4515-a83a-2c71e8002ceb`, `/api/health` HTTP 200).
+  - Chụp & kiểm tra trực quan 3 ảnh `1366×768` trên `https://toan.thaytung.workers.dev/?v=136`: `qa_v136_admin_upload_2files.png`, `qa_v136_admin_essay_scanner.png`, `qa_v136_student_exam_room.png`.
+
 ## v135.0 — Nhân Vật Anime Tân Binh Kiếm Gỗ → Nâng Cấp Giáp Đẹp & Hoạt Cảnh Giao Chiến 3 Pha Cho Cả 4 Ải — 2026-12-29
 - **Khuôn Mặt Anime Cằm V & Tân Binh Kiếm Gỗ (`web/src/components/avatar/AnimeHero2DRig.tsx`)**:
   - Nâng cấp khuôn mặt Anime cằm V mềm mại, mắt to 2 tầng tròng gradient + mi cong + 2 chấm sáng trắng + chớp mắt tự nhiên, mái tóc nhiều lọn highlight.
