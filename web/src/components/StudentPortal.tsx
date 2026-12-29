@@ -4,6 +4,8 @@ import { VisionProgressRing } from '@/components/ui/nexus-primitives';
 import { CartoonIcon } from '@/components/ui/CartoonIcon';
 import { ArcanumQuestBar } from '@/components/cartoon/ArcanumQuestBar';
 import { CartoonHeroAvatar } from '@/components/avatar/CartoonHeroAvatar';
+import AnimeHero2DRig from '@/components/avatar/AnimeHero2DRig';
+import AnimePet2DRig from '@/components/avatar/AnimePet2DRig';
 import { getDefaultWardrobeState, type StudentWardrobeState } from '@/lib/wardrobeCatalog';
 import {
   ArrowLeft,
@@ -61,6 +63,7 @@ import {
   LessonInfographic,
   PublicCatalogRow,
   StudentCourseCard,
+  studentLogin,
   StudentQuestion,
   VideoComment,
 } from '@/lib/api';
@@ -234,6 +237,7 @@ export function StudentPortal({
   const [code, setCode] = useState('');
   const [secret, setSecret] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberStudent, setRememberStudent] = useState(true);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState('');
 
@@ -625,10 +629,7 @@ export function StudentPortal({
     setLoginError('');
     setLoginLoading(true);
     try {
-      await apiRequest('/api/student/login', 'POST', {
-        code: code.trim(),
-        secret: secret.trim(),
-      });
+      await studentLogin(code.trim(), secret.trim(), rememberStudent);
       setSecret('');
       setShowPassword(false);
       await loadStudentCatalog();
@@ -824,47 +825,74 @@ export function StudentPortal({
 
   if (!student) {
     return (
-      <div className="relative mx-auto max-w-3xl py-4 sm:py-8">
+      <div className="relative mx-auto max-w-4xl py-4 sm:py-8">
         <LiquidMorphOrb size="md" className="absolute -right-8 -top-6 -z-10" />
-        <Card className="nexus-glass zone-cyan overflow-hidden rounded-3xl">
-          <div className="grid md:grid-cols-[1fr_1.15fr]">
-            <div className="studio-header relative hidden flex-col justify-between overflow-hidden p-8 text-white md:flex">
-              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
-              <div className="relative">
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-teal-200 backdrop-blur-sm">
-                  <GraduationCap className="h-6 w-6" />
-                </div>
-                <h2 className="mt-5 text-2xl font-bold leading-snug">
-                  Chào mừng em đến với lớp Toán trực tuyến
+        <Card className="overflow-hidden rounded-3xl border-2 border-primary/25 bg-card shadow-2xl">
+          <div className="grid md:grid-cols-[1.02fr_1.1fr]">
+            {/* Left Column: Royal Gradient + Anime Hero & Pet + 3 Benefits */}
+            <div
+              className="relative flex flex-col justify-between overflow-hidden p-6 text-white sm:p-8"
+              style={{ background: 'var(--pack-hero, linear-gradient(135deg, #0F172A, #1E3A8A))' }}
+            >
+              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-25" />
+              <div className="relative space-y-4">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-black tracking-wider text-amber-200 backdrop-blur-sm">
+                  ✨ TOÁN THẦY TÙNG • CỔNG HỌC SINH
+                </span>
+                <h2 className="font-display text-2xl font-black leading-snug text-white">
+                  Chào mừng em trở lại lớp học Toán!
                 </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-teal-100/90">
-                  Xem lại toàn bộ bài giảng lý thuyết theo từng chủ đề mọi lúc, tự động đồng bộ tiến độ giữa máy tính và điện thoại.
-                </p>
-              </div>
-              <div className="relative rounded-xl border border-white/15 bg-white/10 p-4 text-center backdrop-blur-sm">
-                <div className="text-lg font-semibold text-white">
-                  <MathFormula tex="\Delta = b^2 - 4ac" />
+
+                {/* Welcoming Anime Hero + Companion Pet */}
+                <div className="flex items-end justify-center gap-1 rounded-2xl border border-white/15 bg-slate-950/35 px-4 py-2 backdrop-blur-sm">
+                  <div className="h-[118px] w-[102px] shrink-0">
+                    <AnimeHero2DRig
+                      wardrobe={getDefaultWardrobeState()}
+                      action="greet"
+                      showPedestal
+                      className="h-full w-full"
+                    />
+                  </div>
+                  <div className="-ml-3 mb-2 h-14 w-14 shrink-0">
+                    <AnimePet2DRig petId="pet_slime_math" action="victory" className="h-full w-full" />
+                  </div>
                 </div>
-                <div className="mt-1 text-xs text-teal-200">Học chắc lý thuyết — Vững vàng làm bài</div>
+              </div>
+
+              <div className="relative mt-4 grid gap-2">
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white backdrop-blur-sm">
+                  <span className="text-base">🎬</span>
+                  <span>Video 60fps +10 XP &amp; +5 💎 mỗi bài</span>
+                </div>
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white backdrop-blur-sm">
+                  <span className="text-base">⚔️</span>
+                  <span>Đấu trường 4 Ải &amp; Shop Anime</span>
+                </div>
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white backdrop-blur-sm">
+                  <span className="text-base">📝</span>
+                  <span>Phòng luyện thi Azota chấm tự động</span>
+                </div>
               </div>
             </div>
 
-            <div className="p-6 sm:p-8">
-              <div className="mb-6 text-center md:text-left">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-100 dark:bg-teal-950 dark:text-teal-300 dark:ring-teal-800 md:mx-0">
+            {/* Right Column: Standard Form + Remember Me Toggle */}
+            <div className="flex flex-col justify-center p-6 sm:p-8">
+              <div className="mb-5 text-center md:text-left">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/25 md:mx-0">
                   <KeyRound className="h-6 w-6" />
                 </div>
-                <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Đăng nhập Học sinh</h1>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                  Nhập Mã học sinh (VD: HS001) và Mật khẩu do giáo viên cấp.
+                <h1 className="font-display text-xl font-black text-foreground sm:text-2xl">Đăng nhập Học sinh</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Nhập Mã học sinh (VD: HS001) và Mật khẩu do Thầy Tùng cấp.
                 </p>
               </div>
 
-              <form onSubmit={handleLogin} className="space-y-4" autoComplete="off">
+              <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="stCode">Mã học sinh</Label>
                   <Input
                     id="stCode"
+                    autoComplete="username"
                     placeholder="VD: HS001"
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
@@ -877,6 +905,7 @@ export function StudentPortal({
                     <Input
                       id="stSecret"
                       type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
                       placeholder="Nhập mật khẩu được cấp"
                       className="pr-10"
                       value={secret}
@@ -887,20 +916,52 @@ export function StudentPortal({
                       type="button"
                       aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-2.5 top-2.5 rounded p-0.5 text-slate-400 hover:text-teal-700 dark:hover:text-teal-300"
+                      className="absolute right-2.5 top-2.5 rounded p-0.5 text-slate-400 hover:text-primary"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>
+
+                {/* Persistent Cookie Remember Toggle */}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={rememberStudent}
+                  onClick={() => setRememberStudent((v) => !v)}
+                  className={cn(
+                    'flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-3.5 py-2.5 text-left transition',
+                    rememberStudent
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+                      : 'border-border bg-muted/40 text-muted-foreground'
+                  )}
+                >
+                  <span className="text-xs font-bold leading-snug">
+                    🔒 Tự lưu đăng nhập (khỏi đăng nhập lại trừ khi bấm Đăng xuất)
+                  </span>
+                  <span
+                    className={cn(
+                      'inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors',
+                      rememberStudent ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'h-4 w-4 rounded-full bg-white shadow transition-transform',
+                        rememberStudent ? 'translate-x-4' : 'translate-x-0'
+                      )}
+                    />
+                  </span>
+                </button>
+
                 {loginError && (
-                  <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300">
+                  <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300">
                     {loginError}
                   </div>
                 )}
                 <Button
                   type="submit"
-                  className="nexus-glow-btn h-11 w-full rounded-full bg-primary font-extrabold text-primary-foreground hover:brightness-110"
+                  className="nexus-glow-btn h-11 w-full rounded-full bg-primary text-sm font-black text-primary-foreground shadow-lg hover:brightness-110"
                   disabled={loginLoading}
                 >
                   {loginLoading ? (
@@ -908,7 +969,7 @@ export function StudentPortal({
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Đang xác thực...
                     </>
                   ) : (
-                    'Vào lớp học'
+                    '🚀 Vào Lớp Học Ngay'
                   )}
                 </Button>
               </form>

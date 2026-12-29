@@ -730,6 +730,28 @@ export async function equipWardrobeItems(slots: {
   );
 }
 
+export async function studentLogin(
+  code: string,
+  secret: string,
+  rememberMe = true
+) {
+  return apiRequest<{ ok: true }>('/api/student/login', 'POST', {
+    code,
+    secret,
+    rememberMe,
+  });
+}
+
+export async function adminGoogleLogin(
+  idToken: string,
+  rememberMe = true
+) {
+  return apiRequest<{ ok: true; email: string }>('/api/admin/login', 'POST', {
+    idToken,
+    rememberMe,
+  });
+}
+
 export async function adminUnlockStudentGender(studentId: string) {
   return apiRequest<{ ok: true; studentId: string; genderLocked: boolean }>(
     `/api/admin/students/${encodeURIComponent(studentId)}/unlock-gender`,

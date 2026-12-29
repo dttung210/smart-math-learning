@@ -69,6 +69,7 @@ import {
 } from '@/components/AdminGeminiAndExamPanel';
 import {
   AdminDashboardData,
+  adminGoogleLogin,
   AdminNode,
   adminUnlockStudentGender,
   apiRequest,
@@ -140,6 +141,9 @@ export function AdminDashboard() {
   const [d1Bound, setD1Bound] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
   const [authError, setAuthError] = useState('');
+  const [rememberAdmin, setRememberAdmin] = useState(true);
+  const rememberAdminRef = useRef(true);
+  rememberAdminRef.current = rememberAdmin;
   const googleBtnRef = useRef<HTMLDivElement | null>(null);
 
   const driveTokenRef = useRef<{ token: string; expiresAt: number }>({ token: '', expiresAt: 0 });
@@ -507,9 +511,7 @@ export function AdminDashboard() {
             if (!resp.credential) return;
             setAuthError('');
             try {
-              const loginRes = await apiRequest<{ ok: true; email: string }>('/api/admin/login', 'POST', {
-                idToken: resp.credential,
-              });
+              const loginRes = await adminGoogleLogin(resp.credential, rememberAdminRef.current);
               setAdminEmail(loginRes.email);
               await loadDashboard();
               window.dispatchEvent(new Event('sml-auth-changed'));
@@ -906,44 +908,106 @@ export function AdminDashboard() {
 
   if (!adminEmail || !data) {
     return (
-      <div className="mx-auto max-w-3xl py-4 sm:py-8">
-        <Card className="overflow-hidden border-2 border-teal-200/90 bg-white shadow-lg shadow-teal-950/5 dark:border-teal-800/70 dark:bg-slate-900">
-          <div className="grid md:grid-cols-[1fr_1.15fr]">
-            <div className="relative hidden flex-col justify-between overflow-hidden bg-teal-950 bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 p-8 text-white md:flex">
-              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0" />
-              <div className="relative">
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-teal-200 backdrop-blur-sm">
-                  <ShieldCheck className="h-6 w-6" />
-                </div>
-                <h2 className="mt-5 text-2xl font-bold leading-snug">
-                  Không gian quản trị của Giáo viên
+      <div className="mx-auto max-w-4xl py-4 sm:py-8">
+        <Card className="overflow-hidden rounded-3xl border-2 border-primary/25 bg-card shadow-2xl">
+          <div className="grid md:grid-cols-[1.02fr_1.1fr]">
+            {/* Left Column: Royal Executive Gradient */}
+            <div
+              className="relative flex flex-col justify-between overflow-hidden p-6 text-white sm:p-8"
+              style={{ background: 'var(--pack-hero, linear-gradient(135deg, #0F172A, #1E3A8A))' }}
+            >
+              <div aria-hidden="true" className="math-grid-bg pointer-events-none absolute inset-0 opacity-25" />
+              <div className="relative space-y-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-black tracking-wider text-amber-200 backdrop-blur-sm">
+                  🎓 CỔNG QUẢN TRỊ GIÁO VIÊN
+                </span>
+                <h2 className="font-display text-2xl font-black leading-snug text-white">
+                  Không gian điều hành Lớp Toán Thầy Tùng
                 </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-teal-100/90">
-                  Quản lý Khối lớp, Chương, Bài học, tải video trực tiếp lên Google Drive và cấp tài khoản cho học sinh.
+                <p className="text-sm leading-relaxed text-white/85">
+                  Quản lý toàn bộ học liệu, chấm bài Azota bằng AI và xoay vòng Gemini API an toàn tuyệt đối.
                 </p>
               </div>
-              <div className="relative rounded-xl border border-white/15 bg-white/10 p-4 text-xs leading-relaxed text-teal-100 backdrop-blur-sm">
-                Xác thực bảo mật 2 lớp qua Google Identity Services và phiên cookie HttpOnly phía máy chủ.
+
+              <div className="relative mt-5 grid gap-2">
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white backdrop-blur-sm">
+                  <span>👩‍🎓</span>
+                  <span>Quản lý Học sinh &amp; Video Google Drive</span>
+                </div>
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white backdrop-blur-sm">
+                  <span>📝</span>
+                  <span>Phòng thi Azota &amp; Chấm bài AI</span>
+                </div>
+                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white backdrop-blur-sm">
+                  <span>🤖</span>
+                  <span>Hệ thống Xoay vòng Key Gemini</span>
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-col justify-center p-6 text-center sm:p-8">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-900 text-white shadow-sm dark:bg-teal-700">
+            {/* Right Column: Remember Toggle + Google Sign-In */}
+            <div className="flex flex-col justify-center p-6 text-center sm:p-8 md:text-left">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md md:mx-0">
                 <ShieldCheck className="h-6 w-6" />
               </div>
-              <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">Đăng nhập Giáo viên (Quản trị)</h1>
-              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <h1 className="font-display text-xl font-black text-foreground sm:text-2xl">
+                Đăng nhập Giáo viên (Quản trị)
+              </h1>
+              <p className="mt-1.5 text-sm text-muted-foreground">
                 Chỉ tài khoản Google chủ sở hữu mới có quyền quản lý học liệu, học sinh và xuất bản video.
               </p>
 
-              <div className="mt-6 flex flex-col items-center space-y-4">
-                {googleClientId ? (
-                  <div ref={googleBtnRef} className="min-h-[44px]" />
-                ) : (
-                  <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-center text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200">
-                    Hệ thống chưa cấu hình <code>GOOGLE_CLIENT_ID</code> trên Cloudflare Worker.
+              <div className="mt-5 space-y-4">
+                {/* Persistent Admin Remember Toggle */}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={rememberAdmin}
+                  onClick={() => setRememberAdmin((v) => !v)}
+                  className={cn(
+                    'flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-3.5 py-2.5 text-left transition',
+                    rememberAdmin
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+                      : 'border-border bg-muted/40 text-muted-foreground'
+                  )}
+                >
+                  <span className="text-xs font-bold leading-snug">
+                    🔒 Lưu đăng nhập Gmail (lần sau vào thẳng bảng điều khiển)
+                  </span>
+                  <span
+                    className={cn(
+                      'inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors',
+                      rememberAdmin ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'h-4 w-4 rounded-full bg-white shadow transition-transform',
+                        rememberAdmin ? 'translate-x-4' : 'translate-x-0'
+                      )}
+                    />
+                  </span>
+                </button>
+
+                <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-muted/30 p-4">
+                  <div className="flex items-center gap-2 text-xs font-extrabold text-foreground">
+                    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.9-5.4 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z" />
+                      <path fill="#34A853" d="M3.6 7.5l3.2 2.3C7.7 7.8 9.7 6.5 12 6.5c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 8.3 2.5 5.1 4.6 3.6 7.5z" />
+                      <path fill="#FBBC05" d="M12 21.5c2.5 0 4.6-.8 6.2-2.3l-2.9-2.4c-.8.5-1.9.9-3.3.9-2.6 0-4.8-1.7-5.6-4.1l-3.2 2.5c1.5 3.1 4.8 5.4 8.8 5.4z" />
+                      <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.4c-.3 1.4-1.1 2.4-2.1 3.1l2.9 2.4c1.7-1.6 2.9-4 2.9-7.8z" />
+                    </svg>
+                    <span>Đăng nhập Giáo viên bằng Google / Gmail</span>
                   </div>
-                )}
+                  {googleClientId ? (
+                    <div ref={googleBtnRef} className="min-h-[44px]" />
+                  ) : (
+                    <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-center text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200">
+                      Hệ thống chưa cấu hình <code>GOOGLE_CLIENT_ID</code> trên Cloudflare Worker.
+                    </div>
+                  )}
+                </div>
+
                 {authError && (
                   <div role="alert" className="w-full rounded-xl border-2 border-red-300 bg-red-50 p-3 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300">
                     {authError}

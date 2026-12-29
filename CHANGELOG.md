@@ -1,5 +1,17 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v133.0 — Ghi Nhớ Đăng Nhập Bảo Mật (HttpOnly Persistent Cookie) & Đại Tu Giao Diện Đăng Nhập 2 Cột Sang Trọng — 2026-12-29
+- **Ghi Nhớ Đăng Nhập Bảo Mật Qua `HttpOnly` Persistent Cookie (`web/worker/index.mjs`, `web/tests/worker-auth.test.mjs`, `web/src/lib/api.ts`)**:
+  - `buildCookie(name, value, maxAgeSec, reqUrl)`: đặt `HttpOnly; SameSite=Lax; Path=/` (+ `Secure` trên HTTPS); chỉ gắn `Max-Age` khi `rememberMe === true`.
+  - `POST /api/student/login`: `rememberMe = true` (mặc định) -> phiên D1 `180 ngày` + cookie `Max-Age=15552000`; `false` -> phiên D1 `12 giờ` + session cookie.
+  - `POST /api/admin/login`: `rememberMe = true` (mặc định) -> phiên D1 `90 ngày` + cookie `Max-Age=7776000`; `false` -> phiên D1 `12 giờ` + session cookie. Đăng xuất thu hồi phiên D1 & xóa cookie (`Max-Age=0`), 0 lưu token/mật khẩu vào Web Storage.
+- **Giao Diện Đăng Nhập 2 Cột Sang Trọng (`StudentPortal.tsx`, `AdminDashboard.tsx`)**:
+  - `StudentPortal.tsx`: bố cục 2 cột (Cột trái nền gradient Hoàng gia + `<AnimeHero2DRig action="greet" />` + `<AnimePet2DRig />` + 3 thẻ lợi ích; Cột phải `#stCode`, `#stSecret` có nút hiện/ẩn, nút bật/tắt `🔒 Tự lưu đăng nhập` & nút `🚀 Vào Lớp Học Ngay`).
+  - `AdminDashboard.tsx`: bố cục 2 cột Executive (Cột trái 3 điểm quản trị; Cột phải nút bật/tắt `🔒 Lưu đăng nhập Gmail` nối vào `adminGoogleLogin` + nút Google Sign-In).
+- **Kiểm chứng, 2 Ảnh QA Production & Deploy**:
+  - `npm run check` (`24/24` unit tests gồm `worker-auth.test.mjs`, `tsc --noEmit`, `vite build` `7.70s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `noTokenInWebStorage: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`b778fb72-1eba-4d28-bdbf-dc8253cdc221`, `/api/health` HTTP 200).
+  - Chụp & kiểm tra trực quan 2 ảnh `1366×768` trên `https://toan.thaytung.workers.dev/?v=133`: `qa_v133_student_login.png`, `qa_v133_teacher_login.png`.
+
 ## v132.0 — Plan 02: Linh Vật Đứng Cạnh Hỗ Trợ Đánh Boss Trong 4 Ải & Khung Nhận Diện Avatar Nhân Vật Anime Cố Định Đầu Tab — 2026-12-29
 - **Linh Vật Hỗ Trợ Đánh Boss 4 Ải (`web/src/components/game2d/AnimeBattleArena2D.tsx`)**:
   - Hiển thị `<AnimePet2DRig petId={wardrobe?.petId || 'pet_slime_math'} />` đứng/bay ngay bên cạnh Nhân vật Anime (tự chạy theo khi Auto-Run mở màn, ẩn khi `pet_none`).

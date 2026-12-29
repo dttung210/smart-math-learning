@@ -11,7 +11,9 @@ import {
 
 const ADMIN_COOKIE = 'sml_admin_sid';
 const STUDENT_COOKIE = 'sml_student_sid';
-const SESSION_TTL_SEC = 8 * 3600;
+const SESSION_TTL_SEC = 12 * 3600;
+const STUDENT_REMEMBER_TTL_SEC = 180 * 24 * 3600;
+const ADMIN_REMEMBER_TTL_SEC = 90 * 24 * 3600;
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_SEC = 15 * 60;
 let jwksCache = { keys: [], fetchedAt: 0 };
@@ -45,15 +47,17 @@ function parseCookies(req) {
   return out;
 }
 
-function buildCookie(name, value, maxAgeSec, reqUrl) {
+export function buildCookie(name, value, maxAgeSec, reqUrl) {
   const isHttps = new URL(reqUrl).protocol === 'https:';
   const parts = [
     `${name}=${encodeURIComponent(value)}`,
     'Path=/',
     'HttpOnly',
     'SameSite=Lax',
-    `Max-Age=${maxAgeSec}`,
   ];
+  if (typeof maxAgeSec === 'number' && Number.isFinite(maxAgeSec)) {
+    parts.push(`Max-Age=${maxAgeSec}`);
+  }
   if (isHttps) parts.push('Secure');
   return parts.join('; ');
 }
@@ -379,9 +383,11 @@ app.post('/api/student/login', async (c) => {
     return jsonRes(c, { ok: false, error: 'Tài khoản đã hết hạn truy cập. Vui lòng liên hệ giáo viên.' }, 403);
   }
 
+  const rememberMe = body?.rememberMe !== false;
+  const ttlSec = rememberMe ? STUDENT_REMEMBER_TTL_SEC : SESSION_TTL_SEC;
   const rawToken = randomTokenHex(32);
   const tokenHash = await sha256Hex(rawToken);
-  const expiresAt = nowSec + SESSION_TTL_SEC;
+  const expiresAt = nowSec + ttlSec;
   const ua = (c.req.header('User-Agent') || '').slice(0, 60);
 
   const stmts = [
@@ -403,9 +409,9 @@ app.post('/api/student/login', async (c) => {
 
   return jsonRes(
     c,
-    { ok: true, student: { code: user.code, full_name: user.full_name, expires_at: user.expires_at } },
+    { ok: true, student: { code: user.code, full_name: user.full_name, expires_at: user.expires_at }, rememberMe },
     200,
-    { 'Set-Cookie': buildCookie(STUDENT_COOKIE, rawToken, SESSION_TTL_SEC, c.req.url) }
+    { 'Set-Cookie': buildCookie(STUDENT_COOKIE, rawToken, rememberMe ? STUDENT_REMEMBER_TTL_SEC : null, c.req.url) }
   );
 });
 
@@ -2492,18 +2498,22 @@ app.post('/api/admin/login', async (c) => {
   }
   try {
     const body = await c.req.json();
+    const rememberMe = body?.rememberMe !== false;
+    const ttlSec = rememberMe ? ADMIN_REMEMBER_TTL_SEC : SESSION_TTL_SEC;
     const { email, sub } = await verifyGoogleIdToken(body.idToken, env.GOOGLE_CLIENT_ID, env.OWNER_EMAIL, env.DB);
     const rawToken = randomTokenHex(32);
     const tokenHash = await sha256Hex(rawToken);
     const nowSec = Math.floor(Date.now() / 1000);
-    const expiresAt = nowSec + SESSION_TTL_SEC;
+    const expiresAt = nowSec + ttlSec;
 
     await env.DB.batch([
       env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(nowSec),
       env.DB.prepare("INSERT INTO sessions (token_hash, role, google_sub, expires_at) VALUES (?, 'admin', ?, ?)").bind(tokenHash, sub, expiresAt),
     ]);
     await audit(env.DB, sub, 'admin', 'ADMIN_LOGIN', email);
-    return jsonRes(c, { ok: true, email }, 200, { 'Set-Cookie': buildCookie(ADMIN_COOKIE, rawToken, SESSION_TTL_SEC, c.req.url) });
+    return jsonRes(c, { ok: true, email, rememberMe }, 200, {
+      'Set-Cookie': buildCookie(ADMIN_COOKIE, rawToken, rememberMe ? ADMIN_REMEMBER_TTL_SEC : null, c.req.url),
+    });
   } catch (err) {
     return jsonRes(c, { ok: false, code: 'AUTH_FAILED', error: err.message || 'Xác thực thất bại.' }, 401);
   }

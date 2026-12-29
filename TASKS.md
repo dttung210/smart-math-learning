@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-29
 
+- [x] **v133.0 (Ghi Nhớ Đăng Nhập Bảo Mật 180d/90d & Giao Diện Đăng Nhập 2 Cột Sang Trọng)**:
+  - Nâng cấp `worker/index.mjs` (`buildCookie`, `POST /api/student/login` `Max-Age=15552000` 180 ngày, `POST /api/admin/login` `Max-Age=7776000` 90 ngày, session cookie khi `rememberMe=false`, `Max-Age=0` khi logout) & thêm `tests/worker-auth.test.mjs`.
+  - Mở rộng `api.ts`, đại tu `StudentPortal.tsx` & `AdminDashboard.tsx` sang bố cục 2 cột sang trọng kèm nút bật/tắt `🔒 Tự lưu đăng nhập` / `🔒 Lưu đăng nhập Gmail` (0 lưu token vào `localStorage`/`sessionStorage`).
+  - `npm run check` (`24/24` unit tests, `tsc --noEmit`, `vite build` `7.70s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `noTokenInWebStorage: true`), deploy Cloudflare Workers (`b778fb72-1eba-4d28-bdbf-dc8253cdc221`, `/api/health` HTTP 200) và chụp 2 ảnh QA `1366×768` (`qa_v133_student_login.png`, `qa_v133_teacher_login.png`) PASS.
 - [x] **v132.0 (Plan 02: Linh Vật Đứng Cạnh Hỗ Trợ Đánh Boss Trong 4 Ải & Khung Nhận Diện Avatar Nhân Vật Anime Cố Định Đầu Tab)**:
   - Nâng cấp `AnimeBattleArena2D.tsx` thêm `<AnimePet2DRig />` đứng/bay bên cạnh Nhân vật Anime, tự chạy Auto-Run, phóng tia hỗ trợ mini khi đánh & nhảy ăn mừng khi thắng.
   - Tạo `HeroIdentityHeaderCard.tsx` (khung nhận diện 1 hàng ngang đầu Tab có Hero + Linh vật + 5 nhãn đồ + 2 nút biểu cảm + nút `Phòng Thay Đồ & Shop`), gỡ bỏ hoàn toàn `<CompanionAvatar3D />` nổi góc dưới-phải trong `App.tsx` (tự ẩn khi ở `home` & `isInBattle`).
