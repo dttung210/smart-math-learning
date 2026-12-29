@@ -199,6 +199,7 @@ export default function App() {
   });
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isInBattle, setIsInBattle] = useState(false);
+  const [examFocusMode, setExamFocusMode] = useState(false);
   const handleBattleModeChange = useCallback((inBattle: boolean) => {
     setSidebarCollapsed(inBattle);
     setIsInBattle(inBattle);
@@ -438,7 +439,7 @@ export default function App() {
       <aside
         className={cn(
           'app-sidebar-shell hidden border-r border-[#D3BC8E]/35 lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:flex-col transition-[width] duration-200',
-          sidebarCollapsed ? 'lg:w-[72px]' : 'lg:w-[220px]'
+          examFocusMode ? 'lg:hidden' : sidebarCollapsed ? 'lg:w-[72px]' : 'lg:w-[220px]'
         )}
       >
         {/* Sidebar Top: Brand + Prominent Collapse Button */}
@@ -717,7 +718,7 @@ export default function App() {
       <div
         className={cn(
           'flex min-w-0 flex-1 flex-col transition-[padding-left] duration-200',
-          sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-[220px]'
+          examFocusMode ? 'lg:pl-0' : sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-[220px]'
         )}
       >
         {/* Studio Topbar */}
@@ -877,18 +878,15 @@ export default function App() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={view}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 8, scale: 0.992 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.994 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
+        {/* Only show large Hero Identity Header in Game tab (hidden on Home/Student/Theory/Exam to keep learning space clean & spacious!) */}
         {isAuthenticated &&
           !isInBattle &&
-          (view === 'student' ||
-            view === 'exam' ||
-            view === 'theory' ||
-            view === 'game' ||
-            view === 'forum') && (
+          view === 'game' && (
             <HeroIdentityHeaderCard
               activeTab={view}
               wardrobe={wardrobe}
@@ -964,7 +962,7 @@ export default function App() {
         )}
         {view === 'exam' && isAuthenticated && (
           <Suspense fallback={<PageSkeleton />}>
-            <ExamRoomView />
+            <ExamRoomView onFocusModeChange={setExamFocusMode} />
           </Suspense>
         )}
         {view === 'student' && (

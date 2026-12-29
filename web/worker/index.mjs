@@ -6956,6 +6956,7 @@ function stripQuestionAnswers(questions) {
     points: Number(q.points) || 0,
     prompt: String(q.prompt || ''),
     options: Array.isArray(q.options) ? q.options.map((o) => String(o)) : [],
+    diagram: q.diagram && typeof q.diagram === 'object' ? q.diagram : null,
   }));
 }
 
@@ -7903,6 +7904,7 @@ app.post('/api/exams/:id/submit', async (c) => {
             points: Number(q.points) || 0,
             prompt: String(q.prompt || ''),
             options: Array.isArray(q.options) ? q.options.map((o) => String(o)) : [],
+            diagram: q.diagram && typeof q.diagram === 'object' ? q.diagram : null,
             correctIndex: Number(q.correctIndex),
             explanation: String(q.explanation || ''),
             rubric: String(q.rubric || ''),
@@ -7994,6 +7996,7 @@ app.get('/api/exams/:id/my-submission', async (c) => {
           points: Number(q.points) || 0,
           prompt: String(q.prompt || ''),
           options: Array.isArray(q.options) ? q.options.map((o) => String(o)) : [],
+          diagram: q.diagram && typeof q.diagram === 'object' ? q.diagram : null,
           correctIndex: Number(q.correctIndex),
           explanation: String(q.explanation || ''),
           rubric: String(q.rubric || ''),

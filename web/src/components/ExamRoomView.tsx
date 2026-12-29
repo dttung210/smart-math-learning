@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { apiRequest, compressImageToDataUrl } from '@/lib/api';
 import { RichMathText } from '@/components/MathText';
+import { MathFigureBox, type MathDiagramSpec } from '@/components/MathFigureBox';
 import { CartoonIcon } from '@/components/ui/CartoonIcon';
 import { cn } from '@/lib/utils';
 
@@ -68,6 +69,7 @@ export interface ExamQuestionPublic {
   prompt: string;
   options?: string[];
   points?: number;
+  diagram?: MathDiagramSpec | null;
 }
 
 export interface ReviewQuestion extends ExamQuestionPublic {
@@ -97,7 +99,11 @@ export interface ExamSubmission {
   graded_at?: string | null;
 }
 
-export function ExamRoomView() {
+export function ExamRoomView({
+  onFocusModeChange,
+}: {
+  onFocusModeChange?: (focused: boolean) => void;
+} = {}) {
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [courses, setCourses] = useState<ExamCourseOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -174,6 +180,12 @@ export function ExamRoomView() {
   useEffect(() => {
     void loadExams();
   }, [loadExams]);
+
+  // Plan 03 (v173.0): Focus Mode — ẩn Sidebar khi học sinh đang làm đề thi
+  useEffect(() => {
+    onFocusModeChange?.(Boolean(activeExam));
+    return () => onFocusModeChange?.(false);
+  }, [activeExam, onFocusModeChange]);
 
   const handleSubmitExam = useCallback(async () => {
     if (!activeExam || submitting) return;
@@ -525,6 +537,8 @@ export function ExamRoomView() {
                           </div>
                         </div>
 
+                        {q.diagram && <MathFigureBox diagram={q.diagram} />}
+
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                           {(q.options || []).map((optText, optIdx) => {
                             const letter = ['A', 'B', 'C', 'D'][optIdx] || String(optIdx + 1);
@@ -584,6 +598,7 @@ export function ExamRoomView() {
                   <div className="whitespace-pre-line leading-relaxed">
                     <RichMathText text={eq.prompt} />
                   </div>
+                  {eq.diagram && <MathFigureBox diagram={eq.diagram} />}
                 </div>
               ))}
 
@@ -936,6 +951,7 @@ export function ExamRoomView() {
                           <div className="whitespace-pre-line text-sm font-bold leading-relaxed text-foreground">
                             <RichMathText text={rq.prompt} />
                           </div>
+                          {rq.diagram && <MathFigureBox diagram={rq.diagram} />}
                           {isMcq && Array.isArray(rq.options) && (
                             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                               {rq.options.map((opt, oi) => {
@@ -1255,11 +1271,8 @@ export function ExamRoomView() {
             const durationVal = exam.durationMinutes ?? exam.duration_minutes ?? exam.duration_min ?? 45;
             const mcqVal = exam.mcqCount ?? exam.mcq_count ?? 0;
             const essayVal = exam.essayCount ?? exam.essay_count ?? 0;
-            const isSelfMode = (exam.examMode || exam.exam_mode) === 'self_practice';
-            const cat = exam.examCategory || exam.exam_category || 'general';
-            const chLabel = exam.chapterLabel || exam.chapter_label || '';
             return (
-              <div key={exam.id} className="teal-glass-card flex flex-col justify-between p-5">
+              <div key={exam.id} className="teal-glass-card flex flex-col justify-between p-5 transition-transform duration-200 hover:-translate-y-0.5">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-extrabold text-primary">
@@ -1279,50 +1292,15 @@ export function ExamRoomView() {
                     </span>
                   </div>
 
-                  <h3 className="font-display text-lg font-extrabold text-foreground">{exam.title}</h3>
+                  <h3 className="font-display text-lg font-extrabold leading-snug text-foreground">{exam.title}</h3>
 
-                  <div className="flex flex-wrap gap-2 text-xs font-semibold text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" /> ⏱️ {durationVal} phút
+                      <Clock className="h-3.5 w-3.5" /> {durationVal} phút
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <FileText className="h-3.5 w-3.5" /> {mcqVal} TN • {essayVal} TL
                     </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {cat === 'chapter' && (
-                      <span className="rounded-lg bg-indigo-500/15 px-2 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">
-                        📘 Thường xuyên theo Chương
-                      </span>
-                    )}
-                    {cat === 'semester' && (
-                      <span className="rounded-lg bg-amber-500/20 px-2 py-0.5 text-[11px] font-extrabold text-amber-800 dark:text-amber-300">
-                        🏆 Ôn thi Học kì {chLabel ? `• ${chLabel}` : ''}
-                      </span>
-                    )}
-                    <span
-                      className={cn(
-                        'rounded-lg px-2 py-0.5 text-[11px] font-extrabold',
-                        isSelfMode
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                          : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
-                      )}
-                    >
-                      {isSelfMode
-                        ? '📖 Tự luyện có Đáp án'
-                        : '🧑‍🏫 Thi tính giờ • Nộp ảnh Thầy chấm'}
-                    </span>
-                    {exam.hasExamFile && (
-                      <span className="rounded-lg bg-slate-200/80 px-2 py-0.5 text-[11px] font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                        📄 Có File Đề
-                      </span>
-                    )}
-                    {exam.hasAnswerFile && (
-                      <span className="rounded-lg bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
-                        ✅ Có File Đáp Án
-                      </span>
-                    )}
                   </div>
                 </div>
 

@@ -189,7 +189,7 @@ export function GameStage3DCanvas(props: GameStage3DCanvasProps) {
   return (
     <div
       data-testid="game-stage-3d-canvas"
-      className="relative h-[235px] w-full overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-[#070B19] shadow-xl sm:h-[260px] lg:h-[275px]"
+      className="relative h-[225px] w-full overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-[#070B19] shadow-xl sm:h-[250px] lg:h-[265px]"
     >
       <Suspense
         fallback={
