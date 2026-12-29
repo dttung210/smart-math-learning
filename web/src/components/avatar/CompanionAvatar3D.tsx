@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Minimize2, Sparkles, X } from 'lucide-react';
+import AnimeHero2DRig, { type AnimeHeroAction } from './AnimeHero2DRig';
 import type { StudentWardrobeState } from '@/lib/wardrobeCatalog';
-import { resolveHeroAuraColor, resolveHeroStudioPortrait } from '@/lib/wardrobeStudioAssets';
+import { resolveHeroAuraColor } from '@/lib/wardrobeStudioAssets';
 import { cn } from '@/lib/utils';
 
 export type CompanionTabId =
@@ -96,9 +97,10 @@ export function CompanionAvatar3D({
 
   if (hidden) return null;
 
-  const portraitSrc = resolveHeroStudioPortrait(wardrobe);
   const auraColor = resolveHeroAuraColor(wardrobe);
   const guide = TAB_GUIDES[activeTab] || TAB_GUIDES.home;
+  const rigAction: AnimeHeroAction =
+    emote === 'wave' ? 'greet' : emote === 'cheer' ? 'victory' : emote === 'strike' ? 'attack' : 'idle';
 
   if (collapsed) {
     return (
@@ -106,16 +108,16 @@ export function CompanionAvatar3D({
         <button
           type="button"
           onClick={() => setCollapsed(false)}
-          aria-label="Mở Trợ lý Avatar 3D"
-          title="Mở Trợ lý Avatar 3D"
+          aria-label="Mở Trợ lý Anime 2D"
+          title="Mở Trợ lý Anime 2D"
           style={{ boxShadow: `0 6px 20px -4px ${auraColor}` }}
-          className="group relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-2 border-amber-300/80 bg-[#090E1C] transition hover:scale-105"
+          className="group relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-2 border-amber-300/80 bg-[#090E1C] p-0.5 transition hover:scale-105"
         >
-          <img
-            src={portraitSrc}
-            alt="Trợ lý 3D"
-            loading="eager"
-            className="h-full w-full object-cover object-top"
+          <AnimeHero2DRig
+            wardrobe={wardrobe}
+            action="idle"
+            compact
+            className="h-full w-full"
           />
         </button>
       </div>
@@ -213,7 +215,7 @@ export function CompanionAvatar3D({
                 }}
                 className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-3 py-2 text-xs font-black text-slate-950 shadow-md transition hover:brightness-105"
               >
-                ✨ Mở Phòng Thay Đồ 3D
+                ✨ Mở Phòng Thay Đồ Anime
               </button>
             )}
           </motion.div>
@@ -246,7 +248,7 @@ export function CompanionAvatar3D({
           <motion.button
             type="button"
             onClick={() => setPanelOpen((v) => !v)}
-            aria-label="Mở Trợ lý Avatar 3D"
+            aria-label="Mở Trợ lý Anime 2D"
             animate={
               emote === 'wave'
                 ? { rotate: [0, -10, 10, -8, 8, 0], y: [0, -4, 0] }
@@ -264,13 +266,13 @@ export function CompanionAvatar3D({
             style={{
               boxShadow: `0 8px 24px -4px ${auraColor}`,
             }}
-            className="relative h-20 w-16 overflow-hidden rounded-2xl border-2 border-amber-300/75 bg-[#090E1C] shadow-xl transition hover:border-amber-200 sm:h-24 sm:w-20"
+            className="relative flex h-24 w-20 items-center justify-center overflow-hidden rounded-2xl border-2 border-amber-300/75 bg-[#090E1C] p-0.5 shadow-xl transition hover:border-amber-200 sm:h-28 sm:w-24"
           >
-            <img
-              src={portraitSrc}
-              alt="Trợ lý Avatar 3D"
-              loading="eager"
-              className="h-full w-full object-cover object-top"
+            <AnimeHero2DRig
+              wardrobe={wardrobe}
+              action={rigAction}
+              showPedestal
+              className="h-full w-full"
             />
             <div
               aria-hidden="true"

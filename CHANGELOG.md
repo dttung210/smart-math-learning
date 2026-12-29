@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — CHANGELOG
 
+## v129.0 — Plan 01: Nhân Vật 2D Anime Ghép Khớp 60fps Chi Tiết Từng Món Đồ & Phòng Thay Đồ 2D Anime — 2026-12-29
+- **Nhân Vật 2D Anime Cel-Shading 60fps (`web/src/components/avatar/AnimeHero2DRig.tsx`)**:
+  - Xây dựng nhân vật 2D Anime Chibi/Action RPG (`viewBox="0 0 240 280"`) gồm các lớp khớp tách rời (`backAuraLayer`, `capeLayer`, `backHairLayer`, `legsGroup`, `torsoGroup`, `headGroup`, `weaponArmGroup`, `slashArc`) chạy keyframe 60fps (`idle`, `run`, `attack`, `ultimate`, `hurt`, `victory`, `greet`).
+  - Vẽ chi tiết riêng biệt cho đủ **16 `outfitId`** (8 Nam + 8 Nữ), **12 Mũ** (`hat_none` lộ tóc đẹp), **10 Vũ Khí** (vung `-65° -> +85°` kèm vệt chém sáng `vfxColor`), **6 Hào Quang/Cánh** (vỗ/xoay 60fps), dùng `useId()` tránh trùng gradient ID.
+- **Đại Tu Phòng Thay Đồ & Đồng Bộ Avatar Toàn Trang (`HeroAvatar3DWebGL.tsx`, `WardrobeShopModal.tsx`, `CartoonHeroAvatar.tsx`, `CompanionAvatar3D.tsx`)**:
+  - `HeroAvatar3DWebGL.tsx`: hủy bỏ hoàn toàn `three` và `glbHeroEngine.ts` (chunk giảm từ `62.48 kB` xuống `3.35 kB`), thay bằng Sân Khấu Anime 2D (`data-testid="hero-anime-2d-stage"`) đặt `<AnimeHero2DRig showPedestal />` kèm vòng hào quang 2D xoay & hạt lấp lánh `vfxColor`.
+  - `WardrobeShopModal.tsx`, `CartoonHeroAvatar.tsx`, `CompanionAvatar3D.tsx`: đồng bộ `<AnimeHero2DRig />` cho mọi kích thước avatar (Topbar, Sảnh, Phòng Thay Đồ, Trợ Lý Anime nổi góc dưới-phải).
+- **Kiểm chứng & Deploy**:
+  - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.88s`), `e2e-cloudflare-fullstack.mjs` PASS (`ok: true`, `vioEduGameTested: true`), deploy Cloudflare Workers (`https://toan.thaytung.workers.dev/api/health` HTTP 200).
+
 ## v128.0 (v127.0 + QA Production) — Hệ Thống Xoay Vòng Key Gemini + Cập Nhật Mô Hình Mới Nhất + Phòng Luyện Thi Kiểu Azota Toàn Diện — 2026-12-28
 - **Backend Xoay Vòng Key Gemini & Phòng Thi Azota (`web/worker/geminiRotator.mjs`, `web/worker/index.mjs`, `web/migrations/0057_azota_exam_and_gemini_ai.sql`, `web/tests/azota-gemini.test.mjs`)**:
   - `geminiRotator.mjs`: `maskApiKey` (`AIza...xxxx`, tuyệt đối không lộ key thô), `getActiveGeminiModel`, `refreshGeminiModels`, `callGeminiWithRotation` (Round-Robin tối đa 8 key `enabled = 1`, tự bỏ qua 429/400/401/403, hỗ trợ ảnh base64 `inlineData`, cập nhật `usage_count`/`error_count`/`last_status`/`last_used_at` vào D1) & `gradeMcqAnswers`.

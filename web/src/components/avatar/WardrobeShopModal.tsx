@@ -330,14 +330,14 @@ export function WardrobeShopModal({
             {/* Left: Live Cartoon Avatar Stage */}
             <div className="flex flex-col items-center justify-between rounded-2xl border border-teal-400/25 bg-gradient-to-b from-[#0C2736] to-[#06131A] p-4 lg:col-span-5">
               <div className="flex w-full items-center justify-between text-[11px] font-bold text-teal-200">
-                <span>Sân khấu 3D 360°</span>
+                <span>Sân khấu Anime 2D</span>
                 <button
                   type="button"
                   onClick={() => setPreviewAction((a) => (a === 'attack' ? 'ultimate' : 'attack'))}
                   className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/20 px-2.5 py-1 text-[11px] font-extrabold text-amber-200 transition hover:bg-amber-500/30"
                 >
                   <Swords className="h-3.5 w-3.5" />
-                  ⚔️ Thử tung chiêu 3D
+                  ⚔️ Thử tung chiêu
                 </button>
               </div>
 
@@ -369,7 +369,7 @@ export function WardrobeShopModal({
                 </Suspense>
                 <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2">
                   <span className="truncate rounded-full border border-white/15 bg-slate-950/75 px-3 py-0.5 text-[10px] font-bold text-teal-100 backdrop-blur-sm">
-                    🔄 Kéo chuột xoay 360° • Thay Giáp / Mũ / Vũ Khí / Cánh đổi ngay trên mô hình 3D thật
+                    ✨ Đổi Giáp / Váy / Mũ / Vũ Khí / Cánh — Nhân vật Anime thay đổi chi tiết ngay lập tức!
                   </span>
                 </div>
               </div>
@@ -408,7 +408,7 @@ export function WardrobeShopModal({
                   {previewItem.specialEffect && (
                     <div className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[10px] font-extrabold text-amber-200">
                       <Sparkles className="h-3 w-3 shrink-0 text-amber-300" />
-                      <span>Hiệu ứng 3D: {previewItem.specialEffect}</span>
+                      <span>Hiệu ứng: {previewItem.specialEffect}</span>
                     </div>
                   )}
                   <button

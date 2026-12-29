@@ -1,7 +1,10 @@
 # Tiến độ dự án — SMART MATH LEARNING (Cloudflare Full-Stack)
 
-Cập nhật lần cuối: 2026-12-28
+Cập nhật lần cuối: 2026-12-29
 
+- [x] **v129.0 (Plan 01: Nhân Vật 2D Anime Ghép Khớp 60fps Chi Tiết Từng Món Đồ & Phòng Thay Đồ 2D Anime)**:
+  - Tạo `AnimeHero2DRig.tsx` (`viewBox="0 0 240 280"`, 16 trang phục + 12 mũ + 10 vũ khí + 6 cánh/hào quang 60fps), đại tu `HeroAvatar3DWebGL.tsx` (bỏ `three`/`glbHeroEngine.ts`, dùng `<AnimeHero2DRig showPedestal />`, chunk `3.35 kB`), và đồng bộ `WardrobeShopModal.tsx`, `CartoonHeroAvatar.tsx`, `CompanionAvatar3D.tsx`.
+  - `npm run check` (`22/22` unit tests, `tsc --noEmit`, `vite build` `7.88s`), `tests/e2e-cloudflare-fullstack.mjs` (`ok: true`, `vioEduGameTested: true`) và deploy Cloudflare Workers (`/api/health` HTTP 200) PASS.
 - [x] **v128.0 / v127.0 (Plan 02 & Plan 03: Hệ Thống Xoay Vòng Key Gemini + Cập Nhật Mô Hình Mới Nhất + Phòng Luyện Thi Kiểu Azota Toàn Diện)**:
   - Tạo `web/worker/geminiRotator.mjs` (xoay vòng Round-Robin tối đa 8 key `enabled = 1`, `maskApiKey`, `refreshGeminiModels`, `callGeminiWithRotation` hỗ trợ Vision ảnh TL), mở rộng `web/worker/index.mjs` (Admin AI, Admin Azota Exam, Student/Public Exam), và thêm `web/tests/azota-gemini.test.mjs` (`22/22` unit tests PASS).
   - Tạo `ExamRoomView.tsx` (Tab `📝 Luyện thi` `/exam`), `AdminGeminiAndExamPanel.tsx` (`🤖 AI Gemini` & `📝 Phòng thi Azota`), nối vào `App.tsx` & `AdminDashboard.tsx`.
