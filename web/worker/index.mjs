@@ -3927,7 +3927,7 @@ app.get('/api/game/hub', async (c) => {
                   COALESCE(SUM(a.stars), 0) AS total_stars
            FROM users u
            LEFT JOIN game_student_wallet w ON w.user_id = u.id
-           LEFT JOIN student_wardrobe sw ON sw.user_id = u.id
+           LEFT JOIN student_wardrobe sw ON sw.student_id = u.id
            LEFT JOIN game_stage_attempts a ON a.user_id = u.id AND a.grade = ?
            WHERE u.role = 'student' AND u.status = 'active'
            GROUP BY u.id
@@ -3957,7 +3957,7 @@ app.get('/api/game/hub', async (c) => {
                 COALESCE(SUM(a.stars), 0) AS total_stars
          FROM users u
          LEFT JOIN game_student_wallet w ON w.user_id = u.id
-         LEFT JOIN student_wardrobe sw ON sw.user_id = u.id
+         LEFT JOIN student_wardrobe sw ON sw.student_id = u.id
          LEFT JOIN game_stage_attempts a ON a.user_id = u.id
          WHERE u.role = 'student' AND u.status = 'active'
          GROUP BY u.id
