@@ -115,6 +115,49 @@ const OUTFIT_CHARACTER_STYLES: Record<string, CharacterVisualStyle> = {
 function renderBackAura(auraId: string, uid: string, vfxColor: string) {
   if (!auraId || auraId === 'aura_none') return null;
 
+  if (auraId === 'aura_sakura_petals') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '130px 155px', animation: 'animeOrbitSpin 10s linear infinite' }}>
+          <ellipse cx="42" cy="96" rx="9" ry="5" transform="rotate(-25 42 96)" fill="#F9A8D4" stroke="#FDF2F8" strokeWidth="1.2" />
+          <ellipse cx="218" cy="112" rx="10" ry="5.5" transform="rotate(30 218 112)" fill="#F472B6" stroke="#FDF2F8" strokeWidth="1.2" />
+          <ellipse cx="52" cy="218" rx="8" ry="4.5" transform="rotate(40 52 218)" fill="#FBCFE8" />
+          <ellipse cx="206" cy="212" rx="9" ry="5" transform="rotate(-35 206 212)" fill="#F472B6" />
+          <ellipse cx="130" cy="40" rx="8" ry="4.5" fill="#F9A8D4" />
+        </g>
+        <circle cx="130" cy="160" r="96" fill="none" stroke="#F9A8D4" strokeWidth="1.6" strokeDasharray="6 10" opacity="0.65" />
+      </g>
+    );
+  }
+
+  if (auraId === 'aura_frost_crystal') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 12s linear infinite' }}>
+          <circle cx="130" cy="158" r="98" fill="none" stroke="#67E8F9" strokeWidth="2" strokeDasharray="10 8" opacity="0.7" />
+          <polygon points="44,102 52,114 44,126 36,114" fill="#BAE6FD" stroke="#E0F2FE" strokeWidth="1.5" />
+          <polygon points="216,102 224,114 216,126 208,114" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="1.5" />
+          <polygon points="130,52 138,64 130,76 122,64" fill="#E0F2FE" stroke="#38BDF8" strokeWidth="1.5" />
+          <polygon points="58,224 64,234 58,244 52,234" fill="#7DD3FC" />
+          <polygon points="202,224 208,234 202,244 196,234" fill="#7DD3FC" />
+        </g>
+      </g>
+    );
+  }
+
+  if (auraId === 'aura_electro_storm') {
+    return (
+      <g>
+        <g style={{ transformOrigin: '130px 158px', animation: 'animeOrbitSpin 5.5s linear infinite' }}>
+          <circle cx="130" cy="158" r="96" fill="none" stroke="#C084FC" strokeWidth="2.5" strokeDasharray="16 8" opacity="0.82" />
+          <polyline points="42,90 56,108 44,118 62,138" fill="none" stroke="#FDE047" strokeWidth="2.8" strokeLinecap="round" />
+          <polyline points="218,90 204,108 216,118 198,138" fill="none" stroke="#E879F9" strokeWidth="2.8" strokeLinecap="round" />
+        </g>
+        <ellipse cx="130" cy="284" rx="84" ry="15" fill="none" stroke="#A855F7" strokeWidth="2.5" opacity="0.75" />
+      </g>
+    );
+  }
+
   if (auraId === 'aura_angel_wings') {
     return (
       <g>
@@ -779,49 +822,46 @@ function renderWeapon(weaponId: string) {
 
 interface GenshinSpriteConfig {
   src: string;
-  filter?: string;
+  hasBuiltInWeapon?: boolean;
+  headOffsetY?: number;
 }
 
 function resolveGenshinSprite(outfitId: string, isGirl: boolean): GenshinSpriteConfig {
   if (isGirl) {
     switch (outfitId) {
       case 'outfit_girl_morning_star':
-        return { src: '/anime/genshin/girl-novice.webp', filter: 'hue-rotate(155deg) saturate(1.2)' };
       case 'outfit_girl_sporty':
-        return { src: '/anime/genshin/girl-novice.webp', filter: 'hue-rotate(-35deg) saturate(1.18)' };
+        return { src: '/anime/genshin/girl-sakura.webp', headOffsetY: -6 };
       case 'outfit_girl_jade_mermaid':
-        return { src: '/anime/genshin/girl-knight.webp', filter: 'hue-rotate(-30deg) saturate(1.18)' };
+        return { src: '/anime/genshin/girl-hydro.webp', hasBuiltInWeapon: true, headOffsetY: -2 };
       case 'outfit_girl_moon_mage':
-        return { src: '/anime/genshin/girl-knight.webp', filter: 'hue-rotate(44deg) saturate(1.22)' };
+        return { src: '/anime/genshin/girl-moon.webp', headOffsetY: -6 };
       case 'outfit_girl_starlight_princess':
-        return { src: '/anime/genshin/girl-knight.webp' };
+        return { src: '/anime/genshin/girl-knight.webp', headOffsetY: -6 };
       case 'outfit_girl_ruby_warrior':
-        return { src: '/anime/genshin/girl-celestia.webp' };
+        return { src: '/anime/genshin/girl-celestia.webp', headOffsetY: -6 };
       case 'outfit_girl_phoenix_queen':
-        return { src: '/anime/genshin/girl-celestia.webp', filter: 'saturate(1.24) brightness(1.05)' };
+        return { src: '/anime/genshin/girl-phoenix.webp', hasBuiltInWeapon: true, headOffsetY: -2 };
       case 'outfit_girl_uniform':
       default:
-        return { src: '/anime/genshin/girl-novice.webp' };
+        return { src: '/anime/genshin/girl-novice.webp', headOffsetY: -6 };
     }
   }
   switch (outfitId) {
     case 'outfit_boy_neon_jacket':
-      return { src: '/anime/genshin/boy-novice.webp', filter: 'hue-rotate(155deg) saturate(1.22)' };
     case 'outfit_boy_soccer_math':
-      return { src: '/anime/genshin/boy-novice.webp', filter: 'hue-rotate(85deg) saturate(1.18)' };
+      return { src: '/anime/genshin/boy-anemo.webp', hasBuiltInWeapon: true, headOffsetY: -2 };
     case 'outfit_boy_silver_armor':
-      return { src: '/anime/genshin/boy-knight.webp' };
     case 'outfit_boy_night_mage':
-      return { src: '/anime/genshin/boy-knight.webp', filter: 'hue-rotate(52deg) saturate(1.24) brightness(0.96)' };
+      return { src: '/anime/genshin/boy-knight.webp', headOffsetY: -6 };
     case 'outfit_boy_thunder_warrior':
-      return { src: '/anime/genshin/boy-knight.webp', filter: 'hue-rotate(195deg) saturate(1.26)' };
     case 'outfit_boy_galaxy_prince':
-      return { src: '/anime/genshin/boy-knight.webp', filter: 'hue-rotate(78deg) saturate(1.3) contrast(1.05)' };
+      return { src: '/anime/genshin/boy-thunder.webp', hasBuiltInWeapon: true, headOffsetY: -2 };
     case 'outfit_boy_fire_dragon':
-      return { src: '/anime/genshin/boy-knight.webp', filter: 'hue-rotate(148deg) saturate(1.42) contrast(1.06)' };
+      return { src: '/anime/genshin/boy-dragon.webp', hasBuiltInWeapon: true, headOffsetY: -2 };
     case 'outfit_boy_uniform':
     default:
-      return { src: '/anime/genshin/boy-novice.webp' };
+      return { src: '/anime/genshin/boy-novice.webp', headOffsetY: -6 };
   }
 }
 
@@ -921,53 +961,60 @@ export default function AnimeHero2DRig({
         )}
 
         <g style={{ transformOrigin: '130px 282px', animation: bodyAnim }}>
-          {/* 1. Back Wind Glider / Celestia Aura Layer */}
+          {/* 1. Back Wind Glider / Ambient Surrounding Aura Layer */}
           {renderBackAura(auraId, uid, vfxColor)}
 
-          {/* 2. High-Res Illustrated Genshin Impact Anime Character Sprite */}
+          {/* 2. High-Res Illustrated Genshin Impact Anime Character Sprite (ZERO hue-rotate!) */}
           {(() => {
             const sprite = resolveGenshinSprite(outfitId, isGirl);
             const hurtFilter =
               action === 'hurt'
-                ? 'brightness(1.22) sepia(0.55) hue-rotate(-38deg) saturate(2.4)'
-                : '';
-            const combinedFilter = [sprite.filter, hurtFilter].filter(Boolean).join(' ') || undefined;
+                ? 'brightness(1.25) sepia(0.55) hue-rotate(-38deg) saturate(2.5)'
+                : undefined;
+            const showModularWeapon = !sprite.hasBuiltInWeapon || weaponId !== 'weapon_wood_sword';
             return (
-              <image
-                href={sprite.src}
-                x="26"
-                y="24"
-                width="208"
-                height="272"
-                preserveAspectRatio="xMidYMax meet"
-                style={{
-                  filter: combinedFilter,
-                  transition: 'filter 0.25s ease',
-                }}
-              />
+              <>
+                <image
+                  href={sprite.src}
+                  x="22"
+                  y="20"
+                  width="216"
+                  height="276"
+                  preserveAspectRatio="xMidYMax meet"
+                  style={{
+                    filter: hurtFilter,
+                    transition: 'filter 0.2s ease',
+                  }}
+                />
+
+                {/* 3. Modular Left-Hand Shield Overlay (snugly aligned to left forearm) */}
+                {shieldId && shieldId !== 'shield_none' && (
+                  <g transform="translate(-4, 6) scale(0.84)" style={{ transformOrigin: '80px 168px' }}>
+                    {renderShield(shieldId)}
+                  </g>
+                )}
+
+                {/* 4. Modular Headgear / Crown Overlay snugly seated on hairline */}
+                {hatId && hatId !== 'hat_none' && (
+                  <g
+                    transform={`translate(0, ${sprite.headOffsetY ?? -6}) scale(0.76)`}
+                    style={{ transformOrigin: '130px 52px' }}
+                  >
+                    {renderHat(hatId)}
+                  </g>
+                )}
+
+                {/* 5. Modular Right-Hand Weapon Overlay aligned cleanly at right wrist */}
+                {showModularWeapon && (
+                  <g style={{ transformOrigin: '164px 166px', animation: weaponAnim }}>
+                    <g transform="translate(-2, 4) scale(0.86) rotate(8 172 168)">
+                      {renderWeapon(weaponId)}
+                    </g>
+                  </g>
+                )}
+              </>
             );
           })()}
-
-          {/* 3. Modular Left-Hand Shield Overlay */}
-          {shieldId && shieldId !== 'shield_none' && (
-            <g transform="translate(-8, -4)">
-              {renderShield(shieldId)}
-            </g>
-          )}
-
-          {/* 4. Modular Headgear / Crown Overlay aligned to Genshin Character Head */}
-          {hatId && hatId !== 'hat_none' && (
-            <g transform="translate(0, -14) scale(0.92)" style={{ transformOrigin: '130px 44px' }}>
-              {renderHat(hatId)}
-            </g>
-          )}
-
-          {/* 5. Modular Right-Hand Weapon Overlay with 60fps Attack Swing Animation */}
-          <g style={{ transformOrigin: '164px 146px', animation: weaponAnim }}>
-            <g transform="translate(4, -6)">
-              {renderWeapon(weaponId)}
-            </g>
-          </g>
 
           {/* 6. Elemental Slash Arc VFX on Attack/Ultimate */}
           {isAttacking && (

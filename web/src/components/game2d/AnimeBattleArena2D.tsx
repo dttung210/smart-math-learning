@@ -206,22 +206,36 @@ export default function AnimeBattleArena2D({
             ? '#FBBF24'
             : '#38BDF8';
 
+  const stageBgMap: Record<1 | 2 | 3 | 4, string> = {
+    1: '/images/game3d/stage1-bridge-3d.jpg',
+    2: '/images/game3d/stage2-corridor-3d.jpg',
+    3: '/images/game3d/stage3-tower-3d.jpg',
+    4: '/images/game3d/stage4-boss-arena-3d.jpg',
+  };
+  const stageBgUrl = stageBgMap[stageNum] || stageBgMap[1];
+
   const heroLeft =
     heroPhase === 'dash' || heroPhase === 'strike'
-      ? '56%'
+      ? '58%'
       : heroHitFlash
-        ? '10%'
+        ? '9%'
         : '14%';
+  const heroJumpY =
+    heroPhase === 'dash'
+      ? '-24px'
+      : heroPhase === 'strike'
+        ? '-10px'
+        : '0px';
   const pct = Math.max(0, Math.min(1, Number(progress || 0)));
 
   const skyGradient =
     stageNum === 1
-      ? 'from-[#0ea5e9] via-[#38bdf8] to-[#bae6fd]' // Mondstadt bright Anemo sky
+      ? 'from-[#0c4a6e] via-[#0f172a] to-[#020617]'
       : stageNum === 2
-        ? 'from-[#1e0b36] via-[#4c1d95] to-[#2e1065]' // Inazuma Electro violet dusk
+        ? 'from-[#1e0b36] via-[#2e1065] to-[#0f172a]'
         : stageNum === 3
-          ? 'from-[#451a03] via-[#b45309] to-[#f59e0b]' // Liyue golden-amber sunset
-          : 'from-[#2a0808] via-[#7f1d1d] to-[#1c0d0d]'; // Natlan Pyro eclipse
+          ? 'from-[#451a03] via-[#1c1917] to-[#09090b]'
+          : 'from-[#2a0808] via-[#450a0a] to-[#09090b]';
 
   const reactionLabel =
     stageNum === 1
@@ -243,101 +257,31 @@ export default function AnimeBattleArena2D({
     >
       <style>{ARENA_CSS}</style>
 
-      {/* ================= LAYER 1: TEYVAT SKY / CLOUDS / ECLIPSE ================= */}
+      {/* ================= LAYER 1 & 2: FULL-HD PAINTED FANTASY STAGE BACKDROP ================= */}
       <div className="pointer-events-none absolute inset-0">
-        {stageNum === 1 && (
-          /* Mondstadt Sun & Drifting White Clouds */
-          <>
-            <div className="absolute right-[14%] top-[8%] h-14 w-14 rounded-full bg-amber-100/95 shadow-[0_0_40px_rgba(254,240,138,0.85)]" />
-            <div
-              className="flex w-[200%] items-center justify-around pt-6 opacity-80"
-              style={{ animation: 'parallaxSlow 26s linear infinite' }}
-            >
-              {[1, 2, 3, 4, 5, 6].map((c) => (
-                <div key={c} className="h-7 w-28 rounded-full bg-white/75 blur-[2px]" />
-              ))}
-            </div>
-          </>
-        )}
-        {stageNum === 2 && (
-          /* Inazuma Electro Dusk & Lightning Glow */
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(192,132,252,0.32),transparent_62%)]" />
-        )}
-        {stageNum === 3 && (
-          /* Liyue Golden Sunset & Rising Red Paper Lanterns */
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute left-[46%] top-[12%] h-20 w-20 rounded-full bg-amber-200/80 blur-sm" />
-            {Array.from({ length: 10 }).map((_, i) => (
-              <div
-                key={i}
-                className="absolute bottom-4 h-5 w-3.5 rounded-sm border border-amber-300 bg-rose-600/90 shadow-[0_0_10px_#f59e0b]"
-                style={{
-                  left: `${(i * 9.5 + 4) % 92}%`,
-                  animation: `lanternRise ${4.2 + (i % 3) * 1.1}s linear infinite`,
-                  animationDelay: `${(i % 4) * 0.8}s`,
-                }}
-              />
-            ))}
-          </div>
-        )}
-        {stageNum === 4 && (
-          /* Natlan Pyro Solar Eclipse */
-          <>
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_30%,rgba(244,63,94,0.4),transparent_60%)]" />
-            <div className="absolute right-[24%] top-[10%] h-16 w-16 rounded-full border-4 border-amber-400 bg-zinc-950 shadow-[0_0_38px_#f97316]" />
-          </>
-        )}
-      </div>
-
-      {/* ================= LAYER 2: TEYVAT DISTANT LANDMARKS ================= */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-[22%] h-[58%]">
-        {stageNum === 1 && (
-          /* Mondstadt Rotating Windmill + White Stone Walls & Red Roofs */
-          <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="h-full w-full">
-            <rect x="820" y="90" width="290" height="130" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="2" />
-            <polygon points="810,90 965,44 1120,90" fill="#dc2626" stroke="#991b1b" strokeWidth="2" />
-            <rect x="210" y="70" width="56" height="150" fill="#f1f5f9" stroke="#94a3b8" strokeWidth="2" />
-            <polygon points="200,70 238,34 276,70" fill="#dc2626" />
-            <g style={{ transformOrigin: '238px 82px', animation: 'astroSpin 9s linear infinite' }}>
-              <rect x="233" y="22" width="10" height="120" rx="4" fill="#fde68a" stroke="#92400e" strokeWidth="2" />
-              <rect x="178" y="77" width="120" height="10" rx="4" fill="#fde68a" stroke="#92400e" strokeWidth="2" />
-            </g>
-          </svg>
-        )}
-        {stageNum === 2 && (
-          /* Inazuma Crimson Torii Gate & Sacred Sakura Tree */
-          <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="h-full w-full opacity-90">
-            <rect x="460" y="65" width="24" height="155" fill="#991b1b" />
-            <rect x="680" y="65" width="24" height="155" fill="#991b1b" />
-            <path d="M415 56 Q582 72 749 56 L736 74 Q582 86 428 74 Z" fill="#dc2626" stroke="#450a0a" strokeWidth="2" />
-            <rect x="442" y="96" width="280" height="14" fill="#b91c1c" />
-            {/* Sacred Sakura Canopy */}
-            <circle cx="980" cy="96" r="68" fill="#f472b6" fillOpacity="0.65" />
-            <circle cx="920" cy="118" r="46" fill="#fbcfe8" fillOpacity="0.55" />
-          </svg>
-        )}
-        {stageNum === 3 && (
-          /* Liyue Karst Peaks + Golden Geo Astrolabe */
-          <div className="relative flex h-full w-full items-center justify-center">
-            <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="absolute inset-0 h-full w-full opacity-75">
-              <polygon points="80,220 140,40 200,220" fill="#78350f" />
-              <polygon points="240,220 310,65 380,220" fill="#92400e" />
-              <polygon points="860,220 930,30 1000,220" fill="#78350f" />
-            </svg>
-            <div
-              className="h-48 w-48 rounded-full border-4 border-dashed border-[#D3BC8E]/80 shadow-[0_0_30px_rgba(251,191,36,0.35)]"
-              style={{ animation: 'astroSpin 18s linear infinite' }}
-            />
-          </div>
-        )}
-        {stageNum === 4 && (
-          /* Natlan Volcanic Fortress & Dragon Throne */
-          <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="h-full w-full opacity-85">
-            <polygon points="40,220 40,90 110,120 140,70 190,220" fill="#18181b" stroke="#f43f5e" strokeWidth="2" />
-            <polygon points="880,220 910,60 950,20 980,95 1030,95 1060,20 1100,60 1130,220" fill="#18181b" stroke="#f97316" strokeWidth="3" />
-            <circle cx="1005" cy="120" r="18" fill="#f43f5e" opacity="0.8" />
-          </svg>
-        )}
+        <img
+          src={stageBgUrl}
+          alt={`Bối cảnh Ải ${stageNum}`}
+          className="h-full w-full object-cover object-center transition-transform duration-500"
+          style={{
+            transform: heroPhase === 'strike' ? 'scale(1.06)' : 'scale(1.01)',
+          }}
+        />
+        {/* Cinematic depth vignette & readable ground horizon */}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-slate-950/45" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              stageNum === 1
+                ? 'radial-gradient(ellipse at 50% 45%, rgba(56,189,248,0.14), transparent 65%)'
+                : stageNum === 2
+                  ? 'radial-gradient(ellipse at 50% 45%, rgba(192,132,252,0.22), transparent 65%)'
+                  : stageNum === 3
+                    ? 'radial-gradient(ellipse at 50% 45%, rgba(251,191,36,0.18), transparent 65%)'
+                    : 'radial-gradient(ellipse at 70% 40%, rgba(244,63,94,0.28), transparent 65%)',
+          }}
+        />
       </div>
 
       {/* ================= LAYER 3: MIDGROUND PARTICLES (ANEMO / SAKURA / PYRO) ================= */}
@@ -468,25 +412,36 @@ export default function AnimeBattleArena2D({
         </div>
       )}
 
-      {/* ================= HERO 2D ANIME RIG ================= */}
+      {/* ================= HERO 2D ANIME RIG (PHYSICAL LEAP-DASH & RECOIL) ================= */}
       <div
-        className="pointer-events-none absolute bottom-[12%] z-20 h-[62%] w-40 transition-all duration-200 ease-out"
-        style={{ left: heroLeft }}
+        className="pointer-events-none absolute bottom-[10%] z-20 h-[72%] w-44 transition-all duration-200 ease-out"
+        style={{
+          left: heroLeft,
+          transform: `translateY(${heroJumpY})`,
+        }}
       >
         {/* 2 Speed Afterimages while Dashing / Striking */}
         {heroDashing && (
           <>
-            <div className="absolute inset-0 -translate-x-14 opacity-25 blur-[1.5px]">
+            <div className="absolute inset-0 -translate-x-16 opacity-25 blur-[1.5px]">
               <AnimeHero2DRig wardrobe={wardrobe} action="run" facing="right" compact />
             </div>
-            <div className="absolute inset-0 -translate-x-7 opacity-40 blur-[0.8px]">
+            <div className="absolute inset-0 -translate-x-8 opacity-45 blur-[0.8px]">
               <AnimeHero2DRig wardrobe={wardrobe} action="attack" facing="right" compact />
             </div>
           </>
         )}
-        {/* Red Hurt Flash Aura when struck */}
+        {/* Red Hurt Flash & Floating -1 Heart Damage Number when struck */}
         {heroHitFlash && (
-          <div className="absolute inset-2 rounded-full bg-rose-500/35 blur-md" />
+          <>
+            <div className="absolute inset-2 rounded-full bg-rose-500/40 blur-md" />
+            <div
+              className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full border border-rose-300 bg-rose-600/95 px-2.5 py-0.5 text-xs font-black text-white shadow-lg"
+              style={{ animation: 'reactionPop 0.7s ease-out forwards' }}
+            >
+              -1 ❤️
+            </div>
+          </>
         )}
         <div className="h-full w-full">
           <AnimeHero2DRig
@@ -498,8 +453,17 @@ export default function AnimeBattleArena2D({
         </div>
       </div>
 
-      {/* ================= MONSTER / DRAGON 2D ANIME RIG ================= */}
-      <div className="pointer-events-none absolute bottom-[12%] right-[10%] z-20 h-[66%] w-44">
+      {/* ================= MONSTER / DRAGON AAA ANIME BOSS RIG ================= */}
+      <div className="pointer-events-none absolute bottom-[10%] right-[8%] z-20 h-[76%] w-52">
+        {heroSkillBurst > 0 && (
+          <div
+            key={`dmg-${heroSkillBurst}`}
+            className="absolute -top-2 left-1/2 z-30 -translate-x-1/2 rounded-full border border-amber-300 bg-amber-500/95 px-3 py-0.5 text-xs font-black text-slate-950 shadow-lg"
+            style={{ animation: 'reactionPop 0.72s ease-out forwards' }}
+          >
+            {combo >= 3 ? `💥 CRIT -${18 + combo * 4}%` : '⚔️ -15% HP'}
+          </div>
+        )}
         <AnimeMonster2DRig stageNum={stageNum} state={enemyState} gradeNum={gradeNum} className="h-full w-full" />
       </div>
 
